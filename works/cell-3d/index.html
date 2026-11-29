@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e20">
+<title>Cell 3D · Cymatic Microlab</title>
+<meta name="description" content="An interactive, illustrated 3D atlas of seven kinds of cells.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="back" href="../../home.html">‹ &nbsp;Back to the desk</a><span class="brand"><i></i> CYMATIC / MICROLAB</span><span class="edition">BIO / 001</span></header>
+<main>
+<div class="mast"><div><p class="eyebrow">THE MICROSCOPIC WORLD</p><h1>Cell<span> 3D</span><sup>✧</sup></h1><p>Small worlds, astonishing machinery. Choose a specimen and explore it in three dimensions.</p></div><div class="stamp"><span>01 — 07</span><b>Living atlas</b><small>INTERACTIVE BIOLOGY</small></div></div>
+<div class="tray-label"><span>SPECIMEN TRAY</span><small>SELECT A SLIDE</small></div>
+<nav id="specimens" aria-label="Cell specimens"></nav>
+<div class="lab">
+<section class="view" aria-label="Interactive cell model">
+  <div class="stage-head"><div><span class="live-dot"></span><span id="specimenId">SLIDE 01</span><h2 id="stageTitle">Animal cell</h2></div><div class="tag" id="stageType">EUKARYOTE</div></div>
+  <div id="viewport"><canvas id="cell" tabindex="0" aria-label="3D cell model. Drag to rotate, pinch or scroll to zoom. Arrow keys rotate. Plus and minus zoom."></canvas><div id="markers" aria-label="Cell part markers"></div><div id="fallback" hidden>3D rendering isn't available in this browser. You can still explore every structure using the specimen notes.</div></div>
+  <div class="stage-foot"><span id="scale">ILLUSTRATED MODEL · NOT TO SCALE</span><span>DRAG TO ROTATE · PINCH TO ZOOM</span></div>
+  <div class="controls">
+    <button id="minus" type="button" aria-label="Zoom out">−</button><output id="zoom" aria-live="polite">100%</output><button id="plus" type="button" aria-label="Zoom in">+</button><button id="reset" type="button" aria-label="Reset view">↺ Reset</button>
+    <div class="control-gap"></div><button id="spin" type="button" aria-pressed="false">Rotate</button><button id="labels" type="button" aria-pressed="true">Labels</button><button id="inside" type="button" aria-pressed="true">See inside</button>
+  </div>
+</section>
+<aside class="inspector" aria-label="Cell anatomy">
+  <div class="info-top"><p class="eyebrow">SPECIMEN PROFILE</p><h2 id="infoTitle">Animal cell</h2><p id="intro"></p><div class="meta"><div><span>TYPICAL SIZE</span><b id="size"></b></div><div><span>CELL TYPE</span><b id="type"></b></div></div></div>
+  <div class="part-detail" aria-live="polite"><p class="eyebrow" id="partIndex">SELECT A STRUCTURE</p><h3 id="partName"></h3><p id="partText"></p><button id="isolate" aria-pressed="false">Isolate structure</button></div>
+  <div class="anatomy-label"><span>ANATOMY INDEX</span><span id="partCount"></span></div>
+  <div id="parts"></div>
+</aside>
+</div>
+<footer><span>✳ &nbsp; CYMATIC MICROLAB / CELL ATLAS</span><span>Educational schematic · relative sizes and colors are stylized, not microscopy images.</span></footer>
+</main>
+<script type="module" src="cell.js"></script>
+</body></html>
