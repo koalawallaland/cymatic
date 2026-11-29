@@ -2,7 +2,8 @@
  *   import { mountStudioRoom3D } from "./room3d.js";
  *   const room = await mountStudioRoom3D(canvas, { theme: "bedroom", vrmUrl: "avatar.vrm" });
  *   room.setTheme("bedroom" | "sakura"), room.loadVRM(fileOrUrl), room.useMic(), room.stopMic(), room.destroy()
- * Drop a .vrm file on the canvas to swap the avatar. Without one, a stand-in anime avatar is shown.
+ * By default KT's own avatar art (kt-open.webp / kt-blink.webp) stands in front of the room, which is
+ * rendered soft-focus behind her. Drop a .vrm file on the canvas to switch to a full 3D avatar.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -10,13 +11,13 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { VRMLoaderPlugin, VRMUtils } from "./vendor/three-vrm.module.min.js";
 
 export const THEMES = { bedroom: "Purple bedroom studio", sakura: "Sakura train track" };
 
 const std = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7, metalness: 0.02 }, o || {}));
 const glow = (color, k) => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: color, emissiveIntensity: k || 1.6 });
-const toon = (color) => new THREE.MeshToonMaterial({ color });
 
 function box(w, h, d, mat, x, y, z, parent) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -124,6 +125,7 @@ function buildBedroom() {
   return {
     group: R,
     cam: { pos: [0, 1.45, 4.0], look: [0, 1.15, -1.5] },
+    camBust: { pos: [0.15, 1.4, 2.3], look: [0.25, 1.3, -2.6] },
     update(t, lv) {
       hexes.forEach((m, i) => { const c = new THREE.Color().setHSL(((t * 0.06 + i * 0.07) % 1), 0.85, 0.6); m.material.emissive.copy(c); m.material.emissiveIntensity = 1.1 + 0.4 * Math.sin(t * 1.6 + i) + lv * 1.6; });
       neon.emissiveIntensity = 1.5 + 0.3 * Math.sin(t * 2) + lv * 0.6;
@@ -178,6 +180,7 @@ function buildSakura() {
     group: R,
     fog: new THREE.Fog(0xf1d3ec, 10, 46),
     cam: { pos: [0, 1.4, 3.6], look: [0, 1.2, -6] },
+    camBust: { pos: [0, 1.55, 3.4], look: [0, 1.7, -6] },
     update(t) {
       const p = pg.attributes.position;
       for (let i = 0; i < N; i++) {
@@ -190,91 +193,78 @@ function buildSakura() {
   };
 }
 
-/* ---------- stand-in anime avatar (used until a .vrm is loaded) ---------- */
-function buildStandIn() {
-  const g = new THREE.Group();
-  const skin = toon(0xffe3d6), hair = toon(0xf79cc8), white = toon(0xffffff), pinkTop = toon(0xffc2dc), shoe = toon(0xffa6cf);
-  // legs: white thigh-high socks
-  [-0.09, 0.09].forEach(x => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.72, 14), white); leg.position.set(x, 0.42, 0); g.add(leg);
-    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), shoe); foot.scale.set(1, 0.55, 1.5); foot.position.set(x, 0.045, 0.03); g.add(foot);
-    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.09, 14), skin); thigh.position.set(x, 0.8, 0); g.add(thigh);
-  });
-  // skirt
-  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.27, 0.22, 20, 1, true), white); skirt.position.y = 0.9; skirt.material.side = THREE.DoubleSide; g.add(skirt);
-  const frill = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.025, 8, 28), toon(0xffd6e8)); frill.rotation.x = Math.PI / 2; frill.position.y = 0.79; g.add(frill);
-  // torso + crop top
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.13, 0.34, 16), pinkTop); torso.position.y = 1.15; g.add(torso);
-  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 12), pinkTop); chest.scale.set(1, 0.7, 0.75); chest.position.y = 1.27; g.add(chest);
-  // arms
-  const arms = [];
-  [-1, 1].forEach(s => {
-    const a = new THREE.Group(); a.position.set(s * 0.165, 1.3, 0); a.rotation.z = s * 0.2; g.add(a);
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.2, 12), pinkTop); sleeve.position.y = -0.1; a.add(sleeve);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.3, 10), skin); arm.position.y = -0.35; a.add(arm);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), skin); hand.position.y = -0.52; a.add(hand);
-    arms.push(a);
-  });
-  // head
-  const head = new THREE.Group(); head.position.y = 1.56; g.add(head);
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), skin); face.scale.set(0.95, 1.0, 0.95); head.add(face);
-  const back = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 18), hair); back.position.set(0, 0.01, -0.025); head.add(back);
-  const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), hair); bangs.position.set(0, 0.03, 0.02); bangs.rotation.x = 0.25; head.add(bangs);
-  [-1, 1].forEach(s => {
-    const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.2, 4, 8), hair); lock.position.set(s * 0.125, -0.07, 0.07); head.add(lock);
-    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.5, 6, 10), hair); tail.position.set(s * 0.17, -0.22, -0.03); tail.rotation.z = s * 0.08; head.add(tail);
-    // eyes
-    const eye = new THREE.Mesh(new THREE.CircleGeometry(0.026, 20), new THREE.MeshBasicMaterial({ color: 0x4b2f6b })); eye.scale.set(0.8, 1.25, 1); eye.position.set(s * 0.05, -0.005, 0.122); head.add(eye);
-    const shine = new THREE.Mesh(new THREE.CircleGeometry(0.009, 10), new THREE.MeshBasicMaterial({ color: 0xffffff })); shine.position.set(s * 0.05 + 0.008, 0.012, 0.124); head.add(shine);
-    const cheek = new THREE.Mesh(new THREE.CircleGeometry(0.02, 14), new THREE.MeshBasicMaterial({ color: 0xff9fb8, transparent: true, opacity: 0.55 })); cheek.position.set(s * 0.085, -0.045, 0.118); cheek.scale.set(1.2, 0.7, 1); head.add(cheek);
-    // headphone cups
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 20), toon(0xffffff)); cup.rotation.z = Math.PI / 2; cup.position.set(s * 0.15, 0, 0); head.add(cup);
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.045, 20), toon(0xff8fc8)); pad.rotation.z = Math.PI / 2; pad.position.set(s * 0.155, 0, 0); head.add(pad);
-  });
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.011, 8, 32, Math.PI), toon(0xffffff)); band.position.y = 0.02; head.add(band);
-  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.014, 16), new THREE.MeshBasicMaterial({ color: 0x8a3a62 })); mouth.position.set(0, -0.06, 0.124); head.add(mouth);
-  return { object: g, head, mouth, arms };
-}
+const BlurShader = {
+  uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2() } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 dir; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv) * 0.227027;
+      c += (texture2D(tDiffuse, vUv + dir * 1.3846) + texture2D(tDiffuse, vUv - dir * 1.3846)) * 0.316216;
+      c += (texture2D(tDiffuse, vUv + dir * 3.2308) + texture2D(tDiffuse, vUv - dir * 3.2308)) * 0.070270;
+      gl_FragColor = c; }`
+};
 
 export async function mountStudioRoom3D(canvas, opts) {
   opts = opts || {};
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.autoClear = false;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 150);
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.6, 0.82);
-  composer.addPass(bloom); composer.addPass(new OutputPass());
+  composer.addPass(bloom);
+  const blurs = [1.2, 1.2, 2.6, 2.6].map((r, i) => { const p = new ShaderPass(BlurShader); p.userData = { r, horiz: i % 2 === 0 }; composer.addPass(p); return p; });
+  composer.addPass(new OutputPass());
 
   const worlds = { bedroom: buildBedroom(), sakura: buildSakura() };
   Object.values(worlds).forEach(w => { w.group.visible = false; scene.add(w.group); });
   let theme = opts.theme in THEMES ? opts.theme : "bedroom";
 
-  // avatar
-  const avatarRoot = new THREE.Group(); scene.add(avatarRoot);
-  const standIn = buildStandIn(); avatarRoot.add(standIn.object);
+  // foreground layer (drawn sharp over the soft-focus room)
+  const fg = new THREE.Scene();
+  fg.add(new THREE.HemisphereLight(0xffffff, 0xcdb6ff, 1.3));
+  const fgKey = new THREE.DirectionalLight(0xffffff, 1.4); fgKey.position.set(1, 2.5, 3); fg.add(fgKey);
+  const avatarRoot = new THREE.Group(); fg.add(avatarRoot);
+
+  // KT's own avatar art, anchored to the bottom of the frame
+  const ui = new THREE.Scene(), ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
+  const artBase = new URL("./", import.meta.url);
+  const texLoader = new THREE.TextureLoader();
+  const loadTex = u => texLoader.loadAsync(u).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.premultiplyAlpha = true; t.needsUpdate = true; return t; });
+  const art = opts.art || { open: new URL("kt-open.webp", artBase).href, blink: new URL("kt-blink.webp", artBase).href };
+  const ART = { w: 900, h: 660, cx: 0.66 }; // character centre sits right of the image centre
+  const artGeo = new THREE.PlaneGeometry(1, 1); artGeo.translate(0, 0.5, 0);
+  const artMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthTest: false, premultipliedAlpha: true });
+  const artMesh = new THREE.Mesh(artGeo, artMat); artMesh.visible = false; ui.add(artMesh);
+  // soft coloured glow behind her so she sits in the room's light
+  const gc = document.createElement("canvas"); gc.width = gc.height = 128;
+  const gg = gc.getContext("2d"), rg = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
+  rg.addColorStop(0, "rgba(255,255,255,.55)"); rg.addColorStop(1, "rgba(255,255,255,0)"); gg.fillStyle = rg; gg.fillRect(0, 0, 128, 128);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, toneMapped: false, depthTest: false, blending: THREE.AdditiveBlending }));
+  halo.renderOrder = -1; ui.add(halo);
+  let texOpen = null, texBlink = null;
+  Promise.all([loadTex(art.open), loadTex(art.blink).catch(() => null)]).then(([a, b]) => { texOpen = a; texBlink = b; artMat.map = a; artMat.needsUpdate = true; artMesh.visible = !vrm; }).catch(() => {});
+
   let vrm = null;
   const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
-
   async function loadVRM(src) {
     const url = typeof src === "string" ? src : URL.createObjectURL(src);
-    const gltf = await loader.loadAsync(url);
-    if (typeof src !== "string") URL.revokeObjectURL(url);
+    let gltf; try { gltf = await loader.loadAsync(url); } finally { if (typeof src !== "string") URL.revokeObjectURL(url); }
     const v = gltf.userData.vrm; if (!v) throw new Error("not a VRM file");
-    VRMUtils.removeUnnecessaryVertices(gltf.scene); VRMUtils.combineSkeletons && VRMUtils.combineSkeletons(gltf.scene);
+    VRMUtils.removeUnnecessaryVertices(gltf.scene);
     VRMUtils.rotateVRM0 && VRMUtils.rotateVRM0(v);
-    if (vrm) { avatarRoot.remove(vrm.scene); }
-    vrm = v; standIn.object.visible = false; avatarRoot.add(vrm.scene);
+    if (vrm) avatarRoot.remove(vrm.scene);
+    vrm = v; avatarRoot.add(vrm.scene); artMesh.visible = false; halo.visible = false;
     vrm.scene.traverse(o => { o.frustumCulled = false; });
-    const h = vrm.humanoid;
-    h.getNormalizedBoneNode("leftUpperArm").rotation.z = -1.15;
-    h.getNormalizedBoneNode("rightUpperArm").rotation.z = 1.15;
+    const L = vrm.humanoid.getNormalizedBoneNode("leftUpperArm"), Rr = vrm.humanoid.getNormalizedBoneNode("rightUpperArm");
+    if (L) L.rotation.z = -1.15; if (Rr) Rr.rotation.z = 1.15;
     if (vrm.lookAt) vrm.lookAt.target = camera;
+    applyTheme();
     return v;
   }
-  if (opts.vrmUrl) loadVRM(opts.vrmUrl).catch(() => {}); // optional; stand-in stays if missing
+  if (opts.vrmUrl) fetch(opts.vrmUrl, { method: "HEAD" }).then(r => { if (r.ok) return loadVRM(opts.vrmUrl); }).catch(() => {});
 
   canvas.addEventListener("dragover", e => e.preventDefault());
   canvas.addEventListener("drop", e => {
@@ -299,60 +289,73 @@ export async function mountStudioRoom3D(canvas, opts) {
     let l = 0;
     if (opts.getLevel) { try { l = +opts.getLevel() || 0; } catch (e) { l = 0; } }
     else if (analyser) { analyser.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; } l = Math.min(1, Math.sqrt(s / buf.length) * 5); }
-    else if (!reduce) l = Math.max(0, Math.sin(t * 2.1) * Math.sin(t * 0.7)) * 0.5;
+    else if (!reduce) l = Math.max(0, Math.sin(t * 2.1) * Math.sin(t * 0.7)) * 0.4;
     smooth += (l - smooth) * 0.35; return smooth;
   }
 
+  const baseLook = new THREE.Vector3();
+  let basePos = [0, 1.4, 4], W = 300, H = 300;
   function applyTheme() {
     Object.entries(worlds).forEach(([k, w]) => { w.group.visible = k === theme; });
-    const w = worlds[theme];
-    scene.fog = w.fog || null; scene.background = theme === "bedroom" ? new THREE.Color(0x1b1030) : null;
-    avatarRoot.position.set(0, 0, theme === "bedroom" ? 0.4 : 0.2);
-    bloom.strength = theme === "bedroom" ? 0.4 : 0.2; bloom.threshold = theme === "bedroom" ? 0.92 : 0.95;
-    camera.position.set(...w.cam.pos); baseLook.set(...w.cam.look);
+    const w = worlds[theme], bed = theme === "bedroom";
+    scene.fog = w.fog || null; scene.background = bed ? new THREE.Color(0x1b1030) : null;
+    avatarRoot.position.set(0, 0, bed ? 0.4 : 0.2);
+    bloom.strength = bed ? 0.45 : 0.2; bloom.threshold = bed ? 0.9 : 0.95;
+    const c = vrm ? w.cam : w.camBust; basePos = c.pos; baseLook.set(...c.look);
+    artMat.color.set(bed ? 0xf4eaff : 0xfff5f3);
+    halo.material.color.set(bed ? 0xc77dff : 0xffc4e2);
+    layout();
   }
-  const baseLook = new THREE.Vector3();
+  function layout() {
+    const a = W / H, soft = vrm ? 0 : 1;
+    ortho.left = -a; ortho.right = a; ortho.updateProjectionMatrix();
+    blurs.forEach(p => { p.enabled = !!soft; p.uniforms.dir.value.set(p.userData.horiz ? p.userData.r / W : 0, p.userData.horiz ? 0 : p.userData.r / H); });
+    let h = 1.82; const charW = 0.68 * (ART.w / ART.h); // visible character width in plane-height units
+    h = Math.min(h, (2 * a * 1.08) / charW);
+    artMesh.userData.h = h; artMesh.userData.w = h * ART.w / ART.h;
+    artMesh.userData.x = -(ART.cx - 0.5) * artMesh.userData.w;
+    halo.scale.set(h * 1.9, h * 1.9, 1); halo.position.set(0, -1 + h * 0.62, 0);
+  }
   let mx = 0, my = 0;
-  const onMove = e => { const r = canvas.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width - 0.5) * 2; my = ((e.clientY - r.top) / r.height - 0.5) * 2; };
+  const onMove = e => { const r = canvas.getBoundingClientRect(); mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2)); my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2)); };
   window.addEventListener("pointermove", onMove);
-  applyTheme();
 
   function resize() {
-    const r = canvas.getBoundingClientRect(), w = Math.max(280, r.width), h = Math.max(220, r.height);
-    renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
-    camera.fov = w / h < 1 ? 62 : 48; camera.updateProjectionMatrix();
+    const r = canvas.getBoundingClientRect(); W = Math.max(280, r.width); H = Math.max(220, r.height);
+    renderer.setSize(W, H, false); composer.setSize(W, H); camera.aspect = W / H;
+    camera.fov = W / H < 1 ? 62 : 48; camera.updateProjectionMatrix(); layout();
   }
+  applyTheme();
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
 
-  const clock = new THREE.Clock(); let raf = 0, nextBlink = 2;
+  const clock = new THREE.Clock(); let raf = 0, nextBlink = 2.5, blinkT = 0;
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, lv = level(t);
-    const w = worlds[theme]; w.update(t, lv);
-    // camera drift + pointer parallax
-    const bp = w.cam.pos;
-    camera.position.set(bp[0] + mx * 0.25 + (reduce ? 0 : Math.sin(t * 0.2) * 0.08), bp[1] - my * 0.08, bp[2]);
+    worlds[theme].update(t, lv);
+    camera.position.set(basePos[0] + mx * 0.22 + (reduce ? 0 : Math.sin(t * 0.2) * 0.07), basePos[1] - my * 0.07, basePos[2]);
     camera.lookAt(baseLook);
-    // avatar motion
     const breathe = reduce ? 0 : Math.sin(t * 1.7);
+    nextBlink -= dt; if (nextBlink < 0) { blinkT = 0.13; nextBlink = 2.2 + Math.random() * 3.5; }
+    blinkT = Math.max(0, blinkT - dt);
     if (vrm) {
       const h = vrm.humanoid, n = k => h.getNormalizedBoneNode(k);
       n("spine") && (n("spine").rotation.x = breathe * 0.015);
       n("head") && (n("head").rotation.y = reduce ? 0 : Math.sin(t * 0.6) * 0.12);
-      n("leftUpperArm").rotation.z = -1.15 + breathe * 0.02; n("rightUpperArm").rotation.z = 1.15 - breathe * 0.02;
-      if (vrm.expressionManager) {
-        vrm.expressionManager.setValue("aa", Math.min(1, lv * 1.6));
-        nextBlink -= dt; const b = nextBlink < 0 ? Math.max(0, 1 - Math.abs(nextBlink + 0.08) / 0.08) : 0;
-        vrm.expressionManager.setValue("blink", b); if (nextBlink < -0.16) nextBlink = 2 + Math.random() * 3;
-      }
+      n("leftUpperArm") && (n("leftUpperArm").rotation.z = -1.15 + breathe * 0.02);
+      n("rightUpperArm") && (n("rightUpperArm").rotation.z = 1.15 - breathe * 0.02);
+      if (vrm.expressionManager) { vrm.expressionManager.setValue("aa", Math.min(1, lv * 1.6)); vrm.expressionManager.setValue("blink", blinkT > 0 ? 1 : 0); }
       vrm.update(dt);
-    } else {
-      standIn.object.position.y = breathe * 0.006;
-      standIn.object.rotation.y = reduce ? 0 : Math.sin(t * 0.5) * 0.12;
-      standIn.head.rotation.z = reduce ? 0 : Math.sin(t * 0.9) * 0.04;
-      standIn.mouth.scale.set(1 + lv * 0.5, 0.5 + lv * 2.4, 1);
-      standIn.arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * (0.2 + breathe * 0.02); });
+    } else if (texOpen) {
+      const u = artMesh.userData, tex = blinkT > 0 && texBlink && !reduce ? texBlink : texOpen;
+      if (artMat.map !== tex) { artMat.map = tex; }
+      artMesh.scale.set(u.w * (1 + lv * 0.006), u.h * (1 + breathe * 0.004 + lv * 0.012), 1);
+      artMesh.position.set(u.x - mx * 0.035, -1 - 0.01 + my * 0.01, 0);
+      artMesh.rotation.z = reduce ? 0 : Math.sin(t * 0.8) * 0.008;
+      halo.material.opacity = 0.5 + lv * 0.5;
     }
     composer.render();
+    renderer.clearDepth();
+    if (vrm) renderer.render(fg, camera); else renderer.render(ui, ortho);
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
