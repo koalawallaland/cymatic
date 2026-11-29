@@ -12,7 +12,7 @@
 .memorial-art{position:relative;overflow:hidden;isolation:isolate}
 .memorial-art img{height:auto}
 .memorial-sheen{position:absolute;inset:0;clip-path:circle(32.4% at 50% 48.6%);pointer-events:none;overflow:hidden}
-.memorial-sheen:after{content:'';position:absolute;inset:-40%;background:linear-gradient(112deg,transparent 41%,#fff8 49%,#fff2 54%,transparent 61%);transform:translateX(-70%);opacity:0}
+.memorial-sheen:after{content:'';position:absolute;inset:-40%;background:linear-gradient(112deg,transparent 39%,#d3c5ff35 44%,#b8f5ff65 48%,#ffffffe6 50%,#ffe3ac6e 53%,#ffbce64a 56%,transparent 62%);transform:translateX(-70%);opacity:0}
 #memorial:not([hidden]) .memorial-art[data-shimmer=on] .memorial-sheen:after{animation:memorial-light 13s ease-in-out infinite}
 @keyframes memorial-light{0%,18%{transform:translateX(-65%);opacity:0}32%{opacity:.45}58%{opacity:.32}75%,100%{transform:translateX(65%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.memorial-sheen{display:none}}
