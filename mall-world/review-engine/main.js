@@ -1,0 +1,54 @@
+// Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
+import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
+import {buildDreamMap,destinations} from '@mall/dream-map';
+import {mountDreamLoop} from '@mall/dream-loop';
+import {mountResonance} from '@mall/resonance';
+const $=id=>document.getElementById(id);let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'default'})}catch(e){$('introText').textContent='This browser could not start 3D graphics. Try opening in Safari with WebGL available.';$('enter').disabled=true;throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1:1.5));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMappingExposure=1.25;$('view').append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#191a27');scene.fog=new THREE.Fog('#262331',32,110);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const world=new World(scene,1337,renderer.capabilities.getMaxAnisotropy());const player=new Player(camera,renderer.domElement,world);player.attach();
+scene.add(new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8));const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
+if($('recenter'))$('recenter').onclick=()=>{player.pitch=0};
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false;
+function pause(){player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
+function enter(){active=true;$('intro').hidden=true;if(mobile){player.locked=true;$('touch').hidden=false}else {player.lock();setTimeout(()=>{if(active&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
+$('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active)pause()});
+
+const positions={atrium:[0,16],studio:[-3.1,10.2],toilets:[18,0],hotel:[-20,0],tokyo:[0,-30]};
+for(const [key,[label,x,z]] of Object.entries(destinations)){
+  positions[key]=[x,z];
+  $('destination').add(new Option(label,key));
+}
+const dreamMap=buildDreamMap(scene,world);
+function travel(destination){$('destination').value=destination;const p=positions[destination];player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=destination==='studio'?Math.PI:0};
+$('destination').onchange=()=>travel($('destination').value);
+const room=()=>{
+  if(player.pos.x>90){
+    return Object.keys(destinations).find(key=>{
+      const [x,z]=positions[key];
+      return Math.abs(player.pos.x-x)<24&&Math.abs(player.pos.z-z)<22;
+    })??'airport';
+  }
+  return player.pos.z< -24?'tokyo':player.pos.x>16?'toilets':player.pos.x< -16?'hotel':'atrium';
+};
+const dream=mountDreamLoop({scene,renderer,world,travel,room,pause,enter,mobile});
+const resonance=mountResonance({pause,enter,travel,room,unlockStall:()=>world.unlockResonanceStall()});
+let moving=null,looking=null;
+const pad=$('move'),look=$('look');
+pad.onpointerdown=e=>{moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
+pad.onpointermove=e=>{if(!moving||moving.id!==e.pointerId)return;const dx=e.clientX-moving.x,dy=e.clientY-moving.y;const distance=Math.hypot(dx,dy);const strength=Math.min(1,Math.max(0,(distance-7)/43));player.touchInput={forward:distance?-dy/distance*strength:0,side:distance?dx/distance*strength:0};for(const k of ['KeyW','KeyS','KeyA','KeyD'])player.keys.delete(k);if(dy< -12)player.keys.add('KeyW');if(dy>12)player.keys.add('KeyS');if(dx< -12)player.keys.add('KeyA');if(dx>12)player.keys.add('KeyD');$('thumb').style.transform='translate('+Math.max(-35,Math.min(35,dx))+'px,'+Math.max(-35,Math.min(35,dy))+'px)'};
+function release(){moving=null;player.touchInput=null;player.keys.clear();$('thumb').style.transform='none'}pad.onpointerup=release;pad.onpointercancel=release;
+look.onpointerdown=e=>{looking={id:e.pointerId,x:e.clientX,y:e.clientY};look.setPointerCapture(e.pointerId)};
+look.onpointermove=e=>{if(!looking||looking.id!==e.pointerId)return;player.yaw-=(e.clientX-looking.x)*.0022;player.pitch-=(e.clientY-looking.y)*.0018;player.pitch=Math.max(-1.3,Math.min(1.3,player.pitch));looking.x=e.clientX;looking.y=e.clientY};
+look.onpointerup=look.onpointercancel=()=>looking=null;
+addEventListener('blur',()=>{release();looking=null});document.addEventListener('visibilitychange',()=>{if(document.hidden){resonance.pause();dream.suspend();pause()}});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const clock=new THREE.Clock();let lastZone='';
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){player.update(dt);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
+const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror);
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);renderer.render(scene,camera)}animate();
+$('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
+
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});
