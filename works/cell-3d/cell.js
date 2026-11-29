@@ -1,4 +1,5 @@
 import * as T from '../../squish/vendor/three.module.js';
+import { SoftwareRenderer } from './software.js';
 
 const $ = id => document.getElementById(id);
 const specimens = [
@@ -170,15 +171,19 @@ function blood(){
 }
 function init(){
  try{
- renderer=new T.WebGLRenderer({canvas:raster,alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+  renderer=new T.WebGLRenderer({canvas:raster,alpha:true,antialias:true,powerPreference:'low-power'});
+  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ }catch(e){
+  try{renderer=new SoftwareRenderer(raster);$('scale').textContent='COMPATIBILITY 3D · NOT TO SCALE';}
+  catch(err){console.warn('Cell 3D unavailable:',err);$('fallback').hidden=false;renderer=null;$('markers').hidden=true;controls.forEach(id=>$(id).disabled=true);return;}
+ }
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  scene=new T.Scene();camera=new T.PerspectiveCamera(39,1,.1,100);camera.position.set(0,0,10);
  scene.add(new T.HemisphereLight(0xe5e9ff,0x72518a,2.0));
  for(const [c,int,p] of [[0xffe2fb,3.3,[-3,5,6]],[0x9ddfff,2.3,[4,1,3]],[0xbfa5ff,3,[0,3,-4]]]){const l=new T.DirectionalLight(c,int);l.position.set(...p);scene.add(l);}
  const resize=()=>{const w=viewport.clientWidth,h=viewport.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;}};new ResizeObserver(resize).observe(viewport);resize();
  raster.addEventListener('webglcontextlost',e=>{e.preventDefault();$('fallback').hidden=false;});
- raster.addEventListener('webglcontextrestored',()=>{ $('fallback').hidden=true;dirty=true;});
- }catch(e){console.warn('Cell 3D unavailable:',e);$('fallback').hidden=false;renderer=null;$('markers').hidden=true;controls.forEach(id=>$(id).disabled=true);}
+ raster.addEventListener('webglcontextrestored',()=>{$('fallback').hidden=true;dirty=true;});
 }
 function dissolve(){if(!root)return;scene.remove(root);for(const r of records){r.mesh.geometry.dispose();r.mesh.material.dispose();}records=[];anchors=[];}
 const num=n=>String(n).padStart(2,'0');
