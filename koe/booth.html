@@ -99,8 +99,8 @@ h2{font:700 15px/1.2 Syne,sans-serif;color:#bff3ee;margin:0 0 8px;letter-spacing
 
   <section class="panel" id="studio-room-panel">
     <h2>Studio room</h2>
-    <p>Your koala's little VTuber studio. Pick a room and turn on the mic to watch the koala sing along. <a href="../studio-room/index.html">Open full screen</a></p>
-    <canvas id="studioRoom" aria-label="Animated studio room with a koala VTuber avatar" style="display:block;width:100%;height:min(52vh,460px);min-height:260px;border-radius:14px"></canvas>
+    <p>Your koala's little VTuber studio. Pick a room and turn on the mic to watch your avatar sing along. <a href="../studio-room/index.html">Open full screen</a></p>
+    <canvas id="studioRoom" aria-label="Animated studio room with a koala VTuber avatar" style="display:block;width:100%;height:min(56vh,520px);min-height:280px;border-radius:14px;background:#1b1030"></canvas>
     <div class="row" style="margin-top:10px">
       <button type="button" data-room-theme="bedroom">purple bedroom</button>
       <button type="button" data-room-theme="sakura">sakura train track</button>
@@ -121,18 +121,19 @@ h2{font:700 15px/1.2 Syne,sans-serif;color:#bff3ee;margin:0 0 8px;letter-spacing
     <div class="row"><button type="button" class="big" id="export">⬇ export voicebank</button><span class="note" id="exptxt"></span><button type="button" id="clear">clear all takes</button></div>
   </section>
 </main>
-<script src="../studio-room/room.js"></script>
-<script>
-(function(){
-  var cv=document.getElementById('studioRoom'); if(!cv||!window.mountStudioRoom) return;
-  var room=mountStudioRoom(cv,{theme:'bedroom'});
-  document.querySelectorAll('[data-room-theme]').forEach(function(b){b.addEventListener('click',function(){room.setTheme(b.dataset.roomTheme);});});
-  var m=document.getElementById('roomMic'),on=false;
-  m.addEventListener('click',function(){
-    if(on){room.stopMic();on=false;m.textContent='room mic: off';return;}
-    room.useMic().then(function(){on=true;m.textContent='room mic: on';}).catch(function(){m.textContent='room mic blocked';});
+<script type="importmap">{"imports":{"three":"../studio-room/vendor/three.module.min.js","three/addons/":"../studio-room/vendor/addons/"}}</script>
+<script type="module">
+import { mountStudioRoom3D } from "../studio-room/room3d.js";
+const cv = document.getElementById("studioRoom");
+try {
+  const room = await mountStudioRoom3D(cv, { theme: "bedroom", vrmUrl: "../studio-room/avatar.vrm" });
+  document.querySelectorAll("[data-room-theme]").forEach(b => b.addEventListener("click", () => room.setTheme(b.dataset.roomTheme)));
+  const m = document.getElementById("roomMic"); let on = false;
+  m.addEventListener("click", () => {
+    if (on) { room.stopMic(); on = false; m.textContent = "room mic: off"; return; }
+    room.useMic().then(() => { on = true; m.textContent = "room mic: on"; }).catch(() => { m.textContent = "room mic blocked"; });
   });
-})();
+} catch (e) { cv.replaceWith(Object.assign(document.createElement("p"), { textContent: "The studio room needs WebGL." })); }
 </script>
 <script src="voicebank.js"></script>
 <script>

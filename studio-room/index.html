@@ -19,11 +19,12 @@ a{color:#d3edac}
 h1{font-family:Syne,sans-serif;font-size:clamp(26px,5vw,44px);margin:12px 0 4px}
 p{color:var(--muted);line-height:1.55;font-size:14px;margin:0 0 12px;max-width:70ch}
 .room{border:1px solid #8fb9c040;border-radius:22px;overflow:hidden;background:#1a1526;margin-top:14px}
-canvas{display:block;width:100%;height:min(66vh,620px);min-height:300px}
+canvas{display:block;width:100%;height:min(70vh,680px);min-height:320px;background:#1b1030}
 .bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid #8fb9c030}
 button{border:1px solid #9a87b3;background:#30253f;color:#fff1fa;padding:9px 14px;border-radius:12px;cursor:pointer;font:13px "Space Mono",monospace}
 button[aria-pressed="true"]{background:#ff8fc8;color:#2b1230;border-color:#ffd0e6}
-button:focus-visible{outline:2px solid var(--tiff);outline-offset:2px}
+label.file{border:1px dashed #9a87b3;color:#fff1fa;padding:9px 14px;border-radius:12px;cursor:pointer;font:13px "Space Mono",monospace}
+button:focus-visible,label.file:focus-within{outline:2px solid var(--tiff);outline-offset:2px}
 .note{font-size:12px;color:var(--muted);margin-top:10px}
 </style>
 </head>
@@ -31,38 +32,38 @@ button:focus-visible{outline:2px solid var(--tiff);outline-offset:2px}
 <main>
   <p><a href="../home.html">&larr; home</a> &middot; <a href="../koe/booth.html">voice booth</a></p>
   <h1>koala studio room</h1>
-  <p>A Hyper-style VTuber studio for the koala singer. Pick a room, turn on the mic, and the koala's mouth follows your voice.</p>
+  <p>A Hyper-style VTuber studio for the koala singer. Pick a room, turn on the mic, and the avatar sings along. Load your own VRM avatar, or drop a .vrm file onto the room.</p>
   <div class="room">
     <canvas id="room" aria-label="Animated studio room with a koala VTuber avatar"></canvas>
     <div class="bar" id="bar">
       <button data-theme="bedroom" aria-pressed="true">purple bedroom</button>
       <button data-theme="sakura" aria-pressed="false">sakura train track</button>
       <button id="mic" aria-pressed="false">mic: off</button>
+      <label class="file">load your avatar (.vrm) <input type="file" id="vrm" accept=".vrm" hidden></label>
     </div>
   </div>
   <p class="note">Mic audio stays in your browser; nothing is recorded or uploaded.</p>
 </main>
-<script src="room.js"></script>
-<script>
-(function () {
-  var room = mountStudioRoom(document.getElementById("room"), { theme: "bedroom" });
-  var themeBtns = document.querySelectorAll("[data-theme]");
-  themeBtns.forEach(function (b) {
-    b.addEventListener("click", function () {
-      room.setTheme(b.dataset.theme);
-      themeBtns.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-    });
-  });
-  var mic = document.getElementById("mic");
-  mic.addEventListener("click", function () {
-    if (mic.getAttribute("aria-pressed") === "true") {
-      room.stopMic(); mic.setAttribute("aria-pressed", "false"); mic.textContent = "mic: off"; return;
-    }
-    room.useMic().then(function () {
-      mic.setAttribute("aria-pressed", "true"); mic.textContent = "mic: on";
-    }).catch(function () { mic.textContent = "mic blocked"; });
-  });
-})();
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import { mountStudioRoom3D } from "./room3d.js";
+const cv = document.getElementById("room");
+let room;
+try { room = await mountStudioRoom3D(cv, { theme: "bedroom", vrmUrl: "avatar.vrm" }); }
+catch (e) { document.querySelector(".note").textContent = "This room needs WebGL, which this browser has turned off."; throw e; }
+const themeBtns = document.querySelectorAll("[data-theme]");
+themeBtns.forEach(b => b.addEventListener("click", () => {
+  room.setTheme(b.dataset.theme);
+  themeBtns.forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+}));
+const mic = document.getElementById("mic");
+mic.addEventListener("click", () => {
+  if (mic.getAttribute("aria-pressed") === "true") { room.stopMic(); mic.setAttribute("aria-pressed", "false"); mic.textContent = "mic: off"; return; }
+  room.useMic().then(() => { mic.setAttribute("aria-pressed", "true"); mic.textContent = "mic: on"; }).catch(() => { mic.textContent = "mic blocked"; });
+});
+document.getElementById("vrm").addEventListener("change", e => {
+  const f = e.target.files[0]; if (f) room.loadVRM(f).catch(() => { document.querySelector(".note").textContent = "Couldn't read that file. It needs to be a .vrm."; });
+});
 </script>
 </body>
 </html>
