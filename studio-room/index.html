@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>koala studio room · koalawallaland</title>
+<meta name="description" content="A VTuber-style studio room for the koala singer: purple bedroom studio and sakura train track, with a mic-reactive avatar.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Space+Mono:wght@400;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f8e9f6;--muted:#c4b7cb;--tiff:#81d8d0;--pink:#ff8fc8}
+*{box-sizing:border-box}
+html,body{margin:0;background:#130e1d;color:var(--ink);font-family:"Space Mono",monospace}
+body{background:radial-gradient(ellipse at 50% 0%,#3d2c5e 0%,#1b1328 55%,#110c19 100%);min-height:100vh}
+main{max-width:1100px;margin:auto;padding:18px 16px 60px}
+a{color:#d3edac}
+h1{font-family:Syne,sans-serif;font-size:clamp(26px,5vw,44px);margin:12px 0 4px}
+p{color:var(--muted);line-height:1.55;font-size:14px;margin:0 0 12px;max-width:70ch}
+.room{border:1px solid #8fb9c040;border-radius:22px;overflow:hidden;background:#1a1526;margin-top:14px}
+canvas{display:block;width:100%;height:min(66vh,620px);min-height:300px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid #8fb9c030}
+button{border:1px solid #9a87b3;background:#30253f;color:#fff1fa;padding:9px 14px;border-radius:12px;cursor:pointer;font:13px "Space Mono",monospace}
+button[aria-pressed="true"]{background:#ff8fc8;color:#2b1230;border-color:#ffd0e6}
+button:focus-visible{outline:2px solid var(--tiff);outline-offset:2px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../home.html">&larr; home</a> &middot; <a href="../koe/booth.html">voice booth</a></p>
+  <h1>koala studio room</h1>
+  <p>A Hyper-style VTuber studio for the koala singer. Pick a room, turn on the mic, and the koala's mouth follows your voice.</p>
+  <div class="room">
+    <canvas id="room" aria-label="Animated studio room with a koala VTuber avatar"></canvas>
+    <div class="bar" id="bar">
+      <button data-theme="bedroom" aria-pressed="true">purple bedroom</button>
+      <button data-theme="sakura" aria-pressed="false">sakura train track</button>
+      <button id="mic" aria-pressed="false">mic: off</button>
+    </div>
+  </div>
+  <p class="note">Mic audio stays in your browser; nothing is recorded or uploaded.</p>
+</main>
+<script src="room.js"></script>
+<script>
+(function () {
+  var room = mountStudioRoom(document.getElementById("room"), { theme: "bedroom" });
+  var themeBtns = document.querySelectorAll("[data-theme]");
+  themeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      room.setTheme(b.dataset.theme);
+      themeBtns.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    });
+  });
+  var mic = document.getElementById("mic");
+  mic.addEventListener("click", function () {
+    if (mic.getAttribute("aria-pressed") === "true") {
+      room.stopMic(); mic.setAttribute("aria-pressed", "false"); mic.textContent = "mic: off"; return;
+    }
+    room.useMic().then(function () {
+      mic.setAttribute("aria-pressed", "true"); mic.textContent = "mic: on";
+    }).catch(function () { mic.textContent = "mic blocked"; });
+  });
+})();
+</script>
+</body>
+</html>

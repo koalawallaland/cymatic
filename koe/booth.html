@@ -97,6 +97,17 @@ h2{font:700 15px/1.2 Syne,sans-serif;color:#bff3ee;margin:0 0 8px;letter-spacing
     <div class="grid" id="grid"></div>
   </section>
 
+  <section class="panel" id="studio-room-panel">
+    <h2>Studio room</h2>
+    <p>Your koala's little VTuber studio. Pick a room and turn on the mic to watch the koala sing along. <a href="../studio-room/index.html">Open full screen</a></p>
+    <canvas id="studioRoom" aria-label="Animated studio room with a koala VTuber avatar" style="display:block;width:100%;height:min(52vh,460px);min-height:260px;border-radius:14px"></canvas>
+    <div class="row" style="margin-top:10px">
+      <button type="button" data-room-theme="bedroom">purple bedroom</button>
+      <button type="button" data-room-theme="sakura">sakura train track</button>
+      <button type="button" id="roomMic">room mic: off</button>
+    </div>
+  </section>
+
   <section class="panel">
     <h2>Try your koala</h2>
     <p>Type a lyric (in romaji or kana) and press the keys. Each key sings the next syllable. Syllables you haven't recorded yet fall back to their vowel.</p>
@@ -110,6 +121,19 @@ h2{font:700 15px/1.2 Syne,sans-serif;color:#bff3ee;margin:0 0 8px;letter-spacing
     <div class="row"><button type="button" class="big" id="export">⬇ export voicebank</button><span class="note" id="exptxt"></span><button type="button" id="clear">clear all takes</button></div>
   </section>
 </main>
+<script src="../studio-room/room.js"></script>
+<script>
+(function(){
+  var cv=document.getElementById('studioRoom'); if(!cv||!window.mountStudioRoom) return;
+  var room=mountStudioRoom(cv,{theme:'bedroom'});
+  document.querySelectorAll('[data-room-theme]').forEach(function(b){b.addEventListener('click',function(){room.setTheme(b.dataset.roomTheme);});});
+  var m=document.getElementById('roomMic'),on=false;
+  m.addEventListener('click',function(){
+    if(on){room.stopMic();on=false;m.textContent='room mic: off';return;}
+    room.useMic().then(function(){on=true;m.textContent='room mic: on';}).catch(function(){m.textContent='room mic blocked';});
+  });
+})();
+</script>
 <script src="voicebank.js"></script>
 <script>
 (() => {
