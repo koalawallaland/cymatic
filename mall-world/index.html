@@ -13,7 +13,7 @@
 #late-shift button:disabled{opacity:.55;cursor:default}
 #late-shift :focus-visible,#shift-toggle:focus-visible{outline:3px solid #ffe1a2;outline-offset:2px}
 @media(max-width:540px){#late-shift{top:max(114px,calc(env(safe-area-inset-top) + 100px))}}
-</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}</script></head><body><div id="view"></div><nav id="hud"><a href="../home.html">← Desk</a><button id="pause">Pause</button><button id="recenter" aria-label="Level the camera">Level view</button><select id="destination" aria-label="Go to location"><option value="atrium">Atrium</option><option value="toilets">Toilet World</option><option value="hotel">Hotel</option><option value="tokyo">Tokyo</option></select><a href="archive.html#seance">Séance</a><button id="shift-toggle" type="button" aria-controls="late-shift" aria-expanded="false" hidden>Shift phone</button></nav>
+</style><link rel="stylesheet" href="dream.css?v=pixel-dream-1"><link rel="stylesheet" href="intro.css?v=loader-1"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}</script></head><body><div id="view"></div><nav id="hud"><a href="../home.html">← Desk</a><button id="pause">Pause</button><button id="recenter" aria-label="Level the camera">Level view</button><select id="destination" aria-label="Go to location"><option value="atrium">Atrium</option><option value="toilets">Toilet World</option><option value="hotel">Hotel</option><option value="tokyo">Tokyo</option></select><a href="archive.html#seance">Séance</a><button id="shift-toggle" type="button" aria-controls="late-shift" aria-expanded="false" hidden>Shift phone</button></nav>
 <section id="late-shift" aria-labelledby="shift-title" hidden>
   <h2 id="shift-title">After Hours</h2>
   <small data-shift-room></small>
@@ -33,10 +33,50 @@
   <button type="button" data-tone>Tune out chat</button>
   <p data-shift-status role="status"></p>
 </section><div id="zone">THE ATRIUM</div>
+<div id="sheen" aria-hidden="true"></div>
+<div id="vn-hud" hidden>
+  <div id="vn-hearts" role="img" aria-label="Calm: 3 of 3"><i></i><i></i><i></i></div>
+  <nav id="vn-dock" aria-label="Pocket">
+    <a id="dock-diary" href="archive.html#seance" aria-label="Diary: the séance archive"></a>
+    <button id="dock-map" type="button" aria-label="Map" aria-expanded="false" aria-controls="vn-map"></button>
+    <button id="dock-phone" type="button" aria-label="Shift phone"></button>
+    <button id="dock-cam" type="button" aria-label="Drone camera" aria-pressed="false" hidden></button>
+    <button id="dock-jam" type="button" aria-label="Signal jammer" hidden></button>
+  </nav>
+  <div id="vn-pack" role="img" aria-label="Pack"><span id="pack-n">0/3</span></div>
+  <div id="vn-map" hidden></div>
+</div>
+<section id="vn" aria-label="Dialogue" hidden>
+  <span id="vn-name"></span>
+  <div id="vn-box">
+    <div id="vn-face" aria-hidden="true"></div>
+    <div id="vn-line"><span id="vn-text" aria-hidden="true"></span><span id="vn-more" aria-hidden="true">▼</span><span id="vn-sr" class="sr" role="status"></span></div>
+    <nav id="vn-menu" aria-label="Dialogue menu">
+      <button id="vn-history" type="button">History<kbd>H</kbd></button>
+      <button id="vn-skip" type="button">Skip<kbd>Enter</kbd></button>
+      <button id="vn-auto" type="button" aria-pressed="false">Auto</button>
+      <button id="vn-pixel" type="button" aria-pressed="true">Pixel<kbd>P</kbd></button>
+    </nav>
+  </div>
+</section>
+<button id="mission" type="button" aria-expanded="false"><b id="mission-title">Mission · Dew Engine</b><span id="mission-sub"></span><i class="bar"><i id="mission-bar"></i></i><ul id="mission-list" hidden></ul></button>
+<button id="drone-prompt" type="button" hidden></button>
+<div id="drone-toast" role="status" aria-live="polite" hidden></div>
+<div id="cam-tag" hidden></div>
+<div id="alert-vig" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<section id="vn-log" aria-labelledby="vn-log-title" hidden><div><h2 id="vn-log-title">History</h2><ol id="vn-log-list"></ol><button id="vn-log-close" type="button">Close</button></div></section>
+
 <a id="scopeLink" href="../observatory/index.html" hidden aria-label="Look through lounge telescope and open The Listening Sky observatory">✳ LOOK THROUGH TELESCOPE <small>THE LISTENING SKY · E to open</small></a>
-<div id="intro"><div class="sheet"><p class="eyebrow">CRYNET / MALL WORLD</p><h1>After closing.</h1><p>A familiar place you haven’t been before.</p><p id="introText">Preparing the world…</p><button id="enter" disabled>Enter the mall</button><label><input type="checkbox" id="nightmare"> Human-wall nightmare · optional</label><small>Explore the atrium, hotel, restroom maze and Tokyo night gallery.</small></div></div>
+<div id="intro" class="stage-boot"><div id="bios" aria-hidden="true"><pre id="bios-text"></pre><span id="bios-skip">tap to skip</span></div>
+<div id="os"><div id="os-bg" aria-hidden="true"></div>
+<section class="win" id="win-load" aria-label="Loading"><header><i></i><b>after_closing.exe</b><span class="wb" aria-hidden="true"><u></u><u></u><u></u></span></header><div class="body"><canvas id="logo" class="px" width="22" height="16" aria-hidden="true"></canvas><p class="eyebrow">CRYNET / MALL WORLD</p><h2>Mall World <em>20</em></h2><p class="sub">after closing edition</p><div id="bar" role="progressbar" aria-label="Loading the world" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar-fill"></span><span id="bar-koala"></span></div><p id="bar-pct">0%</p><p id="tip"></p></div></section>
+<section class="win" id="win-warn" role="alertdialog" aria-labelledby="warn-t" hidden><header><i></i><b id="warn-t">Caution</b><span class="wb" aria-hidden="true"><u></u><u></u><u></u></span></header><div class="body"><div class="warnrow"><span class="bang" aria-hidden="true">!</span><p>This is a dream about a mall at night. It is fiction and is not meant to reflect real life.<br><br>There are jump scares: a drone may hunt you, there are flashing lights, and there is an optional wall-of-people nightmare. Take a break if it gets to be too much.<br><br>You can turn the scary parts off on the next screen. Read this properly, okay? Promise?</p></div><button id="warn-ok" type="button" class="btn">OK, promise</button></div></section>
+<section class="win" id="win-menu" aria-label="Start"><header><i></i><b>start</b><span class="wb" aria-hidden="true"><u></u><u></u><u></u></span></header><div class="body"><p class="eyebrow">CRYNET / MALL WORLD</p><h1>After closing.</h1><p class="sub">a familiar place you haven’t been before</p><button id="enter" class="btn go" disabled>Enter the mall</button><fieldset><legend>options</legend><label><input type="checkbox" id="nightmare"><span>Human-wall nightmare <small>optional</small></span></label><label><input type="checkbox" id="drones" checked><span>Drone nightmare <small>a drone hunts the mall. Untick to keep only friendly drones</small></span></label><label><input type="checkbox" id="pixel" checked><span>Pixel-dream look <small>pixels, lavender and a little shimmer</small></span></label></fieldset><small class="hint">Atrium · Hotel · Restroom maze · Tokyo night gallery</small></div></section>
+<div id="say"><span id="say-koala"></span><p id="introText" role="status">Preparing the world…</p></div>
+<footer id="taskbar" aria-hidden="true"><span class="start">START</span><span class="tab">after_closing</span><span class="tab t2">mall_map</span><span class="clock">DAY 1</span></footer></div></div>
 <div id="touch" hidden><div id="move" aria-label="Drag to walk"><i id="thumb"></i></div><div id="look" aria-label="Drag to look"><span>DRAG TO LOOK</span></div></div><a id="credits" href="LICENSE">Credits</a><script>
 function showLoadError(message){var p=document.getElementById('introText');p.textContent=message;document.getElementById('intro').hidden=false;var b=document.getElementById('enter');b.disabled=false;b.textContent='Retry';b.onclick=function(){location.reload()}}
 window.addEventListener('error',function(e){if(e.message&&/webgl context/i.test(e.message))return;showLoadError('The world could not finish loading. '+(e.message||'A required file could not load.'))});
 window.addEventListener('unhandledrejection',function(e){showLoadError('The world could not finish loading. '+String(e.reason&&e.reason.message||e.reason||'Please retry.'))});
-</script><script type="module">import('./engine/main.js?v=after-hours').catch(function(e){showLoadError('Unable to load the world: '+e.message)})</script></body></html>
+</script><script type="module" src="engine/intro.js?v=loader-1"></script><script type="module">import('./engine/main.js?v=after-hours').catch(function(e){showLoadError('Unable to load the world: '+e.message)})</script></body></html>

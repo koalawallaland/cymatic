@@ -1,0 +1,83 @@
+// Optional "pixel dream" look: render the mall at a low resolution, upscale with
+// nearest-neighbour, then snap it to a dithered lavender ramp (a hint of the original
+// colour is kept so the pinks and chartreuse still read).
+import * as THREE from 'three';
+
+const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const FRAG = `
+uniform sampler2D tDiffuse;
+uniform vec2 res;
+varying vec2 vUv;
+const float M[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+float bayer(vec2 p){ivec2 q=ivec2(mod(floor(p),4.));return (M[q.x+q.y*4]+.5)/16.;}
+vec3 ramp(float l){
+  vec3 a=vec3(.075,.06,.13),b=vec3(.22,.16,.33),c=vec3(.47,.35,.58),d=vec3(.78,.67,.86),e=vec3(.97,.90,.97);
+  l=clamp(l,0.,1.)*4.;
+  if(l<1.)return mix(a,b,l);
+  if(l<2.)return mix(b,c,l-1.);
+  if(l<3.)return mix(c,d,l-2.);
+  return mix(d,e,l-3.);
+}
+void main(){
+  gl_FragColor=vec4(texture2D(tDiffuse,vUv).rgb,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  vec3 c=gl_FragColor.rgb;
+  float t=bayer(vUv*res);
+  float lum=dot(c,vec3(.299,.587,.114));
+  vec3 base=ramp(floor(lum*5.+t)/5.);
+  vec3 keep=floor(c*4.+t)/4.;
+  vec3 col=mix(base,keep,.28);
+  float v=length(vUv-.5)*1.25;
+  col*=1.-.38*v*v;
+  gl_FragColor=vec4(col,1.);
+}`;
+
+export function createPixelDream(renderer, scene, camera, { mobile = false } = {}) {
+  let on = true;
+  let target = null;
+  const half = renderer.capabilities.isWebGL2 &&
+    (renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float'));
+  const material = new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  const quadScene = new THREE.Scene();
+  quadScene.add(quad);
+  const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  function resize() {
+    // One low-res pixel is roughly 1/200 (phones) or 1/260 (desktop) of the short side.
+    const size = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 200 : 260)));
+    const w = Math.max(64, Math.ceil(innerWidth / size));
+    const h = Math.max(64, Math.ceil(innerHeight / size));
+    if (target) target.dispose();
+    target = new THREE.WebGLRenderTarget(w, h, {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      generateMipmaps: false,
+      type: half ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    });
+    material.uniforms.tDiffuse.value = target.texture;
+    material.uniforms.res.value.set(w, h);
+  }
+  resize();
+
+  return {
+    get enabled() { return on; },
+    set enabled(value) { on = Boolean(value); },
+    resize,
+    render() {
+      if (!on) { renderer.render(scene, camera); return; }
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(quadScene, quadCamera);
+    },
+  };
+}
