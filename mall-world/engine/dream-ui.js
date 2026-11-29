@@ -23,7 +23,7 @@ const SCENES = {
 const PLACES = { atrium: 'Atrium', toilets: 'Toilet World', hotel: 'Hotel', tokyo: 'Tokyo' };
 const EMPTY_HEART = { p: '#4a3d57', w: '#4a3d57' };
 
-export function mountDreamUI({ room, getLoad, pause, scopeLink }) {
+export function mountDreamUI({ room, getLoad, pause, scopeLink, relay }) {
   const $ = (id) => document.getElementById(id);
   const vn = $('vn'), who = $('vn-name'), text = $('vn-text'), more = $('vn-more'), sr = $('vn-sr');
   const log = $('vn-log'), logList = $('vn-log-list');
@@ -33,7 +33,7 @@ export function mountDreamUI({ room, getLoad, pause, scopeLink }) {
 
   $('vn-face').append(spriteCanvas(KOALA));
   hearts.forEach((h) => { h.append(spriteCanvas(HEART)); h.append(spriteCanvas(HEART, EMPTY_HEART)); });
-  for (const [id, rows] of [['dock-diary', ICONS.diary], ['dock-map', ICONS.map], ['dock-phone', ICONS.phone]]) {
+  for (const [id, rows] of [['dock-diary', ICONS.diary], ['dock-map', ICONS.map], ['dock-phone', ICONS.phone], ['dock-cam', ICONS.cam], ['dock-jam', ICONS.jam], ['vn-pack', ICONS.drone]]) {
     $(id).prepend(spriteCanvas(rows));
   }
 
@@ -66,14 +66,15 @@ export function mountDreamUI({ room, getLoad, pause, scopeLink }) {
       if (typed >= line.length) settle();
     }, 28);
   }
-  function show(key) {
-    scene = SCENES[key];
+  function play(next) {
+    scene = next;
     if (!scene) return;
     index = 0;
     who.textContent = scene.who;
     vn.hidden = false;
     say();
   }
+  const show = (key) => play(SCENES[key]);
   function advance() {
     if (vn.hidden || !scene) return;
     if (typing) { settle(); return; }
@@ -121,17 +122,25 @@ export function mountDreamUI({ room, getLoad, pause, scopeLink }) {
     map.hidden = !map.hidden;
     $('dock-map').setAttribute('aria-expanded', String(!map.hidden));
   });
-  map.replaceChildren(...Object.entries(PLACES).map(([key, label]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = label;
-    b.addEventListener('click', () => {
-      $('destination').value = key;
-      $('destination').dispatchEvent(new Event('change'));
-      map.hidden = true;
-      $('dock-map').setAttribute('aria-expanded', 'false');
-    });
-    return b;
-  }));
+  function buildMap() {
+    map.replaceChildren(...Object.entries(PLACES).map(([key, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const open = !relay || relay.can(key);
+      b.textContent = open ? label : label + ' · needs ' + relay.need(key) + ' drone' + (relay.need(key) > 1 ? 's' : '');
+      b.setAttribute('aria-disabled', String(!open));
+      b.addEventListener('click', () => {
+        if (!open) return;
+        $('destination').value = key;
+        $('destination').dispatchEvent(new Event('change'));
+        map.hidden = true;
+        $('dock-map').setAttribute('aria-expanded', 'false');
+      });
+      return b;
+    }));
+  }
+  buildMap();
+  $('dock-map').addEventListener('click', buildMap);
 
   document.addEventListener('keydown', (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -144,6 +153,7 @@ export function mountDreamUI({ room, getLoad, pause, scopeLink }) {
 
   return {
     show,
+    speak: (who, lines) => play({ who, lines }),
     update(active, dt = 0) {
       if (active && hud.hidden) hud.hidden = false;
       const here = room();

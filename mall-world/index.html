@@ -40,7 +40,10 @@
     <a id="dock-diary" href="archive.html#seance" aria-label="Diary: the séance archive"></a>
     <button id="dock-map" type="button" aria-label="Map" aria-expanded="false" aria-controls="vn-map"></button>
     <button id="dock-phone" type="button" aria-label="Shift phone"></button>
+    <button id="dock-cam" type="button" aria-label="Drone camera" aria-pressed="false" hidden></button>
+    <button id="dock-jam" type="button" aria-label="Signal jammer" hidden></button>
   </nav>
+  <div id="vn-pack" role="img" aria-label="Pack"><span id="pack-n">0/3</span></div>
   <div id="vn-map" hidden></div>
 </div>
 <section id="vn" aria-label="Dialogue" hidden>
@@ -56,10 +59,15 @@
     </nav>
   </div>
 </section>
+<button id="drone-prompt" type="button" hidden></button>
+<div id="drone-toast" role="status" aria-live="polite" hidden></div>
+<div id="cam-tag" hidden></div>
+<div id="alert-vig" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
 <section id="vn-log" aria-labelledby="vn-log-title" hidden><div><h2 id="vn-log-title">History</h2><ol id="vn-log-list"></ol><button id="vn-log-close" type="button">Close</button></div></section>
 
 <a id="scopeLink" href="../observatory/index.html" hidden aria-label="Look through lounge telescope and open The Listening Sky observatory">✳ LOOK THROUGH TELESCOPE <small>THE LISTENING SKY · E to open</small></a>
-<div id="intro"><div class="sheet"><p class="eyebrow">CRYNET / MALL WORLD</p><h1>After closing.</h1><p>A familiar place you haven’t been before.</p><p id="introText">Preparing the world…</p><button id="enter" disabled>Enter the mall</button><label><input type="checkbox" id="nightmare"> Human-wall nightmare · optional</label><label><input type="checkbox" id="pixel" checked> Pixel-dream look · pixels, lavender and a little shimmer</label><small>Explore the atrium, hotel, restroom maze and Tokyo night gallery.</small></div></div>
+<div id="intro"><div class="sheet"><p class="eyebrow">CRYNET / MALL WORLD</p><h1>After closing.</h1><p>A familiar place you haven’t been before.</p><p id="introText">Preparing the world…</p><button id="enter" disabled>Enter the mall</button><label><input type="checkbox" id="nightmare"> Human-wall nightmare · optional</label><label><input type="checkbox" id="drones" checked> Drone nightmare · a drone hunts the mall (untick to keep only friendly drones)</label><label><input type="checkbox" id="pixel" checked> Pixel-dream look · pixels, lavender and a little shimmer</label><small>Explore the atrium, hotel, restroom maze and Tokyo night gallery.</small></div></div>
 <div id="touch" hidden><div id="move" aria-label="Drag to walk"><i id="thumb"></i></div><div id="look" aria-label="Drag to look"><span>DRAG TO LOOK</span></div></div><a id="credits" href="LICENSE">Credits</a><script>
 function showLoadError(message){var p=document.getElementById('introText');p.textContent=message;document.getElementById('intro').hidden=false;var b=document.getElementById('enter');b.disabled=false;b.textContent='Retry';b.onclick=function(){location.reload()}}
 window.addEventListener('error',function(e){if(e.message&&/webgl context/i.test(e.message))return;showLoadError('The world could not finish loading. '+(e.message||'A required file could not load.'))});
