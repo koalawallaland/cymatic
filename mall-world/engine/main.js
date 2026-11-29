@@ -6,6 +6,8 @@ import {createPixelDream} from './pixel-dream.js';
 import {mountDreamUI} from './dream-ui.js';
 import {mountPortraits} from './portraits.js';
 import {mountDrones} from './drones.js';
+import {mountMission} from './mission.js';
+import {mountMycelium} from './mycelium.js';
 const $=id=>document.getElementById(id);let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'default'})}catch(e){$('introText').textContent='This browser could not start 3D graphics. Try opening in Safari with WebGL available.';$('enter').disabled=true;throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1:1.5));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMappingExposure=1.25;$('view').append(renderer.domElement);
@@ -30,7 +32,10 @@ const shift = mountLateShift({ scene, room, travel });
 const scopeLink=$('scopeLink');
 let drones=null;
 const dream=mountDreamUI({room,getLoad:()=>Math.max(shift.load,[0,34,67,100][drones?Math.min(3,drones.hits):0]),pause,scopeLink,relay:{can:z=>!drones||drones.relayOpen(z),need:z=>drones?drones.relayNeed(z):0}});
-drones=mountDrones({scene,world,player,camera,room,speak:dream.speak,travel});
+let myc=null;
+drones=mountDrones({scene,world,player,camera,room,speak:dream.speak,travel,onEvent:n=>myc&&myc.onEvent(n)});
+const mission=mountMission({scene,world,player,speak:dream.speak,say:drones.say});
+myc=mountMycelium({scene,player,speak:dream.speak,drones,mission});
 const dronesBox=$('drones');const syncDrones=()=>drones.setEnemies(dronesBox.checked);dronesBox.addEventListener('change',syncDrones);syncDrones();
 // Only the local physical telescope (not the entire gallery) opens the observatory.
 const scopeDistance=()=>Math.hypot(player.pos.x-world.telescope.position.x,player.pos.z-world.telescope.position.z);
@@ -72,7 +77,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 const clock=new THREE.Clock();let lastZone='';
 let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){player.update(dt);world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 scopeLink.hidden=!scopeNear();
-drones.update(active,dt,clock.elapsedTime);drones.applyCamera();
+drones.update(active,dt,clock.elapsedTime);mission.update(active,dt,clock.elapsedTime);myc.update(active,dt,clock.elapsedTime);drones.applyCamera();
 light.position.copy(camera.position);let zone=player.pos.z< -24?'TOKYO / NIGHT GALLERY':player.pos.x>16?'TOILET WORLD':player.pos.x< -16?'HOTEL LOBBY':'THE ATRIUM';if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);shift.update(active,dt);dream.update(active,dt);pixel.render()}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look. Tap Shift phone for jobs.':'WASD to walk. Mouse to look. Q opens the Shift phone. Escape pauses and releases the mouse.';
 

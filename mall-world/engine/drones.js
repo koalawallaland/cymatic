@@ -81,7 +81,7 @@ function segHitsBox(ax, az, bx, bz, c) {
   return true;
 }
 
-export function mountDrones({ scene, world, player, camera, room, speak, travel }) {
+export function mountDrones({ scene, world, player, camera, room, speak, travel, onEvent = () => {} }) {
   const $ = (id) => document.getElementById(id);
   const owned = new Set(); const taken = new Set(); const parts = { scrap: 0, resin: 0, keycap: 0 };
   try {
@@ -92,7 +92,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel 
   } catch (e) { /* storage is optional */ }
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ owned: [...owned], taken: [...taken], parts })); } catch (e) { /* optional */ } };
 
-  let enemiesOn = true, camMode = 0, hits = 0, calmFor = 0, playTime = 0, tokyoTime = 0, jamCool = 0, toastTimer = 0;
+  let warned = false, enemiesOn = true, camMode = 0, hits = 0, calmFor = 0, playTime = 0, tokyoTime = 0, jamCool = 0, toastTimer = 0;
   const capacity = () => BASE_PACK + [...owned].reduce((n, k) => n + KINDS[k].cap, 0);
   const carried = () => parts.scrap + parts.resin + parts.keycap;
 
@@ -194,7 +194,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel 
   function startScare() {
     enemy.state = 'window'; enemy.t = 0; enemy.mesh.visible = true; enemy.alert = 0; enemy.stun = 0;
     enemy.mesh.position.set(0, 3.4, -56.2); enemy.yaw = Math.PI; enemy.mesh.rotation.y = Math.PI;
-    setGlow(enemy.mesh, '#ff3b6b');
+    setGlow(enemy.mesh, '#ff3b6b'); onEvent('scare-start');
     speak('viewer_01', ['do you hear that? something is humming at the glass.', 'it’s looking at you. it was always going to look at you.']);
   }
   function spawnPatrol(speakLine) {
@@ -224,6 +224,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel 
     if (enemy.state === 'hold') { enemy.state = 'patrol'; m.visible = true; }
     if (enemy.state === 'off') {
       if (active && room() === 'tokyo') tokyoTime += dt;
+      if (tokyoTime > 1.5 && !warned) { warned = true; onEvent('scare-soon'); }
       if (tokyoTime > 5) startScare(); else if (playTime > 180) { spawnPatrol(true); }
       return;
     }
@@ -322,6 +323,9 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel 
 
   return {
     get hits() { return hits; },
+    get enemy() { return { visible: enemy.mesh.visible && enemy.state !== 'off', x: enemy.mesh.position.x, z: enemy.mesh.position.z, state: enemy.state }; },
+    heal() { if (hits > 0 && hits < 3) { hits -= 1; calmFor = 0; return true; } return false; },
+    say,
     get count() { return owned.size; },
     setEnemies(value) { enemiesOn = Boolean(value); },
     relayNeed: (zone) => RELAY_NEED[zone] ?? 0,

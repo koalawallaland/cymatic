@@ -43,7 +43,8 @@ export function mountDreamUI({ room, getLoad, pause, scopeLink, relay }) {
   const clearTimers = () => { clearInterval(timer); clearTimeout(hideTimer); timer = 0; hideTimer = 0; };
   const isLast = () => !scene || index >= scene.lines.length - 1;
 
-  function hide() { clearTimers(); typing = false; vn.hidden = true; }
+  let prio = false;
+  function hide() { clearTimers(); typing = false; vn.hidden = true; prio = false; }
   function settle() {
     clearInterval(timer);
     typing = false;
@@ -153,11 +154,11 @@ export function mountDreamUI({ room, getLoad, pause, scopeLink, relay }) {
 
   return {
     show,
-    speak: (who, lines) => play({ who, lines }),
+    speak: (who, lines) => { play({ who, lines }); prio = true; },
     update(active, dt = 0) {
       if (active && hud.hidden) hud.hidden = false;
       const here = room();
-      if (active && here !== lastRoom) { lastRoom = here; show(here); }
+      if (active && here !== lastRoom) { lastRoom = here; if (!(prio && !vn.hidden)) show(here); }
       document.body.classList.toggle('scope-near', !scopeLink.hidden);
       tick += dt;
       if (tick > 0.25) {
