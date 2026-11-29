@@ -1,19 +1,24 @@
 import {createReturnRun} from './boba-return.mjs';
-import {buildBoba} from './boba-renderer.mjs?v=9';
+import {createFetchRun} from './boba-fetch.mjs?v=1';
+import {buildBoba} from './boba-renderer.mjs?v=10';
 export function initAR({onPet,onPaw,onFetch}){
  const $=id=>document.getElementById(id);
  const dialog=$('boba-ar'),launch=$('boba-ar-launch'),video=$('boba-ar-video'),world=$('boba-ar-world'),dog=$('boba-ar-dog'),hint=$('boba-ar-hint'),size=$('boba-ar-size');
  if(!dialog||!launch)return null;
  let rig=null,loading=null,stream=null,generation=0,placing=false,petStart=null,lastPet=0,priorFocus=null,open=false;
- const run=createReturnRun(world,dog), floor=$('boba-floor'), fetchButton=$('boba-ar-fetch');
+ const portraitRun=createReturnRun(world,dog), fetchRun=createFetchRun(world,dog,()=>rig), floor=$('boba-floor'), fetchButton=$('boba-ar-fetch');
  let throwing=false;
+ const run={stop(){fetchRun.stop();portraitRun.stop();}};
  function cancelThrow(){throwing=false;fetchButton.setAttribute('aria-pressed','false');world.classList.remove('aim-throw');run.stop();}
  function toss(x,y){
    cancelThrow();onFetch();
-   const returned=run.play(x,y,()=>say('Boba brought his tennis ball back. Give him a stroke!'));
+   const back=()=>say('Boba brought his tennis ball back. Give him a stroke!');
+   const returned=fetchRun.play(x,y,back)||portraitRun.play(x,y,back);
    say(returned?'Here comes Boba with his ball!':'Boba fetched the tennis ball!');
  }
- floor.hidden=!floor.relList?.supports?.('ar');
+ const arOK=!!floor.relList?.supports?.('ar'),ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ floor.hidden=!(arOK||ios);
+ const floorNote=$('boba-floor-note');if(floorNote)floorNote.hidden=arOK||!ios;
  floor.addEventListener('click',()=>{cancelThrow();stopCamera();say('Welcome back. You can pet Boba here.');});
  const say=t=>{hint.textContent=t};
  function stopCamera(){generation++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;world.dataset.camera='off';}

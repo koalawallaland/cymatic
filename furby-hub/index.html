@@ -678,6 +678,7 @@
       <div class="boba-ar-controls">
         <p id="boba-ar-hint" role="status" aria-live="polite">Preview mode. Turn on the camera with a grown-up.</p>
         <a id="boba-floor" rel="ar" href="boba-floor.usdz" hidden><img src="boba-front.webp" alt="">Place 3D Boba on my floor</a>
+        <small id="boba-floor-note" hidden>On iPad Chrome this button may only download the model. If it does, open this page in Safari and tap it again.</small>
         <div class="boba-ar-actions"><button type="button" id="boba-ar-camera">📷 Camera on/off</button><button type="button" id="boba-ar-place" aria-pressed="false">📍 Move Boba</button><button type="button" id="boba-ar-center">↺ Center</button><button type="button" id="boba-ar-turn" disabled>↷ Turn Boba</button></div>
         <label class="boba-size-label">Boba's size <input id="boba-ar-size" type="range" min="30" max="75" value="58"></label>
         <div class="boba-ar-actions"><button class="main" type="button" id="boba-ar-pet">💗 Pet</button><button type="button" id="boba-ar-paw">🐾 Paw</button><button type="button" id="boba-ar-fetch">🎾 Fetch</button></div>
@@ -1518,7 +1519,7 @@ if (!navigator.bluetooth){
 log('Ready. Furby Connect: press Connect. Furby Boom: press Wake him up.');
 </script>
 <script src="tv.js"></script>
-<script type="module" src="boba-chat.mjs?v=9"></script>
+<script type="module" src="boba-chat.mjs?v=10"></script>
 <script>
 (() => {
   const toggle = document.getElementById("window-motion");
