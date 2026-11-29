@@ -319,9 +319,12 @@ main:not([data-koemode="lyric"]) .only-lyric,main:not([data-koevoice="koala"]) .
     </div>
     <section id="instax" class="koe-instax" data-panel="play" aria-label="Instax phrase">
       <div class="instax-paper"><canvas width="180" height="112" aria-hidden="true"></canvas><span class="instax-caption">Instax print</span></div>
-      <button type="button" id="instax-play">Play phrase</button>
-      <button type="button" id="instax-practice">Practice</button>
+      <button type="button" id="instax-refresh">Print my phrase</button>
+      <button type="button" id="instax-play">▶ Play phrase</button>
+      <label class="instax-speed">Speed <select id="instax-speed"><option value="0.5">Slow · ½</option><option value="0.75">Gentle · ¾</option><option value="1" selected>Normal</option></select></label>
+      <button type="button" id="instax-practice">Practice with lights</button>
       <button type="button" id="instax-stop" hidden>Stop phrase</button>
+      <progress id="instax-progress" value="0" max="1" aria-label="Phrase progress"></progress>
       <p id="instax-status" role="status"></p>
     </section>
     <details class="keys-help" data-panel="play"><summary>⌨ Keyboard shortcuts</summary><p class="key-help" id="key-help">Tab to the keys, use ← / → to choose a note, and hold Space or Enter to play. Home / End go to the first / last key. Z / X shift the octave.</p></details>
@@ -1139,6 +1142,14 @@ const phraseStatus = document.getElementById('instax-status');
 const playPhraseButton = document.getElementById('instax-play');
 const practiceButton = document.getElementById('instax-practice');
 const stopPhraseButton = document.getElementById('instax-stop');
+const phraseProgress = document.getElementById('instax-progress');
+const phraseSpeed = document.getElementById('instax-speed');
+const refreshPhraseButton = document.getElementById('instax-refresh');
+function showPrintStep(index) {
+  drawPrint(instax.querySelector('canvas'), printedNotes, index);
+  phraseProgress.max = printedNotes.length;
+  phraseProgress.value = Math.max(0, index);
+}
 let { notes: printedNotes, demo: demoPrint } = readPhrase();
 let phraseMode = null, phraseTimer, phraseStep = 0, previousOctave = 0, cueKey;
 let phraseRun = 0;
@@ -1163,6 +1174,9 @@ function stopPhrase(message = '') {
   S.oct = previousOctave;
   renderKeyboard();
   stopPhraseButton.hidden = true;
+  phraseSpeed.disabled = false;
+  refreshPhraseButton.disabled = false;
+  showPrintStep(phraseStep);
   phraseStatus.textContent = message;
 }
 
@@ -1171,6 +1185,7 @@ function showPracticeNote() {
   S.oct = note.octave;
   renderKeyboard();
   setCue(note.key);
+  showPrintStep(phraseStep);
   phraseStatus.textContent = `Play ${noteName(note.key + note.octave * 12)} · ${phraseStep + 1} of ${printedNotes.length}`;
 }
 
@@ -1191,12 +1206,12 @@ function playManualNote(key, legato) {
   const correct = phraseMode === 'practice' && key === expected.key && S.oct === expected.octave;
   noteOn(key, legato);
   if (phraseMode === 'practice') {
-    if (correct) {
-      // Advance after release so the next octave cannot change the note being held.
-      setCue(key);
-      practiceHeld = true;
-    }
-    keyRects.get(cueKey)?.classList.add('instax-cue');
+    // Only the final held key can complete this step when released.
+    practiceHeld = correct;
+    phraseStatus.textContent = correct
+      ? `${noteName(key + S.oct * 12)} ✓ · release for the next note`
+      : `Try the glowing ${noteName(expected.key + expected.octave * 12)} key · ${phraseStep + 1} of ${printedNotes.length}`;
+    setCue(expected.key);
   }
 }
 
@@ -1226,6 +1241,9 @@ function preparePhrase(mode) {
   previousOctave = S.oct;
   phraseMode = mode;
   phraseStep = 0;
+  showPrintStep(0);
+  phraseSpeed.disabled = true;
+  refreshPhraseButton.disabled = true;
   stopPhraseButton.hidden = false;
   document.getElementById('easy-notes').scrollIntoView({ block: 'center' });
   return ++phraseRun;
@@ -1242,9 +1260,10 @@ playPhraseButton.addEventListener('click', async () => {
     return;
   }
   if (run !== phraseRun) return;
+  const speed = Number(phraseSpeed.value);
   const origin = performance.now();
   function waitUntil(at, action) {
-    phraseTimer = setTimeout(action, Math.max(0, origin + at - performance.now()));
+    phraseTimer = setTimeout(() => { if (run === phraseRun) action(); }, Math.max(0, origin + at / speed - performance.now()));
   }
   function playStep() {
     const note = printedNotes[phraseStep];
@@ -1252,6 +1271,7 @@ playPhraseButton.addEventListener('click', async () => {
     renderKeyboard();
     noteOn(note.key, false);
     setCue(note.key);
+    showPrintStep(phraseStep);
     phraseStatus.textContent = `${noteName(note.key + note.octave * 12)} · ${phraseStep + 1} of ${printedNotes.length}`;
     waitUntil(note.at + note.length, () => {
       noteOff();
@@ -1274,10 +1294,19 @@ stopPhraseButton.addEventListener('click', () => {
   playPhraseButton.focus({ preventScroll: true });
 });
 function renderPrint() {
-  drawPrint(instax.querySelector('canvas'), printedNotes);
+  showPrintStep(-1);
   instax.querySelector('.instax-caption').textContent = demoPrint ? 'Demo print' : 'Your phrase';
   phraseStatus.textContent = 'Watch the keys light up, or practice one note at a time.';
 }
+refreshPhraseButton.addEventListener('click', () => {
+  stopPhrase();
+  phraseCapture.flush();
+  ({ notes: printedNotes, demo: demoPrint } = readPhrase());
+  renderPrint();
+  phraseStatus.textContent = demoPrint
+    ? 'Play a few notes first. The demo is ready to try.'
+    : 'Fresh print ready. Play it back or follow the glowing keys.';
+});
 renderPrint();
 if (location.hash === '#instax') {
   requestAnimationFrame(() => playPhraseButton.focus({ preventScroll: true }));

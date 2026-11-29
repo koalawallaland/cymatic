@@ -76,3 +76,62 @@
   stroke-width: 3;
   filter: drop-shadow(0 0 4px #de83ff);
 }
+
+/* A narrow paper path and a slow feed keep the print attached to the slot. */
+.underdesk-printer .instax-paper {
+  width: 68%;
+  left: 16%;
+  bottom: 63%;
+  padding: 4% 4% 8%;
+  animation: none;
+}
+.underdesk-printer .instax-paper.is-printing { animation: instax-feed 1.2s cubic-bezier(.2,.65,.3,1) both; }
+@keyframes instax-feed {
+  from { transform: translateY(65%); clip-path: inset(65% 0 0); }
+  to { transform: translateY(0); clip-path: inset(0); }
+}
+.instax-body:focus-visible,.instax-paper:focus-visible {
+  outline: 3px solid #edff9e;
+  outline-offset: 4px;
+}
+.koe-instax {
+  padding: .8rem;
+  border: 1px solid #d6a6c155;
+  border-radius: 16px;
+  background: linear-gradient(135deg,#64354b22,#8e75a715);
+}
+.koe-instax button,.koe-instax select { min-height: 44px; }
+.instax-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font: inherit;
+  font-size: .85rem;
+}
+.instax-speed select {
+  color: inherit;
+  background: transparent;
+  border: 1px solid #bd8eaa;
+  border-radius: 10px;
+  padding: .35rem;
+}
+#instax-progress {
+  flex-basis: 100%;
+  width: 100%;
+  height: 6px;
+  accent-color: #b178b3;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#instax-progress::-webkit-progress-bar { background: #987a8c26; }
+#instax-progress::-webkit-progress-value { background: #b178b3; }
+.koe-instax [role=status] { margin: .2rem 0 0; min-height: 2.6em; }
+@media (max-width:520px) {
+  .koe-instax { gap: .5rem; }
+  .koe-instax button { flex: 1 1 40%; }
+  .instax-speed { flex: 1 1 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .underdesk-printer .instax-paper.is-printing { animation: none; }
+}

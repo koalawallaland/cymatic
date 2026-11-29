@@ -52,7 +52,7 @@ export function createPhraseCapture() {
   };
 }
 
-export function drawPrint(canvas, notes) {
+export function drawPrint(canvas, notes, activeIndex = -1) {
   const context = canvas.getContext('2d');
   const { width, height } = canvas;
   const end = notes.at(-1).at + notes.at(-1).length;
@@ -65,8 +65,12 @@ export function drawPrint(canvas, notes) {
   for (let y = 12; y < height; y += row) context.fillRect(0, y, width, 1);
   notes.forEach((note, index) => {
     const y = (height / 2) + ((high + low) / 2 - pitches[index]) * row;
-    context.fillStyle = ['#ffc5df', '#c5b8ff', '#b0e6d8'][index % 3];
+    context.fillStyle = index === activeIndex ? '#edff9e' : ['#ffc5df', '#c5b8ff', '#b0e6d8'][index % 3];
     context.fillRect(8 + note.at / end * (width - 16), y - row / 4,
       Math.max(2, note.length / end * (width - 16)), Math.max(2, row / 2));
   });
+  if (activeIndex >= 0 && activeIndex < notes.length) {
+    context.fillStyle = '#edff9e';
+    context.fillRect(8 + notes[activeIndex].at / end * (width - 16), 0, 1, height);
+  }
 }

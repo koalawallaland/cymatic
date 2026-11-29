@@ -8,6 +8,9 @@ button.addEventListener('click', () => {
   drawPrint(paper.querySelector('canvas'), phrase.notes);
   paper.querySelector('.instax-caption').textContent = phrase.demo ? 'Play demo' : 'Play phrase';
   paper.hidden = false;
+  paper.classList.remove('is-printing');
+  void paper.offsetWidth;
+  paper.classList.add('is-printing');
   button.setAttribute('aria-expanded', 'true');
   paper.focus({ preventScroll: true });
 });
