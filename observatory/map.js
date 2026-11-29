@@ -43,7 +43,7 @@ $('vel-site').onchange=()=>{velocity.setUrl(velURL());toggle('velocity',true);to
 radar.on('tileload',()=>{if(!radarHealthy){radarHealthy=true;health('radar','ok','Tiles loaded');count('radar','IEM')}});radar.on('tileerror',()=>{if(!radarHealthy)health('radar','bad','Tiles unavailable')});
 for(const [id,layer] of [['velocity',velocity],['cloud',cloud]]){layer.on('tileload',()=>{if(status[id]?.state!=='ok'){health(id,'ok','Tiles loaded');count(id,id==='velocity'?$('vel-site').value:'IR')}});layer.on('tileerror',()=>{if(status[id]?.state!=='ok'){health(id,'bad','Tiles unavailable');count(id,'—')}})}
 function refreshRadar(){radarHealthy=false;health('radar','wait',enabled.radar?'Checking tiles':'Layer off');radar.setUrl(radarBase+'?v='+Math.floor(now()/300000));for(const [id,layer,url] of [['velocity',velocity,velURL],['cloud',cloud,cloudURL]]){health(id,'wait',enabled[id]?'Checking tiles':'Layer off');if(enabled[id])layer.setUrl(url())}}
-function focus(id){sector=id;const s=sectors[id];document.querySelectorAll('[data-region]').forEach(b=>b.classList.toggle('active',b.dataset.region===id));$('map-sector').textContent=s.name+' SECTOR';if(s.bounds)map.fitBounds(s.bounds,{padding:[20,35],animate:false});else map.setView(s.center,map.getSize().x>=1024?2:1,{animate:false})}
+function focus(id){sector=id;const s=sectors[id];document.querySelectorAll('[data-region]').forEach(b=>b.classList.toggle('active',b.dataset.region===id));$('map-sector').textContent=s.name+' SECTOR';if(s.bounds){const size=map.getSize(),mini=embedded&&size.x<=160&&size.y<=130;map.fitBounds(s.bounds,{padding:mini?[4,10]:[20,35],animate:false})}else map.setView(s.center,map.getSize().x>=1024?2:1,{animate:false})}
 document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>focus(b.dataset.region));
 $('basemap').onclick=()=>{satellite=!satellite;map.removeLayer(satellite?dark:sat);if(!satellite)basemapFailures=0;(satellite?sat:dark).addTo(map);(satellite?sat:dark).bringToBack();$('basemap').textContent=satellite?'Dark view':'Satellite view'};
 $('layers-jump').onclick=()=>$('layers').scrollIntoView({behavior:'smooth'});$('clear').onclick=()=>{selected=null;$('inspector').innerHTML='<div class="chip">NO TARGET SELECTED</div><div class="title">Select a signal on the map</div><p class="hint">Choose a marker or an item in the activity feed.</p>'};
@@ -125,7 +125,22 @@ if(embedded){
   $('desk-layers').onclick=()=>showDeskPanel('layers');
   $('desk-activity').onclick=()=>showDeskPanel('activity');
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.documentElement.dataset.deskPanel)showDeskPanel('');else if(parent!==window)parent.postMessage({type:'world-pulse:desk'},location.origin)}});
-  if(window.ResizeObserver)new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
+  const isMini=()=>innerWidth<=160&&innerHeight<=130;
+  let miniViewport=isMini(), expandedView=null;
+  function resizeDeskMap(){
+    if(!map._loaded)return;
+    const nextMini=isMini();
+    // Preserve a user's expanded map view while using a sector overview in the thumbnail.
+    if(nextMini&&!miniViewport)expandedView={center:map.getCenter(),zoom:map.getZoom()};
+    map.invalidateSize({pan:false});
+    if(nextMini!==miniViewport){
+      miniViewport=nextMini;
+      if(!nextMini&&expandedView)map.setView(expandedView.center,expandedView.zoom,{animate:false});
+      else focus(sector);
+    }
+  }
+  if(window.ResizeObserver)new ResizeObserver(resizeDeskMap).observe($('map'));
+  window.addEventListener('resize',resizeDeskMap);
 }
 focus('coast');renderWeather();renderMarine();renderMag();drawHealth();drawFlags();refresh();
 setInterval(()=>{if(!document.hidden)loadQuakes()},60000);

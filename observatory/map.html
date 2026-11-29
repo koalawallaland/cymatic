@@ -50,6 +50,32 @@
   .desk-embed .maptop .buttons button{font-size:10px;padding:5px}
   .desk-embed #basemap,.desk-embed #refresh{display:none}
 }
+@media(max-height:310px) and (min-width:161px){
+  .desk-embed[data-desk-panel="layers"] .left,.desk-embed[data-desk-panel="activity"] .right{display:block!important;position:relative!important;flex:0 0 45%;min-height:0;overflow:auto;z-index:700;border-top:1px solid var(--line)}
+}
+/* Small desk thumbnail: the map layers remain mounted; the desk handles expansion. */
+@media(max-width:160px) and (max-height:130px){
+  .desk-embed .hud,.desk-embed .left,.desk-embed .right,.desk-embed .maptop,.desk-embed .mapcorner,.desk-embed .leaflet-control-zoom{display:none!important}
+  .desk-embed .mapwrap{min-height:0!important;height:100%!important;flex:1}
+  .desk-embed .work{display:flex;flex-direction:column;height:100%;min-height:0!important}
+  .desk-embed .map-icon{transform:scale(.37);transform-origin:center;box-shadow:none;font-size:0;border-radius:50%;background:currentColor}
+  .desk-embed .map-icon.small{transform:scale(.32)}
+  .desk-embed .map-icon.review{outline-width:1px;outline-offset:1px}
+  .desk-embed .cluster-icon{transform:scale(.42);transform-origin:center;box-shadow:0 0 8px #ff727e77}
+  .desk-embed .air-icon{transform:scale(.55)!important}
+  .desk-embed .pulse-ring{animation:none;opacity:.45}
+  .desk-embed .leaflet-control-attribution{font-size:7px!important;line-height:1.05;max-width:100%;padding:1px 2px;white-space:normal}
+  .desk-embed .mapfail{padding:3px;font-size:8px;line-height:1.1;display:grid;place-content:center;text-align:center}
+}
+/* Keep the expanded mobile HUD from spilling labels into the next metric. */
+.desk-embed .metric{min-width:104px;overflow:hidden}
+.desk-embed .metric small{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:520px){
+  .desk-embed .maptop{gap:4px}
+  .desk-embed .maptop .buttons button{font-size:10px;min-height:34px;}
+  .desk-embed .maptag{max-width:100%;font-size:10px}
+  .desk-embed .mapcorner{font-size:9px;line-height:1.25;padding:4px 6px}
+}
 </style>
 <script>if(new URLSearchParams(location.search).get('desk')==='1')document.documentElement.classList.add('desk-embed');</script>
 </head>
@@ -79,5 +105,5 @@
 </aside></main><footer class="footer"><span>PUBLIC OBSERVATIONS ONLY · No UAP detection, earthquake prediction, or inferred base coordinates.</span><span id="clock">—</span></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="map.js?v=20261129-overlay" defer></script>
+<script src="map.js?v=20261129-quiet-dock" defer></script>
 </body></html>
