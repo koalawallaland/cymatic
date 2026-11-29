@@ -5,3 +5,27 @@
 
 
 .background-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:16px 0 0;color:#bba7c2;font:600 10px/1.5 ui-monospace,monospace;letter-spacing:.09em}.eye-lock{color:#ffd0ec;background:#4c2546;border:1px solid #8e497c;border-radius:4px;padding:5px 8px}.presets{margin-top:8px}.thumbs{grid-template-columns:repeat(2,minmax(0,180px));justify-content:center}.thumbs button{font-size:11px}
+
+/* A quiet permanent dedication, separate from the original SERAPH editions. */
+.memorial-layout{background:radial-gradient(ellipse at 0 0,#573749,#30232f 65%);border-color:#996477;align-items:start}
+.memorial-paper{margin:0;background:#f7e6e8;min-width:0}
+.memorial-art{position:relative;overflow:hidden;isolation:isolate}
+.memorial-art img{height:auto}
+.memorial-sheen{position:absolute;inset:0;clip-path:circle(32.4% at 50% 48.6%);pointer-events:none;overflow:hidden}
+.memorial-sheen:after{content:'';position:absolute;inset:-40%;background:linear-gradient(112deg,transparent 41%,#fff8 49%,#fff2 54%,transparent 61%);transform:translateX(-70%);opacity:0}
+#memorial:not([hidden]) .memorial-art[data-shimmer=on] .memorial-sheen:after{animation:memorial-light 13s ease-in-out infinite}
+@keyframes memorial-light{0%,18%{transform:translateX(-65%);opacity:0}32%{opacity:.45}58%{opacity:.32}75%,100%{transform:translateX(65%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.memorial-sheen{display:none}}
+.memorial-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:10px}
+.memorial-actions button,.memorial-actions a{min-height:40px;padding:10px 9px;font-size:11px;border:1px solid #926776;border-radius:5px;background:#3c2438;color:#fff0f7;display:inline-flex;align-items:center;text-decoration:none;text-align:center}
+.memorial-actions a:hover{background:#632d4f}
+.memorial-copy h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin-bottom:4px;color:#ffdae8}
+.memorial-lifespan{font:11px/1.5 ui-monospace,monospace;color:#efb6d5;margin:0 0 18px}
+.memorial-copy blockquote{margin:18px 0 0;padding:12px 0 12px 14px;border-left:2px solid #ff9ec9;font:italic 18px/1.5 Georgia,serif;color:#ffdfed}
+.memorial-signature{text-align:right;color:#fbc6df;font-weight:bold}
+.memorial-links{display:grid;gap:8px}
+.memorial-links a{color:#ffd0e8;text-decoration:underline;text-underline-offset:4px;min-height:30px;line-height:1.4}
+.memorial-shortcut{width:100%;padding:10px;margin-top:10px;border-color:#ae728e;color:#ffdce9;background:#392735}
+#tab-memorial:not([aria-pressed=true]){border-color:#a26585;color:#ffd2e7}
+#memorial{scroll-margin-top:12px}
+@media(max-width:600px){.tabs{gap:5px}.tabs button{padding:10px 8px;min-width:0;letter-spacing:.015em;font-size:10px;line-height:1.35}.tabs span{float:none;margin-left:2px}.memorial-copy{padding:4px}.memorial-paper{padding:10px}}
