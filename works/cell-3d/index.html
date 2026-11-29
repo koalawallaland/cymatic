@@ -3,36 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#100e20">
+<meta name="theme-color" content="#21182c">
 <title>Cell 3D · Cymatic Microlab</title>
-<meta name="description" content="An interactive, illustrated 3D atlas of seven kinds of cells.">
+<meta name="description" content="A tiny interactive science lab for exploring seven kinds of cells in 3D.">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<header><a class="back" href="../../home.html">‹ &nbsp;Back to the desk</a><span class="brand"><i></i> CYMATIC / MICROLAB</span><span class="edition">BIO / 001</span></header>
+<header class="topbar"><a class="back" href="../../home.html"><span aria-hidden="true">‹</span> Back to the desk</a><span class="brand"><span class="brand-spark">✦</span> CYMATIC MICROLAB</span><span class="edition">BIO / 001</span></header>
 <main>
-<div class="mast"><div><p class="eyebrow">THE MICROSCOPIC WORLD</p><h1>Cell<span> 3D</span><sup>✧</sup></h1><p>Small worlds, astonishing machinery. Choose a specimen and explore it in three dimensions.</p></div><div class="stamp"><span>01 — 07</span><b>Living atlas</b><small>INTERACTIVE BIOLOGY</small></div></div>
-<div class="tray-label"><span>SPECIMEN TRAY</span><small>SELECT A SLIDE</small></div>
+<section class="mast">
+ <div class="lab-buddy" aria-hidden="true">
+  <svg viewBox="0 0 110 104" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dish" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffecfa"/><stop offset=".5" stop-color="#eeb9ef"/><stop offset="1" stop-color="#aa98dd"/></linearGradient></defs><ellipse cx="54" cy="88" rx="36" ry="6" fill="#69467d" opacity=".38"/><circle cx="55" cy="52" r="40" fill="url(#dish)" stroke="#fff0ff" stroke-width="2.2"/><circle cx="55" cy="52" r="31" fill="#ffdef3" stroke="#b28ecf" stroke-width="1.2"/><circle cx="35" cy="38" r="10" fill="#c5a0e7" stroke="#fff2ff" stroke-width="1.5"/><circle cx="75" cy="38" r="10" fill="#c5a0e7" stroke="#fff2ff" stroke-width="1.5"/><ellipse cx="55" cy="53" rx="23" ry="20" fill="#f2e6ff" stroke="#cfb5ec"/><circle cx="46" cy="51" r="2.4" fill="#46334f"/><circle cx="65" cy="51" r="2.4" fill="#46334f"/><ellipse cx="55" cy="53" rx="4" ry="5.5" fill="#634f70"/><path d="M50 61Q55 66 60 61" fill="none" stroke="#735479" stroke-linecap="round" stroke-width="1.7"/><ellipse cx="39" cy="58" rx="4.4" ry="2.1" fill="#ff9bc8"/><ellipse cx="71" cy="58" rx="4.4" ry="2.1" fill="#ff9bc8"/><path d="M31 22Q39 17 45 18" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path class="buddy-spark" d="M91 11l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe8a8" stroke="#fff6d6"/><circle cx="14" cy="74" r="3" fill="#bdf8e8"/></svg>
+  <span>tiny lab buddy</span>
+ </div>
+ <div class="mast-copy"><p class="eyebrow">LITTLE SCIENCE CLUB ✧</p><h1>Cell <em>3D</em><sup>♡</sup></h1><p>Pick a slide, peek inside, and discover the little worlds that make life possible.</p></div>
+ <div class="journal" aria-label="Discovery progress"><div class="journal-top"><span class="journal-star">✦</span><div><strong>My discoveries</strong><span id="journeyCount">0 / 42 found</span></div></div><progress id="journeyProgress" value="0" max="42"></progress><small>Tap structures to collect little stars.</small></div>
+</section>
+<div class="tray-label"><span>SPECIMEN TRAY</span><small>Choose a cell · swipe for more</small></div>
 <nav id="specimens" aria-label="Cell specimens"></nav>
 <div class="lab">
 <section class="view" aria-label="Interactive cell model">
-  <div class="stage-head"><div><span class="live-dot"></span><span id="specimenId">SLIDE 01</span><h2 id="stageTitle">Animal cell</h2></div><div class="tag" id="stageType">EUKARYOTE</div></div>
-  <div id="viewport"><canvas id="cell" tabindex="0" aria-label="3D cell model. Drag to rotate, pinch or scroll to zoom. Arrow keys rotate. Plus and minus zoom."></canvas><div id="markers" aria-label="Cell part markers"></div><div id="fallback" hidden>3D rendering isn't available in this browser. You can still explore every structure using the specimen notes.</div></div>
-  <div class="stage-foot"><span id="scale">ILLUSTRATED MODEL · NOT TO SCALE</span><span>DRAG TO ROTATE · PINCH TO ZOOM</span></div>
-  <div class="controls">
-    <button id="minus" type="button" aria-label="Zoom out">−</button><output id="zoom" aria-live="polite">100%</output><button id="plus" type="button" aria-label="Zoom in">+</button><button id="reset" type="button" aria-label="Reset view">↺ Reset</button>
-    <div class="control-gap"></div><button id="spin" type="button" aria-pressed="false">Rotate</button><button id="labels" type="button" aria-pressed="true">Labels</button><button id="inside" type="button" aria-pressed="true">See inside</button>
+  <div class="stage-head"><div class="stage-title"><span id="specimenId" class="slide-id">SLIDE 01</span><h2 id="stageTitle">Animal cell</h2></div><div class="slide-nav"><button id="prev" aria-label="Previous specimen" type="button">‹</button><button id="next" aria-label="Next specimen" type="button">›</button></div></div>
+  <div class="stage-actions"><span class="tag" id="stageType">EUKARYOTE</span><button id="motion" type="button" aria-pressed="true"><span class="motion-icon" aria-hidden="true">❋</span><span id="motionLabel">Life motion</span></button><button id="quiz" type="button" aria-pressed="false">✦ Find it!</button></div>
+  <div id="viewport">
+   <div class="stage-orbit orbit-one" aria-hidden="true"></div><div class="stage-orbit orbit-two" aria-hidden="true"></div>
+   <div class="stage-corner">✧ <span id="motionNote">Little organelles at work</span></div>
+   <canvas id="cell" tabindex="0" aria-label="3D cell model. Drag to rotate, pinch or scroll to zoom. Arrow keys rotate. Plus and minus zoom."></canvas>
+   <div id="markers" aria-label="Cell part markers"></div>
+   <div id="fallback" hidden>3D rendering isn't available in this browser. You can still explore every structure using the specimen notes.</div>
+   <div class="hint-bubble" aria-hidden="true"><span>☞</span> <span id="stageHint">Tap a numbered dot to discover a part</span></div>
+   <div id="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>♡</i><i>✦</i></div>
   </div>
+  <div class="guide" aria-live="polite"><div class="guide-icon" aria-hidden="true">♡</div><div><strong id="guideTitle">Welcome, little scientist!</strong><p id="guideText">Drag the cell to turn it around. Tap a numbered dot or a structure card to learn what it does.</p></div><button type="button" id="quizNext" hidden>Next clue <span aria-hidden="true">✦</span></button></div>
+  <div class="controls" aria-label="Microscope controls">
+    <div class="zoom-group"><button id="minus" type="button" aria-label="Zoom out">−</button><output id="zoom" aria-live="polite">100%</output><button id="plus" type="button" aria-label="Zoom in">+</button></div><button id="reset" type="button" aria-label="Reset view">↺ <span>Reset</span></button>
+    <button id="spin" type="button" aria-pressed="false">⟳ <span>Rotate</span></button><button id="labels" type="button" aria-pressed="true">• <span>Labels</span></button><button id="inside" type="button" aria-pressed="true">◐ <span>See inside</span></button>
+  </div>
+  <div class="stage-foot"><span id="scale">ILLUSTRATED MODEL · NOT TO SCALE</span><span>Drag · pinch · explore</span></div>
 </section>
 <aside class="inspector" aria-label="Cell anatomy">
-  <div class="info-top"><p class="eyebrow">SPECIMEN PROFILE</p><h2 id="infoTitle">Animal cell</h2><p id="intro"></p><div class="meta"><div><span>TYPICAL SIZE</span><b id="size"></b></div><div><span>CELL TYPE</span><b id="type"></b></div></div></div>
-  <div class="part-detail" aria-live="polite"><p class="eyebrow" id="partIndex">SELECT A STRUCTURE</p><h3 id="partName"></h3><p id="partText"></p><button id="isolate" aria-pressed="false">Isolate structure</button></div>
-  <div class="anatomy-label"><span>ANATOMY INDEX</span><span id="partCount"></span></div>
-  <div id="parts"></div>
+ <div class="info-top"><div class="profile-kicker"><p class="eyebrow">MEET YOUR SPECIMEN</p><span>✿</span></div><h2 id="infoTitle">Animal cell</h2><p id="intro"></p><div class="meta"><div><span>Typical size</span><b id="size"></b></div><div><span>Cell type</span><b id="type"></b></div></div></div>
+ <div class="part-detail" id="partDetail" aria-live="polite"><div class="part-kicker"><p class="eyebrow" id="partIndex">SELECT A STRUCTURE</p><span id="foundStar" aria-hidden="true">✧</span></div><h3 id="partName"></h3><p id="partText"></p><button id="isolate" aria-pressed="false">◎ Focus on this part</button></div>
+ <div class="anatomy-label"><span>Discover its parts</span><span id="partCount"></span></div>
+ <div id="parts"></div>
 </aside>
 </div>
-<footer><span>✳ &nbsp; CYMATIC MICROLAB / CELL ATLAS</span><span>Educational schematic · relative sizes and colors are stylized, not microscopy images.</span></footer>
+<footer><span>♡ &nbsp; CYMATIC MICROLAB / CELL ATLAS</span><span>Stylized educational models · motions illustrate concepts, not real-time microscopy or exact scale.</span></footer>
 </main>
-<script type="module" src="cell.js?v=2"></script>
+<script type="module" src="cell.js?v=3"></script>
 </body></html>
