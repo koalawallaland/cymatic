@@ -126,7 +126,7 @@ h2{font:700 15px/1.2 Syne,sans-serif;color:#bff3ee;margin:0 0 8px;letter-spacing
 import { mountStudioRoom3D } from "../studio-room/room3d.js";
 const cv = document.getElementById("studioRoom");
 try {
-  const room = await mountStudioRoom3D(cv, { theme: "bedroom", vrmUrl: "../studio-room/avatar.vrm" });
+  const room = await mountStudioRoom3D(cv, { theme: "bedroom" });
   document.querySelectorAll("[data-room-theme]").forEach(b => b.addEventListener("click", () => room.setTheme(b.dataset.roomTheme)));
   const m = document.getElementById("roomMic"); let on = false;
   m.addEventListener("click", () => {
