@@ -1,5 +1,7 @@
 const panel=document.querySelector('#desk-vibrations');
 if(panel){
+const title=panel.querySelector('strong');if(title)title.textContent='◉ PULSE + · SoCal';
+const expanded=document.createElement('a');expanded.href='observatory/pulse.html';expanded.textContent='OPEN SENSOR LAB ↗';expanded.setAttribute('aria-label','Open Seismic Pulse multi-sensor observatory');expanded.style.cssText='display:block;margin-top:4px;padding:4px 3px;border:1px solid #a5e9d499;border-radius:4px;color:#c5fff1;text-align:center;font-weight:bold;background:#172f36;text-decoration:none;line-height:1.3;';panel.append(expanded);
 const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),status=panel.querySelector('[data-vibe-status]');
 const bounds={west:-120.8,east:-115.2,south:32.0,north:36.3};
 const xy=(lon,lat)=>[(lon-bounds.west)/(bounds.east-bounds.west)*canvas.width,(bounds.north-lat)/(bounds.north-bounds.south)*canvas.height];
@@ -18,9 +20,9 @@ try{
 const url='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson';
 const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('Unavailable');
 const data=await res.json();
-const events=data.features.filter(f=>{const [lon,lat]=f.geometry.coordinates;return lon>=bounds.west&&lon<=bounds.east&&lat>=bounds.south&&lat<=bounds.north;});
+const events=data.features.filter(f=>{if(f.properties.type!=='earthquake')return false;const [lon,lat]=f.geometry.coordinates;return lon>=bounds.west&&lon<=bounds.east&&lat>=bounds.south&&lat<=bounds.north;});
 events.forEach(f=>{const [lon,lat]=f.geometry.coordinates,[x,y]=xy(lon,lat),m=Math.max(0,Number(f.properties.mag)||0);ctx.beginPath();ctx.arc(x,y,Math.max(2,2+m*2.2),0,Math.PI*2);ctx.fillStyle=m>=3?'#ff947c':'#c4f7b2';ctx.globalAlpha=.75;ctx.fill();ctx.globalAlpha=1;});
-status.textContent=events.length+' reported earthquakes · past 24h · updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const quakes=events.filter(f=>f.properties.type==='earthquake');const mags=quakes.map(f=>f.properties.mag).filter(Number.isFinite);const peak=mags.length?Math.max(...mags).toFixed(1):'—';status.textContent=quakes.length+' reported quakes · 24h · max M '+peak+' · checked '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});expanded.title='Radar velocity, seismology, atmosphere, magnetometers, solar wind and field log';
 }catch(e){status.textContent='USGS feed unavailable · retry later';}
 }
 panel.querySelector('button').addEventListener('click',refresh);
