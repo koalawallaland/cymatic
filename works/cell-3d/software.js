@@ -62,7 +62,8 @@ export class SoftwareRenderer{
     const radius=Math.max(1,...outline.map(p=>Math.hypot(p.x-cx,p.y-cy)));
     const opacity=mat.transparent?alpha:1,selected=mat.emissiveIntensity>.10;
     const item={z:zmean/projected.length,draw(){
-      ctx.beginPath();ctx.moveTo(outline[0].x,outline[0].y);for(let i=1;i<outline.length;i++)ctx.lineTo(outline[i].x,outline[i].y);ctx.closePath();
+      ctx.beginPath();const first=outline[0],last=outline.at(-1);ctx.moveTo((first.x+last.x)/2,(first.y+last.y)/2);
+      for(let i=0;i<outline.length;i++){const p=outline[i],q=outline[(i+1)%outline.length];ctx.quadraticCurveTo(p.x,p.y,(p.x+q.x)/2,(p.y+q.y)/2);}ctx.closePath();
       const grad=ctx.createRadialGradient(cx-radius*.34,cy-radius*.39,0,cx,cy,radius*1.08);
       if(shell){grad.addColorStop(0,tint(base,1,28,opacity*.22));grad.addColorStop(.58,tint(base,.9,16,opacity*.28));grad.addColorStop(.9,tint(base,1,44,opacity*.68));grad.addColorStop(1,tint(base,1,14,opacity));ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle=tint(base,1,35,clamp(opacity*1.7,.25,1));ctx.lineWidth=selected?1.9:1.2;ctx.stroke();}
       else{grad.addColorStop(0,tint(base,.74,86,opacity));grad.addColorStop(.28,tint(base,1.0,22,opacity));grad.addColorStop(.64,tint(base,.9,0,opacity));grad.addColorStop(1,tint(base,.36,8,opacity));ctx.fillStyle=grad;ctx.fill();}
