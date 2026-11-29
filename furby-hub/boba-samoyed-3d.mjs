@@ -182,7 +182,7 @@ export function buildBoba3D(host,{rotateGesture=true}={}){
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=128;shadowCanvas.height=128;
  const ctx=shadowCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,4,64,64,62);grad.addColorStop(0,'rgba(43,32,43,.33)');grad.addColorStop(.5,'rgba(43,32,43,.20)');grad.addColorStop(1,'rgba(43,32,43,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
  const map=new THREE.CanvasTexture(shadowCanvas),shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.6),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false}));shadow.rotation.x=-pi/2;shadow.position.set(0,.007,-.12);scene.add(shadow);
- let yaw=.18, pitch=.14, distance=3, action='idle',start=performance.now(),raf=0,visible=true,disposed=false,w=0,h=0,lastFrame=0;
+ let heading=0,headingNow=0,yaw=.18, pitch=.14, distance=3, action='idle',start=performance.now(),raf=0,visible=true,disposed=false,w=0,h=0,lastFrame=0;
  let touchX=0,touchY=0,lastTouch=-Infinity;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  function cameraPose(){camera.position.set(Math.sin(yaw)*distance, .65+Math.sin(pitch)*distance,Math.cos(yaw)*distance);camera.lookAt(0,.67,0);}
@@ -193,19 +193,21 @@ export function buildBoba3D(host,{rotateGesture=true}={}){
  }
  function draw(now){
   if(!w||!h)return;
-  if(action!=='idle'&&now-start>2700&&!motion.matches)action='idle';
-  const t=Math.max(0,(now-start)/1000),active=action!=='idle'&&t<2.7,fx=active?(motion.matches?1:Math.min(1,t*5,Math.max(0,(2.7-t)*3.5))):0,move=active&&['walk','fetch','wag'].includes(action),quiet=active&&['sit','quiet','rest'].includes(action);
+  const hold=action==='trot'||action==='trotcarry'||action==='pickup';
+  if(action!=='idle'&&!hold&&now-start>2700&&!motion.matches)action='idle';
+  const t=Math.max(0,(now-start)/1000),active=action!=='idle'&&(hold||t<2.7),fx=active?(motion.matches?1:hold?Math.min(1,t*5):Math.min(1,t*5,Math.max(0,(2.7-t)*3.5))):0,move=active&&['walk','fetch','wag','trot','trotcarry'].includes(action),quiet=active&&['sit','quiet','rest'].includes(action);
   const wave=motion.matches?0:Math.sin(now*.002);
   // Boba's reference approach: soft springy trot, alternating diagonal paws,
   // small head dip and chest bounce, with a calmer ball-carrying return.
   const fetching=active&&action==='fetch',trotting=move&&action!=='wag',gait=t*11.8;
-  const carrying=fetching&&(t>.85||motion.matches);
-  model.jaw.rotation.x=carrying?.26*fx:0;
+  const carrying=(fetching&&(t>.85||motion.matches))||action==='trotcarry'||action==='pickup';
+  model.jaw.rotation.x=action==='pickup'?.34*fx:carrying?.26*fx:0;
   const returnPhase=fetching?Math.max(0,Math.min(1,(t-.85)/1.15)):0;
   model.root.position.set(trotting?Math.sin(gait*.5)*.025*fx:0,trotting?Math.abs(Math.sin(gait))*.024*fx:0,fetching?(-.18+.20*returnPhase)*fx:0);
+  headingNow+=(heading-headingNow)*(motion.matches?1:.2);model.root.rotation.y=headingNow;
   model.torso.scale.set(1+wave*.006,1+wave*.009,1+wave*.004);
   model.head.rotation.z=fx*(action==='cuddle'?-.12:action==='paw'?.09:0)+wave*.015;
-  model.head.rotation.x=fx*(quiet?.09:action==='treat'?Math.sin(t*10)*.075:action==='talk'?Math.sin(t*10)*.035:fetching&&t<.85?Math.sin(t/.85*pi)*.20:trotting?Math.sin(gait)*.025:0);
+  model.head.rotation.x=fx*(quiet?.09:action==='treat'?Math.sin(t*10)*.075:action==='talk'?Math.sin(t*10)*.035:fetching&&t<.85?Math.sin(t/.85*pi)*.20:action==='pickup'?.24*fx:trotting?Math.sin(gait)*.025:0);
   const lean=clamp(1-(now-lastTouch)/1450,0,1);
   model.head.rotation.y=fx*(move?Math.sin(t*6)*.06:0)+touchX*.30*lean;
   model.head.rotation.z-=touchX*.16*lean;
@@ -220,9 +222,9 @@ export function buildBoba3D(host,{rotateGesture=true}={}){
     if(active&&action==='paw'&&paw.front&&paw.side===1){paw.g.rotation.x=-.88*fx;paw.g.position.y+=.09*fx;}
   }
   const blink=(now%4400)>4250&&!motion.matches?Math.max(.15,Math.abs((now%4400)-4325)/75):1;model.eyes.forEach(e=>e.scale.y=blink*(1-lean*.42));
-  model.ball.visible=fetching;
-  if(fetching){
-    if(t<.85&&!motion.matches){model.ball.position.set(.32*(1-t/.85),.066+Math.sin(t/.85*pi)*.065,.70);}
+  model.ball.visible=fetching||action==='trotcarry';
+  if(fetching||action==='trotcarry'){
+    if(fetching&&t<.85&&!motion.matches){model.ball.position.set(.32*(1-t/.85),.066+Math.sin(t/.85*pi)*.065,.70);}
     else {model.head.updateWorldMatrix(true,false);model.ball.position.copy(model.head.localToWorld(v(0,-.115,.352)));}
   }
   cameraPose();renderer.render(scene,camera);
@@ -243,7 +245,7 @@ export function buildBoba3D(host,{rotateGesture=true}={}){
  host.append(renderer.domElement);const resize=new ResizeObserver(size);resize.observe(host);
  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible&&raf){cancelAnimationFrame(raf);raf=0;}else run();});io.observe(host);
  motion.addEventListener?.('change',()=>{if(raf)cancelAnimationFrame(raf);raf=0;run();});size();run();
- return {kind:'3d',software:!!renderer.isSoftware,stroke(x,y){touchX=clamp(2*x-1,-1,1);touchY=clamp(2*y-1,-1,1);lastTouch=performance.now();run();},play(next){action=next;start=performance.now();draw(start);run();},turn,reset(){yaw=.18;pitch=.14;draw(performance.now());},dispose(){disposed=true;resize.disconnect();io.disconnect();if(raf)cancelAnimationFrame(raf);renderer.dispose();renderer.domElement.remove();}};
+ return {kind:'3d',software:!!renderer.isSoftware,stroke(x,y){touchX=clamp(2*x-1,-1,1);touchY=clamp(2*y-1,-1,1);lastTouch=performance.now();run();},play(next){action=next;start=performance.now();draw(start);run();},heading(r){heading=headingNow+Math.atan2(Math.sin(r-headingNow),Math.cos(r-headingNow));if(motion.matches)headingNow=heading;run();},turn,reset(){yaw=.18;pitch=.14;draw(performance.now());},dispose(){disposed=true;resize.disconnect();io.disconnect();if(raf)cancelAnimationFrame(raf);renderer.dispose();renderer.domElement.remove();}};
 }
 // Exportable group tree used by offline asset checks; the actual daycare builds the same model.
 export function makeBobaModel(software=false){const scene=new THREE.Scene();lowDetail=software;const model=dogModel(scene);lowDetail=false;scene.updateMatrixWorld(true);return model.root;}
