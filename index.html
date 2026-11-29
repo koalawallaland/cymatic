@@ -60,6 +60,21 @@
 .shrine-entry-shortcut{position:fixed;z-index:3;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;align-items:center;gap:7px;padding:9px 13px;color:#ffe5ec;background:#38203ce8;border:1px solid #f1a9d1;border-radius:24px;box-shadow:0 0 18px #f98abc55;text-decoration:none;font:600 12px/1.4 system-ui,sans-serif;min-height:44px}
 .shrine-entry-shortcut:focus-visible{outline:2px solid white;outline-offset:3px}
 .shrine-entry-shortcut:hover{background:#65375a}
+
+.shrine-entry-shortcut{gap:9px;padding:7px 13px 7px 8px;border-radius:16px;max-width:calc(100vw - 32px);background:linear-gradient(145deg,#4f2b4ced,#29172aea);box-shadow:0 0 26px #ffbbab47,0 0 12px #f98abc55,inset 0 0 16px #ffcaba12}
+.shrine-entry-shortcut svg{width:56px;height:auto;flex-shrink:0;overflow:visible}
+.shrine-entry-copy{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.3}
+.shrine-entry-name{font-size:12px;color:#ffdaec;font-weight:700}
+.shrine-entry-memorial{font-size:11px;font-weight:600;color:#fff1db}
+.shrine-entry-status{font-size:10px;font-weight:500;color:#f5c9b8;display:flex;align-items:center;gap:5px}
+.shrine-entry-ember{display:inline-block;width:5px;height:5px;border-radius:50%;background:#fff0b7;box-shadow:0 0 5px 1px #ffd7a7}
+@media(max-width:500px){.shrine-entry-shortcut{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));padding:5px 10px 5px 6px}.shrine-entry-shortcut svg{width:44px}.shrine-entry-name{font-size:11px}.shrine-entry-memorial{font-size:10px}.shrine-entry-status{font-size:9px}}
+
+.russell-smoke{transform-box:fill-box;transform-origin:bottom center;animation:russell-waft 6.8s ease-in-out infinite}
+.russell-ember{animation:russell-ember 5s ease-in-out infinite}
+@keyframes russell-waft{0%,100%{transform:translateX(-.6px) scaleX(.88);opacity:.68}50%{transform:translateX(1.1px) scaleX(1.1);opacity:1}}
+@keyframes russell-ember{0%,100%{opacity:.4}50%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.russell-smoke,.russell-ember{animation:none!important}}
 </style>
 </head>
 <body>
@@ -171,7 +186,37 @@
   <h1><span class="name">koalawallaland.</span><span class="net">CRYNET</span></h1>
   <a class="wallpeek" href="wall/" hidden aria-label="Open the graffiti wall"><canvas width="1200" height="800" aria-hidden="true"></canvas><span>graffiti wall ♡</span></a>
   <a href="experiments/" aria-label="Open perception experiments" style="position:fixed;left:18px;bottom:18px;color:#23271f;background:#d5e6a7;padding:10px 16px;border-radius:22px;font:600 14px system-ui;text-decoration:none">✧ Experiments ↗</a>
-<a class="shrine-entry-shortcut" href="shrine/" aria-label="Enter the Pink Shrine — Sanctuary of Light"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 19C2 19 2 10 3 10s7 2 9 9c-6-4-7-10-6-13 4 1 6 7 6 13 0-6 2-12 6-13 1 3 0 9-6 13 2-7 8-9 9-9s1 9-9 9z"/><path d="M12 7V3"/></svg><span>光明 · Pink shrine</span></a>
+<a class="shrine-entry-shortcut" href="shrine/" aria-label="Enter the Pink Shrine — perpetual incense for James T. Russell, 1931 to 2026"><svg viewBox="0 0 120 142" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="sp-rose" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9df"/><stop offset=".3" stop-color="#f8accf"/><stop offset=".65" stop-color="#bd5188"/><stop offset="1" stop-color="#743566"/></linearGradient>
+<linearGradient id="sp-gold" x2="0" y2="1"><stop stop-color="#fff1bf"/><stop offset=".43" stop-color="#edb883"/><stop offset=".75" stop-color="#ffe2ad"/><stop offset="1" stop-color="#b47a73"/></linearGradient>
+<radialGradient id="sp-lamp"><stop stop-color="#fff3bc"/><stop offset=".45" stop-color="#ffb5b7"/><stop offset="1" stop-color="#ee5d9d"/></radialGradient>
+<radialGradient id="sp-memorial-halo"><stop stop-color="#ffe6b3" stop-opacity=".66"/><stop offset=".5" stop-color="#f7bac7" stop-opacity=".24"/><stop offset="1" stop-color="#f7bac7" stop-opacity="0"/></radialGradient><radialGradient id="sp-niche"><stop stop-color="#a25080"/><stop offset=".6" stop-color="#552744"/><stop offset="1" stop-color="#2e1935"/></radialGradient>
+<filter id="sp-halo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect x="17" y="14" width="86" height="110" rx="43" fill="#f785bf" opacity=".35" filter="url(#sp-halo)"/>
+<path d="M60 5v10m-6 2 6-8 6 8" stroke="#ffebba" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M6 43Q25 42 36 25Q49 23 60 13Q71 23 84 25Q95 42 114 43L107 51H13Z" fill="url(#sp-rose)" stroke="#ffe0c2" stroke-width="1.7"/>
+<path d="M11 43Q34 40 45 26M31 48Q48 39 55 25M109 43Q86 40 75 26M89 48Q72 39 65 25M18 43Q60 45 102 43" fill="none" stroke="#ffe3dd" stroke-width="1"/>
+<rect x="19" y="49" width="82" height="70" rx="4" fill="#3e2449" stroke="#f9b7d1" stroke-width="1.6"/>
+<path d="M41 112V71Q41 49 60 49Q79 49 79 71V112Z" fill="url(#sp-niche)" stroke="#ffcea5" stroke-width="2"/>
+<circle cx="60" cy="75" r="18" fill="#ffce9b" opacity=".36" filter="url(#sp-halo)"/>
+<circle cx="60" cy="75" r="13" fill="#fcd4a4" stroke="#ffeed1" opacity=".92"/>
+<path d="M60 63Q57 69 60 71Q63 69 60 63M54 75Q49 81 60 88Q71 81 66 75Q64 79 60 81Q56 79 54 75Z" fill="#b6548b" stroke="#ffe6bd" stroke-width=".65"/>
+<g fill="url(#sp-rose)" stroke="#ffdfc4" stroke-width="1"><rect x="20" y="51" width="9" height="66" rx="2"/><rect x="91" y="51" width="9" height="66" rx="2"/></g>
+<g fill="#ffdba2"><rect x="33" y="72" width="4" height="7" rx="1"/><rect x="33" y="83" width="4" height="7" rx="1"/><rect x="33" y="94" width="4" height="7" rx="1"/><rect x="83" y="72" width="4" height="7" rx="1"/><rect x="83" y="83" width="4" height="7" rx="1"/><rect x="83" y="94" width="4" height="7" rx="1"/></g>
+<g fill="url(#sp-lamp)" stroke="#feceae" stroke-width="1"><ellipse cx="13" cy="64" rx="7" ry="10"/><ellipse cx="107" cy="64" rx="7" ry="10"/></g>
+<g stroke="#ffcf9f" stroke-width="1.2"><path d="M13 51V54M13 74V82M107 51V54M107 74V82"/></g>
+<g fill="#ffb2d1" stroke="#ffe1d2" stroke-width=".8"><path d="M36 111Q20 109 25 100Q34 99 36 111Q30 97 36 91Q42 98 36 111Q39 100 47 100Q52 109 36 111Z"/><path d="M84 111Q68 109 73 100Q82 99 84 111Q78 97 84 91Q90 98 84 111Q87 100 95 100Q100 109 84 111Z"/></g>
+<path d="M52 105Q48 105 48 100M68 105Q72 105 72 100M51 105Q52 115 60 115Q68 115 69 105Z" fill="url(#sp-gold)" stroke="#ffe5bd" stroke-width="1"/>
+<ellipse cx="60" cy="104" rx="9" ry="2.7" fill="#7b4848" stroke="#ffddac"/>
+<ellipse cx="60" cy="86" rx="22" ry="27" fill="url(#sp-memorial-halo)" opacity=".85"/><path d="M60 104V86" stroke="#fa9d7d" stroke-width="1.7"/><circle class="russell-ember" cx="60" cy="86" r="4.6" fill="#ffbd85" opacity=".48" filter="url(#sp-halo)"/><circle cx="60" cy="86" r="1.9" fill="#fff4bc"/><g class="russell-smoke" stroke="#fff1ee" fill="none" stroke-linecap="round"><path d="M60 83Q52 77 60 68T60 54" stroke-width="1.3" opacity=".91"/><path d="M60 83Q66 75 60 69T64 57" stroke-width=".7" opacity=".62"/></g>
+<path d="M16 118H104L111 124H9Z" fill="url(#sp-gold)" stroke="#ffe3bd" stroke-width="1.4"/>
+<rect x="11" y="124" width="98" height="7" rx="2" fill="url(#sp-rose)" stroke="#f9c5ce"/>
+<path d="M29 133H91" stroke="#ffdbb5" stroke-width="2" stroke-linecap="round"/>
+<rect x="43" y="28" width="34" height="15" rx="3" fill="#632c53" stroke="#ffe0a8" stroke-width="1"/>
+<text x="60" y="39" text-anchor="middle" font-family="serif" font-size="10" font-weight="bold" fill="#ffe5be">光明</text>
+</svg><span class="shrine-entry-copy"><span class="shrine-entry-name">光明 · Pink shrine</span><span class="shrine-entry-memorial">In memory of James T. Russell</span><span class="shrine-entry-status"><span aria-hidden="true" class="shrine-entry-ember"></span>Incense always lit</span></span></a>
 </main>
 <script>
   const l = document.querySelector('.lock');
