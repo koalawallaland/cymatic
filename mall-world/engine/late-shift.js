@@ -95,6 +95,7 @@ export function mountLateShift({ scene, room, travel }) {
     sync();
   });
   return {
+    get load() { return load; },
     update(active, dt) {
       const here = room();
       if (order[stage] && active && panel.hidden) load = Math.min(100, load + dt * .4);

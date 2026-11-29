@@ -1,0 +1,60 @@
+/* Pixel-dream layer: visual-novel dialogue box, pixel hearts and dock, iridescent sheen. */
+:root{--vn-ink:#2a2233;--vn-edge:#f4ecfb;--vn-pink:#eba9d0}
+/* the page styles every <canvas> as a fixed full-screen layer, so reset that for sprites */
+canvas.px{position:static;inset:auto;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+
+#sheen{display:none;position:fixed;inset:0;z-index:2;pointer-events:none;mix-blend-mode:soft-light;opacity:.34;
+  background:repeating-radial-gradient(circle at 28% 18%,#ff9be466 0 2px,#9ff3ff55 3px 4px,#c9a6ff66 5px 6px,#fff0 7px 9px);
+  animation:sheen 22s linear infinite alternate}
+body.pixel-dream #sheen{display:block}
+@keyframes sheen{to{background-position:70px 46px}}
+@media(prefers-reduced-motion:reduce){#sheen{animation:none}}
+
+/* hearts + dock, top-left under the main HUD */
+#vn-hud{position:fixed;left:12px;top:max(64px,calc(env(safe-area-inset-top) + 54px));z-index:5;display:grid;gap:10px;justify-items:start;pointer-events:none}
+#vn-hud>*{pointer-events:auto}
+@media(pointer:coarse){#vn-hud{top:max(172px,calc(env(safe-area-inset-top) + 162px))}}
+#vn-hearts{display:flex;gap:5px;pointer-events:none}
+#vn-hearts i{position:relative;width:28px;height:24px}
+#vn-hearts canvas{position:absolute;inset:0;width:100%;height:100%}
+#vn-hearts i.empty canvas:first-child{display:none}
+#vn-hearts i:not(.empty) canvas:last-child{display:none}
+#vn-dock{display:grid;gap:8px}
+#vn-dock>a,#vn-dock>button{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:6px;background:#241c2ecc;border:2px solid var(--vn-edge)}
+#vn-dock canvas{width:28px;height:auto}
+#vn-dock>a:focus-visible,#vn-dock>button:focus-visible{outline:3px solid #ffe1a2;outline-offset:2px}
+#vn-map{display:grid;gap:6px;padding:8px;border-radius:6px;background:#241c2ee6;border:2px solid var(--vn-edge)}
+#vn-map button{border-radius:4px;padding:8px 12px;min-height:40px;text-align:left;font:14px Georgia,serif}
+
+/* dialogue box */
+#vn{position:fixed;left:50%;transform:translateX(-50%);bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px));width:min(560px,calc(100vw - 24px));z-index:6;pointer-events:none}
+@media(pointer:coarse){#vn{bottom:max(212px,calc(env(safe-area-inset-bottom) + 200px))}body.scope-near #vn{visibility:hidden}}
+#vn-name{display:inline-block;margin-left:14px;padding:3px 16px 4px;color:#4a3a5d;font:13px/1.2 Georgia,serif;letter-spacing:.05em;
+  background:linear-gradient(120deg,#f8e6f3,#d9cdf0);border:2px solid var(--vn-edge);border-bottom:0;border-radius:6px 6px 0 0;position:relative;top:2px}
+#vn-box{pointer-events:auto;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:12px 14px 6px;color:#f4ecfb;font:17px/1.5 Georgia,serif;
+  background:#1e1729e0;border:2px solid var(--vn-edge);border-radius:4px;box-shadow:0 0 0 2px var(--vn-ink),0 12px 40px #0009;cursor:pointer}
+#vn-face{width:60px;padding:4px;background:#2d2340;border:2px solid #b9a6d6}
+#vn-face canvas{width:100%;height:auto}
+#vn-line{min-height:3em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#vn-more{display:inline-block;margin-left:6px;color:var(--vn-pink);animation:vnblink 1s steps(2) infinite}
+@keyframes vnblink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#vn-more{animation:none}}
+#vn-menu{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;margin-top:4px;padding-top:4px;border-top:1px solid #f4ecfb30;cursor:default}
+#vn-menu button{min-height:30px;padding:2px 6px;background:none;border:0;border-radius:0;color:#e7d9f5;font:13px Georgia,serif}
+#vn-menu button[aria-pressed=true]{color:var(--vn-pink);text-decoration:underline}
+#vn-menu kbd{display:none;margin-left:4px;font:10px monospace;opacity:.6}
+@media(pointer:fine){#vn-menu kbd{display:inline}}
+@media(pointer:coarse){#vn-menu button{min-height:44px;padding:8px 10px}}
+
+/* history */
+#vn-log{position:fixed;inset:0;z-index:13;display:grid;place-items:center;padding:20px;background:#120e1acc}
+#vn-log>div{width:min(520px,100%);max-height:80dvh;overflow:auto;padding:20px;color:#f4ecfb;font:16px/1.5 Georgia,serif;background:#1e1729;border:2px solid var(--vn-edge);border-radius:4px;box-shadow:0 0 0 2px var(--vn-ink)}
+#vn-log h2{margin:0 0 10px;font:22px Georgia,serif}
+#vn-log ol{margin:0 0 14px;padding-left:18px}
+#vn-log li{margin:6px 0}
+#vn-log b{color:var(--vn-pink);font-weight:400}
+#vn-log button{min-height:44px}
+
+/* make the title card feel like part of the same family */
+.sheet{border:2px solid var(--vn-edge)!important;border-radius:4px!important;box-shadow:0 0 0 2px var(--vn-ink),0 25px 100px #0008!important}

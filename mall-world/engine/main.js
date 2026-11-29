@@ -2,6 +2,9 @@
 import * as THREE from 'three';import {World,EYE} from './world.js?v=resonance-1';import {Player} from './player.js?v=gentle-1';
 import {mountResonance} from './resonance.js';
 import {mountLateShift} from './late-shift.js';
+import {createPixelDream} from './pixel-dream.js';
+import {mountDreamUI} from './dream-ui.js';
+import {mountPortraits} from './portraits.js';
 const $=id=>document.getElementById(id);let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'default'})}catch(e){$('introText').textContent='This browser could not start 3D graphics. Try opening in Safari with WebGL available.';$('enter').disabled=true;throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1:1.5));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMappingExposure=1.25;$('view').append(renderer.domElement);
@@ -9,7 +12,10 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#191a27');scene.
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const world=new World(scene,1337,renderer.capabilities.getMaxAnisotropy());const player=new Player(camera,renderer.domElement,world);player.attach();
 scene.add(new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8));const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
 if($('recenter'))$('recenter').onclick=()=>{player.pitch=0};
-const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false;
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+const pixel=createPixelDream(renderer,scene,camera,{mobile});mountPortraits(scene);
+const pixelBox=$('pixel');try{if(localStorage.getItem('mall-pixel')==='0')pixelBox.checked=false}catch(e){}
+const syncPixel=()=>{pixel.enabled=pixelBox.checked;document.body.classList.toggle('pixel-dream',pixelBox.checked);try{localStorage.setItem('mall-pixel',pixelBox.checked?'1':'0')}catch(e){}};pixelBox.addEventListener('change',syncPixel);syncPixel();let active=false;
 function pause(){player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
 function enter(){active=true;$('intro').hidden=true;if(mobile){player.locked=true;$('touch').hidden=false}else {player.lock();setTimeout(()=>{if(active&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
 $('enter').onclick=()=>{enter();$('shift-toggle').hidden=false;};$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active)pause()});
@@ -20,8 +26,9 @@ $('destination').onchange=()=>travel($('destination').value);
 const room=()=>player.pos.z< -24?'tokyo':player.pos.x>16?'toilets':player.pos.x< -16?'hotel':'atrium';
 const resonance=mountResonance({pause,enter,travel,room,unlockStall:()=>world.unlockResonanceStall()});
 const shift = mountLateShift({ scene, room, travel });
-// Only the local physical telescope (not the entire gallery) opens the observatory.
 const scopeLink=$('scopeLink');
+const dream=mountDreamUI({room,getLoad:()=>shift.load,pause,scopeLink});
+// Only the local physical telescope (not the entire gallery) opens the observatory.
 const scopeDistance=()=>Math.hypot(player.pos.x-world.telescope.position.x,player.pos.z-world.telescope.position.z);
 const scopeNear=()=>active&&scopeDistance()<4.7&&room()==='tokyo';
 function openObservatory(){window.location.assign('../observatory/index.html')}
@@ -57,11 +64,11 @@ look.onpointerdown=e=>{looking={id:e.pointerId,x:e.clientX,y:e.clientY};look.set
 look.onpointermove=e=>{if(!looking||looking.id!==e.pointerId)return;player.yaw-=(e.clientX-looking.x)*.0022;player.pitch-=(e.clientY-looking.y)*.0018;player.pitch=Math.max(-1.3,Math.min(1.3,player.pitch));looking.x=e.clientX;looking.y=e.clientY};
 look.onpointerup=look.onpointercancel=()=>looking=null;
 addEventListener('blur',()=>{release();looking=null});document.addEventListener('visibilitychange',()=>{if(document.hidden){resonance.pause();pause()}});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);pixel.resize()});
 const clock=new THREE.Clock();let lastZone='';
 let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){player.update(dt);world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 scopeLink.hidden=!scopeNear();
-light.position.copy(camera.position);let zone=player.pos.z< -24?'TOKYO / NIGHT GALLERY':player.pos.x>16?'TOILET WORLD':player.pos.x< -16?'HOTEL LOBBY':'THE ATRIUM';if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);shift.update(active,dt);renderer.render(scene,camera)}animate();
+light.position.copy(camera.position);let zone=player.pos.z< -24?'TOKYO / NIGHT GALLERY':player.pos.x>16?'TOILET WORLD':player.pos.x< -16?'HOTEL LOBBY':'THE ATRIUM';if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);shift.update(active,dt);dream.update(active,dt);pixel.render()}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look. Tap Shift phone for jobs.':'WASD to walk. Mouse to look. Q opens the Shift phone. Escape pauses and releases the mouse.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});
