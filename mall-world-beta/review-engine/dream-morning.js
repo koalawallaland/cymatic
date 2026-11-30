@@ -2,6 +2,7 @@
 // and an explosion, a vague phone alert, and the same room in its limbo version.
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
+import { EYE } from '@mall/world';
 
 const CX = 870, CZ = 0;
 export const morningDestinations = { condo: ['Koalawallaland · My place', CX, CZ] };
@@ -36,7 +37,7 @@ const TASKS = [
 ];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export function mountMorning({ scene, world, player, camera, mobile, travel, pause, enter, positions = {}, getHz = () => 0, isDriving = () => false }) {
+export function mountMorning({ scene, world, player, camera, mobile, travel, pause, enter, positions = {}, getHz = () => 0, isDriving = () => false, street = null }) {
   const B = world.box;
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
   const lit = (c, i = 1) => mat(c, { emissive: c, emissiveIntensity: i });
@@ -193,8 +194,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   function alertTone() { if (!audio()) return; for (let i = 0; i < 4; i++) { tone(620, ac.currentTime + i * .5, .38, .05, 'square'); tone(930, ac.currentTime + i * .5, .38, .04, 'square'); } }
   function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; hiss.connect(f).connect(g).connect(ac.destination); hiss.start(); }
 
+  // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
+  let walk = 0;
+  const goOut = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
+  const goIn = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
   function finish(task) {
-    done.add(task.id); say(task.say); audio();
+    done.add(task.id); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
     if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .8; }
@@ -266,10 +271,24 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       const dist = (x, z) => Math.hypot(player.pos.x - x, player.pos.z - z);
       const near = home && phase === 'day' ? TASKS.filter(open).map(t => [dist(t.at[0], t.at[1]), t]).filter(a => a[0] < 1.7).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
       let act = near ? { label: near.label, run: () => finish(near) } : null;
+      if (street) {
+        const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
+        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Walk the dog', run: () => { walk = 1; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
+        if (walk === 1 && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
+        if (walk > 0) {                                                                    // he trots a little behind you
+          const tx = player.pos.x - 1.1, tz = player.pos.z + .5, dx = tx - dog.position.x, dz = tz - dog.position.z, d = Math.hypot(dx, dz);
+          if (d > 6) dog.position.set(tx, 0, tz); else if (d > .25) { const v = Math.min(d, 4.2 * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; dog.rotation.y = Math.atan2(-dx, -dz); }
+          dog.position.y = .16; dog.scale.y = 1;
+          if (atOut) act = walk === 2 ? { label: 'Go back in', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
+        } else if (phase !== 'day' || done.has('door')) {
+          if (atIn && !act) act = { label: 'Go outside', run: goOut }; else if (!home && atOut) act = { label: 'Go in', run: goIn };
+        }
+      }
       if (phase === 'limbo' && !alertOpen) {
         if (home && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
         for (const p of parts) { p.mesh.visible = step === 'parts' && !got.has(p.name); if (p.mesh.visible) { p.mesh.rotation.y = quiet ? 0 : time; if (dist(p.x, p.z) < 2) act = { label: 'Take the ' + p.name, run: () => { got.add(p.name); if (ac) tone(getHz(p.key) || 220, ac.currentTime, 1.2, .05, 'sine'); say('The ' + p.name + '. It is warm, as if someone had just put it down.'); if (got.size === parts.length) step = 'wire'; save(); } }; } }
-        if (home && step === 'wire' && dist(CX - 4, 4.3) < 1.7) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
+        const carAt = street ? street.carSpot : [CX - 4, 4.3];
+        if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
       use.hidden = !(active && act); if (act) use.textContent = (mobile ? '' : 'E · ') + act.label;
@@ -282,7 +301,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'limbo') {
         const lines = step === 'contact' ? ['▶ ' + COPY.objective, 'The radio on your desk is not just static.']
           : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz')]
-          : step === 'wire' ? ['▶ WIRE THE CAR TO YOUR PLACE', 'Back home. The door, then down to the garage.']
+          : step === 'wire' ? ['▶ WIRE THE CAR TO YOUR PLACE', 'Your car is at the kerb outside your door.']
           : ['■ YOUR PLACE HAS POWER', 'Under 2 kW, from the car. The block is next.'];
         html += '<ul>' + lines.map((l, i) => `<li class="${i && l[0] !== '□' && l[0] !== '■' ? 'off' : l[0] === '■' && i ? 'done' : ''}">${l}</li>`).join('') + '</ul>';
       }
