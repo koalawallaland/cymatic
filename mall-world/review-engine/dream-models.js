@@ -103,9 +103,9 @@ export function createKTRig(){
   const oval=(g,m,x,y,z,a,b,c)=>mesh(g,sphere,m,x,y,z,[a,b,c]);
   // KT's approved Cymatic avatar design: chestnut waves, pale blue eyes, opal spiral ears,
   // ivory ribbed turtleneck. All geometry is three-dimensional; no billboard or photo overlay.
-  const skin = material('#f7dfd3',{roughness:.8}), roots=material('#7d4d3d',{roughness:.6}),
-    hair=material('#7d4d3d',{roughness:.6}), hairLight=material('#a8735a',{roughness:.5}),
-    hairMid=material('#8d5946',{roughness:.56}), hairShade=material('#5a372f',{roughness:.7});
+  const skin = material('#f7dfd3',{roughness:.8}), roots=material('#855243',{roughness:.6}),
+    hair=material('#925a4a',{roughness:.55}), hairLight=material('#c6927b',{roughness:.45}),
+    hairMid=material('#a56d5a',{roughness:.5}), hairShade=material('#7b483a',{roughness:.65});
   const knit=material('#f3eef3',{roughness:.91}), knitShadow=material('#d9d1df',{roughness:.94}),
     skirt=material('#f6f2f6',{roughness:.9}), boot=material('#f8f5f8',{roughness:.85}), shoe=material('#e4dcee',{roughness:.5});
   const eyes=material('#2c1f2b'), iris=material('#2f7fe0',{roughness:.35}), irisLight=material('#8fdcff',{roughness:.3,emissive:'#5fbfff',emissiveIntensity:.25}), irisDeep=material('#1f4fa8',{roughness:.35}),
@@ -159,24 +159,50 @@ export function createKTRig(){
   head.name='KT-head';
   head.position.y=1.48;
   body.add(head);
+  // Head: a soft heart shape rather than a ball. The lower half narrows to a small chin.
+  const headGeo=new T.SphereGeometry(1,44,30);
+  {const p=headGeo.attributes.position;
+    for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<0){const t=Math.pow(-y,1.5);p.setX(i,p.getX(i)*(1-.47*t));p.setZ(i,p.getZ(i)*(1-.2*t));}}
+    headGeo.computeVertexNormals();}
+  const faceZ=(x,y)=>{const yn=(y+.006)/.227,t=yn<0?Math.pow(Math.min(1,-yn),1.5):0,s=1-.47*t;
+    return .009+.181*(1-.2*t)*Math.sqrt(Math.max(0,1-yn*yn-Math.pow(x/(.2*s),2)));};
+  const capZ=(x,y)=>-.08+.224*Math.sqrt(Math.max(0,1-Math.pow(x/.257,2)-Math.pow((y-.067)/.283,2)));
+  const surf=(x,y)=>Math.max(faceZ(x,y),capZ(x,y));
   oval(head,roots,0,.036,-.074,.254,.292,.235);
   oval(head,hair,0,.067,-.08,.252,.278,.219);
-  // Slim chin, healthy soft cheeks, chestnut roots at the crown.
-  oval(head,skin,0,-.006,.009,.2,.227,.181);
-  oval(head,skin,0,-.026,.179,.013,.017,.013);
-  const lipMesh=oval(head,lip,0,-.112,.165,.034,.007,.006);
-  const lowerLip=oval(head,blush,0,-.117,.164,.024,.007,.005);
-  const mouth=oval(head,material('#533442'),0,-.113,.172,.028,.008,.006);mouth.visible=false;
-  const mouthShine=oval(head,shine,0,-.109,.179,.019,.003,.002);mouthShine.visible=false;
+  mesh(head,headGeo,skin,0,-.006,.009,[.2,.227,.181]);
+  oval(head,material('#f0b9b0',{roughness:.8}),0,-.036,faceZ(0,-.036)+.001,.008,.006,.006);            // small soft nose
+  const lipMesh=oval(head,lip,0,-.112,faceZ(0,-.112)+.001,.022,.006,.006);
+  const lowerLip=oval(head,blush,0,-.117,faceZ(0,-.117)+.001,.015,.007,.005);
+  const mouth=oval(head,material('#533442'),0,-.113,faceZ(0,-.113)+.006,.024,.008,.006);mouth.visible=false;
+  const mouthShine=oval(head,shine,0,-.109,faceZ(0,-.109)+.012,.016,.003,.002);mouthShine.visible=false;
   const lids=[];
-  // Continuous scalloped fringe surface with fine sculpted highlights, not separate spheres.
+  // A lock of hair: a flattened, tapering band that follows a curve and hugs whatever it lies on.
+  function lock(group,surface,points,w0,w1,flat=.35,normal){
+    const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+    const seg=34,rad=10,v=[],idx=[];
+    for(let i=0;i<=seg;i++){
+      const t=i/seg,c=curve.getPointAt(t),tan=curve.getTangentAt(t);
+      const n=normal?normal(c):new T.Vector3(c.x,0,c.z+.05);
+      n.addScaledVector(tan,-n.dot(tan));if(n.lengthSq()<1e-8)n.set(0,0,1);n.normalize();
+      const b=new T.Vector3().crossVectors(tan,n).normalize();
+      const w=(w0+(w1-w0)*t)*Math.min(1,Math.pow((1-t)*3.4,.7))*Math.min(1,.5+t*5);
+      for(let j=0;j<rad;j++){const a=j/rad*Math.PI*2,cb=Math.cos(a)*w,cn=Math.sin(a)*w*flat;
+        v.push(c.x+b.x*cb+n.x*cn,c.y+b.y*cb+n.y*cn,c.z+b.z*cb+n.z*cn);}
+    }
+    for(let i=0;i<seg;i++)for(let j=0;j<rad;j++){const a=i*rad+j,b2=i*rad+(j+1)%rad,c=a+rad,d=b2+rad;idx.push(a,c,b2,b2,c,d);}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();
+    const m=new T.Mesh(g,surface);group.add(m);return m;
+  }
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const fromHead=c=>new T.Vector3(c.x,c.y-.03,c.z+.05);
+  const tones=[hair,hairMid,hair,hairShade,hairMid,hairLight];
+  // Underlay so the forehead is covered beneath the bangs.
   function fringePoint(u,t){
-    const edge=Math.abs(u),x=u*(.135+.068*t);
-    const top=.276-.028*edge*edge, bottom=.06+.03*edge+.011*Math.cos(u*Math.PI*7)+.028*Math.exp(-(u-.12)*(u-.12)*30);   // wispy, parted a little off-centre
+    const edge=Math.abs(u),x=u*(.135+.06*t);
+    const top=.276-.028*edge*edge,bottom=.09+.03*edge;
     const y=top+(bottom-top)*t;
-    const faceFront=.009+.181*Math.sqrt(Math.max(0,1-Math.pow(x/.2,2)-Math.pow((y+.006)/.227,2)));
-    const z=faceFront+.023+.006*Math.sin(Math.PI*t);
-    return [x,y,z];
+    return [x,y,surf(x,y)+.01];
   }
   const fv=[],fi=[],cols=36,rows=16;
   for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++)fv.push(...fringePoint(j/cols*2-1,i/rows));
@@ -185,38 +211,73 @@ export function createKTRig(){
   }
   const fringeGeo=new T.BufferGeometry();fringeGeo.setAttribute('position',new T.Float32BufferAttribute(fv,3));fringeGeo.setIndex(fi);fringeGeo.computeVertexNormals();
   head.add(new T.Mesh(fringeGeo,hair));
-  for(const u of [-.78,-.5,-.24,.17,.43,.69]){
-    const points=[.2,.39,.61,.81,.96].map(t=>{const p=fringePoint(u+t*.015,t);p[2]+=.003;return p;});
-    sweep(head,hairMid,points,.006,.002,.6);
+  // Soft bangs swept out from a part just off-centre, ending in wispy points at the brows.
+  const partX=.028,bangs=15;
+  for(let k=0;k<bangs;k++){
+    const u=(k+.5)/bangs*2-1,ex=u*.182+(rnd()-.5)*.012;
+    const by=.018+.045*Math.pow(Math.abs(u),1.8)+(rnd()-.5)*.02+.03*Math.exp(-Math.pow((u-.16)*8,2));
+    const lift=.013+(k%3)*.004,pts=[];
+    for(const t of [0,.25,.5,.75,1]){
+      const x=partX+(ex-partX)*Math.pow(t,1.35),y=.268-(.268-by)*Math.pow(t,.92);
+      pts.push([x,y,surf(x,y)+lift*(.6+.4*Math.sin(Math.PI*t))+.004]);
+    }
+    lock(head,[hair,hairMid,hair][k%3],pts,.034,.022,.2,fromHead);
+    if(k%3===1)lock(head,hairLight,pts.map(([x,y,z])=>[x+.006,y,z+.006]),.006,.004,.4,fromHead);
   }
-  // Long layered curls: thicker shadow masses behind, thinner glossy locks framing the face.
-  oval(head,hairShade,0,-.25,-.12,.27,.42,.15);                             // the length down her back
+  // Hair combed away from the centre part, over the crown.
+  for(const side of [-1,1])for(let k=0;k<7;k++){
+    const zn=.5-k*.19,q=Math.sqrt(1-zn*zn*.8),pts=[];
+    for(const f of [.03,.3,.6,.9,1.15])pts.push([side*.262*Math.sin(f*1.42)*q,.067+.289*Math.cos(f*1.42)*q,-.08+.228*zn-.02*f]);
+    lock(head,tones[(k+(side>0?2:0))%5],pts,.05,.045,.2,fromHead);
+  }
+  // Long loose waves: wide soft locks that gather volume towards the waist.
+  oval(head,hairShade,0,-.32,-.13,.33,.5,.17);
+  const waves=24;
+  for(let k=0;k<waves;k++){
+    const a0=(k/(waves-1)*2-1)*1.78,phase=rnd()*6.28,freq=5+rnd()*2.5,len=.92+rnd()*.14,pts=[];
+    for(let i=0;i<=8;i++){
+      const p=i/8,y=.17-len*p,R=.22+.12*Math.pow(p,.6)+.07*p+.03*p*Math.sin(phase*1.7+p*freq);
+      const a=a0+(.03+.3*p)*Math.sin(phase+p*freq);
+      pts.push([Math.sin(a)*R,y,-Math.cos(a)*R*.78-.045]);
+    }
+    lock(head,tones[k%6===5?1:k%6],pts,.075,.04,.45);
+    if(k%2===0){const d=.012;lock(head,k%4===0?hairLight:hairMid,pts.map(([x,y,z],i)=>[x*(1+d*4),y-.01,z*(1+d*4)+(z>0?d:-d)]),.014,.008,.5);}
+  }
   for(const side of [-1,1]){
     const x=(v)=>side*v;
-    sweep(head,hair,[[x(.2),.1,-.09],[x(.3),-.16,-.07],[x(.25),-.4,-.03],[x(.34),-.6,.0],[x(.28),-.8,.03],[x(.2),-.9,.06]],.085,.012,.9);
-    sweep(head,hairMid,[[x(.1),.0,-.16],[x(.17),-.3,-.17],[x(.1),-.56,-.15],[x(.18),-.78,-.12],[x(.12),-.93,-.1]],.09,.02,.9);
-    sweep(head,hairLight,[[x(.25),-.05,.02],[x(.31),-.24,.03],[x(.265),-.44,.06],[x(.33),-.62,.07]],.014,.004,.7);
-    sweep(head,hair,[[x(.12),.2,.14],[x(.2),.1,.13],[x(.235),-.06,.11],[x(.215),-.2,.12]],.03,.008,.6);          // side-swept fringe piece framing the cheek
-    sweep(head,hairShade,[[x(.15),.15,-.105],[x(.231),-.09,-.12],[x(.192),-.30,-.094],[x(.264),-.49,-.07],[x(.226),-.66,-.045]],.095,.035,.93);
-    sweep(head,hair,[[x(.17),.16,-.061],[x(.217),-.06,-.005],[x(.19),-.25,.026],[x(.267),-.41,.035],[x(.221),-.59,.06],[x(.155),-.63,.095]],.066,.009,.87);
-    sweep(head,hairMid,[[x(.197),.017,.038],[x(.242),-.14,.071],[x(.204),-.29,.115],[x(.272),-.46,.131],[x(.239),-.56,.113]],.045,.012,.8);
-    sweep(head,hairLight,[[x(.202),.074,.076],[x(.218),-.09,.073],[x(.197),-.22,.092],[x(.242),-.37,.13],[x(.249),-.46,.144]],.011,.003,.72);
-    oval(head,blush,x(.125),-.072,.146,.04,.014,.005);
-    // Layered anime-like blue eyes, with soft half-lidded upper lash.
-    const lid=new T.Group();lid.position.set(x(.09),-.008,.168);lid.rotation.y=side*.2;lid.scale.x=1.14;head.add(lid);
-    oval(lid,eyes,0,0,0,.066,.058,.014);
-    oval(lid,shine,0,-.004,.008,.057,.047,.009);
+    // Locks that frame the face and fall in front of the shoulders.
+    lock(head,hair,[[x(.1),.225,surf(.1,.225)+.012],[x(.19),.1,.118],[x(.228),-.06,.088],[x(.212),-.2,.092],[x(.242),-.31,.1]],.036,.016,.3);
+    lock(head,hairMid,[[x(.18),.06,.07],[x(.25),-.14,.075],[x(.215),-.33,.115],[x(.275),-.5,.13],[x(.21),-.66,.142],[x(.25),-.79,.13]],.05,.024,.4);
+    lock(head,hair,[[x(.2),.0,.03],[x(.285),-.2,.05],[x(.25),-.4,.09],[x(.32),-.58,.1],[x(.265),-.75,.11],[x(.31),-.88,.09]],.055,.026,.4);
+    lock(head,hairLight,[[x(.19),.04,.082],[x(.258),-.14,.09],[x(.224),-.33,.13],[x(.283),-.5,.145],[x(.22),-.65,.156]],.01,.005,.5);
+    const cheek=oval(head,material('#f2a9a8',{roughness:.9,transparent:true,opacity:.42}),x(.118),-.066,faceZ(.118,-.066)+.002,.036,.016,.004);cheek.rotation.y=side*.5;
+    // Almond eyes drawn as layered flat shapes: heavy upper lash with a wing, no outline ring.
+    const lid=new T.Group();lid.position.set(x(.09),-.008,faceZ(.088,-.006)+.003);lid.rotation.y=side*.34;head.add(lid);
+    const W=.066,HU=.039,HL=.024;
+    const up=n=>HU*Math.pow(Math.max(0,1-n*n),.55)*(1+.1*n)+.007*n, lo=n=>-HL*Math.pow(Math.max(0,1-n*n),.7)*(1+.18*n)+.007*n;
+    const flat=(surface,pts,z)=>{
+      const g=new T.ShapeGeometry(new T.Shape(pts.map(([a,b])=>new T.Vector2(side*a,b))));
+      const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,z-1.3*p.getX(i)*p.getX(i));
+      g.computeVertexNormals();const m=new T.Mesh(g,surface);lid.add(m);return m;};
+    const ns=[...Array(25)].map((_,i)=>i/12-1);
+    const clipped=(cx,cy,rx,ry,floor=-1)=>[...Array(40)].map((_,i)=>{const a=i/40*Math.PI*2,px=cx+Math.cos(a)*rx,n=Math.max(-1,Math.min(1,px/W));
+      return [px,Math.max(Math.max(floor,lo(n)+.001),Math.min(up(n)-.001,cy+Math.sin(a)*ry))];});
+    flat(shine,[...ns.map(n=>[n*W,up(n)]),...ns.slice().reverse().map(n=>[n*W,lo(n)])],0);
     const irisGroup=new T.Group();lid.add(irisGroup);
-    oval(irisGroup,iris,0,-.001,.017,.041,.047,.009);
-    oval(irisGroup,irisDeep,0,.014,.02,.038,.03,.007);                        // darker upper iris
-    oval(irisGroup,irisLight,0,-.018,.023,.031,.022,.006);
-    oval(irisGroup,eyes,0,.004,.026,.017,.028,.006);
-    oval(irisGroup,shine,-side*.014,.018,.032,.013,.014,.004);
-    oval(irisGroup,shine,side*.016,-.018,.029,.005,.006,.003);
-    sweep(lid,eyes,[[x(-.058),.012,.012],[x(-.03),.047,.016],[x(.016),.05,.014],[x(.058),.02,.01],[x(.078),.034,.004]],.0075,.002,.8);   // upper lash with an outer flick
-    sweep(lid,eyes,[[x(.03),.044,.014],[x(.06),.05,.008],[x(.074),.058,.002]],.004,.001,.8);
-    sweep(lid,hairShade,[[x(-.03),-.05,.012],[x(.01),-.056,.014],[x(.046),-.044,.01]],.002,.001,.8);                              // lower lash line
-    sweep(head,hairShade,[[x(.04),.084,.185],[x(.09),.098,.176],[x(.14),.086,.152]],.004,.002,.8);                               // brow
+    const inIris=(surface,pts,z)=>{const m=flat(surface,pts,z);irisGroup.add(m);return m;};
+    inIris(iris,clipped(.002,.004,.034,.038),.0025);
+    inIris(irisDeep,clipped(.002,.004,.034,.038,.012),.005);                    // shadow of the lid across the top of the iris
+    inIris(irisLight,clipped(.002,-.011,.023,.017),.0075);
+    inIris(eyes,clipped(.002,.006,.013,.018),.01);
+    inIris(shine,clipped(-.011,.02,.009,.0085),.0125);
+    inIris(shine,clipped(.013,-.008,.0035,.0035),.0125);
+    const th=n=>.0045+.0075*Math.pow((n+1)/2,1.4);
+    flat(eyes,[...ns.map(n=>[n*W,up(n)-.0025]),[W*1.24,up(1)+.011],...ns.slice().reverse().map(n=>[n*W,up(n)+th(n)])],.015);
+    for(const [n,l,d] of [[.62,.008,.6],[.8,.01,.85],[.94,.01,1.1]]){const bx=n*W,byy=up(n)+th(n)-.002;
+      flat(eyes,[[bx-.0035,byy],[bx+.0035,byy-.001],[bx+Math.sin(d)*l,byy+Math.cos(d)*l]],.015);}
+    flat(material('#6a4238'),[...ns.filter(n=>n>.05).map(n=>[n*W,lo(n)+.001]),...ns.filter(n=>n>.05).reverse().map(n=>[n*W,lo(n)-.0012-.002*n])],.003);
+    flat(material('#d9a99c',{roughness:.9}),[...ns.filter(n=>n>-.8&&n<.85).map(n=>[n*W,up(n)+th(n)+.007]),...ns.filter(n=>n>-.8&&n<.85).reverse().map(n=>[n*W,up(n)+th(n)+.0088])],.002);   // lid crease
+    sweep(head,material('#8a5a48',{roughness:.8}),[[x(.036),.05,faceZ(.036,.05)+.004],[x(.085),.064,faceZ(.085,.064)+.004],[x(.14),.05,faceZ(.14,.05)+.004]],.0042,.0016,.5);   // soft brow
     lids.push({lid,irisGroup,side});
     // Original opal pseudo-koala ears: spiral ridge on a rounded nacre shell with an elongated wing.
     const ear=new T.Group();ear.position.set(x(.195),.192,-.012);head.add(ear);
@@ -240,10 +301,10 @@ export function createKTRig(){
       jaw=clamp((clamp(p.jaw)-.035)*1.5),smile=clamp(p.smile),pucker=clamp(p.pucker);
     head.rotation.set(-pitch,yaw,-roll,'YXZ');body.rotation.y=yaw*.12;body.rotation.z=-roll*.10;
     for(const {lid,irisGroup,side} of lids){
-      lid.scale.y=.84*Math.max(.07,1-clamp((side>0?p.blinkL:p.blinkR)*1.2));
+      lid.scale.y=Math.max(.07,1-clamp((side>0?p.blinkL:p.blinkR)*1.2));
       irisGroup.position.set(clamp(p.gazeX,-1,1)*.009,clamp(p.gazeY,-1,1)*.006,0);
     }
-    lipMesh.scale.x=.034*(1+smile*.45-pucker*.35);lipMesh.scale.y=.007+jaw*.016;
+    lipMesh.scale.x=.022*(1+smile*.45-pucker*.35);lipMesh.scale.y=.007+jaw*.016;
     lipMesh.position.y=-.112-jaw*.005+smile*.005;
     lowerLip.position.y=lipMesh.position.y-.005-jaw*.010;
     mouth.visible=jaw>.045;mouth.position.y=lipMesh.position.y;mouth.scale.x=lipMesh.scale.x*.81;mouth.scale.y=.003+jaw*.020;
