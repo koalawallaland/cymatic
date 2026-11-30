@@ -42,7 +42,7 @@ const room=()=>{
   return player.pos.z< -24?'tokyo':player.pos.x>16?'toilets':player.pos.x< -16?'hotel':'atrium';
 };
 const atlas=mountAtlas({places:[...$('destination').options].map(o=>[o.value,o.text]),travel,room,pause,enter,getAmount:()=>dreamAmount});
-const morning=mountMorning({scene,world,player,camera,mobile,travel,isDriving:()=>coast.driving});
+const morning=mountMorning({scene,world,player,camera,mobile,travel,pause,enter,positions,getHz:k=>atlas.stations.find(s=>s.key===k)?.hz??0,isDriving:()=>coast.driving});
 const dream=mountDreamLoop({scene,renderer,world,travel,room,pause,enter,mobile});
 const resonance=mountResonance({pause,enter,travel,room,unlockStall:()=>world.unlockResonanceStall()});
 let moving=null,looking=null;
