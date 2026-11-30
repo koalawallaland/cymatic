@@ -30,9 +30,9 @@ button:focus-visible,label.file:focus-within{outline:2px solid var(--tiff);outli
 </head>
 <body>
 <main>
-  <p><a href="../home.html">&larr; home</a> &middot; <a href="../koe/booth.html">voice booth</a></p>
+  <p><a href="../home.html">&larr; home</a> &middot; <a href="../koe/booth.html">voice booth</a> &middot; <a href="../studio/">avatar studio</a></p>
   <h1>koala studio room</h1>
-  <p>KT in her studio. Pick a room and turn on the mic. Have a 3D model? Load a .vrm to switch from the artwork to a full 3D avatar.</p>
+  <p>KT with her opal spiral ears. Pick a room and turn on the mic. Have a 3D model? Load a .vrm to switch from the artwork to a full 3D avatar.</p>
   <div class="room">
     <canvas id="room" aria-label="Animated studio room with a koala VTuber avatar"></canvas>
     <div class="bar" id="bar">
@@ -49,7 +49,7 @@ button:focus-visible,label.file:focus-within{outline:2px solid var(--tiff);outli
 import { mountStudioRoom3D } from "./room3d.js";
 const cv = document.getElementById("room");
 let room;
-try { room = await mountStudioRoom3D(cv, { theme: "bedroom" }); }
+try { room = await mountStudioRoom3D(cv, { theme: "bedroom", art: { open: new URL("../studio/art/kt-opal-open.webp", import.meta.url).href, blink: new URL("../studio/art/kt-opal-blink.webp", import.meta.url).href } }); }
 catch (e) { document.querySelector(".note").textContent = "This room needs WebGL, which this browser has turned off."; throw e; }
 const themeBtns = document.querySelectorAll("[data-theme]");
 themeBtns.forEach(b => b.addEventListener("click", () => {
