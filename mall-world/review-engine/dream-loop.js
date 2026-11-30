@@ -229,6 +229,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
       };
       local.append(chairButton);
       route('View the desk & characters','studio');
+      const rhythm=document.createElement('a'); rhythm.href='konpira.html'; rhythm.textContent='Play Konpira with KT'; local.append(rhythm);
       route('Go to the airport','airport');
     }
     if(here==='airport')route('Board Flight 220','aircraft');
