@@ -26,7 +26,7 @@ for(const [key,[label,x,z]] of Object.entries(destinations)){
   $('destination').add(new Option(label,key));
 }
 const dreamMap=buildDreamMap(scene,world);
-const coast=mountCoast({scene,world,player,camera,mobile});
+const coast=mountCoast({scene,world,player,camera,mobile,renderer});
 const catalina=mountCatalina({scene,world,player,mobile});
 function travel(destination){$('destination').value=destination;const p=positions[destination];player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=destination==='studio'?Math.PI:0};
 $('destination').onchange=()=>travel($('destination').value);

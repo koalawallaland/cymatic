@@ -16,14 +16,22 @@ export const coastDestinations = {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-export function mountCoast({ scene, world, player, camera, mobile }) {
-  const B = world.box;
+export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
+  const shade = !mobile && !!renderer;                        // real-time shadows on desktop only
+  if (shade) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
+  const B = (...a) => { const m = world.box(...a); m.castShadow = m.receiveShadow = shade; return m; };
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
-  const sand = mat('#e6d3b4'), walk = mat('#cfc6c0', { roughness: .6 }), asphalt = mat('#3a3944', { roughness: .95 });
+  // A small painted sky for the paint to reflect — this is what makes the pearl shift colour as the car turns.
+  const face = (top, mid, low) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, top); gr.addColorStop(.55, mid); gr.addColorStop(1, low); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; };
+  const sky = new T.CubeTexture([face('#6a4bd0', '#ff8fb8', '#2a3c58'), face('#3a6fd8', '#58e0d0', '#2a3c58'), face('#b9a6ff', '#ffd9f0', '#fff'), face('#20222c', '#20222c', '#20222c'), face('#7b52c9', '#ffb07a', '#2a3c58'), face('#3f58c4', '#8be6c2', '#2a3c58')]);
+  sky.colorSpace = T.SRGBColorSpace; sky.needsUpdate = true;
+  // Mission Blvd is always a little wet: low roughness plus the painted sky gives sunset streaks on the road.
+  const sand = mat('#e6d3b4'), walk = mat('#cfc6c0', { roughness: .6 }), asphalt = mat('#2c2b35', { roughness: .3, metalness: .15, envMap: sky, envMapIntensity: .6 });
   const paint = mat('#f1e9c9', { emissive: '#6b6247', emissiveIntensity: .25 }), wallM = mat('#d9c7d6');
   const stucco = mat('#f0e2d2'), teal = mat('#4aa7a3'), pink = mat('#e59ac0'), white = mat('#f7f2ee');
   const neon = (c) => mat(c, { emissive: c, emissiveIntensity: .9 });
-  const sea = mat('#2f8fa6', { roughness: .15, metalness: .3, transparent: true, opacity: .86 });
+  const sea = mat('#2f8fa6', { roughness: .12, metalness: .3, transparent: true, opacity: .86, envMap: sky, envMapIntensity: .7 });
   const midZ = (Z0 + Z1) / 2, len = Z1 - Z0;
 
   // ---- Ground: ocean | sand | seawall | boardwalk | shops | Mission Blvd | courts | bay ----
@@ -92,20 +100,25 @@ export function mountCoast({ scene, world, player, camera, mobile }) {
   }
   world.colliders.push({ minX: CX + 1.2 - 4, maxX: CX + 1.2 + 4, minZ: BZ, maxZ: BZ + 8 });
   const rideLight = new T.PointLight('#ffb3d9', 30, 22); rideLight.position.set(CX + 1.2, 4, BZ + 4); scene.add(rideLight);
-  const street = new T.PointLight('#ffe3c2', 40, 40); street.position.set(ROAD_X, 6, 20); scene.add(street);
+  // Street lamps down the bay side of the boulevard; every other one carries a real light.
+  const bulbM = neon('#ffd9a8');
+  for (let z = Z0 + 10, i = 0; z < Z1; z += 20, i++) {
+    B(ROAD_X + 4.6, 2.4, z, .14, 4.8, .14, mat('#3b3a46')); B(ROAD_X + 3.9, 4.75, z, 1.5, .1, .1, mat('#3b3a46'));
+    const bulb = new T.Mesh(new T.SphereGeometry(.2, 10, 8), bulbM); bulb.position.set(ROAD_X + 3.2, 4.62, z); scene.add(bulb);
+    if (i % 2 === 0) { const l = new T.PointLight('#ffd2a0', 34, 26, 1.6); l.position.copy(bulb.position); scene.add(l); }
+  }
+  // A low sunset sun over the ocean. It follows you so shadows stay sharp, and it is off everywhere else in the mall.
+  const sun = new T.DirectionalLight('#ffb48a', 2.4); sun.castShadow = shade; sun.visible = false; scene.add(sun, sun.target);
+  if (shade) { sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -30; c.right = c.top = 30; c.near = 1; c.far = 120; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; }
+  for (const o of [ride]) o.traverse(m => { if (m.isMesh) m.castShadow = shade; });
 
   // ---- Flood water: one sheet that rises from both the ocean and the bay ----
-  const flood = B(CX + 1, 0, midZ, 44, .04, len, mat('#3fa0ad', { roughness: .1, metalness: .35, transparent: true, opacity: .62, depthWrite: false }));
-  flood.visible = false; let level = 0;
+  const flood = B(CX + 1, 0, midZ, 44, .04, len, mat('#3fa0ad', { roughness: .06, metalness: .35, transparent: true, opacity: .62, depthWrite: false, envMap: sky, envMapIntensity: .9 }));
+  flood.visible = false; flood.castShadow = ocean.castShadow = bay.castShadow = false; let level = 0;
 
   // ---- The car ----
   // KT's car: 2021 Model Y proportions (4.75 m long, 1.92 wide, 1.62 tall), charcoal pearl paint.
   const car = new T.Group();
-  // A small painted sky for the paint to reflect — this is what makes the pearl shift colour as the car turns.
-  const face = (top, mid, low) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
-    gr.addColorStop(0, top); gr.addColorStop(.55, mid); gr.addColorStop(1, low); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; };
-  const sky = new T.CubeTexture([face('#6a4bd0', '#ff8fb8', '#2a3c58'), face('#3a6fd8', '#58e0d0', '#2a3c58'), face('#b9a6ff', '#ffd9f0', '#fff'), face('#20222c', '#20222c', '#20222c'), face('#7b52c9', '#ffb07a', '#2a3c58'), face('#3f58c4', '#8be6c2', '#2a3c58')]);
-  sky.colorSpace = T.SRGBColorSpace; sky.needsUpdate = true;
   const D = T.DoubleSide;
   const bodyM = new T.MeshPhysicalMaterial({ color: '#2a2c33', roughness: .36, metalness: .78, clearcoat: 1, clearcoatRoughness: .07, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [180, 620], envMap: sky, envMapIntensity: .42, side: D });
   const glassM = new T.MeshStandardMaterial({ color: '#07080c', roughness: .04, metalness: .92, envMap: sky, envMapIntensity: .75, side: D });
@@ -171,6 +184,7 @@ export function mountCoast({ scene, world, player, camera, mobile }) {
     for (let k = 0; k < 5; k++) { const sp5 = add(new T.BoxGeometry(.02, .46, .07), tireM, Math.sign(x) * .145, 0, 0, spin); sp5.rotation.x = k / 5 * Math.PI; }
   }
   const beams = new T.SpotLight('#fff1d6', 60, 34, .5, .5); beams.position.set(0, .8, -2.2); beams.target.position.set(0, .2, -12); car.add(beams, beams.target);
+  car.traverse(m => { if (m.isMesh && m !== shadow) m.castShadow = shade; });
   scene.add(car);
   const state = { x: ROAD_X + 2, z: 4, h: 0, v: 0, steer: 0 };
   const solid = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
@@ -271,6 +285,8 @@ export function mountCoast({ scene, world, player, camera, mobile }) {
 
       ui.hidden = !(active && here && (driving || nearCar()));
       if (!ui.hidden) ui.textContent = driving ? (mobile ? 'Exit car' : 'E · exit car   ·   Space · brake') : (mobile ? 'Drive' : 'E · drive');
+      sun.visible = here; if (here) { sun.target.position.set(px, 0, pz); sun.position.set(px - 34, 20, pz + 10); }
+      shadow.visible = !shade;                                   // the fake blob shadow is only for phones
       tide.hidden = !here;
       if (here) tide.textContent = 'TIDE ' + level.toFixed(2) + ' M' + (level > .6 ? ' · COASTAL FLOOD WARNING' : level > .2 ? ' · FLOOD ADVISORY' : '');
     }
