@@ -41,7 +41,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     <fieldset><legend>Close your energetic circuit</legend>
       <label>Vibration <input id="dream-tune" type="range" min="170" max="270" value="190"> <output>190 Hz</output></label>
       <p id="dream-match">Match the incoming signal at 220 Hz.</p>
-      <button id="dream-seal" disabled>Close circuit</button>
+      <p><em>I am more than my physical body.</em></p><p id="gateway-cue" aria-live="polite">Gateway · Energy in</p><button id="gateway-step" type="button">Energy in</button> <button id="dream-seal" disabled>Close circuit</button><p><a href="gateway-notebook.html" target="_blank" rel="noopener">Open Gateway notebook</a></p><small>Imagined movement only; no breath holding required.</small>
     </fieldset>
     <div id="dream-local" class="dream-buttons"></div>
     <p id="dream-status" role="status"></p>
@@ -53,6 +53,9 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   const visits=new Set();
   const chores=new Set();
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let gatewayStep=0;
+  const gatewayLabels=['Energy in','Swirl energy around in head','Energy out'];
+  find('#gateway-step').onclick=()=>{if(gatewayStep<3)gatewayStep++;sync();};
   let insanity=0, sips=0, brewAt=0, closedUntil=0, elapsed=0, seenRoom='', enabled=false;
   const del=['victorian','cabanas','views','village','shore','delgrounds'];
   let audio, volume, filter, nextChord=0, phrase=0, soundtrack;
@@ -148,8 +151,11 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     sip.disabled=sips===0;
     sip.textContent=sips?'Sip · '+sips+' left':'Sip';
     const match=Math.abs(Number(tune.value)-220)<=3;
-    seal.disabled=!match||elapsed<closedUntil;
-    find('#dream-match').textContent=elapsed<closedUntil?'Circuit closed · '+Math.ceil(closedUntil-elapsed)+' seconds of active exploration':match?'Signal aligned. Close the circuit.':'Match the incoming signal at 220 Hz.';
+    seal.disabled=!match||elapsed<closedUntil||gatewayStep!==3;
+    find('#gateway-step').disabled=gatewayStep===3||elapsed<closedUntil;
+    find('#gateway-step').textContent=gatewayLabels[gatewayStep]||'Sequence complete';
+    find('#gateway-cue').textContent='Gateway · '+gatewayStep+'/3 · '+(gatewayLabels[gatewayStep]||'Ready to close circuit');
+    find('#dream-match').textContent=elapsed<closedUntil?'Circuit closed · '+Math.ceil(closedUntil-elapsed)+' seconds of active exploration':match?(gatewayStep===3?'Signal aligned. Close the circuit.':'Signal aligned. Complete the Gateway sequence.'):'Match the incoming signal at 220 Hz.';
     tune.nextElementSibling.value=tune.value+' Hz';
   }
   tune.oninput=()=>{
@@ -170,6 +176,8 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     sync();
   };
   seal.onclick=()=>{
+    if(gatewayStep!==3||Math.abs(Number(tune.value)-220)>3||elapsed<closedUntil)return;
+    gatewayStep=0;
     closedUntil=elapsed+48;
     insanity=Math.max(0,insanity-40);
     status.textContent='The shadows lose your trail.';
