@@ -8,38 +8,77 @@ export function mesh(group, geometry, surface, x, y, z, scale = [1,1,1]) {
   group.add(object);
   return object;
 }
-export function models(parent) {
-  const sphere = new T.SphereGeometry(1,24,16);
-  const cube = new T.BoxGeometry(1,1,1);
-  const oval = (g,m,x,y,z,a,b,c) => mesh(g,sphere,m,x,y,z,[a,b,c]);
-  const box = (g,m,x,y,z,a,b,c) => mesh(g,cube,m,x,y,z,[a,b,c]);
-  const lavender = material('#ae87ca'), trim = material('#e9c8ff'), metal = material('#544c60',{metalness:.55});
-  const chair = new T.Group();
-  chair.position.set(-4,0,14);
-  parent.add(chair);
-  chair.name="studio-chair";
-  oval(chair,lavender,0,.51,.03,.52,.15,.49);
-  oval(chair,lavender,0,.99,-.32,.51,.62,.19);
-  const wings=[];
-  for (const side of [-1,1]) {
-    const hinge=new T.Group();
-    hinge.position.set(side*.42,.99,-.30);
-    chair.add(hinge);
-    const wing=oval(hinge,trim,side*.02,.09,.09,.15,.45,.24);
-    wing.rotation.z=side*-.23;
-    wings.push({hinge,side});
-    oval(chair,lavender,side*.42,.68,.07,.13,.11,.36);
-    oval(chair,trim,side*.23,.57,.18,.26,.08,.25);
-  }
-  box(chair,metal,0,.25,0,.1,.43,.1);
-  for (let i=0;i<5;i++) {
-    const leg = new T.Group();
-    leg.rotation.y=i*Math.PI*2/5;
-    chair.add(leg);
-    box(leg,metal,0,.075,.23,.08,.07,.46);
-    oval(leg,metal,0,.055,.45,.08,.06,.045);
-  }
 
+// Shared procedural koala: rigid meshes parented to a named joint hierarchy.
+// Works in Mall World and the face-tracking studio without a separate VRM asset.
+export function createKoalaRig(){
+  const root=new T.Group();root.name='KOALA-avatar';
+  const sphere=new T.SphereGeometry(1,24,16);
+  const oval=(g,m,x,y,z,a,b,c)=>mesh(g,sphere,m,x,y,z,[a,b,c]);
+  const gray=material('#9796a7'),fluff=material('#dfc4d4'),black=material('#323041'),
+    scarf=material('#e79bbd'),shine=material('#fff4eb'),mouthMat=material('#573b4c');
+  const joints=[];
+  const joint=(parent,name,x,y,z)=>{const bone=new T.Bone();bone.name=name;bone.position.set(x,y,z);parent.add(bone);joints.push(bone);return bone;};
+  const body=joint(root,'koala-body',0,0,0);
+  oval(body,gray,0,.29,0,.235,.27,.17);
+  oval(body,fluff,0,.27,.13,.15,.17,.065);
+  const head=joint(body,'koala-head',0,.60,0);
+  oval(head,gray,0,0,0,.265,.225,.179);
+  oval(head,black,0,-.025,.164,.075,.102,.048);
+  oval(head,shine,-.017,.015,.206,.017,.023,.009);
+  const jaw=joint(head,'koala-jaw',0,-.137,.138);
+  const mouth=oval(jaw,mouthMat,0,-.006,.009,.033,.009,.008);
+  const smile=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-.025,.003,.013),new T.Vector3(0,-.009,.016),new T.Vector3(.025,.003,.013)]),12,.004,6,false),black);
+  jaw.add(smile);mouth.visible=false;
+  const eyes=[],ears=[],arms=[],feet=[];
+  for(const side of [-1,1]){
+    const ear=joint(head,'koala-ear-'+(side>0?'left':'right'),side*.196,.102,0);
+    oval(ear,gray,side*.024,.023,0,.135,.138,.081);
+    oval(ear,fluff,side*.042,.029,.057,.096,.102,.037);
+    const eye=new T.Group();eye.name='koala-eye-'+(side>0?'left':'right');eye.position.set(side*.111,.028,.15);head.add(eye);
+    const pupil=new T.Group();eye.add(pupil);
+    oval(pupil,black,0,0,0,.028,.031,.017);
+    oval(pupil,shine,.006,.009,.016,.008,.008,.005);
+    const arm=joint(body,'koala-arm-'+(side>0?'left':'right'),side*.173,.36,.045);
+    oval(arm,gray,side*.022,-.09,.028,.075,.14,.076).rotation.z=side*.25;
+    const foot=joint(body,'koala-foot-'+(side>0?'left':'right'),side*.14,.12,.04);
+    oval(foot,gray,0,-.04,.035,.105,.073,.116);
+    eyes.push({eye,pupil,side});ears.push({ear,side});arms.push({arm,side});feet.push({foot,side});
+  }
+  oval(body,scarf,0,.445,.035,.21,.05,.16);
+  const scarfJoint=joint(body,'koala-scarf',.095,.417,.15);
+  oval(scarfJoint,scarf,.015,-.06,.002,.045,.11,.028).rotation.z=.2;
+  const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number(v)||0));
+  function update(p={}){
+    const yaw=clamp(p.yaw,-.65,.65),pitch=clamp(p.pitch,-.55,.55),roll=clamp(p.roll,-.6,.6),
+      open=clamp((clamp(p.jaw)-.035)*1.65),smileAmount=clamp(p.smile),wave=clamp(p.wave),bounce=clamp(p.bounce);
+    head.rotation.set(-pitch,yaw,-roll,'YXZ');
+    body.rotation.z=-roll*.10;body.rotation.y=yaw*.10;
+    for(const {eye,pupil,side} of eyes){
+      const amount=1-clamp((side>0?p.blinkL:p.blinkR)*1.2);eye.scale.y=Math.max(.06,amount);
+      pupil.position.set(clamp(p.gazeX,-1,1)*.007,clamp(p.gazeY,-1,1)*.005,0);
+    }
+    for(const {ear,side} of ears){ear.rotation.z=side*(clamp(p.brow)*.19+smileAmount*.06);ear.rotation.y=side*wave*.12;}
+    for(const {arm,side} of arms){arm.rotation.z=-side*(side>0?wave*1.2:smileAmount*.11);arm.rotation.x=-bounce*.16;}
+    for(const {foot,side} of feet){foot.rotation.x=bounce*.18;foot.rotation.z=side*bounce*.05;}
+    scarfJoint.rotation.z=-roll*.24+wave*.12;
+    mouth.visible=open>.045;smile.visible=!mouth.visible;mouth.scale.y=.009+open*.026;mouth.scale.x=.033*(1+smileAmount*.18);jaw.position.y=-.137-open*.009;
+  }
+  function idle(time,quiet){
+    const t=quiet?0:time,blink=!quiet&&t%4.6>4.42?1:0,bounce=quiet?0:Math.max(0,Math.sin(t*1.3-.6));
+    const wave=quiet?0:Math.max(0,Math.sin(t*1.6))*Math.max(0,Math.sin(t*.31-.4));
+    root.position.y=.03+bounce*.055;
+    update({yaw:Math.sin(t*.9)*.08,roll:-Math.sin(t*1.4)*.13,blinkL:blink,blinkR:blink,smile:.22,wave,bounce,brow:wave*.5});
+  }
+  root.updateMatrixWorld(true);
+  const skeleton=new T.Skeleton(joints);
+  update();
+  return {root,skeleton,joints,update,idle};
+}
+
+export function createKTRig(){
+  const sphere=new T.SphereGeometry(1,24,16);
+  const oval=(g,m,x,y,z,a,b,c)=>mesh(g,sphere,m,x,y,z,[a,b,c]);
   // KT's approved Cymatic avatar design: chestnut waves, pale blue eyes, opal spiral ears,
   // ivory ribbed turtleneck. All geometry is three-dimensional; no billboard or photo overlay.
   const skin = material('#efc8b6',{roughness:.8}), roots=material('#4b2e30'),
@@ -71,9 +110,7 @@ export function models(parent) {
   }
   const avatar=new T.Group();
   avatar.name='KT-avatar';
-  avatar.position.set(-2.7,0,13.1);
-  avatar.rotation.y=.65;
-  parent.add(avatar);
+
   const body=new T.Group();
   avatar.add(body);
   // Delicate fitted turtleneck, charcoal skirt and boots; chibi scale of the original game.
@@ -104,8 +141,10 @@ export function models(parent) {
   // Slim chin, healthy soft cheeks, chestnut roots at the crown.
   oval(head,skin,0,-.006,.009,.2,.227,.181);
   oval(head,skin,0,-.026,.179,.013,.017,.013);
-  oval(head,lip,0,-.112,.165,.034,.007,.006);
-  oval(head,blush,0,-.117,.164,.024,.007,.005);
+  const lipMesh=oval(head,lip,0,-.112,.165,.034,.007,.006);
+  const lowerLip=oval(head,blush,0,-.117,.164,.024,.007,.005);
+  const mouth=oval(head,material('#533442'),0,-.113,.172,.028,.008,.006);mouth.visible=false;
+  const mouthShine=oval(head,shine,0,-.109,.179,.019,.003,.002);mouthShine.visible=false;
   const lids=[];
   // Continuous scalloped fringe surface with fine sculpted highlights, not separate spheres.
   function fringePoint(u,t){
@@ -139,13 +178,14 @@ export function models(parent) {
     const lid=new T.Group();lid.position.set(x(.085),.006,.172);head.add(lid);
     oval(lid,eyes,0,0,0,.057,.045,.014);
     oval(lid,shine,0,-.003,.008,.048,.035,.009);
-    oval(lid,iris,0,-.001,.017,.031,.035,.009);
-    oval(lid,irisLight,0,-.01,.023,.024,.018,.006);
-    oval(lid,eyes,0,.002,.026,.014,.025,.006);
-    oval(lid,shine,-.01,.012,.032,.009,.010,.004);
-    oval(lid,shine,.012,-.012,.029,.004,.005,.003);
+    const irisGroup=new T.Group();lid.add(irisGroup);
+    oval(irisGroup,iris,0,-.001,.017,.031,.035,.009);
+    oval(irisGroup,irisLight,0,-.01,.023,.024,.018,.006);
+    oval(irisGroup,eyes,0,.002,.026,.014,.025,.006);
+    oval(irisGroup,shine,-.01,.012,.032,.009,.010,.004);
+    oval(irisGroup,shine,.012,-.012,.029,.004,.005,.003);
     sweep(lid,eyes,[[x(-.049),.012,.012],[x(-.025),.035,.016],[x(.014),.037,.014],[x(.05),.012,.01],[x(.058),.022,.006]],.005,.002,.8);
-    lids.push(lid);
+    lids.push({lid,irisGroup,side});
     // Original opal pseudo-koala ears: spiral ridge on a rounded nacre shell with an elongated wing.
     const ear=new T.Group();ear.position.set(x(.195),.192,-.012);head.add(ear);
     const shell=oval(ear,pearlShadow,x(.036),.028,0,.087,.101,.063);shell.rotation.z=side*-.19;
@@ -161,40 +201,72 @@ export function models(parent) {
     sweep(ear,pearlShadow,[[x(.093),-.012,.008],[x(.103),-.049,-.001],[x(.083),-.093,-.006]],.018,.004,.72);
   }
 
-  const koala=new T.Group();
+
+  const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number(v)||0));
+  function update(p={}){
+    const yaw=clamp(p.yaw,-.65,.65),pitch=clamp(p.pitch,-.55,.55),roll=clamp(p.roll,-.6,.6),
+      jaw=clamp((clamp(p.jaw)-.035)*1.5),smile=clamp(p.smile),pucker=clamp(p.pucker);
+    head.rotation.set(-pitch,yaw,-roll,'YXZ');body.rotation.y=yaw*.12;body.rotation.z=-roll*.10;
+    for(const {lid,irisGroup,side} of lids){
+      lid.scale.y=.81*Math.max(.07,1-clamp((side>0?p.blinkL:p.blinkR)*1.2));
+      irisGroup.position.set(clamp(p.gazeX,-1,1)*.009,clamp(p.gazeY,-1,1)*.006,0);
+    }
+    lipMesh.scale.x=.034*(1+smile*.45-pucker*.35);lipMesh.scale.y=.007+jaw*.016;
+    lipMesh.position.y=-.112-jaw*.005+smile*.005;
+    lowerLip.position.y=lipMesh.position.y-.005-jaw*.010;
+    mouth.visible=jaw>.045;mouth.position.y=lipMesh.position.y;mouth.scale.x=lipMesh.scale.x*.81;mouth.scale.y=.003+jaw*.020;
+    mouthShine.visible=jaw>.35;mouthShine.position.y=mouth.position.y+mouth.scale.y*.56;mouthShine.scale.x=mouth.scale.x*.56;
+  }
+  function idle(t,quiet){t=quiet?0:t;body.position.y=Math.sin(t*2)*.014;update({blinkL:t%4.7>4.53?1:0,blinkR:t%4.7>4.53?1:0});head.rotation.x=.15+Math.sin(t*.85)*.1;head.rotation.z=Math.sin(t*.72)*.07;}
+  update();return {root:avatar,update,idle};
+}
+
+export function models(parent) {
+  const sphere = new T.SphereGeometry(1,24,16);
+  const cube = new T.BoxGeometry(1,1,1);
+  const oval = (g,m,x,y,z,a,b,c) => mesh(g,sphere,m,x,y,z,[a,b,c]);
+  const box = (g,m,x,y,z,a,b,c) => mesh(g,cube,m,x,y,z,[a,b,c]);
+  const lavender = material('#ae87ca'), trim = material('#e9c8ff'), metal = material('#544c60',{metalness:.55});
+  const chair = new T.Group();
+  chair.position.set(-4,0,14);
+  parent.add(chair);
+  chair.name="studio-chair";
+  oval(chair,lavender,0,.51,.03,.52,.15,.49);
+  oval(chair,lavender,0,.99,-.32,.51,.62,.19);
+  const wings=[];
+  for (const side of [-1,1]) {
+    const hinge=new T.Group();
+    hinge.position.set(side*.42,.99,-.30);
+    chair.add(hinge);
+    const wing=oval(hinge,trim,side*.02,.09,.09,.15,.45,.24);
+    wing.rotation.z=side*-.23;
+    wings.push({hinge,side});
+    oval(chair,lavender,side*.42,.68,.07,.13,.11,.36);
+    oval(chair,trim,side*.23,.57,.18,.26,.08,.25);
+  }
+  box(chair,metal,0,.25,0,.1,.43,.1);
+  for (let i=0;i<5;i++) {
+    const leg = new T.Group();
+    leg.rotation.y=i*Math.PI*2/5;
+    chair.add(leg);
+    box(leg,metal,0,.075,.23,.08,.07,.46);
+    oval(leg,metal,0,.055,.45,.08,.06,.045);
+  }
+
+  const ktRig=createKTRig();const avatar=ktRig.root;
+  avatar.position.set(-2.7,0,13.1);avatar.rotation.y=.65;parent.add(avatar);
+  const koalaRig=createKoalaRig();
+  const koala=koalaRig.root;
   koala.position.set(-1.8,.03,13.4);
   koala.rotation.y=.25;
   parent.add(koala);
-  const gray=material('#9796a7'), fluff=material('#dfc4d4'), black=material('#323041'), scarf=material('#e79bbd');
-  oval(koala,gray,0,.29,0,.235,.27,.17);
-  oval(koala,fluff,0,.27,.13,.15,.17,.065);
-  const koalaHead=new T.Group();
-  koalaHead.position.set(0,.60,0);
-  koala.add(koalaHead);
-  oval(koalaHead,gray,0,0,0,.265,.225,.179);
-  oval(koalaHead,black,0,-.025,.164,.075,.102,.048);
-  oval(koalaHead,shine,-.017,.015,.206,.017,.023,.009);
-  for(const side of [-1,1]){
-    oval(koalaHead,gray,side*.22,.125,0,.135,.138,.081);
-    oval(koalaHead,fluff,side*.238,.131,.057,.096,.102,.037);
-    oval(koalaHead,black,side*.111,.028,.15,.028,.031,.017);
-    oval(koalaHead,shine,side*.11+.006,.037,.166,.008,.008,.005);
-    oval(koala,gray,side*.195,.27,.073,.075,.14,.076).rotation.z=side*.25;
-    oval(koala,gray,side*.14,.08,.075,.105,.073,.116);
-  }
-  oval(koala,scarf,0,.445,.035,.21,.05,.16);
-  oval(koala,scarf,.11,.357,.152,.045,.11,.028).rotation.z=.2;
   let openness=0;
   return (time,quiet)=>{
     const target=chair.userData.open?1:0;
     openness=quiet?target:openness+(target-openness)*.12;
     for(const {hinge,side} of wings)hinge.rotation.y=side*openness*.86;
     const t=quiet?0:time;
-    body.position.y=Math.sin(t*2)*.014;
-    head.rotation.x=.15+Math.sin(t*.85)*.1;
-    head.rotation.z=Math.sin(t*.72)*.07;
-    for(const lid of lids) lid.scale.y=t%4.7>4.53?.07:.81;
-    koalaHead.rotation.z=Math.sin(t*1.4)*.13;
-    koala.position.y=.03+Math.max(0,Math.sin(t*1.3-.6))*.055;
+    ktRig.idle(t,quiet);
+    koalaRig.idle(time,quiet);
   };
 }
