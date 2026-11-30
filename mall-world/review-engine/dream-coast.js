@@ -99,19 +99,42 @@ export function mountCoast({ scene, world, player, camera, mobile }) {
   flood.visible = false; let level = 0;
 
   // ---- The car ----
+  // KT's car: 2021 Model Y proportions (4.75 m long, 1.92 wide, 1.62 tall), charcoal pearl paint.
   const car = new T.Group();
-  const bodyM = new T.MeshPhysicalMaterial({ color: '#e9e6ee', roughness: .28, metalness: .7, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6 });
-  const glassM = mat('#15171f', { roughness: .08, metalness: .6 });
+  // A small painted sky for the paint to reflect — this is what makes the pearl shift colour as the car turns.
+  const face = (top, mid, low) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, top); gr.addColorStop(.55, mid); gr.addColorStop(1, low); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; };
+  const sky = new T.CubeTexture([face('#6a4bd0', '#ff8fb8', '#2a3c58'), face('#3a6fd8', '#58e0d0', '#2a3c58'), face('#b9a6ff', '#ffd9f0', '#fff'), face('#20222c', '#20222c', '#20222c'), face('#7b52c9', '#ffb07a', '#2a3c58'), face('#3f58c4', '#8be6c2', '#2a3c58')]);
+  sky.colorSpace = T.SRGBColorSpace; sky.needsUpdate = true;
+  const bodyM = new T.MeshPhysicalMaterial({ color: '#2a2c33', roughness: .38, metalness: .78, clearcoat: 1, clearcoatRoughness: .08, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [180, 620], envMap: sky, envMapIntensity: .38 });
+  const glassM = new T.MeshStandardMaterial({ color: '#0b0c11', roughness: .05, metalness: .9, envMap: sky, envMapIntensity: .9 });
+  const trimM = mat('#101116', { roughness: .7 });
+  // Side profiles are drawn as (length, height) with the nose at +length, then extruded across the car's width.
+  const slab = (pts, width, m, curveFrom = -1, curveTo = -1) => {
+    const sh = new T.Shape(); sh.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      if (i === curveFrom) { sh.splineThru(pts.slice(curveFrom, curveTo + 1).map(([x, y]) => new T.Vector2(x, y))); i = curveTo; }
+      else sh.lineTo(pts[i][0], pts[i][1]);
+    }
+    const geo = new T.ExtrudeGeometry(sh, { depth: width, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 3, curveSegments: 20 });
+    geo.translate(0, 0, -width / 2); geo.rotateY(Math.PI / 2);                 // length -> -z (nose forward), depth -> x
+    const o = new T.Mesh(geo, m); car.add(o); return o;
+  };
+  const roof = [[-2.3, .96], [-2.18, 1.14], [-1.9, 1.32], [-1.0, 1.56], [-.1, 1.6], [.55, 1.5], [1.35, 1.02], [2.0, .9], [2.27, .74]];
+  slab([[-2.3, .34], ...roof, [2.3, .5], [2.24, .32]], 1.8, bodyM, 1, roof.length);              // painted shell
+  slab([[1.2, 1.04], [.52, 1.44], [-.1, 1.53], [-1.0, 1.48], [-1.72, 1.3], [-1.58, 1.06]], 1.83, glassM);   // side windows
+  slab([[1.3, 1.07], [.55, 1.53], [-.1, 1.63], [-1.0, 1.59], [-1.85, 1.37], [-1.8, 1.33], [-1.0, 1.55], [-.1, 1.59], [.55, 1.49], [1.27, 1.03]], 1.42, glassM); // windshield + glass roof + hatch
+  slab([[-2.26, .3], [-2.3, .44], [2.3, .44], [2.24, .3]], 1.84, trimM);                                     // dark sill and bumpers
   const add = (geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); car.add(o); return o; };
-  add(new T.BoxGeometry(1.92, .5, 4.7), bodyM, 0, .62, 0);
-  add(new T.BoxGeometry(1.8, .28, 1.5), bodyM, 0, .9, -1.45).rotation.x = .1;      // hood (front is -z)
-  add(new T.BoxGeometry(1.7, .52, 2.5), glassM, 0, 1.1, .25);                        // glass canopy
-  add(new T.BoxGeometry(1.72, .08, 2.3), bodyM, 0, 1.38, .3);
-  add(new T.BoxGeometry(1.7, .07, .06), neon('#fff6e0'), 0, .78, -2.36);            // headlight bar
-  add(new T.BoxGeometry(1.8, .07, .06), neon('#ff2b4e'), 0, .8, 2.36);              // full-width tail light
+  for (const sx of [-1, 1]) {
+    add(new T.BoxGeometry(.5, .07, .1), neon('#fff6e0'), sx * .66, .8, -2.33).rotation.y = sx * -.35;         // swept headlamps
+    add(new T.BoxGeometry(.46, .13, .08), neon('#ff2b4e'), sx * .7, 1.02, 2.36).rotation.y = sx * .3;         // separate tail lamps (pre-2025 Model Y)
+  }
   const wheels = [];
-  for (const [x, z] of [[-.92, -1.5], [.92, -1.5], [-.92, 1.5], [.92, 1.5]]) {
-    const w = add(new T.CylinderGeometry(.36, .36, .26, 16), mat('#17171c'), x, .36, z); w.rotation.z = Math.PI / 2; wheels.push(w);
+  for (const [x, z] of [[-.9, -1.445], [.9, -1.445], [-.9, 1.445], [.9, 1.445]]) {
+    const arch = add(new T.CylinderGeometry(.47, .47, .1, 20), trimM, x * 1.03, .4, z); arch.rotation.z = Math.PI / 2;
+    const w = add(new T.CylinderGeometry(.37, .37, .26, 18), mat('#15151a'), x, .37, z); w.rotation.z = Math.PI / 2; wheels.push(w);
+    const hub = add(new T.CylinderGeometry(.24, .24, .28, 10), mat('#8d8f99', { metalness: .8, roughness: .35 }), x, .37, z); hub.rotation.z = Math.PI / 2; wheels.push(hub);
   }
   const beams = new T.SpotLight('#fff1d6', 60, 34, .5, .5); beams.position.set(0, .8, -2.2); beams.target.position.set(0, .2, -12); car.add(beams, beams.target);
   scene.add(car);
@@ -209,7 +232,7 @@ export function mountCoast({ scene, world, player, camera, mobile }) {
       }
       car.position.set(state.x, level > .7 ? (level - .7) * .5 : 0, state.z); car.rotation.y = state.h;
       car.rotation.z = level > .7 && !quiet ? Math.sin(time * 1.3) * .03 : 0;
-      for (const w of wheels) w.rotation.x += state.v * dt / .36;
+      for (const w of wheels) w.rotation.x += state.v * dt / .37;
 
       ui.hidden = !(active && here && (driving || nearCar()));
       if (!ui.hidden) ui.textContent = driving ? (mobile ? 'Exit car' : 'E · exit car   ·   Space · brake') : (mobile ? 'Drive' : 'E · drive');
