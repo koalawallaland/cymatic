@@ -3,6 +3,11 @@
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
 import { EYE } from '@mall/world';
+import { mountGacha } from '@mall/dream-gacha';
+
+// The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
+// kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
+export const FIELD_HZ = 7.83;
 
 const CX = 870, CZ = 0;
 export const morningDestinations = { condo: ['Koalawallaland · My place', CX, CZ] };
@@ -19,7 +24,8 @@ export const COPY = {
   seance: [
     ['How do I bring the power back?', 'NOT THROUGH THE CHARGE PORT. YOUR CAR WAS BUILT TO TAKE, NOT TO GIVE. GO IN THROUGH THE SMALL BATTERY, UNDER THE BACK SEAT. STAY UNDER TWO KILOWATTS.'],
     ['What do I need?', 'AN INVERTER. A SHORT HEAVY CABLE. THE SHORTER THE BETTER. A FUSE, SO THAT IT FAILS BEFORE YOU DO.'],
-    ['Where are they?', 'LISTEN FOR THEM ON THE PLATE. THE INVERTER RINGS AT {tokyo} HZ. THE CABLE AT {airport}. THE FUSE AT {hotel}.'],
+    ['Where are they?', 'LISTEN FOR THEM ON THE PLATE. THE INVERTER RINGS AT {tokyo} HZ. THE CABLE AT {airport}. THE FUSE AT {hotel}. EACH IS INSIDE A CAPSULE MACHINE. THE MACHINES DO NOT GIVE YOU WHAT YOU WANT FIRST.'],
+    ['What is underneath the fundamental?', 'THE GROUND HAS A PULSE. SEVEN POINT EIGHT THREE. LIGHTNING KEEPS IT GOING. YOUR TONE IS ITS FOURTEENTH. EVERYTHING HERE IS A MULTIPLE.'],
   ],
   powered: 'The inverter hums at sixty. One lamp, the fridge, the desk. The car thinks a door has been left open.',
 };
@@ -42,9 +48,9 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
   const lit = (c, i = 1) => mat(c, { emissive: c, emissiveIntensity: i });
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
-  let saved = null, step = 'contact'; const got = new Set();
-  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem('mw-opening'); const raw = localStorage.getItem('mw-opening'); if (raw) { const o = raw === 'limbo' ? {} : JSON.parse(raw); saved = 'limbo'; step = o.step ?? 'contact'; for (const g of o.got ?? []) got.add(g); } } catch {}
-  const save = () => { try { localStorage.setItem('mw-opening', JSON.stringify({ step, got: [...got] })); } catch {} };
+  let saved = null, step = 'contact', pulls0 = 0, spent0 = 0; const got = new Set();
+  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem('mw-opening'); const raw = localStorage.getItem('mw-opening'); if (raw) { const o = raw === 'limbo' ? {} : JSON.parse(raw); saved = 'limbo'; step = o.step ?? 'contact'; for (const g of o.got ?? []) got.add(g); pulls0 = o.pulls ?? 0; spent0 = o.spent ?? 0; } } catch {}
+  let gacha = null; const save = () => { try { localStorage.setItem('mw-opening', JSON.stringify({ step, got: [...got], pulls: gacha?.pulls ?? pulls0, spent: gacha?.spent ?? spent0 })); } catch {} };
   let phase = saved === 'limbo' ? 'limbo' : 'day', eventT = -1, alertShown = false, alertOpen = false, wantUse = false, limboT = saved === 'limbo' ? 99 : 0;
   const done = new Set(), sig = { car: 82, deck: 96, cell: 4, wifi: 1, grid: 1, radio: 'FM 89.9' };
   if (phase === 'limbo') Object.assign(sig, { cell: 0, wifi: 0, grid: 0, radio: 'AM ··· 110 220 330' });   // returning players come back to the dead signals
@@ -111,7 +117,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   // ---- Screen furniture: signal strip + today's list, prompt, spoken line, alert, flash ----
   const css = document.createElement('style');
-  css.textContent = `#sig{position:fixed;z-index:4;top:58px;right:10px;font:11px/1.55 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#d8ff3e;background:#14160fd9;border:1px solid #5d6b1c;border-radius:8px;padding:7px 10px;pointer-events:none;max-width:min(64vw,250px)}
+  css.textContent = `#sig{position:fixed;z-index:4;top:58px;right:10px;font:11px/1.55 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#d8ff3e;background:#14160fd9;border:1px solid #5d6b1c;border-radius:8px;padding:7px 10px;pointer-events:none;max-width:min(64vw,250px);background-image:radial-gradient(#d8ff3e14 1px,transparent 1.3px);background-size:4px 4px}
+  #sig-tower{float:right;width:34px;height:34px;margin:-2px -4px 0 6px}#sig-tower circle{transform-box:fill-box;transform-origin:center;opacity:0}
+  #sig.live #sig-tower circle{animation:denpa 1s linear infinite}#sig.live #sig-tower .g{animation-delay:.33s}#sig.live #sig-tower .b{animation-delay:.66s}
+  #sig.live.still #sig-tower circle{animation:none;opacity:.75}
+  @keyframes denpa{from{transform:scale(.25);opacity:1}to{transform:scale(1.25);opacity:0}}
+  #said.denpa{font:13px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em}#said.denpa span{background:#1b2be0;color:#fff;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:1px 0 #ff2d6f,-1px 0 #36e0ff}
   #sig b{font-weight:600}#sig .off{color:#7d7f73}#sig .warn{color:#ff9d6b}#sig ul{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px dashed #5d6b1c}#sig li.done{opacity:.45;text-decoration:line-through}
   #said{position:fixed;z-index:4;left:50%;bottom:max(118px,calc(env(safe-area-inset-bottom) + 96px));transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:15px/1.5 Georgia,serif;color:#fff6ee;text-shadow:0 1px 6px #000c;pointer-events:none;transition:opacity .6s}
   #use{position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui}
@@ -121,6 +132,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   document.head.append(css);
   const el = (tag, id) => { const e = document.createElement(tag); e.id = id; document.body.append(e); return e; };
   const strip = el('div', 'sig'), said = el('div', 'said'), use = el('button', 'use'), alertEl = el('button', 'alert'), flash = el('div', 'flash');
+  strip.innerHTML = '<svg id="sig-tower" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-width="1.6"><circle class="r" cx="19" cy="12" r="10" stroke="#ff2d6f"/><circle class="g" cx="20" cy="12" r="10" stroke="#3dff7a"/><circle class="b" cx="21" cy="12" r="10" stroke="#4d8bff"/></g><path d="M20 12L12 38M20 12L28 38M15 28H25M13.5 34H26.5M15 28L26.5 34M25 28L13.5 34" stroke="#f4f4ea" stroke-width="1.8" fill="none"/><circle cx="20" cy="12" r="2.2" fill="#f4f4ea"/></svg><div id="sig-body"></div>';
+  const stripBody = strip.querySelector('#sig-body');
   strip.setAttribute('role', 'status'); said.setAttribute('aria-live', 'polite'); use.hidden = alertEl.hidden = true; said.style.opacity = 0;
   use.onclick = () => { wantUse = true; }; alertEl.onclick = () => dismissAlert();
   addEventListener('keydown', e => {
@@ -128,21 +141,22 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     if (document.activeElement?.tagName === 'SELECT') { e.preventDefault(); document.activeElement.blur(); }   // otherwise E jumps the destination menu
     wantUse = true;
   });
-  let saidUntil = 0; const say = (text, secs = 5) => { said.textContent = text; said.style.opacity = 1; saidUntil = performance.now() + secs * 1000; };
+  let saidUntil = 0; const say = (text, secs = 5) => { said.replaceChildren(Object.assign(document.createElement('span'), { textContent: text })); said.style.opacity = 1; saidUntil = performance.now() + secs * 1000; };
 
   // ---- Parts to find, one in each of three places; they only show once the séance has named them ----
-  const crateM = lit('#d8ff3e', .9), parts = PARTS.map(([key, name]) => {
-    const p = positions[key] ?? [0, 0], m = add(new T.BoxGeometry(.34, .26, .26), crateM, p[0] + 1, .13, p[1] - 1.2); m.visible = false;
-    return { key, name, x: p[0] + 1, z: p[1] - 1.2, mesh: m };
+  gacha = mountGacha({ scene, world, pulls: pulls0, spent: spent0 });
+  const parts = PARTS.map(([key, name]) => {
+    const p = positions[key] ?? [0, 0], machine = gacha.add(p[0] + 1.6, p[1] - 3.2, name);
+    return { key, name, x: machine.x, z: machine.z + .9, machine };
   });
   // ---- The séance: find the fundamental under the three tones, then ask ----
   const dlg = document.createElement('dialog'); dlg.id = 'seance1';
   dlg.innerHTML = `<style>#seance1{width:min(94vw,440px);color:#e9f2c8;background:#11130c;border:1px solid #5d6b1c;border-radius:16px;padding:16px;font:13px/1.5 ui-monospace,Menlo,monospace}
-    #seance1::backdrop{background:#050604d9}#seance1 canvas{position:static;inset:auto;width:100%;aspect-ratio:2;background:#0a0b07;border-radius:8px;display:block}
+    #seance1{background-image:radial-gradient(#d8ff3e12 1px,transparent 1.3px);background-size:4px 4px}#seance1::backdrop{background:#050604d9}#seance1 h2 small{float:right;font-weight:400;color:#9fb04a}#seance1 canvas{position:static;inset:auto;width:100%;aspect-ratio:2;background:#0a0b07;border-radius:8px;display:block}
     #seance1 input{width:100%;accent-color:#d8ff3e}#seance1 button{font:inherit;color:#11130c;background:#d8ff3e;border:0;border-radius:10px;padding:9px 12px;margin:4px 4px 0 0}
     #seance1 button[disabled]{opacity:.4}#seance1 #s1-out{min-height:5.2em;margin:10px 0 4px;padding:10px;background:#1b1f10;border-radius:8px;letter-spacing:.08em;color:#d8ff3e}
     #seance1 h2{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.14em;margin:0 0 8px}#seance1 #s1-close{background:#3a3f2a;color:#e9f2c8}</style>
-    <h2>AM · LISTENING</h2><canvas id="s1-plate" width="420" height="210" aria-hidden="true"></canvas>
+    <h2>AM · LISTENING <small>FIELD 7.83 HZ</small></h2><canvas id="s1-plate" width="420" height="210" aria-hidden="true"></canvas>
     <p id="s1-state" role="status" style="margin:8px 0 2px">Three tones in the static. Find what is underneath them.</p>
     <label>Tune <span id="s1-hz">300</span> Hz<input id="s1-tune" type="range" min="60" max="400" step="1" value="300"></label>
     <div id="s1-out" aria-live="polite"></div><div id="s1-q"></div><button id="s1-close">Close</button>`;
@@ -151,9 +165,16 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   function seanceDraw(now) {
     sRaf = requestAnimationFrame(seanceDraw); const dt = Math.min(.05, (now - sLast) / 1000 || 0); sLast = now;
     const c = $s('#s1-plate'), g = c.getContext('2d'), off = Math.min(...[110, 220, 330].map(f => Math.abs(sHz - f))), lock = sHz >= 108 && sHz <= 112;
-    g.fillStyle = 'rgba(10,11,7,.35)'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = lock || sContact ? '#d8ff3e' : '#7f8f3a'; g.lineWidth = 1.2;
+    g.fillStyle = 'rgba(10,11,7,.35)'; g.fillRect(0, 0, c.width, c.height); g.lineWidth = 1.2;
     const rings = Math.max(1, Math.round(sHz / 55)), still = document.getElementById('dream-quiet')?.checked;
-    for (let i = 1; i <= rings; i++) { g.beginPath(); const r = i * 96 / rings; for (let a = 0; a <= 64; a++) { const th = a / 64 * Math.PI * 2, j = still ? 0 : Math.min(9, off * .5) * Math.sin(th * (3 + i) + now / 300 + i); g.lineTo(210 + Math.cos(th) * (r + j) * 2, 105 + Math.sin(th) * (r + j)); } g.stroke(); }
+    const split = sContact ? 0 : Math.min(7, off * .35), beat = still ? 1 : .75 + .25 * Math.sin(now / 1000 * Math.PI * 2);   // one visible beat a second: the 7.83 Hz pulse, slowed so it never flickers
+    g.globalCompositeOperation = 'lighter';
+    for (const [dx, col] of split < .4 ? [[0, lock || sContact ? '#d8ff3e' : '#7f8f3a']] : [[-split, '#ff2d6f'], [split, '#2d7bff'], [0, '#3ddc6a']]) {
+      g.strokeStyle = col; g.globalAlpha = beat;
+      for (let i = 1; i <= rings; i++) { g.beginPath(); const r = i * 96 / rings; for (let a = 0; a <= 64; a++) { const th = a / 64 * Math.PI * 2, j = still ? 0 : Math.min(9, off * .5) * Math.sin(th * (3 + i) + now / 300 + i); g.lineTo(210 + dx + Math.cos(th) * (r + j) * 2, 105 + Math.sin(th) * (r + j)); } g.stroke(); }
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#f4f4ea'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(210, 92); g.lineTo(200, 124); g.moveTo(210, 92); g.lineTo(220, 124); g.moveTo(204, 112); g.lineTo(216, 112); g.stroke(); g.lineWidth = 1.2;
     if (!sContact) {
       sHeld = lock ? sHeld + dt : 0;
       $s('#s1-state').textContent = lock ? 'The fundamental. Hold it…' : off <= 3 ? 'An echo. Something lower is carrying it.' : 'Three tones in the static. Find what is underneath them.';
@@ -168,12 +189,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     clearInterval(typing); asked.add(i); showQuestions();
     const text = COPY.seance[i][1].replace(/\{(\w+)\}/g, (_, k) => getHz(k) || '···'), out = $s('#s1-out'); out.textContent = ''; let n = 0;
     typing = setInterval(() => { out.textContent = text.slice(0, ++n); if (ac && n % 3 === 0 && text[n - 1] !== ' ') tone(110 * (1 + (n % 3)), ac.currentTime, .06, .02, 'square'); if (n >= text.length) clearInterval(typing); }, 26);
-    if (asked.size === COPY.seance.length && step === 'contact') { step = 'parts'; save(); }
+    if ([0, 1, 2].every(k => asked.has(k)) && step === 'contact') { step = 'parts'; save(); }
   }
   function seanceOpen() {
     if (dlg.open) return; pause?.(); const intro = document.getElementById('intro'); if (intro) intro.hidden = true;
     dlg.showModal(); if (sContact) showQuestions();
-    if (audio()) { sOsc = ac.createOscillator(); sGain = ac.createGain(); sOsc.type = 'sine'; sOsc.frequency.value = sHz; sGain.gain.value = .05; sOsc.connect(sGain).connect(ac.destination); sOsc.start(); for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + i * .5, 2.5, .03, 'sine'); }
+    if (audio()) { sOsc = ac.createOscillator(); sGain = ac.createGain(); sOsc.type = 'sine'; sOsc.frequency.value = sHz; sGain.gain.value = .05; breathe(sGain, .022); sOsc.connect(sGain).connect(ac.destination); sOsc.start(); for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + i * .5, 2.5, .03, 'sine'); }
     sLast = performance.now(); sRaf = requestAnimationFrame(seanceDraw);
   }
   function seanceClose() { if (!dlg.open) return; cancelAnimationFrame(sRaf); clearInterval(typing); try { sOsc?.stop(); } catch {} sOsc = null; dlg.close(); enter?.(); }
@@ -185,6 +206,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ac = new AC(); } ac?.resume(); return ac; };
   const noise = (secs = 2) => { const b = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
   const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .05); };
+  // Everything that comes through the field carries the 7.83 Hz pulse as a tremor.
+  const breathe = (gainNode, depth) => { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = FIELD_HZ; d.gain.value = depth; l.connect(d).connect(gainNode.gain); l.start(); return l; };
   function playlist(on) {
     clearInterval(music); music = 0; if (!on || !audio()) return;
     const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]]; let step = 0;
@@ -192,7 +215,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   }
   function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(ac.destination); s.start(); s.stop(t + secs + .1); }
   function alertTone() { if (!audio()) return; for (let i = 0; i < 4; i++) { tone(620, ac.currentTime + i * .5, .38, .05, 'square'); tone(930, ac.currentTime + i * .5, .38, .04, 'square'); } }
-  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; hiss.connect(f).connect(g).connect(ac.destination); hiss.start(); }
+  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hiss.connect(f).connect(g).connect(ac.destination); hiss.start(); }
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
@@ -217,7 +240,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, get signals() { return { ...sig }; }, get done() { return [...done]; },
+    get phase() { return phase; }, get step() { return step; }, seanceOpen, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
@@ -286,26 +309,36 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       }
       if (phase === 'limbo' && !alertOpen) {
         if (home && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
-        for (const p of parts) { p.mesh.visible = step === 'parts' && !got.has(p.name); if (p.mesh.visible) { p.mesh.rotation.y = quiet ? 0 : time; if (dist(p.x, p.z) < 2) act = { label: 'Take the ' + p.name, run: () => { got.add(p.name); if (ac) tone(getHz(p.key) || 220, ac.currentTime, 1.2, .05, 'sine'); say('The ' + p.name + '. It is warm, as if someone had just put it down.'); if (got.size === parts.length) step = 'wire'; save(); } }; } }
+        for (const p of parts) {
+          const on = step === 'parts' && !got.has(p.name); p.machine.setLit(on);
+          if (on && dist(p.x, p.z) < 2.2 && !gacha.busy) act = { label: 'Turn the handle · $1', run: () => {
+            const r = gacha.pull(p.machine, quiet); if (!r) return;
+            if (audio()) { const t = ac.currentTime; tone(180, t, .07, .04, 'square'); tone(140, t + .16, .07, .04, 'square'); tone(90, t + .4, .25, .05, 'sine');
+              if (r.win) tone(getHz(p.key) || 220, t + r.openMs / 1000, 1.6, .06, 'sine'); else tone(196, t + r.openMs / 1000, .5, .035, 'triangle'), tone(147, t + r.openMs / 1000 + .22, .7, .035, 'triangle'); }
+            if (r.win) { got.add(p.name); if (got.size === parts.length) step = 'wire'; }
+            save();
+          } };
+        }
         const carAt = street ? street.carSpot : [CX - 4, 4.3];
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
       use.hidden = !(active && act); if (act) use.textContent = (mobile ? '' : 'E · ') + act.label;
       if (performance.now() > saidUntil) said.style.opacity = 0;
+      gacha.update(dt, quiet); said.classList.toggle('denpa', phase !== 'day'); strip.classList.toggle('live', phase === 'limbo'); strip.classList.toggle('still', !!quiet);
 
       // ---- The strip ----
       const bars = '▂▄▆█'.slice(0, sig.cell) || 'none', pct = v => Math.round(v) + '%';
-      let html = `<b>CAR</b> ${pct(sig.car)} · <b>DECK</b> ${pct(sig.deck)}<br><b>CELL</b> <span class="${sig.cell ? '' : 'warn'}">${bars}</span> · <b>WIFI</b> <span class="${sig.wifi ? '' : 'warn'}">${sig.wifi ? 'on' : 'down'}</span> · <b>GRID</b> <span class="${sig.grid ? '' : 'warn'}">${sig.grid === 2 ? 'place · car' : sig.grid ? '60.0 Hz' : '-- Hz'}</span><br><b>RADIO</b> ${sig.radio}`;
+      let html = `<b>CAR</b> ${pct(sig.car)} · <b>DECK</b> ${pct(sig.deck)}<br><b>CELL</b> <span class="${sig.cell ? '' : 'warn'}">${bars}</span> · <b>WIFI</b> <span class="${sig.wifi ? '' : 'warn'}">${sig.wifi ? 'on' : 'down'}</span> · <b>GRID</b> <span class="${sig.grid ? '' : 'warn'}">${sig.grid === 2 ? 'place · car' : sig.grid ? '60.0 Hz' : '-- Hz'}</span><br><b>RADIO</b> ${sig.radio}` + (phase === 'limbo' ? `<br><b>FIELD</b> ${FIELD_HZ} Hz` : '');
       if (phase === 'day' && home) html += '<ul>' + TASKS.map(t => `<li class="${done.has(t.id) ? 'done' : open(t) ? '' : 'off'}">${done.has(t.id) ? '■' : '□'} ${t.label}</li>`).join('') + '</ul>';
       if (phase === 'limbo') {
         const lines = step === 'contact' ? ['▶ ' + COPY.objective, 'The radio on your desk is not just static.']
-          : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz')]
+          : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz'), 'capsule machines · pulls ' + gacha.pulls + ' · −$' + gacha.spent]
           : step === 'wire' ? ['▶ WIRE THE CAR TO YOUR PLACE', 'Your car is at the kerb outside your door.']
           : ['■ YOUR PLACE HAS POWER', 'Under 2 kW, from the car. The block is next.'];
         html += '<ul>' + lines.map((l, i) => `<li class="${i && l[0] !== '□' && l[0] !== '■' ? 'off' : l[0] === '■' && i ? 'done' : ''}">${l}</li>`).join('') + '</ul>';
       }
-      if (html !== shownStrip) { strip.innerHTML = shownStrip = html; }
+      if (html !== shownStrip) { stripBody.innerHTML = shownStrip = html; }
     }
   };
 }

@@ -7,7 +7,11 @@ for (let n = 2; n <= 8; n++) for (let m = 1; m < n; m++) MODES.push([m, n]);
 MODES.sort((a, b) => (a[0] ** 2 + a[1] ** 2) - (b[0] ** 2 + b[1] ** 2));
 // Two modes can share m² + n² (and so a pitch). Keep one per pitch so every place is unambiguous by ear.
 for (let i = MODES.length - 1; i > 0; i--) if (MODES[i][0] ** 2 + MODES[i][1] ** 2 === MODES[i - 1][0] ** 2 + MODES[i - 1][1] ** 2) MODES.splice(i, 1);
-const hzOf = ([m, n]) => 90 + 9 * (m * m + n * n);          // plate modes rise with m² + n²
+// Every place rings at a whole multiple of the Schumann fundamental (7.83 Hz). Plate modes rise with m² + n²;
+// the lowest one lands on the 14th multiple, 110 Hz.
+export const FIELD_HZ = 7.83;
+const multipleOf = ([m, n]) => m * m + n * n + 9;
+const hzOf = mode => Math.round(FIELD_HZ * multipleOf(mode));
 const figure = (m, n, x, y) => Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);
 
 export function mountAtlas({ places, travel, room, pause, enter, getAmount = () => 0 }) {
@@ -23,7 +27,9 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     #atlas h2{font:26px Georgia;margin:0}#atlas header{display:flex;justify-content:space-between;align-items:center;gap:8px}
     #atlas .top{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:16px;align-items:start;margin-top:10px}
     #atlas canvas#plate{width:100%;aspect-ratio:1;border-radius:10px;background:#0f0d16;border:1px solid #6c5a74;touch-action:none;cursor:ew-resize}
-    #atlas .read{font:12px monospace;letter-spacing:.12em;color:#cfe3b0;min-height:1.4em}
+    #atlas{background-image:radial-gradient(#ffffff0d 1px,transparent 1.3px),linear-gradient(150deg,#2c2438,#141a22);background-size:4px 4px,auto}
+    #atlas .read{font:12px/1.7 monospace;letter-spacing:.12em;color:#fff;min-height:1.4em}#atlas .read span{background:#1b2be0;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:1px 0 #ff2d6f,-1px 0 #36e0ff}
+    #atlas h2 small{font:11px monospace;letter-spacing:.12em;color:#cfe3b0;margin-left:10px}
     #atlas .big{font:34px Georgia;margin:2px 0}#atlas .big small{font:13px monospace;color:#c9b9cf}
     #atlas input[type=range]{width:100%;accent-color:#e7a5d4}
     #atlas .lock{height:8px;border-radius:5px;background:#3a3144;overflow:hidden}#atlas .lock i{display:block;height:100%;width:0;background:#c5d29b}
@@ -37,9 +43,9 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     #atlas button:focus-visible,#atlas input:focus-visible{outline:2px solid #ffcbf0;outline-offset:2px}
     @media(max-width:560px){#atlas .top{grid-template-columns:1fr}#atlas canvas#plate{max-width:280px;margin:auto;display:block}}
   </style>
-  <header><h2 id="atlas-title">Resonance map</h2><button id="atlas-close" aria-label="Close map">Close</button></header>
+  <header><h2 id="atlas-title">Resonance map <small>FIELD 7.83 HZ</small></h2><button id="atlas-close" aria-label="Close map">Close</button></header>
   <div class="top"><canvas id="plate" width="300" height="300" aria-hidden="true"></canvas>
-  <div><p class="read" id="atlas-state" role="status"></p><p class="big"><span id="atlas-hz">—</span> <small>Hz</small></p>
+  <div><p class="read" role="status"><span id="atlas-state"></span></p><p class="big"><span id="atlas-hz">—</span> <small>Hz</small></p>
   <label>Tune <input id="atlas-tune" type="range" min="${LO}" max="${HI}" step="1" aria-describedby="atlas-help"></label>
   <div class="lock" aria-hidden="true"><i id="atlas-lock"></i></div>
   <div class="row"><button id="go" disabled>Go</button><label><input type="checkbox" id="atlas-sound" checked> Sound</label></div>
@@ -54,7 +60,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 36;
     const g = c.getContext('2d'), [m, n] = s.mode; g.fillStyle = '#ead1cc';
     for (let y = 0; y < 36; y++) for (let x = 0; x < 36; x++) if (Math.abs(figure(m, n, x / 35, y / 35)) < .11) g.fillRect(x, y, 1, 1);
-    const t = document.createElement('span'); t.innerHTML = `${s.label}<b>${s.hz} HZ</b>`;
+    const t = document.createElement('span'); t.innerHTML = `${s.label}<b>${s.hz} HZ · ×${multipleOf(s.mode)}</b>`;
     b.append(c, t); b.onclick = () => { setHz(s.hz); }; s.button = b; $('#atlas-grid').append(b);
   }
 
@@ -117,6 +123,12 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
       px[i] += (Math.random() - .5) * step; py[i] += (Math.random() - .5) * step;
       if (px[i] < 0 || px[i] > 1) px[i] = Math.random(); if (py[i] < 0 || py[i] > 1) py[i] = Math.random();
       ctx.fillRect(px[i] * W, py[i] * W, 1.6, 1.6);
+    }
+    if (!still && q < .97) {                                    // out of tune the picture splits into its colours, like a bad signal; in tune it comes together
+      const d = 1 + 5 * (1 - q); ctx.globalAlpha = .55; ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#ff2d6f'; for (let i = 0; i < N; i += 2) ctx.fillRect(px[i] * W - d, py[i] * W, 1.6, 1.6);
+      ctx.fillStyle = '#2d7bff'; for (let i = 1; i < N; i += 2) ctx.fillRect(px[i] * W + d, py[i] * W, 1.6, 1.6);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
     held = q > .9 ? Math.min(1, held + dt / .8) : 0;           // a short hold confirms the lock
     $('#atlas-lock').style.width = (q > .9 ? held : q * .6) * 100 + '%';

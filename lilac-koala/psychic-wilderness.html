@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3d2c51">
+<meta name="description" content="An interactive GATE research notebook appendix on Dale E. Graff, Star Gate, remote viewing, dreams, and synchronicities.">
+<title>The Psychic Wilderness · Lilac Koala Field Notebook</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+:root{font:16px/1.65 system-ui,-apple-system,sans-serif;color:#372940;background:#30263d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 22% 0%,#66557a 0%,transparent 43%),#30263d}
+a{color:#76448c;text-underline-offset:3px}button,textarea,input{font:inherit}button{cursor:pointer}
+a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #b65bc5;outline-offset:3px}
+.shell{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;gap:20px;justify-content:space-between;align-items:center;color:#f4e8fb;font:12px/1.3 ui-monospace,monospace;letter-spacing:.08em}
+.top a{color:inherit}.paper{background:#faf6fb;box-shadow:0 6px 0 #cdb5d9,0 14px 35px #170c20;border-radius:9px 25px 25px 9px;margin-top:20px;overflow:hidden}
+.hero{padding:clamp(25px,5vw,60px);background:radial-gradient(ellipse at 85% 12%,#ffd9f17d,transparent 36%),linear-gradient(125deg,#f8eafa,#f3eafc);border-bottom:1px solid #e0cfe9}
+.overline{font:11px/1.4 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#805d92}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.18}h1{font-size:clamp(2.6rem,6vw,5rem);margin:14px 0}h2{font-size:clamp(1.7rem,3.7vw,2.4rem);margin:0 0 16px}h3{font-size:1.33rem;margin:0 0 10px}p{max-width:700px}p.lead{font-size:1.15rem;max-width:670px}
+.stamp{display:inline-flex;border:1px solid #ad8ab8;border-radius:40px;padding:4px 12px;color:#684873;font:11px ui-monospace,monospace;letter-spacing:.08em}
+main section{padding:clamp(24px,4.5vw,51px)}.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.75fr);gap:30px}
+.aside{background:#f1e7f4;border:1px solid #e2cce9;border-radius:18px;padding:22px;align-self:start}
+.aside p{font-size:.9rem;margin:8px 0}.sources{border-top:1px solid #e4d5e8}
+.sources ul{padding-left:22px}.sources li{margin:10px 0}.quiet{color:#716079;font-size:.91rem}.notice{border-left:3px solid #a97dbc;padding:9px 15px;background:#f6eff7;border-radius:0 9px 9px 0}
+.exercise{border-top:1px solid #ddc9e4;background:linear-gradient(180deg,#f8f1fa,#faf6fb)}
+.exercise-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.pickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}
+.pick{border:1px solid #d3bfdc;background:#fff;border-radius:14px;padding:18px 14px;text-align:left;color:#3b3043;min-height:115px;transition:transform .18s,box-shadow .18s}
+.pick:hover{transform:translateY(-2px);box-shadow:0 8px 20px #7b527325}.pick[aria-pressed=true]{border:2px solid #9b68ad;background:linear-gradient(135deg,#fff,#f2e0f4);padding:17px 13px}
+.pick strong{display:block;font-family:Georgia,serif;font-size:1.14rem;font-weight:normal}.pick small{display:block;color:#705c7c;font-size:.83rem;margin-top:6px}
+.workarea{border:1px solid #ddcae2;border-radius:20px;overflow:hidden;background:white;box-shadow:0 6px 20px #70487511}
+.worktop{display:flex;align-items:center;justify-content:space-between;background:#e9dbf0;padding:10px 19px;font:11px/1.3 ui-monospace,monospace;letter-spacing:.09em;color:#664676}
+.workbody{padding:clamp(19px,4vw,34px)}.step{display:block;color:#82648e;font:12px ui-monospace,monospace;letter-spacing:.08em}
+.prompt{font-size:1rem}.journal-label{display:block;font-weight:600;font-size:.9rem;margin:18px 0 7px}
+textarea{display:block;width:100%;min-height:136px;resize:vertical;background:#fffdfa;border:1px solid #cbb5d4;border-radius:11px;padding:12px;color:#392842}
+.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn{background:#5c3d71;border:1px solid #5c3d71;color:white;padding:10px 17px;border-radius:10px;min-height:44px}
+.btn.secondary{background:#fff;color:#5c3d71;border-color:#bd9bc9}.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{margin-top:12px;color:#765685;font-size:.88rem}.records{margin-top:26px}
+.log{white-space:pre-wrap;word-break:break-word;max-height:250px;overflow:auto;background:#f6f0f8;border-radius:11px;padding:14px;font:12px/1.6 ui-monospace,monospace}
+footer{color:#ddd0e7;padding:22px 4px;font-size:.83rem}footer a{color:#f5ddfc}
+@media(max-width:700px){.intro{grid-template-columns:1fr}.pickers{grid-template-columns:1fr}.pick{min-height:0}.hero{padding:26px}.workbody{padding:18px}}
+@media(prefers-reduced-motion:reduce){.pick{transition:none}}
+@media print{body{background:white;color:black}.shell{padding:0}.paper{box-shadow:none}.top,.pickers,.buttons,footer{display:none}.hero,main section{padding:16px}.workarea{box-shadow:none}.log{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="top" aria-label="Notebook navigation"><a href="index.html">← Lilac Koala notebook</a><span>CYMATIC / FIELD NOTES / 003</span></nav>
+<article class="paper">
+<header class="hero">
+<span class="overline">GATE research appendix · 30 November 2026</span>
+<h1>The Psychic Wilderness</h1>
+<p class="lead">A source trail from Dale E. Graff's <em>Tracks in the Psychic Wilderness</em> to three practical, carefully documented experiments.</p>
+<span class="stamp">Research · Historical protocols · Interactive field journal</span>
+</header>
+<main>
+<section class="intro" aria-labelledby="trail-heading">
+<div>
+<h2 id="trail-heading">Where the rabbit hole goes</h2>
+<p><strong>Dale E. Graff</strong>, a physicist and former U.S. intelligence-program manager, was involved in the government's remote-viewing work associated with <strong>Star Gate</strong>. His 1998 book <em>Tracks in the Psychic Wilderness: An Exploration of Remote Viewing, ESP, Precognitive Dreaming, and Synchronicity</em> examines the subjects from an investigator's perspective.</p>
+<p>The book's practice-oriented chapters are titled <strong>“Experiencing Remote Viewing”</strong> (chapter 19), <strong>“Tracking Psi Dreams”</strong> (chapter 20), and <strong>“Seeking Synchronicities”</strong> (chapter 21). The exercises below are <strong>original, transparent adaptations</strong> of those broad subjects and publicly described blind-target practices—not reproductions of the text of those chapters.</p>
+<p class="notice"><strong>GATE connection:</strong> Graff's government work and the existence of school gifted programs are documented separately. No source reviewed for this notebook establishes that the Star Gate program was integrated into ordinary public-school GATE curricula. Treat online claims of that connection as research leads, not established history.</p>
+</div>
+<aside class="aside">
+<div class="overline">INDEX CARD / 003</div>
+<h3>Three experiments</h3>
+<p><strong>01</strong> — Blind target descriptions</p>
+<p><strong>02</strong> — Dream recall and prospective logs</p>
+<p><strong>03</strong> — Synchronicity criteria and observation</p>
+<p class="quiet">Write first. Preserve the timestamp. Compare afterward. Track misses as well as matches.</p>
+<p><a href="https://openlibrary.org/works/OL2725936W/Tracks_in_the_psychic_wilderness">Book editions and library record</a></p>
+</aside>
+</section>
+<section class="exercise" aria-labelledby="lab-heading">
+<div class="exercise-head"><div><div class="overline">Interactive insert · no account needed</div><h2 id="lab-heading">Field exercises</h2></div><span class="stamp">Your entries stay in this browser</span></div>
+<p>Choose an exercise and follow one prompt at a time. Your responses are saved locally on this device, and you can export them as a Markdown field report. No remote psychic ability is presumed or scored.</p>
+<div class="pickers" role="group" aria-label="Choose an exercise">
+<button type="button" class="pick" data-mode="blind" aria-pressed="true"><strong>✧ 01 · Blind Target</strong><small>Describe an unknown photograph before feedback</small></button>
+<button type="button" class="pick" data-mode="dream" aria-pressed="false"><strong>☾ 02 · Dream Journal</strong><small>Record dreams before later comparisons</small></button>
+<button type="button" class="pick" data-mode="synch" aria-pressed="false"><strong>✦ 03 · Synchronicity Log</strong><small>Define criteria before looking for matches</small></button>
+</div>
+<div class="workarea">
+<div class="worktop"><span id="exercise-tag">EXPERIMENT 01</span><span id="progress">STEP 1 / 5</span></div>
+<div class="workbody">
+<span class="step" id="step-type">PREPARATION</span><h3 id="step-title">Arrange a concealed photograph</h3>
+<p class="prompt" id="step-prompt"></p>
+<label for="answer" class="journal-label" id="answer-label">Field notes</label>
+<textarea id="answer" autocomplete="off" spellcheck="true" placeholder="Record what you did or observed..."></textarea>
+<p class="feedback" id="status" role="status" aria-live="polite">Saved locally when you continue.</p>
+<div class="buttons">
+<button type="button" class="btn secondary" id="back">← Back</button>
+<button type="button" class="btn" id="next">Save &amp; continue →</button>
+<button type="button" class="btn secondary" id="restart">New session</button>
+</div>
+</div>
+</div>
+<div class="records">
+<h3>Current field record</h3>
+<p class="quiet">The visible record is an aid to review. Blank entries are preserved as blanks—not counted as hits.</p>
+<div class="log" id="record" aria-live="polite"></div>
+<div class="buttons">
+<button type="button" class="btn secondary" id="export">↓ Export Markdown</button>
+<button type="button" class="btn secondary" id="print">Print / Save as PDF</button>
+</div>
+</div>
+</section>
+<section class="sources" aria-labelledby="sources-heading">
+<div class="overline">Source desk · provenance</div>
+<h2 id="sources-heading">Reading trail</h2>
+<ul>
+<li><strong>Graff, Dale E. (1998).</strong> <em>Tracks in the Psychic Wilderness.</em> <a href="https://www.thriftbooks.com/w/tracks-in-the-psychic-wilderness-an-exploration-of-remote-viewing-esp-precognitive-dreaming-and-synchronicity_dale-e-graff/794169/">Book listing</a>; <a href="https://openlibrary.org/works/OL2725936W/Tracks_in_the_psychic_wilderness">edition record</a>.</li>
+<li><strong>International Remote Viewing Association.</strong> Introductory remote-viewing exercises, including a concealed photograph protocol. <a href="https://www.irva.org/">IRVA homepage</a> (see its educational resources).</li>
+<li><strong>Star Gate historical records.</strong> A real U.S. government program; its methodological and operational value remained disputed. <a href="https://www.cia.gov/readingroom/collection/stargate">CIA declassified Star Gate collection</a>.</li>
+<li><strong>Adjacent research:</strong> <em>River Dreams</em>, Graff's later book, develops dream-journaling and other practical topics; examine the original edition before attributing specific instructions.</li>
+</ul>
+<p class="quiet">Historical investigation is not evidence that extrasensory perception works. Random coincidence, selective recall, broad descriptions, and feedback leakage can produce compelling apparent matches. The workbook deliberately preserves nonmatches and separates firsthand records from interpretation.</p>
+<p><a href="index.html">← Return to the Gateway &amp; GATE notebook's source index</a></p>
+</section>
+</main>
+</article>
+<footer>Lilac Koala · Cymatic Studio · Field notebook appendix 003. Local notes are never uploaded by this page.</footer>
+</div>
+<script>
+(function(){
+"use strict";
+const defs={
+ blind:{name:"Blind Target",steps:[
+ ["PREPARATION","Arrange a concealed photograph","Have a partner select a photo you cannot see, conceal it, and assign a neutral target ID. They should avoid hints. If working alone, ask someone else to hold the target; choosing it yourself is not a blinded trial.","Target ID, who selected it, and how it was concealed"],
+ ["RAW IMPRESSION","First impressions","Without seeing the photo, write shapes, boundaries, temperatures, motion, and spatial impressions. Keep interpretations separate from observations.","Raw impressions — do not edit after locking"],
+ ["SENSORY NOTES","Details and a sketch","Add possible colors, textures, sounds, scale, or a verbal description of your sketch. Mark any specific guesses explicitly as guesses.","Sensory notes and sketch description"],
+ ["LOCK NOTES","Lock your description before feedback","Review what you wrote, then proceed to freeze your original notes and timestamp. Do not ask for hints or see the target first.","Any final pre-reveal note (optional)"],
+ ["REVEAL / REVIEW","Compare against the actual target","Only now reveal the partner's photo. List direct matches, direct misses, ambiguous descriptions, and any information leakage. Do not rewrite earlier notes.","Actual target; matches; misses; ambiguities; possible leakage"]
+ ]},
+ dream:{name:"Dream Journal",steps:[
+ ["BASELINE","Set up your dream journal","Choose tonight's date. For the next seven mornings, write before checking messages or interpreting the dream. You can repeat this session each morning.","Night/date and sleep context"],
+ ["RECALL","Record before interpreting","Write any dream scenes you recall upon waking, in the order remembered. 'No recall' is an important valid entry.","Dream narrative or 'no recall'"],
+ ["FEATURES","Record concrete features","List objects, colors, setting, people (if any), emotional tone, and unusual imagery. Separate what you remember from what you infer.","Specific features, without retrospective changes"],
+ ["PROSPECTIVE TEST","Optional concealed future target","If you wish to test a prospective target, have a partner choose and conceal a photo to be revealed at an agreed time later. Lock your dream entry before seeing the image. Otherwise write 'not tested'.","Target plan, target ID, and intended reveal time (optional)"],
+ ["REVIEW","Later feedback","After the agreed reveal, log specific hits, misses, and alternatives, or mark 'pending'. No pattern is proof of prediction; track nonmatches as well.","Later target and comparison, including misses"]
+ ]},
+ synch:{name:"Synchronicity Log",steps:[
+ ["PRE-REGISTER","Define a motif in advance","Before observing, select one specific, uncommon motif and a 24-hour observation window. Define exactly what would count as a match. Do not change criteria afterward.","Motif, matching criteria, start/end time"],
+ ["BASE RATE","Estimate ordinary encounters","Where might the motif naturally occur? How often might you encounter it without looking for it? Note media or places that could prime you.","Expected frequency and possible exposure"],
+ ["OBSERVATION","Log occurrences and nonoccurrences","During the window, record each qualifying encounter with time/context, and also what you checked without finding it. Keep nonmatches too.","Timestamped encounters, misses, and context"],
+ ["INTERPRETATION","Check alternatives","At the end of the window, consider attention effects, chance, repeats, internet algorithms, and whether the motif's criteria were too broad.","Alternative explanations and count of matches/misses"],
+ ["REVIEW","Close the observation window","Write what you learned without implying a hidden causal connection. If you repeat, use the same criteria or label it as a new trial.","Summary, limitations, and next trial (if any)"]
+ ]}
+};
+const key="cymatic:lilac-koala:psychic-wilderness:v1";
+const $=id=>document.getElementById(id);
+let store={};
+try{store=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){store={}}
+let mode=store.mode in defs?store.mode:"blind",sessions=store.sessions&&typeof store.sessions==="object"?store.sessions:{};
+function fresh(){return{started:new Date().toISOString(),step:0,answers:["","","","",""],locked:false,lockTime:null}}
+function session(){return sessions[mode]||(sessions[mode]=fresh())}
+function save(){store={mode,sessions};try{localStorage.setItem(key,JSON.stringify(store))}catch(e){$("status").textContent="Local storage unavailable. Export your field record to keep it."}}
+function safe(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function report(){let s=session(),d=defs[mode];return "# Psychic Wilderness — "+d.name+"\n\nStarted: "+s.started+"\nLocked before feedback: "+(s.lockTime||"Not locked / not applicable")+"\n\n"+d.steps.map((x,i)=>"## "+(i+1)+". "+x[1]+"\n\n"+(s.answers[i]||"_(blank)_")).join("\n\n")+"\n\nMethod: original guided exercise, not a published test of paranormal abilities.\n"}
+function render(){
+ const s=session(),d=defs[mode],t=d.steps[s.step],locked=s.locked&&mode==="blind";
+ document.querySelectorAll(".pick").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+ $("exercise-tag").textContent="EXPERIMENT "+({blind:"01",dream:"02",synch:"03"}[mode]);
+ $("progress").textContent="STEP "+(s.step+1)+" / "+d.steps.length;
+ $("step-type").textContent=t[0];$("step-title").textContent=t[1];$("step-prompt").textContent=t[2];$("answer-label").textContent=t[3];
+ $("answer").value=s.answers[s.step]||"";
+ $("answer").readOnly=locked&&s.step<4;
+ $("answer").setAttribute("aria-readonly",String($("answer").readOnly));
+ $("back").disabled=s.step===0||(locked&&s.step===4);
+ $("next").textContent=s.step===4?"Save final review ✓":mode==="blind"&&s.step===3?"Lock notes & proceed →":"Save & continue →";
+ $("status").textContent=locked?"Pre-reveal answers locked "+new Date(s.lockTime).toLocaleString()+".": "This exercise saves locally when you continue. Export to retain it across devices.";
+ $("record").innerHTML="<strong>"+safe(d.name)+"</strong> · started "+safe(new Date(s.started).toLocaleString())+"\n\n"+d.steps.map((st,i)=>safe((i+1)+". "+st[1]+"\n"+(s.answers[i]||"—"))).join("\n\n");
+}
+document.querySelectorAll(".pick").forEach(b=>b.addEventListener("click",()=>{let s=session();if(!(s.locked&&mode==="blind"&&s.step<4))s.answers[s.step]=$("answer").value;mode=b.dataset.mode;save();render()}));
+$("next").addEventListener("click",()=>{
+ let s=session();if(!(s.locked&&mode==="blind"&&s.step<4))s.answers[s.step]=$("answer").value;
+ if(mode==="blind"&&s.step===3&&!s.locked){s.locked=true;s.lockTime=new Date().toISOString()}
+ if(s.step<defs[mode].steps.length-1)s.step++;
+ save();render();
+ if(s.step===4)$("status").textContent="Record your review, then export your notebook.";
+});
+$("back").addEventListener("click",()=>{let s=session();if(s.step>0&&!(s.locked&&mode==="blind"&&s.step===4)){s.answers[s.step]=$("answer").value;s.step--;save();render()}});
+$("restart").addEventListener("click",()=>{if(!confirm("Start a new "+defs[mode].name+" session? Export first if you want to preserve this one."))return;sessions[mode]=fresh();save();render()});
+$("export").addEventListener("click",()=>{let s=session();if(!(s.locked&&mode==="blind"&&s.step<4)){s.answers[s.step]=$("answer").value;save()}const blob=new Blob([report()],{type:"text/markdown;charset=utf-8"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="psychic-wilderness-"+mode+"-"+new Date().toISOString().slice(0,10)+".md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+$("print").addEventListener("click",()=>{let s=session();if(!(s.locked&&mode==="blind"&&s.step<4)){s.answers[s.step]=$("answer").value;save()}render();window.print()});
+render();
+})();
+</script>
+</body>
+</html>

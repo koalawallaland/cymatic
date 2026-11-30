@@ -1,0 +1,33 @@
+name: Planetary ECG public snapshot
+on:
+  push:
+    paths:
+      - 'observatory/collect_planetary_ecg.py'
+      - '.github/workflows/planetary-ecg.yml'
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: planetary-ecg-cache
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 observatory/collect_planetary_ecg.py
+      - name: Store new source facts
+        run: |
+          git add observatory/data/planetary-ecg.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(observatory): collect Schumann sample [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
