@@ -17,7 +17,11 @@ export function createKoalaRig(){
   const oval=(g,m,x,y,z,a,b,c)=>mesh(g,sphere,m,x,y,z,[a,b,c]);
   // Colours and face follow the koala drawn on KT's koe instrument: warm taupe fur, cream muzzle,
   // belly and ear lining, pink inner ears and cheeks, a big brown nose, large sparkling brown eyes.
-  const gray=material('#a8998f',{roughness:.95}),grayDark=material('#93847b',{roughness:.95}),fluff=material('#f6e6d2',{roughness:.95}),
+  // A fine noise bump makes the smooth shapes shade like short fur.
+  const furCanvas=document.createElement('canvas');furCanvas.width=furCanvas.height=128;{const g=furCanvas.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,128,128);for(let i=0;i<5200;i++){const v=Math.random()*255|0;g.strokeStyle=`rgba(${v},${v},${v},.5)`;g.beginPath();const x=Math.random()*128,y=Math.random()*128;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*3,y+2+Math.random()*4);g.stroke();}}
+  const furBump=new T.CanvasTexture(furCanvas);furBump.wrapS=furBump.wrapT=T.RepeatWrapping;furBump.repeat.set(5,5);
+  const fur={roughness:1,bumpMap:furBump,bumpScale:2.2};
+  const gray=material('#a99a90',fur),grayDark=material('#958579',fur),fluff=material('#f7e8d5',fur),
     pink=material('#f0b1aa',{roughness:.9}),nose=material('#5b3f38',{roughness:.5}),black=material('#3a2622'),
     iris=material('#6b3d24',{roughness:.4}),irisLight=material('#b9773f',{roughness:.4}),shine=material('#fffaf2'),mouthMat=material('#7a4a44');
   const joints=[];
@@ -25,24 +29,26 @@ export function createKoalaRig(){
   const body=joint(root,'koala-body',0,0,0);
   oval(body,gray,0,.27,0,.225,.25,.175);
   oval(body,fluff,0,.255,.118,.158,.185,.085);
+  oval(body,fluff,0,.4,.13,.085,.05,.05);
   const head=joint(body,'koala-head',0,.60,0);
   oval(head,gray,0,0,0,.30,.25,.20);
-  oval(head,fluff,0,-.075,.105,.19,.135,.115);                              // cream muzzle and cheeks
+  oval(head,fluff,0,-.075,.102,.205,.14,.12);                                 // cream muzzle and cheeks
   for(const [x,y,r] of [[0,.235,.05],[-.045,.225,.04],[.045,.225,.04],[0,.262,.03]])oval(head,gray,x,y,.02,r,r*.9,r*.8);   // tuft
-  oval(head,nose,0,-.012,.2,.062,.082,.045);
-  oval(head,shine,-.018,.022,.238,.014,.018,.006);
-  const jaw=joint(head,'koala-jaw',0,-.137,.19);
+  oval(head,nose,0,-.004,.2,.06,.08,.045);
+  oval(head,nose,0,.024,.197,.064,.046,.04);                                  // wider at the top, like the drawing
+  oval(head,shine,-.022,.04,.232,.015,.012,.006);
+  const jaw=joint(head,'koala-jaw',0,-.112,.2);
   const mouth=oval(jaw,mouthMat,0,-.006,.012,.03,.009,.008);
   const smile=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-.034,.008,.014),new T.Vector3(-.017,-.006,.02),new T.Vector3(0,-.011,.022),new T.Vector3(.017,-.006,.02),new T.Vector3(.034,.008,.014)]),16,.0045,6,false),mouthMat);
   jaw.add(smile);mouth.visible=false;
   const eyes=[],ears=[],arms=[],feet=[];
   for(const side of [-1,1]){
-    const ear=joint(head,'koala-ear-'+(side>0?'left':'right'),side*.235,.135,-.01);
+    const ear=joint(head,'koala-ear-'+(side>0?'left':'right'),side*.245,.14,-.01);ear.scale.setScalar(1.06);
     oval(ear,gray,side*.03,.03,0,.165,.165,.085);
-    for(let k=0;k<9;k++){const a=k/9*Math.PI*2;oval(ear,gray,side*.03+Math.cos(a)*.135,.03+Math.sin(a)*.135,-.005,.062,.062,.06);}   // soft scalloped rim
+    for(let k=0;k<26;k++){const a=k/26*Math.PI*2;oval(ear,gray,side*.03+Math.cos(a)*.14,.03+Math.sin(a)*.14,-.008,.052,.052,.058);}   // soft fluffy rim
     oval(ear,fluff,side*.04,.03,.05,.12,.122,.045);
-    oval(ear,pink,side*.045,.022,.078,.07,.078,.022);
-    const eye=new T.Group();eye.name='koala-eye-'+(side>0?'left':'right');eye.position.set(side*.128,.005,.172);eye.rotation.y=side*.32;head.add(eye);
+    oval(ear,pink,side*.045,.02,.074,.082,.088,.026);
+    const eye=new T.Group();eye.name='koala-eye-'+(side>0?'left':'right');eye.position.set(side*.142,.002,.168);eye.rotation.y=side*.34;eye.scale.setScalar(1.08);head.add(eye);
     const pupil=new T.Group();eye.add(pupil);
     oval(pupil,black,0,0,0,.058,.066,.02);
     oval(pupil,iris,0,-.002,.008,.05,.058,.018);
@@ -52,10 +58,12 @@ export function createKoalaRig(){
     oval(pupil,shine,side*.02,-.022,.024,.007,.007,.004);
     const lash=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-side*.05,.03,.014),new T.Vector3(-side*.02,.064,.02),new T.Vector3(side*.025,.062,.018),new T.Vector3(side*.058,.034,.01),new T.Vector3(side*.076,.05,.004)]),14,.006,6,false),black);eye.add(lash);
     const brow=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(side*.085,.118,.168),new T.Vector3(side*.125,.132,.16),new T.Vector3(side*.165,.12,.142)]),10,.005,6,false),grayDark);head.add(brow);
-    oval(head,pink,side*.17,-.085,.15,.05,.03,.012);                        // blush
+    oval(head,pink,side*.172,-.082,.152,.052,.03,.012);                     // blush
+    for(const [dy,r] of [[-.02,.05],[-.075,.055],[-.13,.045]])oval(head,gray,side*(.285-Math.abs(dy+.075)*.4),dy,.03,r,r*.8,r);          // cheek fluff
+    oval(body,fluff,side*.07,.41,.125,.06,.05,.04);                          // chest ruff
     const arm=joint(body,'koala-arm-'+(side>0?'left':'right'),side*.165,.37,.06);
-    oval(arm,gray,side*.01,-.07,.05,.078,.125,.08).rotation.z=side*.5;
-    oval(arm,gray,-side*.035,-.15,.1,.052,.045,.04);
+    oval(arm,gray,side*.0,-.05,.07,.075,.115,.078).rotation.z=side*.75;
+    oval(arm,gray,-side*.06,.0,.115,.058,.052,.045);                         // paw, held up at the chest
     const foot=joint(body,'koala-foot-'+(side>0?'left':'right'),side*.14,.12,.04);
     oval(foot,gray,0,-.04,.035,.105,.073,.116);
     oval(foot,fluff,0,-.045,.13,.05,.035,.02);
@@ -69,14 +77,14 @@ export function createKoalaRig(){
     head.rotation.set(-pitch,yaw,-roll,'YXZ');
     body.rotation.z=-roll*.10;body.rotation.y=yaw*.10;
     for(const {eye,pupil,side} of eyes){
-      const amount=1-clamp((side>0?p.blinkL:p.blinkR)*1.2);eye.scale.y=Math.max(.06,amount);
+      const amount=1-clamp((side>0?p.blinkL:p.blinkR)*1.2);eye.scale.y=1.08*Math.max(.06,amount);
       pupil.position.set(clamp(p.gazeX,-1,1)*.009,clamp(p.gazeY,-1,1)*.007,0);
     }
     for(const {ear,side} of ears){ear.rotation.z=side*(clamp(p.brow)*.19+smileAmount*.06);ear.rotation.y=side*wave*.12;}
     for(const {arm,side} of arms){arm.rotation.z=-side*(side>0?wave*1.2:smileAmount*.11);arm.rotation.x=-bounce*.16;}
     for(const {foot,side} of feet){foot.rotation.x=bounce*.18;foot.rotation.z=side*bounce*.05;}
     scarfJoint.rotation.z=-roll*.24+wave*.12;
-    mouth.visible=open>.045;smile.visible=!mouth.visible;mouth.scale.y=.009+open*.026;mouth.scale.x=.03*(1+smileAmount*.18);jaw.position.y=-.137-open*.009;
+    mouth.visible=open>.045;smile.visible=!mouth.visible;mouth.scale.y=.009+open*.026;mouth.scale.x=.03*(1+smileAmount*.18);jaw.position.y=-.112-open*.009;
   }
   function idle(time,quiet){
     const t=quiet?0:time,blink=!quiet&&t%4.6>4.42?1:0,bounce=quiet?0:Math.max(0,Math.sin(t*1.3-.6));
@@ -95,12 +103,12 @@ export function createKTRig(){
   const oval=(g,m,x,y,z,a,b,c)=>mesh(g,sphere,m,x,y,z,[a,b,c]);
   // KT's approved Cymatic avatar design: chestnut waves, pale blue eyes, opal spiral ears,
   // ivory ribbed turtleneck. All geometry is three-dimensional; no billboard or photo overlay.
-  const skin = material('#f7dfd3',{roughness:.8}), roots=material('#5a352e'),
-    hair=material('#85503f',{roughness:.6}), hairLight=material('#b67a5c',{roughness:.5}),
-    hairMid=material('#9a6049',{roughness:.56}), hairShade=material('#5e3931',{roughness:.7});
+  const skin = material('#f7dfd3',{roughness:.8}), roots=material('#7d4d3d',{roughness:.6}),
+    hair=material('#7d4d3d',{roughness:.6}), hairLight=material('#a8735a',{roughness:.5}),
+    hairMid=material('#8d5946',{roughness:.56}), hairShade=material('#5a372f',{roughness:.7});
   const knit=material('#f3eef3',{roughness:.91}), knitShadow=material('#d9d1df',{roughness:.94}),
     skirt=material('#f6f2f6',{roughness:.9}), boot=material('#f8f5f8',{roughness:.85}), shoe=material('#e4dcee',{roughness:.5});
-  const eyes=material('#2c1f2b'), iris=material('#2f7fe0',{roughness:.35}), irisLight=material('#8fdcff',{roughness:.3,emissive:'#5fbfff',emissiveIntensity:.25}),
+  const eyes=material('#2c1f2b'), iris=material('#2f7fe0',{roughness:.35}), irisLight=material('#8fdcff',{roughness:.3,emissive:'#5fbfff',emissiveIntensity:.25}), irisDeep=material('#1f4fa8',{roughness:.35}),
     shine=material('#fffaf4'), blush=material('#f2a9a8',{roughness:.88}), lip=material('#d98f96');
   const pearl=new T.MeshPhysicalMaterial({color:'#eee3f1',roughness:.27,metalness:.28,clearcoat:.78,clearcoatRoughness:.22,iridescence:.6,iridescenceIOR:1.35,iridescenceThicknessRange:[180,420],emissive:'#baa3d8',emissiveIntensity:.08});
   const pearlShadow=new T.MeshPhysicalMaterial({color:'#c9bcd5',roughness:.36,metalness:.3,clearcoat:.55,iridescence:.4,emissive:'#aa9fc8',emissiveIntensity:.06});
@@ -152,7 +160,7 @@ export function createKTRig(){
   head.position.y=1.48;
   body.add(head);
   oval(head,roots,0,.036,-.074,.254,.292,.235);
-  oval(head,hairShade,0,.067,-.08,.252,.278,.219);
+  oval(head,hair,0,.067,-.08,.252,.278,.219);
   // Slim chin, healthy soft cheeks, chestnut roots at the crown.
   oval(head,skin,0,-.006,.009,.2,.227,.181);
   oval(head,skin,0,-.026,.179,.013,.017,.013);
@@ -164,7 +172,7 @@ export function createKTRig(){
   // Continuous scalloped fringe surface with fine sculpted highlights, not separate spheres.
   function fringePoint(u,t){
     const edge=Math.abs(u),x=u*(.135+.068*t);
-    const top=.276-.028*edge*edge, bottom=.073+.019*edge+.009*Math.cos(u*Math.PI*5);
+    const top=.276-.028*edge*edge, bottom=.06+.03*edge+.011*Math.cos(u*Math.PI*7)+.028*Math.exp(-(u-.12)*(u-.12)*30);   // wispy, parted a little off-centre
     const y=top+(bottom-top)*t;
     const faceFront=.009+.181*Math.sqrt(Math.max(0,1-Math.pow(x/.2,2)-Math.pow((y+.006)/.227,2)));
     const z=faceFront+.023+.006*Math.sin(Math.PI*t);
@@ -188,18 +196,20 @@ export function createKTRig(){
     sweep(head,hair,[[x(.2),.1,-.09],[x(.3),-.16,-.07],[x(.25),-.4,-.03],[x(.34),-.6,.0],[x(.28),-.8,.03],[x(.2),-.9,.06]],.085,.012,.9);
     sweep(head,hairMid,[[x(.1),.0,-.16],[x(.17),-.3,-.17],[x(.1),-.56,-.15],[x(.18),-.78,-.12],[x(.12),-.93,-.1]],.09,.02,.9);
     sweep(head,hairLight,[[x(.25),-.05,.02],[x(.31),-.24,.03],[x(.265),-.44,.06],[x(.33),-.62,.07]],.014,.004,.7);
+    sweep(head,hair,[[x(.12),.2,.14],[x(.2),.1,.13],[x(.235),-.06,.11],[x(.215),-.2,.12]],.03,.008,.6);          // side-swept fringe piece framing the cheek
     sweep(head,hairShade,[[x(.15),.15,-.105],[x(.231),-.09,-.12],[x(.192),-.30,-.094],[x(.264),-.49,-.07],[x(.226),-.66,-.045]],.095,.035,.93);
     sweep(head,hair,[[x(.17),.16,-.061],[x(.217),-.06,-.005],[x(.19),-.25,.026],[x(.267),-.41,.035],[x(.221),-.59,.06],[x(.155),-.63,.095]],.066,.009,.87);
     sweep(head,hairMid,[[x(.197),.017,.038],[x(.242),-.14,.071],[x(.204),-.29,.115],[x(.272),-.46,.131],[x(.239),-.56,.113]],.045,.012,.8);
     sweep(head,hairLight,[[x(.202),.074,.076],[x(.218),-.09,.073],[x(.197),-.22,.092],[x(.242),-.37,.13],[x(.249),-.46,.144]],.011,.003,.72);
-    oval(head,blush,x(.117),-.067,.148,.036,.012,.005);
+    oval(head,blush,x(.125),-.072,.146,.04,.014,.005);
     // Layered anime-like blue eyes, with soft half-lidded upper lash.
-    const lid=new T.Group();lid.position.set(x(.089),-.004,.168);lid.rotation.y=side*.2;head.add(lid);
+    const lid=new T.Group();lid.position.set(x(.09),-.008,.168);lid.rotation.y=side*.2;lid.scale.x=1.14;head.add(lid);
     oval(lid,eyes,0,0,0,.066,.058,.014);
     oval(lid,shine,0,-.004,.008,.057,.047,.009);
     const irisGroup=new T.Group();lid.add(irisGroup);
     oval(irisGroup,iris,0,-.001,.017,.041,.047,.009);
-    oval(irisGroup,irisLight,0,-.016,.023,.031,.024,.006);
+    oval(irisGroup,irisDeep,0,.014,.02,.038,.03,.007);                        // darker upper iris
+    oval(irisGroup,irisLight,0,-.018,.023,.031,.022,.006);
     oval(irisGroup,eyes,0,.004,.026,.017,.028,.006);
     oval(irisGroup,shine,-side*.014,.018,.032,.013,.014,.004);
     oval(irisGroup,shine,side*.016,-.018,.029,.005,.006,.003);
@@ -230,7 +240,7 @@ export function createKTRig(){
       jaw=clamp((clamp(p.jaw)-.035)*1.5),smile=clamp(p.smile),pucker=clamp(p.pucker);
     head.rotation.set(-pitch,yaw,-roll,'YXZ');body.rotation.y=yaw*.12;body.rotation.z=-roll*.10;
     for(const {lid,irisGroup,side} of lids){
-      lid.scale.y=.92*Math.max(.07,1-clamp((side>0?p.blinkL:p.blinkR)*1.2));
+      lid.scale.y=.84*Math.max(.07,1-clamp((side>0?p.blinkL:p.blinkR)*1.2));
       irisGroup.position.set(clamp(p.gazeX,-1,1)*.009,clamp(p.gazeY,-1,1)*.006,0);
     }
     lipMesh.scale.x=.034*(1+smile*.45-pucker*.35);lipMesh.scale.y=.007+jaw*.016;
