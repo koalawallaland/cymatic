@@ -5,6 +5,8 @@
 const MODES = [];
 for (let n = 2; n <= 8; n++) for (let m = 1; m < n; m++) MODES.push([m, n]);
 MODES.sort((a, b) => (a[0] ** 2 + a[1] ** 2) - (b[0] ** 2 + b[1] ** 2));
+// Two modes can share m² + n² (and so a pitch). Keep one per pitch so every place is unambiguous by ear.
+for (let i = MODES.length - 1; i > 0; i--) if (MODES[i][0] ** 2 + MODES[i][1] ** 2 === MODES[i - 1][0] ** 2 + MODES[i - 1][1] ** 2) MODES.splice(i, 1);
 const hzOf = ([m, n]) => 90 + 9 * (m * m + n * n);          // plate modes rise with m² + n²
 const figure = (m, n, x, y) => Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);
 
