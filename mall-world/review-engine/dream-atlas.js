@@ -10,9 +10,9 @@ for (let i = MODES.length - 1; i > 0; i--) if (MODES[i][0] ** 2 + MODES[i][1] **
 const hzOf = ([m, n]) => 90 + 9 * (m * m + n * n);          // plate modes rise with m² + n²
 const figure = (m, n, x, y) => Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);
 
-export function mountAtlas({ places, travel, room, pause, enter }) {
+export function mountAtlas({ places, travel, room, pause, enter, getAmount = () => 0 }) {
   const stations = places.map(([key, label], i) => ({ key, label, mode: MODES[i % MODES.length], hz: hzOf(MODES[i % MODES.length]) }));
-  const LO = 100, HI = Math.max(...stations.map(s => s.hz)) + 40;
+  const LO = 100, HI = Math.max(...stations.map(s => s.hz)) + 60;
 
   const dlg = document.createElement('dialog');
   dlg.id = 'atlas'; dlg.setAttribute('aria-labelledby', 'atlas-title');
@@ -62,15 +62,33 @@ export function mountAtlas({ places, travel, room, pause, enter }) {
   for (let i = 0; i < N; i++) { px[i] = Math.random(); py[i] = Math.random(); }
   let hz = stations[0].hz, near = stations[0], q = 0, held = 0, raf = 0, last = 0, audio = null, osc = null, osc2 = null, gain = null, opened = false;
 
+  // A place that isn't there. It only shows up when Insanity is high, and it never takes you anywhere.
+  const phantom = { key: null, label: '— — —', mode: MODES[stations.length + 2], hz: hzOf(MODES[stations.length + 2]), phantom: true };
+  { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 36; const g = c.getContext('2d'), [m, n] = phantom.mode; g.fillStyle = '#c9a0d8';
+    for (let y = 0; y < 36; y++) for (let x = 0; x < 36; x++) if (Math.abs(figure(m, n, x / 35, y / 35)) < .11) g.fillRect(x, y, 1, 1);
+    const t = document.createElement('span'); t.innerHTML = `${phantom.label}<b>${phantom.hz} HZ</b>`; b.append(c, t); b.hidden = true; b.onclick = () => setHz(phantom.hz); phantom.button = b; $('#atlas-grid').append(b); }
+  let amount = 0, heard = hz, ghost = 0, lastState = '', lastGo = '';
+  const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  // Insanity bends what the plate shows and sounds like. The places' true pitches never move.
+  function resolve(now) {
+    const still = document.getElementById('dream-quiet')?.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    amount = still ? 0 : Math.max(0, Math.min(1, getAmount()));
+    const drift = amount >= .75 ? 9 : amount >= .5 ? 5 : amount >= .25 ? 2 : 0;
+    heard = hz + drift * Math.sin(now / 1300) * Math.sin(now / 3700 + 1);
+    ghost = amount >= .5 ? Math.max(0, Math.sin(now / 2100)) ** 3 * .5 : 0;
+    const haunted = amount >= .75; phantom.button.hidden = !haunted;
+    const pool = haunted ? [...stations, phantom] : stations;
+    near = pool.reduce((a, b) => Math.abs(b.hz - heard) < Math.abs(a.hz - heard) ? b : a);
+    q = Math.exp(-(((heard - near.hz) / 5) ** 2));
+    if (osc) osc.frequency.setTargetAtTime(heard, audio.currentTime, .03), osc2.frequency.setTargetAtTime(heard * 2.76, audio.currentTime, .03);
+    for (const s of pool) s.button.dataset.near = String(s === near && q > .5);
+    const name = near.phantom ? 'A PLACE THAT ISN\'T ON THE MAP' : near.label.toUpperCase();
+    say($('#atlas-state'), (q > .9 ? 'IN TUNE · ' + name : q > .3 ? 'NEAR · ' + name : 'BETWEEN PLACES') + (amount >= .9 ? ' · SOMETHING ELSE IS RINGING' : drift ? ' · THE PLATE IS DRIFTING' : ''));
+    const can = q > .9 && !near.phantom; if (go.disabled === can) go.disabled = !can;
+    say(go, q > .9 ? (near.phantom ? 'It isn\'t there' : 'Go · ' + near.label) : 'Go');
+  }
   function setHz(v) {
-    hz = Math.max(LO, Math.min(HI, Math.round(v))); tune.value = hz;
-    near = stations.reduce((a, b) => Math.abs(b.hz - hz) < Math.abs(a.hz - hz) ? b : a);
-    q = Math.exp(-(((hz - near.hz) / 5) ** 2));              // how sharply this place rings
-    $('#atlas-hz').textContent = hz;
-    if (osc) { osc.frequency.setTargetAtTime(hz, audio.currentTime, .03); osc2.frequency.setTargetAtTime(hz * 2.76, audio.currentTime, .03); }
-    for (const s of stations) s.button.dataset.near = String(s === near && q > .5);
-    $('#atlas-state').textContent = q > .9 ? 'IN TUNE · ' + near.label.toUpperCase() : q > .3 ? 'NEAR · ' + near.label.toUpperCase() : 'BETWEEN PLACES';
-    go.disabled = q <= .9; go.textContent = q > .9 ? 'Go · ' + near.label : 'Go';
+    hz = Math.max(LO, Math.min(HI, Math.round(v))); tune.value = hz; $('#atlas-hz').textContent = hz; resolve(performance.now());
   }
   function sound(on) {
     if (on && !audio) {
@@ -84,16 +102,18 @@ export function mountAtlas({ places, travel, room, pause, enter }) {
   function draw(now) {
     raf = requestAnimationFrame(draw); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     const still = document.getElementById('dream-quiet')?.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const [m, n] = near.mode, W = plate.width;
+    resolve(now); const [m, n] = near.mode, W = plate.width, [gm, gn] = MODES[(MODES.indexOf(near.mode) + 5) % MODES.length], warp = amount >= .9 ? .05 : 0;
     ctx.fillStyle = still ? '#0f0d16' : 'rgba(15,13,22,.32)'; ctx.fillRect(0, 0, W, W);
-    ctx.fillStyle = q > .9 ? '#d8e6ab' : '#ead1cc';
+    ctx.fillStyle = near.phantom && q > .5 ? '#c9a0d8' : q > .9 ? '#d8e6ab' : '#ead1cc';
     if (still) {                                              // no motion: draw the figure itself, faint when out of tune
       ctx.globalAlpha = .15 + .85 * q;
       for (let y = 0; y < W; y += 2) for (let x = 0; x < W; x += 2) if (Math.abs(figure(m, n, x / W, y / W)) < .07) ctx.fillRect(x, y, 2, 2);
       ctx.globalAlpha = 1;
     } else for (let i = 0; i < N; i++) {
       // Sand hops hard where the plate moves and rests on the still lines. Out of tune, everything shakes.
-      const a = q * Math.abs(figure(m, n, px[i], py[i])) + (1 - q) * .55, step = a * .035;
+      const wx = px[i] + warp * Math.sin(py[i] * 9 + now / 900), wy = py[i] + warp * Math.sin(px[i] * 7 - now / 1100);   // impossible geometry at the top of the meter
+      const fig = Math.abs(figure(m, n, wx, wy)) * (1 - ghost) + Math.abs(figure(gm, gn, px[i], py[i])) * ghost;         // a second figure bleeding through
+      const a = q * fig + (1 - q) * .55, step = a * .035;
       px[i] += (Math.random() - .5) * step; py[i] += (Math.random() - .5) * step;
       if (px[i] < 0 || px[i] > 1) px[i] = Math.random(); if (py[i] < 0 || py[i] > 1) py[i] = Math.random();
       ctx.fillRect(px[i] * W, py[i] * W, 1.6, 1.6);
@@ -108,7 +128,7 @@ export function mountAtlas({ places, travel, room, pause, enter }) {
     sound($('#atlas-sound').checked); last = performance.now(); raf = requestAnimationFrame(draw); tune.focus();
   }
   function close(resume = true) { if (!dlg.open) return; cancelAnimationFrame(raf); sound(false); dlg.close(); if (resume) enter(); }
-  function depart() { if (q <= .9) return; const key = near.key; close(false); travel(key); enter(); }
+  function depart() { if (q <= .9 || near.phantom) return; const key = near.key; close(false); travel(key); enter(); }
 
   tune.oninput = () => setHz(+tune.value); go.onclick = depart; $('#atlas-close').onclick = () => close();
   $('#atlas-sound').onchange = e => sound(e.target.checked);
@@ -124,5 +144,5 @@ export function mountAtlas({ places, travel, room, pause, enter }) {
   });
   addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !document.querySelector('dialog[open]') && document.getElementById('intro').hidden) open(); });
   const btn = document.createElement('button'); btn.textContent = 'Map · M'; btn.onclick = open; document.querySelector('#hud').append(btn);
-  return { open, close, get stations() { return stations.map(s => ({ key: s.key, hz: s.hz, mode: s.mode })); }, get isOpen() { return dlg.open; }, get opened() { return opened; } };
+  return { open, close, get state() { return { amount, heard, near: near.label, q, phantom: !phantom.button.hidden }; }, get stations() { return stations.map(s => ({ key: s.key, hz: s.hz, mode: s.mode })); }, get isOpen() { return dlg.open; }, get opened() { return opened; } };
 }

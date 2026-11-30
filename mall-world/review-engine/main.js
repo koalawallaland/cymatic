@@ -5,6 +5,8 @@ import {mountDreamLoop} from '@mall/dream-loop';
 import {mountResonance} from '@mall/resonance';
 import {mountCoast,coastDestinations} from '@mall/dream-coast';
 import {mountAtlas} from '@mall/dream-atlas';
+import {mountCatalina,catalinaDestinations} from '@mall/dream-catalina';
+Object.assign(destinations,catalinaDestinations);let dreamAmount=0;
 Object.assign(destinations,coastDestinations);
 const $=id=>document.getElementById(id);let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'default'})}catch(e){$('introText').textContent='This browser could not start 3D graphics. Try opening in Safari with WebGL available.';$('enter').disabled=true;throw e}
@@ -25,6 +27,7 @@ for(const [key,[label,x,z]] of Object.entries(destinations)){
 }
 const dreamMap=buildDreamMap(scene,world);
 const coast=mountCoast({scene,world,player,camera,mobile});
+const catalina=mountCatalina({scene,world,player,mobile});
 function travel(destination){$('destination').value=destination;const p=positions[destination];player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=destination==='studio'?Math.PI:0};
 $('destination').onchange=()=>travel($('destination').value);
 const room=()=>{
@@ -36,7 +39,7 @@ const room=()=>{
   }
   return player.pos.z< -24?'tokyo':player.pos.x>16?'toilets':player.pos.x< -16?'hotel':'atrium';
 };
-const atlas=mountAtlas({places:[...$('destination').options].map(o=>[o.value,o.text]),travel,room,pause,enter});
+const atlas=mountAtlas({places:[...$('destination').options].map(o=>[o.value,o.text]),travel,room,pause,enter,getAmount:()=>dreamAmount});
 const dream=mountDreamLoop({scene,renderer,world,travel,room,pause,enter,mobile});
 const resonance=mountResonance({pause,enter,travel,room,unlockStall:()=>world.unlockResonanceStall()});
 let moving=null,looking=null;
@@ -53,7 +56,7 @@ const clock=new THREE.Clock();let lastZone='';
 let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving)player.update(dt);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);coast.update(dt,clock.elapsedTime,amount,active,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);renderer.render(scene,camera)}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);renderer.render(scene,camera)}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});
