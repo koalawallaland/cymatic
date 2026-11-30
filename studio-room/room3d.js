@@ -2,6 +2,8 @@
  *   import { mountStudioRoom3D } from "./room3d.js";
  *   const room = await mountStudioRoom3D(canvas, { theme: "bedroom", vrmUrl: "avatar.vrm" });
  *   room.setTheme("bedroom" | "sakura"), room.loadVRM(fileOrUrl), room.useMic(), room.stopMic(), room.destroy()
+ *   room.useCamera(stream?) / room.stopCamera() / room.calibrate(): webcam face mocap (see mocap.js)
+ *   room.setPose(pose | null): drive the avatar from any other tracker using the same pose shape
  * By default KT's own avatar art (kt-open.webp / kt-blink.webp) stands in front of the room, which is
  * rendered soft-focus behind her. Drop a .vrm file on the canvas to switch to a full 3D avatar.
  */
@@ -13,6 +15,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { VRMLoaderPlugin, VRMUtils } from "./vendor/three-vrm.module.min.js";
+import { createMocap } from "./mocap.js";
 
 export const THEMES = { bedroom: "Purple bedroom studio", sakura: "Sakura train track" };
 
@@ -237,7 +240,8 @@ export async function mountStudioRoom3D(canvas, opts) {
   const ART = { w: 900, h: 660, cx: 0.66 }; // character centre sits right of the image centre
   const artGeo = new THREE.PlaneGeometry(1, 1); artGeo.translate(0, 0.5, 0);
   const artMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthTest: false, premultipliedAlpha: true });
-  const artMesh = new THREE.Mesh(artGeo, artMat); artMesh.visible = false; ui.add(artMesh);
+  const artMesh = new THREE.Mesh(artGeo, artMat); artMesh.visible = false;
+  const artPivot = new THREE.Group(); artPivot.add(artMesh); ui.add(artPivot); // pivot sits under the character, not the image centre
   // soft coloured glow behind her so she sits in the room's light
   const gc = document.createElement("canvas"); gc.width = gc.height = 128;
   const gg = gc.getContext("2d"), rg = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -293,6 +297,11 @@ export async function mountStudioRoom3D(canvas, opts) {
     smooth += (l - smooth) * 0.35; return smooth;
   }
 
+  // motion capture: webcam (mocap.js) or an outside driver via setPose()
+  const mocap = createMocap(opts.mocap);
+  let extPose = null;
+  const livePose = () => (extPose && extPose.tracking ? extPose : mocap.pose.tracking ? mocap.pose : null);
+
   const baseLook = new THREE.Vector3();
   let basePos = [0, 1.4, 4], W = 300, H = 300;
   function applyTheme() {
@@ -337,20 +346,42 @@ export async function mountStudioRoom3D(canvas, opts) {
     const breathe = reduce ? 0 : Math.sin(t * 1.7);
     nextBlink -= dt; if (nextBlink < 0) { blinkT = 0.13; nextBlink = 2.2 + Math.random() * 3.5; }
     blinkT = Math.max(0, blinkT - dt);
+    const mp = livePose();
     if (vrm) {
       const h = vrm.humanoid, n = k => h.getNormalizedBoneNode(k);
       n("spine") && (n("spine").rotation.x = breathe * 0.015);
-      n("head") && (n("head").rotation.y = reduce ? 0 : Math.sin(t * 0.6) * 0.12);
+      if (mp) {
+        const hd = n("head"), nk = n("neck"), sp = n("spine");
+        if (hd) hd.rotation.set(-mp.pitch * 0.6, mp.yaw * 0.6, mp.roll * 0.6);
+        if (nk) nk.rotation.set(-mp.pitch * 0.4, mp.yaw * 0.4, mp.roll * 0.4);
+        if (sp) { sp.rotation.y = mp.yaw * 0.15; sp.rotation.z = mp.roll * 0.15 - mp.x * 0.12; }
+      } else n("head") && n("head").rotation.set(0, reduce ? 0 : Math.sin(t * 0.6) * 0.12, 0);
       n("leftUpperArm") && (n("leftUpperArm").rotation.z = -1.15 + breathe * 0.02);
       n("rightUpperArm") && (n("rightUpperArm").rotation.z = 1.15 - breathe * 0.02);
-      if (vrm.expressionManager) { vrm.expressionManager.setValue("aa", Math.min(1, lv * 1.6)); vrm.expressionManager.setValue("blink", blinkT > 0 ? 1 : 0); }
+      const em = vrm.expressionManager;
+      if (em && mp) {
+        em.setValue("blink", 0); em.setValue("blinkLeft", Math.min(1, mp.blinkLeft * 1.3)); em.setValue("blinkRight", Math.min(1, mp.blinkRight * 1.3));
+        em.setValue("aa", Math.min(1, Math.max(mp.mouthOpen * 1.5, analyser ? lv * 1.6 : 0))); em.setValue("happy", Math.min(1, mp.smile));
+      } else if (em) { em.setValue("blinkLeft", 0); em.setValue("blinkRight", 0); em.setValue("happy", 0); em.setValue("aa", Math.min(1, lv * 1.6)); em.setValue("blink", blinkT > 0 ? 1 : 0); }
       vrm.update(dt);
     } else if (texOpen) {
-      const u = artMesh.userData, tex = blinkT > 0 && texBlink && !reduce ? texBlink : texOpen;
+      const u = artMesh.userData;
+      const shut = mp ? (mp.blinkLeft + mp.blinkRight) / 2 > 0.5 : blinkT > 0 && !reduce;
+      const tex = shut && texBlink ? texBlink : texOpen;
       if (artMat.map !== tex) { artMat.map = tex; }
-      artMesh.scale.set(u.w * (1 + lv * 0.006), u.h * (1 + breathe * 0.004 + lv * 0.012), 1);
-      artMesh.position.set(u.x - mx * 0.035, -1 - 0.01 + my * 0.01, 0);
-      artMesh.rotation.z = reduce ? 0 : Math.sin(t * 0.8) * 0.008;
+      if (mp) { // the art is flat, so a head turn becomes lean, slide and a slight squash
+        const talk = Math.max(mp.mouthOpen, analyser ? lv : 0);
+        const rot = Math.max(-0.14, Math.min(0.14, mp.roll * 0.6 - mp.yaw * 0.08));
+        const grow = 1.05; // a little bigger, and sunk as she leans, so the cut bottom edge of the art never shows
+        artMesh.scale.set(u.w * grow * (1 - Math.min(0.06, Math.abs(mp.yaw) * 0.09)), u.h * grow * (1 + breathe * 0.004 + talk * 0.02 - mp.pitch * 0.03), 1);
+        artPivot.position.set(mp.x * 0.2 + mp.yaw * 0.14, -1 - 0.03 - Math.abs(Math.sin(rot)) * 0.4 * u.w + Math.min(0.02, mp.y * 0.08), 0);
+        artPivot.rotation.z = rot;
+      } else {
+        artMesh.scale.set(u.w * (1 + lv * 0.006), u.h * (1 + breathe * 0.004 + lv * 0.012), 1);
+        artPivot.position.set(-mx * 0.035, -1 - 0.01 + my * 0.01, 0);
+        artPivot.rotation.z = reduce ? 0 : Math.sin(t * 0.8) * 0.008;
+      }
+      artMesh.position.x = u.x * (artMesh.scale.x / u.w);
       halo.material.opacity = 0.5 + lv * 0.5;
     }
     composer.render();
@@ -364,7 +395,11 @@ export async function mountStudioRoom3D(canvas, opts) {
     themes: THEMES,
     setTheme(n) { if (n in THEMES) { theme = n; applyTheme(); } },
     getTheme: () => theme,
-    loadVRM, useMic, stopMic,
-    destroy() { cancelAnimationFrame(raf); stopMic(); ro.disconnect(); window.removeEventListener("pointermove", onMove); renderer.dispose(); }
+    loadVRM, useMic, stopMic, mocap,
+    useCamera: source => mocap.start(source),
+    stopCamera: () => mocap.stop(),
+    calibrate: () => mocap.calibrate(),
+    setPose(p) { extPose = p || null; },
+    destroy() { cancelAnimationFrame(raf); stopMic(); mocap.stop(); ro.disconnect(); window.removeEventListener("pointermove", onMove); renderer.dispose(); }
   };
 }
