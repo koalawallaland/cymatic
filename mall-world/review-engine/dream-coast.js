@@ -237,7 +237,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   }
 
   return {
-    get driving() { return driving; },
+    get driving() { return driving; }, carModel: car, carPaint: bodyM,
     get floodLevel() { return level; },
     update(dt, time, amount, active, quiet) {
       const px = driving ? state.x : player.pos.x, pz = driving ? state.z : player.pos.z;
