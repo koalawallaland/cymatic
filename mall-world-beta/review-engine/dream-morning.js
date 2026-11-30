@@ -50,6 +50,10 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
   let saved = null, step = 'contact', pulls0 = 0, spent0 = 0; const got = new Set();
   try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem('mw-opening'); const raw = localStorage.getItem('mw-opening'); if (raw) { const o = raw === 'limbo' ? {} : JSON.parse(raw); saved = 'limbo'; step = o.step ?? 'contact'; for (const g of o.got ?? []) got.add(g); pulls0 = o.pulls ?? 0; spent0 = o.spent ?? 0; } } catch {}
+  // The site's observatory already records the measured resonance every two hours. Use today's reading when it is there;
+  // the tuning of the world stays on the nominal 7.83.
+  let fieldNow = FIELD_HZ, fieldLive = false;
+  fetch('../observatory/data/planetary-ecg.json').then(r => r.ok ? r.json() : null).then(d => { const f = d?.samples?.at(-1)?.frequencies?.F1; if (f > 6 && f < 10) { fieldNow = f; fieldLive = true; } }).catch(() => {});
   let gacha = null; const save = () => { try { localStorage.setItem('mw-opening', JSON.stringify({ step, got: [...got], pulls: gacha?.pulls ?? pulls0, spent: gacha?.spent ?? spent0 })); } catch {} };
   let phase = saved === 'limbo' ? 'limbo' : 'day', eventT = -1, alertShown = false, alertOpen = false, wantUse = false, limboT = saved === 'limbo' ? 99 : 0;
   const done = new Set(), sig = { car: 82, deck: 96, cell: 4, wifi: 1, grid: 1, radio: 'FM 89.9' };
@@ -207,7 +211,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const noise = (secs = 2) => { const b = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
   const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .05); };
   // Everything that comes through the field carries the 7.83 Hz pulse as a tremor.
-  const breathe = (gainNode, depth) => { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = FIELD_HZ; d.gain.value = depth; l.connect(d).connect(gainNode.gain); l.start(); return l; };
+  const breathe = (gainNode, depth) => { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = fieldNow; d.gain.value = depth; l.connect(d).connect(gainNode.gain); l.start(); return l; };
   function playlist(on) {
     clearInterval(music); music = 0; if (!on || !audio()) return;
     const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]]; let step = 0;
@@ -329,7 +333,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
       // ---- The strip ----
       const bars = '▂▄▆█'.slice(0, sig.cell) || 'none', pct = v => Math.round(v) + '%';
-      let html = `<b>CAR</b> ${pct(sig.car)} · <b>DECK</b> ${pct(sig.deck)}<br><b>CELL</b> <span class="${sig.cell ? '' : 'warn'}">${bars}</span> · <b>WIFI</b> <span class="${sig.wifi ? '' : 'warn'}">${sig.wifi ? 'on' : 'down'}</span> · <b>GRID</b> <span class="${sig.grid ? '' : 'warn'}">${sig.grid === 2 ? 'place · car' : sig.grid ? '60.0 Hz' : '-- Hz'}</span><br><b>RADIO</b> ${sig.radio}` + (phase === 'limbo' ? `<br><b>FIELD</b> ${FIELD_HZ} Hz` : '');
+      let html = `<b>CAR</b> ${pct(sig.car)} · <b>DECK</b> ${pct(sig.deck)}<br><b>CELL</b> <span class="${sig.cell ? '' : 'warn'}">${bars}</span> · <b>WIFI</b> <span class="${sig.wifi ? '' : 'warn'}">${sig.wifi ? 'on' : 'down'}</span> · <b>GRID</b> <span class="${sig.grid ? '' : 'warn'}">${sig.grid === 2 ? 'place · car' : sig.grid ? '60.0 Hz' : '-- Hz'}</span><br><b>RADIO</b> ${sig.radio}` + (phase === 'limbo' ? `<br><b>FIELD</b> ${fieldNow.toFixed(2)} Hz${fieldLive ? ' · measured' : ''}` : '');
       if (phase === 'day' && home) html += '<ul>' + TASKS.map(t => `<li class="${done.has(t.id) ? 'done' : open(t) ? '' : 'off'}">${done.has(t.id) ? '■' : '□'} ${t.label}</li>`).join('') + '</ul>';
       if (phase === 'limbo') {
         const lines = step === 'contact' ? ['▶ ' + COPY.objective, 'The radio on your desk is not just static.']
