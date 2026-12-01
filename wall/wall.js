@@ -1,10 +1,13 @@
 import {wallConfig} from './config.js';
-import {bricks,renderDrawing} from './render.js';
+import {bricks,shutter,renderDrawing} from './render.js';
 const $=id=>document.getElementById(id),canvas=$('wall'),ctx=canvas.getContext('2d');
 const configured=Boolean(wallConfig.supabaseUrl&&wallConfig.publishableKey);
 const api=`${wallConfig.supabaseUrl}/functions/v1/graffiti-wall`;
-const background=document.createElement('canvas');background.width=1200;background.height=800;const backgroundCtx=background.getContext('2d');bricks(backgroundCtx);
-const draftKey='kwl-wall-draft-v2',sessionKey='kwl-wall-visitor-v1';
+const background=document.createElement('canvas');background.width=1200;background.height=800;const backgroundCtx=background.getContext('2d');
+const draftKey='kwl-wall-draft-v2',sessionKey='kwl-wall-visitor-v1',surfaceKey='kwl-wall-surface-v1';
+let surface='bricks';try{if(localStorage.getItem(surfaceKey)==='shutter')surface='shutter';}catch{}
+const paint=c=>(surface==='shutter'?shutter:bricks)(c);
+paint(backgroundCtx);
 let tool='spray',color='#ff7ab8',active=null,posting=false,feedBusy=false,refreshAgain=false,reportId=null,next=null,etag=null,posts=[],viewingOlder=false;
 let draft={id:crypto.randomUUID(),v:1,strokes:[]},session=null;
 try{const saved=JSON.parse(localStorage.getItem(draftKey)||'null');if(saved?.v===1&&Array.isArray(saved.strokes))draft=saved;session=JSON.parse(localStorage.getItem(sessionKey)||'null');}catch{}
@@ -21,8 +24,12 @@ function begin(p){
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0||posting)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);begin(point(e));if(tool==='sticker')active=null;});
 canvas.addEventListener('pointermove',e=>{if(!active||posting)return;const p=point(e),last=active.points.at(-1);if(Math.hypot(p[0]-last[0],p[1]-last[1])<5)return;if(points()>=2000){active=null;say('Your drawing is full. It’s ready to publish.');return;}active.points.push(p);mutate();});
 for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{active=null;save();});
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
-document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+const choose=(t,c)=>{tool=t;color=c;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tool===(t==='marker'&&c==='#ffffff'?'glow':t))));document.querySelectorAll('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===c)));};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(b.dataset.tool==='glow')choose('marker','#ffffff');else choose(b.dataset.tool,color==='#ffffff'&&b.dataset.tool==='marker'?'#ff7ab8':color);});
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>choose(tool,b.dataset.color));
+const surfaceButton=$('surface');
+const labelSurface=()=>{surfaceButton.textContent=`wall: ${surface}`;surfaceButton.setAttribute('aria-pressed',String(surface==='shutter'));};
+surfaceButton.onclick=()=>{surface=surface==='bricks'?'shutter':'bricks';try{localStorage.setItem(surfaceKey,surface);}catch{}labelSurface();gallery();};labelSurface();
 $('undo').onclick=()=>{if(!posting){draft.strokes.pop();mutate();}};
 $('clear').onclick=()=>{if(!posting){draft.strokes=[];mutate();say('Your draft is clear. Everyone else’s drawings are unchanged.');}};
 $('heart').onclick=()=>{if(posting)return;const previous=tool;tool='sticker';begin([600,400]);active=null;tool=previous;};
@@ -44,11 +51,11 @@ async function write(body){
 }
 function gallery(){
   const cards=posts.map(p=>{const card=document.createElement('article');card.className='drawing';card.dataset.postId=p.id;
-    const art=document.createElement('canvas');art.width=360;art.height=240;art.setAttribute('aria-label',`Drawing by ${p.name}`);const c=art.getContext('2d');c.scale(.3,.3);bricks(c);renderDrawing(c,p.drawing);
+    const art=document.createElement('canvas');art.width=360;art.height=240;art.setAttribute('aria-label',`Drawing by ${p.name}`);const c=art.getContext('2d');c.scale(.3,.3);paint(c);renderDrawing(c,p.drawing);
     const name=document.createElement('p');name.textContent=p.name;const time=document.createElement('time');time.dateTime=p.created_at;time.textContent=new Date(p.created_at).toLocaleString();
     const report=document.createElement('button');report.type='button';report.textContent='Report drawing';report.setAttribute('aria-label',`Report drawing by ${p.name}`);report.onclick=()=>{reportId=p.id;$('report-notice').textContent='';$('report-dialog').showModal();};
     card.append(art,name,time,report);return card;
-  });bricks(backgroundCtx);for(const p of [...posts].reverse())renderDrawing(backgroundCtx,p.drawing);$('gallery').replaceChildren(...cards);$('feed-state').textContent=posts.length?`${posts.length} shared drawing${posts.length===1?'':'s'} shown.`:'The wall is waiting for its first drawing. ♡';$('more').hidden=!next;redraw();
+  });paint(backgroundCtx);for(const p of [...posts].reverse())renderDrawing(backgroundCtx,p.drawing);$('gallery').replaceChildren(...cards);$('feed-state').textContent=posts.length?`${posts.length} shared drawing${posts.length===1?'':'s'} shown.`:'The wall is waiting for its first drawing. ♡';$('more').hidden=!next;redraw();
 }
 async function load(older=false){
   if(!configured){$('connection').textContent='Shared saving is being connected. Drawing still works here.';$('feed-state').textContent='Shared drawings will appear once the backend is connected.';return;}
