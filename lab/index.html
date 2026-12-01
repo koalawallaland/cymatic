@@ -892,8 +892,8 @@ const base=document.createElement('canvas');let baseFor='';
 const OUT='#2b1650';
 /* the desk has two arrangements: spread out on wide screens, in clear rows on phones. Each group keeps its drawing and moves as one piece. */
 const DESK={
-  wide:{w:1000,h:620,desk:372,stand:51,cat:[885,425],mon:[1.5,47.5,-87],win:[1.5,264,-81],pot:[1.2,25,-96],brew:[1.2,95,-124],tumbler:[1,175,-30],cards:[1.05,589,-161],candle:[1.05,598,-125]},
-  tall:{w:400,h:760,desk:332,stand:65,cat:[285,525],mon:[1,0,12],win:[1,0,18],pot:[.78,-4.5,76],brew:[.78,20,62],tumbler:[.8,32,48],cards:[1,0,-26],candle:[1,0,-26]}};
+  wide:{w:1000,h:620,desk:372,stand:51,cat:[885,425],mon:[1.5,47.5,-87],win:[1.5,264,-81],pot:[1.2,25,-96],brew:[1.2,95,-124],tumbler:[1,175,-30],cards:[1.05,589,-161],candle:[1.05,598,-125],tv:[.9,350,172]},
+  tall:{w:400,h:760,desk:332,stand:65,cat:[285,525],mon:[1,0,12],win:[1,0,18],pot:[.78,-4.5,76],brew:[.78,20,62],tumbler:[.8,32,48],cards:[1,0,-26],candle:[1,0,-26],tv:[.5,150,640]}};
 function sceneMap(){const d=W/H>=1.15?DESK.wide:DESK.tall,sc=Math.min(W/d.w,H/d.h);return{sc,ox:(W-d.w*sc)/2,oy:(H-d.h*sc)/2,d}}
 const place=(g,d,n)=>{const q=d[n];g.save();g.transform(q[0],0,0,q[0],q[1],q[2])};
 function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
@@ -911,6 +911,29 @@ function drawPot(g,cx,cy,k,psi,t,zone){g.save();g.translate(cx,cy);g.scale(k,k);
   g.lineWidth=7;g.strokeStyle='#d8ff3e';g.beginPath();g.arc(0,0,20,P2(zone[0]),P2(zone[1]));g.stroke();g.lineWidth=3;
   g.strokeStyle='#ff2f6d';g.beginPath();g.moveTo(0,0);const q=P2(psi);g.lineTo(Math.cos(q)*21,Math.sin(q)*21);g.stroke();
   g.fillStyle=OUT;g.beginPath();g.arc(0,0,4,0,6.3);g.fill();g.restore()}
+/* ---------- the wall TV ---------- */
+const TVPOSTER=new Image();TVPOSTER.onload=()=>{baseFor=''};TVPOSTER.src='tv/poster.jpg';
+function drawTv(g){
+  g.lineWidth=2.5;g.strokeStyle=OUT;
+  g.lineWidth=3;g.beginPath();g.moveTo(100,12);g.lineTo(62,-14);g.moveTo(100,12);g.lineTo(140,-18);g.stroke();
+  g.fillStyle='#ff9bdc';g.beginPath();g.arc(62,-14,4,0,6.3);g.arc(140,-18,4,0,6.3);g.fill();
+  g.lineWidth=2.5;
+  g.fillStyle=lg(g,0,10,200,150,...CHROME);rr(g,0,10,200,138,20);g.fill();g.stroke();
+  g.fillStyle='#120a26';rr(g,12,22,140,114,14);g.fill();g.stroke();
+  g.save();rr(g,12,22,140,114,14);g.clip();
+  if(TVPOSTER.complete&&TVPOSTER.naturalWidth){g.drawImage(TVPOSTER,12,22,140,114)}
+  else{g.fillStyle=lg(g,12,22,152,136,'#241a78','#b645c5','#ff9bdc');g.fillRect(12,22,140,114)}
+  g.fillStyle='rgba(18,10,38,.28)';g.fillRect(12,22,140,114);
+  for(let y=24;y<136;y+=4){g.fillStyle='rgba(0,0,0,.14)';g.fillRect(12,y,140,1.5)}
+  g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(82,79,17,0,6.3);g.fill();
+  g.fillStyle=OUT;g.beginPath();g.moveTo(76,69);g.lineTo(76,89);g.lineTo(93,79);g.closePath();g.fill();
+  g.restore();
+  g.lineWidth=2.5;g.strokeStyle=OUT;rr(g,12,22,140,114,14);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(176,48,9,0,6.3);g.fill();g.stroke();
+  g.beginPath();g.arc(176,78,9,0,6.3);g.fill();g.stroke();
+  g.fillStyle='#d8ff3e';rr(g,166,104,20,10,5);g.fill();g.stroke();
+  g.fillStyle='#d9c8ff';rr(g,26,148,24,12,4);g.fill();g.stroke();rr(g,150,148,24,12,4);g.fill();g.stroke();
+}
 function drawBase(){const L=sceneMap(),key=W+'x'+H;if(baseFor===key)return;baseFor=key;base.width=W;base.height=H;const g=base.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
   /* desk runs off both screen edges */
@@ -918,6 +941,8 @@ function drawBase(){const L=sceneMap(),key=W+'x'+H;if(baseFor===key)return;baseF
   g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,dy,W,3*L.sc);
   for(let i=0;i<5;i++){g.fillStyle=`rgba(255,255,255,${.12-i*.015})`;g.beginPath();const x=W*(.1+i*.22);g.moveTo(x,dy);g.lineTo(x+60*L.sc,dy);g.lineTo(x+150*L.sc-W*.2,H);g.lineTo(x+40*L.sc-W*.2,H);g.fill()}
   g.setTransform(L.sc,0,0,L.sc,L.ox,L.oy);g.lineJoin='round';g.lineCap='round';
+  /* wall TV: tap to watch a clip or Beverly Hills TV */
+  place(g,L.d,'tv');drawTv(g);g.restore();
   /* one monitor, with stand; tap it to change what's on screen */
   place(g,L.d,'mon');for(const m of [{...MON[0],sx:L.d.stand}]){g.fillStyle=lg(g,m.x,m.y,m.x+m.w,m.y+m.h,...CHROME);rr(g,m.x-5,m.y-5,m.w+10,m.h+10,11);g.fill();g.lineWidth=2.5;g.strokeStyle=OUT;g.stroke();
     g.fillStyle='#d9c8ff';rr(g,m.x+m.w/2-8,m.y+m.h+5,16,m.sx||20,3);g.fill();g.stroke()}
@@ -1038,6 +1063,7 @@ function drawCard(c){const g=$('tarotC').getContext('2d');g.setTransform(1,0,0,1
 function sceneTap(e){const L=sceneMap(),X=(e.clientX*dpr-L.ox)/L.sc,Y=(e.clientY*dpr-L.oy)/L.sc,d=L.d;
   const hit=(n,x0,y0,x1,y1)=>{const q=d[n],x=(X-q[1])/q[0],y=(Y-q[2])/q[0];return x>=x0&&x<=x1&&y>=y0&&y<=y1};
   const pop=(n,x,y,s)=>{const q=d[n];floatText(x*q[0]+q[1],y*q[0]+q[2],s)};
+  if(hit('tv',0,-20,200,160)){if(window.openLabTv)window.openLabTv();return}
   if(hit('win',224,134,384,250)){if(ufoTap())return;say('Palm trees, a pink sky and nothing unusual. Probably.');return}
   if(hit('cards',20,530,225,650)){const c=CARDS[Math.random()*CARDS.length|0];S.fate=c.id;drawCard(c);$('tarotName').textContent=c.n;$('tarotText').textContent=c.t;$('tarot').hidden=false;return}
   if(hit('candle',226,500,272,625)){S.candle=S.candle===false;pop('candle',249,496,S.candle?'lit':'*fff*');return}
@@ -1372,6 +1398,27 @@ requestAnimationFrame(frame);
 </script>
 
 <a href="../home.html" id="kwlHome" aria-label="Back to Koala Walla Land" style="position:fixed;z-index:9999;left:0;top:50%;transform:translateY(-50%);padding:14px 7px;border-radius:0 10px 10px 0;color:#fff;background:rgba(18,6,29,.72);border:1px solid rgba(255,255,255,.35);border-left:0;font:700 14px/1 system-ui,sans-serif;text-decoration:none">&larr;</a><script>if(location.hash==='#desk')addEventListener('load',function(){setTimeout(function(){var e=document.getElementById('enter');if(e)e.click()},400)});</script><style>@media(max-width:700px){#kwlHome,#back{top:auto!important;bottom:10px!important;left:0!important;transform:none!important;padding:6px 3px!important;opacity:.85}}</style>
+<dialog id="labTv" class="lab-dialog lab-tv" aria-labelledby="labTvTitle"><button type="button" class="dialog-close" data-tv-close aria-label="Close TV">×</button><h2 id="labTvTitle">Lab TV</h2>
+<div class="tv-tabs" role="tablist" aria-label="TV channels"><button type="button" role="tab" aria-selected="true" data-tv-ch="clip">My clip</button><button type="button" role="tab" aria-selected="false" data-tv-ch="bhtv">BHTV 10 live</button></div>
+<div class="tv-screen"><video id="labTvClip" controls playsinline preload="none" poster="tv/poster.jpg" src="tv/lab-tv.mp4"></video><iframe id="labTvLive" title="Beverly Hills TV channel 10 live" allow="autoplay; fullscreen" allowfullscreen hidden></iframe></div>
+<p class="tv-note" id="labTvNote">Beverly Hills Television is the city's government channel (Spectrum channel 10). If the live player is blank, open it in a new tab.</p>
+<a class="route" id="labTvOut" href="https://www.beverlyhills.org/745/BEVERLY-HILLS-TELEVISION" target="_blank" rel="noopener">Beverly Hills TV page ↗</a></dialog>
+<style>.lab-tv{width:min(720px,calc(100vw - 24px))}.tv-tabs{display:flex;gap:6px;margin:6px 0 10px}.tv-tabs button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #fff6;background:transparent;color:#fff5fb;font:700 14px var(--body,system-ui)}.tv-tabs button[aria-selected=true]{background:#d8ff3e;color:#21122f;border-color:#d8ff3e}.tv-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.tv-screen video,.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.tv-note{font-size:13px;color:#c7b9d6}</style>
+<script>(function(){
+  var d=document.getElementById('labTv'),v=document.getElementById('labTvClip'),f=document.getElementById('labTvLive'),note=document.getElementById('labTvNote'),out=document.getElementById('labTvOut');
+  var LIVE='https://beverlyhills.granicus.com/player/camera/6?&redirect=true&autostart=1&embed=1';
+  function show(ch){
+    d.querySelectorAll('[data-tv-ch]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tvCh===ch?'true':'false')});
+    if(ch==='clip'){f.hidden=true;f.removeAttribute('src');v.hidden=false;note.textContent="A clip from the lab.";out.hidden=true}
+    else{v.pause();v.hidden=true;f.hidden=false;f.src=LIVE;note.textContent="Beverly Hills Television is the city's government channel (Spectrum channel 10). If the live player is blank, open it in a new tab.";out.hidden=false}
+  }
+  function stop(){v.pause();f.removeAttribute('src')}
+  d.querySelectorAll('[data-tv-ch]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tvCh)})});
+  d.querySelector('[data-tv-close]').addEventListener('click',function(){d.close()});
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
+  d.addEventListener('close',stop);
+  window.openLabTv=function(){show('clip');d.showModal()};
+})();</script>
 <dialog id="labHelp" class="lab-dialog" aria-labelledby="labHelpTitle"><button type="button" class="dialog-close" data-close aria-label="Close help">×</button><h2 id="labHelpTitle">What do I do next?</h2><p id="labHelpText"></p><p>Mix → choose colors → pour → cure → demold.</p><button type="button" data-close class="next">Got it</button><a class="route" href="../home.html">← Back to my desk</a></dialog>
 <dialog id="printerPreview" class="lab-dialog" aria-labelledby="printerTitle"><button type="button" class="dialog-close" data-close aria-label="Close printer preview">×</button><h2 id="printerTitle">The new printer</h2><span class="printer-tag">Arriving January</span><svg class="printer-art" role="img" aria-label="Illustrated printer with a translucent orange hood and violet base" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 340">
 <defs><linearGradient id="hood" x1="0" x2="1"><stop stop-color="#ff9b12" stop-opacity=".85"/><stop offset=".3" stop-color="#f04a05" stop-opacity=".74"/><stop offset=".8" stop-color="#d6310b" stop-opacity=".82"/><stop offset="1" stop-color="#ff9700" stop-opacity=".93"/></linearGradient><linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ac96e6"/><stop offset=".4" stop-color="#675096"/><stop offset="1" stop-color="#30204c"/></linearGradient><linearGradient id="shine"><stop stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
