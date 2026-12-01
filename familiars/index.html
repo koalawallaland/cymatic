@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kitty angel daemons • Cymatic Studio</title>
+<meta name="description" content="A little place for Ponyo and Lenore.">
+<link rel="icon" href="../favicon.svg">
+<style>
+:root{color-scheme:dark;--cream:#fff0f4;--muted:#c5b6d7;--line:#e2c5f02e}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 28% 30%,#54334e70,transparent 55%),radial-gradient(ellipse at 80% 65%,#433d7055,transparent 50%),#151322;color:var(--cream);font:15px/1.65 system-ui,sans-serif}
+main{max-width:840px;margin:auto;padding:clamp(20px,4vw,42px)}a{color:#f3c7e6}a:focus-visible,button:focus-visible{outline:2px solid #fff3b5;outline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:12px}nav a{text-decoration:none}nav span{margin-left:auto;color:#d4c3db;font:11px monospace;letter-spacing:.12em}
+header{text-align:center;margin:44px 0 22px}.eyebrow{font:11px monospace;letter-spacing:.25em;color:#dec2e8;text-transform:uppercase}h1{font:normal clamp(40px,8vw,76px)/.96 Georgia,serif;letter-spacing:-.035em;margin:15px 0 20px;text-wrap:balance}header p{color:var(--muted);max-width:410px;margin:auto;text-wrap:balance}.star{color:#f9d9b1}
+.room{position:relative;border:1px solid var(--line);border-radius:32px;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#e9bbec25,transparent 48%),linear-gradient(150deg,#3d294566,#121426);box-shadow:inset 0 0 70px #f0c1ff08,0 22px 50px #08061155}
+.room::before{content:"✧  ·  ˚                      ⋆     ⋅          ✧";position:absolute;top:8%;left:7%;right:7%;white-space:pre;overflow:hidden;color:#ffdce59c;pointer-events:none;font-size:22px}
+#cat-stage{height:clamp(240px,49vw,385px);position:relative;display:grid;place-items:center}
+#cat-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cat-stage img{width:min(84%,440px);height:auto;filter:drop-shadow(0 0 25px #d3b0f189)}
+#cat-stage canvas+#fallback{display:none}
+.labels{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 5% 24px;text-align:center}
+h2{font:normal 27px Georgia,serif;margin:0}.label p{color:var(--muted);font-size:11px;margin:4px 0 14px}
+button,.action{border:1px solid #d5acdb70;background:#f3c9ea12;border-radius:30px;color:#fff0f6;font:inherit;font-size:13px;cursor:pointer;padding:10px 17px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:hover,.action:hover{background:#f6c5e333}#status{min-height:26px;text-align:center;margin:0;color:#f3d9ec;font:italic 14px Georgia,serif;line-height:1.5;padding:0 10px 16px}
+.memory{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 27px}.note{background:#211b2d88;border:1px solid var(--line);border-radius:20px;padding:20px}.note .sigil{font:22px Georgia;color:#ecc5e1}.note h3{font:normal 20px Georgia;margin:8px 0}.note p{color:#d0bed5;font-size:13px;margin:0}.note a{font-size:11px}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.primary{background:#e9cce5;color:#3d2546;font-weight:600}.primary:hover{background:#ffe4f7}.settings{text-align:center;color:var(--muted);font-size:12px;margin:14px auto}.settings label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}.settings input{accent-color:#eec8df}footer{text-align:center;color:#af9ebd;font-size:11px;margin:32px auto 12px}
+@media(max-width:480px){header{margin:32px 0 24px}.memory{grid-template-columns:1fr}.labels{padding:0 3% 18px}.label p{line-height:1.3}.room{border-radius:25px}nav span{display:none}.actions a{font-size:12px}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Return"><a href="../home.html">← The desk</a><a href="../">CRYNET</a><span>FAMILIARS / 02</span></nav>
+<header><span class="eyebrow">𓃠 &nbsp; Memorial companions &nbsp; <span class="star">✧</span></span><h1>Kitty angel<br>daemons.</h1><p>Two little lights in the world we build.<br>Always a place for Ponyo and Lenore.</p></header>
+<section class="room" aria-label="Ponyo and Lenore's resting place"><div id="cat-stage"><img id="fallback" src="duo.svg" alt="Two little symbolic angel cats with ivory wings and halos"></div>
+<div class="labels"><div class="label"><h2>Ponyo</h2><p>The little firefly</p><button type="button" data-pet="ponyo">♡ Pet Ponyo</button></div><div class="label"><h2>Lenore</h2><p>The silent guardian</p><button type="button" data-pet="lenore">♡ Pet Lenore</button></div></div><p id="status" aria-live="polite">They have a little room of their own, here.</p>
+</section>
+<section class="memory" aria-label="Remembrances"><article class="note"><div class="sigil">✦</div><h3>For Ponyo</h3><p>A rescued kitten, a beloved companion, and the inspiration for the original cat-paw keycap. May her little light always have a place beside the keyboard.</p><a href="../blog/rest-in-peace-bush-baby/">Rest in Peace Bush Baby ↗</a></article><article class="note"><div class="sigil">☾</div><h3>For Lenore</h3><p>A beloved companion through the changing seasons of a life. A quiet familiar at the edge of the story.</p></article></section>
+<div class="actions"><a class="action primary" href="../mall-world/">Meet them in Mall World ↗</a><a class="action" href="../mall-world-beta/">Visit the beta world ↗</a></div>
+<p class="settings"><label><input id="follow" type="checkbox" checked> Let the two familiars keep me company in Mall World</label></p>
+<footer>Made with love. &nbsp;·&nbsp; Their pearlescent forms are symbolic, not exact portraits.</footer>
+</main>
+<script type="module">
+import {FAMILIARS,makeCat,readVisibility,saveVisibility} from './cats.js';
+const stage=document.querySelector('#cat-stage'),status=document.querySelector('#status'),follow=document.querySelector('#follow');
+follow.checked=readVisibility();follow.addEventListener('change',()=>{saveVisibility(follow.checked);status.textContent=follow.checked?'Their companions will be visible when you enter Mall World.':'Their room is always here when you want to visit.';});
+const pets=new Map();
+document.querySelectorAll('[data-pet]').forEach(btn=>btn.addEventListener('click',()=>{pets.set(btn.dataset.pet,performance.now());status.textContent=btn.dataset.pet==='ponyo'?'A little firefly, a soft purr. ♡':'A quiet moment beside Lenore. ♡';}));
+(async()=>{try{
+const THREE=await import('../squish/vendor/three.module.js');
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,30);
+scene.add(new THREE.HemisphereLight(0xffe9f6,0x9382ca,2.2));
+const light=new THREE.DirectionalLight(0xffebd5,2);light.position.set(3,5,4);scene.add(light);
+const cats=FAMILIARS.map((f,i)=>{const cat=makeCat(THREE,f);cat.group.position.set(i===0?-.64:.64,0,0);cat.group.rotation.y=i===0?.18:-.18;scene.add(cat.group);return cat;});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.set(0,1.02,Math.max(3.4,3.1/camera.aspect));camera.lookAt(0,.49,0);camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();stage.prepend(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');
+let quiet=matchMedia('(prefers-reduced-motion: reduce)');let frame=0;if(quiet.matches){cats.forEach(c=>c.animate(0,true));renderer.render(scene,camera);}
+function draw(ms){for(const cat of cats){cat.animate(ms*.001,quiet.matches);const p=pets.get(cat.spec.id);if(p!==undefined&&!quiet.matches&&ms-p<1300){const a=Math.sin(Math.PI*Math.max(0,(ms-p)/1300));cat.head.rotation.z+=.14*a;cat.model.position.y+=.10*a;}}renderer.render(scene,camera);frame=requestAnimationFrame(draw);}
+frame=requestAnimationFrame(draw);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);renderer.domElement.remove();});
+}catch(e){console.info('Symbolic 2D companions available.',e);}})();
+</script>
+</body></html>

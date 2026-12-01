@@ -3,6 +3,7 @@ import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Pla
 import {buildDreamMap,destinations} from '@mall/dream-map';
 import {mountDreamLoop} from '@mall/dream-loop';
 import {mountResonance} from '@mall/resonance';
+import {mountCompanions} from '../../familiars/cats.js';
 import {mountAtmosphere} from '@mall/atmosphere';
 const $=id=>document.getElementById(id);let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'default'})}catch(e){$('introText').textContent='This browser could not start 3D graphics. Try opening in Safari with WebGL available.';$('enter').disabled=true;throw e}
@@ -22,6 +23,7 @@ for(const [key,[label,x,z]] of Object.entries(destinations)){
   $('destination').add(new Option(label,key));
 }
 const dreamMap=buildDreamMap(scene,world);
+const kittyDaemons=mountCompanions({THREE,scene,world,player,camera,active:()=>active});
 // Frame both named characters from their front side, including portrait mobile displays.
 function frameCharacters(){
   scene.updateMatrixWorld(true);
@@ -69,7 +71,7 @@ const clock=new THREE.Clock();let lastZone='';
 let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){player.update(dt);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);renderer.render(scene,camera)}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);kittyDaemons.update(dt,clock.elapsedTime,quiet);renderer.render(scene,camera)}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Both characters are framed on arrival. Left thumb to walk; drag right to look. Tap Characters to return.':'WASD to walk. Mouse to look. Press C to frame KT and Koala. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});

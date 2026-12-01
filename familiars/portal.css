@@ -1,0 +1,12 @@
+/* A quiet, optional memorial portal; never steals focus from the main scene. */
+.kitty-portal{display:inline-flex;align-items:center;gap:8px;color:#ffeaf4;background:linear-gradient(145deg,#302136ed,#171523e8);border:1px solid #e0b9e2aa;border-radius:18px;padding:5px 10px 5px 5px;text-decoration:none;box-shadow:0 5px 18px #190b3280;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.01em;isolation:isolate}
+.kitty-portal img{width:74px;height:auto;display:block;filter:drop-shadow(0 0 5px #f9d8ec87)}
+.kitty-portal span{display:block}.kitty-portal small{display:block;color:#dcc5eb;font:400 9px/1.5 system-ui}
+.kitty-portal:hover,.kitty-portal:focus-visible{border-color:#fff4f6;box-shadow:0 0 18px #ffdcf366}
+.kitty-portal:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.kitty-portal-entry{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:4}
+.kitty-portal-desk{position:absolute;left:2%;top:4%;z-index:35;padding:2px 5px;display:flex;font-size:10px;gap:3px}
+.kitty-portal-desk img{width:clamp(36px,6vw,78px)}.kitty-portal-desk small{display:none}
+.kitty-daemon-toggle{position:fixed!important;right:10px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 23px));z-index:7!important;padding:7px 10px!important;font-size:11px!important;background:#3a293fe8!important;border-color:#e5b9d5!important;color:#ffebf7!important;min-height:36px!important}
+.kitty-daemon-toggle[aria-pressed=false]{opacity:.72}
+@media(max-width:520px){.kitty-portal-entry{top:max(10px,env(safe-area-inset-top));left:8px;padding:4px 7px 4px 4px;gap:4px}.kitty-portal-entry img{width:48px}.kitty-portal-entry span{font-size:10px}.kitty-portal-entry small{font-size:8px}.kitty-portal-desk{left:2%;top:3%;font-size:8px}.kitty-portal-desk img{width:38px}.kitty-daemon-toggle{bottom:max(44px,calc(env(safe-area-inset-bottom) + 34px));font-size:10px!important}}
