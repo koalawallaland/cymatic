@@ -25,3 +25,12 @@ test('visibility defaults on, persists, and tolerates disabled storage',()=>{
   saveVisibility(true,storage);assert.equal(readVisibility(storage),true);
   assert.equal(readVisibility({getItem(){throw new Error('blocked')}}),true);
 });
+test('Lenore on the left is entirely black; Ponyo on the right has only a small white chest patch',()=>{
+  assert.deepEqual(FAMILIARS.map(f=>f.id),['lenore','ponyo']);
+  for(const f of FAMILIARS){
+    assert.equal(f.color,0x17161a);
+    const cat=makeCat(THREE,f);
+    assert.equal(!!cat.group.getObjectByName('white-chest-patch'),f.id==='ponyo');
+    assert.equal(!!cat.group.getObjectByName('white-chest-tuft'),f.id==='ponyo');
+  }
+});

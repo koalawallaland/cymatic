@@ -1,7 +1,7 @@
-// Original, lightweight procedural companions. Spirit colors are symbolic, not coat markings.
+// Original lightweight companions, with coat markings confirmed by KT; halo colors remain symbolic.
 export const FAMILIARS = [
-  { id:'ponyo', name:'Ponyo', title:'The little firefly', color:0xffd4d6, trim:0xe49aa9, wing:0xfff0e6, halo:0xffd991, eye:0x5c454d, scale:1.06 },
-  { id:'lenore', name:'Lenore', title:'The silent guardian', color:0xd9d1f5, trim:0xa797ce, wing:0xeae8ff, halo:0xe3d8ff, eye:0x50446c, scale:.97 },
+  { id:'lenore', name:'Lenore', title:'The silent guardian', color:0x17161a, trim:0x463940, wing:0xeae8ff, halo:0xe3d8ff, eye:0xabba82, scale:.97, chestPatch:false },
+  { id:'ponyo', name:'Ponyo', title:'The little firefly', color:0x17161a, trim:0x473940, wing:0xfff0e6, halo:0xffd991, eye:0xaeba82, scale:1.06, chestPatch:true },
 ];
 export const DAEMON_KEY='cymatic.kitty-daemons.visible.v1';
 export function readVisibility(storage) {
@@ -16,7 +16,10 @@ export function makeCat(THREE, spec) {
   const fur=new THREE.MeshStandardMaterial({color:spec.color,roughness:.72,emissive:spec.color,emissiveIntensity:.23});
   const trim=new THREE.MeshStandardMaterial({color:spec.trim,roughness:.78,emissive:spec.trim,emissiveIntensity:.1});
   const wingMat=new THREE.MeshStandardMaterial({color:spec.wing,roughness:.56,metalness:.08,emissive:spec.wing,emissiveIntensity:.31});
-  const face=new THREE.MeshBasicMaterial({color:spec.eye});
+  const face=new THREE.MeshBasicMaterial({color:0x716b76});
+  const iris=new THREE.MeshStandardMaterial({color:spec.eye,roughness:.35,emissive:spec.eye,emissiveIntensity:.12});
+  const pupil=new THREE.MeshBasicMaterial({color:0x111215});
+  const whiteFur=new THREE.MeshStandardMaterial({color:0xfff8f5,roughness:.8,emissive:0xffeee8,emissiveIntensity:.1});
   const pearl=new THREE.MeshBasicMaterial({color:0xfff9f1});
   const nose=new THREE.MeshBasicMaterial({color:spec.trim});
   const haloMat=new THREE.MeshBasicMaterial({color:spec.halo});
@@ -30,7 +33,11 @@ export function makeCat(THREE, spec) {
   }
   // Seated, feline-shaped body with oversized little paws.
   oval(model,fur,0,.29,-.025,.23,.29,.26);
-  oval(model,wingMat,0,.27,.17,.15,.19,.10);
+  if(spec.chestPatch){
+    // A small white tuft at the upper chest, never a bib or white belly.
+    const patch=oval(model,whiteFur,0,.382,.212,.063,.046,.025);patch.name='white-chest-patch';patch.rotation.z=-.16;
+    const tuft=oval(model,whiteFur,-.025,.365,.221,.031,.027,.016);tuft.name='white-chest-tuft';
+  }
   for(const side of [-1,1]){
     oval(model,fur,side*.15,.14,-.06,.15,.14,.20);
     oval(model,fur,side*.105,.075,.20,.095,.07,.15);
@@ -40,9 +47,10 @@ export function makeCat(THREE, spec) {
   for(const side of [-1,1]){
     const ear=new THREE.Mesh(new THREE.ConeGeometry(.125,.24,4),fur);ear.position.set(side*.17,.19,-.01);ear.rotation.z=side*-.23;ear.rotation.y=Math.PI/4;head.add(ear);
     const inner=new THREE.Mesh(new THREE.ConeGeometry(.073,.145,4),trim);inner.position.set(side*.174,.191,.046);inner.rotation.copy(ear.rotation);head.add(inner);
-    oval(head,face,side*.112,.018,.184,.049,.061,.025);
-    oval(head,pearl,side*.112-.012,.038,.205,.014,.017,.008);
-    oval(head,wingMat,side*.052,-.061,.192,.075,.056,.045);
+    oval(head,iris,side*.112,.018,.184,.049,.043,.026);
+    oval(head,pupil,side*.112,.018,.207,.016,.035,.009);
+    oval(head,pearl,side*.112-.012,.035,.215,.009,.010,.006);
+    oval(head,fur,side*.052,-.061,.192,.075,.056,.045);
     for(let i=0;i<2;i++) tube(head,face,[[side*.103,-.065+i*.019,.226],[side*.18,-.065+i*.03,.224],[side*.257,-.05+i*.035,.18]],.004);
   }
   oval(head,nose,0,-.044,.235,.032,.023,.014);
