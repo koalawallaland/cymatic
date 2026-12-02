@@ -106,7 +106,7 @@ export function mountWorkshop({ scene, world, player, morning, positions, pause,
       g.save(); g.translate(200, 125); g.rotate(angle); g.fillStyle = '#7a1d2b'; g.beginPath(); g.moveTo(-4, 8); g.lineTo(0, -74); g.lineTo(4, 8); g.fill(); g.restore(); g.fillStyle = '#c9a45a'; g.beginPath(); g.arc(200, 125, 7, 0, 7); g.fill();
       if (spell && t > spell.next) { const ch = spell.text[spell.i++];
         if (ch === undefined) { spell = null; for (const b of body.querySelectorAll('#ws-q button')) b.disabled = false; }
-        else { spell.next = t + (ch === ' ' ? 180 : 330); const clear = Math.random() * 100 < 60 + getResonance() * .4, idx = letters.indexOf(ch);   // low resonance: letters arrive but some cannot be read
+        else { spell.next = t + (ch === ' ' ? 180 : 330); const clear = Math.random() * 100 < 60 + getResonance() * .4 + ((window.MallWorldState?.gear ?? {}).clarity ?? 0), idx = letters.indexOf(ch);   // low resonance: letters arrive but some cannot be read
           if (idx >= 0) { target = idx / 26 * Math.PI * 2; pointer.rotation.z = -target; tone(clear ? 440 + idx * 9 : 180, now() + .02, .09, .02, 'triangle'); }
           shown += idx >= 0 && !clear ? '·' : ch; out.textContent = shown; } } };
     for (const b of body.querySelectorAll('#ws-q button')) b.onclick = () => { calm = 0; const i = +b.dataset.q; if (!st.asked.includes(i)) { st.asked.push(i); save(); } shown = ''; out.textContent = ''; spell = { text: Q[i][1], i: 0, next: 0 }; for (const x of body.querySelectorAll('#ws-q button')) x.disabled = true; };

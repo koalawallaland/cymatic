@@ -20,7 +20,7 @@ export function mountKeys({ morning, player, mobile }) {
     const b = panel.querySelectorAll('button')[i]; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160);
     played.push(pad.n); while (played.length > 8) played.shift();
     dispatchEvent(new CustomEvent('mallworld:note', { detail: { n: pad.n, hz: pad.hz, index: i } }));
-    for (const lock of locks) { if (lock.open() || Math.hypot(player.pos.x - lock.at[0], player.pos.z - lock.at[1]) > (lock.range ?? 3)) continue;
+    for (const lock of locks) { if (lock.open() || Math.hypot(player.pos.x - lock.at[0], player.pos.z - lock.at[1]) > (lock.range ?? 3) * ((window.MallWorldState?.gear ?? {}).reach ?? 1)) continue;
       const want = lock.seq, got = played.slice(-want.length); if (got.length === want.length && got.every((n, k) => n === want[k])) { played.length = 0; lock.onOpen(); for (const [k, n] of want.entries()) morning.sound.tone(7.83 * n * 2, morning.sound.now + .5 + k * .12, 1.4, .04, 'sine'); } } };
   PADS.forEach((pad, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<b>${i + 1}</b>${Math.round(pad.hz)}`; b.style.setProperty('--k', ['#ffc2e0', '#ffd9a8', '#fff3a8', '#c8f2d8', '#b9e6ff', '#d9c8ff'][i]); b.setAttribute('aria-label', `Note ${i + 1}, ${Math.round(pad.hz)} hertz, ${pad.n} times the fundamental`); b.addEventListener('pointerdown', e => { e.preventDefault(); play(i); }); panel.append(b); });
   const toggle = () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); document.body.classList.toggle('keys-open', !panel.hidden); };
@@ -30,6 +30,6 @@ export function mountKeys({ morning, player, mobile }) {
   return {
     play, get open() { return !panel.hidden; }, show() { if (panel.hidden) toggle(); },
     addLock(lock) { locks.push(lock); return lock; },            // { at:[x,z], seq:[multiples], open:()=>bool, onOpen:()=>void, range?, hint? }
-    update() { if (panel.hidden) return; const near = locks.find(l => !l.open() && Math.hypot(player.pos.x - l.at[0], player.pos.z - l.at[1]) <= (l.range ?? 3)); hint.textContent = near ? (near.hint ?? 'something here is listening') : ''; },
+    update() { if (panel.hidden) return; const near = locks.find(l => !l.open() && Math.hypot(player.pos.x - l.at[0], player.pos.z - l.at[1]) <= (l.range ?? 3) * ((window.MallWorldState?.gear ?? {}).reach ?? 1)); hint.textContent = near ? (near.hint ?? 'something here is listening') : ''; },
   };
 }

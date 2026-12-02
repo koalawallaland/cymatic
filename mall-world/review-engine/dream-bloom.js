@@ -71,7 +71,7 @@ export function mountBloom({ scene, player, morning, keys, positions, field = nu
   }
   addEventListener('mallworld:note', e => {
     if (!open || open.p >= 1) return; const t = performance.now() / 1000, right = e.detail.index === open.def.pad;
-    if (right) { const inTime = t - lastNote > .35; open.p = Math.min(1, open.p + (inTime ? .07 : .02)); pulse = 1; lastNote = t; save();   // steady feeding grows them; mashing barely does
+    if (right) { const inTime = t - lastNote > .35; open.p = Math.min(1, open.p + (inTime ? .07 : .02) * ((window.MallWorldState?.gear ?? {}).feed ?? 1));   // a good crystal in the instrument feeds them faster pulse = 1; lastNote = t; save();   // steady feeding grows them; mashing barely does
       if (open.p >= 1) { el.classList.add('done'); morning.say(open.def.done, 7); field?.calm(); field?.post('FIELD', 'A PATCH OF GROUND IS HELD.'); for (const [i, n] of [1, 1.5, 2].entries()) morning.sound.tone(e.detail.hz * n, morning.sound.now + .2 + i * .25, 2.2, .04, 'sine'); } }
     else { wrong = .6; open.p = Math.max(0, open.p - .015); }
   });
