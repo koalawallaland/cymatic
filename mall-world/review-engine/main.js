@@ -3,6 +3,15 @@ import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Pla
 import {buildDreamMap,destinations} from '@mall/dream-map';
 import {mountDreamLoop} from '@mall/dream-loop';
 import {mountResonance} from '@mall/resonance';
+import {mountCoast,coastDestinations} from '@mall/dream-coast';
+import {mountAtlas} from '@mall/dream-atlas';
+import {mountCatalina,catalinaDestinations} from '@mall/dream-catalina';
+import {mountMorning,morningDestinations} from '@mall/dream-morning';
+import {mountStreet,STREET} from '@mall/dream-street';
+import {mountCondo} from '@mall/dream-condo';
+Object.assign(destinations,morningDestinations);
+Object.assign(destinations,catalinaDestinations);let dreamAmount=0;
+Object.assign(destinations,coastDestinations);
 import {mountAtmosphere} from '@mall/atmosphere';
 const $=id=>document.getElementById(id);let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'default'})}catch(e){$('introText').textContent='This browser could not start 3D graphics. Try opening in Safari with WebGL available.';$('enter').disabled=true;throw e}
@@ -22,6 +31,8 @@ for(const [key,[label,x,z]] of Object.entries(destinations)){
   $('destination').add(new Option(label,key));
 }
 const dreamMap=buildDreamMap(scene,world);
+const coast=mountCoast({scene,world,player,camera,mobile,renderer});
+const catalina=mountCatalina({scene,world,player,mobile});
 // Frame both named characters from their front side, including portrait mobile displays.
 function frameCharacters(){
   scene.updateMatrixWorld(true);
@@ -41,7 +52,7 @@ function travel(destination){$('destination').value=destination;studioFramed=des
 $('destination').onchange=()=>travel($('destination').value);
 if($('characters'))$('characters').onclick=()=>travel('studio');
 document.addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&!e.target.matches?.('input,textarea,select'))travel('studio');if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))studioFramed=false;});
-if(mobile||new URLSearchParams(location.search).get('view')==='characters')travel('studio');
+if(new URLSearchParams(location.search).get('view')==='characters')travel('studio');
 const room=()=>{
   if(player.pos.x>90){
     return Object.keys(destinations).find(key=>{
@@ -51,6 +62,10 @@ const room=()=>{
   }
   return player.pos.z< -24?'tokyo':player.pos.x>16?'toilets':player.pos.x< -16?'hotel':'atrium';
 };
+const atlas=mountAtlas({places:[...$('destination').options].map(o=>[o.value,o.text]),travel,room,pause,enter,getAmount:()=>dreamAmount});
+const morning=mountMorning({scene,world,player,camera,mobile,travel,pause,enter,positions,getHz:k=>atlas.stations.find(s=>s.key===k)?.hz??0,isDriving:()=>coast.driving,street:STREET});
+const street=mountStreet({scene,world,player,mobile,renderer,carModel:coast.carModel,carPaint:coast.carPaint,getPhase:()=>morning.phase});
+const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const dream=mountDreamLoop({scene,renderer,world,travel,room,pause,enter,mobile});
 const resonance=mountResonance({pause,enter,travel,room,unlockStall:()=>world.unlockResonanceStall()});
 const atmosphere=mountAtmosphere({fog:scene.fog,hemi,baseHemi:1.8,reduced:()=>$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});$('enter').addEventListener('click',()=>atmosphere.unlockAudio());
@@ -66,10 +81,10 @@ addEventListener('blur',()=>{release();looking=null});document.addEventListener(
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(studioFramed)frameCharacters()});
 document.addEventListener('mousemove',e=>{if(player.locked&&(e.movementX||e.movementY))studioFramed=false});
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){player.update(dt);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving)player.update(dt);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);renderer.render(scene,camera)}animate();
-$('enter').disabled=false;$('introText').textContent=mobile?'Both characters are framed on arrival. Left thumb to walk; drag right to look. Tap Characters to return.':'WASD to walk. Mouse to look. Press C to frame KT and Koala. Escape to pause.';
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);street.update(dt,clock.elapsedTime,amount,active,quiet);condo.update(clock.elapsedTime,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);renderer.render(scene,camera)}animate();
+$('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});
