@@ -81,7 +81,7 @@ export function mountDentition({ scene, world, player, morning, keys, bloom, wor
   addEventListener('mallworld:charm', e => { if (e.detail.icon === 'tooth') grant('pull'); });
 
   keys.addLock({ at: DOOR, range: 3.2, seq: st.sig.map(p => PADS[p].n), hint: 'the tooth wants its three notes', open: () => !st.key || st.door || morning.phase !== 'limbo', onOpen: () => { st.door = true; save(); morning.say(DENTITION_COPY.opened, 6); } });
-  let perceived = false, humAt = 0;
+  let wasQ = false, perceived = false, humAt = 0;
   morning.hooks.push(({ dist }) => {
     if (morning.phase !== 'limbo') return null;
     const inShop = Math.abs(player.pos.x - WX) < 5.2 && Math.abs(player.pos.z - WZ) < 4.2, inQ = Math.abs(player.pos.x - QX) < 4.6 && Math.abs(player.pos.z - QZ) < 4.6;
@@ -105,7 +105,7 @@ export function mountDentition({ scene, world, player, morning, keys, bloom, wor
       if (see > .3 && !perceived) { perceived = true; morning.say(DENTITION_COPY.perceive, 6); } if (see === 0) perceived = false;
       if (see > 0 && !st.door && !quiet && (humAt -= dt) < 0) { humAt = 2.5 + (1 - see) * 4; tone(PADS[st.sig[0]].hz, now() + .02, 1.2, .012 + see * .03, 'sine'); }   // the body is the receiver: the nearer, the clearer
       lamp.intensity = inQ ? 10 : 0; lamp.visible = inQ; if (!quiet) { lampB.material.emissiveIntensity = 1.5 + Math.sin(time * 1.1) * .15; held.rotation.y = time * .4; }
-      if (inQ) { const z = document.getElementById('zone'); if (z) z.textContent = 'CHAMBER 019'; }           // not a place the atlas knows
+      { const z = document.getElementById('zone'); if (z && inQ) { z.textContent = 'CHAMBER 019'; z.dataset.over = '1'; wasQ = true; } else if (z && wasQ) { z.dataset.over = '0'; wasQ = false; } }           // not a place the atlas knows
     },
   };
 }
