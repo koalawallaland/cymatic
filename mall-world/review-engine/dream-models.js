@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {modelSlot} from '@mall/dream-glb';
 
 export const material = (color, extra = {}) => new T.MeshStandardMaterial({color, roughness:.72, ...extra});
 export function mesh(group, geometry, surface, x, y, z, scale = [1,1,1]) {
@@ -353,6 +354,7 @@ export function models(parent) {
   koala.position.set(-1.8,.03,13.4);
   koala.rotation.y=.25;
   parent.add(koala);
+  modelSlot(avatar,'kt');modelSlot(koala,'koala');
   let openness=0;
   return (time,quiet)=>{
     const target=chair.userData.open?1:0;
