@@ -18,10 +18,11 @@ export const WORKSHOP_COPY = {
   doorOpen: 'The notes go into the wood. The door is simply open.',                                                      // [ph]
   taken: { pulley: 'Two brass pulleys and a length of waxed cord.', weight: 'A lead weight on a hook. Heavier than it looks.', dial: 'An enamel dial. The letters are in an order you do not recognise.', housing: 'A walnut drawer, dovetailed. It will do.' },   // [ph]
   built: 'It balances. The pointer rests between letters, waiting.',                                                    // [ph]
-  questions: [                                                                                                          // [ph] — Astra to rewrite
-    ['Who is there?', 'A LISTENER. NOT THE ONE YOU WANT. THE ONE WHO STAYED.'],
-    ['What do you need?', 'A SECOND INSTRUMENT. THIS ONE ONLY SPELLS. THE NEXT ONE WILL HEAR.'],
-    ['Is the block still there?', 'YES. QUIETER. BRING LIGHT TO ONE WINDOW AT A TIME.'],
+  // Astra, 2 Dec: the first contact is Robert Hare, unidentified at first, speaking as a fictionalised historical character. These three lines are hers.
+  questions: [
+    ['Who is there?', 'THE INSTRUMENT IS NOT THE SOURCE.'],
+    ['How do I find you again?', 'COUNT THE INTERVALS BETWEEN THE DISTURBANCES.'],
+    ['What do you need?', 'RESTORE THE GROUND BEFORE YOU RESTORE THE GATE.'],
   ],
   memorial: 'No questions. A light is kept. Stay as long as you like.',                                                  // [ph]
 };

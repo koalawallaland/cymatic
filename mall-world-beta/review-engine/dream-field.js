@@ -32,8 +32,9 @@ export const FIELD_COPY = {
   cartoon: 'Oh no',
   // KT's body is part of how she perceives. Slow resting heart; standing and running send it racing; when the blood
   // drops, the edges close in and the field shows. [ph] wording.
-  greyout: 'The edges close in. For a moment you can see where the ground is hurt.',
-  greyoutChat: ['░░░', 'we are easiest to see when the blood leaves your head'],
+  greyout: 'The edges close in. Stop. Stand still, or sit, until it passes.',
+  recovered: 'It passes. For a little while afterwards you can see where the ground is hurt.',
+  greyoutChat: ['░░░', 'you rested. good. now look'],
   lucid: 'You know this is the morning, and that it is not. You stay anyway.',
 };
 
@@ -63,7 +64,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
   const pulseEl = document.createElement('span'); pulseEl.id = 'field-pulse'; pulseEl.setAttribute('aria-label', 'heart rate');
   const grey = document.createElement('div'); grey.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#0000 18%,#d9d4e6cc 62%,#f4f0ffee 100%);transition:opacity .4s'; document.body.append(grey);
   const lucidBtn = document.createElement('button'); lucidBtn.textContent = 'stay lucid · L'; lucidBtn.hidden = true; lucidBtn.style.cssText = 'position:fixed;z-index:7;left:50%;top:38%;transform:translateX(-50%);padding:9px 16px;border-radius:99px;border:2px solid #ffb7dd;background:#fff8fdee;color:#8a5fd0;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.08em;box-shadow:0 0 24px #ffd3ec'; document.body.append(lucidBtn);
-  let bpm = 48, still = 0, surge = 0, exert = 0, greyAmt = 0, sight = false, greySaid = false, lucid = false;
+  let bpm = 48, still = 0, surge = 0, exert = 0, needRest = false, sightT = 0, greyAmt = 0, sight = false, greySaid = false, lucid = false;
   const bars = {}; for (const [k, label, c] of [['resonance', 'RES', '#9fe3ff'], ['tension', 'TEN', '#ff9d6b'], ['anchor', 'ANC', '#ffd3e6']]) { const l = document.createElement('span'); l.textContent = label; const i = document.createElement('i'), b = document.createElement('b'); b.style.background = c; i.append(b); i.setAttribute('role', 'meter'); i.setAttribute('aria-label', k); stats.append(l, i); bars[k] = b; }
   hud?.querySelector('meter')?.after(stats); stats.after(pulseEl);
 
@@ -119,7 +120,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
   // A slip: for a few seconds the room is the morning again. Nothing announces it and nothing explains it.
   const slipEl = document.createElement('div'); slipEl.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 30% 40%,#fff3d6aa,#ffd9ec55 60%,#0000)'; document.body.append(slipEl);
   let slip = 0, slipAt = 70 + Math.random() * 50, slips = 0;
-  const goLucid = () => { if (slip <= 0 || lucid) return; lucid = true; slip = 12; lucidBtn.hidden = true; st.anchor = clamp(st.anchor + 10, 0, 100); morning.say(FIELD_COPY.lucid, 6); };   // a lucid dreamer can hold a slip open
+  const goLucid = () => { if (slip <= 0 || lucid) return; lucid = true; st.lucids = (st.lucids ?? 0) + 1; save(); slip = 12; lucidBtn.hidden = true; st.anchor = clamp(st.anchor + 10, 0, 100); morning.say(FIELD_COPY.lucid, 6); };   // a lucid dreamer can hold a slip open
   lucidBtn.onclick = goLucid; addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.repeat) goLucid(); });
   const SLIP_STAMPS = ['tomorrow 09:14', 'in 3 hours', 'yesterday, again', '11 hours from now'];
   morning.hooks.push(({ dist, home, time }) => {
@@ -156,11 +157,14 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
         surge = Math.max(0, surge - dt / 7); exert = clamp(exert + dt * (speed > 4.5 ? .1 : -.15), 0, 1);      // a long run does it too
         const target = 48 + Math.min(1, speed / 7) * 62 + surge * 46 + exert * 34 + st.tension * .18 - Math.min(12, st.anchor * .1);
         bpm += clamp(target - bpm, -dt * 9, dt * 26);
-        greyAmt = clamp(greyAmt + dt * (bpm > 122 ? .45 : -.3), 0, 1); sight = greyAmt > .45;
-        if (sight && !greySaid) { greySaid = true; morning.say(FIELD_COPY.greyout, 5); if (phase === 'limbo') { post(...FIELD_COPY.greyoutChat); if (st.taps < 12) { st.taps++; } } } if (greyAmt === 0) greySaid = false;
+        greyAmt = clamp(greyAmt + dt * (bpm > 122 ? .45 : -.3), 0, 1);
+        // Astra, 2 Dec: a greyout asks you to stop and recover. Pushing into it earns nothing. The sight comes afterwards, once you have rested.
+        if (greyAmt > .45 && !greySaid) { greySaid = true; needRest = true; morning.say(FIELD_COPY.greyout, 6); }
+        if (needRest && greyAmt === 0 && !moving && bpm < 85) { needRest = false; greySaid = false; sightT = 25; morning.say(FIELD_COPY.recovered, 6); if (phase === 'limbo') post(...FIELD_COPY.greyoutChat); }
+        sightT = Math.max(0, sightT - dt); sight = sightT > 0;
         grey.style.opacity = quiet ? greyAmt * .5 : greyAmt;
       }
-      pulseEl.textContent = '♥ ' + Math.round(bpm) + (sight ? ' · field sight' : ''); pulseEl.classList.toggle('fast', bpm > 110);
+      pulseEl.textContent = '♥ ' + Math.round(bpm) + (sight ? ' · field sight' : needRest ? ' · rest' : ''); pulseEl.classList.toggle('fast', bpm > 110);
       for (const k of ['resonance', 'tension', 'anchor']) bars[k].style.width = Math.round(st[k]) + '%';
       // ----- chat -----
       if (active) {
@@ -177,7 +181,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
         wasPhase = phase;
         if (phase === 'limbo' && home && !morning.alertOpen) {
           if (slip > 0) { slip -= dt; lucidBtn.hidden = lucid; if (slip <= 0) { slipEl.style.opacity = 0; lucidBtn.hidden = true; if (!lucid) st.tension = clamp(st.tension + 6, 0, 100); lucid = false; } }
-          else if ((slipAt -= dt * (1 + getInsanity() / 50)) < 0) { slip = 5; slipAt = 80 + Math.random() * 70; slipEl.style.opacity = quiet ? 0 : 1;
+          else if ((slipAt -= dt * (1 + Math.min(st.lucids ?? 0, 4) * .25)) < 0) {   // Astra, 2 Dec: slips follow lucidity, not Insanity. The more often you have stayed, the more often they come slip = 5; slipAt = 80 + Math.random() * 70; slipEl.style.opacity = quiet ? 0 : 1;
             const [who, text] = FIELD_COPY.chat.start[slips % FIELD_COPY.chat.start.length]; post(who, text, SLIP_STAMPS[slips++ % SLIP_STAMPS.length]); }
         } else if (slip > 0) { slip = 0; slipEl.style.opacity = 0; lucidBtn.hidden = true; lucid = false; }
         if (queue.length && time > nextAt) { const [who, text] = queue.shift(); post(who, text); nextAt = time + 1.1 + Math.random() * 1.6; }
