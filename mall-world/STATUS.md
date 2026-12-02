@@ -1,7 +1,7 @@
 # Mall World: status and ownership
 
 Updated 2026-12-01. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
-Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
+Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
 ## Canonical build (KT's decision, 2026-12-01)
 
