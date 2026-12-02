@@ -1399,25 +1399,63 @@ requestAnimationFrame(frame);
 
 <a href="../home.html" id="kwlHome" aria-label="Back to Koala Walla Land" style="position:fixed;z-index:9999;left:0;top:50%;transform:translateY(-50%);padding:14px 7px;border-radius:0 10px 10px 0;color:#fff;background:rgba(18,6,29,.72);border:1px solid rgba(255,255,255,.35);border-left:0;font:700 14px/1 system-ui,sans-serif;text-decoration:none">&larr;</a><script>if(location.hash==='#desk')addEventListener('load',function(){setTimeout(function(){var e=document.getElementById('enter');if(e)e.click()},400)});</script><style>@media(max-width:700px){#kwlHome,#back{top:auto!important;bottom:10px!important;left:0!important;transform:none!important;padding:6px 3px!important;opacity:.85}}</style>
 <dialog id="labTv" class="lab-dialog lab-tv" aria-labelledby="labTvTitle"><button type="button" class="dialog-close" data-tv-close aria-label="Close TV">×</button><h2 id="labTvTitle">Lab TV</h2>
-<div class="tv-tabs" role="tablist" aria-label="TV channels"><button type="button" role="tab" aria-selected="true" data-tv-ch="clip">My clip</button><button type="button" role="tab" aria-selected="false" data-tv-ch="bhtv">BHTV 10 live</button></div>
-<div class="tv-screen"><video id="labTvClip" controls playsinline preload="none" poster="tv/poster.jpg" src="tv/lab-tv.mp4"></video><iframe id="labTvLive" title="Beverly Hills TV channel 10 live" allow="autoplay; fullscreen" allowfullscreen hidden></iframe></div>
-<p class="tv-note" id="labTvNote">Beverly Hills Television is the city's government channel (Spectrum channel 10). If the live player is blank, open it in a new tab.</p>
-<a class="route" id="labTvOut" href="https://www.beverlyhills.org/745/BEVERLY-HILLS-TELEVISION" target="_blank" rel="noopener">Beverly Hills TV page ↗</a></dialog>
-<style>.lab-tv{width:min(720px,calc(100vw - 24px))}.tv-tabs{display:flex;gap:6px;margin:6px 0 10px}.tv-tabs button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #fff6;background:transparent;color:#fff5fb;font:700 14px var(--body,system-ui)}.tv-tabs button[aria-selected=true]{background:#d8ff3e;color:#21122f;border-color:#d8ff3e}.tv-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.tv-screen video,.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.tv-note{font-size:13px;color:#c7b9d6}</style>
+<div class="tv-tabs" id="labTvTabs" role="tablist" aria-label="TV channels"></div>
+<div class="tv-screen" id="labTvScreen"></div>
+<div class="tv-bar"><button type="button" id="labTvPrev" aria-label="Previous channel">◀ CH</button><span id="labTvNow" aria-live="polite"></span><button type="button" id="labTvNext" aria-label="Next channel">CH ▶</button></div>
+<p class="tv-note" id="labTvNote"></p>
+<a class="route" id="labTvOut" target="_blank" rel="noopener" hidden>Open in a new tab ↗</a></dialog>
+<style>.lab-tv{width:min(720px,calc(100vw - 24px))}.tv-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tv-tabs button,.tv-bar button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #fff6;background:transparent;color:#fff5fb;font:700 14px var(--body,system-ui)}.tv-tabs button[aria-selected=true]{background:#d8ff3e;color:#21122f;border-color:#d8ff3e}.tv-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.tv-screen video,.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.tv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.tv-bar span{flex:1;text-align:center;font:600 13px ui-monospace,monospace;color:#d8ff3e}.tv-note{font-size:13px;color:#c7b9d6;min-height:1.4em}</style>
 <script>(function(){
-  var d=document.getElementById('labTv'),v=document.getElementById('labTvClip'),f=document.getElementById('labTvLive'),note=document.getElementById('labTvNote'),out=document.getElementById('labTvOut');
-  var LIVE='https://beverlyhills.granicus.com/player/camera/6?&redirect=true&autostart=1&embed=1';
-  function show(ch){
-    d.querySelectorAll('[data-tv-ch]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tvCh===ch?'true':'false')});
-    if(ch==='clip'){f.hidden=true;f.removeAttribute('src');v.hidden=false;note.textContent="A clip from the lab.";out.hidden=true}
-    else{v.pause();v.hidden=true;f.hidden=false;f.src=LIVE;note.textContent="Beverly Hills Television is the city's government channel (Spectrum channel 10). If the live player is blank, open it in a new tab.";out.hidden=false}
+  /* Channels live in tv/channels.json. Each channel: {name, url, [type], [poster], [note]}.
+     type is optional: it is worked out from the url (youtube, vimeo, a .mp4/.webm file), otherwise "embed" (an iframe). */
+  var FALLBACK=[{name:"My clip",url:"tv/lab-tv.mp4",poster:"tv/poster.jpg"}];
+  var d=document.getElementById('labTv'),tabs=document.getElementById('labTvTabs'),screen=document.getElementById('labTvScreen'),note=document.getElementById('labTvNote'),out=document.getElementById('labTvOut'),now=document.getElementById('labTvNow');
+  var chans=FALLBACK,cur=0,loaded=false;
+  function kind(c){
+    if(c.type)return c.type;var u=c.url||'';
+    if(/(?:youtube\.com|youtu\.be)\//i.test(u))return 'youtube';
+    if(/vimeo\.com\//i.test(u))return 'vimeo';
+    if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u))return 'video';
+    return 'embed';
   }
-  function stop(){v.pause();f.removeAttribute('src')}
-  d.querySelectorAll('[data-tv-ch]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tvCh)})});
+  function ytId(u){var m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m&&m[1]}
+  function vmId(u){var m=u.match(/vimeo\.com\/(?:video\/|event\/)?(\d+)/);return m&&m[1]}
+  function frame(src){var f=document.createElement('iframe');f.title=chans[cur].name;f.setAttribute('allow','autoplay; fullscreen; picture-in-picture');f.setAttribute('allowfullscreen','');f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.src=src;return f}
+  function build(c){
+    var k=kind(c),u=c.url||'',el;
+    if(k==='video'){el=document.createElement('video');el.controls=true;el.setAttribute('playsinline','');el.preload='none';if(c.poster)el.poster=c.poster;el.src=u}
+    else if(k==='youtube'){var y=ytId(u);el=y?frame('https://www.youtube-nocookie.com/embed/'+y+'?rel=0'):frame(u)}
+    else if(k==='vimeo'){var v=vmId(u);el=v?frame('https://player.vimeo.com/video/'+v):frame(u)}
+    else el=frame(u);
+    return el;
+  }
+  function show(i){
+    cur=(i+chans.length)%chans.length;var c=chans[cur];
+    screen.textContent='';screen.appendChild(build(c));
+    tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-selected',j===cur?'true':'false')});
+    now.textContent='CH '+(cur+1)+' / '+chans.length;
+    note.textContent=c.note||'';
+    var k=kind(c);if(k==='video'){out.hidden=true}else{out.hidden=false;out.href=c.link||c.url}
+  }
+  function render(){
+    tabs.textContent='';
+    chans.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=c.name||('Channel '+(i+1));b.addEventListener('click',function(){show(i)});tabs.appendChild(b)});
+    document.getElementById('labTvPrev').hidden=document.getElementById('labTvNext').hidden=chans.length<2;
+  }
+  function stop(){screen.textContent=''}
+  document.getElementById('labTvPrev').addEventListener('click',function(){show(cur-1)});
+  document.getElementById('labTvNext').addEventListener('click',function(){show(cur+1)});
   d.querySelector('[data-tv-close]').addEventListener('click',function(){d.close()});
   d.addEventListener('click',function(e){if(e.target===d)d.close()});
   d.addEventListener('close',stop);
-  window.openLabTv=function(){show('clip');d.showModal()};
+  function load(){
+    if(loaded)return Promise.resolve();
+    return fetch('tv/channels.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){
+      var list=(Array.isArray(j)?j:j.channels||[]).filter(function(c){return c&&c.url});
+      if(list.length)chans=list;
+    }).catch(function(){}).then(function(){loaded=true});
+  }
+  window.openLabTv=function(){load().then(function(){render();show(0);d.showModal()})};
 })();</script>
 <dialog id="labHelp" class="lab-dialog" aria-labelledby="labHelpTitle"><button type="button" class="dialog-close" data-close aria-label="Close help">×</button><h2 id="labHelpTitle">What do I do next?</h2><p id="labHelpText"></p><p>Mix → choose colors → pour → cure → demold.</p><button type="button" data-close class="next">Got it</button><a class="route" href="../home.html">← Back to my desk</a></dialog>
 <dialog id="printerPreview" class="lab-dialog" aria-labelledby="printerTitle"><button type="button" class="dialog-close" data-close aria-label="Close printer preview">×</button><h2 id="printerTitle">The new printer</h2><span class="printer-tag">Arriving January</span><svg class="printer-art" role="img" aria-label="Illustrated printer with a translucent orange hood and violet base" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 340">
