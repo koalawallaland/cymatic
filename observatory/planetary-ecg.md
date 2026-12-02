@@ -7,3 +7,6 @@ Added 2026-11-30 to the existing World Observatory map (not a separate deploymen
 - **Source links:** SOS70 frequency, amplitude, Q charts; Cumiana ELF/VLF station; HeartMath GCMS magnetometer power. These are linked, not rehosted.
 - No simulated current numbers, no inference of a causal relationship between data streams, no earthquake predictions. Source availability and observation timestamp are distinct from the time of page refresh. Frequency trend is not a raw EM waveform. Historical gaps remain unfilled.
 - UI entry: `observatory/map.html` → Planetary ECG dock (or open `observatory/planetary-ecg.html` directly). The dock is usable from the desk’s embedded world map.
+
+## Glance view / exploratory anomaly review (2026-11-30)
+The redesigned Earth Pulse interface prioritizes the strongest 24h USGS event, source age, current geomagnetic and solar thresholds, and F1 change from the previous sample. Color and emoji labels always include plain text. A provisional F1 screen learns a station/time-matched median and median absolute deviation from at least 14 observations across five days, with two consecutive same-direction departures required. This is an exploratory review cue only, not proof of a global anomaly. Numeric amplitude is not available; direct source plots and independent stations remain linked. No automatic causation or predictions.
