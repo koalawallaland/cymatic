@@ -17,9 +17,35 @@ export const GACHA_COPY = {
     fuse: ['THE FUSE', 'So that it fails before you do.'],
   },
   again: 'ONE MORE!',
+  // Charms. Every pull lands on one. The odds printed on the card are the real odds in TIERS below.   [ph] wording for Astra
+  charms: [
+    ['pearl', 'A BOBA PEARL CHARM', 'Still chewy. Somehow.', 'uncommon'],
+    ['pin', 'A PIXEL KOALA PIN', 'It blinks when you are not looking at it.', 'uncommon'],
+    ['cap', 'A MATCHA BOTTLE CAP', 'White strawberry. The good one.', 'uncommon'],
+    ['fork', 'A TUNING FORK', 'Stamped 110. It is already ringing.', 'rare'],
+    ['shell', 'A PEARL SPIRAL SHELL', 'Like the ones in your hair. Not yours.', 'rare'],
+    ['fluff', 'A SAMOYED FLUFF KEYCHAIN', 'It is warm. It smells like home.', 'rare'],
+    ['coil', 'A 7.83 COIL', 'Copper, wound by hand. It hums at the planet.', 'epic'],
+    ['halo', 'A HALO, SLIGHTLY BENT', 'Somebody returned it.', 'epic'],
+    ['tooth', 'THE TOOTH KEY', 'The keys were made of sound and teeth.', 'mythic'],
+  ],
+  resonant: 'RESONANT',
 };
 
+// Real odds. A pull that is not a part rolls once against these, rarest first; whatever is left is common.
+export const TIERS = { mythic: { oneIn: 10000, colour: '#ff4d6d' }, epic: { oneIn: 400, colour: '#c77dff' }, rare: { oneIn: 40, colour: '#4cc9f0' }, uncommon: { oneIn: 6, colour: '#80ed99' }, common: { oneIn: 0, colour: '#d8d8e0' } };
+export const RESONANT_ONE_IN = 50;
+
 const ICON = {
+  pearl: '<circle cx="50" cy="54" r="24" fill="#3a2418"/><circle cx="42" cy="46" r="6" fill="#7a5540"/><path d="M50 30V14" stroke="#c9b26a" stroke-width="3"/><circle cx="50" cy="12" r="5" fill="none" stroke="#c9b26a" stroke-width="3"/>',
+  pin: '<rect x="22" y="26" width="56" height="50" rx="6" fill="#cfd3e6"/><rect x="14" y="20" width="18" height="18" fill="#cfd3e6"/><rect x="68" y="20" width="18" height="18" fill="#cfd3e6"/><rect x="34" y="42" width="8" height="8" fill="#2b2440"/><rect x="58" y="42" width="8" height="8" fill="#2b2440"/><rect x="44" y="52" width="12" height="10" fill="#2b2440"/>',
+  cap: '<ellipse cx="50" cy="56" rx="32" ry="12" fill="#e58aa9"/><ellipse cx="50" cy="48" rx="32" ry="12" fill="#f7c4d6"/><path d="M36 46q14-10 28 0" stroke="#fff" stroke-width="3" fill="none"/><circle cx="50" cy="48" r="5" fill="#cfe6b8"/>',
+  fork: '<path d="M40 14v34a10 10 0 0 0 20 0V14" fill="none" stroke="#c7ccd6" stroke-width="7" stroke-linecap="round"/><path d="M50 58v28" stroke="#c7ccd6" stroke-width="7" stroke-linecap="round"/><g stroke="#4cc9f0" stroke-width="2" fill="none"><path d="M26 22q-6 8 0 16M74 22q6 8 0 16"/></g>',
+  shell: '<path d="M50 50m-30 0a30 30 0 1 1 60 0a24 24 0 1 1-48 0a17 17 0 1 1 34 0a10 10 0 1 1-20 0" fill="none" stroke="#f3e9ff" stroke-width="7" stroke-linecap="round"/><path d="M50 50m-30 0a30 30 0 1 1 60 0" fill="none" stroke="#b9e6ff" stroke-width="3"/>',
+  fluff: '<circle cx="50" cy="58" r="26" fill="#fbfaf6"/><circle cx="34" cy="48" r="12" fill="#fbfaf6"/><circle cx="66" cy="48" r="12" fill="#fbfaf6"/><circle cx="42" cy="58" r="3" fill="#1d1a1c"/><circle cx="58" cy="58" r="3" fill="#1d1a1c"/><ellipse cx="50" cy="66" rx="4" ry="3" fill="#1d1a1c"/><path d="M50 30V16" stroke="#c9b26a" stroke-width="3"/>',
+  coil: '<g fill="none" stroke="#d98a4a" stroke-width="5"><ellipse cx="50" cy="30" rx="24" ry="8"/><ellipse cx="50" cy="42" rx="24" ry="8"/><ellipse cx="50" cy="54" rx="24" ry="8"/><ellipse cx="50" cy="66" rx="24" ry="8"/></g><path d="M26 30V18M74 66v14" stroke="#d98a4a" stroke-width="5"/>',
+  halo: '<ellipse cx="50" cy="46" rx="34" ry="12" fill="none" stroke="#ffe9a8" stroke-width="8" transform="rotate(-9 50 46)"/><ellipse cx="50" cy="46" rx="34" ry="12" fill="none" stroke="#fff" stroke-width="2" transform="rotate(-9 50 46)"/><path d="M30 74l6-8M50 78v-10M70 74l-6-8" stroke="#ffe9a8" stroke-width="3"/>',
+  tooth: '<path d="M30 22q20-12 40 0q8 14 2 30l-8 30q-4 6-8-2l-6-18l-6 18q-4 8-8 2l-8-30q-6-16 2-30z" fill="#fbf7ee" stroke="#c9c2b2" stroke-width="2"/><g stroke="#9fb7c9" stroke-width="2" fill="none"><path d="M40 34h20M44 34v12h12V34M50 46v10"/><circle cx="50" cy="60" r="3"/></g>',
   receipt: '<path d="M30 14l44-6 6 30-8 34-40 6-6-28z" fill="#f7f6f1" stroke="#b9b7ae"/><g stroke="#8d8b84" stroke-width="2"><path d="M38 26l30-4M38 34l32-4M37 42l30-3M36 50l28-3M36 58l24-3"/></g>',
   meat: '<rect x="14" y="24" width="72" height="52" rx="8" fill="#d9dbe0" stroke="#aeb1b8"/><path d="M26 40q10-10 22-4t14 2q10 8 6 18t-20 8-22-4-0-20z" fill="#c9363f"/><path d="M34 48q10-6 22 2M40 58q10 2 20-4" stroke="#f1a7a7" stroke-width="3" fill="none"/><circle cx="30" cy="34" r="10" fill="#e02b2b"/><text x="30" y="37" font-size="7" font-weight="700" text-anchor="middle" fill="#fff">SALE</text>',
   battery: '<rect x="20" y="36" width="56" height="28" rx="4" fill="#2c2f36"/><rect x="20" y="36" width="20" height="28" rx="4" fill="#c58b2a"/><rect x="76" y="44" width="6" height="12" fill="#9aa0a8"/><path d="M52 44l-6 8h8l-6 8" stroke="#ff6b5c" stroke-width="2.5" fill="none"/>',
@@ -77,7 +103,7 @@ export function mountGacha({ scene, world, pulls = 0, spent = 0 }) {
 
   // ---- The pull, on screen ----
   const css = document.createElement('style');
-  css.textContent = `#gacha{position:fixed;inset:0;z-index:6;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+  css.textContent = `#gacha{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-items:center;overflow:hidden;background:#0b0814d9;transition:background .3s}#gacha.still{background:#0b081499}
   #gacha[hidden]{display:none}
   #gacha .cap{width:min(78vw,62vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffffffcc 0 6%,transparent 22%),linear-gradient(90deg,transparent 49.2%,#0003 49.6% 50.4%,transparent 50.8%),radial-gradient(circle at 40% 35%,var(--c1),var(--c2) 78%);box-shadow:inset -18px -24px 60px #0005;animation:gacha-in .55s cubic-bezier(.2,1.4,.4,1) both}
   #gacha.open .cap{animation:gacha-pop .45s ease-out both}
@@ -91,31 +117,79 @@ export function mountGacha({ scene, world, pulls = 0, spent = 0 }) {
   #gacha .count{position:absolute;left:14px;top:max(230px,34vh);font:800 20px/1.25 "Comic Sans MS","Marker Felt",system-ui;color:#fff;text-shadow:0 2px 5px #000c;text-align:left}
   #gacha .count s{color:#ff8f8f}
   #gacha.still .cap,#gacha.still .flash{animation:none;display:none}#gacha.still .card{opacity:1;transition:none}
+  #gacha .wheel{position:absolute;left:50%;top:50%;width:min(82vw,60vh);aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+  #gacha.spin .wheel{opacity:1}#gacha.spin .cap,#gacha.spin .card{display:none}#gacha.open .wheel{opacity:0;transition:opacity .25s}
+  #gacha .ring{position:absolute;inset:0;border-radius:50%;border:2px solid #9fe3ffcc;box-shadow:0 0 24px #9fe3ff66,inset 0 0 24px #9fe3ff33;transition:transform 2.1s cubic-bezier(.12,.72,.18,1)}
+  #gacha .ring i{position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;margin:-7.5%;border-radius:50%;background:#12101cdd;border:2px solid var(--t,#d8d8e0);display:grid;place-items:center}
+  #gacha .ring i svg{width:70%;filter:none}
+  #gacha .geo{position:absolute;inset:0;width:100%;height:100%;filter:none;opacity:0;transform:scale(.6) rotate(-40deg)}#gacha.lock .geo{opacity:1;transform:none;transition:all .35s cubic-bezier(.2,1.5,.4,1)}
+  #gacha .tick{position:absolute;left:50%;top:-3%;width:0;height:0;margin-left:-9px;border:9px solid transparent;border-top:16px solid #fff;filter:drop-shadow(0 0 6px #fff)}
+  #gacha .wname{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:800 22px/1.2 system-ui;letter-spacing:.06em;color:#fff;text-shadow:0 0 12px var(--t,#fff),0 2px 0 #000a;opacity:0}#gacha.lock .wname{opacity:1}
+  #gacha .rar{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#12101c;background:var(--t,#d8d8e0)}
+  #gacha .card .rar{margin-top:8px}#gacha .card .res[hidden]{display:none}#gacha .card .res{color:#fff;background:#1b2be0;text-shadow:1px 0 #ff2d6f,-1px 0 #36e0ff;margin-left:4px}
+  #dex{width:min(94vw,420px);color:#3b2f4a;background:#fdf3fa;border:2px solid #b79be0;border-radius:14px;padding:14px;font:12px/1.4 ui-monospace,Menlo,monospace}#dex::backdrop{background:#0b0c08cc}
+  #dex h2{font:700 14px ui-monospace,Menlo,monospace;letter-spacing:.1em;margin:0 0 8px}#dex ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+  #dex li{border:2px solid var(--t);border-radius:10px;padding:6px;text-align:center;background:#fff}#dex li.no{opacity:.35;filter:grayscale(1)}#dex li svg{width:44px;height:44px}#dex li b{display:block;font-size:9px;letter-spacing:.04em}#dex li small{color:#8a7a98}
+  #dex button{font:inherit;margin-top:10px;padding:8px 12px;border-radius:9px;border:0;background:#b79be0;color:#fff}
   @keyframes gacha-in{from{transform:scale(.06) translateY(40vh) rotate(-140deg)}to{transform:none}}
   @keyframes gacha-pop{to{transform:scale(1.5);opacity:0}}@keyframes gacha-flash{0%{opacity:.9}100%{opacity:0}}`;
   document.head.append(css);
   const el = document.createElement('div'); el.id = 'gacha'; el.hidden = true; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = '<div class="cap"></div><div class="flash"></div><div class="card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><br><span class="name"></span><p class="line"></p><span class="again"></span></div><div class="count"></div>';
+  el.innerHTML = '<div class="wheel" aria-hidden="true"><div class="ring"></div><svg class="geo" viewBox="0 0 100 100"><g fill="none" stroke="#9fe3ff" stroke-width=".6"><circle cx="50" cy="50" r="36"/><rect x="24.5" y="24.5" width="51" height="51"/><rect x="24.5" y="24.5" width="51" height="51" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="22"/></g></svg><div class="tick"></div><div class="wname"></div></div><div class="cap"></div><div class="flash"></div><div class="card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><br><span class="name"></span><br><span class="rar"></span><span class="rar res" hidden></span><p class="line"></p><span class="again"></span></div><div class="count"></div>';
   document.body.append(el);
   const q = s => el.querySelector(s); let busy = false, timers = [], bag = [], last = null;
   const colours = [['#a5e88f', '#3f8f3a'], ['#ffc2de', '#c2457f'], ['#b3dcff', '#2f6fb8'], ['#e6ccff', '#7a4bb8']];
 
-  function pull(m, quiet) {
-    if (busy) return null; m.n++; pulls++; spent++; m.turn = 1;
-    const win = m.n >= 3 || (m.n === 2 && Math.random() < .5);                 // never on the first try
+  // ---- The collection ----
+  const ALL = [...GACHA_COPY.junk.map(j => [...j, 'common']), ...GACHA_COPY.charms];
+  let dex = {}; try { dex = JSON.parse(localStorage.getItem('mw-dex') ?? '{}'); } catch {}
+  if (new URLSearchParams(location.search).has('morning')) dex = {};
+  const saveDex = () => { try { localStorage.setItem('mw-dex', JSON.stringify(dex)); } catch {} };
+  const odds = (tier, res) => { const n = (TIERS[tier].oneIn || 1) * (res ? RESONANT_ONE_IN : 1); return n > 1 ? '1 in ' + n.toLocaleString('en-US') : ''; };
+  const tag = (tier, res) => tier.toUpperCase() + (odds(tier, res) ? ' · ' + odds(tier, res) : '');
+  const dlg = document.createElement('dialog'); dlg.id = 'dex'; document.body.append(dlg);
+  const showDex = () => { const have = ALL.filter(c => dex[c[0]]).length;
+    dlg.innerHTML = `<h2>CAPSULE DEX · ${have}/${ALL.length}</h2><ul>${ALL.map(([icon, name, , tier]) => { const d = dex[icon]; return `<li class="${d ? '' : 'no'}" style="--t:${TIERS[tier].colour}"><svg viewBox="0 0 100 100" aria-hidden="true">${d ? ICON[icon] : '<text x="50" y="66" font-size="50" text-anchor="middle" fill="#b79be0">?</text>'}</svg><b>${d ? name : '???'}</b><small>${tag(tier)}${d ? ' · ×' + d.n + (d.res ? ' · ♪' + d.res : '') : ''}</small></li>`; }).join('')}</ul><button type="button">Close</button>`;
+    dlg.querySelector('button').onclick = () => dlg.close(); dlg.showModal(); };
+  const dexBtn = document.createElement('button'); dexBtn.id = 'dex-btn'; dexBtn.type = 'button'; dexBtn.onclick = showDex;
+  const dexLabel = () => { dexBtn.textContent = `Dex ${ALL.filter(c => dex[c[0]]).length}/${ALL.length}`; }; dexLabel();
+  document.getElementById('characters')?.after(dexBtn);
+
+  function roll() {                                                         // rarest first; real odds
+    for (const tier of ['mythic', 'epic', 'rare', 'uncommon']) if (Math.random() < 1 / TIERS[tier].oneIn) { const pool = GACHA_COPY.charms.filter(c => c[3] === tier); return pool[Math.floor(Math.random() * pool.length)]; }
     if (!bag.length) bag = GACHA_COPY.junk.map((_, i) => i).sort(() => Math.random() - .5);
-    const [icon, name, line] = win ? [m.name, ...GACHA_COPY.part[m.name]] : GACHA_COPY.junk[bag.pop()];
+    return [...GACHA_COPY.junk[bag.pop()], 'common'];
+  }
+  // wantPart: this machine still holds a part you need. Parts are never on the first try, half the time on the second, always by the third.
+  function pull(m, quiet, wantPart = true, forced = null) {
+    if (busy) return null; m.n++; pulls++; spent++; m.turn = 1;
+    const win = wantPart && (m.n >= 3 || (m.n === 2 && Math.random() < .5));
+    let icon, name, line, tier, res = false;
+    if (win) { [icon, name, line] = [m.name, ...GACHA_COPY.part[m.name]]; tier = 'part'; m.n = 0; }
+    else { [icon, name, line, tier] = forced ?? roll(); res = Math.random() < 1 / RESONANT_ONE_IN; const d = dex[icon] ??= { n: 0, res: 0 }; d.n++; if (res) d.res++; saveDex(); dexLabel();
+      dispatchEvent(new CustomEvent('mallworld:charm', { detail: { icon, tier, resonant: res } })); }
+    const colour = win ? '#d8ff3e' : TIERS[tier].colour, label = win ? 'THE PART · by pull 3, always' : tag(tier, res);
     const [c1, c2] = win ? ['#f1ff9c', '#a9cf1f'] : colours[Math.floor(Math.random() * colours.length)];
-    timers.forEach(clearTimeout); timers = []; busy = true; last = { win, name, line };
-    el.style.setProperty('--c1', c1); el.style.setProperty('--c2', c2); el.className = quiet ? 'still' : ''; el.hidden = false;
-    q('svg').innerHTML = ICON[icon]; q('.name').textContent = name; q('.line').textContent = line; q('.again').textContent = win ? '' : GACHA_COPY.again;
+    timers.forEach(clearTimeout); timers = []; busy = true; last = { win, name, line, tier, resonant: res, icon };
+    el.style.setProperty('--c1', c1); el.style.setProperty('--c2', c2); el.style.setProperty('--t', colour); el.hidden = false;
+    q('.card svg').innerHTML = ICON[icon]; q('.name').textContent = name; q('.line').textContent = line; q('.again').textContent = win ? '' : GACHA_COPY.again;
+    q('.card .rar').textContent = label; q('.card .res').textContent = GACHA_COPY.resonant; q('.card .res').hidden = !res;
     q('.count').innerHTML = `PULLS ${pulls}<br><s>−$${spent}</s>`;
-    const open = quiet ? 0 : 1050;
-    timers.push(setTimeout(() => { el.classList.add('open'); busy = false; }, open), setTimeout(() => { el.hidden = true; el.className = ''; }, open + (win ? 4200 : 3000)));
-    return { win, name, line, openMs: open };
+    if (quiet) { el.className = 'still'; timers.push(setTimeout(() => { el.hidden = true; el.className = ''; }, win ? 4200 : 3000)); busy = false; return { win, name, line, tier, resonant: res, openMs: 0, lockMs: 0 }; }
+    // The wheel: sixteen charms on a ring, the result at a random slot, spun so that slot stops under the tick.
+    const ring = q('.ring'), slots = 16, at = Math.floor(Math.random() * slots), filler = ALL.filter(c => c[0] !== icon);
+    ring.style.transition = 'none'; ring.style.transform = 'rotate(0deg)';
+    ring.innerHTML = Array.from({ length: slots }, (_, i) => { const c = i === at ? [icon, , , win ? 'common' : tier] : filler[(i * 5 + pulls) % filler.length], a = i / slots * 360;
+      return `<i style="--t:${i === at ? colour : TIERS[c[3]].colour};transform:rotate(${a}deg) translateY(-330%) rotate(${-a}deg)"><svg viewBox="0 0 100 100">${ICON[c[0]]}</svg></i>`; }).join('');
+    q('.wname').innerHTML = `${name}<br><span class="rar">${label}</span>`; el.className = 'spin'; void ring.offsetWidth;
+    ring.style.transition = ''; ring.style.transform = `rotate(${-(at / slots * 360) - 360 * 4}deg)`;
+    const lockMs = 2150, openMs = lockMs + (tier === 'mythic' || tier === 'epic' ? 1900 : 1200);
+    timers.push(setTimeout(() => el.classList.add('lock'), lockMs), setTimeout(() => { el.className = ''; void el.offsetWidth; }, openMs - 20),
+      setTimeout(() => { el.classList.add('open'); busy = false; }, openMs + 700), setTimeout(() => { el.hidden = true; el.className = ''; }, openMs + 700 + (win ? 4200 : 3200)));
+    return { win, name, line, tier, resonant: res, openMs: openMs + 700, lockMs };
   }
   return {
-    add, pull, machines, get pulls() { return pulls; }, get spent() { return spent; }, get busy() { return busy; }, get last() { return last; },
+    add, pull, machines, showDex, get dex() { return dex; }, get pulls() { return pulls; }, get spent() { return spent; }, get busy() { return busy; }, get last() { return last; },
     update(dt, quiet) { for (const m of machines) if (m.knob && m.turn > 0) { m.turn = Math.max(0, m.turn - dt * 1.6); m.knob.rotation.z = quiet ? 0 : (1 - m.turn) * Math.PI * 2; } },
   };
 }
