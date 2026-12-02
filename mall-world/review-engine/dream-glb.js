@@ -38,4 +38,12 @@ export async function modelSlot(root, slot, { fit = 'height', yaw = 0 } = {}) {
     return true;
   } catch (e) { console.warn(`model slot "${slot}" kept its built-in version:`, e?.message ?? e); return false; }
 }
+// A fresh copy of a slot's model for something that moves (the player's own body). null if the slot is empty.
+export async function loadSlot(slot) {
+  const file = (await readManifest())[slot];
+  if (!file || typeof file !== 'string') return null;
+  try { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); const gltf = await new GLTFLoader().loadAsync(`./models/${file}`);
+    gltf.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); return { scene: gltf.scene, animations: gltf.animations ?? [] };
+  } catch (e) { console.warn(`model slot "${slot}" could not load:`, e?.message ?? e); return null; }
+}
 export function updateModels(dt, quiet) { if (!quiet) for (const m of mixers) m.update(dt); }
