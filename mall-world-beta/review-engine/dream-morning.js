@@ -315,10 +315,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'limbo' && !alertOpen) {
         if (home && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
         for (const p of parts) {
-          const on = step === 'parts' && !got.has(p.name); p.machine.setLit(on);
+          const needs = step === 'parts' && !got.has(p.name), on = step !== 'contact'; p.machine.setLit(on);   // once you know about them, the machines never stop taking your dollar
           if (on && dist(p.x, p.z) < 2.2 && !gacha.busy) act = { label: 'Turn the handle · $1', run: () => {
-            const r = gacha.pull(p.machine, quiet); if (!r) return;
+            const r = gacha.pull(p.machine, quiet, needs); if (!r) return;
             if (audio()) { const t = ac.currentTime; tone(180, t, .07, .04, 'square'); tone(140, t + .16, .07, .04, 'square'); tone(90, t + .4, .25, .05, 'sine');
+              for (let i = 0; i < 14; i++) tone(520 + i * 22, t + .1 + (1 - Math.pow(1 - i / 14, 2)) * (r.lockMs / 1000), .05, .018, 'triangle');   // the wheel ticking down
+              if (r.lockMs) { const rare = { uncommon: 1, rare: 2, epic: 3, mythic: 4 }[r.tier] ?? 0; for (let i = 0; i <= rare; i++) tone(330 * (1 + i * .5), t + r.lockMs / 1000 + i * .09, .9, .05, 'sine'); }
               if (r.win) tone(getHz(p.key) || 220, t + r.openMs / 1000, 1.6, .06, 'sine'); else tone(196, t + r.openMs / 1000, .5, .035, 'triangle'), tone(147, t + r.openMs / 1000 + .22, .7, .035, 'triangle'); }
             if (r.win) { got.add(p.name); if (got.size === parts.length) step = 'wire'; }
             save();

@@ -30,10 +30,15 @@ export const FIELD_COPY = {
   boba: ['Brown sugar. Still cold.', 'The pearls are exactly as chewy as they should be.', 'Last of it.'],          // [ph]
   bottle: { day: 'Sparkling white-strawberry Uji matcha. The bubbles climb.', limbo: 'The bubbles are going down. The glass rings when you tap it.' },   // [ph]
   cartoon: 'Oh no',
+  // KT's body is part of how she perceives. Slow resting heart; standing and running send it racing; when the blood
+  // drops, the edges close in and the field shows. [ph] wording.
+  greyout: 'The edges close in. For a moment you can see where the ground is hurt.',
+  greyoutChat: ['░░░', 'we are easiest to see when the blood leaves your head'],
+  lucid: 'You know this is the morning, and that it is not. You stay anyway.',
 };
 
 const CX = 870, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export function mountField({ scene, world, morning, mobile, getInsanity = () => 0, getBuilt = () => false }) {
+export function mountField({ scene, world, morning, mobile, player = null, getInsanity = () => 0, getBuilt = () => false }) {
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
 
@@ -45,6 +50,7 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
   const css = document.createElement('style');
   css.textContent = `#field-stats{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;align-items:center;font:10px ui-monospace,Menlo,monospace;letter-spacing:.06em;margin-top:2px}
   #field-stats i{display:block;height:6px;border-radius:4px;background:#ffffff22;overflow:hidden;min-width:70px}#field-stats i b{display:block;height:100%;border-radius:4px;transition:width .5s}
+  #field-pulse{display:block;font:10px ui-monospace,Menlo,monospace;letter-spacing:.08em;margin-top:2px;color:#ffb7dd}#field-pulse.fast{color:#ff6b8f}
   #chatwin{position:fixed;z-index:4;left:12px;bottom:max(64px,env(safe-area-inset-bottom));width:min(62vw,250px);font:11px/1.45 ui-monospace,Menlo,monospace;color:#3b2f4a;background:#fdf3fa;border:2px solid #b79be0;border-radius:10px;box-shadow:3px 3px 0 #b79be0aa;overflow:hidden}
   #chatwin header{display:flex;justify-content:space-between;gap:6px;background:linear-gradient(90deg,#c8b3f2,#f6bfd8);color:#fff;font-weight:700;padding:3px 8px;letter-spacing:.04em;text-shadow:0 1px #8a6fc0;cursor:pointer}
   #chatwin ol{list-style:none;margin:0;padding:5px 8px;max-height:104px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
@@ -54,8 +60,12 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
   @media (pointer:coarse){#chatwin{left:8px;top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 190px);width:min(46vw,190px);font-size:10px}#chatwin ol{max-height:74px}}`;
   document.head.append(css);
   const hud = document.getElementById('dream-hud'), stats = document.createElement('div'); stats.id = 'field-stats';
+  const pulseEl = document.createElement('span'); pulseEl.id = 'field-pulse'; pulseEl.setAttribute('aria-label', 'heart rate');
+  const grey = document.createElement('div'); grey.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#0000 18%,#d9d4e6cc 62%,#f4f0ffee 100%);transition:opacity .4s'; document.body.append(grey);
+  const lucidBtn = document.createElement('button'); lucidBtn.textContent = 'stay lucid · L'; lucidBtn.hidden = true; lucidBtn.style.cssText = 'position:fixed;z-index:7;left:50%;top:38%;transform:translateX(-50%);padding:9px 16px;border-radius:99px;border:2px solid #ffb7dd;background:#fff8fdee;color:#8a5fd0;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.08em;box-shadow:0 0 24px #ffd3ec'; document.body.append(lucidBtn);
+  let bpm = 48, still = 0, surge = 0, exert = 0, greyAmt = 0, sight = false, greySaid = false, lucid = false;
   const bars = {}; for (const [k, label, c] of [['resonance', 'RES', '#9fe3ff'], ['tension', 'TEN', '#ff9d6b'], ['anchor', 'ANC', '#ffd3e6']]) { const l = document.createElement('span'); l.textContent = label; const i = document.createElement('i'), b = document.createElement('b'); b.style.background = c; i.append(b); i.setAttribute('role', 'meter'); i.setAttribute('aria-label', k); stats.append(l, i); bars[k] = b; }
-  hud?.querySelector('meter')?.after(stats);
+  hud?.querySelector('meter')?.after(stats); stats.after(pulseEl);
 
   // ---------- Chat ----------
   const win = document.createElement('section'); win.id = 'chatwin'; win.innerHTML = '<header><span>channel_01.exe</span><span id="chat-count"></span></header><ol aria-live="polite"></ol>';
@@ -69,6 +79,8 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
   const fire = (key, once = true) => { if (once && fired.has(key)) return; fired.add(key); for (const line of FIELD_COPY.chat[key] ?? []) queue.push(line); };
   addEventListener('mallworld:task', e => { fire(e.detail.id); listeners += 3 + Math.floor(Math.random() * 4); st.anchor = clamp(st.anchor + 9, 0, 100); });
   let fieldLine = 0, fieldAt = 40;
+  // A resonant charm hums. Carrying one is a little like having been tuned.
+  addEventListener('mallworld:charm', e => { if (e.detail.resonant && st.taps < 12) { st.taps += 2; save(); } if (e.detail.tier === 'mythic' || e.detail.tier === 'epic') post('FIELD', e.detail.tier === 'mythic' ? 'SOMEONE JUST PULLED A TOOTH.' : 'THE MACHINE GAVE SOMETHING BACK.'); });
 
   // ---------- Anchors and anomalies in the room ----------
   // Matcha bottle on the low table. Bubbles climb on a normal day and sink in limbo.
@@ -107,6 +119,8 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
   // A slip: for a few seconds the room is the morning again. Nothing announces it and nothing explains it.
   const slipEl = document.createElement('div'); slipEl.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 30% 40%,#fff3d6aa,#ffd9ec55 60%,#0000)'; document.body.append(slipEl);
   let slip = 0, slipAt = 70 + Math.random() * 50, slips = 0;
+  const goLucid = () => { if (slip <= 0 || lucid) return; lucid = true; slip = 12; lucidBtn.hidden = true; st.anchor = clamp(st.anchor + 10, 0, 100); morning.say(FIELD_COPY.lucid, 6); };   // a lucid dreamer can hold a slip open
+  lucidBtn.onclick = goLucid; addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.repeat) goLucid(); });
   const SLIP_STAMPS = ['tomorrow 09:14', 'in 3 hours', 'yesterday, again', '11 hours from now'];
   morning.hooks.push(({ dist, home, time }) => {
     if (!home) return null;
@@ -120,11 +134,11 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
     return best ? best[1] : null;
   });
 
-  const state = { get insanity() { return getInsanity(); }, get tension() { return st.tension; }, get resonance() { return st.resonance; }, get anchor() { return st.anchor; }, get listeners() { return listeners; }, get phase() { return morning.phase; }, get step() { return morning.step; } };
+  const state = { get insanity() { return getInsanity(); }, get tension() { return st.tension; }, get resonance() { return st.resonance; }, get anchor() { return st.anchor; }, get listeners() { return listeners; }, get bpm() { return bpm; }, get sight() { return sight; }, get phase() { return morning.phase; }, get step() { return morning.step; } };
   window.MallWorldState = state;                                              // the shared state Astra asked for: read-only values, one place
 
   return {
-    state, post, fire, get slipping() { return slip > 0; }, forceSlip() { slipAt = 0; }, calm() { st.tension = clamp(st.tension - 20, 0, 100); st.anchor = clamp(st.anchor + 15, 0, 100); save(); },
+    state, post, fire, get slipping() { return slip > 0; }, get lucid() { return lucid; }, goLucid, forceSlip() { slipAt = 0; }, calm() { st.tension = clamp(st.tension - 20, 0, 100); st.anchor = clamp(st.anchor + 15, 0, 100); save(); },
     update(dt, time, active, home, quiet) {
       const phase = morning.phase, step = morning.step, eT = morning.eventT;
       // ----- stats -----
@@ -136,6 +150,17 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
         st.resonance += clamp(res - st.resonance, -dt * 6, dt * 6);
         if ((saveT += dt) > 5) { saveT = 0; save(); }
       }
+      if (active && player) {                                          // the body: slow at rest, racing on standing or running, greying out past a point
+        const speed = Math.hypot(player.vel.x, player.vel.z), moving = speed > .5;
+        if (!moving) still += dt; else { if (still > 4) surge = 1; still = 0; }
+        surge = Math.max(0, surge - dt / 7); exert = clamp(exert + dt * (speed > 4.5 ? .1 : -.15), 0, 1);      // a long run does it too
+        const target = 48 + Math.min(1, speed / 7) * 62 + surge * 46 + exert * 34 + st.tension * .18 - Math.min(12, st.anchor * .1);
+        bpm += clamp(target - bpm, -dt * 9, dt * 26);
+        greyAmt = clamp(greyAmt + dt * (bpm > 122 ? .45 : -.3), 0, 1); sight = greyAmt > .45;
+        if (sight && !greySaid) { greySaid = true; morning.say(FIELD_COPY.greyout, 5); if (phase === 'limbo') { post(...FIELD_COPY.greyoutChat); if (st.taps < 12) { st.taps++; } } } if (greyAmt === 0) greySaid = false;
+        grey.style.opacity = quiet ? greyAmt * .5 : greyAmt;
+      }
+      pulseEl.textContent = '♥ ' + Math.round(bpm) + (sight ? ' · field sight' : ''); pulseEl.classList.toggle('fast', bpm > 110);
       for (const k of ['resonance', 'tension', 'anchor']) bars[k].style.width = Math.round(st[k]) + '%';
       // ----- chat -----
       if (active) {
@@ -151,10 +176,10 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
         }
         wasPhase = phase;
         if (phase === 'limbo' && home && !morning.alertOpen) {
-          if (slip > 0) { slip -= dt; if (slip <= 0) { slipEl.style.opacity = 0; st.tension = clamp(st.tension + 6, 0, 100); } }
+          if (slip > 0) { slip -= dt; lucidBtn.hidden = lucid; if (slip <= 0) { slipEl.style.opacity = 0; lucidBtn.hidden = true; if (!lucid) st.tension = clamp(st.tension + 6, 0, 100); lucid = false; } }
           else if ((slipAt -= dt * (1 + getInsanity() / 50)) < 0) { slip = 5; slipAt = 80 + Math.random() * 70; slipEl.style.opacity = quiet ? 0 : 1;
             const [who, text] = FIELD_COPY.chat.start[slips % FIELD_COPY.chat.start.length]; post(who, text, SLIP_STAMPS[slips++ % SLIP_STAMPS.length]); }
-        } else if (slip > 0) { slip = 0; slipEl.style.opacity = 0; }
+        } else if (slip > 0) { slip = 0; slipEl.style.opacity = 0; lucidBtn.hidden = true; lucid = false; }
         if (queue.length && time > nextAt) { const [who, text] = queue.shift(); post(who, text); nextAt = time + 1.1 + Math.random() * 1.6; }
       }
       win.classList.toggle('limbo', phase === 'limbo'); count.textContent = phase === 'limbo' ? `listeners ${listeners}` : phase === 'event' && eT > 7.4 ? 'offline' : `♥ ${listeners}`;
