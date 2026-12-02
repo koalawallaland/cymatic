@@ -1,6 +1,6 @@
 {
   "_readme": "Drop a .glb in this folder and put its file name against a slot. null means the game uses its built-in version.",
-  "kt": null,
+  "kt": "kt.glb",
   "koala": null,
   "model-y": null
 }
