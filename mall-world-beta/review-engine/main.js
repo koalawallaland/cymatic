@@ -17,6 +17,8 @@ import {mountBloom} from '@mall/dream-bloom';
 import {mountHail} from '@mall/dream-hail';
 import {mountDentition} from '@mall/dream-dentition';
 import {mountPolish} from '@mall/dream-polish';
+import {mountCrystals} from '@mall/dream-crystals';
+import {mountBook} from '@mall/dream-book';
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
 Object.assign(destinations,workshopDestinations);
@@ -89,9 +91,11 @@ const port=mountPixelPort({renderer,scene,camera,world,player,room,travel,mobile
 const bloom=mountBloom({scene,player,morning,keys,positions,field,mobile});
 const hail=mountHail({scene,player,morning,bloom,mobile});
 const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,field,pause,enter});
+const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
+const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning.step,slipping:field.slipping,lucid:field.lucid,sight:field.state.sight,bpm:field.state.bpm,res:field.state.resonance,workshopDoor:workshop.door,built:workshop.built,hail:hail.cut,healed:bloom.healed,crystals:crystals.items.length,key:dentition.key,door019:dentition.door,heard:dentition.heard,place:$('zone')?.textContent||''})});
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo};
+if(new URLSearchParams(location.search).has('debug'))window.__t={book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -107,7 +111,7 @@ const clock=new THREE.Clock();let lastZone='';
 let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving)player.update(dt);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);street.update(dt,clock.elapsedTime,amount,active,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);polish.update(dt,active);avatar.update(dt,active,quiet);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);street.update(dt,clock.elapsedTime,amount,active,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);if(active)book.update(dt);polish.update(dt,active);avatar.update(dt,active,quiet);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});

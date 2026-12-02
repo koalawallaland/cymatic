@@ -11,7 +11,7 @@ export function mountPolish({ renderer, scene, player, morning, workshop, bloom,
   const line = document.createElement('p'); line.id = 'thread'; line.setAttribute('aria-live', 'polite');
   const css = document.createElement('style');
   css.textContent = `#thread{margin:4px 0 0;max-width:150px;font:10px/1.35 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#ffe9a8}#thread:empty{display:none}
-  body.mw-day #keys-btn,body.mw-day #dex-btn,body.mw-day #keys{display:none!important}
+  body.mw-day #keys-btn,body.mw-day #dex-btn,body.mw-day #crystals-btn,body.mw-day #book-btn,body.mw-day #keys{display:none!important}
   #hud-more{min-width:42px}@media (pointer:coarse){#hud.fold .mw-extra{display:none!important}}@media not (pointer:coarse){#hud-more{display:none}}`;
   document.head.append(css); ($('field-pulse') ?? $('dream-hud'))?.after(line);
   const next = () => {

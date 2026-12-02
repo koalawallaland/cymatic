@@ -100,7 +100,7 @@ export function mountDentition({ scene, world, player, morning, keys, bloom, wor
     update(dt, time, quiet) {
       const limbo = morning.phase === 'limbo', inQ = Math.abs(player.pos.x - QX) < 4.6 && Math.abs(player.pos.z - QZ) < 4.6;
       blank.visible = limbo && workshop.built && !st.key; if (blank.visible && !quiet) blank.rotation.y = time * .5;
-      const d = Math.hypot(player.pos.x - DOOR[0], player.pos.z - DOOR[1]), see = limbo && st.key ? Math.max(0, Math.min(1, (10 - d) / 7)) : 0;
+      const d = Math.hypot(player.pos.x - DOOR[0], player.pos.z - DOOR[1]), see = limbo && st.key ? Math.max(0, Math.min(1, (10 * ((window.MallWorldState?.gear ?? {}).perceive ?? 1) - d) / 7)) : 0;
       doorG.visible = see > 0; doorM.opacity = see * (st.door ? .95 : .55 + (quiet ? 0 : Math.sin(time * 3) * .12)); plateM.opacity = see;
       if (see > .3 && !perceived) { perceived = true; morning.say(DENTITION_COPY.perceive, 6); } if (see === 0) perceived = false;
       if (see > 0 && !st.door && !quiet && (humAt -= dt) < 0) { humAt = 2.5 + (1 - see) * 4; tone(PADS[st.sig[0]].hz, now() + .02, 1.2, .012 + see * .03, 'sine'); }   // the body is the receiver: the nearer, the clearer

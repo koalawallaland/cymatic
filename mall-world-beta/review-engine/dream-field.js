@@ -147,7 +147,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
         if (phase === 'day') st.tension = Math.max(0, st.tension - dt * 4);
         else if (phase === 'event') st.tension = clamp(Math.max(st.tension, eT > 5 ? 70 : eT > 1.5 ? 35 : 5), 0, 100);
         else { const target = clamp((home ? 30 : 48) - (step === 'powered' ? 18 : 0) - st.anchor * .2, 4, 100); st.tension += clamp(target - st.tension, -dt * 2, dt * 2); st.anchor = Math.max(0, st.anchor - dt * (home ? .03 : .08)); }
-        const res = phase === 'limbo' ? clamp((step === 'contact' ? 0 : 20) + morning.got.length * 12 + (step === 'powered' ? 14 : 0) + st.taps * 2 + (getBuilt() ? 20 : 0), 0, 100) : 0;
+        const res = phase === 'limbo' ? clamp(((window.MallWorldState?.gear ?? {}).resonance ?? 0) + (step === 'contact' ? 0 : 20) + morning.got.length * 12 + (step === 'powered' ? 14 : 0) + st.taps * 2 + (getBuilt() ? 20 : 0), 0, 100) : 0;
         st.resonance += clamp(res - st.resonance, -dt * 6, dt * 6);
         if ((saveT += dt) > 5) { saveT = 0; save(); }
       }
@@ -160,7 +160,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
         greyAmt = clamp(greyAmt + dt * (bpm > 122 ? .45 : -.3), 0, 1);
         // Astra, 2 Dec: a greyout asks you to stop and recover. Pushing into it earns nothing. The sight comes afterwards, once you have rested.
         if (greyAmt > .45 && !greySaid) { greySaid = true; needRest = true; morning.say(FIELD_COPY.greyout, 6); }
-        if (needRest && greyAmt === 0 && !moving && bpm < 85) { needRest = false; greySaid = false; sightT = 25; morning.say(FIELD_COPY.recovered, 6); if (phase === 'limbo') post(...FIELD_COPY.greyoutChat); }
+        if (needRest && greyAmt === 0 && !moving && bpm < 85) { needRest = false; greySaid = false; sightT = 25 * ((window.MallWorldState?.gear ?? {}).sight ?? 1); morning.say(FIELD_COPY.recovered, 6); if (phase === 'limbo') post(...FIELD_COPY.greyoutChat); }
         sightT = Math.max(0, sightT - dt); sight = sightT > 0;
         grey.style.opacity = quiet ? greyAmt * .5 : greyAmt;
       }

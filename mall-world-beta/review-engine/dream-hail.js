@@ -27,7 +27,7 @@ export function mountHail({ scene, player, morning, bloom, mobile }) {
   document.head.append(css);
   const el = document.createElement('section'); el.id = 'hail'; el.hidden = true; el.setAttribute('aria-live', 'polite');
   el.innerHTML = '<div><h3>Cut one open.</h3><canvas width="360" height="360" aria-hidden="true"></canvas><p class="count"></p><p class="real"></p><p class="story"></p><button type="button">put it down</button></div>';
-  document.body.append(el); const g = el.querySelector('canvas').getContext('2d'); let open = null, t = 0;
+  document.body.append(el); const g = el.querySelector('canvas').getContext('2d'); let open = null, t = 0, cut = false;
   el.querySelector('button').onclick = () => { open = null; el.hidden = true; };
   const lump = (cx, cy, R, seed, squash = 1) => { g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = R * (1 + .07 * Math.sin(a * 7 + seed) + .04 * Math.sin(a * 13 + seed * 2)); g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r * squash); } g.closePath(); };
   function draw(stone) {                                         // two halves part; the slice between them shows the rings
@@ -41,10 +41,10 @@ export function mountHail({ scene, player, morning, bloom, mobile }) {
       g.restore(); el.querySelector('.count').textContent = shown ? `${shown} milky ring${shown > 1 ? 's' : ''}` + (shown === n ? ` · pad ${n}` : '…') : ''; }
   }
   morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo') return null;
-    for (const s of stones) if (dist(s.x, s.z) < 1.9) return { label: HAIL_COPY.take, run: () => { open = s; t = 0; el.hidden = false; el.querySelector('.real').textContent = HAIL_COPY.real; el.querySelector('.story').textContent = HAIL_COPY.story; el.querySelector('.count').textContent = '';
+    for (const s of stones) if (dist(s.x, s.z) < 1.9) return { label: HAIL_COPY.take, run: () => { open = s; t = 0; cut = true; el.hidden = false; el.querySelector('.real').textContent = HAIL_COPY.real; el.querySelector('.story').textContent = HAIL_COPY.story; el.querySelector('.count').textContent = '';
       morning.say(HAIL_COPY.said, 5); morning.sound.tone(2400, morning.sound.now + .05, .12, .03, 'triangle'); for (let k = 0; k < s.rings; k++) morning.sound.tone(7.83 * [14, 21, 28, 35, 42, 56][s.patch.def.pad], morning.sound.now + 1.3 + k * .45, .5, .04, 'sine'); } };
     return null; });
-  return { stones, get open() { return !!open; },
+  return { stones, get open() { return !!open; }, get cut() { return cut; },
     update(dt, time, quiet) { const limbo = morning.phase === 'limbo'; for (const s of stones) { s.m.visible = limbo; for (const k of s.m.userData.kin) k.visible = limbo; if (limbo && !quiet) s.m.rotation.y += dt * .2; }
       if (open) { t += dt; draw(open); if (Math.hypot(player.pos.x - open.x, player.pos.z - open.z) > 5) { open = null; el.hidden = true; } } } };
 }
