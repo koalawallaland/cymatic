@@ -92,7 +92,7 @@ export function mountBloom({ scene, player, morning, keys, positions, field = nu
         patch.beam.visible = p < 1 && !!field?.state.sight;                            // in a greyout you can see where the ground is hurt, from anywhere
         patch.sprouts.forEach((s, i) => s.scale.setScalar(Math.max(0, Math.min(1, p * 1.6 - i * .09)))); }
       if (open) { if (Math.hypot(player.pos.x - open.x, player.pos.z - open.z) > 4) close(); else { bar.style.width = Math.round(open.p * 100) + '%';
-          el.querySelector('.hint').textContent = open.p >= 1 ? BLOOM_COPY.healed : open.p > 0 ? `growing · pad ${open.def.pad + 1} · keep time` : 'try each note. one of them they answer to.';
+          el.querySelector('.hint').textContent = open.p >= 1 ? BLOOM_COPY.healed : open.p > 0 ? `growing · pad ${open.def.pad + 1} · keep time` : 'one note feeds them. the hail nearby knows which.';
           if ((drawT -= dt) < 0) { drawT = quiet ? .4 : .07; draw(time, open); } } }
     },
   };
