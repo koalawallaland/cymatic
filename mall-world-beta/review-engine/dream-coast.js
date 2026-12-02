@@ -1,6 +1,7 @@
 // dream-coast.js — Mission Beach strip, tension-driven flood, and a drivable car.
 // Self-contained: reads the shared `amount` (insanity/tension) value, never writes it.
 import * as T from 'three';
+import {modelSlot} from '@mall/dream-glb';
 import { EYE } from '@mall/world';
 
 const CX = 690;                 // strip centre (x). Ocean is west (-x), bay is east (+x).
@@ -183,6 +184,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
     add(new T.CylinderGeometry(.25, .25, .285, 20), rimM, 0, 0, 0, spin).rotation.z = Math.PI / 2;
     for (let k = 0; k < 5; k++) { const sp5 = add(new T.BoxGeometry(.02, .46, .07), tireM, Math.sign(x) * .145, 0, 0, spin); sp5.rotation.x = k / 5 * Math.PI; }
   }
+  queueMicrotask(() => modelSlot(car, 'model-y', { fit: 'length', yaw: Math.PI }));   // after the built-in car is complete
   const beams = new T.SpotLight('#fff1d6', 60, 34, .5, .5); beams.position.set(0, .8, -2.2); beams.target.position.set(0, .2, -12); car.add(beams, beams.target);
   car.traverse(m => { if (m.isMesh && m !== shadow) m.castShadow = shade; });
   scene.add(car);
