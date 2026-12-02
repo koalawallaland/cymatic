@@ -14,6 +14,8 @@ export const WORKSHOP_COPY = {
     needs: [['pulley', 'two pulleys and cord', 'hotel', 'Luggage carts have them. Dream Lobby.'], ['weight', 'a counterweight', 'toilets', 'Every cistern hides one. Toilet World.'],
       ['dial', 'an alphabet dial', 'tokyo', 'Someone was selling letters. Night Gallery.'], ['housing', 'a wooden housing', 'condo', 'The bottom of your own bookshelf.']],
   },
+  door: 'No handle. It hums three notes, low to high, the ones the cartoon was singing. K opens your instrument.',   // [ph]
+  doorOpen: 'The notes go into the wood. The door is simply open.',                                                      // [ph]
   taken: { pulley: 'Two brass pulleys and a length of waxed cord.', weight: 'A lead weight on a hook. Heavier than it looks.', dial: 'An enamel dial. The letters are in an order you do not recognise.', housing: 'A walnut drawer, dovetailed. It will do.' },   // [ph]
   built: 'It balances. The pointer rests between letters, waiting.',                                                    // [ph]
   questions: [                                                                                                          // [ph] — Astra to rewrite
@@ -26,13 +28,13 @@ export const WORKSHOP_COPY = {
 const CX = 870, WX = 960, WZ = 0;
 export const workshopDestinations = { workshop: ['Séance workshop', WX, WZ + 1.5] };
 
-export function mountWorkshop({ scene, world, player, morning, positions, pause, enter, getResonance = () => 0, onCalm = () => {} }) {
+export function mountWorkshop({ scene, world, player, morning, positions, pause, enter, keys = null, getResonance = () => 0, onCalm = () => {} }) {
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
   const B = (...a) => world.box(...a);
-  const st = { card: false, parts: [], built: false, asked: [] };
+  const st = { card: false, parts: [], built: false, asked: [], door: false };
   try { Object.assign(st, JSON.parse(localStorage.getItem('mw-workshop') ?? '{}')); } catch {}
-  if (new URLSearchParams(location.search).has('morning')) Object.assign(st, { card: false, parts: [], built: false, asked: [] });
+  if (new URLSearchParams(location.search).has('morning')) Object.assign(st, { card: false, parts: [], built: false, asked: [], door: false });
   const save = () => { try { localStorage.setItem('mw-workshop', JSON.stringify(st)); } catch {} };
   const tone = (...a) => morning.sound.tone(...a), now = () => morning.sound.now;
 
@@ -70,6 +72,8 @@ export function mountWorkshop({ scene, world, player, morning, positions, pause,
   // The door to the workshop, in the east wall of your place.
   const door = B(CX + 7.02, 1.05, .6, .1, 2.1, 1, mat('#6d4a5c')); const knob = add(new T.SphereGeometry(.04, 8, 6), brass, CX + 6.94, 1.02, .98); door.visible = knob.visible = false;
 
+  // The workshop door is a tone lock: 110, 220, 330 — the 14th, 28th and 42nd multiples of 7.83.
+  keys?.addLock({ at: [CX + 6.3, .6], range: 2.6, seq: [14, 28, 42], hint: 'the door is listening', open: () => st.door || !st.card || morning.phase !== 'limbo', onOpen: () => { st.door = true; save(); morning.say(WORKSHOP_COPY.doorOpen, 6); } });
   // ---------- The card on the Pomera, and the instrument's dialog ----------
   const dlg = document.createElement('dialog'); dlg.id = 'workshop';
   dlg.innerHTML = `<style>#workshop{width:min(94vw,440px);color:#2c3320;background:#cfe0c0;border:3px solid #7d8f5e;border-radius:14px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;box-shadow:0 0 0 3px #d8ff3e55}
@@ -114,7 +118,8 @@ export function mountWorkshop({ scene, world, player, morning, positions, pause,
     if (morning.phase !== 'limbo') return null;
     const inShop = Math.abs(player.pos.x - WX) < 5.2 && Math.abs(player.pos.z - WZ) < 4.2, unlocked = morning.step === 'powered';
     if (home && unlocked && dist(CX + 3.6, 3.0) < 1.6) return { label: st.card ? 'Read the card again' : 'Read the card on the Pomera', run: showCard };
-    if (home && st.card && dist(CX + 6.3, .6) < 1.5) return { label: 'Go to the workshop', run: () => go(WX, WZ + 2.9, 0) };
+    if (home && st.card && dist(CX + 6.3, .6) < 1.5) return st.door || !keys ? { label: 'Go to the workshop', run: () => go(WX, WZ + 2.9, 0) }
+      : { label: 'Listen at the door', run: () => { morning.say(WORKSHOP_COPY.door, 6); for (const [i, hz] of [110, 220, 330].entries()) morning.sound.tone(hz, morning.sound.now + .2 + i * .9, 1.2, .02, 'sine'); } };
     if (inShop && dist(WX, WZ + 3.6) < 1.4) return { label: 'Back to your place', run: () => go(CX + 5.9, .6, Math.PI / 2) };
     if (inShop && dist(WX, WZ - 2.5) < 1.7) {
       if (st.built) return { label: 'Operate the Spiritoscope', run: showScope };
@@ -127,10 +132,10 @@ export function mountWorkshop({ scene, world, player, morning, positions, pause,
   });
 
   return {
-    get built() { return st.built; }, get card() { return st.card; }, get parts() { return [...st.parts]; }, pickups, showCard, showScope, close,
+    get built() { return st.built; }, get card() { return st.card; }, get parts() { return [...st.parts]; }, get door() { return st.door; }, pickups, showCard, showScope, close,
     update(dt, time, quiet) {
       const on = morning.phase === 'limbo' && st.card;
-      door.visible = knob.visible = on;
+      door.visible = on; knob.visible = on && st.door;                                  // the handle only exists once the door has been sung open
       for (const p of pickups) { const show = on && !st.built && !st.parts.includes(p.key); p.o.visible = p.ring.visible = show; if (show && !quiet) { p.o.rotation.y = time * 1.4; p.o.position.y += Math.sin(time * 2 + p.x) * .0008; } }
       glow.visible = Math.abs(player.pos.x - WX) < 30;                                    // a light that is nowhere near you should not cost anything
       flame.material.emissiveIntensity = quiet ? 1.6 : 1.6 + Math.sin(time * 11) * .5; if (!quiet) lampM.emissiveIntensity = 1.6 + Math.sin(time * 1.3) * .08;

@@ -62,8 +62,9 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
   document.body.append(win); const list = win.querySelector('ol'), count = win.querySelector('#chat-count');
   if (mobile) win.classList.add('shut'); win.querySelector('header').onclick = () => win.classList.toggle('shut');
   let listeners = 23, queue = [], nextAt = 0; const fired = new Set();
-  const post = (who, text) => { const li = document.createElement('li'); li.className = who === 'system' ? 'sys' : who === 'FIELD' ? 'field' : ['░░░', 'h.', '110'].includes(who) ? 'them' : '';
+  const post = (who, text, stamp) => { const li = document.createElement('li'); li.className = who === 'system' ? 'sys' : who === 'FIELD' ? 'field' : ['░░░', 'h.', '110'].includes(who) ? 'them' : '';
     if (who === 'system' || who === 'FIELD') li.textContent = text; else { const b = document.createElement('b'); b.textContent = who + ' '; li.append(b, text); }
+    if (stamp) { const t = document.createElement('i'); t.textContent = ' · ' + stamp; t.style.cssText = 'color:#b79be0;font-style:normal;font-size:9px'; li.append(t); }
     list.append(li); while (list.children.length > 7) list.firstChild.remove(); };
   const fire = (key, once = true) => { if (once && fired.has(key)) return; fired.add(key); for (const line of FIELD_COPY.chat[key] ?? []) queue.push(line); };
   addEventListener('mallworld:task', e => { fire(e.detail.id); listeners += 3 + Math.floor(Math.random() * 4); st.anchor = clamp(st.anchor + 9, 0, 100); });
@@ -103,6 +104,10 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
   const motif = vol => { for (const [i, hz] of [110, 220, 330].entries()) morning.sound.tone(hz, morning.sound.now + .1 + i * .9, 1.2, vol, 'sine'); };
 
   let blanketAt = -99, wasPhase = morning.phase, said = false;
+  // A slip: for a few seconds the room is the morning again. Nothing announces it and nothing explains it.
+  const slipEl = document.createElement('div'); slipEl.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 30% 40%,#fff3d6aa,#ffd9ec55 60%,#0000)'; document.body.append(slipEl);
+  let slip = 0, slipAt = 70 + Math.random() * 50, slips = 0;
+  const SLIP_STAMPS = ['tomorrow 09:14', 'in 3 hours', 'yesterday, again', '11 hours from now'];
   morning.hooks.push(({ dist, home, time }) => {
     if (!home) return null;
     const opts = [];
@@ -119,7 +124,7 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
   window.MallWorldState = state;                                              // the shared state Astra asked for: read-only values, one place
 
   return {
-    state, post, fire, calm() { st.tension = clamp(st.tension - 20, 0, 100); st.anchor = clamp(st.anchor + 15, 0, 100); save(); },
+    state, post, fire, get slipping() { return slip > 0; }, forceSlip() { slipAt = 0; }, calm() { st.tension = clamp(st.tension - 20, 0, 100); st.anchor = clamp(st.anchor + 15, 0, 100); save(); },
     update(dt, time, active, home, quiet) {
       const phase = morning.phase, step = morning.step, eT = morning.eventT;
       // ----- stats -----
@@ -145,15 +150,20 @@ export function mountField({ scene, world, morning, mobile, getInsanity = () => 
           if ((fieldAt -= dt) < 0 && queue.length === 0) { fieldAt = 55 + Math.random() * 40; post('FIELD', FIELD_COPY.chat.field[fieldLine++ % FIELD_COPY.chat.field.length]); }
         }
         wasPhase = phase;
+        if (phase === 'limbo' && home && !morning.alertOpen) {
+          if (slip > 0) { slip -= dt; if (slip <= 0) { slipEl.style.opacity = 0; st.tension = clamp(st.tension + 6, 0, 100); } }
+          else if ((slipAt -= dt * (1 + getInsanity() / 50)) < 0) { slip = 5; slipAt = 80 + Math.random() * 70; slipEl.style.opacity = quiet ? 0 : 1;
+            const [who, text] = FIELD_COPY.chat.start[slips % FIELD_COPY.chat.start.length]; post(who, text, SLIP_STAMPS[slips++ % SLIP_STAMPS.length]); }
+        } else if (slip > 0) { slip = 0; slipEl.style.opacity = 0; }
         if (queue.length && time > nextAt) { const [who, text] = queue.shift(); post(who, text); nextAt = time + 1.1 + Math.random() * 1.6; }
       }
       win.classList.toggle('limbo', phase === 'limbo'); count.textContent = phase === 'limbo' ? `listeners ${listeners}` : phase === 'event' && eT > 7.4 ? 'offline' : `♥ ${listeners}`;
       // ----- the room's small things, only when you are there -----
       if (!home) return;
-      const dir = phase === 'limbo' ? -1 : 1;
+      const dir = phase === 'limbo' && slip <= 0 ? -1 : 1;
       if (!quiet) for (const [i, b] of bubbles.entries()) { b.position.y += dir * dt * (.03 + i * .004); if (b.position.y > .1) b.position.y = .012; if (b.position.y < .012) b.position.y = .1; }
       if ((drawT -= dt) < 0) { drawT = quiet ? .5 : .11;
-        const mode = phase === 'day' ? 'play' : phase === 'event' ? (eT > .5 ? 'ohno' : 'play') : 'loop';
+        const mode = phase === 'day' || slip > 0 ? 'play' : phase === 'event' ? (eT > .5 ? 'ohno' : 'play') : 'loop';
         if (phase === 'limbo' && !quiet) { stareAt -= .11; if (stareAt < 0) { stare = 2.2; stareAt = 15 + Math.random() * 12; } if (stare > 0) stare -= .11; } else stare = 0;
         drawCartoon(time, mode);
       }
