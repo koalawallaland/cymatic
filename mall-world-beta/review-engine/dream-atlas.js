@@ -7,6 +7,8 @@ for (let n = 2; n <= 8; n++) for (let m = 1; m < n; m++) MODES.push([m, n]);
 MODES.sort((a, b) => (a[0] ** 2 + a[1] ** 2) - (b[0] ** 2 + b[1] ** 2));
 // Two modes can share m² + n² (and so a pitch). Keep one per pitch so every place is unambiguous by ear.
 for (let i = MODES.length - 1; i > 0; i--) if (MODES[i][0] ** 2 + MODES[i][1] ** 2 === MODES[i - 1][0] ** 2 + MODES[i - 1][1] ** 2) MODES.splice(i, 1);
+// Places added later take the next modes up, appended so that no existing place changes pitch.
+{ const used = new Set(MODES.map(([m, n]) => m * m + n * n)); for (let n = 9; n <= 11; n++) for (let m = 1; m < n; m++) if (!used.has(m * m + n * n)) { used.add(m * m + n * n); MODES.push([m, n]); } }
 // Every place rings at a whole multiple of the Schumann fundamental (7.83 Hz). Plate modes rise with m² + n²;
 // the lowest one lands on the 14th multiple, 110 Hz.
 export const FIELD_HZ = 7.83;
