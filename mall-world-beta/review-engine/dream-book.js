@@ -17,6 +17,8 @@ const PAGES = [
   ['tooth', 'A key that fits no lock', 'It lets you notice what was already there.', s => s.key],
   ['019', 'Chamber 019', 'Not on any map you were given.', s => s.door019],
   ['teeth', 'The doors were only ever listening', 'Each one carries a signature. So do you.', s => s.heard],
+  ['lower', 'The floor that is not listed', 'Amber light, wooden rails, everything still on the shelves. You have been here before.', s => s.lower],
+  ['exit', 'The exit let you back in', 'It was honest. It only goes one place.', s => s.exits >= 1],
   ['all', 'All the ground you could reach', 'It is quieter now. You can hear farther.', s => s.healed >= 3],
 ];
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
