@@ -10,6 +10,7 @@ import {mountMorning,morningDestinations} from '@mall/dream-morning';
 import {mountStreet,STREET} from '@mall/dream-street';
 import {mountCondo} from '@mall/dream-condo';
 import {updateModels} from '@mall/dream-glb';
+import {mountDriverDoor} from './dream-driver-door.js';
 import {mountAvatar} from '@mall/dream-avatar';
 import {mountPixelPort} from '@mall/dream-pixel-port';
 import {mountKeys} from '@mall/dream-keys';
@@ -76,6 +77,11 @@ const morning=mountMorning({scene,world,player,camera,mobile,travel,pause,enter,
 const street=mountStreet({scene,world,player,mobile,renderer,carModel:coast.carModel,carPaint:coast.carPaint,getPhase:()=>morning.phase});
 const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed});
+const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
+if (new URLSearchParams(location.search).get('playtest') === 'driver-door') {
+  player.pos.set(STREET.carSpot[0] + .5, EYE, STREET.carSpot[1] + 3.3);
+  player.vel.set(0,0,0); player.yaw = .12; player.pitch = 0;
+}
 const dream=mountDreamLoop({scene,renderer,world,travel,room,pause,enter,mobile});
 const resonance=mountResonance({pause,enter,travel,room,unlockStall:()=>world.unlockResonanceStall()});
 const atmosphere=mountAtmosphere({fog:scene.fog,hemi,baseHemi:1.8,reduced:()=>$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});$('enter').addEventListener('click',()=>atmosphere.unlockAudio());
@@ -98,10 +104,10 @@ addEventListener('blur',()=>{release();looking=null});document.addEventListener(
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);port.resize();if(studioFramed)frameCharacters()});
 document.addEventListener('mousemove',e=>{if(player.locked&&(e.movementX||e.movementY))studioFramed=false});
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving)player.update(dt);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);street.update(dt,clock.elapsedTime,amount,active,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);avatar.update(dt,active,quiet);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);street.update(dt,clock.elapsedTime,amount,active,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);driverDoor.update(dt,active);avatar.update(dt,active,quiet);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});
