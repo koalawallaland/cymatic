@@ -226,7 +226,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const goOut = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
   const goIn = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
   function finish(task) {
-    done.add(task.id); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
+    done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
     if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .8; }
@@ -240,11 +240,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     if (audio()) for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + .4 + i * .9, 5 - i * .9, .05, 'sine');   // the field speaks through the AM radio first
   }
   const open = t => !done.has(t.id) && (t.after ?? []).every(a => done.has(a));
+  const hooks = [];   // other modules add things to do here: ctx => ({ label, run }) or null
   let shownStrip = '';
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
+    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
@@ -326,6 +327,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         const carAt = street ? street.carSpot : [CX - 4, 4.3];
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
+      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (a && !act) act = a; }
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
       use.hidden = !(active && act); if (act) use.textContent = (mobile ? '' : 'E · ') + act.label;
       if (performance.now() > saidUntil) said.style.opacity = 0;
