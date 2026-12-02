@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8ebfa">
+<meta name="description" content="Cymatic Microlab research notebook and interactive reduced model of tissue bioelectricity.">
+<title>MORPHOSPACE / 001 · Cymatic Microlab</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="notebook.css">
+<script type="module" src="notebook.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a href="../cell-3d/">← Cell 3D microscope</a>
+  <span>Cymatic Microlab</span>
+</header>
+<main>
+  <header class="mast">
+    <p class="eyebrow">Research notebook / 001</p>
+    <h1>Morphospace</h1>
+    <p class="lede">How does a local electrical perturbation spread through a coupled tissue?</p>
+    <p>Explore a numerical model, then follow the evidence from cell migration and animal patterning to specific human trials.</p>
+    <nav aria-label="Notebook sections"><a href="#experiment">Experiment</a><a href="#methods">Model &amp; controls</a><a href="#ledger">Evidence ledger</a><a href="#roadmap">Research roadmap</a></nav>
+  </header>
+
+  <section id="experiment" aria-labelledby="experiment-title">
+    <p class="eyebrow">Interactive experiment</p>
+    <h2 id="experiment-title">Perturb a tissue lattice</h2>
+    <p>Each tile represents one site with a dimensionless voltage proxy. The injury changes local electrical dynamics while the tissue geometry stays fixed. Use these controls for simulation only. Human stimulation is outside the scope of this notebook.</p>
+    <noscript><p>The experiment requires JavaScript. Methods and references are available below.</p></noscript>
+    <div id="instrument" class="instrument" hidden>
+      <figure class="plate">
+        <canvas id="tissue" width="630" height="420" role="img" aria-label="Tissue lattice voltage map, with a ring over the central injury region. Numerical readouts follow."></canvas>
+        <figcaption>
+          <div class="scale"><span>−8</span><span>−1 baseline</span><span>+6</span></div>
+          <div class="gradient"></div>
+          <p>Voltage proxy, fixed scale · ring marks the injury region</p>
+        </figcaption>
+      </figure>
+      <div class="panel">
+        <fieldset>
+          <legend>Run parameters</legend>
+          <p class="small">Changing a model parameter starts a fresh, paused run.</p>
+          <div id="parameters"></div>
+        </fieldset>
+        <label for="speed">Playback speed</label>
+        <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="4">4×</option></select>
+        <div class="actions">
+          <button id="play" class="primary">Run</button><button id="step">Step +0.25</button>
+          <button id="injure">Apply injury</button><button id="reset">Reset run</button>
+        </div>
+        <p id="status" class="small" role="status"></p>
+        <div class="actions"><button id="json">Export run JSON</button><button id="csv">Export traces CSV</button></div>
+      </div>
+      <figure class="traces">
+        <figcaption><strong>Voltage traces</strong> <span class="small">0–60 model time units, sample interval 0.25</span></figcaption>
+        <div id="plots"></div>
+        <dl class="readout" id="readout"></dl>
+      </figure>
+    </div>
+  </section>
+
+  <section id="methods">
+    <p class="eyebrow">Model &amp; controls</p>
+    <h2>What the solver computes</h2>
+    <p>A 42 × 28 lattice starts uniformly at V = −1. Forward Euler advances a nearest-neighbor, no-flux model using Δt = 0.05 model units. Missing neighbors contribute zero flux. All states, rates and times use model units.</p>
+    <p class="equation">dVᵢ/dt = −(0.15 + g)(Vᵢ + 1) + D Σⱼ(Vⱼ − Vᵢ) − 1.4 a Mᵢ Vᵢ + F(2xᵢ/41 − 1)</p>
+    <p>Channel activity <i>g</i> is a lumped relaxation rate toward baseline. Gap-junction coupling <i>D</i> exchanges the proxy between four neighbors. The horizontal field <i>F</i> is an imposed drive term. Injury sets amplitude <i>a</i> in a fixed disk <i>M</i> of radius four lattice sites and drives that region toward zero. Amplitude decays exponentially at rate 0.22 by assumption. There are no ion concentrations, cell movement, tissue growth or biological repair endpoints.</p>
+    <p>BETSE is a separate, published finite-volume multiphysics engine that tracks ionic concentrations and transport across cellular compartments. The paper benchmarks selected scenarios. MORPHOSPACE uses its own reduced equation without biological calibration. <a href="https://github.com/betsee/betse">BETSE source and installation</a> · <a href="https://doi.org/10.3389/fbioe.2016.00055">Pietak &amp; Levin (2016)</a></p>
+    <h3>Controls and falsification</h3>
+    <ul>
+      <li><strong>Null.</strong> Set field and injury strength to zero. The uniform initial lattice must stay flat for all 60 time units.</li>
+      <li><strong>Propagation.</strong> Hold field at zero and apply injury at step 0 with coupling at zero. Sites outside the ring must remain at baseline. Repeat with coupling above zero to test spatial spread.</li>
+      <li><strong>Polarity.</strong> Run without injury, then reverse only the field. The right-minus-left edge mean must reverse sign at identical steps. A failure in these controls indicates a model or implementation error.</li>
+      <li><strong>Recovery.</strong> Compare the center trace at matched steps across channel rates. Relaxation is built into the equation. Testing whether real tissue behaves similarly requires independently measured voltage trajectories and a predefined error threshold.</li>
+    </ul>
+    <p>JSON records the solver version, constants, parameters, injury events by integer step, traces and final grid. To replay, start from the recorded parameters, apply events before advancing their recorded step, then advance through the recorded final step. Playback speed changes wall-clock pacing only.</p>
+  </section>
+
+  <section id="ledger">
+    <p class="eyebrow">Evidence ledger · 2 December 2026</p>
+    <h2>Studies, interpretations and claims</h2>
+    <div class="ledger">
+      <article><p class="kind">Company claim</p><h3>Phase Labs</h3><p>Phase describes its goal as building bioelectronic interfaces for human regeneration and enhancement. Founder Juan Ebrath proposes using membrane voltage and ion flow to influence cells. The cited company materials establish the stated program. Product-specific efficacy requires clinical data on that device and indication.</p><a href="https://www.phaselabs.bio/">Phase Labs</a> · <a href="https://www.jpge.space/">Ebrath’s research statement</a></article>
+      <article><p class="kind">Demonstrated · animal models</p><h3>Developmental bioelectricity</h3><p>Pai and colleagues perturbed voltage patterns in Xenopus embryos and observed altered eye development, including ectopic eye tissue. Oviedo and colleagues found that neural and gap-junction-dependent cues help determine head–tail polarity in regenerating planarians. Persistent anatomical states motivate a testable memory hypothesis. These outcomes have organism-, tissue- and stage-specific boundaries.</p><a href="https://journals.biologists.com/dev/article-pdf/139/2/313/1160014/313.pdf">Pai et al. (2012)</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2823934/">Oviedo et al. (2010)</a></article>
+      <article><p class="kind">Demonstrated · cell and tissue experiments</p><h3>Electrotaxis</h3><p>Zhao and colleagues observed directional migration in applied fields and used pathway perturbations to implicate PI3Kγ and PTEN. Directional migration is a distinct endpoint from wound closure or anatomical regeneration.</p><a href="https://www.nature.com/articles/nature04925">Zhao et al. (2006)</a></article>
+      <article><p class="kind">Human trial · indication-specific</p><h3>Electrical stimulation and pressure ulcers</h3><p>A 49-patient sham-controlled trial reported greater pressure-ulcer area reduction with adjunctive electrical stimulation and standard care. Surface area reduction and complete closure are different endpoints. This trial tested its own protocol and device.</p><a href="https://pubmed.ncbi.nlm.nih.gov/27632442/">Polak et al. (2016)</a></article>
+      <article><p class="kind">Human trial · null result</p><h3>Ultrasound and fracture healing</h3><p>Ultrasound delivers mechanical energy. The 501-person sham-controlled TRUST trial found that low-intensity pulsed ultrasound after tibial fracture fixation did not improve functional recovery or accelerate radiographic healing in that setting.</p><a href="https://www.bmj.com/content/355/bmj.i5351">TRUST investigators (2016)</a></article>
+      <article><p class="kind">Human trials · protocol-specific</p><h3>Photobiomodulation</h3><p>Photobiomodulation delivers light. Antunes and colleagues reported less severe oral mucositis with their preventive laser protocol during head and neck chemoradiation. A separate randomized trial reported no preventive benefit under its protocol. Record population, optical protocol and endpoint before generalizing.</p><a href="https://pubmed.ncbi.nlm.nih.gov/24044799/">Antunes et al. (2013)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/32544269/">Independent randomized trial (2020)</a></article>
+      <article><p class="kind">Vendor method · measurement claim</p><h3>Biofield Imaging (BFI)</h3><p>The vendor describes camera capture followed by filtering of light intensity. Pseudocolor maps pixel values. Inferring volts or electric field units requires an independently calibrated transducer and a validated mapping under controlled conditions. Lighting, exposure, reflections and processing can all produce spatial patterns.</p><a href="https://www.biofieldimaging.com/about-biofield-imaging.html">BFI vendor method</a></article>
+      <article><p class="kind">Published computational method</p><h3>BETSE</h3><p>A published multiphysics framework for modeling bioelectric tissue dynamics. Each biological use requires its own parameter justification and validation dataset.</p><a href="https://doi.org/10.3389/fbioe.2016.00055">Pietak &amp; Levin (2016)</a> · <a href="https://github.com/betsee/betse">Engine source</a></article>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <p class="eyebrow">Research roadmap</p>
+    <h2>From simulation to measurement</h2>
+    <ol>
+      <li><strong>Verify the numerical baseline.</strong> Archive matched null, injury, uncoupled and polarity-reversal runs. Compare center trajectories and edge differences at matched time points. Repeat with half the time step in an offline check and report numerical error before interpreting subtle effects.</li>
+      <li><strong>Benchmark against a published model.</strong> Reproduce a published BETSE example in the Python engine. Compare direction, spatial extent and relaxation with this lattice after documenting normalization. Reserve an independent dataset to evaluate any fitted model.</li>
+      <li><strong>Separate optical processing from voltage sensing.</strong> Use synthetic images and inert targets to test the image pipeline. Lock exposure and lighting, retain raw frames, randomize labels and compare blank scenes, reference targets and repeated sessions. If the effect follows illumination or persists on a matched inert target, specificity fails. Voltage-sensitive microscopy instead requires a voltage-responsive reporter, independent calibration and checks for motion, bleaching and expression effects. <a href="https://www.nature.com/articles/nn.3709">St-Pierre et al. (2014)</a></li>
+      <li><strong>Define the biological claim before testing it.</strong> Predefine the endpoint, expected direction, minimum effect, sample exclusions and uncertainty analysis. For a migration claim, use blinded trajectory scoring, sham and polarity reversal, with checks for heating and drift. A comparable sham effect or failure to reverse when reversal is predicted weakens the directional explanation. Reserve human work for appropriately approved clinical research.</li>
+    </ol>
+  </section>
+  <footer><a href="../cell-3d/">← Cymatic Microlab</a> · MORPHOSPACE / 001</footer>
+</main>
+</body>
+</html>
