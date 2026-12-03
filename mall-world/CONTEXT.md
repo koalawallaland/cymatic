@@ -4,6 +4,8 @@ One file that replaces reading the old chats. Written 2026-12-02 from every Mall
 
 Start of every chat: read `STATUS.md`, then this. End of every chat: update `STATUS.md`.
 
+**Current direction (2 Dec 2026, evening): cut, don't add.** One path through the game comes before every other system below. Read `ONE-PATH.md`. Most of the features listed in this file are parked until that path plays well; they are kept here so they are not lost, not because they are next.
+
 ## The game
 
 - A pastel Y3K magical-girl mall with Orwellian dread underneath. Post-apocalyptic, post-conscious-AI.
@@ -11,7 +13,7 @@ Start of every chat: read `STATUS.md`, then this. End of every chat: update `STA
 - Theme: "The machine knows you better than you know yourself. Prove it wrong."
 - The surveillance company in the fiction is SEER.
 - Tone references KT gave: Needy Streamer Overload, Bee and PuppyCat, Adventure Time, Sailor Moon, Terminator. Astra's rule: the interface stays adorable even when the world is deeply wrong. A little pink error window is more disturbing than a horror interface.
-- Two releases planned: a free browser mini and a full Steam version. The Roblox place is the build and test bed and the canonical build.
+- Two releases planned: a free browser mini and a full Steam version.
 
 ## Decisions KT has made
 
@@ -23,7 +25,8 @@ Start of every chat: read `STATUS.md`, then this. End of every chat: update `STA
 - Sound, frequency and sonar maps. Navigation by fields, light, sound and resonance.
 - Cyberdecks, restoring power, contacting deceased engineers for real mechanical knowledge and patents.
 - Rhythm games that teach hyperpop and angelcore.
-- Roblox "Mall World CRYNET" is the one canonical build (2026-12-01). Carry pieces into it one at a time. No new renditions.
+- The web beta (`mall-world-beta/`) is the working build. Roblox "Mall World CRYNET" is the only Roblox build and receives the path after KT has played it. No new renditions.
+- Astra's guidance for the path: nostalgic before threatening; no new systems, no exposition dump, no jumpscares, no reward notifications; express Resonance and Insanity through sound, architecture and behaviour, not meters. "Make the player miss the morning."
 - Nothing merges or publishes without KT's go-ahead. KT plays it on her own device first.
 - Claude and Astra never edit the same file. Words are Astra's. Roblox implementation, geometry, vehicles, HUD and assets are Claude's.
 
