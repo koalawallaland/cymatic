@@ -1,7 +1,21 @@
 # Mall World: status and ownership
 
-Updated 2026-12-02 (evening). Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
+Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
+
+## Locked, with an 8-bit preview · 2026-12-03 (KT's decision; built by Claude)
+
+KT: "I want the current versions on the site locked for now and a preview 8bit version only." She chose: hidden from visitors, and a short teaser.
+
+- **Locked pages:** `mall-world/index.html`, `mall-world/classic.html`, `mall-world-beta/index.html`, `mall-world-beta/classic.html`, `mall-world-home/index.html`. Each loads `mall-world/lock.js` first. A visitor is sent to `mall-world/locked.html`, which offers the preview.
+- **KT's way in:** open any locked page once with `?key=<her key>`; that browser stays unlocked. `?lock` puts the lock back. The key is not in this repo (only its hash is). Ask KT for it. Do not write it in a file, a PR or a commit.
+- **It is a soft lock.** The site is public, so the files are still reachable. Local servers (`localhost`, `127.0.0.1`) are never locked, so `tests/playthrough.py` runs as before.
+- **The preview:** `mall-world/preview.html`, live at koalawallaland.github.io/cymatic/mall-world/preview.html. It is the same game files, untouched. `preview.js` runs first and, from outside the engine: keeps nothing (every visit starts at the morning and KT's real save is never read or written), fixes the look to 8-bit, removes the Look switch, the P key, "show all controls" and the shortcuts for later systems, and ends on a "More soon." card 7 seconds after the morning is over. The preview is the morning and the event only.
+- **`preview.html` is generated.** After any change to `index.html`, run `python3 mall-world/tests/make-preview.py`. `tests/mall-world-lock.test.mjs` fails if the two are out of step.
+- **Checked:** `npm test`; `mall-world/tests/preview.py` (lock, key, whole preview from Begin to the end card, at phone size, headless); `mall-world/tests/playthrough.py` still passes. **Not checked:** a real device, and sound by ear.
+- **Not locked:** `archive.html`, `konpira.html`, `gateway-notebook.html` (they are not the game). The home page still links to `mall-world/`, which now lands on the locked screen.
+- Words on the locked screen, the preview's first card and the end card are Claude's placeholders for Astra.
+- **To unlock later:** remove the `lock.js` script tag from the five pages. Nothing else was changed in them.
 
 ## Where the work is now (2 Dec 2026, evening): the one path
 
