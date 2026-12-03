@@ -51,12 +51,12 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         inner.rotation.z = Math.sin(phase) * .07 * moveAmt; inner.rotation.y = Math.sin(phase) * .09 * moveAmt; // hip roll and shoulder twist, alternating with each step
         inner.scale.set(1 + (1 - land) * .012 * moveAmt, 1 - (1 - land) * .02 * moveAmt, 1 + (1 - land) * .012 * moveAmt); }   // a little squash as the foot lands
       // Camera: orbit her head with the same yaw and pitch the first-person view uses.
-      const pitch = Math.max(-.55, Math.min(1.1, -player.pitch + .12)), cp = Math.cos(pitch), bx = Math.sin(player.yaw), bz = Math.cos(player.yaw);
+      const tall = innerHeight > innerWidth * 1.15, pitch = Math.max(-.55, Math.min(1.1, -player.pitch + (tall ? .3 : .12))), cp = Math.cos(pitch), bx = Math.sin(player.yaw), bz = Math.cos(player.yaw);
       const free = clear(player.pos.x, player.pos.z, bx, bz, CAM_DIST * cp); camDist += (Math.min(CAM_DIST, free / Math.max(.25, cp)) - camDist) * (1 - Math.exp(-(free < camDist * cp ? 30 : 5) * dt));
       const side = mobile ? 0 : .35 * Math.min(1, camDist / CAM_DIST);
       const y = Math.max(.35, Math.min(2.75, HEAD + Math.sin(pitch) * camDist));
       camera.position.set(player.pos.x + bx * cp * camDist + bz * side, y, player.pos.z + bz * cp * camDist - bx * side);
-      camera.lookAt(player.pos.x + bz * side * .6 - bx * 1.2, HEAD - Math.sin(pitch) * .6, player.pos.z - bx * side * .6 - bz * 1.2);
+      camera.lookAt(player.pos.x + bz * side * .6 - bx * 1.2, HEAD - Math.sin(pitch) * .6 - (tall ? .25 : 0), player.pos.z - bx * side * .6 - bz * 1.2);   // on a tall phone screen, look down a little so the frame is her and the floor, not the ceiling
     },
   };
 }

@@ -8,16 +8,17 @@ export function mountQuiet({ morning, depths, mobile }) {
   body.mw-quiet #hud,body.mw-quiet #dream-hud,body.mw-quiet #sig,body.mw-quiet #chatwin,body.mw-quiet #pd-dock,body.mw-quiet #atmosphere,
   body.mw-quiet #book-toast,body.mw-quiet #thread,body.mw-quiet #field-pulse,body.mw-quiet #field-stats,body.mw-quiet #credits,
   body.mw-quiet #drone-prompt,body.mw-quiet #drone-toast,body.mw-quiet #cam-tag,body.mw-quiet #alert-vig,body.mw-quiet #mode-setting,body.mw-quiet #view-mode{display:none!important}
-  body.mw-quiet #objective{top:max(18px,env(safe-area-inset-top));background:none;border:0;width:min(520px,70vw);font:italic 14px/1.45 Georgia,serif;color:#fff6eecc;text-shadow:0 1px 8px #000d}
+  body.mw-quiet #objective{top:max(18px,env(safe-area-inset-top));width:auto;max-width:min(520px,70vw);padding:6px 14px;border:0;border-radius:99px;background:#17121f8c;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:italic 14px/1.45 Georgia,serif;color:#fff6ee;text-shadow:0 1px 3px #0009}
   body.mw-quiet #objective small{display:none}
-  body.mw-quiet #zone{opacity:.5;background:none;border:0}
+  body.mw-quiet:has(#bloom:not([hidden])) #objective,body.mw-quiet:has(dialog[open]) #objective{display:none}
+  body.mw-quiet #zone{opacity:.85;background:#17121f66;border:0;color:#fff6ee}
   body.mw-quiet #said.denpa{font:15px/1.5 Georgia,serif;letter-spacing:0}body.mw-quiet #said.denpa span{background:none;padding:0;text-shadow:0 1px 6px #000,0 0 14px #000a}
   #quiet-bar{position:fixed;z-index:7;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px}
   body:not(.mw-quiet) #quiet-bar{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
   #quiet-bar button{width:38px;height:38px;border-radius:50%;border:1px solid #fff3;background:#0e0b14aa;color:#fff9;font:15px/1 ui-sans-serif,system-ui;cursor:pointer;padding:0}
   #quiet-bar button:hover,#quiet-bar button:focus-visible{color:#fff;border-color:#fff9}#quiet-bar button[hidden]{display:none}
   @media not (pointer:coarse){body.mw-quiet #quiet-bar{opacity:.35;transition:opacity .2s}body.mw-quiet #quiet-bar:hover,body.mw-quiet #quiet-bar:focus-within{opacity:1}}
-  @media (pointer:coarse){body.mw-quiet #objective{font-size:12px;width:min(300px,78vw);top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}`;
+  @media (pointer:coarse){body.mw-quiet #objective{font-size:12.5px;border-radius:14px;max-width:min(300px,78vw);top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}`;
   document.head.append(css);
   const bar = document.createElement('div'); bar.id = 'quiet-bar';
   const mk = (text, label, run) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', e => { e.stopPropagation(); run(); b.blur(); }); bar.append(b); return b; };

@@ -71,9 +71,13 @@ export function mountBloom({ scene, player, morning, keys, positions, field = nu
   }
   addEventListener('mallworld:note', e => {
     if (!open || open.p >= 1) return; const t = performance.now() / 1000, right = e.detail.index === open.def.pad;
-    if (right) { const inTime = t - lastNote > .35; open.p = Math.min(1, open.p + (inTime ? .07 : .02) * ((window.MallWorldState?.gear ?? {}).feed ?? 1));   // a good crystal in the instrument feeds them faster pulse = 1; lastNote = t; save();   // steady feeding grows them; mashing barely does
-      if (open.p >= 1) { el.classList.add('done'); morning.say(open.def.done, 7); field?.calm(); field?.post('FIELD', 'A PATCH OF GROUND IS HELD.'); for (const [i, n] of [1, 1.5, 2].entries()) morning.sound.tone(e.detail.hz * n, morning.sound.now + .2 + i * .25, 2.2, .04, 'sine'); } }
-    else { wrong = .6; open.p = Math.max(0, open.p - .015); }
+    const now = morning.sound.now, away = Math.abs(e.detail.index - open.def.pad);
+    if (right) { const inTime = t - lastNote > .35; open.p = Math.min(1, open.p + (inTime ? .07 : .02) * ((window.MallWorldState?.gear ?? {}).feed ?? 1));   // a good crystal in the instrument feeds them faster
+      pulse = 1; lastNote = t; save();                                                                    // steady feeding grows them; mashing barely does
+      morning.sound.tone(e.detail.hz, now + .01, 2.6, .05, 'sine');                                        // the ground answers in unison: one clean note, held
+      if (open.p >= 1) { el.classList.add('done'); morning.say(open.def.done, 7); field?.calm(); field?.post('FIELD', 'A PATCH OF GROUND IS HELD.'); morning.sound.tone(e.detail.hz * 2, now + .9, 3.2, .03, 'sine'); } }   // a soft octave above, then silence. No chime.
+    else { wrong = .6; open.p = Math.max(0, open.p - .015);
+      morning.sound.tone(e.detail.hz + away * 4, now + .01, 1.5, .06, 'sine'); }                           // the ground answers out of tune: it beats against your note, faster the farther you are from the right one
   });
 
   morning.hooks.push(({ dist }) => {
@@ -82,17 +86,21 @@ export function mountBloom({ scene, player, morning, keys, positions, field = nu
     return null;
   });
 
+  const HZ = [14, 21, 28, 35, 42, 56].map(n => 7.83 * n); let hum = null;
+  const humOf = () => { if (hum) return hum; const ac = morning.sound.ctx; if (!ac) return null; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; g.gain.value = 0; o.connect(g).connect(ac.destination); o.start(); return hum = { ac, o, g }; };
   return {
     patches, get healed() { return patches.filter(p => p.p >= 1).length; }, show, close,
     update(dt, time, quiet) {
       const limbo = morning.phase === 'limbo'; pulse = Math.max(0, pulse - dt * 2.5); wrong = Math.max(0, wrong - dt);
+      { let near = null, nd = 9; if (limbo) for (const q of patches) { const d = Math.hypot(player.pos.x - q.x, player.pos.z - q.z); if (q.p < 1 && d < nd) { near = q; nd = d; } }
+        const h = near || hum ? humOf() : null; if (h) { const t = h.ac.currentTime; if (near) { h.o.frequency.setTargetAtTime(HZ[near.def.pad] * (1 + Math.sin(time * 5.3 + near.x) * .012 * (1 - near.p)), t, .05); h.g.gain.setTargetAtTime(.035 * (1 - nd / 9) * (1 - near.p * .6), t, .4); } else h.g.gain.setTargetAtTime(0, t, 1.2); } }
       for (const patch of patches) { patch.g.visible = limbo; if (!limbo) continue; const p = patch.p;
         patch.bad.material.opacity = (1 - p) * (quiet ? .3 : .26 + Math.sin(time * 3 + patch.x) * .08); patch.good.material.opacity = p * .4;
         for (const m of patch.motes) { m.visible = p < 1; const a = m.userData.a + (quiet ? 0 : time * .4); m.position.set(Math.cos(a) * m.userData.r, .25 + Math.sin(time + m.userData.a) * .12 + .3, Math.sin(a) * m.userData.r); }
         patch.beam.visible = p < 1 && !!field?.state.sight;                            // in a greyout you can see where the ground is hurt, from anywhere
         patch.sprouts.forEach((s, i) => s.scale.setScalar(Math.max(0, Math.min(1, p * 1.6 - i * .09)))); }
       if (open) { if (Math.hypot(player.pos.x - open.x, player.pos.z - open.z) > 4) close(); else { bar.style.width = Math.round(open.p * 100) + '%';
-          el.querySelector('.hint').textContent = open.p >= 1 ? BLOOM_COPY.healed : open.p > 0 ? `growing · pad ${open.def.pad + 1} · keep time` : 'one note feeds them. the hail nearby knows which.';
+          el.querySelector('.hint').textContent = open.p >= 1 ? BLOOM_COPY.healed : open.p > 0 ? `growing · pad ${open.def.pad + 1} · keep time` : 'one note feeds them. the wrong ones shake. listen for the one that holds still.';
           if ((drawT -= dt) < 0) { drawT = quiet ? .4 : .07; draw(time, open); } } }
     },
   };
