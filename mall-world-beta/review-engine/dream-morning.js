@@ -241,8 +241,10 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
-  const goOut = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
-  const goIn = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
+  const outside = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
+  const inside = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
+  let lobby = null;   // dream-lobby.js (3 Dec 2026): between the flat and the street there is a lobby and a lift, as in KT's building
+  const goOut = () => lobby ? lobby.down() : outside(), goIn = () => lobby ? lobby.up() : inside();
   function finish(task) {
     done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
@@ -263,6 +265,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   if (phase === 'day') travel('condo');
   return {
+    outside, inside, set lobby(l) { lobby = l; },
     get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;

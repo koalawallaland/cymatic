@@ -25,7 +25,8 @@ import {mountCrystals} from '@mall/dream-crystals';
 import {mountBook} from '@mall/dream-book';
 import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
-import {mountChip} from './dream-chip.js?v=live30';   // relative, so a stale import map can never break the page
+import {mountChip} from './dream-chip.js?v=live31';
+import {mountLobby} from './dream-lobby.js?v=live31';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
 Object.assign(destinations,workshopDestinations);
@@ -112,12 +113,13 @@ const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,en
 const quietFrame=mountQuiet({morning,depths,mobile});
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths});
 const chip=mountChip({morning,modes,player});
+const lobby=mountLobby({scene,world,player,morning});
 const deck=mountDeck({morning,field,modes,objective:()=>modes.objective(),mobile,pause,enter,player,read:()=>({heard:dentition.heard,key:dentition.key,door019:dentition.door,healed:bloom.healed,lower:depths.arrived})});
 const sequences=mountSequences({port,modes,morning,dentition,player,mobile});
 const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning.step,slipping:field.slipping,lucid:field.lucid,sight:field.state.sight,bpm:field.state.bpm,res:field.state.resonance,workshopDoor:workshop.door,built:workshop.built,hail:hail.cut,healed:bloom.healed,crystals:crystals.items.length,key:dentition.key,door019:dentition.door,heard:dentition.heard,lower:depths.arrived,exits:depths.exits,ended:depths.ended,place:$('zone')?.textContent||''})});
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={chip,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo};
+if(new URLSearchParams(location.search).has('debug'))window.__t={chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -140,7 +142,7 @@ const reduced=$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: red
 const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
 light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);street.update(dt,clock.elapsedTime,amount,active,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);avatar.update(dt,active,quiet);modes.update(active);sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);avatar.update(dt,active,quiet);modes.update(active);sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});
