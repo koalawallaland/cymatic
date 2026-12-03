@@ -7,20 +7,20 @@
 const n = v => (v == null ? 0 : typeof v === 'object' ? (v.size ?? v.length ?? Object.keys(v).length) : +v || 0);
 const MODES = ['cycle', '3d', '8bit'], LABEL = { cycle: 'Cycle', '3d': '3D', '8bit': '8-bit' };
 
-export const OBJECTIVES = {   // [ph]
-  day: 'Get through the morning. The kettle, the news, the door.',
-  event: 'Get down. Stay with the signal.',
-  contact: 'Tune the radio until the three tones have a floor under them.',
+export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2026); the rest are still [ph]
+  day: 'Boba first. Then coffee. Then everything else.',
+  event: 'Stay low. I can still hear something.',
+  contact: 'Three notes. Find the one underneath them.',
   parts: 'The machines do not give you what you want first. Pull all three.',
   wire: 'Wire the car in through its small battery.',
   powered: 'One lamp is enough. Read the card on your Pomera.',
-  ground: 'Restore the ground. Play the notes at a poisoned patch (K).',
+  ground: 'Play it back. Hold the ground steady.',
   tooth: 'The tooth is silent until the ground is healed. Fit the receiver to it.',
   door: 'Find the door that is not on the atlas. Play the tooth\'s signature.',
   chamber: 'Chamber 019. Read all five teeth.',
   done: 'Teeth do not grant access. Keep listening.',
-  lift: 'There is an elevator by your front door. It was not there this morning.',
-  listen: 'The ground outside your door is humming.',
+  lift: "There's a second lift outside my building. It wasn't there this morning.",
+  listen: 'Something under the pavement is humming.',
 };
 
 const quietPath = () => document.body.classList.contains('mw-quiet');
