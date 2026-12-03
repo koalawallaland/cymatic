@@ -126,3 +126,10 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 
 - New module `review-engine/dream-chip.js` (`@mall/dream-chip`): an original five-step square-wave figure built from the game's own four notes, played only while the picture is 8-bit (`body.pixel-dream`), at a volume that follows `modes.amount`, through the morning's master gain. Silent in the ordinary morning, on the hidden floors (they have their own music), while a patch card or a dialog is open.
 - Import map bumped to `live26`. Playthrough has three new sound checks. Nobody has listened to it yet.
+
+## 3 Dec 2026 update: dusk street (branch `feat/dusk-street`)
+
+- `dream-street.js` has a dusk state: violet-to-coral sky, neon tubes over every shop sign in three colours (magenta, teal, coral) with their glow smeared across wet pavement, a glossier road, cool white lamps, warmer lit windows, and one big rooftop sign across from KT's door ("ALWAYS OPEN" under a ring). Exposure drops while it is on; neon is not tone-mapped so it stays bright.
+- When: in limbo once the ground is held (`bloom.healed >= 1`), when the look returns to 3D. `?dusk` forces it for previewing. This placement is Claude's choice and needs KT's and Astra's yes.
+- Import map `live27` (dream-street moved off `kt-walk1`). Playthrough 75 checks incl. two dusk checks. Rendered headless only; not seen on a phone.
+- Also on 3 Dec: `preview.html` had its own import map and broke when `dream-chip` shipped (fixed in cdc303d); `main.js` now imports `dream-chip` by relative path. Any new module must be added to BOTH `index.html` and `preview.html`.
