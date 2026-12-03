@@ -27,7 +27,8 @@ export function mountKeys({ morning, player, mobile }) {
   btn.onclick = toggle;
   addEventListener('keydown', e => { if (e.repeat || document.querySelector('dialog[open]') || e.target.matches?.('input,textarea,select')) return;
     if (e.code === 'KeyK') toggle(); else if (!panel.hidden && /^Digit[1-6]$/.test(e.code)) play(+e.code.slice(5) - 1); });
-  return {
+  const hide = () => { if (!panel.hidden) toggle(); }; addEventListener('mallworld:hush', hide);   // put the instrument away for title cards and when you leave a patch
+  return { hide,
     play, get open() { return !panel.hidden; }, show() { if (panel.hidden) toggle(); },
     addLock(lock) { locks.push(lock); return lock; },            // { at:[x,z], seq:[multiples], open:()=>bool, onOpen:()=>void, range?, hint? }
     update() { if (panel.hidden) return; const near = locks.find(l => !l.open() && Math.hypot(player.pos.x - l.at[0], player.pos.z - l.at[1]) <= (l.range ?? 3) * ((window.MallWorldState?.gear ?? {}).reach ?? 1)); hint.textContent = near ? (near.hint ?? 'something here is listening') : ''; },

@@ -11,6 +11,10 @@ export const SEQUENCES = {
     title: 'LISTEN', sub: '7.83 HZ · THE INSTRUMENT IS NOT THE SOURCE',
     lines: [['░░░', ['count the intervals between the disturbances', 'every time you listen, the picture gives a little']]],
   },
+  keep: {   // the elevator goes down (words by Astra, 2 Dec 2026)
+    title: 'THE THINGS WE KEEP', sub: '',
+    lines: [['KT', ['I remember this place.', "I don't remember being here.", 'There is a difference.']]],
+  },
   door019: {   // the tooth opens the door that is not on the atlas
     title: 'DOOR 019', sub: 'THE DOORS WERE ONLY EVER LISTENING',
     lines: [['h.', ['teeth do not grant access', 'each one carries a signature. the doors were only ever listening for one']], ['KT', ['Then somebody built the locks to listen for us.']]],
@@ -33,7 +37,7 @@ export function mountSequences({ port, modes, morning, dentition, player, mobile
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   function play(id, force = false) {
     const s = SEQUENCES[id]; if (!s || (!force && done.has(id))) return; if (playing) { if (!queue.includes(id)) queue.push(id); return; }
-    done.add(id); playing = id; player.frozen = true; player.keys?.clear?.(); player.touchInput = null; modes.hold(40);
+    done.add(id); playing = id; dispatchEvent(new Event('mallworld:hush')); player.frozen = true; player.keys?.clear?.(); player.touchInput = null; modes.hold(40);
     $t.textContent = ''; $s.textContent = ''; el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
     let i = 0; const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const type = () => { $t.textContent = s.title.slice(0, ++i); if (i < s.title.length) later(reduced ? 0 : 55, type); else { $s.textContent = s.sub; later(1600, hideCard); } }; later(500, type);
@@ -45,6 +49,7 @@ export function mountSequences({ port, modes, morning, dentition, player, mobile
   el.addEventListener('pointerdown', skip); addEventListener('keydown', e => { if (!el.hidden && playing && e.code !== 'KeyP') skip(); });
   // ---- Triggers ----
   addEventListener('mallworld:note', () => play('firstlisten'));
+  addEventListener('mallworld:descent', () => play('keep'));
   let lastPhase = morning.phase, door = !!dentition.door;
   return {
     play: id => play(id, true), get playing() { return playing; }, ids: Object.keys(SEQUENCES),

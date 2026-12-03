@@ -84,7 +84,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
   };
 
   return {
-    get setting() { return setting; }, get pixel() { return pixelOn; }, hold, objective,
+    get setting() { return setting; }, get pixel() { return pixelOn; }, get amount() { return port.pixel?.amount ?? (pixelOn ? 1 : 0); }, hold, objective,
     update(active) {
       if (!active) return;
       const now = performance.now(), ph = morning.phase;
@@ -97,8 +97,23 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
       if (healed > seen.healed) { restoreUntil = now + 20000; holdUntil = 0; }   // healed ground can be seen again, properly
       seen.healed = healed; seen.slipping = slipping;
       const inChamber = /019/.test(where());
-      let want = setting === '8bit' ? true : setting === '3d' ? false : (now < holdUntil || inChamber);
+      let want = setting === '8bit' ? true : setting === '3d' ? false : (now < holdUntil || inChamber), amt = want ? 1 : 0;
+      // Chapter I (Astra, 2 Dec 2026): "3D is the world as it exists. 8-bit is the world as it is remembered. Sometimes,
+      // memory contains places that reality doesn't." Story events decide the look here, not elapsed seconds.
+      if (setting === 'cycle' && depths && quietPath() && !depths.next) {
+        const w = depths.where();
+        if (ph === 'day') amt = 0;                                                                   // the ordinary morning
+        else if (ph === 'event') amt = reduced() ? 0 : (Math.sin(Math.floor(now / 90) * 12.9898) * 43758.5453 % 1 + 1) % 1 < .16 ? 1 : 0;   // the picture breaks up in flashes
+        else if (inChamber) amt = 1;
+        else if (w === 'cab') amt = depths.falling ? Math.min(1, depths.falling / 5.5) : 0;          // the loops are real; the descent is where it gives way
+        else if (w === 'top') amt = 0;                                                               // the exit hall: abrupt, too crisp
+        else if (w === 'lower') amt = 1;                                                             // the floor between floors is a remembered place
+        else if (healed >= 1) amt = 0;                                                               // held ground can be seen properly
+        else amt = 1 - Math.max(0, ...(bloom.patches ?? []).map(q => q.p || 0));                     // limbo is remembered until the ground resolves it
+        want = amt >= .5;
+      }
       apply(want);
+      if (port.pixel) { port.pixel.amount = amt; port.pixel.enabled = amt > 0; document.body.classList.toggle('pixel-dream', amt > 0); }
       const text = objective(); if (objText.textContent !== text) objText.textContent = text; card.hidden = !text;
       const m = setting === 'cycle' ? (pixelOn ? 'CYCLE · 8-BIT' : 'CYCLE · 3D') : LABEL[setting].toUpperCase(); if (objMode.textContent !== m) objMode.textContent = m;
       const use = $('use'); reticle.classList.toggle('live', !!use && !use.hidden);

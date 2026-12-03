@@ -7,7 +7,7 @@ export function mountQuiet({ morning, depths, mobile }) {
   const css = document.createElement('style'); css.textContent = `
   body.mw-quiet #hud,body.mw-quiet #dream-hud,body.mw-quiet #sig,body.mw-quiet #chatwin,body.mw-quiet #pd-dock,body.mw-quiet #atmosphere,
   body.mw-quiet #book-toast,body.mw-quiet #thread,body.mw-quiet #field-pulse,body.mw-quiet #field-stats,body.mw-quiet #credits,
-  body.mw-quiet #drone-prompt,body.mw-quiet #drone-toast,body.mw-quiet #cam-tag,body.mw-quiet #alert-vig,body.mw-quiet #mode-setting,body.mw-quiet #view-mode{display:none!important}
+  body.mw-quiet #drone-prompt,body.mw-quiet #drone-toast,body.mw-quiet #cam-tag,body.mw-quiet #alert-vig,body.mw-quiet #view-mode{display:none!important}
   body.mw-quiet #objective{top:max(18px,env(safe-area-inset-top));width:auto;max-width:min(520px,70vw);padding:6px 14px;border:0;border-radius:99px;background:#17121f8c;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:italic 14px/1.45 Georgia,serif;color:#fff6ee;text-shadow:0 1px 3px #0009}
   body.mw-quiet #objective small{display:none}
   body.mw-quiet:has(#bloom:not([hidden])) #objective,body.mw-quiet:has(dialog[open]) #objective{display:none}

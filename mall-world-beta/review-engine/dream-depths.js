@@ -87,8 +87,8 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
     const floor = bus(), cab = bus(), esc = bus(), buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const osc = (hz, type, vol, to) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.value = vol; o.connect(g).connect(to); o.start(); return { o, g }; };
     const noise = (lo, hi, vol, to, loop = true) => { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = buf; n.loop = loop; f.type = 'bandpass'; f.frequency.value = Math.sqrt(lo * hi); f.Q.value = Math.sqrt(lo * hi) / (hi - lo); g.gain.value = vol; n.connect(f).connect(g).connect(to); n.start(); return { n, f, g }; };
-    osc(60, 'sine', .05, floor); osc(120, 'sine', .016, floor); const vent = noise(180, 650, .05, floor), motor = osc(110, 'triangle', .05, cab); osc(60, 'sine', .03, cab); osc(85, 'sine', .06, esc);
-    return A = { ac, out, floor, cab, esc, vent, motor, noise, music: ac.createGain() }; };
+    osc(60, 'sine', .05, floor); osc(120, 'sine', .016, floor); const vent = noise(180, 650, .05, floor), motor = osc(110, 'triangle', .05, cab), motor8 = osc(110, 'square', 0, cab); osc(60, 'sine', .03, cab); osc(85, 'sine', .06, esc);
+    return A = { ac, out, floor, cab, esc, vent, motor, motor8, noise, music: ac.createGain() }; };
   const NOTES = [220, 277, 330, 415, 330, 277, 220, 415, 277, 330], LEN = 6.5;
   const env = t => t < .5 ? t / .5 : Math.exp(-(t - .5) * .75);                            // one soft note: half a second in, a long way out
   let noteI = 0, noteAt = -99, nextNote = 0, cur = null, heldAt = -1, ventT = 0, pulse = [0, 0], musicStop = 0;
@@ -102,7 +102,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
 
   let lastW = '', stillT = 0, riding = 0, cabFrom = 'atrium', chose = false, falling = 0, hush = 0, ducked = false;
   const ding = () => { tone(1320, now() + .02, .5, .04, 'sine'); tone(990, now() + .3, .8, .04, 'sine'); };
-  const descend = () => { st.arrived = true; save(); falling = 0; ducked = false; flash('#ffb65c'); go(LX - 20, LZ, -Math.PI / 2); morning.say(DEPTHS_COPY.arrive, 9); hush = (A ? A.ac.currentTime : 0) + 10; morning.sound.duck(1, 3); };
+  const descend = () => { st.arrived = true; save(); falling = 0; if (A) { const t = A.ac.currentTime; A.motor8.g.gain.cancelScheduledValues(t); A.motor8.g.gain.setValueAtTime(0, t); A.motor.g.gain.cancelScheduledValues(t); A.motor.g.gain.setValueAtTime(.05, t); } ducked = false; flash('#ffb65c'); go(LX - 20, LZ, -Math.PI / 2); morning.say(DEPTHS_COPY.arrive, 9); hush = (A ? A.ac.currentTime : 0) + 10; morning.sound.duck(1, 3); };
   const surface = () => { if (st.origin === 'street') go(HOME[0], HOME[1] + 1.6, Math.PI); else go(AT[0], AT[1] - 1.6, 0); };   // back to the door you came down by
   // ---- the ending (Astra, 2 Dec 2026): after the third time the exit returns you inside, the payphone rings. One sentence. The Book opens. ----
   const ringing = () => st.exits >= 3 && !st.ended;
@@ -137,7 +137,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
     if (w === 'top' && dist(TOP[0] + 3, TOP[1]) < 1.8) return { label: 'Push through the exit', run: () => { st.exits++; save(); cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 2.2; flash('#fff'); go(LX - 12, LZ + 3.4, -Math.PI / 2); morning.say(DEPTHS_COPY.out[Math.min(2, st.exits - 1)], 7); } };
     return null; });
 
-  return { state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, get ended() { return st.ended; }, get next() { return st.next; }, get ringing() { return ringing(); }, get doorShown() { return homeDoor.visible; }, where, descend, get sound() { return A && { floor: A.floor.gain.value, cab: A.cab.gain.value, esc: A.esc.gain.value, note: noteI, held: heldAt, falling }; },
+  return { state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, get ended() { return st.ended; }, get next() { return st.next; }, get ringing() { return ringing(); }, get doorShown() { return homeDoor.visible; }, get falling() { return falling; }, get riding() { return riding; }, get still() { return stillT; }, where, descend, get sound() { return A && { floor: A.floor.gain.value, cab: A.cab.gain.value, esc: A.esc.gain.value, note: noteI, held: heldAt, falling }; },
     update(dt, time, quiet) { const w = where(), limbo = morning.phase === 'limbo';
       cabLight.visible = w === 'cab'; cabLight.intensity = falling ? 6 * Math.max(.15, 1 - falling / 3) : 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14;
       { const z = document.getElementById('zone'); if (z && w) { z.textContent = w === 'cab' ? 'ELEVATOR' : w === 'lower' ? 'LOWER LEVEL · NOT LISTED' : 'EXIT'; z.dataset.over = '1'; } else if (z && z.dataset.over === '1' && lastW) z.dataset.over = '0'; lastW = w; }
@@ -146,10 +146,11 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
       // the elevator only goes down when you stop asking: stand still, press nothing. First everything goes silent, then it moves.
       if (w === 'cab' && limbo && !chose && !falling) { const speed = Math.hypot(player.vel.x, player.vel.z); stillT = speed < .3 ? stillT + dt : 0;
         if (stillT > 2 && !ducked) { ducked = true; morning.sound.duck(0, .5); }                         // silence falls
-        if (stillT > 4.5) { stillT = 0; falling = .001; showFloor('·'); morning.say(DEPTHS_COPY.still, 6); const s = sound(); if (s) { s.motor.o.frequency.cancelScheduledValues(s.ac.currentTime); s.motor.o.frequency.setValueAtTime(110, s.ac.currentTime); s.motor.o.frequency.exponentialRampToValueAtTime(55, s.ac.currentTime + 5.5); } } }
+        if (stillT > 4.5) { stillT = 0; falling = .001; showFloor('·'); morning.say(DEPTHS_COPY.still, 6); dispatchEvent(new Event('mallworld:descent')); const s = sound(); if (s) { const t = s.ac.currentTime; for (const m of [s.motor, s.motor8]) { m.o.frequency.cancelScheduledValues(t); m.o.frequency.setValueAtTime(110, t); m.o.frequency.exponentialRampToValueAtTime(55, t + 6); }
+          s.motor.g.gain.setValueAtTime(.05, t); s.motor.g.gain.linearRampToValueAtTime(0, t + 5); s.motor8.g.gain.setValueAtTime(0, t); s.motor8.g.gain.linearRampToValueAtTime(.018, t + 5); } } }   // the motor becomes an 8-bit copy of itself, same pitch
       else if (w !== 'cab' || chose) stillT = 0;
       if (ducked && stillT <= 2 && !falling && w !== 'lower') { ducked = false; morning.sound.duck(1, .6); }
-      if (falling) { falling += dt; player.vel.set(0, 0, 0); if (falling > 6) { cabFrom = 'lower'; descend(); } }
+      if (falling) { falling += dt; player.vel.set(0, 0, 0); if (falling > 6.5) { cabFrom = 'lower'; descend(); } }
       // buses: what you can hear depends on where you are; nothing at all while the silence holds
       const s = (w || A) && limbo ? sound() : A; if (s) { const t = s.ac.currentTime, silent = w === 'cab' && stillT > 2 && !falling; const hushing = t < hush, musicOff = t < musicStop;
         s.cab.gain.setTargetAtTime(w === 'cab' && !silent ? (falling || chose ? 1 : .25) : 0, t, silent ? .15 : .5);
