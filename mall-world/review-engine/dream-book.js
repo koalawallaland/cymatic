@@ -19,6 +19,7 @@ const PAGES = [
   ['teeth', 'The doors were only ever listening', 'Each one carries a signature. So do you.', s => s.heard],
   ['lower', 'A Floor Between Floors', 'Everything is the color of old honey. Nothing has been put away.', s => s.lower],
   ['exit', 'The Other Side of Inside', "The door works. The world doesn't.", s => s.exits >= 1],
+  ['ch1', 'After Closing', 'I thought I was trying to leave. I think I was being brought somewhere.', s => s.ended],
   ['all', 'All the ground you could reach', 'It is quieter now. You can hear farther.', s => s.healed >= 3],
 ];
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

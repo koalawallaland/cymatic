@@ -19,7 +19,8 @@ export const OBJECTIVES = {   // [ph]
   door: 'Find the door that is not on the atlas. Play the tooth\'s signature.',
   chamber: 'Chamber 019. Read all five teeth.',
   done: 'Teeth do not grant access. Keep listening.',
-  lift: 'There is an elevator in the atrium. It was not there this morning.',
+  lift: 'There is an elevator by your front door. It was not there this morning.',
+  listen: 'The ground outside your door is humming.',
 };
 
 const quietPath = () => document.body.classList.contains('mw-quiet');
@@ -77,7 +78,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
     if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;
     if (quietPath()) { const w = depths?.where?.() ?? ''; if (w) return '';                                   // down there, nothing tells you what to do
-      if (ph === 'limbo' && st === 'powered' && !depths?.arrived) return n(bloom.healed) ? OBJECTIVES.lift : OBJECTIVES.ground; }   // the workshop, the tooth and Chamber 019 come after
+      if (ph === 'limbo' && st !== 'contact' && !depths?.next) return depths?.arrived ? '' : n(bloom.healed) ? OBJECTIVES.lift : OBJECTIVES.listen; }   // capsules, the car, the workshop and Chamber 019 are later chapters
     if (n(workshop.built)) return n(bloom.healed) ? OBJECTIVES.tooth : OBJECTIVES.ground;
     return OBJECTIVES[st] ?? OBJECTIVES.contact;
   };
@@ -98,7 +99,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
       const inChamber = /019/.test(where());
       let want = setting === '8bit' ? true : setting === '3d' ? false : (now < holdUntil || inChamber);
       apply(want);
-      const text = objective(); if (objText.textContent !== text) objText.textContent = text;
+      const text = objective(); if (objText.textContent !== text) objText.textContent = text; card.hidden = !text;
       const m = setting === 'cycle' ? (pixelOn ? 'CYCLE · 8-BIT' : 'CYCLE · 3D') : LABEL[setting].toUpperCase(); if (objMode.textContent !== m) objMode.textContent = m;
       const use = $('use'); reticle.classList.toggle('live', !!use && !use.hidden);
     },

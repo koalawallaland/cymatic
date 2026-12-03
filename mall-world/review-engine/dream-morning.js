@@ -98,7 +98,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const lcdM = lit('#cfe0c0', .15), lcd = add(new T.PlaneGeometry(.25, .09), lcdM, 0, .078, .072, deck); lcd.rotation.x = -1.15 + Math.PI; lcd.rotation.y = Math.PI;
   add(new T.BoxGeometry(.08, .006, .04), mat('#1f7a4a', { emissive: '#1f7a4a', emissiveIntensity: .4 }), .08, .012, .02, deck);                              // receiver board
   const deckGlow = new T.PointLight('#d8ff3e', 0, 3.5); deckGlow.position.set(CX + 3.6, 1.1, 3.9); scene.add(deckGlow);
-  const ceil = [new T.PointLight('#ffe7cc', 14, 12), new T.PointLight('#ffe7cc', 14, 12)]; ceil[0].position.set(CX - 3, 2.7, 0); ceil[1].position.set(CX + 4, 2.7, 1); scene.add(...ceil);
+  const ceil = [new T.PointLight('#ffe7cc', 8, 12), new T.PointLight('#ffe7cc', 8, 12)]; ceil[0].position.set(CX - 3, 2.2, 0); ceil[1].position.set(CX + 4, 2.2, 1);   // lower and softer: at 2.7 they burned the ceiling white scene.add(...ceil);
   const fire = new T.PointLight('#ff7a3a', 0, 14); fire.position.set(CX - 6.4, 1.8, 0); scene.add(fire);
   // Breakfast, as photographed: egg in a hole in a square pan, the cut-outs toasted beside it.
   const food = new T.Group(); food.visible = false; scene.add(food);
@@ -282,7 +282,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       // ---- The room's look, only while you are in it ----
       if (home) {
         const fed = phase === 'limbo' && step === 'powered';
-        for (const l of ceil) l.intensity = fed ? 4.5 : 14 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
+        for (const l of ceil) l.intensity = fed ? 4.5 : 8 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
         if (hemi) hemi.intensity = hemiBase * (phase === 'day' ? 1 : phase === 'event' ? (eventT > 5 ? .45 : 1) : .45 - .25 * dark);
         const lightsOut = phase !== 'day' && (phase === 'limbo' || eventT > 5);
         screenOn.emissiveIntensity = screenNews.emissiveIntensity = lightsOut ? 0 : .7; if (lightsOut) { screenOn.color.set('#0c0c10'); screenNews.color.set('#0c0c10'); }
