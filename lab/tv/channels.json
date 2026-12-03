@@ -1,0 +1,7 @@
+{
+  "_how_to": "Add a channel by adding an object to the list below. Only name and url are needed. url can be a YouTube link, a Vimeo link, a path to a video file in this folder (like lab-tv.mp4), or any page that allows embedding. Optional: poster (image for a video file), note (a line shown under the screen), link (where 'Open in a new tab' goes). Channels play in the order listed.",
+  "channels": [
+    { "name": "My clip", "url": "tv/lab-tv.mp4", "poster": "tv/poster.jpg", "note": "A clip from the lab." },
+    { "name": "BHTV 10 live", "url": "https://beverlyhills.granicus.com/player/camera/6?&redirect=true&autostart=1&embed=1", "link": "https://www.beverlyhills.org/745/BEVERLY-HILLS-TELEVISION", "note": "Beverly Hills Television, the city's government channel (Spectrum channel 10). If the player is blank, open it in a new tab." }
+  ]
+}
