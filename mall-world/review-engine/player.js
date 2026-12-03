@@ -84,7 +84,7 @@ export class Player {
     return this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
   }
 
-  update(dt) {
+  update(dt, pace) {
     // --- input direction (relative to yaw); ignored while unlocked ---
     const k = this.keys;
     const active = this.locked && !this.frozen;   // a sequence is playing: stand still, you can still look
@@ -98,7 +98,7 @@ export class Player {
       : 0;
     const f=active&&this.touchInput?this.touchInput.forward:keyF;
     const s=active&&this.touchInput?this.touchInput.side:keyS;
-    const speed = active && this.isRunning ? RUN_SPEED : WALK_SPEED;
+    const speed = active && this.isRunning ? (pace?.run ?? RUN_SPEED) : (pace?.walk ?? WALK_SPEED);
 
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
