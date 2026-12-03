@@ -5,6 +5,7 @@ import * as T from 'three';
 import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
+import { makeBoba } from '@mall/dream-boba';
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -104,13 +105,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const plate = new T.Group(); plate.visible = false; plate.position.set(CX + 4.05, .77, 4.05); scene.add(plate);
   add(new T.CylinderGeometry(.13, .12, .015, 20), mat('#f3b8cc'), 0, .008, 0, plate); add(new T.BoxGeometry(.12, .02, .1), toast, -.03, .025, .01, plate);
   for (let i = 0; i < 5; i++) add(new T.ConeGeometry(.018, .035, 8), mat('#d9263b'), .05 + (i % 2) * .035, .03, -.05 + i * .022, plate).rotation.z = Math.PI;
-  // The dog: a Samoyed, so mostly white fluff.
-  const dog = new T.Group(); scene.add(dog); const fur = mat('#fbfaf6', { roughness: 1 });
-  add(new T.SphereGeometry(.26, 14, 10), fur, 0, .36, 0, dog).scale.set(1, .85, 1.5); add(new T.SphereGeometry(.17, 14, 10), fur, 0, .6, -.36, dog);
-  add(new T.SphereGeometry(.07, 8, 6), fur, 0, .56, -.5, dog); add(new T.SphereGeometry(.022, 6, 6), mat('#111'), 0, .57, -.565, dog);
-  for (const s of [-1, 1]) { add(new T.ConeGeometry(.045, .1, 6), fur, s * .09, .76, -.34, dog); add(new T.SphereGeometry(.016, 6, 6), mat('#111'), s * .06, .64, -.5, dog); }
-  for (const [x, z] of [[-.12, -.22], [.12, -.22], [-.12, .24], [.12, .24]]) add(new T.CylinderGeometry(.045, .045, .24, 8), fur, x, .12, z, dog);
-  add(new T.SphereGeometry(.12, 10, 8), fur, 0, .56, .36, dog);
+  // The dog: Boba, a Samoyed. His shape and his walk live in dream-boba.js.
+  const boba = makeBoba(T), dog = boba.group; scene.add(dog);
   dog.position.set(CX - 3, 0, 3.4); dog.rotation.y = Math.PI * .8;
   B(CX + 1.2, .06, 2.2, 1, .12, .8, mat('#d8c6ee'));                                                                                                          // dog bed
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1;
@@ -225,7 +221,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
-    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .8; }
+    if (task.id === 'door') { dog.position.set(CX + 1.2, .12, 2.2); dog.rotation.y = -.6; boba.lie(true); }
     if (task.id === 'kettle') { mug.position.set(CX + 3.05, .82, 4.05); }
     if (task.id === 'speaker') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
     if (task.id === 'stove') food.visible = true;
@@ -241,8 +237,9 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
+    get boba() { return boba; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
+      boba.update(dt);
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
       if (active && isDriving()) sig.car = Math.max(0, sig.car - dt / 15);
@@ -255,7 +252,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'event') {
         if (active) eventT += dt; const t = eventT;
         needle.rotation.y = t < 1.5 ? Math.sin(t * 60) * .25 * t : Math.sin(t * 43) * .6;
-        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.scale.y = 1; dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
+        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); boba.lie(false); dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
         if (t > 1.5 && t - dt <= 1.5) rumble(6.5, .9, 70);
         if (t > 1.5 && t < 8) shake = quiet ? 0 : Math.sin(clamp((t - 1.5) / 6.5, 0, 1) * Math.PI) * .07;
         if (t > 5 && t - dt <= 5) {                                                         // the explosion, somewhere outside the window
@@ -302,7 +299,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         if (walk > 0) {                                                                    // he trots a little behind you
           const tx = player.pos.x - 1.1, tz = player.pos.z + .5, dx = tx - dog.position.x, dz = tz - dog.position.z, d = Math.hypot(dx, dz);
           if (d > 6) dog.position.set(tx, 0, tz); else if (d > .25) { const v = Math.min(d, 4.2 * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; dog.rotation.y = Math.atan2(-dx, -dz); }
-          dog.position.y = .16; dog.scale.y = 1;
+          dog.position.y = dog.position.z < 8.2 || dog.position.z > 16.2 ? .16 : 0; boba.lie(false);   // pavement is a kerb's height above the road (dream-street.js: ZC1, ZC2)
           if (atOut) act = walk === 2 ? { label: 'Go back in', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
         } else if (phase !== 'day' || done.has('door')) {
           if (atIn && !act) act = { label: 'Go outside', run: goOut }; else if (!home && atOut) act = { label: 'Go in', run: goIn };

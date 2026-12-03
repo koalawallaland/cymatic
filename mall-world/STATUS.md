@@ -3,6 +3,15 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Boba walks · 2026-12-03 (Claude, at KT's request)
+
+KT, looking at the preview: Boba needs fixing, and "needs realistic walking movement too".
+
+- **Engine:** `review-engine/` (live and beta, same change). New file `dream-boba.js`; `dream-morning.js` now builds the dog from it. `preview.html` regenerated.
+- **What changed:** the dog was a few spheres that slid along the ground. He is now a Samoyed shape (ruff, pricked ears, tail curled over the back) with jointed legs. Leg timing is driven by distance covered, so paws do not skate: a four-beat walk, becoming a trot above about 2 m/s. He breathes, pants and wags when still, and lies down on his bed after the walk.
+- **Why not KT's Tripo model:** her sculpt of Boba is about 4.9 million faces with 4K textures. That will not load in a phone browser, and the file has not reached this repo. `dream-boba.js` keeps a small interface (`group`, `update(dt)`, `lie(on)`) so a rigged, lighter export can replace it later. Details: project doc `claude/boba-tripo-handoff.md`.
+- **Checked:** `npm test` (34, including the gait arithmetic), `tests/preview.py`, `tests/playthrough.py`, and renders of the dog across the cycle. **Not checked:** a real device. Furby Hub's Boba is unchanged.
+
 ## Locked, with an 8-bit preview · 2026-12-03 (KT's decision; built by Claude)
 
 KT: "I want the current versions on the site locked for now and a preview 8bit version only." She chose: hidden from visitors, and a short teaser.
