@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lounge · koalawallaland</title>
+<meta name="description" content="A tiny glowing lounge: a miniature modular sofa, terrariums, a paper lamp and a few sleepy little guests.">
+<style>
+:root{--mood:#3d5bff;--mood2:#8aa0ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#07081a;color:#dfe4ff;font:16px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:980px;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:13px;letter-spacing:.08em}
+header a{color:#b9c4ff;text-decoration:none;border-bottom:1px dotted #6b7bd6;min-height:44px;display:inline-flex;align-items:center}
+h1{margin:4px 0 0;font:italic 600 clamp(26px,5vw,40px)/1.1 Georgia,serif;letter-spacing:-.02em}
+p.sub{margin:6px 18px 14px;max-width:560px;text-align:center;color:#9aa6e8;font-size:13px}
+.frame{width:min(980px,100%);padding:0 10px}
+svg{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 60px color-mix(in srgb,var(--mood) 45%,transparent)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 28px}
+button{font:inherit;font-size:13px;color:#e8ecff;background:#141a45;border:1px solid #4a5ad0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:hover{background:#1d2565}button:focus-visible{outline:3px solid #fff1fb;outline-offset:2px}
+.lamp-glow,.lamp-light{transition:opacity .5s}
+body.lamp-off .lamp-glow,body.lamp-off .lamp-light{opacity:0}
+body.lamp-off .lamp-body{fill:#cfc8a8}
+.smoke{animation:rise 5s ease-in-out infinite;transform-origin:50% 100%}
+.smoke.s2{animation-delay:-2.5s}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}30%{opacity:.55}100%{opacity:0;transform:translateY(-34px) translateX(6px)}}
+.ember{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{opacity:.45}}
+.fig{animation:breathe 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.fig.f2{animation-delay:-1.2s}.fig.f3{animation-delay:-2.4s}.fig.f4{animation-delay:-3.4s}
+@keyframes breathe{50%{transform:scaleY(1.025)}}
+@media(prefers-reduced-motion:reduce){.smoke,.ember,.fig{animation:none}.smoke{opacity:.3}}
+</style></head><body>
+<header><a href="../home.html">← back to the desk</a><span>koalawallaland</span></header>
+<h1>The Lounge</h1>
+<p class="sub">Lights low. A tiny modular sofa, two terrariums, one paper lamp, and some very small guests who have nowhere to be.</p>
+<div class="frame">
+<svg viewBox="0 0 900 600" role="img" aria-labelledby="t d">
+<title id="t">A miniature lounge</title>
+<desc id="d">A glowing blue room with two glass terrariums on shelves, a cream paper lamp, a dark glass coffee table holding a small quilted modular sofa with four sleepy figures, and a stick of incense.</desc>
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1245"/><stop offset="1" stop-color="#1b2a8a"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171d5c"/><stop offset="1" stop-color="#0a0d30"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3490"/><stop offset=".5" stop-color="#121852"/><stop offset="1" stop-color="#232c80"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b8" stop-opacity=".85"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></radialGradient>
+<radialGradient id="globe" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset="1" stop-color="#9fb4ff" stop-opacity=".06"/></radialGradient>
+<linearGradient id="sofa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e8f6"/><stop offset="1" stop-color="#b3b3d6"/></linearGradient>
+</defs>
+<rect width="900" height="600" fill="url(#wall)"/>
+<rect y="400" width="900" height="200" fill="url(#floor)"/>
+<!-- shelf unit -->
+<rect x="70" y="40" width="250" height="400" rx="6" fill="#aab4f0" opacity=".16"/>
+<rect x="80" y="50" width="230" height="380" rx="4" fill="#0a0e38" opacity=".7"/>
+<rect x="80" y="238" width="230" height="8" fill="#8a97e8" opacity=".55"/>
+<g id="terr1"><circle cx="195" cy="150" r="78" fill="url(#globe)" stroke="#bfcbff" stroke-opacity=".5"/><path d="M122 160q73 70 146 0q-6 30-73 58q-66-28-73-58z" fill="#16102a"/><path d="M180 150q-4-30 6-52q8 22 4 52z" fill="#6fcf8a"/><path d="M200 152q10-24 28-30q-4 20-20 34z" fill="#4faa73"/><circle cx="162" cy="150" r="5" fill="#9bdcff" opacity=".8"/></g>
+<g id="terr2"><circle cx="195" cy="338" r="78" fill="url(#globe)" stroke="#bfcbff" stroke-opacity=".5"/><path d="M122 348q73 70 146 0q-6 30-73 58q-66-28-73-58z" fill="#16102a"/><path d="M170 338q-8-26 2-44q10 20 8 44z" fill="#5fc27f"/><path d="M196 340q4-32 24-40q2 24-12 44z" fill="#7fe0a0"/><circle cx="228" cy="350" r="4" fill="#ffb3e1" opacity=".9"/></g>
+<!-- paper lamp -->
+<ellipse class="lamp-glow" cx="745" cy="300" rx="210" ry="260" fill="url(#glow)" opacity=".55"/>
+<rect x="716" y="470" width="6" height="90" fill="#222a6a"/><rect x="768" y="470" width="6" height="90" fill="#222a6a"/><rect x="742" y="440" width="6" height="130" fill="#222a6a"/>
+<path class="lamp-body" d="M700 440q-30-40-14-90q-24-30-6-76q18-44 62-44t62 44q18 46-6 76q16 50-14 90z" fill="#fff4c4"/>
+<g class="lamp-light" opacity=".9"><path d="M690 360q55 20 110 0M688 300q57 18 114 0M696 240q50 14 100 0" fill="none" stroke="#e8d98f" stroke-width="2" opacity=".6"/></g>
+<!-- coffee table -->
+<ellipse cx="450" cy="560" rx="330" ry="20" fill="#000" opacity=".35"/>
+<rect x="150" y="486" width="600" height="22" rx="5" fill="url(#glass)" stroke="#6f7fe8" stroke-opacity=".6"/>
+<rect x="165" y="508" width="10" height="60" fill="#10154a"/><rect x="725" y="508" width="10" height="60" fill="#10154a"/>
+<path d="M200 492l60-0l-40 10z M520 492h80l-50 10z" fill="#fff" opacity=".12"/>
+<!-- sofa bodies (back first) -->
+<g id="sofa-bodies" fill="url(#sofa)" stroke="#8c8cc0" stroke-width="2">
+<path d="M330 486q-20-80 6-132q30-26 110-26t110 26q26 52 6 132z"/>
+<path d="M196 486q-14-60 10-100q26-18 80-18t90 22q14 40-6 96z"/>
+<path d="M566 486q-14-52 6-90q24-20 70-20t80 22q18 40 8 88z"/>
+<path d="M384 486q-10-38 16-48q60-16 120 0q28 10 16 48z"/>
+</g>
+<g fill="none" stroke="#8c8cc0" stroke-width="1.6" opacity=".85">
+<path d="M352 352q100 16 200 0M346 392q106 18 218 0M340 436q112 16 232 0"/>
+<path d="M214 398q70 14 150 0M206 440q80 16 170 0"/>
+<path d="M584 408q60 12 120 0M580 450q64 14 136 0"/>
+<path d="M404 452q56 10 112 0"/>
+</g>
+<g id="guests"><g class="fig f1"><ellipse cx="256" cy="398" rx="26" ry="20" fill="#a9d8a0"/><circle cx="256" cy="372" r="22" fill="#b8e3ae"/><path d="M236 366q20-26 40-4q-18-6-40 4z" fill="#7bc27f"/><circle cx="249" cy="372" r="2" fill="#2b3a2b"/><circle cx="263" cy="372" r="2" fill="#2b3a2b"/><rect x="274" y="392" width="12" height="14" rx="2" fill="#7fb3d9"/></g>
+<g class="fig f2"><ellipse cx="352" cy="394" rx="24" ry="20" fill="#cfe8a6"/><circle cx="352" cy="368" r="21" fill="#dcf0b4"/><circle cx="345" cy="368" r="2" fill="#2b3a2b"/><circle cx="359" cy="368" r="2" fill="#2b3a2b"/><path d="M372 396l30-26" stroke="#8c6a3c" stroke-width="4" stroke-linecap="round"/><ellipse cx="368" cy="400" rx="12" ry="8" fill="#a98251"/></g>
+<g class="fig f3"><ellipse cx="520" cy="372" rx="34" ry="14" fill="#c9d9e8"/><circle cx="494" cy="364" r="18" fill="#d6e4f1"/><circle cx="488" cy="362" r="2" fill="#2b3a2b"/><path d="M546 366q16-8 22 4q-12 8-22-4z" fill="#fff"/></g>
+<g class="fig f4"><ellipse cx="682" cy="402" rx="24" ry="20" fill="#d0c1e8"/><circle cx="682" cy="376" r="21" fill="#ddd0f0"/><circle cx="675" cy="376" r="2" fill="#2b3a2b"/><circle cx="689" cy="376" r="2" fill="#2b3a2b"/></g>
+</g>
+<!-- incense -->
+<g><line x1="470" y1="438" x2="452" y2="318" stroke="#8a5a3a" stroke-width="2"/><circle class="ember" cx="452" cy="318" r="3" fill="#ff7a4a"/>
+<path class="smoke" d="M452 312q-8-14 2-26q10-12 0-26" fill="none" stroke="#cfd6ff" stroke-width="2" stroke-linecap="round"/>
+<path class="smoke s2" d="M452 312q10-12 0-24q-10-12 2-24" fill="none" stroke="#cfd6ff" stroke-width="2" stroke-linecap="round"/></g>
+</svg>
+</div>
+<div class="controls">
+<button type="button" id="lamp" aria-pressed="true">☾ lamp: on</button>
+<button type="button" id="mood">✧ change the mood</button>
+</div>
+<script>
+(function(){var b=document.body,l=document.getElementById('lamp'),m=document.getElementById('mood');
+var moods=[['#3d5bff','#8aa0ff','#0d1245','#1b2a8a'],['#c13dff','#e0a0ff','#2a0d45','#5a1b8a'],['#ff4fa0','#ffb0d6','#450d2a','#8a1b55'],['#1fbf9a','#8af0d4','#0d3a38','#1b7a6a']],i=0;
+l.addEventListener('click',function(){var off=b.classList.toggle('lamp-off');l.setAttribute('aria-pressed',off?'false':'true');l.textContent='☾ lamp: '+(off?'off':'on')});
+m.addEventListener('click',function(){i=(i+1)%moods.length;var c=moods[i];b.style.setProperty('--mood',c[0]);b.style.setProperty('--mood2',c[1]);var st=document.querySelectorAll('#wall stop');st[0].setAttribute('stop-color',c[2]);st[1].setAttribute('stop-color',c[3])})})();
+</script>
+</body></html>
