@@ -79,7 +79,7 @@ export function mountLobby({ scene, world, player, morning }) {
 
   // ---- moving through it ----
   const inLobby = () => Math.abs(player.pos.x - LB[0]) < W / 2 + .5 && Math.abs(player.pos.z - LB[1]) < D / 2 + .5;
-  const place = (x, z, yaw) => { player.pos.set(x, EYE, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = 0; };
+  const place = (x, z, yaw) => { player.stand?.(); player.pos.set(x, EYE, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = 0; };
   let doorT = 0, doorTarget = 0, riding = false, lastIn = false;
   const ding = () => { morning.sound.tone(1320, morning.sound.now + .02, .5, .04, 'sine'); morning.sound.tone(990, morning.sound.now + .3, .8, .04, 'sine'); };   // the familiar chime; the impossible lift (dream-depths) plays only its first note
   const lobby = {

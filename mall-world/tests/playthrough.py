@@ -12,6 +12,19 @@ async def label(pg): return await pg.evaluate("document.getElementById('use').hi
 async def at(pg, x, z, wait=900):
     await pg.evaluate(f"(()=>{{__t.player.pos.x={x};__t.player.pos.z={z};__t.player.vel.set(0,0,0)}})()"); await pg.wait_for_timeout(wait); return await label(pg)
 async def use(pg, wait=700): await pg.evaluate("document.getElementById('use').click()"); await pg.wait_for_timeout(wait)
+async def chore(pg, name, task, x, z, tries=80):
+    """Do one morning task the way a player does: walk to it, then keep pressing Use (sit down, each step, each wait) until it is done."""
+    if await pg.evaluate(f"__t.morning.done.includes('{task}')"): check(name, True); return ['(already done from the chair)']
+    if not await pg.evaluate("!!__t.player.seat?.desk && ['pc','speaker','news','sculpts','eat'].includes('" + task + "')"): await pg.evaluate("__t.player.stand()")
+    first = await at(pg, x, z); seen = [first]
+    for _ in range(tries):
+        if await pg.evaluate(f"__t.morning.done.includes('{task}')"): break
+        l = await label(pg)
+        if l and l not in seen: seen.append(l)
+        if l and not await pg.evaluate("document.getElementById('use').classList.contains('waiting')"): await use(pg, 250)
+        else: await pg.wait_for_timeout(300)
+    check(name, await pg.evaluate(f"__t.morning.done.includes('{task}')"), seen)
+    return seen
 async def step(pg, name, x, z, expect):
     l = await at(pg, x, z); check(name, expect in l, l)
     if expect in l: await use(pg)
@@ -31,9 +44,14 @@ async def main():
         check('morning: followers are chatting', await pg.evaluate("document.querySelectorAll('#chatwin li').length>0"))
         await pg.evaluate("__t.morning.sound.ctx"); await pg.wait_for_timeout(1200); check('sound: the ordinary morning has no 8-bit figure', await pg.evaluate("__t.chip.played") == 0, await pg.evaluate("__t.chip.played"))
         await step(pg, 'morning: walk the dog', 866, 4.3, 'Take Boba out'); check('morning: the front door goes down to the lobby', await pg.evaluate("__t.lobby.inside")); l = await at(pg, 1300, 44.6); check('lobby: the glass doors go outside', 'Out to the street' in l, l); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Head home')
-        for name, x, z in [('kettle', 868.5, -3.9), ('email', 874.6, 3.0), ('playlist', 873.2, 3.0), ('news', 876.1, 3.0), ('sculpts', 872.1, 3.0), ('stove', 866, -3.9)]:
-            l = await at(pg, x, z); check('morning: ' + name, bool(l), l); await use(pg)
-        await step(pg, 'morning: eat', 874.6, 3.0, 'Eat')
+        steps = await chore(pg, 'morning: make coffee, step by step', 'kettle', 868.5, -3.9); check('morning: coffee is several actions, not one tap', len(steps) >= 6 and 'Fill the kettle' in steps[0], steps)
+        seen = await chore(pg, 'morning: email, seated at the desk', 'pc', 874.6, 3.0); check('morning: the desk asks you to sit first', 'Sit at your desk' in seen[0] and await pg.evaluate("__t.player.seat?.id==='desk-chair'"), seen)
+        for task in ['speaker', 'news', 'sculpts']: await chore(pg, 'morning: ' + task + ' from the chair', task, 874.6, 3.0)
+        check('morning: still seated, low eye line', await pg.evaluate("!!__t.player.seat && __t.player.eye < 1.3"), await pg.evaluate("__t.player.eye"))
+        await chore(pg, 'morning: breakfast, step by step', 'stove', 866, -3.9); check('morning: stood up to cook', await pg.evaluate("!__t.player.seat"))
+        await pg.evaluate("__t.player.jump()"); await pg.wait_for_function("__t.player.lift>.2", timeout=20000); check('body: jump leaves the floor', True); await pg.wait_for_function("__t.player.lift===0", timeout=20000); check('body: and lands', True)
+        await at(pg, 873.7, -3.4); check('body: the bed offers a seat', 'Sit on the bed' in await label(pg), await label(pg)); await use(pg); check('body: seated on the bed', await pg.evaluate("__t.player.seat?.id") == 'bed'); check('body: Use stands you up', 'Stand up' in await label(pg), await label(pg)); await use(pg); check('body: standing again', await pg.evaluate("!__t.player.seat"))
+        await chore(pg, 'morning: eat, seated', 'eat', 874.6, 3.0)
         await pg.wait_for_function("__t.morning.alertOpen", timeout=240000); check('event: tension rose', await pg.evaluate("MallWorldState.tension>50"), await pg.evaluate("MallWorldState.tension"))
         await pg.evaluate("document.getElementById('alert').click()"); await pg.wait_for_function("__t.morning.phase==='limbo'", timeout=120000)
         await pg.wait_for_function("document.querySelectorAll('#chatwin li.them').length>0", timeout=240000); check('limbo: someone who is not a follower speaks', True)

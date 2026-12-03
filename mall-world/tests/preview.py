@@ -27,6 +27,19 @@ async def label(pg): return await pg.evaluate("document.getElementById('use').hi
 async def at(pg, x, z, wait=900):
     await pg.evaluate(f"(()=>{{__t.player.pos.x={x};__t.player.pos.z={z};__t.player.vel.set(0,0,0)}})()"); await pg.wait_for_timeout(wait); return await label(pg)
 async def use(pg, wait=700): await pg.evaluate("document.getElementById('use').click()"); await pg.wait_for_timeout(wait)
+async def chore(pg, name, task, x, z, tries=80):
+    """Do one morning task the way a player does: walk to it, then keep pressing Use (sit down, each step, each wait) until it is done."""
+    if await pg.evaluate(f"__t.morning.done.includes('{task}')"): check(name, True); return ['(already done from the chair)']
+    if not await pg.evaluate("!!__t.player.seat?.desk && ['pc','speaker','news','sculpts','eat'].includes('" + task + "')"): await pg.evaluate("__t.player.stand()")
+    first = await at(pg, x, z); seen = [first]
+    for _ in range(tries):
+        if await pg.evaluate(f"__t.morning.done.includes('{task}')"): break
+        l = await label(pg)
+        if l and l not in seen: seen.append(l)
+        if l and not await pg.evaluate("document.getElementById('use').classList.contains('waiting')"): await use(pg, 250)
+        else: await pg.wait_for_timeout(300)
+    check(name, await pg.evaluate(f"__t.morning.done.includes('{task}')"), seen)
+    return seen
 async def step(pg, name, x, z, expect):
     l = await at(pg, x, z); check(name, expect in l, l)
     if expect in l: await use(pg)
@@ -73,10 +86,14 @@ async def main():
         check('preview: P, C, M and J do nothing', await pg.evaluate("__t.modes.setting==='8bit' && !document.querySelector('dialog[open]') && __t.player.pos.x>800"), await pg.evaluate("[__t.modes.setting,__t.player.pos.x]"))
         await pg.screenshot(path='/tmp/preview-morning.png')
         await step(pg, 'preview: walk the dog', 866, 4.3, 'Walk the dog'); await at(pg, 885.5, 7.5); await step(pg, 'preview: back in', 866, 6.1, 'Go back in')
-        for name, x, z in [('kettle', 868.5, -3.9), ('email', 874.6, 3.0), ('playlist', 873.2, 3.0), ('news', 876.1, 3.0), ('sculpts', 872.1, 3.0), ('stove', 866, -3.9)]:
-            l = await at(pg, x, z); check('preview: ' + name, bool(l), l); await use(pg)
+        steps = await chore(pg, 'preview: make coffee, step by step', 'kettle', 868.5, -3.9); check('preview: coffee is several actions, not one tap', len(steps) >= 6 and 'Fill the kettle' in steps[0], steps)
+        seen = await chore(pg, 'preview: email, seated at the desk', 'pc', 874.6, 3.0); check('preview: the desk asks you to sit first', 'Sit at your desk' in seen[0] and await pg.evaluate("__t.player.seat?.id==='desk-chair'"), seen)
+        for task in ['speaker', 'news', 'sculpts']: await chore(pg, 'preview: ' + task + ' from the chair', task, 874.6, 3.0)
+        check('preview: still seated, low eye line', await pg.evaluate("!!__t.player.seat && __t.player.eye < 1.3"), await pg.evaluate("__t.player.eye"))
+        await chore(pg, 'preview: breakfast, step by step', 'stove', 866, -3.9); check('preview: stood up to cook', await pg.evaluate("!__t.player.seat"))
         check('preview: still running through the whole morning', await pg.evaluate("!MallWorldPreview.ending && !MallWorldPreview.ended && document.getElementById('preview-end').hidden"))
-        await step(pg, 'preview: eat', 874.6, 3.0, 'Eat')
+        check('preview: a Jump button on a phone', await pg.evaluate("!document.getElementById('jump').hidden"))
+        await chore(pg, 'preview: eat, seated', 'eat', 874.6, 3.0)
         await pg.wait_for_function("__t.morning.alertOpen", timeout=240000); check('preview: the event still looks 8-bit', await pg.evaluate("__t.modes.pixel")); await pg.screenshot(path='/tmp/preview-event.png')
         check('preview: not ended while the alert is up', await pg.evaluate("!MallWorldPreview.ending"))
         await pg.evaluate("document.getElementById('alert').click()"); await pg.wait_for_function("__t.morning.phase==='limbo'", timeout=120000)
