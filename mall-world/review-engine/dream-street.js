@@ -12,7 +12,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
 const shadeHex = (hex, k) => { const c = new T.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); };
 
-export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day' }) {
+export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day', getDusk = () => false }) {
   const shade = !mobile && !!renderer?.shadowMap.enabled, R = rng(7), root = new T.Group(); scene.add(root);
   const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
@@ -21,7 +21,8 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const env = new T.CubeTexture([skyFace('#8fb6e8', '#ffe2c0', '#8a8f9a'), skyFace('#7ea4dc', '#e9d6d0', '#8a8f9a'), skyFace('#9cc0f0', '#b9d2f2', '#dfe8f5'), skyFace('#55585f', '#55585f', '#55585f'), skyFace('#86acE2', '#f6dcc4', '#8a8f9a'), skyFace('#80a6dc', '#e2d4d6', '#8a8f9a')]);
   env.colorSpace = T.SRGBColorSpace; env.needsUpdate = true;
   const domeTex = (stops) => tex(canvas(8, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); for (const [o, c] of stops) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }));
-  const skyDay = domeTex([[0, '#6f9fe0'], [.38, '#a9c8ee'], [.5, '#f3ddc6'], [.56, '#f7e9da'], [1, '#f7e9da']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]);
+  const skyDay = domeTex([[0, '#6f9fe0'], [.38, '#a9c8ee'], [.5, '#f3ddc6'], [.56, '#f7e9da'], [1, '#f7e9da']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]),
+    skyDusk = domeTex([[0, '#1c1638'], [.28, '#3d2a66'], [.4, '#8a3f7a'], [.47, '#e0607a'], [.51, '#f59a55'], [.56, '#3a2738'], [1, '#2a2030']]);   // violet overhead, a coral-orange band on the horizon
   const dome = new T.Mesh(new T.SphereGeometry(140, 24, 16), new T.MeshBasicMaterial({ map: skyDay, side: T.BackSide, fog: false, depthWrite: false })); dome.position.set(CX, 0, 12); dome.renderOrder = -1; dome.visible = false; scene.add(dome);
 
   // ---- Generated surfaces. Each returns a colour map and a matching bump map. ----
@@ -79,6 +80,23 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const stripes = (a, b) => tex(canvas(64, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * 8, 0, 8, 64); } }));
   const grime = new T.MeshBasicMaterial({ map: tex(canvas(8, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(30,24,20,0)'); gr.addColorStop(1, 'rgba(30,24,20,.5)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64); })), transparent: true, depthWrite: false });
 
+  // ---- Dusk (3 Dec 2026): the real street at its most beautiful, once the ground has been held. Neon tubes over the
+  // shop signs in three chosen colours, a glow on the wet ground under each, cool white lamps, one big sign over the street.
+  // Our own art and names; the idea of a sunset-and-neon city is the only thing borrowed. ----
+  const NEON = ['#ff4fa3', '#3ff0e0', '#ff8a5c'], neon = [], wet = [];
+  const glowTex = (text, colour, w = 512, h = 96, font = 54) => tex(canvas(w, h, (g) => {
+    g.font = `600 ${font}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const t = text.split('').join(' ');
+    for (const [blur, a] of [[22, .9], [10, 1], [0, 1]]) { g.shadowColor = colour; g.shadowBlur = blur; g.globalAlpha = a; g.fillStyle = blur ? colour : '#fff6fb'; g.fillText(t, w / 2, h / 2 + 2, w - 40); }
+  }));
+  const streak = (colour) => tex(canvas(16, 128, (g) => { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, colour); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = .9; g.fillRect(0, 0, 16, 128); }));
+  const additive = (map, opacity = 1) => new T.MeshBasicMaterial({ map, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
+  let neonN = 0;
+  function addNeon(g, text, w, far) {
+    const c = NEON[neonN++ % 3], face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), additive(glowTex(text, c)));
+    face.position.set(w / 2, 3.33, .2); face.visible = false; g.add(face); neon.push(face);
+    const pool = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.6, 4.6), 7), additive(streak(c), .32)); pool.rotation.x = -Math.PI / 2; pool.position.set(w / 2, .18, 3.6); pool.visible = false; g.add(pool); wet.push(pool);   // the sign smeared across wet pavement and kerb
+  }
+
   // ---- One building. Local space: facade faces +z at z = 0, x runs 0..w. ----
   function building({ x, w, floors, wall, trim = '#efe7da', sign, signBg = '#2b3a34', signFg = '#f1e6cf', awning, fireEscape, home, far }) {
     const g = new T.Group(), G = 3.8, F = 3.1, H = G + (floors - 1) * F + .7, tm = M({ color: trim }), dark = M({ color: shadeHex(trim, -.45) });
@@ -103,7 +121,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
       for (let mx = .6; mx <= w - .59; mx += sw / Math.max(2, Math.round(sw / 1.5))) box(g, .08, 2.4, .12, frame, mx, 1.73, .08);
       box(g, sw, .09, .12, frame, w / 2, 2.92, .08); box(g, sw, .09, .12, frame, w / 2, .58, .08); box(g, .95, 2.3, .06, M({ color: '#0b0d10', roughness: .2, metalness: .6 }), doorX, 1.15, .06);
       const board = box(g, w - .8, .72, .1, M({ color: signBg }), w / 2, 3.33, .07), face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), new T.MeshStandardMaterial({ map: signTex(sign, signBg, signFg), roughness: .7 }));
-      face.position.set(w / 2, 3.33, .125); g.add(face); board.castShadow = shade;
+      face.position.set(w / 2, 3.33, .125); g.add(face); board.castShadow = shade; addNeon(g, sign, w, far);
       if (awning) { const a = new T.Mesh(new T.BoxGeometry(w - 1.4, .05, 1.25), new T.MeshStandardMaterial({ map: stripes(awning, '#f4eee2'), roughness: .9 })); a.material.map.repeat.set((w - 1.4) / 1.2, 1); a.position.set(w / 2, 2.78, .6); a.rotation.x = .42; g.add(a); for (const sx of [-1, 1]) box(g, .03, .03, 1.1, mats.iron, w / 2 + sx * (w - 1.5) / 2, 2.62, .55); }
     }
     if (fireEscape && floors > 2) {
@@ -194,13 +212,42 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   if (shade) { sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 110; sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; }
   const fill = new T.DirectionalLight('#9fc0ff', .55); fill.visible = false; scene.add(fill, fill.target);
   const ember = new T.PointLight('#ff6a2a', 0, 60, 1.4); ember.position.set(X0 + 2, 6, 12); scene.add(ember);
+  // the big sign: on the roof across the street from KT's door, facing her. A ring over the word, like a halo.
+  const mark = new T.Group(); mark.position.set(STREET.doorOut[0] + 4, 10.7, ZF - 1.2); mark.visible = false; scene.add(mark);
+  for (const sx of [-2.2, 2.2]) box(mark, .12, 2.4, .12, mats.iron, sx, 1.2, 0); box(mark, 5.2, .1, .1, mats.iron, 0, .9, 0);
+  const word = new T.Mesh(new T.PlaneGeometry(6.4, 1.3), additive(glowTex('ALWAYS OPEN', NEON[0], 1024, 192, 104))); word.position.set(0, 1.6, .1); word.rotation.y = Math.PI; mark.add(word);
+  const ring = new T.Mesh(new T.TorusGeometry(.62, .05, 8, 48), new T.MeshBasicMaterial({ color: NEON[1], toneMapped: false, fog: false })); ring.position.set(0, 2.85, .1); ring.rotation.x = -.35; mark.add(ring);
+  const markPool = new T.Mesh(new T.PlaneGeometry(9, 14), additive(streak(NEON[0]), .18)); markPool.rotation.x = -Math.PI / 2; markPool.position.set(STREET.doorOut[0] + 4, .02, 12); markPool.visible = false; scene.add(markPool);
+  const lamp = new T.PointLight('#dfe8ff', 0, 16, 1.6); lamp.position.set(STREET.doorOut[0] + 4.7, 4.4, ZC1 - .5); scene.add(lamp);   // one cool white lamp near the door: speculars on the wet road
+  const dusk = { fog: new T.Color('#3b2a4c'), sun: new T.Color('#ff8a4a'), fill: new T.Color('#6a5aa8'), road: { r: mats.road.roughness, m: mats.road.metalness } };
+  const bulbDay = new T.Color('#ffd9a0'), bulbDusk = new T.Color('#e8f0ff');
+  let wasDusk = null;
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#f1e3d4'), smoke = new T.Color('#1d1c1f');
 
+  function setDusk(on) {
+    if (renderer) { if (on) { dusk.exposure = renderer.toneMappingExposure; renderer.toneMappingExposure = dusk.exposure * .68; } else if (dusk.exposure) { renderer.toneMappingExposure = dusk.exposure; dusk.exposure = 0; } }   // the lit world darkens; neon is not tone-mapped, so it stays bright
+    wasDusk = on; for (const o of neon) o.visible = on; for (const o of wet) o.visible = on; mark.visible = markPool.visible = on;
+    mats.road.roughness = on ? .32 : dusk.road.r; mats.road.metalness = on ? .15 : dusk.road.m; mats.walk.roughness = on ? .55 : .9;   // wet
+    mats.glassLit.emissiveIntensity = on ? 1.1 : .55; for (const b of bulbs) { b.material.emissive.copy(on ? bulbDusk : bulbDay); b.material.emissiveIntensity = on ? 2.4 : 0; }
+  }
   return {
+    get dusk() { return !!wasDusk; },
     playerCar,
     update(dt, time, amount, active, quiet) {
-      const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, limbo = getPhase() === 'limbo';
-      dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; return; }
+      const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;
+      dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; lamp.intensity = 0; if (wasDusk) setDusk(false); return; }
+      if (d !== wasDusk) setDusk(d);
+      if (d) {
+        dome.material.map = skyDusk; sun.visible = true; sun.color.copy(dusk.sun); sun.intensity = .9; fill.color.copy(dusk.fill); fill.intensity = .35;
+        sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x - 40, 7, 12 + 6);                       // nearly down, at the end of the street
+        fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x + 20, 30, 30);
+        if (hemi) hemi.intensity = hemiBase * .2;
+        if (scene.fog) { scene.fog.color.copy(dusk.fog); scene.fog.near = 22; scene.fog.far = 120; }
+        ember.color.set(NEON[0]); ember.position.set(STREET.doorOut[0] + 4, 11.5, ZF - 2); ember.intensity = quiet ? 26 : 26 + 3 * Math.sin(time * 9) * Math.sin(time * 2.3);   // the big sign hums a little
+        lamp.intensity = 14; ring.rotation.z = time * .15;
+        return;
+      }
+      sun.color.set('#ffd9b0'); sun.intensity = 3.1; fill.color.set('#9fc0ff'); ember.color.set('#ff6a2a'); ember.position.set(X0 + 2, 6, 12); lamp.intensity = 0;
       dome.material.map = limbo ? skyLimbo : skyDay; sun.visible = !limbo; fill.intensity = limbo ? .18 : .55;
       sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x + 26, 25, 12 - 10);          // low and raking along the street, so palms, lamps and cars throw long shadows fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x - 20, 18, -10);
       if (hemi) hemi.intensity = hemiBase * (limbo ? .22 : .62);
