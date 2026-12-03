@@ -77,7 +77,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
     resize() { pixel.resize(); },
     update(active, dt, time) {
       const limbo = getPhase() === 'limbo';                       // none of this belongs to the normal morning
-      $('pd-dock').hidden = !limbo; drones.setEnemies(limbo && dronesBox.checked);
+      $('pd-dock').hidden = !limbo; drones.setEnemies(limbo && dronesBox.checked && !document.body.classList.contains('mw-quiet'));
       drones.update(active && limbo, dt, time); mission.update(active && limbo, dt, time); myc.update(active && limbo, dt, time);
     },
     applyCamera() { drones.applyCamera(); },

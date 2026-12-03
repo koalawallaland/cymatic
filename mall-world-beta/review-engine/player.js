@@ -6,7 +6,8 @@ const WALK_SPEED = 3; // m/s
 const RUN_SPEED = 8; // m/s
 const PLAYER_RADIUS = 0.4; // m
 const MOUSE_SENS = 0.0022;
-const ACCEL = 12; // velocity smoothing (per second)
+const ACCEL = 15; // speeding up (per second)
+const DECEL = 34; // stopping: quick, so you plant instead of gliding
 const PITCH_LIMIT = Math.PI / 2 - 0.01;
 
 export class Player {
@@ -86,7 +87,7 @@ export class Player {
   update(dt) {
     // --- input direction (relative to yaw); ignored while unlocked ---
     const k = this.keys;
-    const active = this.locked;
+    const active = this.locked && !this.frozen;   // a sequence is playing: stand still, you can still look
     const keyF = active
       ? (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) -
           (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0)
@@ -112,7 +113,7 @@ export class Player {
     }
 
     // --- velocity smoothing (frame-rate independent) ---
-    const kSm = 1 - Math.exp(-ACCEL * dt);
+    const kSm = 1 - Math.exp(-(len > 0.01 ? ACCEL : DECEL) * dt);
     this.vel.x += (dx * speed - this.vel.x) * kSm;
     this.vel.z += (dz * speed - this.vel.z) * kSm;
 
@@ -122,9 +123,11 @@ export class Player {
 
     // --- head bob + FOV kick ---
     const hSpeed = Math.hypot(this.vel.x, this.vel.z);
-    if (hSpeed > 0.5) this.bobPhase += dt * hSpeed * 1.8;
+    this.stride = (this.stride || 0) + hSpeed * dt;   // metres walked: footfalls and bob follow distance, not time
+    this.accel = (hSpeed - (this.lastSpeed || 0)) / Math.max(dt, 1e-3); this.lastSpeed = hSpeed;
+    if (hSpeed > 0.5) this.bobPhase = this.stride * (Math.PI / 0.75);
     const bobTarget =
-      Math.sin(this.bobPhase) * 0.018 * Math.min(1, hSpeed / WALK_SPEED);
+      Math.sin(this.bobPhase) * 0.028 * Math.min(1, hSpeed / WALK_SPEED);
     this.bobOffset += (bobTarget - this.bobOffset) * (1 - Math.exp(-10 * dt));
 
     const targetFov = active && this.isRunning && hSpeed > 1 ? 74 : 70;

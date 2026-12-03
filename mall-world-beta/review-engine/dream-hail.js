@@ -12,6 +12,7 @@ export const HAIL_COPY = {
   said: 'It is colder than ice should be. The rings are perfectly even.',                           // [ph]
 };
 
+const onePath = () => document.body.classList.contains('mw-quiet');   // parked while the one path is being played
 export function mountHail({ scene, player, morning, bloom, mobile }) {
   const geo = new T.IcosahedronGeometry(.17, 2), pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = 1 + .16 * Math.sin(x * 31 + y * 17) * Math.cos(z * 23 + x * 11); pos.setXYZ(i, x * k, y * k * .85, z * k); } geo.computeVertexNormals();
@@ -40,11 +41,11 @@ export function mountHail({ scene, player, morning, bloom, mobile }) {
       for (let i = 0; i < 40; i++) { const a = i * 2.4, r = R * (.2 + (i * 37 % 70) / 100); g.fillStyle = '#ffffff55'; g.fillRect(180 + Math.cos(a) * r, 180 + Math.sin(a) * r * .62, 1.5, 3); }
       g.restore(); el.querySelector('.count').textContent = shown ? `${shown} milky ring${shown > 1 ? 's' : ''}` + (shown === n ? ` · pad ${n}` : '…') : ''; }
   }
-  morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo') return null;
+  morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo' || onePath()) return null;
     for (const s of stones) if (dist(s.x, s.z) < 1.9) return { label: HAIL_COPY.take, run: () => { open = s; t = 0; cut = true; el.hidden = false; el.querySelector('.real').textContent = HAIL_COPY.real; el.querySelector('.story').textContent = HAIL_COPY.story; el.querySelector('.count').textContent = '';
       morning.say(HAIL_COPY.said, 5); morning.sound.tone(2400, morning.sound.now + .05, .12, .03, 'triangle'); for (let k = 0; k < s.rings; k++) morning.sound.tone(7.83 * [14, 21, 28, 35, 42, 56][s.patch.def.pad], morning.sound.now + 1.3 + k * .45, .5, .04, 'sine'); } };
     return null; });
   return { stones, get open() { return !!open; }, get cut() { return cut; },
-    update(dt, time, quiet) { const limbo = morning.phase === 'limbo'; for (const s of stones) { s.m.visible = limbo; for (const k of s.m.userData.kin) k.visible = limbo; if (limbo && !quiet) s.m.rotation.y += dt * .2; }
+    update(dt, time, quiet) { const limbo = morning.phase === 'limbo' && !onePath(); for (const s of stones) { s.m.visible = limbo; for (const k of s.m.userData.kin) k.visible = limbo; if (limbo && !quiet) s.m.rotation.y += dt * .2; }
       if (open) { t += dt; draw(open); if (Math.hypot(player.pos.x - open.x, player.pos.z - open.z) > 5) { open = null; el.hidden = true; } } } };
 }
