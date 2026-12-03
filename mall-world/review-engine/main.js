@@ -98,7 +98,7 @@ const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,f
 const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
 const depths=mountDepths({scene,world,player,camera,morning,field});
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile});
-const deck=mountDeck({morning,field,modes,objective:()=>modes.objective(),mobile,pause,enter,player});
+const deck=mountDeck({morning,field,modes,objective:()=>modes.objective(),mobile,pause,enter,player,read:()=>({heard:dentition.heard,key:dentition.key,door019:dentition.door,healed:bloom.healed,lower:depths.arrived})});
 const sequences=mountSequences({port,modes,morning,dentition,player,mobile});
 const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning.step,slipping:field.slipping,lucid:field.lucid,sight:field.state.sight,bpm:field.state.bpm,res:field.state.resonance,workshopDoor:workshop.door,built:workshop.built,hail:hail.cut,healed:bloom.healed,crystals:crystals.items.length,key:dentition.key,door019:dentition.door,heard:dentition.heard,lower:depths.arrived,exits:depths.exits,place:$('zone')?.textContent||''})});
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
