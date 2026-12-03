@@ -4,7 +4,7 @@
 // The villains are invented composites, never real people: the Feed (attention as a drug), the Grid Barons, the Watchers.
 export const SEQUENCES = {
   collapse: {   // limbo arrives: the stream dies and the Listeners start
-    title: 'THE FEED GOES QUIET', sub: 'CHANNEL_01 · 0 VIEWERS',
+    title: 'THE TOWER · THE FEED GOES QUIET', sub: 'CHANNEL_01 · 0 VIEWERS',
     lines: [['KT', ['The numbers stopped.', 'For the first time in years nobody is watching me.']], ['░░░', ['you can still hear us', 'we are not your followers']]],
   },
   firstlisten: {   // the first note on the pocket instrument
@@ -16,7 +16,7 @@ export const SEQUENCES = {
     lines: [['h.', ['teeth do not grant access', 'each one carries a signature. the doors were only ever listening for one']], ['KT', ['Then somebody built the locks to listen for us.']]],
   },
   strike: {   // four racks stall at once: the Watcher's picture of the hall tears
-    title: 'FOUR SECONDS', sub: 'REAL · SHOUTING AT DRIVES SLOWS THEM · STORY · THEY CANNOT SEE YOU',
+    title: 'THE STAR · FOUR SECONDS', sub: 'REAL · SHOUTING AT DRIVES SLOWS THEM · STORY · THEY CANNOT SEE YOU',
     lines: [['░░░', ['they built a world that could not be shaken', 'they never planned for anyone to listen back']], ['KT', ['Nobody is watching. I can hear what the floor is saying.']]],
   },
 };
