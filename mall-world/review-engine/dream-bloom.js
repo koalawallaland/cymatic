@@ -55,7 +55,7 @@ export function mountBloom({ scene, player, morning, keys, positions, field = nu
   document.body.append(el); const cv = el.querySelector('canvas'), g2 = cv.getContext('2d'), bar = el.querySelector('i b');
   let open = null, pulse = 0, wrong = 0, lastNote = -9, drawT = 0;
   const colonies = Array.from({ length: 5 }, (_, i) => ({ x: 50 + i * 65 + (i % 2) * 12, y: 60 + (i * 53) % 70, s: .6 + (i % 3) * .25, ph: i * 1.7 }));
-  const close = () => { open = null; el.hidden = true; };
+  const close = () => { open = null; el.hidden = true; keys.hide?.(); };
   el.querySelector('button').onclick = close;
   const show = patch => { open = patch; el.hidden = false; el.style.setProperty('--b', patch.def.colour[0]); el.classList.toggle('done', patch.p >= 1);
     el.querySelector('h3').textContent = `${patch.def.bug} · ${patch.def.poison}`; el.querySelector('.real').textContent = patch.def.real; el.querySelector('.story').textContent = BLOOM_COPY.story; keys.show(); };
