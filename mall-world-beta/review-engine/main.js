@@ -25,7 +25,7 @@ import {mountCrystals} from '@mall/dream-crystals';
 import {mountBook} from '@mall/dream-book';
 import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
-import {mountChip} from './dream-chip.js?v=live26';   // relative, so a stale import map can never break the page
+import {mountChip} from './dream-chip.js?v=live27';   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
 Object.assign(destinations,workshopDestinations);
@@ -87,7 +87,8 @@ const room=()=>{
 };
 const atlas=mountAtlas({places:[...$('destination').options].map(o=>[o.value,o.text]),travel,room,pause,enter,getAmount:()=>dreamAmount});
 const morning=mountMorning({scene,world,player,camera,mobile,travel,pause,enter,positions,getHz:k=>atlas.stations.find(s=>s.key===k)?.hz??0,isDriving:()=>coast.driving,street:STREET});
-const street=mountStreet({scene,world,player,mobile,renderer,carModel:coast.carModel,carPaint:coast.carPaint,getPhase:()=>morning.phase});
+const forceDusk=new URLSearchParams(location.search).has('dusk');   // dusk: the real street once the ground is held (3 Dec 2026); ?dusk previews it
+const street=mountStreet({scene,world,player,mobile,renderer,carModel:coast.carModel,carPaint:coast.carPaint,getPhase:()=>morning.phase,getDusk:()=>{if(forceDusk)return true;try{return morning.phase==='limbo'&&bloom.healed>=1}catch{return false}}});
 const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
 const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
