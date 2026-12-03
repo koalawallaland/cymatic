@@ -139,3 +139,9 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - From KT's own footage (project doc `mall-world-reference-kt-walk-footage-2026-12-03.md`): the ordinary morning is now a flat silver overcast (pale sky dome, soft high light, grey haze) instead of a blue sky and low sun.
 - Rows of very tall, thin fan palms (17–23 m, instanced) down both kerbs, continuing 70 m past each end of the block so their heads show over the roofs; a STOP painted on the road with a stop line and a stop sign near the east end.
 - Still a shopfront block: turning it into her wide residential street (lawns, hedges, low houses set back) is the next pass; the lobby and steel elevator after that. Import map `live28`. Playthrough 75/75.
+
+## 3 Dec 2026 update: KT's real street, second pass (branch `feat/real-street-2`)
+
+- In the ordinary morning (any phase except limbo, and not dusk) the shop block is swapped for KT's residential street: the same lots as two-storey stucco houses set back 6 m behind lawns, most with hedges, terracotta hipped roofs, a path to each door; the road, pavements and lawns run 90 m past both ends of the block with plain houses, so the palm rows recede into the haze. The road reads pale grey. KT's own building is unchanged.
+- The shop block (and the HOTEL/CINEMA end buildings) now belong to the remembered limbo street and to dusk. `street.real` reports which is showing.
+- Beta publishing: another chat set the beta pages to load `../mall-world/lock.js` (the shared beta lock). Do not replace the beta folder wholesale; copy files over it and keep that path. The local test server also needs `desk/mall-world/` (the apartment furnishing imports it).

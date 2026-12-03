@@ -113,8 +113,8 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     if (home) {                                                                             // KT's building: a quiet residential ground floor
       const dx = home.door - x; box(g, 1.05, 2.25, .08, M({ color: '#6b4a3a', roughness: .5 }), dx, 1.125, .05); for (const sx of [-1, 1]) box(g, .12, 2.4, .16, tm, dx + sx * .59, 1.2, .08);
       box(g, 1.5, .12, .16, tm, dx, 2.42, .08); box(g, 2.2, .1, 1.1, tm, dx, 2.75, .55); box(g, .16, .22, .12, mats.glassLit, dx + .95, 1.9, .1);        // door, canopy, porch lamp
-      for (const wx of [3.2, 6.2, 9.4, 12.2]) { if (Math.abs(wx - dx) < 1.6) continue; box(g, 1.5, 1.6, .04, mats.glass, wx, 1.9, .02); for (const sx of [-1, 1]) box(g, .09, 1.78, .14, tm, wx + sx * .795, 1.9, .07); box(g, 1.7, .09, .14, tm, wx, 2.75, .07); box(g, 1.8, .09, .24, mats.stone, wx, 1.05, .12); }
-      box(g, 1.7, .75, .7, mats.hedge, 1.15, .38, .55); box(g, 9.2, .75, .7, mats.hedge, 9, .38, .55);                         // the hedges he stops at
+      for (const wx of [3.2, 6.2, 9.4, 12.2]) { if (Math.abs(wx - dx) < 1.6 || wx > w - 1) continue; box(g, 1.5, 1.6, .04, mats.glass, wx, 1.9, .02); for (const sx of [-1, 1]) box(g, .09, 1.78, .14, tm, wx + sx * .795, 1.9, .07); box(g, 1.7, .09, .14, tm, wx, 2.75, .07); box(g, 1.8, .09, .24, mats.stone, wx, 1.05, .12); }
+      if (!home.bare) { box(g, 1.7, .75, .7, mats.hedge, 1.15, .38, .55); box(g, 9.2, .75, .7, mats.hedge, 9, .38, .55); }                         // the hedges he stops at
     } else {                                                                                // a shopfront
       const frame = M({ color: shadeHex(signBg, .05), roughness: .5 }), sw = w - 1.2, doorX = w - 1.5;
       box(g, sw, .55, .16, dark, w / 2, .28, .08); box(g, sw, 2.35, .04, mats.glass, w / 2, 1.73, .03);
@@ -150,8 +150,42 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     { x: 876, w: 8, floors: 3, wall: 'stuccoCream', sign: 'DELI', signBg: '#31563a', awning: '#31563a' },
     { x: 884, w: 9, floors: 2, wall: 'brickTan', sign: 'RECORDS', signBg: '#43305c' },
   ];
-  for (const b of near) building(b); for (const b of farSide) building({ ...b, far: true });
-  for (const [x, ry, wall] of [[X0, Math.PI / 2, 'stuccoSage'], [X1, -Math.PI / 2, 'brickDark']]) { const g = building({ x: 0, w: 15, floors: 4, wall, sign: x === X0 ? 'HOTEL' : 'CINEMA', signBg: '#2c2c33' }); g.position.set(x, 0, ry > 0 ? ZF + .2 : ZN - .2); g.rotation.y = ry; }
+  const shops = [], houses = [];   // shops: the remembered and dusk street. houses: KT's real street (her footage, 3 Dec 2026)
+  for (const b of near) { const g = building(b); if (!b.home) shops.push(g); } for (const b of farSide) shops.push(building({ ...b, far: true }));
+  for (const [x, ry, wall] of [[X0, Math.PI / 2, 'stuccoSage'], [X1, -Math.PI / 2, 'brickDark']]) { const g = building({ x: 0, w: 15, floors: 4, wall, sign: x === X0 ? 'HOTEL' : 'CINEMA', signBg: '#2c2c33' }); g.position.set(x, 0, ry > 0 ? ZF + .2 : ZN - .2); g.rotation.y = ry; shops.push(g); }
+
+  // ---- KT's real street: the same lots as low two-storey houses set back behind lawns and hedges, terracotta roofs,
+  // and the road running on past both ends of the block, under the palms, into the haze. Shown in the ordinary morning. ----
+  const lawnMat = M({ ...surface(256, (g, b, sz) => { g.fillStyle = '#5f8a46'; g.fillRect(0, 0, sz, sz); b.fillStyle = '#777'; b.fillRect(0, 0, sz, sz); speckle(g, 9000, sz, '#7aa257', .2, .7, 2); speckle(g, 7000, sz, '#3f6a32', .2, .7, 2); speckle(g, 600, sz, '#9a8f5a', .2, .6, 3); speckle(b, 9000, sz, '#fff', .2, .6, 2); }), bumpScale: .5, roughness: 1 });
+  const roofMat = M({ color: '#a4583c', roughness: .9 }), SET = 6;
+  const roof = (parent, w, d, x, y, z) => { const r = new T.Mesh(new T.ConeGeometry(1, 1, 4, 1), roofMat); r.rotation.y = Math.PI / 4; r.scale.set(w * .74, 2.1, d * .74); r.position.set(x, y + 1.05, z); parent.add(r); return r; };
+  const lawn = (parent, w, d, x, z) => { const g = new T.PlaneGeometry(w, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 3, uv.getY(i) * d / 3); const o = new T.Mesh(g, lawnMat); o.rotation.x = -Math.PI / 2; o.position.set(x, .17, z); parent.add(o); return o; };
+  const HOUSE = ['stuccoCream', 'stuccoWhite', 'stuccoSage', 'stuccoPink', 'stuccoWhite', 'stuccoCream'];
+  [...near.filter(b => !b.home), ...farSide.map(b => ({ ...b, far: true }))].forEach((b, i) => {
+    const g = building({ x: b.x, w: b.w, floors: 2, wall: HOUSE[i % HOUSE.length], trim: '#f4efe6', home: { door: b.x + b.w / 2, bare: true }, far: b.far });
+    g.position.z = b.far ? ZF + SET : ZN - SET; roof(g, b.w, 7, b.w / 2, 3.8 + 3.1 + .7, -3.5);
+    lawn(g, b.w, SET, b.w / 2, SET / 2);                                                                                  // lawn in front (local +z is toward the street)
+    if (i % 3 !== 1) box(g, b.w - .4, 1.05, .6, mats.hedge, b.w / 2, .55, SET - .3);                                      // a hedge on most lots, open lawn on some
+    box(g, 1.1, .02, SET, mats.walk, b.w / 2, .18, SET / 2); houses.push(g);                                              // the path to the door
+  });
+  { // the road and lawns carry on past both ends, with plain houses, so the palm rows have somewhere to go
+    const ext = new T.Group(); root.add(ext); houses.push(ext); const run = 90, body = M({ color: '#e8e0d2' }), win = M({ color: '#2a2f36', roughness: .3 }), yel = M({ color: '#d9b23a', roughness: .7 });
+    for (const [a, sgn] of [[X0, -1], [X1, 1]]) {
+      const cx = a + sgn * run / 2;
+      slab(ext, run, ZC2 - ZC1, 'road', cx, .005, (ZC1 + ZC2) / 2, -Math.PI / 2); slab(ext, run, ZC1 - ZN, 'walk', cx, .16, (ZN + ZC1) / 2, -Math.PI / 2); slab(ext, run, ZF - ZC2, 'walk', cx, .16, (ZC2 + ZF) / 2, -Math.PI / 2);
+      for (const dz of [-.09, .09]) box(ext, run, .006, .1, yel, cx, .012, (ZC1 + ZC2) / 2 + dz);
+      lawn(ext, run, 14, cx, ZN - 7); lawn(ext, run, 14, cx, ZF + 7);
+      for (let k = 0; k < 6; k++) for (const far of [0, 1]) {
+        const x = a + sgn * (8 + k * 14 + (far ? 5 : 0)), w = 9 + R() * 3, z = far ? ZF + 9 : ZN - 9, f = far ? 1 : -1;
+        box(ext, w, 6.4, 7, body, x, 3.2, z + f * 3.5); roof(ext, w, 7, x, 6.4, z + f * 3.5);
+        for (const wx of [-w / 3, 0, w / 3]) for (const wy of [1.9, 5]) box(ext, 1.3, 1.4, .05, win, x + wx, wy, z - f * .02);
+        box(ext, w, .9, .6, mats.hedge, x, .5, z - f * 2.5);
+      }
+    }
+  }
+  let realShown = null;
+  const showReal = (on) => { realShown = on; for (const g of houses) g.visible = on; for (const g of shops) g.visible = !on; mats.road.emissive.set(on ? '#3c3d40' : '#000000'); };   // her road reads pale grey under cloud
+
 
   // ---- Ground ----
   const L = X1 - X0, mx = (X0 + X1) / 2;
@@ -265,10 +299,11 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     mats.glassLit.emissiveIntensity = on ? 1.1 : .55; for (const b of bulbs) { b.material.emissive.copy(on ? bulbDusk : bulbDay); b.material.emissiveIntensity = on ? 2.4 : 0; }
   }
   return {
-    get dusk() { return !!wasDusk; },
+    get dusk() { return !!wasDusk; }, get real() { return !!realShown; },
     playerCar,
     update(dt, time, amount, active, quiet) {
       const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;
+      const real = getPhase() !== 'limbo' && !getDusk(); if (real !== realShown) showReal(real);   // the real street by day; the shop block is how it is remembered
       dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; lamp.intensity = 0; if (wasDusk) setDusk(false); return; }
       if (d !== wasDusk) setDusk(d);
       if (d) {
