@@ -2,7 +2,7 @@
 // polished beige tile laid on the diagonal inside a brown border, cream panelled walls, a potted bamboo with pinecones
 // in the soil, and a brushed-steel lift with a small screen over the doors. The front door of the flat now goes down
 // in the lift to here, and the glass doors go out to the street; coming home is the same in reverse.
-// Everything is generated in code. Words here are placeholders for Astra.
+// Everything is generated in code. Prompt words are Astra's (3 Dec 2026).
 import * as T from 'three';
 import { EYE } from '@mall/world';
 
@@ -81,7 +81,7 @@ export function mountLobby({ scene, world, player, morning }) {
   const inLobby = () => Math.abs(player.pos.x - LB[0]) < W / 2 + .5 && Math.abs(player.pos.z - LB[1]) < D / 2 + .5;
   const place = (x, z, yaw) => { player.pos.set(x, EYE, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = 0; };
   let doorT = 0, doorTarget = 0, riding = false, lastIn = false;
-  const ding = () => { morning.sound.tone(1318.5, morning.sound.now + .02, .5, .03, 'sine'); morning.sound.tone(1046.5, morning.sound.now + .3, .8, .03, 'sine'); };
+  const ding = () => { morning.sound.tone(1320, morning.sound.now + .02, .5, .04, 'sine'); morning.sound.tone(990, morning.sound.now + .3, .8, .04, 'sine'); };   // the familiar chime; the impossible lift (dream-depths) plays only its first note
   const lobby = {
     down() { place(LB[0], BACK + 2.7, Math.PI); doorT = 1; doorTarget = 0; ding(); },                 // out of the lift, facing the glass doors
     up() { place(LB[0], FRONT - 1.4, 0); doorTarget = 0; },                                            // in through the glass, facing the lift
@@ -91,8 +91,8 @@ export function mountLobby({ scene, world, player, morning }) {
   morning.hooks.push(() => {
     if (!inLobby() || riding) return null;
     const dx = player.pos.x - LB[0];
-    if (player.pos.z > FRONT - 2 && Math.abs(dx) < 3.5) return { label: 'Go outside', run: () => morning.outside() };
-    if (player.pos.z < BACK + 2.4 && Math.abs(dx) < 1.6) return { label: 'Take the lift up', run: () => {
+    if (player.pos.z > FRONT - 2 && Math.abs(dx) < 3.5) return { label: 'Out to the street', run: () => morning.outside() };
+    if (player.pos.z < BACK + 2.4 && Math.abs(dx) < 1.6) return { label: 'Upstairs to my place', run: () => {
       riding = true; for (const b of calls) b.material.emissiveIntensity = 1.2; morning.sound.tone(196, morning.sound.now, 2.2, .025, 'triangle');
       doorTarget = 1; setTimeout(() => { doorTarget = 0; }, 900);
       setTimeout(() => { riding = false; for (const b of calls) b.material.emissiveIntensity = 0; morning.inside(); }, 2000);

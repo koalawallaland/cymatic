@@ -30,7 +30,7 @@ async def main():
         check('morning: phone top bar is folded', await pg.evaluate("document.getElementById('hud').classList.contains('fold')"))
         check('morning: followers are chatting', await pg.evaluate("document.querySelectorAll('#chatwin li').length>0"))
         await pg.evaluate("__t.morning.sound.ctx"); await pg.wait_for_timeout(1200); check('sound: the ordinary morning has no 8-bit figure', await pg.evaluate("__t.chip.played") == 0, await pg.evaluate("__t.chip.played"))
-        await step(pg, 'morning: walk the dog', 866, 4.3, 'Walk the dog'); check('morning: the front door goes down to the lobby', await pg.evaluate("__t.lobby.inside")); l = await at(pg, 1300, 44.6); check('lobby: the glass doors go outside', 'Go outside' in l, l); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Go back in')
+        await step(pg, 'morning: walk the dog', 866, 4.3, 'Take Boba out'); check('morning: the front door goes down to the lobby', await pg.evaluate("__t.lobby.inside")); l = await at(pg, 1300, 44.6); check('lobby: the glass doors go outside', 'Out to the street' in l, l); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Head home')
         for name, x, z in [('kettle', 868.5, -3.9), ('email', 874.6, 3.0), ('playlist', 873.2, 3.0), ('news', 876.1, 3.0), ('sculpts', 872.1, 3.0), ('stove', 866, -3.9)]:
             l = await at(pg, x, z); check('morning: ' + name, bool(l), l); await use(pg)
         await step(pg, 'morning: eat', 874.6, 3.0, 'Eat')
@@ -90,7 +90,7 @@ async def main():
         await pg.context.close(); pg = await start(b, BASE + '?debug', QUIET, errs); await pg.wait_for_timeout(1500)
         shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','pd-dock','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
         check('quiet frame: the panels are parked', await pg.evaluate("document.body.classList.contains('mw-quiet')") and not shown, shown)
-        check('quiet frame: one line says what is next', 'ground' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
+        check('quiet frame: one line says what is next', 'humming' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
         check('street elevator: not there before the ground is held', not await pg.evaluate("__t.depths.doorShown"))
         check('look: limbo is 8-bit until the ground is held', await pg.evaluate("__t.modes.amount") == 1, await pg.evaluate("__t.modes.amount"))
         await pg.evaluate("__t.morning.sound.ctx"); c0 = await pg.evaluate("__t.chip.played"); await pg.wait_for_timeout(1800); c1 = await pg.evaluate("__t.chip.played"); check('sound: the remembered street plays its 8-bit figure', c1 > c0, (c0, c1))
