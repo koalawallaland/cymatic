@@ -34,12 +34,15 @@ end
 local function ding(at) ping(at, 1.5, .4); task.delay(.3, function() ping(at, 1.1, .4) end) end
 local function place(p, spot, where)
 	local ch = p.Character; if not ch then return end
+	pcall(function() p:RequestStreamAroundAsync(spot.Position) end)   -- the rooms are far away; make sure they exist for this player first
 	ch:PivotTo(spot.CFrame + Vector3.new(0, 3, 0))
 	local hrp = ch:FindFirstChild("HumanoidRootPart"); if hrp then hrp.AssemblyLinearVelocity = Vector3.zero end
 	local s = S(p); s.where = where; s.stillT = 0
 	remote:FireClient(p, "where", where)
 end
+local forced = false   -- Studio play-tests only: lets a test open the street door without touching the main script's state
 local function awake()
+	if forced then return true end
 	local phase, step = workspace:GetAttribute(D.phaseAttr), workspace:GetAttribute(D.stepAttr)
 	return phase == D.limbo and step ~= D.notYet
 end
@@ -54,13 +57,17 @@ workspace:GetAttributeChangedSignal(D.phaseAttr):Connect(showDoor)
 workspace:GetAttributeChangedSignal(D.stepAttr):Connect(showDoor)
 showDoor()
 
+-- every prompt's handler is kept by name, so a Studio play-test can call one without pressing the key
+local H = {}
+local function on(name, prompt, fn) H[name] = fn; prompt.Triggered:Connect(fn) end
+
 -- ---- the elevator ----
-door.Panel.Prompt.Triggered:Connect(function(p)
+on("call", door.Panel.Prompt, function(p)
 	if not awake() then return end
 	local s = S(p); s.chose = false; s.falling = nil
 	ding(door.Panel); place(p, cab.Spot, "cab")
 end)
-cab.Buttons.Prompt.Triggered:Connect(function(p)
+on("press", cab.Buttons.Prompt, function(p)
 	local s = S(p); if s.where ~= "cab" or s.chose or s.falling then return end
 	s.chose = true; s.loops = s.loops + 1; s.stillT = 0
 	remote:FireClient(p, "floor", ({ "3", "2", "1" })[math.min(3, s.loops)])
@@ -71,7 +78,7 @@ cab.Buttons.Prompt.Triggered:Connect(function(p)
 		place(p, door.Spot, "")
 	end)
 end)
-lower.Lift.Prompt.Triggered:Connect(function(p) if S(p).where == "lower" then ding(lower.Lift); place(p, door.Spot, "") end end)
+on("lift", lower.Lift.Prompt, function(p) if S(p).where == "lower" then ding(lower.Lift); place(p, door.Spot, "") end end)
 
 -- standing still in the cabin: first the silence, then it goes down
 Run.Heartbeat:Connect(function(dt)
@@ -99,7 +106,7 @@ Run.Heartbeat:Connect(function(dt)
 end)
 
 -- ---- the floor between floors ----
-lower.Phone.Prompt.Triggered:Connect(function(p)
+on("phone", lower.Phone.Prompt, function(p)
 	local s = S(p); if s.where ~= "lower" then return end
 	if s.exits >= D.ringAfter and not s.ended then
 		s.ended = true; remote:FireClient(p, "ring", false)
@@ -113,7 +120,7 @@ lower.Phone.Prompt.Triggered:Connect(function(p)
 		task.delay(7, function() if state[p] == s then say(p, C.breath[2], 5) end end)
 	end
 end)
-lower.Escalator.Prompt.Triggered:Connect(function(p)
+on("ride", lower.Escalator.Prompt, function(p)
 	local s = S(p); if s.where ~= "lower" or s.riding then return end
 	local ch = p.Character; local hrp = ch and ch:FindFirstChild("HumanoidRootPart"); if not hrp then return end
 	s.riding = true; hrp.Anchored = true
@@ -129,7 +136,7 @@ lower.Escalator.Prompt.Triggered:Connect(function(p)
 end)
 
 -- ---- the exit that lets you back in ----
-top.Exit.Prompt.Triggered:Connect(function(p)
+on("exit", top.Exit.Prompt, function(p)
 	local s = S(p); if s.where ~= "top" then return end
 	s.exits = s.exits + 1
 	remote:FireClient(p, "cut")                       -- white flash; the music breaks mid-note
@@ -141,4 +148,6 @@ end)
 remote.OnServerEvent:Connect(function(p, what)
 	local s = S(p)
 	if what == "continue" and s.ended then place(p, door.Spot, "") end
+	if what == "debug_awake" and Run:IsStudio() then forced = true; showDoor() end
+	if Run:IsStudio() and type(what) == "string" and what:sub(1, 6) == "debug:" and H[what:sub(7)] then H[what:sub(7)](p) end
 end)

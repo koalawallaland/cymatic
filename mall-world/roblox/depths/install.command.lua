@@ -84,12 +84,15 @@ end
 local function ding(at) ping(at, 1.5, .4); task.delay(.3, function() ping(at, 1.1, .4) end) end
 local function place(p, spot, where)
 	local ch = p.Character; if not ch then return end
+	pcall(function() p:RequestStreamAroundAsync(spot.Position) end)   -- the rooms are far away; make sure they exist for this player first
 	ch:PivotTo(spot.CFrame + Vector3.new(0, 3, 0))
 	local hrp = ch:FindFirstChild("HumanoidRootPart"); if hrp then hrp.AssemblyLinearVelocity = Vector3.zero end
 	local s = S(p); s.where = where; s.stillT = 0
 	remote:FireClient(p, "where", where)
 end
+local forced = false   -- Studio play-tests only: lets a test open the street door without touching the main script's state
 local function awake()
+	if forced then return true end
 	local phase, step = workspace:GetAttribute(D.phaseAttr), workspace:GetAttribute(D.stepAttr)
 	return phase == D.limbo and step ~= D.notYet
 end
@@ -104,13 +107,17 @@ workspace:GetAttributeChangedSignal(D.phaseAttr):Connect(showDoor)
 workspace:GetAttributeChangedSignal(D.stepAttr):Connect(showDoor)
 showDoor()
 
+-- every prompt's handler is kept by name, so a Studio play-test can call one without pressing the key
+local H = {}
+local function on(name, prompt, fn) H[name] = fn; prompt.Triggered:Connect(fn) end
+
 -- ---- the elevator ----
-door.Panel.Prompt.Triggered:Connect(function(p)
+on("call", door.Panel.Prompt, function(p)
 	if not awake() then return end
 	local s = S(p); s.chose = false; s.falling = nil
 	ding(door.Panel); place(p, cab.Spot, "cab")
 end)
-cab.Buttons.Prompt.Triggered:Connect(function(p)
+on("press", cab.Buttons.Prompt, function(p)
 	local s = S(p); if s.where ~= "cab" or s.chose or s.falling then return end
 	s.chose = true; s.loops = s.loops + 1; s.stillT = 0
 	remote:FireClient(p, "floor", ({ "3", "2", "1" })[math.min(3, s.loops)])
@@ -121,7 +128,7 @@ cab.Buttons.Prompt.Triggered:Connect(function(p)
 		place(p, door.Spot, "")
 	end)
 end)
-lower.Lift.Prompt.Triggered:Connect(function(p) if S(p).where == "lower" then ding(lower.Lift); place(p, door.Spot, "") end end)
+on("lift", lower.Lift.Prompt, function(p) if S(p).where == "lower" then ding(lower.Lift); place(p, door.Spot, "") end end)
 
 -- standing still in the cabin: first the silence, then it goes down
 Run.Heartbeat:Connect(function(dt)
@@ -149,7 +156,7 @@ Run.Heartbeat:Connect(function(dt)
 end)
 
 -- ---- the floor between floors ----
-lower.Phone.Prompt.Triggered:Connect(function(p)
+on("phone", lower.Phone.Prompt, function(p)
 	local s = S(p); if s.where ~= "lower" then return end
 	if s.exits >= D.ringAfter and not s.ended then
 		s.ended = true; remote:FireClient(p, "ring", false)
@@ -163,7 +170,7 @@ lower.Phone.Prompt.Triggered:Connect(function(p)
 		task.delay(7, function() if state[p] == s then say(p, C.breath[2], 5) end end)
 	end
 end)
-lower.Escalator.Prompt.Triggered:Connect(function(p)
+on("ride", lower.Escalator.Prompt, function(p)
 	local s = S(p); if s.where ~= "lower" or s.riding then return end
 	local ch = p.Character; local hrp = ch and ch:FindFirstChild("HumanoidRootPart"); if not hrp then return end
 	s.riding = true; hrp.Anchored = true
@@ -179,7 +186,7 @@ lower.Escalator.Prompt.Triggered:Connect(function(p)
 end)
 
 -- ---- the exit that lets you back in ----
-top.Exit.Prompt.Triggered:Connect(function(p)
+on("exit", top.Exit.Prompt, function(p)
 	local s = S(p); if s.where ~= "top" then return end
 	s.exits = s.exits + 1
 	remote:FireClient(p, "cut")                       -- white flash; the music breaks mid-note
@@ -191,6 +198,8 @@ end)
 remote.OnServerEvent:Connect(function(p, what)
 	local s = S(p)
 	if what == "continue" and s.ended then place(p, door.Spot, "") end
+	if what == "debug_awake" and Run:IsStudio() then forced = true; showDoor() end
+	if Run:IsStudio() and type(what) == "string" and what:sub(1, 6) == "debug:" and H[what:sub(7)] then H[what:sub(7)](p) end
 end)
 ]====])
 make("LocalScript", "MallWorld_DepthsClient", SPS, [====[-- StarterPlayer.StarterPlayerScripts.MallWorld_DepthsClient (LocalScript)
@@ -255,10 +264,10 @@ local function card()
 end
 
 -- the payphone: this player's prompt and this player's ringing
-local phone = root.Lower.Phone
 local ringing = false
 local function ring(on)
-	ringing = on; phone.Prompt.ActionText = on and C.answer or C.phone
+	ringing = on; local phone = root.Lower:FindFirstChild("Phone"); if not phone then return end   -- far rooms stream in; it may not exist yet
+	phone.Prompt.ActionText = on and C.answer or C.phone
 	if not on then return end
 	task.spawn(function()
 		while ringing do
@@ -308,9 +317,9 @@ remote.OnClientEvent:Connect(function(what, a)
 		zone.Text = C.zone[a] or ""; zone.TextTransparency = (a ~= "" and .35 or 1)
 		if a == "lower" then look(REMEMBERED, 0) elseif a == "top" then look(CRISP, 0) else look(REAL, 0) end
 	elseif what == "floor" then
-		root.Cabin.Display.Gui.Text.Text = a
+		local d = root.Cabin:FindFirstChild("Display"); if d then d.Gui.Text.Text = a end
 	elseif what == "descent" then
-		root.Cabin.Display.Gui.Text.Text = "·"; look(REMEMBERED, a - 1); task.spawn(card)
+		local d = root.Cabin:FindFirstChild("Display"); if d then d.Gui.Text.Text = "·" end; look(REMEMBERED, a - 1); task.spawn(card)
 	elseif what == "cut" then
 		flash()
 	elseif what == "ring" then
@@ -325,9 +334,9 @@ do
 -- It refuses to run if the folder already exists. The rooms sit far from the map (x = 3000); only the street door
 -- is on Koala Way, placed beside KT's front door by finding the KOALAWALLALAND sign.
 local CH = game:GetService("ChangeHistoryService")
-if workspace:FindFirstChild("MallWorld_Depths") then return warn("MallWorld_Depths already exists, not rebuilding") end
+if workspace:FindFirstChild("MallWorld_Depths") then return warn("MWI MallWorld_Depths already exists, not rebuilding") end
 local MW = game:GetService("ReplicatedStorage"):FindFirstChild("MW")
-if not MW then return warn("ReplicatedStorage.MW not found: this is not the Mall World place") end
+if not MW then return warn("MWI ReplicatedStorage.MW not found: this is not the Mall World place") end
 local D = require(MW:FindFirstChild("Depths") or error("install MW.Depths first"))
 
 -- find KT's building front from its sign
@@ -335,7 +344,7 @@ local sign
 for _, t in ipairs(workspace.MallWorld:GetDescendants()) do
 	if t:IsA("TextLabel") and t.Text == "KOALAWALLALAND" and t.Parent:IsA("SurfaceGui") then sign = t.Parent; break end
 end
-if not sign then return warn("KOALAWALLALAND sign not found: cannot place the street door") end
+if not sign then return warn("MWI KOALAWALLALAND sign not found: cannot place the street door") end
 local signPart = sign.Adornee or sign.Parent
 local normal = signPart.CFrame:VectorToWorldSpace(Vector3.FromNormalId(sign.Face))
 normal = Vector3.new(normal.X, 0, normal.Z).Unit
@@ -343,7 +352,7 @@ local right = normal:Cross(Vector3.yAxis)
 local SIDE = 16                                   -- studs along the wall from the sign to the elevator door; flip the sign to use the other side
 local probe = signPart.Position + normal * 4 + right * SIDE
 local hit = workspace:Raycast(probe, Vector3.new(0, -200, 0))
-if not hit then return warn("no ground found in front of the building") end
+if not hit then return warn("MWI no ground found in front of the building") end
 local ground = hit.Position.Y
 local wall = signPart.Position + right * SIDE; wall = Vector3.new(wall.X, ground, wall.Z)
 
@@ -486,6 +495,6 @@ for _, p in ipairs(root:GetDescendants()) do if p:IsA("BasePart") and p:GetAttri
 root.Parent = workspace
 if not MW:FindFirstChild("DepthsRemote") then local r = Instance.new("RemoteEvent"); r.Name = "DepthsRemote"; r.Parent = MW end
 if rec then CH:FinishRecording(rec, Enum.FinishRecordingOperation.Commit) end
-print(("MallWorld_Depths built: %d parts. Street door at %s, facing %s. Ground y = %.1f"):format(#root:GetDescendants(), tostring(wall), tostring(normal), ground))
+print(("MWI MallWorld_Depths built: %d parts. Street door at %s, facing %s. Ground y = %.1f"):format(#root:GetDescendants(), tostring(wall), tostring(normal), ground))
 
 end

@@ -60,10 +60,10 @@ local function card()
 end
 
 -- the payphone: this player's prompt and this player's ringing
-local phone = root.Lower.Phone
 local ringing = false
 local function ring(on)
-	ringing = on; phone.Prompt.ActionText = on and C.answer or C.phone
+	ringing = on; local phone = root.Lower:FindFirstChild("Phone"); if not phone then return end   -- far rooms stream in; it may not exist yet
+	phone.Prompt.ActionText = on and C.answer or C.phone
 	if not on then return end
 	task.spawn(function()
 		while ringing do
@@ -113,9 +113,9 @@ remote.OnClientEvent:Connect(function(what, a)
 		zone.Text = C.zone[a] or ""; zone.TextTransparency = (a ~= "" and .35 or 1)
 		if a == "lower" then look(REMEMBERED, 0) elseif a == "top" then look(CRISP, 0) else look(REAL, 0) end
 	elseif what == "floor" then
-		root.Cabin.Display.Gui.Text.Text = a
+		local d = root.Cabin:FindFirstChild("Display"); if d then d.Gui.Text.Text = a end
 	elseif what == "descent" then
-		root.Cabin.Display.Gui.Text.Text = "·"; look(REMEMBERED, a - 1); task.spawn(card)
+		local d = root.Cabin:FindFirstChild("Display"); if d then d.Gui.Text.Text = "·" end; look(REMEMBERED, a - 1); task.spawn(card)
 	elseif what == "cut" then
 		flash()
 	elseif what == "ring" then

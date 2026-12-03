@@ -12,14 +12,23 @@ Workspace folder, its own scripts, its own module for words and numbers, and it 
 | `build.command.lua` | run in the command bar: builds `Workspace.MallWorld_Depths` and `MW.DepthsRemote` |
 | `install.command.lua` | generated: all of the above in one paste |
 
-## Status: written, NOT installed, NOT run
-- Written 2 Dec 2026 while the Mac was locked. Nothing here has been run in Studio. Syntax was checked only with a
-  plain Lua parser, which does not know Roblox's API.
-- **Unverified assumptions** to check in Studio before trusting it:
-  - the world's phase attribute is `Phase` with the value `limbo` (only `Step` is confirmed, from the HALCYON-9 source);
-  - the main client shows captions for `ToClient:FireClient(player, "say", text, seconds)`;
-  - the street door lands in a clear spot 16 studs along the wall from the KOALAWALLALAND sign (`SIDE` in the build).
+## Status: installed in the "Mall World BETA" place and play-tested by script (2 Dec 2026, 23:26)
+- Installed through Studio's command bar into the cloud place open in Studio, titled "Mall World BETA"
+  (PlaceId 90392990272468). Each script's text in Studio was checked against these files by length and checksum.
+- Play-tested in Studio through Studio-only test hooks (`DepthsRemote:FireServer("debug_awake")` and
+  `"debug:<name>"` for call, press, lift, phone, ride, exit). The whole chapter ran: the street door appears, a
+  pressed floor loops back to the street, standing still descends to the lower floor, the phone, the escalator to
+  the exit hall, three returns through the exit, the phone reads "Answer the phone", the ending card shows, and
+  Continue returns the player to the street door. No script errors.
+- **Not tested:** pressing the prompts by hand (triggering them from a script did not work, so the test called the
+  handlers directly); a phone or tablet; more than one player; the real route into limbo (the test forced the door
+  open rather than playing the morning). The test hooks only work inside Studio.
+- Confirmed in Studio: the phase attribute is `Phase` and the server uses `"limbo"`; `Step` exists; the main client
+  handles `"say"` captions; the place has StreamingEnabled, which is why far rooms are requested before teleporting.
+- The street door sits 16 studs along the wall from the KOALAWALLALAND sign, at (0, 0.5, 32.9), facing -Z.
 - **Not carried from the web build:** the ground patch and tuning by ear (so the street door appears in limbo once
   the radio has made contact, instead of when the ground is held); synthesised sound (Roblox cannot synthesise
-  tones; this uses one built-in ping); the 8-bit look (a desaturated lavender colour grade stands in for it).
+  tones; this uses one built-in ping); the 8-bit look (a desaturated lavender colour grade stands in for it, which
+  also takes the amber out of the lower floor).
 - Progress is per player and is not saved between sessions.
+- Unknown: whether "Mall World BETA" is the same place as "Mall World CRYNET". It has no HALCYON-9 annex.

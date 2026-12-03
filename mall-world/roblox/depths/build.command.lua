@@ -2,9 +2,9 @@
 -- It refuses to run if the folder already exists. The rooms sit far from the map (x = 3000); only the street door
 -- is on Koala Way, placed beside KT's front door by finding the KOALAWALLALAND sign.
 local CH = game:GetService("ChangeHistoryService")
-if workspace:FindFirstChild("MallWorld_Depths") then return warn("MallWorld_Depths already exists, not rebuilding") end
+if workspace:FindFirstChild("MallWorld_Depths") then return warn("MWI MallWorld_Depths already exists, not rebuilding") end
 local MW = game:GetService("ReplicatedStorage"):FindFirstChild("MW")
-if not MW then return warn("ReplicatedStorage.MW not found: this is not the Mall World place") end
+if not MW then return warn("MWI ReplicatedStorage.MW not found: this is not the Mall World place") end
 local D = require(MW:FindFirstChild("Depths") or error("install MW.Depths first"))
 
 -- find KT's building front from its sign
@@ -12,7 +12,7 @@ local sign
 for _, t in ipairs(workspace.MallWorld:GetDescendants()) do
 	if t:IsA("TextLabel") and t.Text == "KOALAWALLALAND" and t.Parent:IsA("SurfaceGui") then sign = t.Parent; break end
 end
-if not sign then return warn("KOALAWALLALAND sign not found: cannot place the street door") end
+if not sign then return warn("MWI KOALAWALLALAND sign not found: cannot place the street door") end
 local signPart = sign.Adornee or sign.Parent
 local normal = signPart.CFrame:VectorToWorldSpace(Vector3.FromNormalId(sign.Face))
 normal = Vector3.new(normal.X, 0, normal.Z).Unit
@@ -20,7 +20,7 @@ local right = normal:Cross(Vector3.yAxis)
 local SIDE = 16                                   -- studs along the wall from the sign to the elevator door; flip the sign to use the other side
 local probe = signPart.Position + normal * 4 + right * SIDE
 local hit = workspace:Raycast(probe, Vector3.new(0, -200, 0))
-if not hit then return warn("no ground found in front of the building") end
+if not hit then return warn("MWI no ground found in front of the building") end
 local ground = hit.Position.Y
 local wall = signPart.Position + right * SIDE; wall = Vector3.new(wall.X, ground, wall.Z)
 
@@ -163,4 +163,4 @@ for _, p in ipairs(root:GetDescendants()) do if p:IsA("BasePart") and p:GetAttri
 root.Parent = workspace
 if not MW:FindFirstChild("DepthsRemote") then local r = Instance.new("RemoteEvent"); r.Name = "DepthsRemote"; r.Parent = MW end
 if rec then CH:FinishRecording(rec, Enum.FinishRecordingOperation.Commit) end
-print(("MallWorld_Depths built: %d parts. Street door at %s, facing %s. Ground y = %.1f"):format(#root:GetDescendants(), tostring(wall), tostring(normal), ground))
+print(("MWI MallWorld_Depths built: %d parts. Street door at %s, facing %s. Ground y = %.1f"):format(#root:GetDescendants(), tostring(wall), tostring(normal), ground))
