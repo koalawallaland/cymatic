@@ -176,9 +176,11 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   for (const [x, z] of [[859, ZF - .6], [879.5, ZF - .6], [850, ZN + .55]]) { box(root, .9, .5, .5, M({ color: '#8a5a44' }), x, .41, z); box(root, .8, .4, .4, mats.hedge, x, .8, z); }                                 // planters
 
   // ---- Cars: KT's Model Y at the kerb outside her door, two neighbours ----
+  let playerCar = null;
   if (carModel) {
     const park = (x, z, ry, colour, mine) => {
       const c = carModel.clone(true); const lights = []; c.traverse(o => { if (o.isLight) lights.push(o); }); for (const l of lights) l.parent.remove(l); modelSlot(c, 'model-y', { fit: 'length', yaw: Math.PI });
+      if (mine) playerCar = c;
       if (mine) { const m = carPaint.clone(); m.envMap = env; m.envMapIntensity = .22; m.color.set('#24262c'); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }   // daylight needs less reflection to stay charcoal
       if (colour) { const m = new T.MeshStandardMaterial({ color: colour, roughness: .35, metalness: .55, envMap: env, envMapIntensity: .8, side: T.DoubleSide }); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }
       c.position.set(x, 0, z); c.rotation.set(0, ry, 0); c.traverse(o => { if (o.isMesh) o.castShadow = shade; }); root.add(c); world.colliders.push({ minX: x - 2.4, maxX: x + 2.4, minZ: z - 1.05, maxZ: z + 1.05 });
@@ -195,6 +197,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#f1e3d4'), smoke = new T.Color('#1d1c1f');
 
   return {
+    playerCar,
     update(dt, time, amount, active, quiet) {
       const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, limbo = getPhase() === 'limbo';
       dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; return; }

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mall World · Surface shelter</title>
+<style>
+  :root{--ink:#eaf6e4;--dim:#a9c2a6;--bg:#12201c;--panel:#1b2e29;--line:#3c5a4f;--moss:#9be37a;--pink:#ff9fc4;--amber:#ffd27a}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(120% 80% at 50% 0,#2a4a3c 0,var(--bg) 60%);color:var(--ink);font:15px/1.45 system-ui,sans-serif;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 14px 28px}
+  main{max-width:720px;margin:0 auto}
+  h1{font:28px Georgia,serif;margin:0 0 2px}
+  h2{font:11px ui-monospace,monospace;letter-spacing:.16em;color:var(--dim);margin:18px 0 8px}
+  p{margin:0 0 10px}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;font:12px ui-monospace,monospace}
+  .stats span{border:1px solid var(--line);border-radius:12px;padding:5px 9px;background:var(--panel)}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .plots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 10px;cursor:pointer}
+  button:disabled{opacity:.45;cursor:default}
+  button[aria-pressed="true"]{border:2px solid var(--pink);background:#3a2a3b}
+  button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .cell{aspect-ratio:1;padding:0;font-size:clamp(18px,5vw,28px);background:#22382f}
+  .plot{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:14px;padding:8px;background:#2b2a1f;text-align:center}
+  .plot .crop{font-size:28px;min-height:38px}
+  .plot small{color:var(--dim)}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  #say{min-height:44px;border-left:3px solid var(--moss);padding:8px 10px;background:#1b2e2988;border-radius:0 10px 10px 0}
+  ul.todo{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+  ul.todo li::before{content:"○ ";color:var(--dim)}
+  ul.todo li.ok::before{content:"● ";color:var(--moss)}
+  #home{display:none;margin-top:10px;padding:12px;border:1px solid var(--pink);border-radius:14px;background:#3a2a3b}
+  #home.on{display:block}
+  dialog{border:1px solid var(--pink);border-radius:18px;background:var(--panel);color:var(--ink);width:min(92vw,420px)}
+  dialog::backdrop{background:#0b1411d9}
+</style>
+</head>
+<body>
+<main>
+  <h1>Surface shelter</h1>
+  <p id="sub">Your shift is over. You carried one thing up with you.</p>
+  <div class="stats" aria-live="polite"><span id="day"></span><span id="battery"></span><span id="water"></span><span id="comfort"></span></div>
+  <p id="say" role="status"></p>
+
+  <h2>FIRST NIGHT</h2>
+  <ul class="todo" id="todo"></ul>
+  <div id="home">It is not much. It is yours, and it runs on what you know how to fix.</div>
+
+  <h2>SHELTER · pick something you carry, then tap a spot</h2>
+  <div class="row" id="inventory" aria-label="Carrying"></div>
+  <div class="grid" id="grid" style="margin-top:8px" aria-label="Shelter floor"></div>
+
+  <h2>GARDEN</h2>
+  <div class="plots" id="plots"></div>
+
+  <h2>EVENING</h2>
+  <div class="row" id="hobbies"></div>
+  <div class="row" style="margin-top:10px"><button id="sleep">Sleep until morning</button><button id="reset">Start over</button></div>
+</main>
+
+<dialog id="pick" aria-labelledby="pick-title">
+  <h1 id="pick-title" style="font-size:22px">What did you carry up?</h1>
+  <p>One thing from the closed mall. It becomes your first hobby.</p>
+  <div class="row" id="found"></div>
+</dialog>
+
+<script type="module">
+import * as H from './homestead.js';
+const $ = id => document.getElementById(id);
+const KEY = 'mall-world-home-v1';
+let state = null, holding = null;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch { /* storage is optional */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* optional */ } };
+const say = line => { $('say').textContent = line; };
+function act(fn, ...args) { const r = fn(state, ...args); state = r.state; say(r.line); if (r.ok) save(); render(); return r.ok; }
+const button = (label, onclick, opts = {}) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = onclick; Object.assign(b, opts); return b; };
+
+function render() {
+  $('day').textContent = `Day ${state.day}`;
+  $('battery').textContent = `Battery ${state.battery}/${H.BATTERY_MAX} Wh`;
+  $('water').textContent = `Rain barrel ${state.water}/${H.WATER_MAX}`;
+  $('comfort').textContent = `Comfort ${H.comfort(state)}`;
+  const fn = H.firstNight(state);
+  $('todo').innerHTML = '';
+  for (const [ok, text] of [[fn.placed, 'Set something down in the shelter'], [fn.planted, 'Plant your first seed'], [fn.hobby, 'Spend an evening on your hobby']]) {
+    const li = document.createElement('li'); li.textContent = text; if (ok) li.className = 'ok'; $('todo').append(li);
+  }
+  $('home').classList.toggle('on', fn.done);
+  $('sub').textContent = fn.done ? 'Home.' : 'Your shift is over. You carried one thing up with you.';
+
+  $('inventory').innerHTML = '';
+  if (!state.inventory.length) $('inventory').append(Object.assign(document.createElement('small'), { textContent: 'Carrying nothing. Tap a placed thing to pick it up.' }));
+  state.inventory.forEach(id => {
+    const b = button(`${H.ITEMS[id].icon} ${H.ITEMS[id].name}`, () => { holding = holding === id ? null : id; render(); });
+    b.setAttribute('aria-pressed', String(holding === id)); $('inventory').append(b);
+  });
+  $('grid').innerHTML = '';
+  for (let row = 0; row < H.GRID.rows; row++) for (let col = 0; col < H.GRID.cols; col++) {
+    const here = state.placed.find(p => p.col === col && p.row === row);
+    const b = button(here ? H.ITEMS[here.id].icon : '', () => {
+      if (here) act(H.pickUp, col, row);
+      else if (holding) { if (act(H.place, holding, col, row)) holding = null; render(); }
+      else say('Pick something you are carrying first.');
+    });
+    b.className = 'cell';
+    b.setAttribute('aria-label', here ? `${H.ITEMS[here.id].name}, tap to pick up` : `Empty spot, column ${col + 1}, row ${row + 1}`);
+    $('grid').append(b);
+  }
+  $('plots').innerHTML = '';
+  state.plots.forEach((plot, i) => {
+    const el = document.createElement('div'); el.className = 'plot';
+    const crop = plot.crop && H.CROPS[plot.crop];
+    const ready = crop && plot.growth >= crop.days;
+    el.innerHTML = `<div class="crop">${crop ? (ready ? crop.icon : plot.growth ? '🌿' : '🌱') : '·'}</div><small>${crop ? `${crop.name} ${Math.min(plot.growth, crop.days)}/${crop.days}${plot.watered ? ' · watered' : ''}` : 'Empty'}</small>`;
+    if (!crop) {
+      const seed = Object.keys(state.seeds).find(k => state.seeds[k] > 0);
+      el.append(button(seed ? `Plant ${H.CROPS[seed].name.toLowerCase()}` : 'No seeds', () => act(H.plant, i, seed), { disabled: !seed }));
+    } else if (ready) el.append(button('Harvest', () => act(H.harvest, i)));
+    else el.append(button('Water', () => act(H.water, i), { disabled: plot.watered }));
+    $('plots').append(el);
+  });
+  $('hobbies').innerHTML = '';
+  for (const [kind, h] of Object.entries(H.HOBBIES)) {
+    if (!state.inventory.includes(h.needs) && !state.placed.some(p => p.id === h.needs)) continue;
+    $('hobbies').append(button(`${h.name}${h.costWh ? ` · ${h.costWh} Wh` : ''}`, () => act(H.doHobby, kind)));
+  }
+}
+
+function start() {
+  $('found').innerHTML = '';
+  for (const id of H.FOUND) $('found').append(button(`${H.ITEMS[id].icon} ${H.ITEMS[id].name}`, () => {
+    state = H.createHome(id); holding = null; save(); $('pick').close();
+    say(`You set your bag down. Inside: a lantern, a solar panel, one seed packet, and the ${H.ITEMS[id].name.toLowerCase()}.`); render();
+  }));
+  $('pick').showModal();
+}
+$('sleep').onclick = () => act(H.sleep);
+$('reset').onclick = start;
+$('pick').addEventListener('cancel', e => { if (!state) e.preventDefault(); });
+if (state?.plots) { say('The shelter is how you left it.'); render(); } else start();
+</script>
+</body>
+</html>

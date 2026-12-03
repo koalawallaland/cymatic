@@ -143,16 +143,24 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
     }
     ring.push(row);
   }
+  const hinge = new T.Group();
+  hinge.name = 'driver-door'; hinge.position.set(-.91, 0, -.94); car.add(hinge);
+  const onDoor = c => c.cx < -.67 && c.L >= -.19 && c.L <= .97 && c.low > .18 && c.h < .8;
   const skin = (m, keep, grow = 1) => {
-    const pos = [], idx = [];
+    const pos = [], idx = [], doorIdx = [];
     for (const row of ring) for (const q of row) { const my = (q.top + .3) / 2; pos.push(q.x * grow, my + (q.y - my) * grow, -q.L * (1 + (grow - 1) * .5)); }
     for (let i = 0; i < NL; i++) for (let j = 0; j < NA; j++) {
       const j2 = (j + 1) % NA, A = ring[i][j], B2 = ring[i + 1][j2];
       const c = { L: (A.L + B2.L) / 2, cx: (A.cx + B2.cx) / 2, sy: (A.sy + B2.sy) / 2, h: (A.h + B2.h) / 2, low: (A.low + B2.low) / 2, top: (A.top + B2.top) / 2 };
       if (!keep(c)) continue;
-      const a = i * NA + j, b = (i + 1) * NA + j, c2 = (i + 1) * NA + j2, d = i * NA + j2; idx.push(a, b, d, b, c2, d);
+      const a = i * NA + j, b = (i + 1) * NA + j, c2 = (i + 1) * NA + j2, d = i * NA + j2; (onDoor(c) ? doorIdx : idx).push(a, b, d, b, c2, d);
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx.concat(doorIdx)); g.computeVertexNormals();
+    if (doorIdx.length) {
+      const panel = g.clone(); panel.setIndex(doorIdx); panel.translate(-hinge.position.x, 0, -hinge.position.z);
+      hinge.add(new T.Mesh(panel, m));
+    }
+    g.setIndex(idx);
     const o = new T.Mesh(g, m); car.add(o); return o;
   };
   const cabin = c => c.top > BELT + .12;
@@ -165,12 +173,19 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   for (const sx of [-1, 1]) {
     add(new T.BoxGeometry(.36, .055, .16), neon('#fff6e0'), sx * .56, .79, -2.2).rotation.set(.25, sx * -.5, 0);   // swept headlamps
     add(new T.BoxGeometry(.38, .1, .12), neon('#ff2b4e'), sx * .52, 1.0, 2.24).rotation.y = sx * .45;              // separate tail lamps (pre-2025 Model Y)
-    add(new T.BoxGeometry(.2, .1, .16), bodyM, sx * 1.0, 1.1, -.72);                                               // mirrors
+    const mirror = add(new T.BoxGeometry(.2, .1, .16), bodyM, sx * 1.0, 1.1, -.72);
+    if (sx < 0) hinge.attach(mirror);                                               // mirrors
     add(new T.BoxGeometry(.012, .56, .012), trimM, sx * .955, .78, -.2);                                           // door shut lines
     add(new T.BoxGeometry(.012, .56, .012), trimM, sx * .955, .78, .95);
-    add(new T.BoxGeometry(.012, .03, .2), glassM, sx * .962, .98, -.05);                                           // flush handles
+    const handle = add(new T.BoxGeometry(.025, .032, .2), glassM, sx * .962, .98, -.05);
+    if (sx < 0) { handle.name = 'driver-handle'; hinge.attach(handle); }                                           // flush handles
     add(new T.BoxGeometry(.012, .03, .2), glassM, sx * .962, .98, 1.1);
   }
+  add(new T.BoxGeometry(.54,.16,.55), trimM, -.48,.56,-.23);
+  const backrest = add(new T.BoxGeometry(.54,.52,.13), trimM, -.48,.86,.04);
+  backrest.rotation.x = .15;
+  add(new T.BoxGeometry(1.64,.08,1.4), trimM, 0,.41,-.23);
+  add(new T.BoxGeometry(.065,.46,.93), trimM, .075,.73,.53, hinge);
   add(new T.BoxGeometry(.3, .1, .02), mat('#f2efe6'), 0, .62, 2.36);                                               // plate
   const shadow = add(new T.CircleGeometry(1, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .32, depthWrite: false }), 0, .012, 0);
   shadow.rotation.x = -Math.PI / 2; shadow.scale.set(1.15, 2.5, 1);

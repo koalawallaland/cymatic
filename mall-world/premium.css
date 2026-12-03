@@ -1,0 +1,21 @@
+#premium-hud {
+  position: fixed;
+  z-index: 5;
+  top: max(64px, calc(env(safe-area-inset-top) + 52px));
+  right: 12px;
+  width: min(290px, 53vw);
+  padding: 9px;
+  border: 1px solid #dcb8f1;
+  border-radius: 12px;
+  background: #2b2341ed;
+  color: #f8e7ff;
+  font-size: 12px;
+}
+#premium-hud p { margin: 0 0 8px; line-height: 1.4; }
+#premium-hud div { display: flex; gap: 5px; flex-wrap: wrap; }
+#premium-hud button { padding: 5px 9px; min-height: 36px; color: #d6fff2; border-color: #91c9c5; }
+#premium-hud button:disabled { opacity: .55; }
+@media (max-width: 520px) {
+  #premium-hud { top: calc(max(8px, env(safe-area-inset-top)) + 94px); right: 8px; }
+  #premium-hud button { min-height: 44px; }
+}
