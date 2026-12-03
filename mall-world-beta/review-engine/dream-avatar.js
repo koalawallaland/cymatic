@@ -6,10 +6,10 @@ import * as T from 'three';
 import { loadSlot } from '@mall/dream-glb';
 
 const HEIGHT = 1.66, CAM_DIST = 3.1, CAM_MIN = .7, HEAD = 1.5;
-export function mountAvatar({ scene, world, player, camera, mobile, isDriving = () => false, isFramed = () => false }) {
+export function mountAvatar({ scene, world, player, camera, mobile, isDriving = () => false, isFramed = () => false, onStep = () => {} }) {
   const body = new T.Group(); body.visible = false; scene.add(body);
   const inner = new T.Group(); body.add(inner);
-  let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, mixer = null, clips = {}, playing = null, camDist = CAM_DIST, statue = null;
+  let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, playing = null, camDist = CAM_DIST, statue = null;
   try { third = localStorage.getItem('mw-view') !== 'first'; } catch {}
   const button = document.createElement('button'); button.id = 'view-mode'; button.hidden = true; button.setAttribute('aria-label', 'Switch between playing as KT and first person');
   const label = () => { button.textContent = third ? 'View · KT' : 'View · eyes'; };
@@ -39,11 +39,17 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       if (!on) return;
       const speed = Math.hypot(player.vel.x, player.vel.z), moving = speed > .35;
       if (moving) { const want = Math.atan2(player.vel.x, player.vel.z); let d = want - facing; d = Math.atan2(Math.sin(d), Math.cos(d)); facing += d * (1 - Math.exp(-10 * dt)); }
-      moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-8 * dt)); phase += dt * (3 + speed * 1.6);
+      moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-14 * dt)); phase = player.stride * (Math.PI / .75);   // one footfall every .75 m: her body follows the ground, not the clock
+      lean += (Math.max(-1, Math.min(1, (player.accel || 0) / 18)) - lean) * (1 - Math.exp(-12 * dt));
+      const stepNo = Math.floor(phase / Math.PI); if (moving && stepNo !== lastStep) onStep(speed); lastStep = stepNo;
       body.position.set(player.pos.x, 0, player.pos.z); body.rotation.y = facing;
       if (mixer) { play(speed > 5 ? 'run' : moving ? 'walk' : 'idle'); mixer.update(dt); inner.position.y = 0; inner.rotation.set(0, 0, 0); }
       else if (quiet) { inner.position.y = 0; inner.rotation.set(0, 0, 0); }
-      else { inner.position.y = Math.abs(Math.sin(phase)) * .035 * moveAmt + Math.sin(phase * .25) * .006; inner.rotation.x = .09 * moveAmt * Math.min(1.6, speed / 3); inner.rotation.z = Math.sin(phase) * .035 * moveAmt; }
+      else { const run = Math.min(1.6, speed / 3), land = Math.abs(Math.sin(phase));
+        inner.position.y = (land * .06 + Math.sin(phase * .25) * .006) * moveAmt * Math.min(1.4, run);       // bounce on each footfall
+        inner.rotation.x = (.09 * run + .12 * lean) * moveAmt + (moving ? 0 : .12 * lean);                     // lean into the start, rock back on the stop
+        inner.rotation.z = Math.sin(phase) * .07 * moveAmt; inner.rotation.y = Math.sin(phase) * .09 * moveAmt; // hip roll and shoulder twist, alternating with each step
+        inner.scale.set(1 + (1 - land) * .012 * moveAmt, 1 - (1 - land) * .02 * moveAmt, 1 + (1 - land) * .012 * moveAmt); }   // a little squash as the foot lands
       // Camera: orbit her head with the same yaw and pitch the first-person view uses.
       const pitch = Math.max(-.55, Math.min(1.1, -player.pitch + .12)), cp = Math.cos(pitch), bx = Math.sin(player.yaw), bz = Math.cos(player.yaw);
       const free = clear(player.pos.x, player.pos.z, bx, bz, CAM_DIST * cp); camDist += (Math.min(CAM_DIST, free / Math.max(.25, cp)) - camDist) * (1 - Math.exp(-(free < camDist * cp ? 30 : 5) * dt));
