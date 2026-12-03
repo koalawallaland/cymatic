@@ -101,7 +101,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
     const n = s.ac.createBufferSource(), f = s.ac.createBiquadFilter(), g = s.ac.createGain(); n.buffer = s.vent.n.buffer; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(400, t + 1.5); f.frequency.exponentialRampToValueAtTime(1800, t + 2.9); g.gain.setValueAtTime(.0001, t + 1.5); g.gain.linearRampToValueAtTime(.05, t + 2.7); g.gain.linearRampToValueAtTime(.0001, t + 2.95); n.connect(f).connect(g).connect(s.out); n.start(t + 1.5); n.stop(t + 3.1); };
 
   let lastW = '', stillT = 0, riding = 0, cabFrom = 'atrium', chose = false, falling = 0, hush = 0, ducked = false;
-  const ding = () => { tone(1320, now() + .02, .5, .04, 'sine'); tone(990, now() + .3, .8, .04, 'sine'); };
+  const ding = () => { tone(1320, now() + .02, .5, .04, 'sine'); };   // Astra (3 Dec 2026): the ordinary lift's two-note chime, with the second note missing
   const descend = () => { st.arrived = true; save(); falling = 0; if (A) { const t = A.ac.currentTime; A.motor8.g.gain.cancelScheduledValues(t); A.motor8.g.gain.setValueAtTime(0, t); A.motor.g.gain.cancelScheduledValues(t); A.motor.g.gain.setValueAtTime(.05, t); } ducked = false; flash('#ffb65c'); go(LX - 20, LZ, -Math.PI / 2); morning.say(DEPTHS_COPY.arrive, 9); hush = (A ? A.ac.currentTime : 0) + 10; morning.sound.duck(1, 3); };
   const surface = () => { if (st.origin === 'street') go(HOME[0], HOME[1] + 1.6, Math.PI); else go(AT[0], AT[1] - 1.6, 0); };   // back to the door you came down by
   // ---- the ending (Astra, 2 Dec 2026): after the third time the exit returns you inside, the payphone rings. One sentence. The Book opens. ----

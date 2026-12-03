@@ -33,7 +33,7 @@ export const COPY = {
 const PARTS = [['tokyo', 'inverter'], ['airport', 'cable'], ['hotel', 'fuse']];   // not Toilet World: E already means Listen there
 
 const TASKS = [
-  { id: 'door', label: 'Walk the dog', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.' },
+  { id: 'door', label: 'Take Boba out', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.' },
   { id: 'kettle', label: 'Make pour-over', at: [CX - 1.5, -3.9], say: 'Bloom. Wait. Pour in slow circles. The whole place smells like coffee.', after: ['door'] },
   { id: 'pc', label: 'Email and projects', at: [CX + 4.6, 3.0], say: 'Eleven emails. Two that matter. The render finished overnight.', after: ['kettle'] },
   { id: 'speaker', label: 'Put on a playlist', at: [CX + 3.2, 3.0], say: 'Something soft to work to.', after: ['kettle'] },
@@ -322,15 +322,15 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       let act = near ? { label: near.label, run: () => finish(near) } : null;
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
-        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Walk the dog', run: () => { walk = 1; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
+        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
         if (walk === 1 && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
         if (walk > 0) {                                                                    // he trots a little behind you
           const tx = player.pos.x - 1.1, tz = player.pos.z + .5, dx = tx - dog.position.x, dz = tz - dog.position.z, d = Math.hypot(dx, dz);
           if (d > 6) dog.position.set(tx, 0, tz); else if (d > .25) { const v = Math.min(d, 4.2 * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; dog.rotation.y = Math.atan2(-dx, -dz); }
           dog.position.y = .16; dog.scale.y = .92; if (dog.userData.tail) dog.userData.tail.rotation.z = Math.sin(time * 7) * .12;   // a little wag on the walk
-          if (atOut) act = walk === 2 ? { label: 'Go back in', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
+          if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
         } else if (phase !== 'day' || done.has('door')) {
-          if (atIn && !act) act = { label: 'Go outside', run: goOut }; else if (!home && atOut) act = { label: 'Go in', run: goIn };
+          if (atIn && !act) act = { label: 'Out to the street', run: goOut }; else if (!home && atOut) act = { label: 'Into the lobby', run: goIn };
         }
       }
       if (phase === 'limbo' && !alertOpen) {

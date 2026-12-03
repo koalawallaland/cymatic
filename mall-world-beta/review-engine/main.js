@@ -25,8 +25,8 @@ import {mountCrystals} from '@mall/dream-crystals';
 import {mountBook} from '@mall/dream-book';
 import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
-import {mountChip} from './dream-chip.js?v=live31';
-import {mountLobby} from './dream-lobby.js?v=live31';   // relative, like dream-chip   // relative, so a stale import map can never break the page
+import {mountChip} from './dream-chip.js?v=live32';
+import {mountLobby} from './dream-lobby.js?v=live32';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
 Object.assign(destinations,workshopDestinations);
