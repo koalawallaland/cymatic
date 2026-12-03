@@ -2,7 +2,7 @@
 // written for the old engine/ folder (pd-drones, pd-mission, pd-mycelium, pd-pixel, pd-portraits, pd-sprites), unchanged
 // apart from two key bindings. This file gives them what the old page gave them: the elements they look up by id,
 // a visual-novel dialogue box behind speak(who, lines), and the two toggles (Pixel dream look, Drones).
-import { createPixelDream } from './pd-pixel.js?v=live29';
+import { createPixelDream } from './pd-pixel.js?v=live30';
 import { mountPortraits } from './pd-portraits.js';
 import { mountDrones } from './pd-drones.js';
 import { mountMission } from './pd-mission.js';
