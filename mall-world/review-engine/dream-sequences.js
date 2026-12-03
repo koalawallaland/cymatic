@@ -15,9 +15,13 @@ export const SEQUENCES = {
     title: 'DOOR 019', sub: 'THE DOORS WERE ONLY EVER LISTENING',
     lines: [['h.', ['teeth do not grant access', 'each one carries a signature. the doors were only ever listening for one']], ['KT', ['Then somebody built the locks to listen for us.']]],
   },
+  strike: {   // four racks stall at once: the Watcher's picture of the hall tears
+    title: 'FOUR SECONDS', sub: 'REAL · SHOUTING AT DRIVES SLOWS THEM · STORY · THEY CANNOT SEE YOU',
+    lines: [['░░░', ['they built a world that could not be shaken', 'they never planned for anyone to listen back']], ['KT', ['Nobody is watching. I can hear what the floor is saying.']]],
+  },
 };
 
-export function mountSequences({ port, modes, morning, dentition, player, mobile }) {
+export function mountSequences({ servers, port, modes, morning, dentition, player, mobile }) {
   const css = document.createElement('style');
   css.textContent = `#seq{position:fixed;inset:0;z-index:9;pointer-events:auto;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .35s}#seq[hidden]{display:none}#seq.on{opacity:1}
   #seq i{position:absolute;left:0;right:0;height:13vh;background:#05030a}#seq i:first-child{top:0}#seq i:last-child{bottom:0}
@@ -45,13 +49,13 @@ export function mountSequences({ port, modes, morning, dentition, player, mobile
   el.addEventListener('pointerdown', skip); addEventListener('keydown', e => { if (!el.hidden && playing && e.code !== 'KeyP') skip(); });
   // ---- Triggers ----
   addEventListener('mallworld:note', () => play('firstlisten'));
-  let lastPhase = morning.phase, door = !!dentition.door;
+  let lastPhase = morning.phase, door = !!dentition.door, struck = !!servers?.struck;
   return {
     play: id => play(id, true), get playing() { return playing; }, ids: Object.keys(SEQUENCES),
     update(active) {
       if (!active) return;
       if (morning.phase !== lastPhase) { if (morning.phase === 'limbo') play('collapse'); lastPhase = morning.phase; }
-      const d = !!dentition.door; if (d && !door) play('door019'); door = d;
+      const d = !!dentition.door; if (d && !door) play('door019'); door = d; const sk = !!servers?.struck; if (sk && !struck) play('strike'); struck = sk;
     },
   };
 }
