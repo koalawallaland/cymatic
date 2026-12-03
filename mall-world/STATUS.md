@@ -30,6 +30,12 @@ Full record: `ONE-PATH.md` in this folder. It overrides anything below that disa
 - One builder: the chat that owns PR #130. Other chats do documents and checks only, and do not add game features.
 - Not done: sound has not been heard by a person, nothing has been played on a real device, Astra still has to rewrite the objective lines and the three 8-bit sequences, and the ground objective says "(K)" on phones where the button is the note.
 
+## Update, 2 Dec 2026, night (the chat that owned PR #130)
+
+- **Chapter I is live**: PRs #130 and #136 are merged. `mall-world/` and `mall-world-beta/` are the same build: the quiet frame, radio, the ground outside KT's door tuned by ear, the elevator on her building, the lower floor, the exit, the payphone ending, END OF CHAPTER I, and Astra's 8-bit / 3D grammar (story events set the look). Full record in the claude.ai Project docs `mall-world-chapter-one-2026-12-02` and `mall-world-8bit-grammar-2026-12-02`.
+- Still true: sound has not been heard by a person; three lines are Claude's placeholders for Astra.
+- **Roblox, Chapter I**: source is in `mall-world/roblox/depths/` (its own module, script, client script and build command). It is **written but not installed and not run**: the Mac was locked. Read its README for the unverified assumptions before installing. Studio currently has a cloud place open titled "Mall World BETA" (PlaceId 90392990272468) with `Workspace.MallWorld` only; it has no `MallWorld_Halcyon`.
+
 ## Roblox build (KT's decision of 2026-12-01, now downstream of the one path)
 
 The Roblox place "Mall World CRYNET" is the only Roblox build, and the place the path is carried into once it plays well on the web. Do not start another rendition.
