@@ -133,3 +133,9 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - When: in limbo once the ground is held (`bloom.healed >= 1`), when the look returns to 3D. `?dusk` forces it for previewing. This placement is Claude's choice and needs KT's and Astra's yes.
 - Import map `live27` (dream-street moved off `kt-walk1`). Playthrough 75 checks incl. two dusk checks. Rendered headless only; not seen on a phone.
 - Also on 3 Dec: `preview.html` had its own import map and broke when `dream-chip` shipped (fixed in cdc303d); `main.js` now imports `dream-chip` by relative path. Any new module must be added to BOTH `index.html` and `preview.html`.
+
+## 3 Dec 2026 update: KT's real street, first pass (branch `feat/real-street`)
+
+- From KT's own footage (project doc `mall-world-reference-kt-walk-footage-2026-12-03.md`): the ordinary morning is now a flat silver overcast (pale sky dome, soft high light, grey haze) instead of a blue sky and low sun.
+- Rows of very tall, thin fan palms (17–23 m, instanced) down both kerbs, continuing 70 m past each end of the block so their heads show over the roofs; a STOP painted on the road with a stop line and a stop sign near the east end.
+- Still a shopfront block: turning it into her wide residential street (lawns, hedges, low houses set back) is the next pass; the lobby and steel elevator after that. Import map `live28`. Playthrough 75/75.
