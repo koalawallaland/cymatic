@@ -4,6 +4,7 @@ import { destinations } from '@mall/dream-map';
 
 const memories = {
   atrium:['Offline','The stream ended an hour ago. The chair is still warm.'],
+  premium:['Complimentary sanitation','The fixtures worked in every wing. By the end, I was the only thing with a privacy setting.'],
   hotel:['Do not disturb','Someone put the cup down on the other side of the door. It was already cold.'],
   airport:['Final call','There’s a plane outside and no one at the gate. The board calls you by your screen name.'],
   aircraft:['Window seat','The captain says we will be landing at the same time we took off.'],
@@ -61,6 +62,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   let audio, volume, filter, nextChord=0, phrase=0, soundtrack;
   const horizon=new T.Color(), psychedelic=new T.Color('#b675d7');
   const dreamTint=new T.Color('#e8a9d4'), horrorTint=new T.Color('#422330');
+  const premiumTint=new T.Color('#ece0fa');
 
   const shadow=new T.Group(), wheel=new T.Group();
   scene.add(shadow,wheel);
@@ -267,7 +269,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   });
   return {
     suspend(){if(panel.open)dismiss(false);},
-    update(dt,camera,active,horror){
+    update(dt,camera,active,horror,premiumRisk){
       const here=room();
       const quiet=motion.matches||document.querySelector('#dream-quiet').checked;
       hud.hidden=!active;
@@ -275,7 +277,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
         elapsed+=dt;
         const safety=elapsed<closedUntil;
         const refuge=['atrium','ahwahnee','shrine'].includes(here);
-        const risk=here==='pools'||here==='aircraft'?1.85:1.12;
+        const risk=here==='premium'?premiumRisk:here==='pools'||here==='aircraft'?1.85:1.12;
         const pursuit=shadow.visible&&shadow.position.distanceTo(camera.position)<3?.8:0;
         insanity=clamp(insanity+dt*(safety?-.48:refuge?-.52:risk*(horror?1.37:1)+pursuit),0,100);
         if(here!==seenRoom){record(here);seenRoom=here;}
@@ -284,7 +286,8 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
       hud.querySelector('meter').value=insanity;
       hud.querySelector('output').value=Math.floor(insanity)+'%';
       horizon.copy(dreamTint).lerp(horror?horrorTint:psychedelic,amount);
-      scene.fog.color.copy(horizon);
+      // Opt into the same pursuit and meter while keeping the premium lighting intact.
+      scene.fog.color.copy(here==='premium'?premiumTint:horizon);
       scene.fog.near=horror?25-amount*23:34-amount*10;
       scene.fog.far=horror?108-amount*91:130-amount*27;
       renderer.domElement.style.filter=horror

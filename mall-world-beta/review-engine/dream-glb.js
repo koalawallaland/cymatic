@@ -7,7 +7,14 @@ const mixers = [];
 let manifest = null;
 const files = new Map();   // each model file is fetched and decoded once, however many places show it
 const loadFile = async file => { if (!files.has(file)) files.set(file, (async () => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(`./models/${file}`); })()); return files.get(file); };
-const readManifest = () => manifest ??= fetch('./models/manifest.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+async function cloneModel(source) {
+  let skinned = false;
+  source.traverse(o => { if (o.isSkinnedMesh) skinned = true; });
+  if (!skinned) return source.clone(true);
+  const {clone} = await import('three/addons/utils/SkeletonUtils.js');
+  return clone(source);
+}
+const readManifest = () => manifest ??= fetch('./models/manifest.json?v=kt-walk1').then(r => r.ok ? r.json() : {}).catch(() => ({}));
 
 // fit: 'height' matches the built-in's height (characters); 'length' matches its longest ground dimension (vehicles).
 export async function modelSlot(root, slot, { fit = 'height', yaw = 0 } = {}) {
@@ -15,7 +22,7 @@ export async function modelSlot(root, slot, { fit = 'height', yaw = 0 } = {}) {
   if (!file || typeof file !== 'string') return false;
   try {
     const gltf = await loadFile(file);
-    const model = gltf.scene.clone(true);
+    const model = await cloneModel(gltf.scene);
     // Measure the built-in version in its own space, before anything is hidden.
     const keep = { p: root.position.clone(), q: root.quaternion.clone(), s: root.scale.clone() };
     root.position.set(0, 0, 0); root.quaternion.identity(); root.scale.set(1, 1, 1); root.updateMatrixWorld(true);
@@ -43,9 +50,7 @@ export async function modelSlot(root, slot, { fit = 'height', yaw = 0 } = {}) {
 export async function loadSlot(slot) {
   const file = (await readManifest())[slot];
   if (!file || typeof file !== 'string') return null;
-  try { const gltf = await loadFile(file); let skinned = false; gltf.scene.traverse(o => { if (o.isSkinnedMesh) skinned = true; });
-    // A static model can share its geometry and textures between copies. A rigged one needs its own skeleton, so it gets a second load.
-    const scene = skinned ? (await new (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader().loadAsync(`./models/${file}`)).scene : gltf.scene.clone(true);
+  try { const gltf = await loadFile(file); const scene = await cloneModel(gltf.scene);
     scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); return { scene, animations: gltf.animations ?? [] };
   } catch (e) { console.warn(`model slot "${slot}" could not load:`, e?.message ?? e); return null; }
 }
