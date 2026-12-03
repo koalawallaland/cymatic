@@ -87,7 +87,7 @@ export class Player {
   update(dt) {
     // --- input direction (relative to yaw); ignored while unlocked ---
     const k = this.keys;
-    const active = this.locked;
+    const active = this.locked && !this.frozen;   // a sequence is playing: stand still, you can still look
     const keyF = active
       ? (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) -
           (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0)
