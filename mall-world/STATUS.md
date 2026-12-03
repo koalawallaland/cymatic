@@ -91,3 +91,10 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - Tech billionaires are the villains, as satire: invented archetypes, never real people. The first is The Founder of HALCYON-9.
 - Cut, don't add: one path first (2026-12-02). The web beta is the working build; Roblox CRYNET gets the path after KT has played it.
 - Real builds must teach real electronics and survival skills. Check any real patent or schematic before it ships.
+
+## Surface shelter · 2026-12-02 (Claude)
+
+- Standalone module `mall-world-home/` (`homestead.js`, `index.html`), tests in `tests/mall-world-home.test.mjs`. Touches no engine file.
+- Per KT (2 Dec): an optional side activity. The main story does not require it and nothing is cut from the main story for it. Carry one found thing up, place it, plant a seed, spend an evening on a hobby. Home is a surface shelter. Other borrowed mini-game ideas (farming, decorating, hobbies, rhythm, power grids, a Civilization-style skill tree) are optional too.
+- KT's lore direction (2 Dec): the tech billionaires live normally in an underground city; on the surface only people with real skills survive.
+- `homestead.js` is pure state, so either engine can load it. Not wired into any build. KT approved merging on 2 Dec without a device playtest; it was tested in Node and headless Chrome only.
