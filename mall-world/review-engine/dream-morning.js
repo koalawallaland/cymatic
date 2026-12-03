@@ -98,7 +98,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const lcdM = lit('#cfe0c0', .15), lcd = add(new T.PlaneGeometry(.25, .09), lcdM, 0, .078, .072, deck); lcd.rotation.x = -1.15 + Math.PI; lcd.rotation.y = Math.PI;
   add(new T.BoxGeometry(.08, .006, .04), mat('#1f7a4a', { emissive: '#1f7a4a', emissiveIntensity: .4 }), .08, .012, .02, deck);                              // receiver board
   const deckGlow = new T.PointLight('#d8ff3e', 0, 3.5); deckGlow.position.set(CX + 3.6, 1.1, 3.9); scene.add(deckGlow);
-  const ceil = [new T.PointLight('#ffe7cc', 14, 12), new T.PointLight('#ffe7cc', 14, 12)]; ceil[0].position.set(CX - 3, 2.7, 0); ceil[1].position.set(CX + 4, 2.7, 1); scene.add(...ceil);
+  const ceil = [new T.PointLight('#ffe7cc', 8, 12), new T.PointLight('#ffe7cc', 8, 12)]; ceil[0].position.set(CX - 3, 2.2, 0); ceil[1].position.set(CX + 4, 2.2, 1);   // lower and softer: at 2.7 they burned the ceiling white scene.add(...ceil);
   const fire = new T.PointLight('#ff7a3a', 0, 14); fire.position.set(CX - 6.4, 1.8, 0); scene.add(fire);
   // Breakfast, as photographed: egg in a hole in a square pan, the cut-outs toasted beside it.
   const food = new T.Group(); food.visible = false; scene.add(food);
@@ -198,7 +198,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   function seanceOpen() {
     if (dlg.open) return; pause?.(); const intro = document.getElementById('intro'); if (intro) intro.hidden = true;
     dlg.showModal(); if (sContact) showQuestions();
-    if (audio()) { sOsc = ac.createOscillator(); sGain = ac.createGain(); sOsc.type = 'sine'; sOsc.frequency.value = sHz; sGain.gain.value = .05; breathe(sGain, .022); sOsc.connect(sGain).connect(ac.destination); sOsc.start(); for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + i * .5, 2.5, .03, 'sine'); }
+    if (audio()) { sOsc = ac.createOscillator(); sGain = ac.createGain(); sOsc.type = 'sine'; sOsc.frequency.value = sHz; sGain.gain.value = .05; breathe(sGain, .022); sOsc.connect(sGain).connect(master); sOsc.start(); for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + i * .5, 2.5, .03, 'sine'); }
     sLast = performance.now(); sRaf = requestAnimationFrame(seanceDraw);
   }
   function seanceClose() { if (!dlg.open) return; cancelAnimationFrame(sRaf); clearInterval(typing); try { sOsc?.stop(); } catch {} sOsc = null; dlg.close(); enter?.(); }
@@ -206,10 +206,10 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   $s('#s1-close').onclick = seanceClose; dlg.addEventListener('cancel', e => { e.preventDefault(); seanceClose(); });
 
   // ---- Sound: everything is synthesised, nothing is downloaded ----
-  let ac = null, music = 0, hiss = null;
-  const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ac = new AC(); } ac?.resume(); return ac; };
+  let ac = null, master = null, music = 0, hiss = null;
+  const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); master = ac.createGain(); master.connect(ac.destination); } } ac?.resume(); return ac; };
   const noise = (secs = 2) => { const b = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
-  const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .05); };
+  const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .05); };
   // Everything that comes through the field carries the 7.83 Hz pulse as a tremor.
   const breathe = (gainNode, depth) => { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = fieldNow; d.gain.value = depth; l.connect(d).connect(gainNode.gain); l.start(); return l; };
   function playlist(on) {
@@ -217,16 +217,16 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]]; let step = 0;
     music = setInterval(() => { const c = chords[(step >> 3) % 4]; tone(c[step % 4] * (step % 8 > 3 ? 2 : 1), ac.currentTime, 1.4, .035); if (step % 8 === 0) tone(c[0] / 2, ac.currentTime, 3.6, .05, 'sine'); step++; }, 420);
   }
-  function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(ac.destination); s.start(); s.stop(t + secs + .1); }
+  function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(master); s.start(); s.stop(t + secs + .1); }
   function alertTone() { if (!audio()) return; for (let i = 0; i < 4; i++) { tone(620, ac.currentTime + i * .5, .38, .05, 'square'); tone(930, ac.currentTime + i * .5, .38, .04, 'square'); } }
-  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hiss.connect(f).connect(g).connect(ac.destination); hiss.start(); }
+  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hiss.connect(f).connect(g).connect(master); hiss.start(); }
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
   const goOut = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
   const goIn = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
   function finish(task) {
-    done.add(task.id); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
+    done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
     if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .8; }
@@ -240,11 +240,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     if (audio()) for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + .4 + i * .9, 5 - i * .9, .05, 'sine');   // the field speaks through the AM radio first
   }
   const open = t => !done.has(t.id) && (t.after ?? []).every(a => done.has(a));
+  const hooks = [];   // other modules add things to do here: ctx => ({ label, run }) or null
   let shownStrip = '';
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
+    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
@@ -281,7 +282,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       // ---- The room's look, only while you are in it ----
       if (home) {
         const fed = phase === 'limbo' && step === 'powered';
-        for (const l of ceil) l.intensity = fed ? 4.5 : 14 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
+        for (const l of ceil) l.intensity = fed ? 4.5 : 8 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
         if (hemi) hemi.intensity = hemiBase * (phase === 'day' ? 1 : phase === 'event' ? (eventT > 5 ? .45 : 1) : .45 - .25 * dark);
         const lightsOut = phase !== 'day' && (phase === 'limbo' || eventT > 5);
         screenOn.emissiveIntensity = screenNews.emissiveIntensity = lightsOut ? 0 : .7; if (lightsOut) { screenOn.color.set('#0c0c10'); screenNews.color.set('#0c0c10'); }
@@ -314,10 +315,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'limbo' && !alertOpen) {
         if (home && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
         for (const p of parts) {
-          const on = step === 'parts' && !got.has(p.name); p.machine.setLit(on);
+          const needs = step === 'parts' && !got.has(p.name), on = step !== 'contact'; p.machine.setLit(on);   // once you know about them, the machines never stop taking your dollar
           if (on && dist(p.x, p.z) < 2.2 && !gacha.busy) act = { label: 'Turn the handle · $1', run: () => {
-            const r = gacha.pull(p.machine, quiet); if (!r) return;
+            const r = gacha.pull(p.machine, quiet, needs); if (!r) return;
             if (audio()) { const t = ac.currentTime; tone(180, t, .07, .04, 'square'); tone(140, t + .16, .07, .04, 'square'); tone(90, t + .4, .25, .05, 'sine');
+              for (let i = 0; i < 14; i++) tone(520 + i * 22, t + .1 + (1 - Math.pow(1 - i / 14, 2)) * (r.lockMs / 1000), .05, .018, 'triangle');   // the wheel ticking down
+              if (r.lockMs) { const rare = { uncommon: 1, rare: 2, epic: 3, mythic: 4 }[r.tier] ?? 0; for (let i = 0; i <= rare; i++) tone(330 * (1 + i * .5), t + r.lockMs / 1000 + i * .09, .9, .05, 'sine'); }
               if (r.win) tone(getHz(p.key) || 220, t + r.openMs / 1000, 1.6, .06, 'sine'); else tone(196, t + r.openMs / 1000, .5, .035, 'triangle'), tone(147, t + r.openMs / 1000 + .22, .7, .035, 'triangle'); }
             if (r.win) { got.add(p.name); if (got.size === parts.length) step = 'wire'; }
             save();
@@ -326,6 +329,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         const carAt = street ? street.carSpot : [CX - 4, 4.3];
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
+      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (a && !act) act = a; }
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
       use.hidden = !(active && act); if (act) use.textContent = (mobile ? '' : 'E · ') + act.label;
       if (performance.now() > saidUntil) said.style.opacity = 0;
