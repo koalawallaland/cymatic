@@ -85,7 +85,7 @@ async def main():
         await pg.wait_for_timeout(500)
         check('preview: P, C, M and J do nothing', await pg.evaluate("__t.modes.setting==='8bit' && !document.querySelector('dialog[open]') && __t.player.pos.x>800"), await pg.evaluate("[__t.modes.setting,__t.player.pos.x]"))
         await pg.screenshot(path='/tmp/preview-morning.png')
-        await step(pg, 'preview: walk the dog', 866, 4.3, 'Walk the dog'); await at(pg, 885.5, 7.5); await step(pg, 'preview: back in', 866, 6.1, 'Go back in')
+        await step(pg, 'preview: walk the dog', 866, 4.3, 'Take Boba out'); await at(pg, 885.5, 7.5); await step(pg, 'preview: back in', 866, 6.1, 'Head home')   # the lobby (#148) renamed both
         steps = await chore(pg, 'preview: make coffee, step by step', 'kettle', 868.5, -3.9); check('preview: coffee is several actions, not one tap', len(steps) >= 6 and 'Fill the kettle' in steps[0], steps)
         seen = await chore(pg, 'preview: email, seated at the desk', 'pc', 874.6, 3.0); check('preview: the desk asks you to sit first', 'Sit at your desk' in seen[0] and await pg.evaluate("__t.player.seat?.id==='desk-chair'"), seen)
         for task in ['speaker', 'news', 'sculpts']: await chore(pg, 'preview: ' + task + ' from the chair', task, 874.6, 3.0)

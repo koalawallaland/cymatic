@@ -3,6 +3,18 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## KT's place, from her photos · 2026-12-03 (Claude, at KT's request)
+
+KT: "I want the place to look more like mine. Sapien bookcase with manga, proper bedding etc". Built from the nine photos in `~/Documents/claude-handoff/home-refs` on her Mac.
+
+- **Engine:** `review-engine/` in live `mall-world/`; `preview.html` regenerated. Beta not touched.
+- **Bed corner** (`dream-condo.js`): black wall, low black bed, duvet in a big-flower print in her black, cream and beige, black pillows with two flower pillows, a dotted throw at the foot, a white shelf at the head with two mushroom lamps (battery: they stay lit when the power goes). Bed seat lowered to match (`dream-living.js`).
+- **The print is Claude's own design, not her actual bedding.** Her bedding is Marimekko's Unikko, a protected textile design; Claude did not copy it. It is one canvas (`bedding` in `dream-condo.js`).
+- **Book tower** by the bed: a slim upright with manga stacked flat on small ledges, swapping sides as it rises. Generic spines, no titles.
+- **Kitchen:** her pink and lilac pots on the stove, a bottle of mirin. **Boba's bed:** a fluffy cream flower.
+- **Test fix:** `tests/preview.py` still pressed "Walk the dog" / "Go back in"; the lobby (#148) renamed them "Take Boba out" / "Head home", so the preview check failed on main. Updated.
+- **Checked:** `npm test` (36), `tests/preview.py`, `tests/playthrough.py`, renders. **Not checked:** a real device.
+
 ## Jump, sit, and chores you actually do · 2026-12-03 (Claude, at KT's request)
 
 KT after playing the preview: "when I went to go to my desk i clipped through the wall. we need a jump and sit function. the whole vibe feels great, but you need to be able to actually make coffee, sit at the desk etc".
