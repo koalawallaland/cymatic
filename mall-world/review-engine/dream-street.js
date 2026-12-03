@@ -16,12 +16,12 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const shade = !mobile && !!renderer?.shadowMap.enabled, R = rng(7), root = new T.Group(); scene.add(root);
   const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
-  // ---- A morning sky for glass and paint to reflect, and a dome to stand under ----
+  // ---- A morning sky for glass and paint to reflect, and a dome to stand under. Day is a flat silver overcast (KT's footage, 3 Dec 2026). ----
   const skyFace = (a, b, c) => canvas(64, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, a); gr.addColorStop(.6, b); gr.addColorStop(1, c); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   const env = new T.CubeTexture([skyFace('#8fb6e8', '#ffe2c0', '#8a8f9a'), skyFace('#7ea4dc', '#e9d6d0', '#8a8f9a'), skyFace('#9cc0f0', '#b9d2f2', '#dfe8f5'), skyFace('#55585f', '#55585f', '#55585f'), skyFace('#86acE2', '#f6dcc4', '#8a8f9a'), skyFace('#80a6dc', '#e2d4d6', '#8a8f9a')]);
   env.colorSpace = T.SRGBColorSpace; env.needsUpdate = true;
   const domeTex = (stops) => tex(canvas(8, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); for (const [o, c] of stops) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }));
-  const skyDay = domeTex([[0, '#6f9fe0'], [.38, '#a9c8ee'], [.5, '#f3ddc6'], [.56, '#f7e9da'], [1, '#f7e9da']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]),
+  const skyDay = domeTex([[0, '#b9bec6'], [.3, '#d3d6db'], [.47, '#e9eaec'], [.52, '#f1f1ef'], [1, '#ecebe7']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]),
     skyDusk = domeTex([[0, '#1c1638'], [.28, '#3d2a66'], [.4, '#8a3f7a'], [.47, '#e0607a'], [.51, '#f59a55'], [.56, '#3a2738'], [1, '#2a2030']]);   // violet overhead, a coral-orange band on the horizon
   const dome = new T.Mesh(new T.SphereGeometry(140, 24, 16), new T.MeshBasicMaterial({ map: skyDay, side: T.BackSide, fog: false, depthWrite: false })); dome.position.set(CX, 0, 12); dome.renderOrder = -1; dome.visible = false; scene.add(dome);
 
@@ -193,6 +193,40 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   for (const x of [853, 889]) { box(root, 1.6, .06, .45, M({ color: '#6b4a3a' }), x, .62, ZC2 + 1.9); box(root, 1.6, .5, .05, M({ color: '#6b4a3a' }), x, .92, ZC2 + 2.12); for (const sx of [-.7, .7]) box(root, .06, .46, .4, mats.iron, x + sx, .39, ZC2 + 1.9); }   // benches
   for (const [x, z] of [[859, ZF - .6], [879.5, ZF - .6], [850, ZN + .55]]) { box(root, .9, .5, .5, M({ color: '#8a5a44' }), x, .41, z); box(root, .8, .4, .4, mats.hedge, x, .8, z); }                                 // planters
 
+  // ---- KT's real street (her footage, 3 Dec 2026): very tall, thin fan palms in long rows down both kerbs,
+  // carrying on past the ends of the block so their heads show over the roofs, and a STOP painted on the road. ----
+  {
+    const N = [], seg = 7, rows = [];
+    for (let x = X0 - 70; x <= X1 + 70; x += seg) for (const z of [ZC1 - .35, ZC2 + .35]) { const xx = x + (z > 12 ? seg / 2 : 0) + (R() - .5) * 1.2; if (xx > X0 + 1 && xx < X1 - 1 && Math.abs(xx - STREET.doorOut[0]) < 2.2) continue; rows.push([xx, z, 17 + R() * 6]); }
+    const trunkG = new T.CylinderGeometry(.11, .17, 1, 7); trunkG.translate(0, .5, 0);
+    const trunks = new T.InstancedMesh(trunkG, M({ color: '#8f8576', roughness: 1 }), rows.length);
+    const skirtG = new T.ConeGeometry(.55, 1.6, 9, 1, true); skirtG.translate(0, -.8, 0);
+    const skirts = new T.InstancedMesh(skirtG, M({ color: '#8a7a5c', roughness: 1, side: T.DoubleSide }), rows.length);          // the dead fronds hanging under the head
+    const pos = [], idx = []; let v = 0;
+    for (let i = 0; i < 13; i++) {                                                                              // a small head of stiff fan fronds
+      const a = i / 13 * Math.PI * 2, up = .25 + R() * .35, len = 1.3 + R() * .3, c = Math.cos(a), sn = Math.sin(a), w = .42;
+      const tip = [c * len * Math.cos(up), Math.sin(up) * len - .25, sn * len * Math.cos(up)];
+      pos.push(0, 0, 0, tip[0] - sn * w, tip[1], tip[2] + c * w, tip[0] + sn * w, tip[1], tip[2] - c * w); idx.push(v, v + 1, v + 2); v += 3;
+    }
+    const headG = new T.BufferGeometry(); headG.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); headG.setIndex(idx); headG.computeVertexNormals();
+    const heads = new T.InstancedMesh(headG, M({ color: '#4f6b3c', side: T.DoubleSide }), rows.length), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler();
+    rows.forEach(([x, z, h], i) => {
+      e.set((R() - .5) * .05, 0, (R() - .5) * .05); q.setFromEuler(e);
+      m4.compose(new T.Vector3(x, .16, z), q, new T.Vector3(1, h, 1)); trunks.setMatrixAt(i, m4);
+      const top = new T.Vector3(0, h, 0).applyQuaternion(q).add(new T.Vector3(x, .16, z)); e.set(0, R() * 7, 0); q.setFromEuler(e);
+      m4.compose(top, q, new T.Vector3(1, 1, 1)); heads.setMatrixAt(i, m4); m4.compose(top, q, new T.Vector3(1, 1, 1)); skirts.setMatrixAt(i, m4);
+      if (x > X0 && x < X1) world.colliders.push({ minX: x - .2, maxX: x + .2, minZ: z - .2, maxZ: z + .2 });
+    });
+    for (const o of [trunks, heads, skirts]) { o.castShadow = shade; root.add(o); }
+    const stopTex = tex(canvas(256, 96, (g) => { g.fillStyle = '#f2f0ea'; g.font = '700 86px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 128, 52); }));
+    const stop = new T.Mesh(new T.PlaneGeometry(2.6, 1.4), new T.MeshStandardMaterial({ map: stopTex, transparent: true, roughness: .8, depthWrite: false }));
+    stop.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); stop.position.set(X1 - 7.5, .014, ZC2 - 2.1); root.add(stop);               // reads to a driver heading for the end of the block
+    box(root, .35, .006, 3.4, M({ color: '#f2f0ea', roughness: .7 }), X1 - 6, .013, ZC2 - 2.1);                                       // the stop line
+    const signTx = tex(canvas(128, 128, (g) => { g.fillStyle = '#b8231f'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; g.lineTo(64 + 62 * Math.cos(a), 64 + 62 * Math.sin(a)); } g.fill(); g.strokeStyle = '#f2f0ea'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#f2f0ea'; g.font = '700 34px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 64, 66); }));
+    box(root, .06, 2.4, .06, mats.iron, X1 - 5.4, 1.36, ZC2 + .45);
+    const sign = new T.Mesh(new T.CircleGeometry(.4, 8), new T.MeshStandardMaterial({ map: signTx, roughness: .6, side: T.DoubleSide })); sign.rotation.set(0, -Math.PI / 2, Math.PI / 8); sign.position.set(X1 - 5.45, 2.5, ZC2 + .45); root.add(sign);
+  }
+
   // ---- Cars: KT's Model Y at the kerb outside her door, two neighbours ----
   let playerCar = null;
   if (carModel) {
@@ -222,7 +256,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const dusk = { fog: new T.Color('#3b2a4c'), sun: new T.Color('#ff8a4a'), fill: new T.Color('#6a5aa8'), road: { r: mats.road.roughness, m: mats.road.metalness } };
   const bulbDay = new T.Color('#ffd9a0'), bulbDusk = new T.Color('#e8f0ff');
   let wasDusk = null;
-  const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#f1e3d4'), smoke = new T.Color('#1d1c1f');
+  const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#e6e7e8'), smoke = new T.Color('#1d1c1f');
 
   function setDusk(on) {
     if (renderer) { if (on) { dusk.exposure = renderer.toneMappingExposure; renderer.toneMappingExposure = dusk.exposure * .68; } else if (dusk.exposure) { renderer.toneMappingExposure = dusk.exposure; dusk.exposure = 0; } }   // the lit world darkens; neon is not tone-mapped, so it stays bright
@@ -247,10 +281,10 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
         lamp.intensity = 14; ring.rotation.z = time * .15;
         return;
       }
-      sun.color.set('#ffd9b0'); sun.intensity = 3.1; fill.color.set('#9fc0ff'); ember.color.set('#ff6a2a'); ember.position.set(X0 + 2, 6, 12); lamp.intensity = 0;
-      dome.material.map = limbo ? skyLimbo : skyDay; sun.visible = !limbo; fill.intensity = limbo ? .18 : .55;
-      sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x + 26, 25, 12 - 10);          // low and raking along the street, so palms, lamps and cars throw long shadows fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x - 20, 18, -10);
-      if (hemi) hemi.intensity = hemiBase * (limbo ? .22 : .62);
+      sun.color.set('#f4f1ea'); sun.intensity = 1.25; fill.color.set('#e3e8ef');   // overcast: soft, nearly shadowless (KT's footage) ember.color.set('#ff6a2a'); ember.position.set(X0 + 2, 6, 12); lamp.intensity = 0;
+      dome.material.map = limbo ? skyLimbo : skyDay; sun.visible = !limbo; fill.intensity = limbo ? .18 : 1.1;
+      sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x + 10, 60, 12 - 6);   // high behind the cloud: short, soft shadows          // low and raking along the street, so palms, lamps and cars throw long shadows fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x - 20, 18, -10);
+      if (hemi) hemi.intensity = hemiBase * (limbo ? .22 : .85);
       if (scene.fog) { scene.fog.color.copy(limbo ? smoke : haze); scene.fog.near = limbo ? 6 : 30; scene.fog.far = limbo ? 55 : 150; }
       ember.intensity = limbo ? 55 + (quiet ? 0 : 18 * Math.sin(time * 6) * Math.sin(time * 1.7)) : 0;
       mats.glassLit.emissiveIntensity = limbo ? 0 : .55; for (const b of bulbs) b.material.emissiveIntensity = 0;
