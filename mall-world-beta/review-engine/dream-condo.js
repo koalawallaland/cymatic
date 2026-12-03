@@ -21,15 +21,10 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
 
   // Lilac wall behind the desk, and a shelf over it with the axolotl and the bao.
   box(CX + 4.25, 1.72, 4.985, 6.3, 2.56, .03, mat('#d9c8f2'));
-  box(CX + 2.9, 1.78, 4.82, 2.6, .05, .3, wood); for (const dx of [-1.2, 1.2]) box(CX + 2.9 + dx, 1.68, 4.86, .05, .2, .2, wood);
-  art('axolotl.png', .46, .46, CX + 2.25, 2.04, 4.8, Math.PI); art('bao.png', .42, .42, CX + 3.25, 2.02, 4.8, Math.PI);
-  for (const [dx, c, h] of [[.55, '#f0b9cf', .22], [.63, '#bcd6ff', .26], [.71, '#f7d9a8', .2], [.79, '#cfe3b0', .24]]) box(CX + 3.3 + dx, 1.805 + h / 2, 4.82, .06, h, .18, mat(c));
-  art('cat-poster.png', .72, .9, CX + 6.25, 2.2, 4.96, Math.PI, '#f6f2ee');
+  box(CX + 2.05, 1.78, 4.82, 1.76, .05, .3, wood); for (const dx of [-.8, .8]) box(CX + 2.05 + dx, 1.68, 4.86, .05, .2, .2, wood);
+  art('axolotl.png', .46, .46, CX + 1.57, 2.04, 4.8, Math.PI); art('bao.png', .42, .42, CX + 2.07, 2.02, 4.8, Math.PI);
+  for (const [dx, c, h] of [[.55, '#f0b9cf', .22], [.63, '#bcd6ff', .26], [.71, '#f7d9a8', .2], [.79, '#cfe3b0', .24]]) box(CX + 1.9 + dx, 1.805 + h / 2, 4.82, .06, h, .18, mat(c));
   art('lilac-koala.png', 1, 1, CX + 6.98, 2.05, -3.4, -Math.PI / 2, '#f6f2ee');
-
-  // Desk chair, pushed to one side so it is never in the way of the screen.
-  box(CX + 2.75, .46, 3.35, .5, .08, .5, lilac); box(CX + 2.75, .82, 3.58, .5, .62, .08, lilac); add(new T.CylinderGeometry(.04, .04, .42, 8), wood, CX + 2.75, .21, 3.35);
-  add(new T.CylinderGeometry(.26, .26, .03, 16), wood, CX + 2.75, .02, 3.35);
 
   // Living corner: rug, a sofa facing the window, a low table with the boba on it.
   box(CX - 3.7, .006, .8, 4.4, .012, 3.2, mat('#f1cfdc')); box(CX - 3.7, .013, .8, 3.9, .004, 2.7, mat('#f8e6ee'));
@@ -52,7 +47,6 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
   // Curtains either side of the window, a plant, a rug by the bed.
   for (const dz of [-3.5, 3.5]) { const c = box(CX - 6.93, 1.62, dz, .1, 2.6, .7, mat('#f6dbe6')); c.scale.x = 1; for (let i = 0; i < 3; i++) box(CX - 6.87, 1.62, dz - .22 + i * .22, .05, 2.6, .09, mat('#efc6d6')); }
   box(CX - 6.9, 2.95, 0, .06, .05, 8, wood);
-  world.plant(CX + 1.3, -4.35);
   box(CX + 3.4, .006, -2.9, 1.2, .012, 2, mat('#d9c8f2'));
 
   // Pendants over the kitchen counter. They are on the mains, so they go when the grid goes.
