@@ -6,6 +6,7 @@ import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 import { STEPS, SEATS } from '@mall/dream-living';
+import { buildBoba } from './dream-boba.js?v=live33';   // relative, so a stale import map cannot break the page
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -105,36 +106,9 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const plate = new T.Group(); plate.visible = false; plate.position.set(CX + 4.05, .77, 4.05); scene.add(plate);
   add(new T.CylinderGeometry(.13, .12, .015, 20), mat('#f3b8cc'), 0, .008, 0, plate); add(new T.BoxGeometry(.12, .02, .1), toast, -.03, .025, .01, plate);
   for (let i = 0; i < 5; i++) add(new T.ConeGeometry(.018, .035, 8), mat('#d9263b'), .05 + (i % 2) * .035, .03, -.05 + i * .022, plate).rotation.z = Math.PI;
-  // The dog: a Samoyed, so mostly white fluff.
-  const dog = new T.Group(); scene.add(dog); const fur = mat('#fbfaf6', { roughness: 1 });
-  { // Boba (rebuilt 3 Dec 2026 from KT's footage): a big white Samoyed. Thick ruff, wedge-shaped face, small triangle ears,
-    // black nose and dark almond eyes, the Samoyed smile, and a plume tail curled up over the back. Head is at -z.
-    const S = (r, x, y, z, sx = 1, sy = 1, sz = 1, m = fur, seg = 12) => { const o = add(new T.SphereGeometry(r, seg, Math.max(6, seg - 4)), m, x, y, z, dog); o.scale.set(sx, sy, sz); return o; };
-    const black = mat('#141214', { roughness: .4 }), pink = mat('#3a2a2c', { roughness: .6 }), shade = mat('#ece8e0', { roughness: 1 });
-    S(.3, 0, .52, .02, 1, .92, 1.55);                                                   // body
-    S(.27, 0, .6, -.3, 1.05, 1, .9); S(.22, 0, .44, -.38, 1.1, 1.05, .8);               // the ruff: neck and chest
-    S(.24, 0, .52, .32, 1, .95, 1);                                                     // rump
-    for (let i = 0; i < 30; i++) {                                                      // loose tufts so the outline is fluff, not a ball
-      const a = i * 2.39996, y = .28 + ((i * 37) % 46) / 46 * .5, zz = -.42 + ((i * 53) % 46) / 46 * .84, rr = .27 * Math.sqrt(Math.max(0, 1 - ((y - .52) / .32) ** 2));
-      S(.045 + (i % 3) * .012, Math.cos(a) * rr * .86, y, zz + Math.sin(a) * .04, 1, .8, 1.3, i % 5 ? fur : shade, 7);
-    }
-    S(.17, 0, .82, -.5, 1.05, .95, 1);                                                  // skull
-    const muzzle = add(new T.CylinderGeometry(.06, .1, .2, 12), fur, 0, .76, -.66, dog); muzzle.rotation.x = Math.PI / 2;   // the wedge
-    S(.035, 0, .785, -.77, 1.1, .8, 1, black, 10);                                     // nose
-    const smile = add(new T.TorusGeometry(.05, .007, 6, 16, Math.PI * .8), pink, 0, .735, -.72, dog); smile.rotation.set(-.2, 0, Math.PI * 1.1);
-    for (const sx of [-1, 1]) {
-      const eye = S(.022, sx * .065, .86, -.64, 1.3, .8, .6, black, 8); eye.rotation.z = sx * .35;
-      const ear = add(new T.ConeGeometry(.065, .17, 4), fur, sx * .095, 1.02, -.47, dog); ear.rotation.set(-.25, Math.PI / 4, sx * -.22);
-      S(.07, sx * .14, .76, -.48, .8, 1, 1);                                            // cheek fluff
-    }
-    for (const [x, z] of [[-.13, -.3], [.13, -.3], [-.13, .3], [.13, .3]]) {            // legs, feathered at the back, with paws
-      add(new T.CylinderGeometry(.06, .055, .34, 10), fur, x, .17, z, dog); S(.075, x, .3, z + .03, 1, 1.2, 1); S(.065, x, .03, z - .03, 1, .6, 1.3);
-    }
-    const tail = new T.Group(); tail.position.set(0, .7, .36); dog.add(tail); dog.userData.tail = tail;   // the plume, curled over the back and lying to one side
-    for (let i = 0; i < 7; i++) { const t = i / 6, a = t * Math.PI * .95; const o = new T.Mesh(new T.SphereGeometry(.1 - t * .03, 10, 8), i % 2 ? fur : shade); o.position.set(.05 + t * .09, Math.sin(a) * .2, -Math.sin(a * .9) * .26 + .04); o.scale.set(1.1, .9, 1); tail.add(o); }
-    dog.scale.setScalar(.92);
-  }
-  dog.position.set(CX - 3, 0, 3.4); dog.rotation.y = Math.PI * .8;
+  // The dog: Boba, a Samoyed. Built and posed in dream-boba.js; what he pays attention to is decided below (bobaTick).
+  const dog = new T.Group(); scene.add(dog); const boba = buildBoba(dog, mat); dog.userData.boba = boba;
+  dog.position.set(CX - 3.3, 0, 3.75); dog.rotation.y = Math.PI;
   B(CX + 1.2, .06, 2.2, 1, .12, .8, mat('#d8c6ee'));                                                                                                          // dog bed
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1;
 
@@ -245,13 +219,46 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   let walk = 0;
   const outside = () => { player.stand?.(); player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
   const inside = () => { player.stand?.(); player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
+  // Boba's attention (Astra, 3 Dec 2026): wait by the door before the leash; stop at the same hedge every morning; look back
+  // if KT falls behind; settle under the desk while she works; raise his ears before the earthquake alert.
+  let hedgeT = 0, hedgeDone = false;
+  const HEDGE = [CX + 7, 5.7], DOOR_SPOT = [CX - 3.3, 3.75], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
+  function bobaTick(dt, time) {
+    const t = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0 }, P = player.pos;
+    const turnTo = yaw => { const d = Math.atan2(Math.sin(yaw - dog.rotation.y), Math.cos(yaw - dog.rotation.y)); dog.rotation.y += d * Math.min(1, dt * 7); };
+    const yawTo = (x, z) => Math.atan2(-(x - dog.position.x), -(z - dog.position.z));
+    const headTo = (x, z) => { const r = yawTo(x, z) - dog.rotation.y; return clamp(Math.atan2(Math.sin(r), Math.cos(r)), -.9, .9); };
+    const moveTo = (x, z, speed = 3.4) => { const dx = x - dog.position.x, dz = z - dog.position.z, d = Math.hypot(dx, dz);
+      if (d > 8) { dog.position.x = x; dog.position.z = z; return 0; }
+      if (d < .15) return 0; const v = Math.min(d, speed * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; turnTo(Math.atan2(-dx, -dz)); return Math.min(1, d / .6); };
+    if (walk > 0) {
+      const lobbyNow = P.x > 1000; dog.position.y = lobbyNow ? 0 : .16;
+      if (walk === 1 && !lobbyNow && !hedgeDone && dog.position.x > HEDGE[0] - .4 && Math.abs(P.x - dog.position.x) < 6) {   // the same hedge, every morning
+        hedgeT += dt; t.walk = moveTo(HEDGE[0], HEDGE[1], 2) * .6; if (hedgeT > .4) { turnTo(Math.PI); t.sniff = 1; t.wag = .7; } if (hedgeT > 3.2) hedgeDone = true;
+      } else if (walk === 1 && !lobbyNow) {                                                              // out: he leads, a step ahead
+        if (dog.position.x - P.x > 3.2) { turnTo(yawTo(P.x, P.z)); t.wag = .9; t.ears = .6; }         // she has fallen behind: he looks back
+        else t.walk = moveTo(P.x + 1.4, P.z + .3, 3.8);
+      } else t.walk = moveTo(P.x - 1.1, P.z + .5, 4.2);                                                 // home, and in the lobby: just behind her
+      t.wag = Math.max(t.wag, .6);
+    } else if (phase === 'event' || phase === 'limbo') {
+      t.ears = phase === 'event' && eventT < .15 ? 0 : 1; t.look = headTo(CX - 4, 5.3); t.wag = .05;   // he hears it before anyone does
+    } else if (player.seat?.desk) {                                                                       // she works; he settles under the desk
+      t.walk = moveTo(UNDER_DESK[0], UNDER_DESK[1], 2.2); if (!t.walk) { t.lie = 1; t.look = headTo(P.x, P.z) * .5; } dog.position.y = 0;
+    } else if (phase === 'day' && !done.has('door')) {                                                    // before the leash: waiting by the door
+      t.walk = moveTo(DOOR_SPOT[0], DOOR_SPOT[1], 2.6); dog.position.y = 0;
+      if (!t.walk) { turnTo(Math.PI); t.sit = 1; const near = Math.hypot(P.x - dog.position.x, P.z - dog.position.z) < 3.2; t.look = near ? headTo(P.x, P.z) : 0; t.wag = near ? 1 : .4; t.ears = near ? .7 : .3; }
+    } else {                                                                                              // after the walk: his bed
+      t.walk = moveTo(BED[0], BED[1], 2.4); if (!t.walk) { t.lie = 1; dog.position.y = .08; } else dog.position.y = 0;
+    }
+    boba.set(t).update(dt, time);
+  }
   let lobby = null;   // dream-lobby.js (3 Dec 2026): between the flat and the street there is a lobby and a lift, as in KT's building
   const goOut = () => lobby ? lobby.down() : outside(), goIn = () => lobby ? lobby.up() : inside();
   function finish(task) {
     done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
-    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .74; }
+    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; }
     if (task.id === 'kettle') { mug.position.set(CX + 3.05, .82, 4.05); }
     if (task.id === 'speaker') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
     if (task.id === 'stove') food.visible = true;
@@ -283,7 +290,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'event') {
         if (active) eventT += dt; const t = eventT;
         needle.rotation.y = t < 1.5 ? Math.sin(t * 60) * .25 * t : Math.sin(t * 43) * .6;
-        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.scale.y = .92; dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
+        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
         if (t > 1.5 && t - dt <= 1.5) rumble(6.5, .9, 70);
         if (t > 1.5 && t < 8) shake = quiet ? 0 : Math.sin(clamp((t - 1.5) / 6.5, 0, 1) * Math.PI) * .07;
         if (t > 5 && t - dt <= 5) {                                                         // the explosion, somewhere outside the window
@@ -337,14 +344,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       }
       // Desk work is done sitting down: standing at the desk with something to do there, the offer is the chair.
       else if (home && phase === 'day' && !seated && TASKS.some(t => open(t) && DESK_TASKS.has(t.id) && dist(t.at[0], t.at[1]) < 1.7)) act = { label: DESK_SEAT.label, run: () => player.sit(DESK_SEAT) };
+      bobaTick(dt, time);
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
-        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
+        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; hedgeDone = false; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
         if (walk === 1 && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
-        if (walk > 0) {                                                                    // he trots a little behind you
-          const tx = player.pos.x - 1.1, tz = player.pos.z + .5, dx = tx - dog.position.x, dz = tz - dog.position.z, d = Math.hypot(dx, dz);
-          if (d > 6) dog.position.set(tx, 0, tz); else if (d > .25) { const v = Math.min(d, 4.2 * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; dog.rotation.y = Math.atan2(-dx, -dz); }
-          dog.position.y = .16; dog.scale.y = .92; if (dog.userData.tail) dog.userData.tail.rotation.z = Math.sin(time * 7) * .12;   // a little wag on the walk
+        if (walk > 0) {
           if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
         } else if (phase !== 'day' || done.has('door')) {
           if (atIn && !act) act = { label: 'Out to the street', run: goOut }; else if (!home && atOut) act = { label: 'Into the lobby', run: goIn };

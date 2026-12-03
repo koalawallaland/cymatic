@@ -167,3 +167,11 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - Playthrough 77 checks.
 - Astra consult (3 Dec, afternoon; project doc `mall-world-astra-consult-2026-12-03.md`): keep both lifts; dusk and ALWAYS OPEN approved. Her final words are now in: door/lobby prompts (Take Boba out, Out to the street, Head home, Into the lobby, Upstairs to my place), the Chapter I objectives, and the FEED GOES QUIET / LISTEN / DOOR 019 sequence lines. The ordinary lift chimes two notes (1320, 990 Hz); the impossible lift in `dream-depths` plays only the first. Not done yet: her public preview cards (locked screen, opening, ending) and the later "lift arrives before KT presses; Boba's ears lift" beat.
 - Boba from Tripo: the Tripo account signed in on KT's Mac (via `~/Documents/claude-handoff/tripo`) has no models and rejects a9d1d202; KT needs to say which Tripo login has him. The procedural Boba stays as the fallback.
+
+## 3 Dec 2026 evening: branch reconciled, Boba's attention (feat/lobby, PR #148)
+
+- Merged main (#149 jump, sit, step-by-step chores) into feat/lobby; both kept. Every changed module is on cache key `live33`.
+- New `review-engine/dream-boba.js` (imported relatively from dream-morning): Boba as a posable rig (body, head, ears, four legs, tail) with blended poses (sit, lie, sniff, look, ears, wag, walk gait). Shape refined from KT's Tripo turnaround videos, used as reference only.
+- His attention, per Astra: sits by the front door looking at KT before the leash; on the walk out he leads a step ahead, stops to sniff the same hedge (x = CX+7) every morning, and looks back if KT falls behind; on the way home he trails behind; while KT sits at the desk he settles under it; his ears go up at the start of the event, before the alert, and he looks toward the door. Not done: recognising the impossible lift (he isn't with KT in limbo yet).
+- Not done (Astra's plan): 8-bit eight-direction sprite from the turnaround (waiting on KT's check of Tripo's free-plan terms) and close interactions with the Furby Hub rig.
+- Playthrough 88/88. `tests/wall.test.mjs` needs `@electric-sql/pglite` installed; unrelated to this branch.
