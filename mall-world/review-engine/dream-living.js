@@ -18,7 +18,7 @@ const CX = 870;
 export const SEATS = [
   { id: 'desk-chair', label: 'Sit at your desk', x: CX + 2.75, z: 3.26, yaw: Math.PI + .86, height: .55, exit: [CX + 2.75, 2.35], reach: 1.5, desk: true, swivel: 'Lilac wingback', swivelTo: .86 },
   { id: 'sofa', label: 'Sit on the sofa', x: CX - 2.62, z: .8, yaw: Math.PI / 2, height: .48, exit: [CX - 3.5, .8], reach: 1.5 },
-  { id: 'bed', label: 'Sit on the bed', x: CX + 4.4, z: -3.4, yaw: Math.PI / 2, height: .7, exit: [CX + 3.6, -3.4], reach: 1.45 },
+  { id: 'bed', label: 'Sit on the bed', x: CX + 4.4, z: -3.2, yaw: Math.PI / 2, height: .52, exit: [CX + 3.6, -3.4], reach: 1.45 },
 ];
 
 // Steps for chores, by task id. `wait` is seconds before the next step can be done; `fx` names an effect below.
