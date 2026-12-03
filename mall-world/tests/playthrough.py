@@ -2,7 +2,7 @@ import asyncio, sys
 from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-FAST = "localStorage.setItem('mall-pixel','1');localStorage.setItem('mw-view','first');"
+FAST = "localStorage.setItem('mall-pixel','1');localStorage.setItem('mw-view','first');localStorage.setItem('mw-quiet','0');localStorage.setItem('mw-seq',JSON.stringify(['collapse','firstlisten','door019']));"
 POWERED = "try{if(!sessionStorage.getItem('seeded')){" + FAST + "for(const k of ['mw-teeth','mw-workshop','mw-bloom','mw-field','mw-dex'])localStorage.removeItem(k);localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:['inverter','cable','fuse']}));sessionStorage.setItem('seeded','1')}}catch(e){}"
 fails = []
 def check(name, ok, got=''):
@@ -83,6 +83,18 @@ async def main():
         check('exit: returns you inside', await pg.evaluate("__t.depths.where()==='lower' && __t.depths.exits===1"))
         await pg.wait_for_function("['lower','exit'].every(k=>__t.book.pages.some(p=>p.id===k))", timeout=60000); check('Book: both places are pages', True)
         await step(pg, 'lower floor: elevator back up', 1099.5, 0, 'Call the elevator'); check('back in the atrium', await pg.evaluate("__t.depths.where()") == '')
+        # ---------- the one path: the quiet frame ----------
+        QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
+        await pg.context.close(); pg = await start(b, BASE + '?debug', QUIET, errs); await pg.wait_for_timeout(1500)
+        shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','pd-dock','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
+        check('quiet frame: the panels are parked', await pg.evaluate("document.body.classList.contains('mw-quiet')") and not shown, shown)
+        check('quiet frame: one line says what is next', 'ground' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
+        hx, hz = await pg.evaluate("(()=>{const p=__t.bloom.patches[0];return [p.x+Math.cos(1.1)*3.1,p.z+Math.sin(1.1)*3.1]})()"); l = await at(pg, hx, hz); check('quiet frame: hailstones wait', 'hail' not in l.lower(), l)
+        await pg.evaluate("document.querySelector('#quiet-bar button').click()"); await pg.wait_for_timeout(400); check('quiet frame: ☰ brings every control back', await pg.evaluate("getComputedStyle(document.getElementById('hud')).display!=='none'"))
+        await pg.evaluate("document.querySelector('#quiet-bar button').click()"); await pg.wait_for_timeout(300)
+        await at(pg, -3, 21.9); await use(pg); await pg.evaluate("(()=>{__t.player.pos.x=1120;__t.player.pos.z=40.9;__t.player.vel.set(0,0,0)})()"); await pg.wait_for_function("__t.depths.arrived", timeout=300000); await pg.wait_for_timeout(600)
+        check('lower floor: nothing tells you what to do', await pg.evaluate("document.getElementById('obj-text').textContent") == '')
+        check('lower floor: sound layers are running', await pg.evaluate("!!__t.depths.sound"))
         print('lights on:', await pg.evaluate("__t.polish.lightsOn"), ' pixel ratio:', await pg.evaluate("__t.polish.ratio"))
         check('no script errors', not errs, errs[:4]); await b.close()
     print(f"\n{'ALL PASSED' if not fails else str(len(fails)) + ' FAILED: ' + ', '.join(fails)}"); sys.exit(1 if fails else 0)

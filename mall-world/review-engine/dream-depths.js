@@ -1,17 +1,18 @@
 // dream-depths.js — the places people recognise from the shared dream (r/TheMallWorld and its coverage, Dec 2026):
 // an elevator that loops, a lower floor that is not listed — amber light, wooden guardrails, a pristine 1990s concourse
 // with the stores closed and the merchandise still there — an escalator that goes on too long, and an exit that
-// lets you back in. None of it is on the atlas. Wording marked [ph] is Claude's placeholder for Astra.
+// lets you back in. None of it is on the atlas. Words and sound direction are Astra's (2 Dec 2026).
 import * as T from 'three';
 import { EYE } from '@mall/world';
 
 export const DEPTHS_COPY = {
-  loop: ['The doors open on the floor you left.', 'Same floor. The number says otherwise.', 'It has stopped pretending to move.'],      // [ph]
-  still: 'It goes down when you stop choosing.',                                                                                   // [ph]
-  arrive: 'Amber light. Wooden rails. The stores are closed and everything is still on the shelves. It smells like a classroom.', // after a dreamer's description
-  ride: 'The escalator is steeper than it looked. The top does not get closer.',                                                   // [ph]
-  top: 'There is an exit.', out: ['You went out. You are inside.', 'Outside is the same concourse.', 'The exit is honest. It only goes one place.'],   // [ph]
-  phone: 'A dial tone, then somebody breathing in, about to say your name. The line was never connected.',                        // [ph]
+  // words by Astra (2 Dec 2026): first person, the player and KT find things out together
+  loop: ["I don't think we went anywhere.", "The number changed. The carpet didn't.", "Maybe it isn't waiting for a number."],
+  still: 'It was waiting for me to stop asking.',
+  arrive: 'Everything is the color of old honey. The stores are closed, but nothing has been put away. It smells like elementary school.',
+  ride: "I've been going up for longer than the building is tall.",
+  top: 'Oh. An exit.', out: ["I'm inside again.", 'Maybe this is what outside looks like now.', "The door works. The world doesn't."],
+  phone: ['Someone takes a breath on the other end. I wait for my name.', "There isn't a cord."],
   signs: ['CASSETTES', 'PHOTO · 1 HR', 'SOFT WARES', 'PRETZEL TIME?', 'SHOES SHOES', 'THE GLOBE ROOM'],
 };
 const AT = [-3, 23.3], CAB = [1120, 40], LX = 1120, LZ = 0, TOP = [1180, 0];
@@ -69,26 +70,65 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   const flash = (col = '#fff') => { flashEl.style.background = col; flashEl.style.transition = 'none'; flashEl.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { flashEl.style.transition = 'opacity 1.1s'; flashEl.style.opacity = 0; })); };
   const go = (x, z, yaw) => { player.pos.set(x, EYE, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = 0; };
   const where = () => Math.abs(player.pos.x - CAB[0]) < 1.6 && Math.abs(player.pos.z - CAB[1]) < 1.6 ? 'cab' : Math.abs(player.pos.x - LX) < 22.5 && Math.abs(player.pos.z - LZ) < 6.5 ? 'lower' : Math.abs(player.pos.x - TOP[0]) < 4.5 && Math.abs(player.pos.z - TOP[1]) < 3.5 ? 'top' : '';
-  let lastW = '', stillT = 0, riding = 0, cabFrom = 'atrium', chose = false;
+
+  // ---- sound (layers and rules by Astra, 2 Dec 2026): quiet enough that you wonder whether you are hearing anything.
+  // Electrical hum 60 + 120 Hz · ventilation, filtered noise 180–650 Hz · forgotten mall music 220 / 277 / 330 / 415 Hz ·
+  // elevator motor 110 Hz sliding toward 55 · escalator 85 Hz and pulses that lose their rhythm · payphone 350 + 440 Hz then a breath.
+  // Silence is an event: everything stops just before the cabin goes down, and the music breaks mid-note at the exit.
+  let A = null;
+  const sound = () => { if (A) return A; const ac = morning.sound.ctx; if (!ac) return null;
+    const out = ac.createGain(); out.connect(ac.destination); const bus = () => { const g = ac.createGain(); g.gain.value = 0; g.connect(out); return g; };
+    const floor = bus(), cab = bus(), esc = bus(), buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const osc = (hz, type, vol, to) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.value = vol; o.connect(g).connect(to); o.start(); return { o, g }; };
+    const noise = (lo, hi, vol, to, loop = true) => { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = buf; n.loop = loop; f.type = 'bandpass'; f.frequency.value = Math.sqrt(lo * hi); f.Q.value = Math.sqrt(lo * hi) / (hi - lo); g.gain.value = vol; n.connect(f).connect(g).connect(to); n.start(); return { n, f, g }; };
+    osc(60, 'sine', .05, floor); osc(120, 'sine', .016, floor); const vent = noise(180, 650, .05, floor), motor = osc(110, 'triangle', .05, cab); osc(60, 'sine', .03, cab); osc(85, 'sine', .06, esc);
+    return A = { ac, out, floor, cab, esc, vent, motor, noise, music: ac.createGain() }; };
+  const NOTES = [220, 277, 330, 415, 330, 277, 220, 415, 277, 330], LEN = 6.5;
+  const env = t => t < .5 ? t / .5 : Math.exp(-(t - .5) * .75);                            // one soft note: half a second in, a long way out
+  let noteI = 0, noteAt = -99, nextNote = 0, cur = null, heldAt = -1, ventT = 0, pulse = [0, 0], musicStop = 0;
+  const playNote = (from = 0) => { const s = sound(); if (!s) return; const t0 = s.ac.currentTime, g = s.ac.createGain(), hz = NOTES[noteI % NOTES.length]; g.gain.setValueAtTime(.0001, t0);
+    for (let t = from; t <= LEN; t += .25) g.gain.linearRampToValueAtTime(Math.max(.0001, env(t) * .05), t0 + (t - from) + .02); g.connect(s.floor);
+    const os = [0, -9].map(c => { const o = s.ac.createOscillator(); o.type = 'sine'; o.frequency.value = hz; o.detune.value = c; o.connect(g); o.start(t0); o.stop(t0 + LEN - from + .1); return o; }); cur = { g, os }; noteAt = t0 - from; };
+  const cutMusic = () => { const s = sound(); if (!s || !cur) return; const t = s.ac.currentTime - noteAt; if (t < LEN) { heldAt = t; cur.g.gain.cancelScheduledValues(s.ac.currentTime); cur.g.gain.setValueAtTime(0, s.ac.currentTime); for (const o of cur.os) try { o.stop(); } catch {} } cur = null; };
+  const tick = t => { const s = sound(); if (!s) return; const n = s.ac.createBufferSource(), f = s.ac.createBiquadFilter(), g = s.ac.createGain(); n.buffer = s.vent.n.buffer; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.09, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .07); n.connect(f).connect(g).connect(s.esc); n.start(t, Math.random()); n.stop(t + .1); };
+  const breath = () => { const s = sound(); if (!s) return; const t = s.ac.currentTime; for (const hz of [350, 440]) tone(hz, t, 1.5, .03, 'sine');
+    const n = s.ac.createBufferSource(), f = s.ac.createBiquadFilter(), g = s.ac.createGain(); n.buffer = s.vent.n.buffer; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(400, t + 1.5); f.frequency.exponentialRampToValueAtTime(1800, t + 2.9); g.gain.setValueAtTime(.0001, t + 1.5); g.gain.linearRampToValueAtTime(.05, t + 2.7); g.gain.linearRampToValueAtTime(.0001, t + 2.95); n.connect(f).connect(g).connect(s.out); n.start(t + 1.5); n.stop(t + 3.1); };
+
+  let lastW = '', stillT = 0, riding = 0, cabFrom = 'atrium', chose = false, falling = 0, hush = 0, ducked = false;
   const ding = () => { tone(1320, now() + .02, .5, .04, 'sine'); tone(990, now() + .3, .8, .04, 'sine'); };
-  const descend = () => { st.arrived = true; save(); flash('#ffb65c'); ding(); go(LX - 20, LZ, -Math.PI / 2); morning.say(DEPTHS_COPY.arrive, 9); field?.post('░░░', 'you found the floor that is not listed'); };
-  morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo' || riding) return null; const w = where();
+  const descend = () => { st.arrived = true; save(); falling = 0; ducked = false; flash('#ffb65c'); go(LX - 20, LZ, -Math.PI / 2); morning.say(DEPTHS_COPY.arrive, 9); hush = (A ? A.ac.currentTime : 0) + 10; morning.sound.duck(1, 3); };
+  morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo' || riding || falling) return null; const w = where();
     if (!w && dist(AT[0], AT[1] - .8) < 1.8) return { label: 'Call the elevator', run: () => { cabFrom = 'atrium'; stillT = 0; chose = false; showFloor('1'); ding(); go(CAB[0], CAB[1] + .4, 0); } };
-    if (w === 'cab' && dist(CAB[0] + 1, CAB[1] - .7) < 1.1) return { label: 'Press a floor', run: () => { chose = true; stillT = 0; st.loops++; save(); const n = ['3', '2', '1', '1', '1', '1 ', 'l'][Math.min(6, st.loops)]; showFloor(n); tone(70, now(), 2.2, .06, 'sine');
-      setTimeout(() => { if (where() !== 'cab') return; ding(); morning.say(DEPTHS_COPY.loop[Math.min(2, st.loops - 1)], 6); if (cabFrom === 'lower') go(LX - 20, LZ, -Math.PI / 2); else go(AT[0], AT[1] - 1.6, 0); }, 2300); } };
+    if (w === 'cab' && dist(CAB[0] + 1, CAB[1] - .7) < 1.1) return { label: 'Press a floor', run: () => { chose = true; stillT = 0; st.loops++; save(); const n = ['3', '2', '1', '1', '1', '1 ', 'l'][Math.min(6, st.loops)]; showFloor(n);
+      setTimeout(() => { chose = false; if (where() !== 'cab') return; ding(); morning.say(DEPTHS_COPY.loop[Math.min(2, st.loops - 1)], 6); if (cabFrom === 'lower') go(LX - 20, LZ, -Math.PI / 2); else go(AT[0], AT[1] - 1.6, 0); }, 2300); } };
     if (w === 'lower') { if (dist(LX - 21, LZ) < 1.7) return { label: 'Call the elevator', run: () => { ding(); flash('#fff0d8'); go(AT[0], AT[1] - 1.6, 0); } };
-      if (dist(LX - 8, LZ - 4.9) < 1.4) return { label: 'Pick up the phone', run: () => { st.phone = true; save(); tone(350, now(), 1.6, .04, 'sine'); tone(440, now(), 1.6, .04, 'sine'); morning.say(DEPTHS_COPY.phone, 8); } };
-      if (dist(LX + 17, LZ) < 1.8) return { label: 'Ride the escalator', run: () => { riding = .001; morning.say(DEPTHS_COPY.ride, 7); } }; }
-    if (w === 'top' && dist(TOP[0] + 3, TOP[1]) < 1.8) return { label: 'Push through the exit', run: () => { st.exits++; save(); flash('#fff'); tone(200, now(), 1.4, .05, 'sine'); go(LX - 12, LZ + 3.4, -Math.PI / 2); morning.say(DEPTHS_COPY.out[Math.min(2, st.exits - 1)], 7); } };
+      if (dist(LX - 8, LZ - 4.9) < 1.4) return { label: 'Pick up the phone', run: () => { st.phone = true; save(); breath(); setTimeout(() => morning.say(DEPTHS_COPY.phone[0], 5), 1500); setTimeout(() => morning.say(DEPTHS_COPY.phone[1], 5), 7000); } };
+      if (dist(LX + 17, LZ) < 1.8) return { label: 'Ride the escalator', run: () => { riding = .001; pulse = [0, 0]; setTimeout(() => morning.say(DEPTHS_COPY.ride, 6), 4500); } }; }
+    if (w === 'top' && dist(TOP[0] + 3, TOP[1]) < 1.8) return { label: 'Push through the exit', run: () => { st.exits++; save(); cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 2.2; flash('#fff'); go(LX - 12, LZ + 3.4, -Math.PI / 2); morning.say(DEPTHS_COPY.out[Math.min(2, st.exits - 1)], 7); } };
     return null; });
 
-  return { state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, where, descend,
+  return { state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, where, descend, get sound() { return A && { floor: A.floor.gain.value, cab: A.cab.gain.value, esc: A.esc.gain.value, note: noteI, held: heldAt, falling }; },
     update(dt, time, quiet) { const w = where(), limbo = morning.phase === 'limbo';
-      cabLight.visible = w === 'cab'; cabLight.intensity = 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14;
+      cabLight.visible = w === 'cab'; cabLight.intensity = falling ? 6 * Math.max(.15, 1 - falling / 3) : 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14;
       { const z = document.getElementById('zone'); if (z && w) { z.textContent = w === 'cab' ? 'ELEVATOR' : w === 'lower' ? 'LOWER LEVEL · NOT LISTED' : 'EXIT'; z.dataset.over = '1'; } else if (z && z.dataset.over === '1' && lastW) z.dataset.over = '0'; lastW = w; }
-      // the elevator only goes down when you stop choosing: stand still, press nothing
-      if (w === 'cab' && limbo && !chose) { const speed = Math.hypot(player.vel.x, player.vel.z); stillT = speed < .3 ? stillT + dt : 0; if (stillT > 2 && stillT - dt <= 2) { tone(55, now(), 5, .05, 'sine'); showFloor('·'); } if (stillT > 6.5) { stillT = 0; morning.say(DEPTHS_COPY.still, 6); cabFrom = 'lower'; descend(); } }
-      else if (w === 'cab' && chose) { /* a ride is under way */ } else stillT = 0;
+      // the elevator only goes down when you stop asking: stand still, press nothing. First everything goes silent, then it moves.
+      if (w === 'cab' && limbo && !chose && !falling) { const speed = Math.hypot(player.vel.x, player.vel.z); stillT = speed < .3 ? stillT + dt : 0;
+        if (stillT > 2 && !ducked) { ducked = true; morning.sound.duck(0, .5); }                         // silence falls
+        if (stillT > 4.5) { stillT = 0; falling = .001; showFloor('·'); morning.say(DEPTHS_COPY.still, 6); const s = sound(); if (s) { s.motor.o.frequency.cancelScheduledValues(s.ac.currentTime); s.motor.o.frequency.setValueAtTime(110, s.ac.currentTime); s.motor.o.frequency.exponentialRampToValueAtTime(55, s.ac.currentTime + 5.5); } } }
+      else if (w !== 'cab' || chose) stillT = 0;
+      if (ducked && stillT <= 2 && !falling && w !== 'lower') { ducked = false; morning.sound.duck(1, .6); }
+      if (falling) { falling += dt; player.vel.set(0, 0, 0); if (falling > 6) { cabFrom = 'lower'; descend(); } }
+      // buses: what you can hear depends on where you are; nothing at all while the silence holds
+      const s = (w || A) && limbo ? sound() : A; if (s) { const t = s.ac.currentTime, silent = w === 'cab' && stillT > 2 && !falling; const hushing = t < hush, musicOff = t < musicStop;
+        s.cab.gain.setTargetAtTime(w === 'cab' && !silent ? (falling || chose ? 1 : .25) : 0, t, silent ? .15 : .5);
+        s.floor.gain.setTargetAtTime(w === 'lower' && !riding ? (musicOff ? 0 : 1) : w === 'top' || riding ? .45 : 0, t, musicOff ? .02 : hushing ? 4 : 1.2);
+        s.esc.gain.setTargetAtTime(riding ? 1 : w === 'lower' ? Math.max(0, 1 - Math.abs(player.pos.x - (LX + 17.5)) / 14) * .5 : 0, t, .6);
+        ventT -= dt; if (ventT <= 0) { ventT = 3 + Math.random() * 6; s.vent.g.gain.setTargetAtTime(.02 + Math.random() * .06, t, 2.5); }                 // slow, irregular
+        // forgotten mall music: sparse, distant; denser by the exit so there is always a note to break
+        if ((w === 'lower' || w === 'top' || riding) && !musicOff) { if (heldAt >= 0) { playNote(heldAt); heldAt = -1; nextNote = t + 4; }            // it resumes exactly where it stopped
+          else if (t >= nextNote) { noteI++; playNote(); nextNote = t + (w === 'top' ? 2.4 : 4.5 + ((noteI * 7) % 5)); } }
+        // the escalator: two mechanical pulses that slowly stop agreeing
+        if (riding || (w === 'lower' && Math.abs(player.pos.x - (LX + 17.5)) < 12)) { const drift = 1 + Math.min(.09, riding * .008); for (let k = 0; k < 2; k++) { if (pulse[k] < t) pulse[k] = t + .1 + k * .26; while (pulse[k] < t + .2) { tick(pulse[k]); pulse[k] += .52 * (k ? drift : 1); } } } }
       // the escalator: you climb, and the steps keep coming
       steps.forEach((s, i) => { const u = ((i / 46) + (quiet ? 0 : time * .05)) % 1; s.position.set(u * 19, u * 24.7, 0); });
       if (riding) { riding += dt; const u = Math.min(1, riding / 11), e = 1 - Math.pow(1 - u, 1.6); player.pos.set(LX + 17.5 + e * 3.2, EYE + e * 4.2, LZ); player.vel.set(0, 0, 0); camera.position.copy(player.pos); player.yaw = -Math.PI / 2; camera.rotation.set(.5 - e * .2, -Math.PI / 2, 0, 'YXZ');

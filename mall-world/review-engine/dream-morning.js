@@ -198,7 +198,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   function seanceOpen() {
     if (dlg.open) return; pause?.(); const intro = document.getElementById('intro'); if (intro) intro.hidden = true;
     dlg.showModal(); if (sContact) showQuestions();
-    if (audio()) { sOsc = ac.createOscillator(); sGain = ac.createGain(); sOsc.type = 'sine'; sOsc.frequency.value = sHz; sGain.gain.value = .05; breathe(sGain, .022); sOsc.connect(sGain).connect(ac.destination); sOsc.start(); for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + i * .5, 2.5, .03, 'sine'); }
+    if (audio()) { sOsc = ac.createOscillator(); sGain = ac.createGain(); sOsc.type = 'sine'; sOsc.frequency.value = sHz; sGain.gain.value = .05; breathe(sGain, .022); sOsc.connect(sGain).connect(master); sOsc.start(); for (const [i, hz] of COPY.fieldTones.entries()) tone(hz, ac.currentTime + i * .5, 2.5, .03, 'sine'); }
     sLast = performance.now(); sRaf = requestAnimationFrame(seanceDraw);
   }
   function seanceClose() { if (!dlg.open) return; cancelAnimationFrame(sRaf); clearInterval(typing); try { sOsc?.stop(); } catch {} sOsc = null; dlg.close(); enter?.(); }
@@ -206,10 +206,10 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   $s('#s1-close').onclick = seanceClose; dlg.addEventListener('cancel', e => { e.preventDefault(); seanceClose(); });
 
   // ---- Sound: everything is synthesised, nothing is downloaded ----
-  let ac = null, music = 0, hiss = null;
-  const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ac = new AC(); } ac?.resume(); return ac; };
+  let ac = null, master = null, music = 0, hiss = null;
+  const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); master = ac.createGain(); master.connect(ac.destination); } } ac?.resume(); return ac; };
   const noise = (secs = 2) => { const b = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
-  const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .05); };
+  const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .05); };
   // Everything that comes through the field carries the 7.83 Hz pulse as a tremor.
   const breathe = (gainNode, depth) => { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = fieldNow; d.gain.value = depth; l.connect(d).connect(gainNode.gain); l.start(); return l; };
   function playlist(on) {
@@ -217,9 +217,9 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]]; let step = 0;
     music = setInterval(() => { const c = chords[(step >> 3) % 4]; tone(c[step % 4] * (step % 8 > 3 ? 2 : 1), ac.currentTime, 1.4, .035); if (step % 8 === 0) tone(c[0] / 2, ac.currentTime, 3.6, .05, 'sine'); step++; }, 420);
   }
-  function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(ac.destination); s.start(); s.stop(t + secs + .1); }
+  function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(master); s.start(); s.stop(t + secs + .1); }
   function alertTone() { if (!audio()) return; for (let i = 0; i < 4; i++) { tone(620, ac.currentTime + i * .5, .38, .05, 'square'); tone(930, ac.currentTime + i * .5, .38, .04, 'square'); } }
-  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hiss.connect(f).connect(g).connect(ac.destination); hiss.start(); }
+  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hiss.connect(f).connect(g).connect(master); hiss.start(); }
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
@@ -245,7 +245,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
+    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.

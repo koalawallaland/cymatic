@@ -19,9 +19,11 @@ export const OBJECTIVES = {   // [ph]
   door: 'Find the door that is not on the atlas. Play the tooth\'s signature.',
   chamber: 'Chamber 019. Read all five teeth.',
   done: 'Teeth do not grant access. Keep listening.',
+  lift: 'There is an elevator in the atrium. It was not there this morning.',
 };
 
-export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile }) {
+const quietPath = () => document.body.classList.contains('mw-quiet');
+export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
   css.textContent = `#objective{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);width:min(400px,44vw);text-align:center;padding:8px 11px;border-radius:8px;background:#14101cd9;border:1px solid #d9bfe6aa;color:#f4ecfb;font:13px/1.4 Georgia,serif;pointer-events:none}
@@ -74,6 +76,8 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if (ph === 'day') return OBJECTIVES.day; if (ph === 'event') return OBJECTIVES.event;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
     if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;
+    if (quietPath()) { const w = depths?.where?.() ?? ''; if (w) return '';                                   // down there, nothing tells you what to do
+      if (ph === 'limbo' && st === 'powered' && !depths?.arrived) return n(bloom.healed) ? OBJECTIVES.lift : OBJECTIVES.ground; }   // the workshop, the tooth and Chamber 019 come after
     if (n(workshop.built)) return n(bloom.healed) ? OBJECTIVES.tooth : OBJECTIVES.ground;
     return OBJECTIVES[st] ?? OBJECTIVES.contact;
   };

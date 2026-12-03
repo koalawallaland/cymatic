@@ -26,6 +26,7 @@ export const STATS = { q: ['Q', 'how sharply it rings'], piezo: ['PIEZO', 'how m
 export const DEVICES = { instrument: 'Pocket instrument', scope: 'Spiritoscope', receiver: 'Tooth receiver' };
 const grade = v => v >= 95 ? ['PRISTINE', '#ff4d6d'] : v >= 80 ? ['FINE', '#c77dff'] : v >= 55 ? ['GOOD', '#4cc9f0'] : ['ROUGH', '#b8b8c4'];
 
+const onePath = () => document.body.classList.contains('mw-quiet');   // parked while the one path is being played
 export function mountCrystals({ scene, player, morning, bloom, field = null, mobile }) {
   let st = { items: [], seated: {}, taken: {}, n: 0 }; try { Object.assign(st, JSON.parse(localStorage.getItem('mw-crystals') ?? '{}')); } catch {}
   const save = () => { try { localStorage.setItem('mw-crystals', JSON.stringify(st)); } catch {} };
@@ -92,11 +93,11 @@ export function mountCrystals({ scene, player, morning, bloom, field = null, mob
   const btn = document.createElement('button'); btn.id = 'crystals-btn'; btn.type = 'button'; btn.onclick = bench; const label = () => { btn.textContent = `◇ ${st.items.length}`; btn.setAttribute('aria-label', `Crystals: ${st.items.length}`); }; label();
   (document.getElementById('dex-btn') ?? document.getElementById('characters'))?.after(btn);
   const crack = (g, forced) => { st.taken[g.key] = g.patch ? 1 : Date.now(); const c = roll(forced); st.items.push(c); if (st.items.length > 40) st.items.splice(0, st.items.findIndex(x => !Object.values(st.seated).includes(x.id)) + 1 || 1); save(); label(); reveal(c); return c; };
-  morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo') return null; for (const g of geodes) if (ready(g) && dist(g.x, g.z) < 1.7) return { label: 'Crack the geode', run: () => crack(g) }; return null; });
+  morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo' || onePath()) return null; for (const g of geodes) if (ready(g) && dist(g.x, g.z) < 1.7) return { label: 'Crack the geode', run: () => crack(g) }; return null; });
 
   return { geodes, roll, crack, bench, gear, get items() { return st.items; }, state: st,
     seat(id, d) { st.seated[d] = id; save(); publish(); },
     update(dt, time, quiet) { const limbo = morning.phase === 'limbo'; btn.hidden = !limbo && !st.items.length;
-      for (const g of geodes) { const on = limbo && ready(g); g.m.visible = g.g.visible = on; if (on && !quiet) { g.g.position.y = .36 + Math.sin(time * 2 + g.x) * .04; g.g.rotation.y = time; } }
+      for (const g of geodes) { const on = limbo && ready(g) && !onePath(); g.m.visible = g.g.visible = on; if (on && !quiet) { g.g.position.y = .36 + Math.sin(time * 2 + g.x) * .04; g.g.rotation.y = time; } }
       if (showing) { t += dt; drawGeode(showing); } if (window.MallWorldState && !window.MallWorldState.gear) publish(); } };
 }
