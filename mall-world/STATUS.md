@@ -1,11 +1,24 @@
 # Mall World: status and ownership
 
-Updated 2026-12-01. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
+Updated 2026-12-02 (evening). Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
-## Canonical build (KT's decision, 2026-12-01)
+## Where the work is now (2 Dec 2026, evening): the one path
 
-**The Roblox place "Mall World CRYNET" is the one canonical build.** Everything else is a source to carry pieces from, one at a time. Do not start another rendition.
+Full record: `ONE-PATH.md` in this folder. It overrides anything below that disagrees with it.
+
+- KT played the beta: "It looks cool but it doesn't really feel like a game." Decision, agreed by KT, Claude and Astra: **cut, don't add.** No new systems until the one path plays well.
+- The path: morning, the event, limbo, hold one patch of ground with the instrument, the elevator that loops, stand still and it descends, the lower floor, the escalator, the exit that puts you back inside, a Book page.
+- After the path, not before: the workshop, the tooth, Chamber 019, the cyberdeck, HALCYON-9 and SEER.
+- **Working build: the web beta**, `mall-world-beta/` on main, live at koalawallaland.github.io/cymatic/mall-world-beta/. Its source is draft PR #130 (`feat/mall-world-one-path`, on top of the game-feel branch and PR #122). PR #128 is redundant.
+- **Live `mall-world/` is behind on purpose.** It has not changed since 1 Dec. It gets the path only after KT has played the beta on a real device.
+- **Roblox "Mall World CRYNET" is downstream.** After KT plays and the reported problems are fixed, the path is carried into it. Nothing new is built there first.
+- One builder: the chat that owns PR #130. Other chats do documents and checks only, and do not add game features.
+- Not done: sound has not been heard by a person, nothing has been played on a real device, Astra still has to rewrite the objective lines and the three 8-bit sequences, and the ground objective says "(K)" on phones where the button is the note.
+
+## Roblox build (KT's decision of 2026-12-01, now downstream of the one path)
+
+The Roblox place "Mall World CRYNET" is the only Roblox build, and the place the path is carried into once it plays well on the web. Do not start another rendition.
 
 What is in it now:
 
@@ -76,5 +89,5 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - First kid is KT. The kids have grown up: some are KT's age, some younger. GATE end date in the fiction is KT's to pick.
 - Music and instruments (sampler, FM synth, sequencer) are an integral part of navigating and unlocking, not a side activity.
 - Tech billionaires are the villains, as satire: invented archetypes, never real people. The first is The Founder of HALCYON-9.
-- Roblox CRYNET is the canonical build (2026-12-01).
+- Cut, don't add: one path first (2026-12-02). The web beta is the working build; Roblox CRYNET gets the path after KT has played it.
 - Real builds must teach real electronics and survival skills. Check any real patent or schematic before it ships.
