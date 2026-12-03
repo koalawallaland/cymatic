@@ -5,6 +5,7 @@ import * as T from 'three';
 import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
+import { STEPS, SEATS } from '@mall/dream-living';
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -128,7 +129,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   #use{position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui}
   #alert{position:fixed;z-index:8;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,380px);background:#2b2b2fee;color:#fff;border-radius:18px;padding:14px 16px;font:14px/1.45 system-ui;box-shadow:0 12px 40px #000a;border:0;text-align:left}
   #alert b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}#alert small{display:block;margin-top:8px;opacity:.6}
-  #flash{position:fixed;inset:0;z-index:7;background:#fff3e0;opacity:0;pointer-events:none}`;
+  #flash{position:fixed;inset:0;z-index:7;background:#fff3e0;opacity:0;pointer-events:none}
+  #use.waiting{opacity:.6;font-style:italic;border-style:dashed}`;
   document.head.append(css);
   const el = (tag, id) => { const e = document.createElement(tag); e.id = id; document.body.append(e); return e; };
   const strip = el('div', 'sig'), said = el('div', 'said'), use = el('button', 'use'), alertEl = el('button', 'alert'), flash = el('div', 'flash');
@@ -219,7 +221,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
-  const goOut = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
+  const goOut = () => { player.stand?.(); player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
   const goIn = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
   function finish(task) {
     done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
@@ -237,11 +239,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   }
   const open = t => !done.has(t.id) && (t.after ?? []).every(a => done.has(a));
   const hooks = [];   // other modules add things to do here: ctx => ({ label, run }) or null
+  const DESK_TASKS = new Set(['pc', 'speaker', 'news', 'sculpts', 'eat']), DESK_SEAT = SEATS.find(s => s.desk), stepAt = {}; let stepWait = 0;
   let shownStrip = '';
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
+    get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
@@ -293,8 +296,22 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
       // ---- Interactions ----
       const dist = (x, z) => Math.hypot(player.pos.x - x, player.pos.z - z);
-      const near = home && phase === 'day' ? TASKS.filter(open).map(t => [dist(t.at[0], t.at[1]), t]).filter(a => a[0] < 1.7).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
-      let act = near ? { label: near.label, run: () => finish(near) } : null;
+      // Sitting in the desk chair puts the whole desk within reach; sitting anywhere else, nothing is.
+      const seated = player.seat, inReach = t => seated ? !!seated.desk && DESK_TASKS.has(t.id) : !DESK_TASKS.has(t.id) && dist(t.at[0], t.at[1]) < 1.7;
+      const near = home && phase === 'day' ? TASKS.filter(open).filter(inReach).map(t => [dist(t.at[0], t.at[1]), t]).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
+      // A chore with steps is done one small action at a time; some need a moment before the next.
+      let act = null; stepWait = Math.max(0, stepWait - (active ? dt : 0));
+      if (near) {
+        const steps = STEPS[near.id], i = stepAt[near.id] ?? 0, st = steps?.[i];
+        if (!st) act = { label: near.label, run: () => finish(near) };
+        else if (stepWait > 0) act = { label: steps[i - 1]?.waiting ?? '…', wait: true, run() {} };
+        else act = { label: st.label, run: () => {
+          audio(); dispatchEvent(new CustomEvent('mallworld:step', { detail: { id: near.id, step: i, fx: st.fx } }));
+          if (i === steps.length - 1) { delete stepAt[near.id]; finish(near); } else { stepAt[near.id] = i + 1; stepWait = st.wait ?? 0; if (st.say) say(st.say, Math.max(3, (st.wait ?? 0) + 1.5)); }
+        } };
+      }
+      // Desk work is done sitting down: standing at the desk with something to do there, the offer is the chair.
+      else if (home && phase === 'day' && !seated && TASKS.some(t => open(t) && DESK_TASKS.has(t.id) && dist(t.at[0], t.at[1]) < 1.7)) act = { label: DESK_SEAT.label, run: () => player.sit(DESK_SEAT) };
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
         if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Walk the dog', run: () => { walk = 1; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
@@ -325,9 +342,11 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         const carAt = street ? street.carSpot : [CX - 4, 4.3];
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
-      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (a && !act) act = a; }
+      let spare = null;                                                                  // a hook marked `low` (sitting down) only gets the button when nothing else wants it
+      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act) act = a; }
+      act ??= spare;
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
-      use.hidden = !(active && act); if (act) use.textContent = (mobile ? '' : 'E · ') + act.label;
+      use.hidden = !(active && act); if (act) use.textContent = (mobile || act.wait ? '' : 'E · ') + act.label; use.classList.toggle('waiting', !!act?.wait);
       if (performance.now() > saidUntil) said.style.opacity = 0;
       gacha.update(dt, quiet); said.classList.toggle('denpa', phase !== 'day'); strip.classList.toggle('live', phase === 'limbo'); strip.classList.toggle('still', !!quiet);
 

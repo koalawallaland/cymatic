@@ -1,0 +1,97 @@
+// dream-living.js — the things a body does in a home (KT, 3 Dec 2026, after playing the preview:
+// "we need a jump and sit function ... you need to be able to actually make coffee, sit at the desk etc").
+//
+//   · JUMP   Space, or the Jump button on a phone. The physics live in player.js (jump / lift).
+//   · SIT    Walk up to a seat and press Use. You stay put and can look around. Push the stick, press Space,
+//            or press Use again to get up. Seats are data (SEATS below): where you sit, which way you face,
+//            how high the seat is, where you stand up to.
+//   · THE DESK CHAIR swivels to face the screens when you sit in it. While you are in it, everything on the desk
+//            is within reach (dream-morning.js reads player.seat.desk).
+//   · CHORES Tasks in dream-morning.js can now have steps (see STEPS). Making coffee is six small actions
+//            instead of one tap; a few of them take a moment, and the kettle steams while you wait.
+// Words here are Claude's placeholders for Astra.
+import * as T from 'three';
+
+const CX = 870;
+// yaw: the way the player faces while seated (0 looks toward -z, like the rest of the engine).
+export const SEATS = [
+  { id: 'desk-chair', label: 'Sit at your desk', x: CX + 2.75, z: 3.26, yaw: Math.PI + .86, height: .55, exit: [CX + 2.75, 2.35], reach: 1.5, desk: true, swivel: 'Lilac wingback', swivelTo: .86 },
+  { id: 'sofa', label: 'Sit on the sofa', x: CX - 2.62, z: .8, yaw: Math.PI / 2, height: .48, exit: [CX - 3.5, .8], reach: 1.5 },
+  { id: 'bed', label: 'Sit on the bed', x: CX + 4.4, z: -3.4, yaw: Math.PI / 2, height: .7, exit: [CX + 3.6, -3.4], reach: 1.45 },
+];
+
+// Steps for chores, by task id. `wait` is seconds before the next step can be done; `fx` names an effect below.
+export const STEPS = {
+  kettle: [
+    { label: 'Fill the kettle', say: 'Cold water, up to the line.', fx: 'fill' },
+    { label: 'Switch the kettle on', say: 'It ticks. Then it starts to roar.', wait: 4.5, fx: 'boil', waiting: 'Heating…' },
+    { label: 'Grind the beans', say: 'Twenty grams. Medium-fine.', wait: 2.2, fx: 'grind', waiting: 'Grinding…' },
+    { label: 'Wet the grounds', say: 'Just enough to soak them. They swell and breathe out.', wait: 3, fx: 'bloom', waiting: 'Blooming…' },
+    { label: 'Pour in slow circles', say: 'From the middle out, and back.', wait: 3.5, fx: 'pour', waiting: 'Dripping…' },
+    { label: 'Take your mug', fx: 'take' },                                        // the last step finishes the task and says its own line
+  ],
+  stove: [
+    { label: 'Cut a hole in the bread', say: 'A glass, pressed and twisted. Keep the rounds.', fx: 'tap' },
+    { label: 'Butter the pan', say: 'Low heat. It foams and settles.', wait: 2, fx: 'sizzle', waiting: 'Melting…' },
+    { label: 'Crack the eggs in', say: 'One in each hole. The rounds go in beside them.', wait: 4, fx: 'sizzle', waiting: 'Frying…' },
+    { label: 'Plate it', fx: 'tap' },
+  ],
+};
+
+export function mountLiving({ scene, player, morning, mobile }) {
+  // ---- Jump button (phones). On a keyboard it is Space. ----
+  const css = document.createElement('style');
+  css.textContent = `#jump{position:fixed;z-index:6;right:max(18px,env(safe-area-inset-right));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 96px);width:64px;height:64px;border-radius:50%;border:1px solid #9e8c9a;background:#24232dcc;color:#eee3df;font:600 12px system-ui;letter-spacing:.04em;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #jump:active{background:#eba9d0;color:#241c2e}#jump[hidden]{display:none}`;
+  document.head.append(css);
+  const jump = document.createElement('button'); jump.id = 'jump'; jump.type = 'button'; jump.textContent = 'Jump'; jump.hidden = true; jump.setAttribute('aria-label', 'Jump');
+  jump.onpointerdown = e => { e.preventDefault(); player.jump(); }; document.body.append(jump);
+
+  // ---- Small sounds, through the morning's own audio so volume and muting stay in one place ----
+  const snd = morning.sound, tone = (hz, at, len, vol, type) => { try { if (snd.now !== undefined) snd.tone(hz, snd.now + at, len, vol, type); } catch {} };
+  addEventListener('mallworld:jump', () => tone(240, 0, .09, .025, 'triangle'));
+  addEventListener('mallworld:land', () => { tone(85, 0, .08, .05, 'sine'); tone(60, .02, .1, .04, 'triangle'); });
+  addEventListener('mallworld:sit', () => { tone(110, 0, .16, .03, 'sine'); tone(82, .08, .2, .025, 'sine'); });
+  addEventListener('mallworld:stand', () => tone(130, 0, .12, .02, 'sine'));
+
+  // ---- Steam: a handful of soft puffs that rise and fade over whatever is hot ----
+  const puffM = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .0, depthWrite: false });
+  const puffs = Array.from({ length: 10 }, () => { const m = new T.Mesh(new T.SphereGeometry(.05, 8, 6), puffM.clone()); m.visible = false; scene.add(m); return { m, t: 9, x: 0, y: 0, z: 0 }; });
+  let steamAt = null, steamFor = 0, steamClock = 0;
+  const steam = (x, y, z, secs) => { steamAt = [x, y, z]; steamFor = secs; };
+  const KETTLE = [CX - 1.2, 1.44, -4.5], DRIPPER = [CX - 1.83, 1.38, -4.5], PAN = [CX - 4, 1.08, -4.5];
+  const fx = {
+    fill() { for (let i = 0; i < 7; i++) tone(900 - i * 70, i * .07, .09, .018, 'sine'); },
+    boil() { steam(...KETTLE, 5.5); for (let i = 0; i < 18; i++) tone(120 + i * 9, .3 + i * .22, .3, .012 + i * .001, 'triangle'); tone(1400, 4.3, .5, .02, 'sine'); },
+    grind() { for (let i = 0; i < 26; i++) tone(180 + Math.random() * 260, i * .08, .07, .03, 'sawtooth'); },
+    bloom() { steam(...DRIPPER, 3.4); for (let i = 0; i < 5; i++) tone(700 - i * 40, i * .12, .1, .014, 'sine'); },
+    pour() { steam(...DRIPPER, 4.2); for (let i = 0; i < 30; i++) tone(520 + Math.sin(i * .8) * 90, i * .11, .1, .012, 'sine'); },
+    take() { tone(880, 0, .12, .02, 'sine'); },
+    tap() { tone(300, 0, .06, .03, 'triangle'); tone(220, .07, .08, .025, 'triangle'); },
+    sizzle() { steam(...PAN, 4); for (let i = 0; i < 40; i++) tone(2400 + Math.random() * 2600, i * .09, .05, .006, 'square'); },
+  };
+  addEventListener('mallworld:step', e => fx[e.detail?.fx]?.());
+
+  // ---- Sitting ----
+  const swivels = new Map();   // seat id -> { object, home }
+  const seatObject = s => { if (!s.swivel) return null; if (!swivels.has(s.id)) { const o = scene.getObjectByName(s.swivel); if (o) swivels.set(s.id, { o, home: o.rotation.y }); } return swivels.get(s.id) ?? null; };
+  morning.hooks.push(({ dist, home }) => {
+    if (!home || morning.alertOpen) return null;
+    if (player.seat) return { label: 'Stand up', run: () => player.stand(), low: true };
+    if (player.airborne) return null;
+    const s = SEATS.map(s => [dist(s.x, s.z), s]).filter(a => a[0] < a[1].reach).sort((a, b) => a[0] - b[0])[0]?.[1];
+    return s ? { label: s.label, run: () => { seatObject(s); player.sit(s); }, low: true } : null;
+  });
+
+  return {
+    seats: SEATS, steps: STEPS, jumpButton: jump,
+    update(dt, active) {
+      jump.hidden = !(mobile && active && !player.frozen);
+      // The desk chair turns to face the screens while you are in it, and back when you leave.
+      for (const s of SEATS) { const sw = seatObject(s); if (!sw) continue; const want = player.seat === s ? s.swivelTo : sw.home; sw.o.rotation.y += (want - sw.o.rotation.y) * (1 - Math.exp(-6 * dt)); }
+      // Steam.
+      steamClock += dt; if (steamFor > 0) { steamFor -= dt; if (steamClock > .14) { steamClock = 0; const p = puffs.find(p => p.t > 1.6); if (p) { p.t = 0; p.x = steamAt[0] + (Math.random() - .5) * .06; p.y = steamAt[1]; p.z = steamAt[2] + (Math.random() - .5) * .06; } } }
+      for (const p of puffs) { if (p.t > 1.6) { p.m.visible = false; continue; } p.t += dt; const k = p.t / 1.6; p.m.visible = true; p.m.position.set(p.x + Math.sin(p.t * 3 + p.x * 40) * .03, p.y + k * .55, p.z); p.m.scale.setScalar(.6 + k * 1.8); p.m.material.opacity = .34 * Math.sin(Math.PI * Math.min(1, k)); }
+    },
+  };
+}
