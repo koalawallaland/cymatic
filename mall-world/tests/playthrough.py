@@ -30,7 +30,7 @@ async def main():
         check('morning: phone top bar is folded', await pg.evaluate("document.getElementById('hud').classList.contains('fold')"))
         check('morning: followers are chatting', await pg.evaluate("document.querySelectorAll('#chatwin li').length>0"))
         await pg.evaluate("__t.morning.sound.ctx"); await pg.wait_for_timeout(1200); check('sound: the ordinary morning has no 8-bit figure', await pg.evaluate("__t.chip.played") == 0, await pg.evaluate("__t.chip.played"))
-        await step(pg, 'morning: walk the dog', 866, 4.3, 'Walk the dog'); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Go back in')
+        await step(pg, 'morning: walk the dog', 866, 4.3, 'Walk the dog'); check('morning: the front door goes down to the lobby', await pg.evaluate("__t.lobby.inside")); l = await at(pg, 1300, 44.6); check('lobby: the glass doors go outside', 'Go outside' in l, l); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Go back in')
         for name, x, z in [('kettle', 868.5, -3.9), ('email', 874.6, 3.0), ('playlist', 873.2, 3.0), ('news', 876.1, 3.0), ('sculpts', 872.1, 3.0), ('stove', 866, -3.9)]:
             l = await at(pg, x, z); check('morning: ' + name, bool(l), l); await use(pg)
         await step(pg, 'morning: eat', 874.6, 3.0, 'Eat')
