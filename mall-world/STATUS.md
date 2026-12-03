@@ -15,6 +15,14 @@ KT: "I want the place to look more like mine. Sapien bookcase with manga, proper
 - **Test fix:** `tests/preview.py` still pressed "Walk the dog" / "Go back in"; the lobby (#148) renamed them "Take Boba out" / "Head home", so the preview check failed on main. Updated.
 - **Checked:** `npm test` (36), `tests/preview.py`, `tests/playthrough.py`, renders. **Not checked:** a real device.
 
+||||||| d8f1ae2
+## Zeptoverse surface archive · 2026-12-03 (Astra, requested by KT)
+
+- Standalone web prototype at `zeptoverse/`, linked from Cymatic Studio. Not a new playable CRYNET mission; the locked builds, 8-bit preview and one-path game remain unchanged.
+- Material, Echo and Future crystal chambers; sample signatures, deposits/retrieval, memory seeds, and a read-only Selene transmission. Selene is KT's future self, White Koala is a guide, Labubu a scavenger.
+- Local browser persistence under `crynet.zeptoverse.v1`, with explicit JSON export/import. No cross-device or Roblox inventory synchronization yet; the versioned schema is an integration boundary.
+- Future canonical story: drone-scanning anomaly discovers an archive address whose owner is SELENE and whose status is NOT YET CREATED. Preserve Mission 001 — Eyes Above and later archive progression as design work, not shipped gameplay.
+
 ## Jump, sit, and chores you actually do · 2026-12-03 (Claude, at KT's request)
 
 KT after playing the preview: "when I went to go to my desk i clipped through the wall. we need a jump and sit function. the whole vibe feels great, but you need to be able to actually make coffee, sit at the desk etc".
