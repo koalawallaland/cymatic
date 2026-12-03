@@ -106,11 +106,33 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   for (let i = 0; i < 5; i++) add(new T.ConeGeometry(.018, .035, 8), mat('#d9263b'), .05 + (i % 2) * .035, .03, -.05 + i * .022, plate).rotation.z = Math.PI;
   // The dog: a Samoyed, so mostly white fluff.
   const dog = new T.Group(); scene.add(dog); const fur = mat('#fbfaf6', { roughness: 1 });
-  add(new T.SphereGeometry(.26, 14, 10), fur, 0, .36, 0, dog).scale.set(1, .85, 1.5); add(new T.SphereGeometry(.17, 14, 10), fur, 0, .6, -.36, dog);
-  add(new T.SphereGeometry(.07, 8, 6), fur, 0, .56, -.5, dog); add(new T.SphereGeometry(.022, 6, 6), mat('#111'), 0, .57, -.565, dog);
-  for (const s of [-1, 1]) { add(new T.ConeGeometry(.045, .1, 6), fur, s * .09, .76, -.34, dog); add(new T.SphereGeometry(.016, 6, 6), mat('#111'), s * .06, .64, -.5, dog); }
-  for (const [x, z] of [[-.12, -.22], [.12, -.22], [-.12, .24], [.12, .24]]) add(new T.CylinderGeometry(.045, .045, .24, 8), fur, x, .12, z, dog);
-  add(new T.SphereGeometry(.12, 10, 8), fur, 0, .56, .36, dog);
+  { // Boba (rebuilt 3 Dec 2026 from KT's footage): a big white Samoyed. Thick ruff, wedge-shaped face, small triangle ears,
+    // black nose and dark almond eyes, the Samoyed smile, and a plume tail curled up over the back. Head is at -z.
+    const S = (r, x, y, z, sx = 1, sy = 1, sz = 1, m = fur, seg = 12) => { const o = add(new T.SphereGeometry(r, seg, Math.max(6, seg - 4)), m, x, y, z, dog); o.scale.set(sx, sy, sz); return o; };
+    const black = mat('#141214', { roughness: .4 }), pink = mat('#3a2a2c', { roughness: .6 }), shade = mat('#ece8e0', { roughness: 1 });
+    S(.3, 0, .52, .02, 1, .92, 1.55);                                                   // body
+    S(.27, 0, .6, -.3, 1.05, 1, .9); S(.22, 0, .44, -.38, 1.1, 1.05, .8);               // the ruff: neck and chest
+    S(.24, 0, .52, .32, 1, .95, 1);                                                     // rump
+    for (let i = 0; i < 30; i++) {                                                      // loose tufts so the outline is fluff, not a ball
+      const a = i * 2.39996, y = .28 + ((i * 37) % 46) / 46 * .5, zz = -.42 + ((i * 53) % 46) / 46 * .84, rr = .27 * Math.sqrt(Math.max(0, 1 - ((y - .52) / .32) ** 2));
+      S(.045 + (i % 3) * .012, Math.cos(a) * rr * .86, y, zz + Math.sin(a) * .04, 1, .8, 1.3, i % 5 ? fur : shade, 7);
+    }
+    S(.17, 0, .82, -.5, 1.05, .95, 1);                                                  // skull
+    const muzzle = add(new T.CylinderGeometry(.06, .1, .2, 12), fur, 0, .76, -.66, dog); muzzle.rotation.x = Math.PI / 2;   // the wedge
+    S(.035, 0, .785, -.77, 1.1, .8, 1, black, 10);                                     // nose
+    const smile = add(new T.TorusGeometry(.05, .007, 6, 16, Math.PI * .8), pink, 0, .735, -.72, dog); smile.rotation.set(-.2, 0, Math.PI * 1.1);
+    for (const sx of [-1, 1]) {
+      const eye = S(.022, sx * .065, .86, -.64, 1.3, .8, .6, black, 8); eye.rotation.z = sx * .35;
+      const ear = add(new T.ConeGeometry(.065, .17, 4), fur, sx * .095, 1.02, -.47, dog); ear.rotation.set(-.25, Math.PI / 4, sx * -.22);
+      S(.07, sx * .14, .76, -.48, .8, 1, 1);                                            // cheek fluff
+    }
+    for (const [x, z] of [[-.13, -.3], [.13, -.3], [-.13, .3], [.13, .3]]) {            // legs, feathered at the back, with paws
+      add(new T.CylinderGeometry(.06, .055, .34, 10), fur, x, .17, z, dog); S(.075, x, .3, z + .03, 1, 1.2, 1); S(.065, x, .03, z - .03, 1, .6, 1.3);
+    }
+    const tail = new T.Group(); tail.position.set(0, .7, .36); dog.add(tail); dog.userData.tail = tail;   // the plume, curled over the back and lying to one side
+    for (let i = 0; i < 7; i++) { const t = i / 6, a = t * Math.PI * .95; const o = new T.Mesh(new T.SphereGeometry(.1 - t * .03, 10, 8), i % 2 ? fur : shade); o.position.set(.05 + t * .09, Math.sin(a) * .2, -Math.sin(a * .9) * .26 + .04); o.scale.set(1.1, .9, 1); tail.add(o); }
+    dog.scale.setScalar(.92);
+  }
   dog.position.set(CX - 3, 0, 3.4); dog.rotation.y = Math.PI * .8;
   B(CX + 1.2, .06, 2.2, 1, .12, .8, mat('#d8c6ee'));                                                                                                          // dog bed
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1;
@@ -225,7 +247,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
-    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .8; }
+    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .74; }
     if (task.id === 'kettle') { mug.position.set(CX + 3.05, .82, 4.05); }
     if (task.id === 'speaker') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
     if (task.id === 'stove') food.visible = true;
@@ -255,7 +277,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'event') {
         if (active) eventT += dt; const t = eventT;
         needle.rotation.y = t < 1.5 ? Math.sin(t * 60) * .25 * t : Math.sin(t * 43) * .6;
-        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.scale.y = 1; dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
+        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.scale.y = .92; dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
         if (t > 1.5 && t - dt <= 1.5) rumble(6.5, .9, 70);
         if (t > 1.5 && t < 8) shake = quiet ? 0 : Math.sin(clamp((t - 1.5) / 6.5, 0, 1) * Math.PI) * .07;
         if (t > 5 && t - dt <= 5) {                                                         // the explosion, somewhere outside the window
@@ -302,7 +324,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         if (walk > 0) {                                                                    // he trots a little behind you
           const tx = player.pos.x - 1.1, tz = player.pos.z + .5, dx = tx - dog.position.x, dz = tz - dog.position.z, d = Math.hypot(dx, dz);
           if (d > 6) dog.position.set(tx, 0, tz); else if (d > .25) { const v = Math.min(d, 4.2 * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; dog.rotation.y = Math.atan2(-dx, -dz); }
-          dog.position.y = .16; dog.scale.y = 1;
+          dog.position.y = .16; dog.scale.y = .92; if (dog.userData.tail) dog.userData.tail.rotation.z = Math.sin(time * 7) * .12;   // a little wag on the walk
           if (atOut) act = walk === 2 ? { label: 'Go back in', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
         } else if (phase !== 'day' || done.has('door')) {
           if (atIn && !act) act = { label: 'Go outside', run: goOut }; else if (!home && atOut) act = { label: 'Go in', run: goIn };
