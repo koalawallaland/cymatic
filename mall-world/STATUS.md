@@ -3,6 +3,13 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Visual polish: Boba and the remembered world · 2026-12-03 (Astra, KT's screenshot)
+
+- Live web engine only; no gameplay, save, lock, beta, or Roblox changes. Public 8-bit teaser stays 8-bit, with a softer lavender memory grade (12 luminance steps, subtle Bayer texture, more original color and finer pixels).
+- Boba's existing pose rig gets a smaller, smoother silhouette, rounded ears, tapered muzzle, eye catchlights, directional ruff/plume strands, and corrected seated/lying leg angles. His waiting spot is slightly to the side of the front door, outside the interaction's direct path. This remains a procedural fallback while the original Tripo model is unavailable.
+- One actual E keycap per desktop action, no badge on touch or timed waits; removed the stray aiming reticle in third-person. Existing interactions and the dog-walk objective are unchanged.
+- Checked: 12 targeted Node tests (model poses/bounds, pixel target/shader configuration, prompts, movement and preview locks) and an isolated software-render comparison of Boba. Real browser/WebGL and device playtest remain pending.
+
 ## KT's place, from her photos · 2026-12-03 (Claude, at KT's request)
 
 KT: "I want the place to look more like mine. Sapien bookcase with manga, proper bedding etc". Built from the nine photos in `~/Documents/claude-handoff/home-refs` on her Mac.
@@ -15,7 +22,6 @@ KT: "I want the place to look more like mine. Sapien bookcase with manga, proper
 - **Test fix:** `tests/preview.py` still pressed "Walk the dog" / "Go back in"; the lobby (#148) renamed them "Take Boba out" / "Head home", so the preview check failed on main. Updated.
 - **Checked:** `npm test` (36), `tests/preview.py`, `tests/playthrough.py`, renders. **Not checked:** a real device.
 
-||||||| d8f1ae2
 ## Zeptoverse surface archive · 2026-12-03 (Astra, requested by KT)
 
 - Standalone web prototype at `zeptoverse/`, linked from Cymatic Studio. Not a new playable CRYNET mission; the locked builds, 8-bit preview and one-path game remain unchanged.
