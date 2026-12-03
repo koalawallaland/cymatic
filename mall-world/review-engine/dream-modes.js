@@ -1,0 +1,102 @@
+// dream-modes.js — the game cycles between the 3D world and the 8-bit dream (KT, 2 Dec 2026).
+// North-star rule: listening has a cost. 3D is the world as it appears; when you listen, tune, heal or are noticed,
+// the picture collapses to 8-bit for a few seconds and then comes back. Healing the ground brings the 3D back at once.
+// This module owns: the mode director (Cycle / 3D / 8-bit), the glitch between modes, the objective card, and the
+// interaction polish (a keycap on the use prompt and a reticle that wakes when something can be used).
+// Wording marked [ph] is Claude's placeholder for Astra.
+const n = v => (v == null ? 0 : typeof v === 'object' ? (v.size ?? v.length ?? Object.keys(v).length) : +v || 0);
+const MODES = ['cycle', '3d', '8bit'], LABEL = { cycle: 'Cycle', '3d': '3D', '8bit': '8-bit' };
+
+export const OBJECTIVES = {   // [ph]
+  day: 'Get through the morning. The kettle, the news, the door.',
+  event: 'Get down. Stay with the signal.',
+  contact: 'Tune the radio until the three tones have a floor under them.',
+  parts: 'The machines do not give you what you want first. Pull all three.',
+  wire: 'Wire the car in through its small battery.',
+  powered: 'One lamp is enough. Read the card on your Pomera.',
+  ground: 'Restore the ground. Play the notes at a poisoned patch (K).',
+  tooth: 'The tooth is silent until the ground is healed. Fit the receiver to it.',
+  door: 'Find the door that is not on the atlas. Play the tooth\'s signature.',
+  chamber: 'Chamber 019. Read all five teeth.',
+  done: 'Teeth do not grant access. Keep listening.',
+};
+
+export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile }) {
+  const $ = id => document.getElementById(id);
+  const css = document.createElement('style');
+  css.textContent = `#objective{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);width:min(400px,44vw);text-align:center;padding:8px 11px;border-radius:8px;background:#14101cd9;border:1px solid #d9bfe6aa;color:#f4ecfb;font:13px/1.4 Georgia,serif;pointer-events:none}
+  #objective small{display:flex;justify-content:center;gap:12px;font:10px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#eba9d0;margin-bottom:3px}#objective[hidden]{display:none}
+  #reticle{position:fixed;z-index:5;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f4ecfb99;pointer-events:none;transition:transform .15s,background .15s,box-shadow .15s}
+  #reticle.live{transform:scale(2.6);background:#eba9d0;box-shadow:0 0 0 2px #f4ecfb,0 0 14px #eba9d0}
+  body.third-person #reticle{display:none}
+  #use:not([hidden])::before{content:'E';display:inline-block;min-width:22px;margin-right:9px;padding:2px 5px;border-radius:5px;background:#f4ecfb;color:#241c2e;font:700 12px ui-monospace,Menlo,monospace;text-align:center;box-shadow:0 2px 0 #b9a6d6;animation:usepulse 1.1s ease-in-out infinite}
+  @media (pointer:coarse){#use:not([hidden])::before{display:none}}
+  @keyframes usepulse{50%{transform:translateY(-2px)}}
+  #use:not([hidden]){border-color:#eba9d0;box-shadow:0 0 18px #eba9d066}
+  body.mode-glitch #view canvas{animation:modeglitch .5s steps(5) 1}
+  @keyframes modeglitch{0%{filter:contrast(1.7) hue-rotate(40deg);transform:translateX(-6px)}25%{filter:invert(.18) saturate(2.4);transform:translateX(7px) scaleY(1.02)}50%{filter:contrast(2) hue-rotate(-60deg);transform:translateX(-3px)}75%{filter:saturate(0);transform:translateX(4px)}100%{filter:none;transform:none}}
+  @media (prefers-reduced-motion:reduce){body.mode-glitch #view canvas{animation:none}#use:not([hidden])::before{animation:none}}
+  @media (pointer:coarse){#objective{top:104px;width:min(210px,42vw);font-size:11px}}`;
+  document.head.append(css);
+
+  const card = document.createElement('div'); card.id = 'objective'; card.setAttribute('role', 'status'); card.innerHTML = '<small><span>NEXT</span><span id="obj-mode"></span></small><span id="obj-text"></span>'; document.body.append(card);
+  const reticle = document.createElement('div'); reticle.id = 'reticle'; reticle.setAttribute('aria-hidden', 'true'); document.body.append(reticle);
+  const objText = $('obj-text'), objMode = $('obj-mode');
+
+  // ---- Setting: Cycle / 3D / 8-bit, on the intro card and on P ----
+  const pixelBox = $('pixel'); pixelBox?.closest('label')?.setAttribute('hidden', '');
+  let setting = 'cycle'; try { const s = localStorage.getItem('mw-mode'); if (MODES.includes(s)) setting = s; } catch {}
+  const label = document.createElement('label'), select = document.createElement('select'); select.id = 'mode-setting'; select.setAttribute('aria-label', 'Look');
+  for (const m of MODES) select.add(new Option(LABEL[m], m)); select.value = setting; label.append('Look ', select); ($('drones')?.closest('label') ?? $('dream-quiet')?.closest('label'))?.after(label);
+  const save = () => { try { localStorage.setItem('mw-mode', setting); } catch {} };
+  select.onchange = () => { setting = select.value; save(); };
+  addEventListener('keydown', e => {
+    if (e.code !== 'KeyP' || e.repeat || e.target.matches?.('input,textarea,select') || document.querySelector('dialog[open]')) return;
+    e.stopImmediatePropagation(); setting = MODES[(MODES.indexOf(setting) + 1) % MODES.length]; select.value = setting; save(); morning.say('Look · ' + LABEL[setting], 2.5);
+  }, true);
+
+  // ---- The director ----
+  const reduced = () => $('dream-quiet')?.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pixelOn = !!pixelBox?.checked, holdUntil = 0, restoreUntil = 0;
+  const seen = { phase: morning.phase, step: morning.step, healed: n(bloom.healed), key: n(dentition.key), door: n(dentition.door), heard: n(dentition.heard), built: n(workshop.built), slipping: !!field.slipping };
+  const hold = (secs, why) => { if (performance.now() < restoreUntil) return; holdUntil = Math.max(holdUntil, performance.now() + secs * 1000); };
+  addEventListener('mallworld:note', () => hold(5));
+  const apply = on => {
+    if (on === pixelOn) return; pixelOn = on;
+    if (pixelBox) { pixelBox.checked = on; pixelBox.dispatchEvent(new Event('change')); }
+    if (!reduced()) { document.body.classList.add('mode-glitch'); setTimeout(() => document.body.classList.remove('mode-glitch'), 520); }
+    try { const s = morning.sound; s.tone(on ? 439 : 110, s.now + .001, .22, .05, 'square'); s.tone(on ? 110 : 439, s.now + .08, .22, .04, 'square'); } catch {}
+  };
+
+  const where = () => ($('zone')?.textContent || '');
+  const objective = () => {
+    const ph = morning.phase, st = morning.step;
+    if (ph === 'day') return OBJECTIVES.day; if (ph === 'event') return OBJECTIVES.event;
+    if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
+    if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;
+    if (n(workshop.built)) return n(bloom.healed) ? OBJECTIVES.tooth : OBJECTIVES.ground;
+    return OBJECTIVES[st] ?? OBJECTIVES.contact;
+  };
+
+  return {
+    get setting() { return setting; }, get pixel() { return pixelOn; }, hold, objective,
+    update(active) {
+      if (!active) return;
+      const now = performance.now(), ph = morning.phase;
+      // Beats: each one is a listening moment, so the picture collapses for a while.
+      if (ph !== seen.phase) { if (ph === 'limbo') hold(18); seen.phase = ph; }
+      if (morning.step !== seen.step) { hold(6); seen.step = morning.step; }
+      const heard = n(dentition.heard), door = n(dentition.door), key = n(dentition.key), built = n(workshop.built), healed = n(bloom.healed), slipping = !!field.slipping;
+      if (heard !== seen.heard || door !== seen.door || key !== seen.key || built !== seen.built) { hold(9); Object.assign(seen, { heard, door, key, built }); }
+      if (slipping) hold(1);
+      if (healed > seen.healed) { restoreUntil = now + 20000; holdUntil = 0; }   // healed ground can be seen again, properly
+      seen.healed = healed; seen.slipping = slipping;
+      const inChamber = /019/.test(where());
+      let want = setting === '8bit' ? true : setting === '3d' ? false : (now < holdUntil || inChamber);
+      apply(want);
+      const text = objective(); if (objText.textContent !== text) objText.textContent = text;
+      const m = setting === 'cycle' ? (pixelOn ? 'CYCLE · 8-BIT' : 'CYCLE · 3D') : LABEL[setting].toUpperCase(); if (objMode.textContent !== m) objMode.textContent = m;
+      const use = $('use'); reticle.classList.toggle('live', !!use && !use.hidden);
+    },
+  };
+}
