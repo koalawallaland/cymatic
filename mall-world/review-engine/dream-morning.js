@@ -2,6 +2,7 @@
 // and an explosion, a vague phone alert, and the same room in its limbo version.
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
+import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 
@@ -70,17 +71,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   B(CX - 3.4, .45, -4.55, 6.6, .9, .9, white, true); B(CX - 3.4, .92, -4.55, 6.7, .05, 1, mat('#55505c'));                                                     // kitchen counter
   B(CX - 4, .96, -4.55, 1.1, .04, .8, mat('#17171c'));                                                                                                          // cooktop
   const pan = B(CX - 4, 1.0, -4.5, .5, .05, .5, mat('#4a3a3a'));
-  const kettle = add(new T.CylinderGeometry(.09, .11, .2, 14), mat('#1f1f24', { metalness: .6, roughness: .3 }), CX - 1.2, 1.05, -4.5);
-  add(new T.ConeGeometry(.08, .12, 14, 1, true), mat('#f4efe8', { side: T.DoubleSide }), CX - 1.75, 1.14, -4.5).rotation.x = Math.PI;                           // dripper
-  const mug = add(new T.CylinderGeometry(.05, .045, .1, 14), mat('#f3c9da'), CX - 1.75, 1.0, -4.5);
+  const apartment = furnishApartment({ scene, world, cx: CX });
+  const { mug } = apartment;
   // Desk along the south wall, set up the way the photos show it.
   B(CX + 4.25, .72, 4.35, 6, .06, 1.3, wood, true); for (const dx of [-2.8, 2.8]) B(CX + 4.25 + dx, .35, 4.35, .08, .7, 1.2, wood);
-  const screenOn = lit('#bcd6ff', .7), screenNews = lit('#ffd0b0', .7);
-  const monitor = B(CX + 4.6, 1.2, 4.75, 1.1, .62, .05, screenOn); B(CX + 4.6, .85, 4.75, .08, .2, .08, wood);
-  const second = B(CX + 6.1, 1.15, 4.7, .8, .5, .05, screenNews); second.rotation.y = -.35;
   B(CX + 6.9, .45, 4.3, .22, .9, .5, mat('#1b1b22'));                                                                                                          // tower
   B(CX + 3.2, .9, 4.7, .22, .3, .2, mat('#2a2a33'));                                                                                                           // speaker
-  B(CX + 4.6, .77, 4.15, .5, .03, .16, mat('#e9e3da'));                                                                                                        // keyboard
   for (const [dx, c] of [[0, '#f0b9cf'], [.22, '#cfe3b0'], [.42, '#f7d9a8']]) add(new T.DodecahedronGeometry(.08), mat(c), CX + 1.95 + dx, .84, 4.55);          // sculpts
   B(CX + 2.2, .765, 4.15, .3, .03, .22, mat('#d8c6ee')); B(CX + 2.55, .765, 4.2, .24, .03, .2, mat('#f3e2a8'));                                                // notebooks
   const drum = add(new T.CylinderGeometry(.09, .09, .26, 16), white, CX + 1.6, .86, 4.75); drum.rotation.z = Math.PI / 2;
@@ -285,7 +281,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         for (const l of ceil) l.intensity = fed ? 4.5 : 8 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
         if (hemi) hemi.intensity = hemiBase * (phase === 'day' ? 1 : phase === 'event' ? (eventT > 5 ? .45 : 1) : .45 - .25 * dark);
         const lightsOut = phase !== 'day' && (phase === 'limbo' || eventT > 5);
-        screenOn.emissiveIntensity = screenNews.emissiveIntensity = lightsOut ? 0 : .7; if (lightsOut) { screenOn.color.set('#0c0c10'); screenNews.color.set('#0c0c10'); }
+        apartment.setPower(!lightsOut);
         windowM.emissive.set(lightsOut ? '#c2542a' : '#ffe9c4'); windowM.color.set(lightsOut ? '#3a2a2a' : '#ffe9c4');
         windowM.emissiveIntensity = lightsOut ? .35 + (quiet ? 0 : .2 * Math.sin(time * 7) * Math.sin(time * 2.3)) : .9;
         fire.intensity = lightsOut ? 6 + (quiet ? 0 : 3 * Math.sin(time * 9)) : 0;
