@@ -14,6 +14,7 @@ KT after playing the preview: "when I went to go to my desk i clipped through th
 - **The desk is done sitting.** Standing at the desk with something to do there, the button says "Sit at your desk". The wingback swivels to the screens, and email, playlist, news, sculpts and eating are all in reach from it.
 - **Chores have steps.** `STEPS` in `dream-living.js`: coffee is fill, heat (wait), grind (wait), bloom (wait), pour (wait), take the mug, with steam and small sounds. Breakfast is four steps. Other tasks are still one press.
 - **Sitting has the lowest claim on the Use button** (`low: true` hooks), so it never hides another action. Near the sofa the blanket still comes first.
+- **Easter egg (KT, 3 Dec):** a small framed 1990s photo on the east wall by the desk (`art/kt-90s.webp`, built in `dream-living.js`). Use on it gives a line. KT supplied the photo and asked for it; it is kept small (300 px). Lines are placeholders.
 - Words for the steps are Claude's placeholders for Astra.
 - **Checked:** `npm test` (36), `tests/preview.py`, `tests/playthrough.py`, and renders of sitting and jumping. **Not checked:** a real device; the sounds by ear.
 
