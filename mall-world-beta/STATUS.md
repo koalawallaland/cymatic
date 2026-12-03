@@ -3,6 +3,20 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Jump, sit, and chores you actually do · 2026-12-03 (Claude, at KT's request)
+
+KT after playing the preview: "when I went to go to my desk i clipped through the wall. we need a jump and sit function. the whole vibe feels great, but you need to be able to actually make coffee, sit at the desk etc".
+
+- **Engine:** `review-engine/` in live `mall-world/` only. `preview.html` regenerated. **The beta copy is not updated** (other sessions are building there); carry these files across when the beta next syncs: `player.js`, `dream-avatar.js`, `dream-living.js` (new), `dream-morning.js`, `main.js`.
+- **The wall:** `player.js` pushed you to the far edge of whatever you overlapped, in the direction you were moving. Sliding along the desk could put you at the far end of it, outside the east wall. Now a push only ever backs you up along the step you just took, and movement is taken in small steps. `tests/mall-world-living.test.mjs` runs random walks around KT's room and fails if one leaves it.
+- **Jump:** Space, or a Jump button on phones. About 0.7 m. It is a hop; it does not climb onto furniture.
+- **Sit:** Use at the desk chair, the sofa or the bed. Push the stick, press Jump, or Use again to stand. Seats are data in `dream-living.js` (`SEATS`). KT's model bends at the hips and knees; the camera follows her head down.
+- **The desk is done sitting.** Standing at the desk with something to do there, the button says "Sit at your desk". The wingback swivels to the screens, and email, playlist, news, sculpts and eating are all in reach from it.
+- **Chores have steps.** `STEPS` in `dream-living.js`: coffee is fill, heat (wait), grind (wait), bloom (wait), pour (wait), take the mug, with steam and small sounds. Breakfast is four steps. Other tasks are still one press.
+- **Sitting has the lowest claim on the Use button** (`low: true` hooks), so it never hides another action. Near the sofa the blanket still comes first.
+- Words for the steps are Claude's placeholders for Astra.
+- **Checked:** `npm test` (36), `tests/preview.py`, `tests/playthrough.py`, and renders of sitting and jumping. **Not checked:** a real device; the sounds by ear.
+
 ## Locked, with an 8-bit preview · 2026-12-03 (KT's decision; built by Claude)
 
 KT: "I want the current versions on the site locked for now and a preview 8bit version only." She chose: hidden from visitors, and a short teaser.
@@ -153,3 +167,11 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - Playthrough 77 checks.
 - Astra consult (3 Dec, afternoon; project doc `mall-world-astra-consult-2026-12-03.md`): keep both lifts; dusk and ALWAYS OPEN approved. Her final words are now in: door/lobby prompts (Take Boba out, Out to the street, Head home, Into the lobby, Upstairs to my place), the Chapter I objectives, and the FEED GOES QUIET / LISTEN / DOOR 019 sequence lines. The ordinary lift chimes two notes (1320, 990 Hz); the impossible lift in `dream-depths` plays only the first. Not done yet: her public preview cards (locked screen, opening, ending) and the later "lift arrives before KT presses; Boba's ears lift" beat.
 - Boba from Tripo: the Tripo account signed in on KT's Mac (via `~/Documents/claude-handoff/tripo`) has no models and rejects a9d1d202; KT needs to say which Tripo login has him. The procedural Boba stays as the fallback.
+
+## 3 Dec 2026 evening: branch reconciled, Boba's attention (feat/lobby, PR #148)
+
+- Merged main (#149 jump, sit, step-by-step chores) into feat/lobby; both kept. Every changed module is on cache key `live33`.
+- New `review-engine/dream-boba.js` (imported relatively from dream-morning): Boba as a posable rig (body, head, ears, four legs, tail) with blended poses (sit, lie, sniff, look, ears, wag, walk gait). Shape refined from KT's Tripo turnaround videos, used as reference only.
+- His attention, per Astra: sits by the front door looking at KT before the leash; on the walk out he leads a step ahead, stops to sniff the same hedge (x = CX+7) every morning, and looks back if KT falls behind; on the way home he trails behind; while KT sits at the desk he settles under it; his ears go up at the start of the event, before the alert, and he looks toward the door. Not done: recognising the impossible lift (he isn't with KT in limbo yet).
+- Not done (Astra's plan): 8-bit eight-direction sprite from the turnaround (waiting on KT's check of Tripo's free-plan terms) and close interactions with the Furby Hub rig.
+- Playthrough 88/88. `tests/wall.test.mjs` needs `@electric-sql/pglite` installed; unrelated to this branch.

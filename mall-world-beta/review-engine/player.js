@@ -9,6 +9,10 @@ const MOUSE_SENS = 0.0022;
 const ACCEL = 15; // speeding up (per second)
 const DECEL = 34; // stopping: quick, so you plant instead of gliding
 const PITCH_LIMIT = Math.PI / 2 - 0.01;
+const JUMP_SPEED = 4.3; // m/s upward: a hop of about 0.75 m
+const GRAVITY = 12.5; // m/s²
+const SEAT_EYE = 0.62; // eye height above the seat you are sitting on
+const SKIN = 1e-4; // touching a wall is not the same as being inside it
 
 export class Player {
   constructor(camera, domElement, world) {
@@ -26,6 +30,10 @@ export class Player {
     this.bobPhase = 0;
     this.bobOffset = 0;
     this.fov = 70;
+    this.lift = 0;      // metres off the floor (a jump)
+    this.vy = 0;
+    this.seat = null;   // { x, z, yaw, height, exit:[x,z], ... } while sitting; see sit()
+    this.sitAmt = 0;    // 0 standing .. 1 settled in the seat
 
     camera.rotation.order = "YXZ";
 
@@ -39,6 +47,7 @@ export class Player {
       ) {
         e.preventDefault();
       }
+      if (e.code === "Space" && !e.repeat && !e.target.matches?.("input,textarea,select,button")) { e.preventDefault(); this.jump(); }
       this.keys.add(e.code);
     };
     this.onKeyUp = (e) => this.keys.delete(e.code);
@@ -80,6 +89,39 @@ export class Player {
     }
   }
 
+  // Height of the eyes right now: standing, in the air, or lowered into a seat.
+  get eye() { return EYE + this.lift - this.sitAmt * (EYE - ((this.seat?.height ?? this.lastSeatHeight ?? .5) + SEAT_EYE)); }
+  get airborne() { return this.lift > 0.001; }
+
+  jump() {
+    if (this.frozen || !this.locked) return false;
+    if (this.seat) { this.stand(); return true; }            // jumping out of a chair just stands you up
+    if (this.airborne) return false;
+    this.vy = JUMP_SPEED; this.lift = 0.002;
+    dispatchEvent(new CustomEvent("mallworld:jump"));
+    return true;
+  }
+
+  // Sit on something. The seat says where you sit, which way you face, how high it is, and where you get up to.
+  sit(seat) {
+    if (!seat || this.airborne) return false;
+    this.seat = seat; this.lastSeatHeight = seat.height;
+    this.pos.x = seat.x; this.pos.z = seat.z; this.vel.set(0, 0, 0);
+    if (seat.yaw !== undefined) this.yaw = seat.yaw;
+    this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
+    dispatchEvent(new CustomEvent("mallworld:sit", { detail: { id: seat.id } }));
+    return true;
+  }
+
+  stand() {
+    const seat = this.seat; if (!seat) return false;
+    this.seat = null;
+    if (seat.exit) { this.pos.x = seat.exit[0]; this.pos.z = seat.exit[1]; }
+    this.vel.set(0, 0, 0); this.stoodAt = performance.now();
+    dispatchEvent(new CustomEvent("mallworld:stand", { detail: { id: seat.id } }));
+    return true;
+  }
+
   get isRunning() {
     return this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
   }
@@ -112,14 +154,38 @@ export class Player {
       dz /= len;
     }
 
+    // --- sitting: you stay put and can look around; pushing the stick stands you up ---
+    this.sitAmt += ((this.seat ? 1 : 0) - this.sitAmt) * (1 - Math.exp(-9 * dt));
+    if (this.seat) {
+      this.seatedFor = (this.seatedFor || 0) + dt;
+      if (len > 0.45 && this.seatedFor > 0.5) this.stand();
+      else {
+        this.vel.set(0, 0, 0); this.pos.x = this.seat.x; this.pos.z = this.seat.z; this.lift = 0; this.vy = 0; this.lastSpeed = 0; this.accel = 0;
+        this.bobOffset += (0 - this.bobOffset) * (1 - Math.exp(-10 * dt));
+        this.camera.position.set(this.pos.x, this.eye, this.pos.z);
+        this.camera.rotation.set(this.pitch, this.yaw, 0);
+        return;
+      }
+    } else this.seatedFor = 0;
+
+    // --- jump: up, then gravity brings you back to the floor ---
+    if (this.lift > 0 || this.vy > 0) {
+      this.vy -= GRAVITY * dt; this.lift += this.vy * dt;
+      if (this.lift <= 0) { this.lift = 0; this.vy = 0; dispatchEvent(new CustomEvent("mallworld:land")); }
+    }
+
     // --- velocity smoothing (frame-rate independent) ---
     const kSm = 1 - Math.exp(-(len > 0.01 ? ACCEL : DECEL) * dt);
     this.vel.x += (dx * speed - this.vel.x) * kSm;
     this.vel.z += (dz * speed - this.vel.z) * kSm;
 
     // --- move with per-axis collision ---
-    this.moveAxis("x", this.vel.x * dt);
-    this.moveAxis("z", this.vel.z * dt);
+    // In small steps, so a slow frame or a fast run can never carry you past a thin wall.
+    const steps = Math.max(1, Math.ceil(Math.hypot(this.vel.x, this.vel.z) * dt / 0.15));
+    for (let i = 0; i < steps; i++) {
+      this.moveAxis("x", this.vel.x * dt / steps);
+      this.moveAxis("z", this.vel.z * dt / steps);
+    }
 
     // --- head bob + FOV kick ---
     const hSpeed = Math.hypot(this.vel.x, this.vel.z);
@@ -138,25 +204,33 @@ export class Player {
     }
 
     // --- camera ---
-    this.camera.position.set(this.pos.x, EYE + this.bobOffset, this.pos.z);
+    this.camera.position.set(this.pos.x, this.eye + (this.airborne ? 0 : this.bobOffset), this.pos.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0);
   }
 
-  // Move along one axis, resolving circle (player) vs AABB (wall cell)
-  // overlaps by pushing back to the cell boundary.
+  // Move along one axis. If that puts the player's circle inside a wall or a piece of furniture, back up to where
+  // the two just touch. The old version pushed you to the far edge of whatever you overlapped, in the direction
+  // you were moving: brushing along the desk could throw you to the far end of it, through the wall behind.
+  // Now a push can only ever take you BACK along the step you just made, never further than you came.
   moveAxis(axis, delta) {
     if (delta === 0) return;
-    const p = this.pos;
-    if (axis === "x") p.x += delta;
-    else p.z += delta;
-
-    const r=PLAYER_RADIUS;
-    for(const b of this.world.colliders){
-      const nx=Math.max(b.minX,Math.min(p.x,b.maxX)),nz=Math.max(b.minZ,Math.min(p.z,b.maxZ));
-      if((p.x-nx)**2+(p.z-nz)**2<r*r){
-        if(axis==="x")p.x=delta>0?b.minX-r:b.maxX+r;
-        else p.z=delta>0?b.minZ-r:b.maxZ+r;
+    const p = this.pos, from = p[axis], r = PLAYER_RADIUS;
+    p[axis] = from + delta;
+    for (let pass = 0; pass < 3; pass++) {
+      let hit = false;
+      for (const b of this.world.colliders) {
+        const nx = Math.max(b.minX, Math.min(p.x, b.maxX)), nz = Math.max(b.minZ, Math.min(p.z, b.maxZ));
+        const ox = p.x - nx, oz = p.z - nz;
+        if (ox * ox + oz * oz >= (r - SKIN) * (r - SKIN)) continue;
+        // How far along this axis the circle can sit and still only touch the box.
+        const other = axis === "x" ? oz : ox, reach = Math.sqrt(Math.max(0, r * r - other * other));
+        const lo = axis === "x" ? b.minX : b.minZ, hi = axis === "x" ? b.maxX : b.maxZ;
+        const stop = delta > 0 ? lo - reach : hi + reach;
+        // Only back up. If backing up would mean going past where the step started, the step is simply refused.
+        p[axis] = delta > 0 ? Math.max(from, Math.min(p[axis], stop)) : Math.min(from, Math.max(p[axis], stop));
+        hit = true;
       }
+      if (!hit) break;
     }
   }
 }
