@@ -7,6 +7,7 @@ const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0
 const FRAG = `
 uniform sampler2D tDiffuse;
 uniform vec2 res;
+uniform float amt;
 varying vec2 vUv;
 const float M[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 float bayer(vec2 p){ivec2 q=ivec2(mod(floor(p),4.));return (M[q.x+q.y*4]+.5)/16.;}
@@ -30,16 +31,16 @@ void main(){
   vec3 col=mix(base,keep,.28);
   float v=length(vUv-.5)*1.25;
   col*=1.-.38*v*v;
-  gl_FragColor=vec4(col,1.);
+  gl_FragColor=vec4(mix(c,col,smoothstep(0.,.85,amt)),1.);
 }`;
 
 export function createPixelDream(renderer, scene, camera, { mobile = false } = {}) {
-  let on = true;
+  let on = true, amount = 1, lastSize = 0;
   let target = null;
   const half = renderer.capabilities.isWebGL2 &&
     (renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float'));
   const material = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) } },
+    uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, amt: { value: 1 } },
     vertexShader: VERT,
     fragmentShader: FRAG,
     depthTest: false,
@@ -53,7 +54,8 @@ export function createPixelDream(renderer, scene, camera, { mobile = false } = {
 
   function resize() {
     // One low-res pixel is roughly 1/200 (phones) or 1/260 (desktop) of the short side.
-    const size = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 200 : 260)));
+    const full = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 200 : 260)));
+    const size = Math.max(1, Math.round(1 + (full - 1) * amount)); lastSize = size;   // partway there, the pixels are smaller
     const w = Math.max(64, Math.ceil(innerWidth / size));
     const h = Math.max(64, Math.ceil(innerHeight / size));
     if (target) target.dispose();
@@ -71,6 +73,9 @@ export function createPixelDream(renderer, scene, camera, { mobile = false } = {
   return {
     get enabled() { return on; },
     set enabled(value) { on = Boolean(value); },
+    get amount() { return amount; },
+    set amount(v) { v = Math.max(0, Math.min(1, v)); if (v === amount) return; amount = v; material.uniforms.amt.value = v; on = v > 0;
+      const full = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 200 : 260))); if (Math.max(1, Math.round(1 + (full - 1) * v)) !== lastSize) resize(); },
     resize,
     render() {
       if (!on) { renderer.render(scene, camera); return; }
