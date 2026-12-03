@@ -7,6 +7,7 @@
 //            how high the seat is, where you stand up to.
 //   · THE DESK CHAIR swivels to face the screens when you sit in it. While you are in it, everything on the desk
 //            is within reach (dream-morning.js reads player.seat.desk).
+//   · A PHOTO on the wall by the desk: an easter egg. Walk up to it and press Use.
 //   · CHORES Tasks in dream-morning.js can now have steps (see STEPS). Making coffee is six small actions
 //            instead of one tap; a few of them take a moment, and the kettle steams while you wait.
 // Words here are Claude's placeholders for Astra.
@@ -72,6 +73,18 @@ export function mountLiving({ scene, player, morning, mobile }) {
   };
   addEventListener('mallworld:step', e => fx[e.detail?.fx]?.());
 
+  // ---- An easter egg (KT, 3 Dec 2026): a small framed photo from the nineties on the wall by the desk ----
+  const PHOTO = { x: CX + 6.985, y: 1.45, z: 2.4, w: .3, h: .392 };
+  { const g = new T.Group(); g.name = 'Framed photo, 1990s'; g.position.set(PHOTO.x, PHOTO.y, PHOTO.z); g.rotation.y = -Math.PI / 2; scene.add(g);
+    const tex = new T.TextureLoader().load('./art/kt-90s.webp'); tex.colorSpace = T.SRGBColorSpace;
+    const part = (w, h, d, color, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color, roughness: .6 })); m.position.z = z; g.add(m); };
+    part(PHOTO.w + .09, PHOTO.h + .09, .03, '#cea065', .015); part(PHOTO.w + .05, PHOTO.h + .05, .012, '#fff3df', .034);   // brass frame, ivory mount
+    const print = new T.Mesh(new T.PlaneGeometry(PHOTO.w, PHOTO.h), new T.MeshBasicMaterial({ map: tex, toneMapped: false })); print.position.z = .042; g.add(print); }
+  let looked = 0;
+  const PHOTO_LINES = ['An old photo. A shelf for everything, and everything on it.', 'The doll in the little bed has blue hair.', 'Same room, every time you look.'];   // [ph] for Astra
+  morning.hooks.push(({ dist, home }) => home && !player.seat && !morning.alertOpen && dist(PHOTO.x - .6, PHOTO.z) < 1.2
+    ? { label: 'Look at the photo', run: () => { morning.say(PHOTO_LINES[looked++ % PHOTO_LINES.length], 5); tone(660, 0, .5, .015, 'sine'); dispatchEvent(new CustomEvent('mallworld:photo')); } } : null);
+
   // ---- Sitting ----
   const swivels = new Map();   // seat id -> { object, home }
   const seatObject = s => { if (!s.swivel) return null; if (!swivels.has(s.id)) { const o = scene.getObjectByName(s.swivel); if (o) swivels.set(s.id, { o, home: o.rotation.y }); } return swivels.get(s.id) ?? null; };
@@ -84,7 +97,7 @@ export function mountLiving({ scene, player, morning, mobile }) {
   });
 
   return {
-    seats: SEATS, steps: STEPS, jumpButton: jump,
+    seats: SEATS, steps: STEPS, jumpButton: jump, photo: PHOTO,
     update(dt, active) {
       jump.hidden = !(mobile && active && !player.frozen);
       // The desk chair turns to face the screens while you are in it, and back when you leave.
