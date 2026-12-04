@@ -28,7 +28,8 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=one-music1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=coffee1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=sidequests1';
+import {createSideResonance} from './dream-side-resonance.js';
 import {mountLobby} from './dream-lobby.js?v=live33';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
@@ -97,7 +98,13 @@ const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
 const living=mountLiving({scene,player,morning,mobile});
 const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
-const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter});
+let sideStorage;try{sideStorage=localStorage}catch{}
+const sideResonance=createSideResonance({storage:sideStorage,affect:({insanity,resonance})=>{
+  dream.addInsanity(insanity);field.restoreResonance(resonance);
+}});
+const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,
+  onHHKBComplete:()=>sideResonance.claim('hhkb'),onMusicComplete:()=>sideResonance.claim('angelcore'),
+  wasSideClaimed:id=>sideResonance.has(id),hushMusic:()=>music?.silence()});
 if (new URLSearchParams(location.search).get('playtest') === 'driver-door') {
   player.pos.set(STREET.carSpot[0] + .5, EYE, STREET.carSpot[1] + 3.3);
   player.vel.set(0,0,0); player.yaw = .12; player.pitch = 0;
@@ -108,7 +115,7 @@ const atmosphere=mountAtmosphere({fog:scene.fog,hemi,baseHemi:1.8,reduced:()=>$(
 const atHome=()=>Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
 const keys=mountKeys({morning,player,mobile});
 let field=null;const workshop=mountWorkshop({scene,world,player,morning,positions,pause,enter,keys,getResonance:()=>field?field.state.resonance:0,onCalm:()=>field?.calm()});
-field=mountField({scene,world,morning,mobile,player,getInsanity:()=>+($('insanity')?.value??0),getBuilt:()=>workshop.built});
+field=mountField({scene,world,morning,mobile,player,getInsanity:()=>dream.insanity,getBuilt:()=>workshop.built,getSideResonance:()=>sideResonance.bonus});
 const port=mountPixelPort({renderer,scene,camera,world,player,room,travel,mobile,getPhase:()=>morning.phase});
 const bloom=mountBloom({scene,player,morning,keys,positions,field,mobile});
 const hail=mountHail({scene,player,morning,bloom,mobile});

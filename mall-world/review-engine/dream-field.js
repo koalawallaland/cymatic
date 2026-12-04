@@ -39,7 +39,7 @@ export const FIELD_COPY = {
 };
 
 const CX = 870, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export function mountField({ scene, world, morning, mobile, player = null, getInsanity = () => 0, getBuilt = () => false }) {
+export function mountField({ scene, world, morning, mobile, player = null, getInsanity = () => 0, getBuilt = () => false, getSideResonance = () => 0 }) {
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
 
@@ -139,7 +139,8 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
   window.MallWorldState = state;                                              // the shared state Astra asked for: read-only values, one place
 
   return {
-    state, post, fire, get slipping() { return slip > 0; }, get lucid() { return lucid; }, goLucid, forceSlip() { slipAt = 0; }, calm() { st.tension = clamp(st.tension - 20, 0, 100); st.anchor = clamp(st.anchor + 15, 0, 100); save(); },
+    state, post, fire,
+    restoreResonance(value) { st.resonance=clamp(st.resonance+value,0,100);save(); }, get slipping() { return slip > 0; }, get lucid() { return lucid; }, goLucid, forceSlip() { slipAt = 0; }, calm() { st.tension = clamp(st.tension - 20, 0, 100); st.anchor = clamp(st.anchor + 15, 0, 100); save(); },
     update(dt, time, active, home, quiet) {
       const phase = morning.phase, step = morning.step, eT = morning.eventT;
       // ----- stats -----
@@ -147,7 +148,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
         if (phase === 'day') st.tension = Math.max(0, st.tension - dt * 4);
         else if (phase === 'event') st.tension = clamp(Math.max(st.tension, eT > 5 ? 70 : eT > 1.5 ? 35 : 5), 0, 100);
         else { const target = clamp((home ? 30 : 48) - (step === 'powered' ? 18 : 0) - st.anchor * .2, 4, 100); st.tension += clamp(target - st.tension, -dt * 2, dt * 2); st.anchor = Math.max(0, st.anchor - dt * (home ? .03 : .08)); }
-        const res = phase === 'limbo' ? clamp(((window.MallWorldState?.gear ?? {}).resonance ?? 0) + (step === 'contact' ? 0 : 20) + morning.got.length * 12 + (step === 'powered' ? 14 : 0) + st.taps * 2 + (getBuilt() ? 20 : 0), 0, 100) : 0;
+        const res = clamp(getSideResonance() + (phase === 'limbo' ? (((window.MallWorldState?.gear ?? {}).resonance ?? 0) + (step === 'contact' ? 0 : 20) + morning.got.length * 12 + (step === 'powered' ? 14 : 0) + st.taps * 2 + (getBuilt() ? 20 : 0)) : 0), 0, 100);
         st.resonance += clamp(res - st.resonance, -dt * 6, dt * 6);
         if ((saveT += dt) > 5) { saveT = 0; save(); }
       }

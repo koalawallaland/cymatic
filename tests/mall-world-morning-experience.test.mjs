@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {chooseMusic,musicDirector} from '../mall-world/review-engine/dream-music.js';
+import {createSideResonance} from '../mall-world/review-engine/dream-side-resonance.js';
+import {PARTS, fitCheck, advanceProof, loadBench} from '../mall-world/review-engine/dream-hhkb.js';
 import {readFileSync} from 'node:fs';
 
 test('music ownership: no hidden tab, pause, overlay, event or floor can stack music',()=>{
@@ -28,10 +30,30 @@ test('director stops outgoing source before enabling next, does not double-start
 test('drone materials are optional collectible modules; HHKB stays outside required tasks',()=>{
   const src=readFileSync(new URL('../mall-world/review-engine/dream-morning-experience.js',import.meta.url),'utf8');
   const data=src.slice(src.indexOf('export const SALVAGE'),src.indexOf('export function mountMorningExperience')).replaceAll('export const','const');
-  const {SALVAGE,HHKB_STEPS,TOTAL}=Function(data+'return {SALVAGE,HHKB_STEPS,TOTAL}')();
+  const {SALVAGE,TOTAL}=Function(data+'return {SALVAGE,TOTAL}')();
   assert.equal(new Set(TOTAL).size,10);assert.equal(SALVAGE.length,3);
   assert.ok(SALVAGE.every(s=>s.x>866&&s.x<884&&s.z>5.25&&s.z<8.2));
-  assert.equal(HHKB_STEPS.length,6);
+  assert.equal(PARTS.length,5);
   const taskList=readFileSync(new URL('../mall-world/review-engine/dream-morning.js',import.meta.url),'utf8').split('const TASKS = [')[1].split('];')[0];
-  assert.ok(!/hhkb|drone|salvage/i.test(taskList));
+  assert.ok(!/hhkb|drone|salvage|angelcore/i.test(taskList));
+});
+
+test('optional desk activities each cost sanity and restore resonance only once',()=>{
+  const cache=new Map(), storage={getItem:key=>cache.get(key),setItem:(key,v)=>cache.set(key,v)}, changes=[];
+  let side=createSideResonance({storage,affect:delta=>changes.push(delta)});
+  assert.equal(side.bonus,0);
+  assert.equal(side.claim('unknown'),null);
+  assert.deepEqual(side.claim('hhkb'),{insanity:6,resonance:12});
+  assert.equal(side.claim('hhkb'),null);
+  assert.deepEqual(side.claim('angelcore'),{insanity:8,resonance:16});
+  assert.equal(side.bonus,28);
+  side=createSideResonance({storage,affect:delta=>changes.push(delta)});
+  assert.equal(side.bonus,28);assert.equal(side.claim('angelcore'),null);
+  assert.equal(changes.length,2);
+});
+test('the HHKB mat checks order, angle, and the keyboard proof',()=>{
+  assert.equal(loadBench(undefined,6),6);
+  assert.notEqual(fitCheck(0,1,90),'');assert.notEqual(fitCheck(1,1,0),'');
+  for(const [i,part] of PARTS.entries())assert.equal(fitCheck(i,i,part.align),'');
+  assert.equal([...'HELLO'].reduce(advanceProof,''),'HELLO');
 });

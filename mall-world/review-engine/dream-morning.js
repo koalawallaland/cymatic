@@ -360,7 +360,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
         if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; hedgeDone = false; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
-        if (walk === 1 && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
+        if (walk === 1 && player.pos.x > street.turn && player.pos.x < 1000) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
         if (walk > 0) {
           if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
         } else if (phase !== 'day' || done.has('door')) {

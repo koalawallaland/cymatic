@@ -271,6 +271,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   });
   return {
     setMusicActive, get radioRequested(){return enabled;},
+    get insanity(){return insanity;}, addInsanity(value){insanity=clamp(insanity+value,0,100);},
     suspend(){if(panel.open)dismiss(false);},
     update(dt,camera,active,horror,premiumRisk){
       const here=room();
