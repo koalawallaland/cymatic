@@ -2,10 +2,10 @@
 // preserves the surface's location and progress; inventory never gets copied.
 import * as T from 'three';
 import {EYE} from '@mall/world';
-import {SANCTUARY_STATIONS,refugeAvailable} from '../../zeptoverse/sanctuary.js?v=prism1';
-import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=prism1';
+import {SANCTUARY_STATIONS,refugeAvailable} from '../../zeptoverse/sanctuary.js?v=fmprism1';
+import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=fmprism1';
 
-import {noteColor} from '../../zeptoverse/prism.js?v=prism1';
+import {noteColor} from '../../zeptoverse/prism.js?v=fmprism1';
 
 const CX=1720, THRESHOLD=[864.05,1.85], DISCOVERY='mw-refuge-discovered-v1';
 const SPAWN=[0,4.3], REST={id:'zv-cushion',x:CX+4.5,z:3.6,yaw:0,height:.54,exit:[CX+4.5,2.5]};
@@ -97,6 +97,15 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
  }
  function lightOrgan(notes){const palette=notes.length?notes.map(noteColor):['#69677e'];for(const [i,r] of resonators.entries()){const c=palette[i%palette.length];r.shell.color.set(c);r.edges.color.set(c);r.edges.opacity=notes.length?.8:.32;r.rays.forEach((m,j)=>{m.color.set(palette[(i+j)%palette.length]);m.opacity=notes.length?.88:.18;});}}
  lightOrgan([0,7]);
+ // A small pink FM-1 controller is physically on the organ's front shelf;
+ // Use opens the actual existing FM-1 software instrument.
+ const synth=new T.Group();synth.name='FM-1 controller';synth.position.set(0,.62,-.72);synth.rotation.y=Math.PI;organ.add(synth);
+ box(0,0,0,1.38,.17,.73,mat('#dfb1b2',{roughness:.48}),false,synth);
+ box(-.18,.095,-.17,.3,.018,.25,ink,false,synth);
+ box(-.18,.108,-.17,.23,.004,.18,mint,false,synth);
+ for(let k=0;k<6;k++)mesh(new T.CylinderGeometry(.045,.055,.085,12),ink,.23+(k%3)*.14,.12,-.26+Math.floor(k/3)*.16,synth);
+ for(let k=0;k<14;k++)box(-.59+k*.09,.11,.12,.073,.047,.31,cream,false,synth);
+ for(let k=0;k<13;k++)if(![2,6,9].includes(k))box(-.55+k*.09,.143,.04,.043,.042,.17,ink,false,synth);
  sign('PRISM ORGAN','sound into color',0,2.9,-.35,Math.PI,2.6,organ);
  // Soft couch, cushions, lamp and a physical sitting pose.
  box(4.7,.22,3.85,2.65,.44,1.55,velvet,true);box(4.7,.52,4.46,2.65,.58,.29,plum);box(4.7,.46,3.7,2.35,.17,1.05,pearl);
@@ -125,7 +134,7 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
  light('#f6dbfe',0,4.6,-5,65,13);light('#b8ffed',-5,3,0,43,11);light('#fbd7e9',5,3,2,48,11);light('#f5e8f4',0,4,5,38,12);
  const starGeo=new T.BufferGeometry(),stars=[];for(let i=0;i<130;i++){const a=i*2.399963;const r=6.5*Math.sqrt((i+.5)/130);stars.push(Math.cos(a)*r,5.23,Math.sin(a)*r);}
  starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));const star=new T.Points(starGeo,new T.PointsMaterial({color:'#f5ddfc',size:.043,transparent:true,opacity:.8}));group.add(star);
- const css=document.createElement('link');css.rel='stylesheet';css.href='../zeptoverse/sanctuary.css?v=prism1';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='../zeptoverse/sanctuary.css?v=fmprism1';document.head.append(css);
  const style=document.createElement('style');style.textContent=`
  #zv-dialog{box-sizing:border-box;width:min(94vw,630px);max-height:84dvh;padding:16px;border:1px solid #d2b8de;border-radius:20px;color:#fff4fc;background:linear-gradient(140deg,#352c4a,#19283d);overflow:auto;box-shadow:0 24px 80px #100a22bb}
  #zv-dialog::backdrop{background:#1d14349e;backdrop-filter:blur(3px)}#zv-close{display:block;margin:0 0 12px auto;border:1px solid #b7a2ca;border-radius:12px;background:#42354f;color:#fff2f9;padding:10px 13px;font:12px system-ui}

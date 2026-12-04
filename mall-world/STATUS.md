@@ -9,10 +9,15 @@ KT sent a post about awe (trees that talk, whales that sing, the moon moving the
 
 **Reference games (KT, 4 Dec):** Satisfactory and Civilization are on the list for Craft Anything. Satisfactory especially for the energy grid: generators, poles and wires, capacity against demand, a fuse that trips when you overdraw, batteries to ride out the gaps. Borrow the mechanics as ideas and build them our own way; no assets, names or code from the games.
 
+## Built-in FM-1 · Zeptoverse (Astra, KT's request)
+
+- The Prism Organ now uses the **existing** `fm1/index.html` six-operator software instrument and its AudioWorklet, presets, algorithms, envelopes, effects, arp/seq and pink faceplate in an opt-in same-origin embed. No external hardware, MIDI permissions, or purchases required. Large multi-touch keyboard and normal computer-keyboard play; the physical refuge also has a pink synth controller on its shelf.
+- Actual gated MIDI pitches reported by the same FM worklet (including sequencer and arpeggiator) drive the physical and illustrated crystal colors. The lesson wheel uses the same engine with polyphonic neutral-transpose demonstrations; no second tone generator. Closing the station destroys the embedded instrument; silence clears pending notes, held keys, transport and output. Standard desk FM-1 still loads normally, including its optional MIDI/editor. No change to quest progression, preview lock, beta or Roblox.
+
 ## Prism organ · Zeptoverse (Astra, KT's reference)
 
 - KT shared Foxlight Labs' [Synesthesia Box, Part 2](https://www.instagram.com/reel/DgcxoCTthwV/): clear prismatic crystals displaying colors mapped to the circle of fifths. Built an original four-resonator glass instrument in the refuge, with live color-mapped ray geometry and a physical E/Use station, plus a matching interactive standalone console.
-- Select up to four pitch classes on a circle of fifths, hear a chord or arpeggio using short original sine tones, and see colored rays and exact intervals/frequencies. Five guided studies: single pitch, fifth, triad, tritone, voice-led resolution. Colors are artistic, not physical wavelength conversions; wheel distance is not a consonance score. No strobing. No ambient overlap while the station is open; stop on closing or leaving, or on hidden tabs. Optional exploration, no progression gate or earned-resonance changes.
+- Select up to four pitch classes on a circle of fifths, hear a chord or arpeggio using the built-in FM-1, and see colored rays and exact intervals/frequencies. Five guided studies: single pitch, fifth, triad, tritone, voice-led resolution. Colors are artistic, not physical wavelength conversions; wheel distance is not a consonance score. No strobing. No ambient overlap while the station is open; stop on closing or leaving, or on hidden tabs. Optional exploration, no progression gate or earned-resonance changes.
 - The public 8-bit preview, locks, beta and Roblox stay as before. User's reference is credited in the console; no third-party artwork or sound recordings incorporated.
 
 ## Zeptoverse refuge · 2026-12-03 (Astra, KT's request)

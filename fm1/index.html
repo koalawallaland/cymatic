@@ -89,6 +89,22 @@ h1 small{font-family:"Space Mono",monospace;font-size:.32em;color:#e9c0c6;letter
 .editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.editor-graph{display:block;width:100%;background:#1c1310;border-radius:12px;margin:12px 0}
 .editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.editor-fields label{grid-template-columns:1fr auto}.editor-fields input{grid-column:1/-1;width:100%;accent-color:#efaaa8;min-height:30px}.editor-fields output{grid-row:1;grid-column:2;color:#f2d3ac}
 #editor-status{min-height:1.6em}#current-preset{margin-bottom:0}@media(max-width:680px){.editor-grid{grid-template-columns:1fr}.expanded-editor{padding:14px}.editor-fields{gap:10px}}
+/* Zeptoverse embed uses this same faceplate and engine, with larger touch keys. */
+html.fm-prism,html.fm-prism body{background:transparent;min-height:0}
+.fm-prism main{padding:0;max-width:none}
+.fm-prism .top,.fm-prism h1,.fm-prism .lede,.fm-prism .under,.fm-prism .toolbar,.fm-prism .rotate-tip,.fm-prism .expanded-editor{display:none}
+.fm-prism .stagewrap{padding:7px 6px 10px;border:none;background:transparent;box-shadow:none}
+.fm-prism .startcover{border-radius:12px}
+.fm-prism .fm1{width:100%;max-width:580px}
+.fm-prism .prism-touch{display:block}
+.prism-touch{display:none;margin:10px auto 0;max-width:580px}
+.prism-touch p{font:11px system-ui;color:#f1dce9;margin:8px 0;text-align:center}
+.prism-keys{position:relative;height:100px;display:flex;border-radius:8px;overflow:hidden;touch-action:none;user-select:none}
+.prism-keys button{height:100%;flex:1;min-width:0;border:1px solid #a48b9b;background:#f5e5dd;color:#362631;border-radius:0 0 6px 6px;font:600 12px system-ui;display:flex;align-items:flex-end;justify-content:center;padding:0 1px 10px;touch-action:none}
+.prism-keys button.sharp{position:absolute;top:0;height:59%;width:9%;background:#4d3548;color:#fff5f9;z-index:1;font-size:10px}
+.prism-keys button[aria-pressed=true]{background:#b2f2e0;color:#233536;box-shadow:inset 0 -6px #72b9a6}
+.prism-key-actions{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.prism-key-actions button{font:11px system-ui;background:#3c304a;color:#f6eaf6;border:1px solid #a797b3;padding:7px 12px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -127,6 +143,11 @@ h1 small{font-family:"Space Mono",monospace;font-size:.32em;color:#e9c0c6;letter
       <div class="inset" id="fnpanel" style="left:53.1%;top:26.9%;width:36.6%;height:23.4%"></div>
       <div class="kbd inset" id="kbd"></div>
     </div>
+    <section class="prism-touch" aria-label="FM-1 large touch keyboard">
+      <p>Play with your fingertips or computer keys. No external MIDI device needed.</p>
+      <div class="prism-keys" id="prism-keys"></div>
+      <div class="prism-key-actions"><button type="button" id="prism-oct-down">Octave −</button><button type="button" id="prism-oct-up">Octave +</button><button type="button" id="prism-panic">Silence</button></div>
+    </section>
     <p class="rotate-tip">Tip: turn your phone sideways for bigger keys.</p>
     <div class="toolbar">
       <button type="button" data-midi aria-pressed="false">connect a MIDI keyboard</button>
@@ -233,13 +254,14 @@ class FM1 extends AudioWorkletProcessor {
   constructor() {
     super();
     this.voices = Array.from({ length: 16 }, () => new Voice());
-    this.maxPoly = 12; this.mono = false; this.stack = [];
+    this.watchNotes = false; this.lastNotes = ""; this.maxPoly = 12; this.mono = false; this.stack = [];
     this.patch = null; this.algs = null; this.q = [];
     this.lfoPh = 0; this.lfoSH = 0; this.lfoDelayT = 0; this.bend = 0; this.counter = 0; this.glide = 0;
     this.port.onmessage = (e) => this.msg(e.data);
   }
   msg(m) {
-    if (m.type === 'algs') this.algs = m.algs;
+    if (m.type === 'watch-notes') this.watchNotes = !!m.on;
+    else if (m.type === 'algs') this.algs = m.algs;
     else if (m.type === 'patch') { this.patch = m.patch; this.mono = !!m.patch.mono; this.glide = m.patch.glide || 0; }
     else if (m.type === 'bend') this.bend = m.v;
     else if (m.type === 'panic') { for (const v of this.voices) { v.active = false; v.gate = false; for (const e of v.env) e.stage = 4; v.peg.stage = 4; } this.stack = []; this.q = []; }
@@ -324,6 +346,13 @@ class FM1 extends AudioWorkletProcessor {
       }
       this.q = keep;
     }
+    // Report gated voices of the *same* FM engine, including arp, sequencer,
+    // poly/mono behavior and transpose. Pitch modulation is not a new note.
+    if (this.watchNotes) {
+      const notes = [...new Set(this.voices.filter(v => v.active && v.gate).map(v => v.note + P.transpose - 24))].sort((a,b)=>a-b);
+      const key = notes.join(',');
+      if (key !== this.lastNotes) { this.lastNotes = key; this.port.postMessage({type:'prism-notes',notes}); }
+    }
     const alg = A[clamp(P.alg, 0, 31)];
     const mods = alg.mods, car = alg.car, fbSrc = alg.fbSrc, fbDst = alg.fbDst;
     const fbAmt = P.fb ? Math.pow(2, P.fb - 7) * 0.55 : 0;
@@ -391,6 +420,8 @@ registerProcessor('fm1-engine', FM1);
 <script>
 (() => {
 'use strict';
+const PRISM_EMBED = (() => {try{return window.parent!==window && window.parent.location.origin===location.origin && new URLSearchParams(location.search).get('embed')==='prism';}catch{return false;}})();
+if (PRISM_EMBED) document.documentElement.classList.add('fm-prism');
 // ---------- algorithm table (DX-style 1..32) ----------
 const ALG_TEXT = [
  '2>1 4>3 5>4 6>5|1 3|6','2>1 4>3 5>4 6>5|1 3|2','2>1 3>2 5>4 6>5|1 4|6','2>1 3>2 5>4 6>5|1 4|4>6',
@@ -731,9 +762,9 @@ const presetAt = (i) => clone(saved.user[i] || FACTORY[i]);
 
 // ---------- state ----------
 const S = {
-  presetIdx: 5, patch: null, dirty: false,
+  presetIdx: PRISM_EMBED ? 0 : 5, patch: null, dirty: false,
   mode: 'home', page: 0, editSec: 'op1', fxSlot: 0, fxGrab: false,
-  oct: 0, trans: 0, master: 0.8,
+  oct: 0, trans: 0, master: PRISM_EMBED ? 0.45 : 0.8,
   arpOn: false, seqOn: false, playing: false, rec: false,
   glob: Object.assign({ noteCh: 1, fxCh: 1, bendUp: 2, bendDown: 2 }, saved.global),
   arp: { mode: 0, oct: 1, rate: 3, tempo: 120, gate: 70, swing: 50, latch: 0 },
@@ -757,6 +788,7 @@ const nn = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
 const FX_NAMES = { filter: 'FILTER', reverb: 'REVERB', delay: 'DELAY', dist: 'DISTORT', chorus: 'CHORUS', phaser: 'PHASER' };
 
 // ---------- audio ----------
+let prismListener = null, prismGeneration = 0, prismMode = 'manual', prismMuted = false;
 let ctx = null, node = null, fxIn = null, masterGain = null, analyser = null, FX = null, audioReady = false, starting = null;
 function startAudio() {
   if (starting) return starting;
@@ -765,8 +797,12 @@ function startAudio() {
     ctx = new AC({ latencyHint: 'interactive' });
     const src = document.getElementById('worklet-src').textContent;
     const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
-    await ctx.audioWorklet.addModule(url);
+    try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
     node = new AudioWorkletNode(ctx, 'fm1-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] });
+    if (PRISM_EMBED) {
+      node.port.onmessage = e => { if(e.data?.type === 'prism-notes') prismListener?.({notes: e.data.notes, mode:prismMode}); };
+      node.port.postMessage({type:'watch-notes',on:true});
+    }
     node.port.postMessage({ type: 'algs', algs: ALGS.map((a) => ({ mods: a.mods, car: a.car, nc: a.nc, fbSrc: a.fbSrc, fbDst: a.fbDst })) });
     masterGain = ctx.createGain(); masterGain.gain.value = S.master * S.master;
     analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
@@ -780,11 +816,15 @@ function startAudio() {
     audioReady = true;
     document.querySelector('[data-start]').hidden = true;
     flash('POWER ON');
-  })();
+  })().catch(e=>{if(PRISM_EMBED){ctx?.close().catch(()=>{});starting=null;audioReady=false;}throw e;});
   return starting;
 }
 function sendPatch() { if (node) node.port.postMessage({ type: 'patch', patch: S.patch }); }
-function noteOnRaw(n, v, t) { if (!audioReady) { startAudio().then(() => noteOnRaw(n, v)); return; } node.port.postMessage({ type: 'on', note: n, vel: v, t }); }
+function noteOnRaw(n, v, t) {
+  if (!audioReady) { const gen=prismGeneration; startAudio().then(() => {if(gen===prismGeneration&&(!PRISM_EMBED||prismMode==='lesson'||[...sounding.values()].includes(n)))noteOnRaw(n,v);}).catch(()=>{}); return; }
+  if(PRISM_EMBED && prismMuted){prismMuted=false;masterGain.gain.setTargetAtTime(S.master*S.master,ctx.currentTime,.02);}
+  node.port.postMessage({ type: 'on', note: n, vel: v, t });
+}
 function noteOffRaw(n, t) { if (node) node.port.postMessage({ type: 'off', note: n, t }); }
 
 // effects
@@ -880,6 +920,7 @@ const BASE = 53; // lowest key F
 const sounding = new Map(); // source -> note
 function keyNote(i) { return BASE + i + S.oct * 12 + S.trans; }
 function playNote(src, n, v) {
+  if(PRISM_EMBED) prismMode='manual';
   if (S.rec && S.seqOn) recordNote(n, v);
   if (S.arpOn) { arpAdd(n); sounding.set(src, n); return; }
   sounding.set(src, n); noteOnRaw(n, v);
@@ -1118,7 +1159,7 @@ FN.forEach(([id, html], i) => {
 let saveHold = null;
 function press(id) {
   S.pressedBtns.add(id);
-  if (!audioReady) startAudio();
+  if (!audioReady) startAudio().catch(()=>{});
   switch (id) {
     case 'octdown': case 'octup': {
       S.transUsed = false;
@@ -1646,16 +1687,71 @@ function draw() {
     }
   }
 }
+let prismDrawAt=0;
 function loop() {
   const now = performance.now();
   const needs = S.mode === 'home' || S.mode === 'fx' || (S.popup && S.popup.until > now - 50) || (S.lastKnob && S.lastKnob.until > now - 50);
-  if (needs && !document.hidden) draw();
+  if (needs && !document.hidden && (!PRISM_EMBED||now-prismDrawAt>33)){prismDrawAt=now;draw();}
   requestAnimationFrame(loop);
 }
 document.fonts && document.fonts.ready.then(draw);
 draw(); renderButtons(); renderKeys(); requestAnimationFrame(loop);
 
 document.querySelector('[data-start]').addEventListener('click', () => { startAudio().catch((e) => { console.error(e); flash('AUDIO BLOCKED'); }); });
+// Only the embedded copy exposes this narrow same-origin API. Every note goes
+// through the existing FM-1 worklet, patch, envelopes and effects. No MIDI needed.
+if(PRISM_EMBED){
+  const big=document.getElementById('prism-keys');
+  const makeKey=(pc,label,sharp=false,left=0)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.pc=pc;b.setAttribute('aria-label','Play '+label+(pc===12?' (upper octave)':''));b.setAttribute('aria-pressed','false');
+    if(sharp){b.className='sharp';b.style.left=left+'%';}
+    const held=new Set();
+    const down=src=>{if(held.has(src))return;held.add(src);b.setAttribute('aria-pressed','true');playNote(src,60+pc+S.oct*12+S.trans,.72);};
+    const up=src=>{held.delete(src);stopNote(src);b.setAttribute('aria-pressed',String(held.size>0));};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down('prism-p'+e.pointerId);});
+    const end=e=>up('prism-p'+e.pointerId);
+    b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);
+    // Accessible keyboard activation: a finite note on Enter, Space or AT click.
+    b.addEventListener('click',e=>{if(e.detail!==0)return;const src='prism-key'+pc;down(src);setTimeout(()=>up(src),500);});
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();});
+    b.prismClear=()=>{held.clear();b.setAttribute('aria-pressed','false');};
+    big.append(b);
+  };
+  [0,2,4,5,7,9,11,12].forEach(pc=>makeKey(pc,NOTE_NAMES[pc%12]));
+  [[1,8],[3,20.5],[6,45.5],[8,58],[10,70.5]].forEach(([pc,left])=>makeKey(pc,NOTE_NAMES[pc],true,left));
+  function stopPrism(){
+    prismGeneration++;S.playing=false;S.rec=false;S.arpOn=false;S.curStep=null;
+    arp.order=[];arp.notes=[];sounding.clear();ptrKeys.clear();
+    clearInterval(clockTimer);clockTimer=null;
+    fm.querySelectorAll('.k.down').forEach(el=>el.classList.remove('down'));
+    big.querySelectorAll('button').forEach(b=>b.prismClear());
+    node?.port.postMessage({type:'panic'});
+    if(masterGain){prismMuted=true;masterGain.gain.cancelScheduledValues(ctx.currentTime);masterGain.gain.setTargetAtTime(0,ctx.currentTime,.012);}
+    prismListener?.({notes:[],mode:prismMode});renderKeys();renderButtons();
+  }
+  function shift(n){stopPrism();S.oct=Math.max(-3,Math.min(3,S.oct+n));flash('OCT '+(S.oct>0?'+':'')+S.oct);renderButtons();}
+  document.getElementById('prism-oct-down').onclick=()=>shift(-1);
+  document.getElementById('prism-oct-up').onclick=()=>shift(1);
+  document.getElementById('prism-panic').onclick=stopPrism;
+  async function playPrism(pitches,arpeggio=false){
+    if(!Array.isArray(pitches)||!pitches.length||pitches.length>4||pitches.some(n=>!Number.isInteger(n)||n< -1||n>12))return false;
+    stopPrism();prismMode='lesson';const gen=prismGeneration;
+    try{
+      await startAudio();if(gen!==prismGeneration)return false;
+      if(ctx.state!=='running')await ctx.resume();if(gen!==prismGeneration||ctx.state!=='running')return false;
+      // Lessons use the current timbre, but enable polyphony and neutral pitch
+      // transpose for accurate interval demonstrations (unsaved patch only).
+      if(S.patch.mono||S.patch.transpose!==24){S.patch.mono=0;S.patch.transpose=24;patchChanged();}
+      const t=ctx.currentTime+.04;
+      pitches.forEach((p,i)=>{const time=t+(arpeggio?i*.29:0);noteOnRaw(60+p,.62,time);noteOffRaw(60+p,time+(arpeggio?.77:1.6));});
+      return true;
+    }catch{return false;}
+  }
+  window.FM1Prism={play:playPrism,stop:stopPrism,listen(fn){prismListener=typeof fn==='function'?fn:null;},get ready(){return audioReady;}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPrism();});
+  window.addEventListener('pagehide',()=>{stopPrism();ctx?.close().catch(()=>{});});
+  window.addEventListener('blur',()=>{if(prismMode==='manual')stopPrism();});
+}
 // expose for testing
 window.__fm1 = { S, ALGS, startAudio, noteOnRaw, noteOffRaw, press, release, turn, get ctx() { return ctx; }, get analyser() { return analyser; } };
 })();

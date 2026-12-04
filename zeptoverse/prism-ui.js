@@ -3,24 +3,29 @@ const el=(tag,cls='',text)=>{const n=document.createElement(tag);if(cls)n.classN
 const btn=(label,fn,cls='')=>{const x=el('button',cls,label);x.type='button';x.onclick=fn;return x;};
 const svg=(tag,attrs,parent)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(parent)parent.append(n);return n;};
 const xy=i=>({x:100+76*Math.sin(i*Math.PI/6),y:100-76*Math.cos(i*Math.PI/6)});
-// Short, original oscillator demonstrations. No ambient music running alongside it.
-// Throttle active oscillators and tear them down on close/visibility/selection.
-export function makePrismVoice(){
- let ac=null,voices=[],generation=0;
- function stop(){generation++;for(const {osc,gain} of voices){try{const t=ac.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.018);osc.stop(t+.10);}catch{}}voices=[];}
- async function play(notes,arpeggio=false){stop();const id=generation;if(!notes.length)return false;
-  try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return false;ac??=new C();if(ac.state!=='running')await ac.resume();if(id!==generation||ac.state!=='running')return false;
-   const t=ac.currentTime+.035;
-   notes.forEach((n,i)=>{
-    const start=t+(arpeggio?i*.28:0),end=start+(arpeggio?1.1:2.4);
-    const osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';osc.frequency.value=noteHz(n);
-    gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.095/Math.sqrt(notes.length),start+.11);gain.gain.exponentialRampToValueAtTime(.0001,end);
-    osc.connect(gain);gain.connect(ac.destination);osc.start(start);osc.stop(end+.03);const v={osc,gain};voices.push(v);osc.onended=()=>{osc.disconnect();gain.disconnect();voices=voices.filter(x=>x!==v);};
-   });return true;
-  }catch{return false;}
- }
+// Embed the existing first-party software instrument: no duplicate synth or
+// external hardware. The frame shares the actual FM-1 worklet and presets.
+export function attachFM1(root,onHeld=()=>{}){
+ const frame=el('iframe','zv-fm1');frame.title='Built-in FM-1 synthesizer · playable keyboard';
+ frame.src=new URL('../fm1/?embed=prism&v=fmprism1',import.meta.url).href;frame.setAttribute('allow','autoplay');
+ let api=null,observer=null,disposed=false;
+ frame.addEventListener('load',()=>{
+  if(disposed)return;
+  try{
+   api=frame.contentWindow.FM1Prism;
+   if(!api)return;
+   api.listen(onHeld);
+   const main=frame.contentDocument.querySelector('main');
+   const resize=()=>{if(!disposed&&main)frame.style.height=Math.ceil(main.getBoundingClientRect().height+4)+'px';};
+   resize();if(typeof ResizeObserver==='function'&&main){observer=new ResizeObserver(resize);observer.observe(main);}
+  }catch{api=null;}
+ });
+ root.append(frame);
+ const stop=()=>api?.stop();
  const hidden=()=>{if(document.hidden)stop();};document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',stop);
- return {play,stop,dispose(){stop();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',stop);if(ac)ac.close().catch(()=>{});}};
+ return {async play(notes,arpeggio=false){if(disposed||!api)return false;return api.play(notes,arpeggio);},stop,
+  dispose(){if(disposed)return;disposed=true;stop();api?.listen(null);observer?.disconnect();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',stop);frame.remove();api=null;}
+ };
 }
 // A glass studies illustration rendered as facets and colored internal light paths.
 function prismArt(parent){
@@ -46,14 +51,24 @@ function prismArt(parent){
  }
  return notes=>{const palette=notes.length?notes.map(noteColor):['#62607e'];for(const [i,p] of pieces.entries()){p.body.setAttribute('stroke',palette[i%palette.length]);p.body.setAttribute('fill',palette[i%palette.length]);p.body.setAttribute('fill-opacity',notes.length?.13:.035);p.lines.forEach((pair,j)=>pair.forEach((line,k)=>{line.setAttribute('stroke',palette[(i+j)%palette.length]);line.setAttribute('opacity',notes.length?(k?.42:.8):.15);}));}};
 }
-export function mountPrism(root,{voice,onNotes=()=>{}}){
+export function mountPrism(root,{onNotes=()=>{}}={}){
  let notes=[0,7],lesson=1,resolved=false;const own=el('div','zv-prism');root.append(own);
- own.append(el('p','zv-subtitle','A small instrument for hearing harmony and seeing its colors. Select up to four notes, then listen.'));
+ own.append(el('p','zv-subtitle','Play our built-in FM-1 with your fingertips, or select a chord on the wheel. Every player has the complete instrument here — no purchase, MIDI cable or external keyboard needed.'));
  const stage=el('div','zv-prism-stage');own.append(stage);const paint=prismArt(stage);
  const read=el('div','zv-prism-read');stage.append(read);
+ const live=el('p','zv-prism-live','FM-1 · Ready for a note');live.setAttribute('aria-live','off');stage.append(live);
+ const fm=el('section','zv-fm1-wrap');own.append(fm);fm.append(el('p','zv-kicker','BUILT-IN FM-1 · FREE PLAY'),el('p','zv-subtitle','Power on, then tap the pink synth or its large touch keys. The crystal colors follow its sounding pitches. Use the wheel below for guided lessons.'));
+ let lastLive=[],voice;
+ voice=attachFM1(fm,({notes:keys,mode})=>{
+  if(!Array.isArray(keys))return;
+  const pcs=[...new Set(keys.map(n=>((n%12)+12)%12))];
+  if(keys.length){lastLive=pcs;paint(pcs);onNotes(pcs);live.textContent='FM-1 · '+keys.map(n=>NOTES[((n%12)+12)%12].split(' / ')[0]+(Math.floor(n/12)-1)+' · '+noteHz(n-60).toFixed(1)+' Hz').join(' / ');}
+  else {live.textContent=lastLive.length?'FM-1 · Last notes held in light':'FM-1 · Ready for a note';if(mode==='lesson'){paint(notes);onNotes(notes);}}
+  for(const [n,b] of noteButtons)b.dataset.sounding=String(pcs.includes(n));
+ });
  const controls=el('div','zv-prism-action'),status=el('p','zv-status');status.setAttribute('role','status');own.append(controls);
  const pitches=()=>notes.map(n=>lesson===4&&!resolved&&n===11?-1:n);
- const hear=async arpeggio=>{status.textContent=notes.length?'Listening…':'Select a note first.';if(notes.length&&!await voice.play(pitches(),arpeggio))status.textContent='Sound is unavailable or was interrupted. You can still explore the colors.';};
+ const hear=async arpeggio=>{status.textContent=notes.length?'Playing the FM-1…':'Select a note first.';if(notes.length&&!await voice.play(pitches(),arpeggio))status.textContent='Power on the built-in FM-1 above first. If your browser blocks audio, the color study still works.';};
  controls.append(btn('▶ Hear chord',()=>hear(false),'zv-primary'),btn('Arpeggiate',()=>hear(true)),btn('Silence',()=>{voice.stop();status.textContent='Sound stopped.';}),btn('Clear',()=>{lesson=-1;notes=[];update();}));
  const split=el('div','zv-prism-split');own.append(split);
  const wheel=el('div','zv-wheel');split.append(wheel);const net=svg('svg',{viewBox:'0 0 200 200','aria-hidden':'true'},wheel);svg('circle',{cx:100,cy:100,r:76,fill:'none',stroke:'#786c92','stroke-width':.8},net);const wires=svg('g',{},net);
@@ -64,7 +79,7 @@ export function mountPrism(root,{voice,onNotes=()=>{}}){
  const lessonButtons=LESSONS.map((l,i)=>{const b=btn((i+1)+' · '+l.name,()=>{lesson=i;resolved=false;notes=l.notes.slice();update();});lessons.append(b);return b;});
  const lessonText=el('p','zv-quote');own.append(lessonText);const resolve=btn('Resolve to C + E',()=>{resolved=true;notes=LESSONS[4].resolve.slice();update();hear(false);});own.append(resolve,status);
  own.append(el('p','zv-subtitle','Color is an artistic mapping of pitch class by fifths, not a measurement of optical wavelength or a universal synesthesia experience. Inspired by Foxlight Labs’ Synesthesia Box (Part 2). No flashing effects.'));
- function update(){voice.stop();paint(notes);onNotes(notes.slice());status.textContent='';read.replaceChildren();
+ function update(){voice.stop();lastLive=[];live.textContent='FM-1 · Selected harmony';paint(notes);onNotes(notes.slice());status.textContent='';read.replaceChildren();
   for(const [i,n] of notes.entries()){const hz=noteHz(pitches()[i]);const chip=el('span','',NOTES[n]+' · '+hz.toFixed(1)+' Hz');chip.style.setProperty('--note',noteColor(n));read.append(chip);}
   if(!notes.length)read.append(el('span','','Silent · choose a note'));
   wires.replaceChildren();const pairs=pairInfo(notes);
@@ -77,5 +92,5 @@ export function mountPrism(root,{voice,onNotes=()=>{}}){
   resolve.hidden=lesson!==4;
  }
  update();
- return {stop:()=>voice.stop()};
+ return {stop:()=>voice.stop(),dispose:()=>voice.dispose()};
 }

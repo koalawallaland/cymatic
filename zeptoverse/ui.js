@@ -1,6 +1,6 @@
-import {mountSanctuaryPanel} from './sanctuary-ui.js?v=prism1';
-import {SANCTUARY_STATIONS} from './sanctuary.js?v=prism1';
-import {noteColor} from './prism.js?v=prism1';
+import {mountSanctuaryPanel} from './sanctuary-ui.js?v=fmprism1';
+import {SANCTUARY_STATIONS} from './sanctuary.js?v=fmprism1';
+import {noteColor} from './prism.js?v=fmprism1';
 const $=id=>document.getElementById(id);
 // Positions are visual waypoints on the illustrated surface room. The actual
 // playable room has matching stations and a physical walk between them.

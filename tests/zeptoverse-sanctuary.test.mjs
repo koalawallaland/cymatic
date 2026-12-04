@@ -55,9 +55,9 @@ test('physical refuge opens, stations respond, return preserves surface position
  const source=readFileSync(new URL('../mall-world/review-engine/dream-zeptoverse.js',import.meta.url),'utf8')
   .replace("from 'three'","from "+JSON.stringify(new URL('../squish/vendor/three.module.js',import.meta.url).href))
   .replace("import {EYE} from '@mall/world';","const EYE=1.6;")
-  .replace("from '../../zeptoverse/sanctuary.js?v=prism1'","from "+JSON.stringify(new URL('../zeptoverse/sanctuary.js',import.meta.url).href))
-  .replace("from '../../zeptoverse/prism.js?v=prism1'","from "+JSON.stringify(new URL('../zeptoverse/prism.js',import.meta.url).href))
-  .replace("import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=prism1';","const mountSanctuaryPanel=(root,opts)=>({show(id){root.station=id;root.opts=opts;}});");
+  .replace("from '../../zeptoverse/sanctuary.js?v=fmprism1'","from "+JSON.stringify(new URL('../zeptoverse/sanctuary.js',import.meta.url).href))
+  .replace("from '../../zeptoverse/prism.js?v=fmprism1'","from "+JSON.stringify(new URL('../zeptoverse/prism.js',import.meta.url).href))
+  .replace("import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=fmprism1';","const mountSanctuaryPanel=(root,opts)=>({show(id){root.station=id;root.opts=opts;}});");
  const {mountZeptoverse}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const nodes=new Map(),classes=new Set();
  class El{constructor(tag){this.tagName=tag;this.hidden=false;this.children=[];this.style={};this.open=false;this.value='condo';this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)};}

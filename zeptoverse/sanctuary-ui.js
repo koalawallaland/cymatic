@@ -1,6 +1,6 @@
 import {archiveRepository,chambers,items,transfer,addSeed,normalizeState} from './archive.js?v=refuge1';
-import {SANCTUARY_STATIONS,guideReply} from './sanctuary.js?v=prism1';
-import {mountPrism,makePrismVoice} from './prism-ui.js?v=prism1';
+import {SANCTUARY_STATIONS,guideReply} from './sanctuary.js?v=fmprism1';
+import {mountPrism} from './prism-ui.js?v=fmprism1';
 const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(label,run,cls='')=>{const b=node('button',cls,label);b.type='button';b.onclick=run;return b;};
 const count=(n,word)=>n+' '+word+(n===1?'':'s');
@@ -8,8 +8,8 @@ const count=(n,word)=>n+' '+word+(n===1?'':'s');
 // Shared accessible UI: the browser's archive and the 3D game's actual stations
 // render exactly the same archive, with extra source-owned inventory in game.
 export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({}),gameItems=()=>[],moveGameItem=()=>false,onRest=()=>{},onReturn=()=>{},onPrismNotes=()=>{},standalone=false}={}) {
- const repo=archiveRepository(storage);let view='guide',reply='',status='',resting=false,voice=null;
- const stop=()=>voice?.stop();
+ const repo=archiveRepository(storage);let view='guide',reply='',status='',resting=false,prism=null;
+ const stop=()=>{prism?.dispose();prism=null;};
  root.classList.add('zv-panel');
  function show(id){if(!SANCTUARY_STATIONS.some(x=>x.id===id))return;stop();view=id;reply='';status='';render();}
  function row(item,dest,game=false){
@@ -61,7 +61,7 @@ export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({})
   }else if(view==='future'){
    root.append(node('div','zv-sealed',standalone?'SIGNATURE 03 / 330 Hz · OWNER: SELENE · STATUS: NOT YET CREATED':'SIGNATURE 03 / 330 Hz · OWNER: UNRESOLVED'),node('h3','','The address is not yet complete.'),node('p','zv-quote','“You will know where to look.”'),node('p','zv-subtitle','A read-only echo. The chamber is sealed until its story has arrived.'));
   }else if(view==='prism'){
-   voice??=makePrismVoice();mountPrism(root,{voice,onNotes:onPrismNotes});
+   prism=mountPrism(root,{onNotes:onPrismNotes});
   }else if(view==='return'){
    root.append(node('p','zv-quote','The door remembers where you came from.'),button(standalone?'Enter Mall World':'Return to your previous location',onReturn,'zv-primary'));
   }
