@@ -2,12 +2,14 @@
 // preserves the surface's location and progress; inventory never gets copied.
 import * as T from 'three';
 import {EYE} from '@mall/world';
-import {SANCTUARY_STATIONS,refugeAvailable} from '../../zeptoverse/sanctuary.js?v=refuge1';
-import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=refuge1';
+import {SANCTUARY_STATIONS,refugeAvailable} from '../../zeptoverse/sanctuary.js?v=prism1';
+import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=prism1';
+
+import {noteColor} from '../../zeptoverse/prism.js?v=prism1';
 
 const CX=1720, THRESHOLD=[864.05,1.85], DISCOVERY='mw-refuge-discovered-v1';
 const SPAWN=[0,4.3], REST={id:'zv-cushion',x:CX+4.5,z:3.6,yaw:0,height:.54,exit:[CX+4.5,2.5]};
-const labelFor={vault:'Open the Material vault',echo:'Open the Echo library',guide:'Ask the White Koala',rest:'Sit and rest',future:'Inspect sealed chamber',return:'Return to the world'};
+const labelFor={vault:'Open the Material vault',echo:'Open the Echo library',guide:'Ask the White Koala',rest:'Sit and rest',future:'Inspect sealed chamber',prism:'Play the Prism organ',return:'Return to the world'};
 export function mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,getActive,getProgress,mobile,onArrival=()=>{}}) {
  const preview=!!window.MallWorldPreview;
  // The public teaser does not instantiate the room or expose the refuge route.
@@ -71,6 +73,31 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
   box(4.55+i*.66,.89+row*.67,-2.22,.35,.43,.25,[velvet,pearl,plum][i]);
  }
  for(const x of [-6.8,6.8])for(const z of [-6.5,5.7]){box(x,.2,z,.9,.4,.9,rim,true);crystal(x,1.1,z,1.2,x<0?stone:lilac);}
+ // Prism organ: an original set of elongated glass resonators, with color-
+ // mapped internal reflected rays. Static light, no flashing or strobing.
+ const organ=new T.Group();organ.name='Prism organ';organ.position.set(-4.2,0,4.6);group.add(organ);
+ box(-4.2,.24,4.6,2.65,.48,1.24,ink,true);
+ box(0,.49,0,2.78,.10,1.34,rim,false,organ);
+ const resonators=[];
+ for(const [i,[x,z,h,r,tilt]] of [[0,[-.91,.16,1.2,.23,-.12]],[1,[-.34,-.13,1.65,.28,-.07]],[2,[.37,-.15,1.96,.32,.08]],[3,[.91,.19,1.1,.21,.18]]]){
+  const g=new T.Group();g.position.set(x,.55,z);g.rotation.z=tilt;g.rotation.y=i*.8;organ.add(g);
+  const shell=new T.MeshStandardMaterial({color:'#bfd9ed',metalness:.1,roughness:.18,transparent:true,opacity:.15,depthWrite:false,side:T.DoubleSide});
+  const shaft=h*.78,tip=h-shaft;
+  const body=mesh(new T.CylinderGeometry(r,r*.78,shaft,6,1,true),shell,0,shaft/2,0,g);
+  const cap=mesh(new T.ConeGeometry(r,tip,6,1,true),shell,0,shaft+tip/2,0,g);
+  const edges=new T.LineBasicMaterial({color:'#b5e4f4',transparent:true,opacity:.65,toneMapped:false});
+  for(const part of [body,cap]){const border=new T.LineSegments(new T.EdgesGeometry(part.geometry,18),edges);border.position.copy(part.position);g.add(border);}
+  const rays=[];
+  for(let j=0;j<15;j++){
+   const a=j*2.399963,b=a+2.1,c=b+1.7;
+   const vertices=[new T.Vector3(Math.cos(a)*r*.64,shaft*(.08+(j%4)*.13),Math.sin(a)*r*.64),new T.Vector3(Math.cos(b)*r*.72,shaft*(.7+(j%3)*.1),Math.sin(b)*r*.72),new T.Vector3(Math.cos(c)*r*.55,shaft*(.27+(j%5)*.08),Math.sin(c)*r*.55)];
+   const m=new T.LineBasicMaterial({color:'#89d9ef',transparent:true,opacity:.83,toneMapped:false});const line=new T.Line(new T.BufferGeometry().setFromPoints(vertices),m);g.add(line);rays.push(m);
+  }
+  resonators.push({shell,edges,rays});
+ }
+ function lightOrgan(notes){const palette=notes.length?notes.map(noteColor):['#69677e'];for(const [i,r] of resonators.entries()){const c=palette[i%palette.length];r.shell.color.set(c);r.edges.color.set(c);r.edges.opacity=notes.length?.8:.32;r.rays.forEach((m,j)=>{m.color.set(palette[(i+j)%palette.length]);m.opacity=notes.length?.88:.18;});}}
+ lightOrgan([0,7]);
+ sign('PRISM ORGAN','sound into color',0,2.9,-.35,Math.PI,2.6,organ);
  // Soft couch, cushions, lamp and a physical sitting pose.
  box(4.7,.22,3.85,2.65,.44,1.55,velvet,true);box(4.7,.52,4.46,2.65,.58,.29,plum);box(4.7,.46,3.7,2.35,.17,1.05,pearl);
  for(const x of [3.7,5.68]){box(x,.69,3.84,.55,.38,.6,velvet);sphere(x,.88,3.84,.28,.13,.27,rose);}
@@ -98,7 +125,7 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
  light('#f6dbfe',0,4.6,-5,65,13);light('#b8ffed',-5,3,0,43,11);light('#fbd7e9',5,3,2,48,11);light('#f5e8f4',0,4,5,38,12);
  const starGeo=new T.BufferGeometry(),stars=[];for(let i=0;i<130;i++){const a=i*2.399963;const r=6.5*Math.sqrt((i+.5)/130);stars.push(Math.cos(a)*r,5.23,Math.sin(a)*r);}
  starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));const star=new T.Points(starGeo,new T.PointsMaterial({color:'#f5ddfc',size:.043,transparent:true,opacity:.8}));group.add(star);
- const css=document.createElement('link');css.rel='stylesheet';css.href='../zeptoverse/sanctuary.css?v=refuge1';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='../zeptoverse/sanctuary.css?v=prism1';document.head.append(css);
  const style=document.createElement('style');style.textContent=`
  #zv-dialog{box-sizing:border-box;width:min(94vw,630px);max-height:84dvh;padding:16px;border:1px solid #d2b8de;border-radius:20px;color:#fff4fc;background:linear-gradient(140deg,#352c4a,#19283d);overflow:auto;box-shadow:0 24px 80px #100a22bb}
  #zv-dialog::backdrop{background:#1d14349e;backdrop-filter:blur(3px)}#zv-close{display:block;margin:0 0 12px auto;border:1px solid #b7a2ca;border-radius:12px;background:#42354f;color:#fff2f9;padding:10px 13px;font:12px system-ui}
@@ -110,9 +137,9 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
  const dlg=document.createElement('dialog');dlg.id='zv-dialog';dlg.setAttribute('aria-label','Zeptoverse station');dlg.innerHTML='<button id="zv-close" type="button">Back to room</button><div id="zv-content"></div>';document.body.append(dlg);
  const route=document.createElement('button');route.id='zv-route';route.type='button';route.hidden=true;document.body.append(route);
  const hush=document.createElement('div');hush.id='zv-hush';hush.hidden=true;hush.textContent='PROTECTED · Tension easing · Anchor recovering';document.body.append(hush);
- const panel=mountSanctuaryPanel(dlg.querySelector('#zv-content'),{progress:getProgress,gameItems:()=>[...experience.archiveItems,...crystals.archiveItems],moveGameItem:(id,dest)=>id.startsWith('drone:')?experience.moveArchive(id,dest):crystals.moveArchive(id,dest)});
+ const panel=mountSanctuaryPanel(dlg.querySelector('#zv-content'),{progress:getProgress,gameItems:()=>[...experience.archiveItems,...crystals.archiveItems],moveGameItem:(id,dest)=>id.startsWith('drone:')?experience.moveArchive(id,dest):crystals.moveArchive(id,dest),onPrismNotes:lightOrgan});
  function showStation(id){if(!inside||dlg.open)return;pause();document.getElementById('intro').hidden=true;panel.show(id);dlg.showModal();}
- function close(){if(!dlg.open)return;dlg.close();enter();}
+ function close(){if(!dlg.open)return;panel.stop?.();dlg.close();enter();}
  dlg.querySelector('#zv-close').onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
  const available=()=>refugeAvailable({preview,phase:morning.phase,alertOpen:morning.alertOpen,driving:coast.driving,depth:depths.where(),movingLift:depths.riding||depths.falling});
  const canEnter=(fromDeck=false)=>!inside&&available()&&!player.airborne&&(!player.frozen||fromDeck)&&(getActive()||fromDeck);
@@ -123,7 +150,7 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
   inside=true;discovered=true;onArrival();try{localStorage.setItem(DISCOVERY,'1');}catch{}
   group.visible=true;document.body.classList.add('mw-refuge');go(CX+SPAWN[0],SPAWN[1],0);morning.say('The field falls quiet. The room smells of rain and old books. The return door remembers you.',5);return true;
  }
- function leave(){if(!inside||!returnPoint)return false;const p=returnPoint;inside=false;returnPoint=null;group.visible=false;document.body.classList.remove('mw-refuge');go(p.x,p.z,p.yaw,p.pitch);morning.say('The same place. The things you left behind are still waiting.',4);return true;}
+ function leave(){if(!inside||!returnPoint)return false;const p=returnPoint;panel.stop?.();inside=false;returnPoint=null;group.visible=false;document.body.classList.remove('mw-refuge');go(p.x,p.z,p.yaw,p.pitch);morning.say('The same place. The things you left behind are still waiting.',4);return true;}
  route.onclick=()=>inside?leave():arrive();addEventListener('keydown',e=>{if(e.code==='KeyZ'&&!e.repeat&&getActive()&&!document.querySelector('dialog[open]')&&!e.target.matches?.('input,textarea,select')){if(inside)leave();else if(discovered)arrive();}});
  morning.hooks.push(({dist,home})=>{
   if(inside){

@@ -55,8 +55,9 @@ test('physical refuge opens, stations respond, return preserves surface position
  const source=readFileSync(new URL('../mall-world/review-engine/dream-zeptoverse.js',import.meta.url),'utf8')
   .replace("from 'three'","from "+JSON.stringify(new URL('../squish/vendor/three.module.js',import.meta.url).href))
   .replace("import {EYE} from '@mall/world';","const EYE=1.6;")
-  .replace("from '../../zeptoverse/sanctuary.js?v=refuge1'","from "+JSON.stringify(new URL('../zeptoverse/sanctuary.js',import.meta.url).href))
-  .replace("import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=refuge1';","const mountSanctuaryPanel=(root,opts)=>({show(id){root.station=id;root.opts=opts;}});");
+  .replace("from '../../zeptoverse/sanctuary.js?v=prism1'","from "+JSON.stringify(new URL('../zeptoverse/sanctuary.js',import.meta.url).href))
+  .replace("from '../../zeptoverse/prism.js?v=prism1'","from "+JSON.stringify(new URL('../zeptoverse/prism.js',import.meta.url).href))
+  .replace("import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=prism1';","const mountSanctuaryPanel=(root,opts)=>({show(id){root.station=id;root.opts=opts;}});");
  const {mountZeptoverse}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const nodes=new Map(),classes=new Set();
  class El{constructor(tag){this.tagName=tag;this.hidden=false;this.children=[];this.style={};this.open=false;this.value='condo';this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)};}
@@ -77,7 +78,7 @@ test('physical refuge opens, stations respond, return preserves surface position
  assert.match(hook().label,/Enter Zeptoverse/);assert.equal(hook().run(),true);assert.equal(refuge.inside,true);
  const origin=1720;assert.equal(player.pos.x,origin);assert.ok(refuge.group.visible);assert.equal(localStorage.getItem('mw-refuge-discovered-v1'),'1');
  assert.ok(world.colliders.some(c=>c.minX<origin-7.9&&c.maxX>origin-8.1&&c.minZ<-8&&c.maxZ>8));
- for(const id of ['vault','echo','guide','future']){const s=SANCTUARY_STATIONS.find(s=>s.id===id);player.pos.set(origin+s.x,1.6,s.z);assert.ok(hook().label);hook().run();assert.equal(nodes.get('#zv-content').station,id);nodes.get('zv-dialog').close();active=true;}
+ for(const id of ['vault','echo','guide','future','prism']){const s=SANCTUARY_STATIONS.find(s=>s.id===id);player.pos.set(origin+s.x,1.6,s.z);assert.ok(hook().label);hook().run();assert.equal(nodes.get('#zv-content').station,id);if(id==='prism'){const organ=refuge.group.getObjectByName('Prism organ');assert.ok(organ);const rays=[];organ.traverse(o=>{if(o.isLine&&o.material.opacity===.88)rays.push(o.material)});assert.ok(rays.length>=60);nodes.get('#zv-content').opts.onPrismNotes([0,6]);assert.notEqual(rays[0].color.getHex(),rays[1].color.getHex());}nodes.get('zv-dialog').close();active=true;}
  const seat=SANCTUARY_STATIONS.find(s=>s.id==='rest');player.pos.set(origin+seat.x,1.6,seat.z-1.3);hook().run();assert.equal(player.seat.id,'zv-cushion');hook().run();assert.equal(player.seat,null);
  const ret=SANCTUARY_STATIONS.find(s=>s.id==='return');player.pos.set(origin+ret.x,1.6,ret.z);hook().run();
  assert.equal(refuge.inside,false);assert.equal(refuge.group.visible,false);assert.deepEqual(player.pos.toArray(),[864.05,1.6,1.85]);assert.equal(player.yaw,1.2);assert.equal(player.pitch,.3);

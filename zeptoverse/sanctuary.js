@@ -6,6 +6,7 @@ export const SANCTUARY_STATIONS = [
   {id:'guide',title:'White Koala',subtitle:'Ask for guidance',glyph:'✿',x:0,z:-5.6},
   {id:'rest',title:'Rest alcove',subtitle:'Take a moment',glyph:'☁',x:4.5,z:3.6},
   {id:'future',title:'Sealed chamber',subtitle:'330 Hz · read only',glyph:'☾',x:-4.5,z:-5.9},
+  {id:'prism',title:'Prism organ',subtitle:'Play light · learn harmony',glyph:'♬',x:-4.2,z:3.6},
   {id:'return',title:'Return doorway',subtitle:'Back to the same place',glyph:'↩',x:0,z:6.6}
 ];
 
@@ -27,6 +28,7 @@ export function moveOwned(owned,stored,id,destination) {
 
 export function guideReply(question,p={}) {
   const {connected=false,phase='day',step='contact',healed=0,lower=false,exits=0,ended=false,droneCount=0,storedDrone=0,quietPath=true,workshopCard=false,workshopBuilt=false,workshopDoor=false,toothHeard=false,toothKey=false,door019=false}=p;
+  if(question==='prism')return 'Go to the Prism organ. Play a fifth and watch its neighboring colors; then try a tritone. It is not about avoiding dissonance. It is about learning how to resolve it.';
   if(question==='rest')return 'You do not have to earn a pause. Sit beside the light. The door will still lead back to where you came from.';
   if(question==='vault')return 'Leave spare parts and crystals in the Material vault. Retrieve them before using them. I will not take the pieces you need to power your home. In the Echo library, write down what you do not want to forget.';
   if(question==='future')return 'There is an address on the other side of the sealed door. It has not finished arriving. Keep looking, but do not force it open.';

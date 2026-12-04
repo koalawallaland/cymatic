@@ -1,15 +1,17 @@
 import {archiveRepository,chambers,items,transfer,addSeed,normalizeState} from './archive.js?v=refuge1';
-import {SANCTUARY_STATIONS,guideReply} from './sanctuary.js?v=refuge1';
+import {SANCTUARY_STATIONS,guideReply} from './sanctuary.js?v=prism1';
+import {mountPrism,makePrismVoice} from './prism-ui.js?v=prism1';
 const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(label,run,cls='')=>{const b=node('button',cls,label);b.type='button';b.onclick=run;return b;};
 const count=(n,word)=>n+' '+word+(n===1?'':'s');
 
 // Shared accessible UI: the browser's archive and the 3D game's actual stations
 // render exactly the same archive, with extra source-owned inventory in game.
-export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({}),gameItems=()=>[],moveGameItem=()=>false,onRest=()=>{},onReturn=()=>{},standalone=false}={}) {
- const repo=archiveRepository(storage);let view='guide',reply='',status='',resting=false;
+export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({}),gameItems=()=>[],moveGameItem=()=>false,onRest=()=>{},onReturn=()=>{},onPrismNotes=()=>{},standalone=false}={}) {
+ const repo=archiveRepository(storage);let view='guide',reply='',status='',resting=false,voice=null;
+ const stop=()=>voice?.stop();
  root.classList.add('zv-panel');
- function show(id){if(!SANCTUARY_STATIONS.some(x=>x.id===id))return;view=id;reply='';status='';render();}
+ function show(id){if(!SANCTUARY_STATIONS.some(x=>x.id===id))return;stop();view=id;reply='';status='';render();}
  function row(item,dest,game=false){
   const r=node('div','zv-item'),icon=node('span','zv-item-icon',item.symbol||'◇'),txt=node('div','zv-item-text');
   txt.append(node('strong','',item.name),node('small','',item.description||'Preserved signature'));r.append(icon,txt);
@@ -27,6 +29,7 @@ export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({})
   const l=node('div','zv-list');l.append(...(list.length?list.map(i=>row(i,dest,game)):[node('p','zv-empty',empty)]));section.append(l);return section;
  }
  function render(){
+  stop();
   const station=SANCTUARY_STATIONS.find(s=>s.id===view),s=repo.read(),p=progress(),all=[...items,...s.custom];
   const head=node('header','zv-panel-head'),tt=node('div'),crumb=node('p','zv-kicker','ZEPTOVERSE · '+station.subtitle.toUpperCase());
   tt.append(crumb,node('h2','',station.title));head.append(tt,node('span','zv-station-glyph',station.glyph));root.replaceChildren(head);
@@ -47,7 +50,7 @@ export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({})
    const person=node('div','zv-guide'),face=node('div','zv-koala');face.setAttribute('aria-hidden','true');face.innerHTML='<i></i><i></i><b></b><em></em>';
    const words=node('div','zv-dialogue');words.append(node('p','zv-kicker','WHITE KOALA'),node('p','zv-quote',reply||'You made it. Nothing is chasing you here. What is on your mind?'));person.append(face,words);root.append(person);
    const choices=node('div','zv-choices');
-   for(const [key,label] of [['next','Where should I go next?'],['drone','What about Eyes Above?'],['vault','What should I leave here?'],['future','What is behind the sealed door?'],['rest','I need a moment.']]){
+   for(const [key,label] of [['next','Where should I go next?'],['drone','What about Eyes Above?'],['vault','What should I leave here?'],['future','What is behind the sealed door?'],['rest','I need a moment.'],['prism','Teach me about the crystals.']]){
     choices.append(button(label,()=>{reply=guideReply(key,p);words.querySelector('.zv-quote').textContent=reply;}));
    }
    root.append(choices,node('p','zv-subtitle','Story guidance from the White Koala. No live AI or external messages.'));
@@ -57,6 +60,8 @@ export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({})
     button(resting?'Rest again':'Take a moment',()=>{resting=true;onRest();status=standalone?'You can stay as long as you like.':'Rest on the cushion. Your anchor is recovering.';render();},'zv-primary'));
   }else if(view==='future'){
    root.append(node('div','zv-sealed',standalone?'SIGNATURE 03 / 330 Hz · OWNER: SELENE · STATUS: NOT YET CREATED':'SIGNATURE 03 / 330 Hz · OWNER: UNRESOLVED'),node('h3','','The address is not yet complete.'),node('p','zv-quote','“You will know where to look.”'),node('p','zv-subtitle','A read-only echo. The chamber is sealed until its story has arrived.'));
+  }else if(view==='prism'){
+   voice??=makePrismVoice();mountPrism(root,{voice,onNotes:onPrismNotes});
   }else if(view==='return'){
    root.append(node('p','zv-quote','The door remembers where you came from.'),button(standalone?'Enter Mall World':'Return to your previous location',onReturn,'zv-primary'));
   }
@@ -64,5 +69,5 @@ export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({})
  }
  function exported(){const url=URL.createObjectURL(new Blob([JSON.stringify(repo.read(),null,2)],{type:'application/json'}));const a=node('a');a.href=url;a.download='zeptoverse-archive.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  async function imported(file){if(!file||file.size>200000)throw Error('Invalid archive');const raw=JSON.parse(await file.text());if(raw?.version!==1||!raw.locations||typeof raw.locations!=='object'||Array.isArray(raw.locations))throw Error('Invalid archive');repo.change(()=>normalizeState(raw));status='Archive imported.';render();}
- return {show,render,exported,imported,get view(){return view;},get archive(){return repo.read();}};
+ return {show,render,stop,exported,imported,get view(){return view;},get archive(){return repo.read();}};
 }

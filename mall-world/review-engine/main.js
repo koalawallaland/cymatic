@@ -29,7 +29,7 @@ import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=refuge1';
-import {mountZeptoverse} from './dream-zeptoverse.js?v=refuge1';
+import {mountZeptoverse} from './dream-zeptoverse.js?v=prism1';
 import {mountLobby} from './dream-lobby.js?v=live33';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';

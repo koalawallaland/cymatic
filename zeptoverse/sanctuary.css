@@ -27,3 +27,12 @@
 .zv-sealed{border:1px solid #dca4d073;background:linear-gradient(145deg,#302745,#181d32);padding:23px;border-radius:12px;text-align:center;color:#edbbd9;font:12px/1.6 monospace;letter-spacing:.09em}
 .zv-breathe{width:80px;height:80px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#fff5e8,#c6f3e1 20%,#ae99df66 52%,transparent 75%);font:44px Georgia,serif;color:#fff9ee;margin:16px auto;text-shadow:0 0 18px white}
 @media(max-width:480px){.zv-guide{padding:12px;gap:9px}.zv-koala{transform:scale(.76);transform-origin:center;margin:0 -10px}.zv-panel .zv-item{gap:7px}.zv-item-icon{width:30px;height:30px;font-size:22px}.zv-item button{padding:8px 9px}}
+/* Prism organ: clear glass and a tactile circle of fifths, with static light. */
+.zv-prism-stage{position:relative;overflow:hidden;border:1px solid #74668b;border-radius:17px;background:radial-gradient(ellipse at 50% 75%,#3b2d53,#161625 70%);margin:10px 0}
+.zv-prism-glass{width:100%;max-height:300px;display:block}.zv-prism-read{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;padding:0 9px 10px}.zv-prism-read span{color:#f3edf8;font:10px monospace;border:1px solid var(--note,#74668b);border-radius:20px;padding:5px 8px;background:#211d35}
+.zv-prism-action{display:flex;flex-wrap:wrap;gap:6px}.zv-prism-action button{flex:1}
+.zv-prism-split{display:grid;grid-template-columns:minmax(220px,1fr) 1fr;gap:16px;align-items:center;margin:14px 0}
+.zv-wheel{position:relative;aspect-ratio:1;max-width:310px;width:100%;margin:auto}.zv-wheel>svg{width:100%;height:100%;display:block}.zv-panel button.zv-fifth{position:absolute;transform:translate(-50%,-50%);padding:0;width:39px;height:39px;min-height:0;border-radius:50%;border:1px solid var(--note);background:#28223a;color:var(--note);font-size:12px}.zv-panel button.zv-fifth[aria-pressed=true]{background:var(--note);color:#211c2c;box-shadow:0 0 12px color-mix(in srgb,var(--note) 50%,transparent)}
+.zv-prism-info{padding:12px;background:#191a30;border-radius:12px;border:1px solid #675976}.zv-prism-intervals p{font:12px/1.5 monospace;margin:4px 0;color:#f0def8}
+.zv-prism-lessons{display:flex;flex-wrap:wrap;gap:6px}.zv-prism-lessons button[aria-pressed=true]{border-color:#b8f3da;background:#50445f}.zv-prism button[hidden]{display:none}
+@media(max-width:510px){.zv-prism-split{grid-template-columns:1fr;gap:6px}.zv-wheel{max-width:262px}.zv-prism-action button{padding:7px;font-size:11px}}

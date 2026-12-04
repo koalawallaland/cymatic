@@ -9,6 +9,12 @@ KT sent a post about awe (trees that talk, whales that sing, the moon moving the
 
 **Reference games (KT, 4 Dec):** Satisfactory and Civilization are on the list for Craft Anything. Satisfactory especially for the energy grid: generators, poles and wires, capacity against demand, a fuse that trips when you overdraw, batteries to ride out the gaps. Borrow the mechanics as ideas and build them our own way; no assets, names or code from the games.
 
+## Prism organ · Zeptoverse (Astra, KT's reference)
+
+- KT shared Foxlight Labs' [Synesthesia Box, Part 2](https://www.instagram.com/reel/DgcxoCTthwV/): clear prismatic crystals displaying colors mapped to the circle of fifths. Built an original four-resonator glass instrument in the refuge, with live color-mapped ray geometry and a physical E/Use station, plus a matching interactive standalone console.
+- Select up to four pitch classes on a circle of fifths, hear a chord or arpeggio using short original sine tones, and see colored rays and exact intervals/frequencies. Five guided studies: single pitch, fifth, triad, tritone, voice-led resolution. Colors are artistic, not physical wavelength conversions; wheel distance is not a consonance score. No strobing. No ambient overlap while the station is open; stop on closing or leaving, or on hidden tabs. Optional exploration, no progression gate or earned-resonance changes.
+- The public 8-bit preview, locks, beta and Roblox stay as before. User's reference is credited in the console; no third-party artwork or sound recordings incorporated.
+
 ## Zeptoverse refuge · 2026-12-03 (Astra, KT's request)
 
 - **Actual place in the game:** after the morning event, find the quiet threshold by the west-facing window in KT's condo (E / Use). The sanctuary is a walkable enclosed 3D room at its own off-map coordinates, with the Material vault, Echo library, White Koala, rest alcove, sealed chamber and return door. Once discovered, Z / Zeptoverse button or Pomera `refuge` returns there from safe surface locations; the return restores the previous position and view. Not a fast-travel shortcut through the elevator or descent.
