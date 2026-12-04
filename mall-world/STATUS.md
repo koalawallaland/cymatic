@@ -3,6 +3,13 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Quest recovery · 2026-12-04 (Astra; KT reported missing drone quests)
+
+- Scope: live web engine only; quiet-frame quest discoverability, existing morning/sidequest journal, salvage availability, and focused tests. The Eyes Above broadcast animation stays removed; no new drone assembly/flight mission or story reset.
+- Both quiet and full HUDs have a persistent Quests button (Q on keyboard), and the pause card offers the journal. It reads the existing main quest, Eyes Above inventory, HHKB steps, and Limbo Dew Engine progress; journal mode cannot complete desktop chores remotely. HHKB can continue when seated at the home desk, including Limbo. The 8-bit preview retains its existing quiet controls and ending.
+- Uncollected sidewalk salvage stays available after Boba's walk and for resumed Limbo saves; recovered modules, stowed modules, HHKB progress, and power progression retain their existing localStorage keys. Dew Engine and companion drone prompts/camera controls are visible in quiet Limbo without activating enemy patrols.
+- Verified 70/70 Node tests and headless mobile Chromium against the real engine: journal pause/resume, read-only remote HHKB, missed tray collection after the walk, saved Limbo power/HHKB/vault inventory, additional salvage collection, scout recruitment and camera control. Physical device retest remains pending.
+
 ## Kitchen movement repair · 2026-12-04 (Astra; KT's Mac recording)
 
 - Target: live web engine `mall-world/review-engine/` and generated 8-bit preview; claimed `player.js`, `dream-morning-experience.js`, `main.js`, entry cache versions and focused regression tests. No beta, Roblox, room art, audio, lock or story edits.

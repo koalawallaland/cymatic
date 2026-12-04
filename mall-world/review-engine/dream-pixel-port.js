@@ -77,7 +77,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
     resize() { pixel.resize(); },
     update(active, dt, time) {
       const limbo = getPhase() === 'limbo'&&!(document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium'));                       // none of this belongs to the normal morning
-      $('pd-dock').hidden = !limbo; drones.setEnemies(limbo && dronesBox.checked && !document.body.classList.contains('mw-quiet'));
+      $('pd-dock').hidden = !limbo; if(!limbo){$('drone-prompt').hidden=true;$('drone-toast').hidden=true;$('cam-tag').hidden=true;} drones.setEnemies(limbo && dronesBox.checked && !document.body.classList.contains('mw-quiet'));
       drones.update(active && limbo, dt, time); mission.update(active && limbo, dt, time); myc.update(active && limbo, dt, time);
     },
     applyCamera() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))drones.resetCamera();else drones.applyCamera(); },
