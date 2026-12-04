@@ -1,7 +1,7 @@
 import {respond} from './boba-dialogue.mjs?v=4';
-import {buildBoba} from './boba-renderer.mjs?v=10';
+import {buildBoba} from './boba-renderer.mjs?v=11';
 import {initCare} from './boba-care.mjs';
-import {initAR} from './boba-ar.mjs?v=10';
+import {initAR} from './boba-ar.mjs?v=11';
 import {initSounds} from './boba-sounds.mjs';
 import {initVoice} from './boba-voice.mjs?v=4';
 const $=id=>document.getElementById(id);

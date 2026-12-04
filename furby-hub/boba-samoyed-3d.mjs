@@ -166,6 +166,58 @@ function dogModel(scene){
  curve(ball,seamPoints,seamMat,.0022);
  return {root,torso,head,paws,tail,eyes,ball,jaw};
 }
+// KT's Meshy Boba (3 Dec 2026): boba.glb, made by KT in Meshy from her photo of him and cut down for the iPad
+// (4.9M -> 29k triangles, 1.6 MB). Head is at +z like the built dog, so the built rig's joints drive it directly:
+// the model is bent by region in the vertex shader (each leg at its hip, head at the neck, tail at its root).
+// The built dog stays hidden underneath and comes back if the file cannot load; the software renderer keeps it.
+function attachMeshy(model){
+ const S=1.485/1.705, holder=group(model.root,0,.851*S,-.06);holder.scale.setScalar(S);
+ const U={bLegs:{value:new THREE.Vector4()},bLift:{value:new THREE.Vector4()},bHead:{value:new THREE.Vector3()},bTail:{value:new THREE.Vector2()}};
+ const NECK=v(0,.28,.44),TAIL=v(.05,.25,-.55),MOUTH=v(0,.1,.9),e=new THREE.Euler(),q=v(0,0,0);
+ let ready=false;
+ import('./gltf-loader.mjs').then(({GLTFLoader})=>new GLTFLoader().loadAsync('boba.glb?v=meshy1')).then(g=>{
+  g.scene.traverse(o=>{
+   if(!o.isMesh)return;const m=o.material;
+   m.metalness=0;m.metalnessMap=null;m.roughness=1;m.roughnessMap=null;m.emissive=new THREE.Color('#fff6ee');m.emissiveIntensity=.07;if(m.normalScale)m.normalScale.setScalar(.6);
+   m.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,U);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
+uniform vec4 bLegs,bLift;uniform vec3 bHead;uniform vec2 bTail;
+vec3 bRotX(vec3 p,vec3 c,float a){p-=c;float s=sin(a),k=cos(a);return c+vec3(p.x,k*p.y-s*p.z,s*p.y+k*p.z);}
+vec3 bRotY(vec3 p,vec3 c,float a){p-=c;float s=sin(a),k=cos(a);return c+vec3(k*p.x+s*p.z,p.y,-s*p.x+k*p.z);}
+vec3 bRotZ(vec3 p,vec3 c,float a){p-=c;float s=sin(a),k=cos(a);return c+vec3(k*p.x-s*p.y,s*p.x+k*p.y,p.z);}`).replace('#include <begin_vertex>',`#include <begin_vertex>
+{
+ vec3 q=position;bool front=q.z>0.;
+ float legW=smoothstep(-.3,-.5,q.y)*(front?smoothstep(.12,.26,q.z):smoothstep(-.28,-.4,q.z));
+ float a=front?(q.x<-.06?bLegs.x:bLegs.y):(q.x<.06?bLegs.z:bLegs.w);
+ float l=front?(q.x<-.06?bLift.x:bLift.y):(q.x<.06?bLift.z:bLift.w);
+ transformed=bRotX(transformed,front?vec3(0.,-.28,.42):vec3(0.,-.28,-.54),a*legW);transformed.y+=l*legW;
+ float headW=smoothstep(.42,.62,q.z)*smoothstep(-.1,.18,q.y);vec3 n=vec3(0.,.28,.44);
+ transformed=bRotZ(transformed,n,bHead.z*headW);transformed=bRotY(transformed,n,bHead.y*headW);transformed=bRotX(transformed,n,bHead.x*headW);
+ float tailW=smoothstep(-.5,-.72,q.z)*smoothstep(.08,.3,q.y);vec3 t=vec3(.05,.25,-.55);
+ transformed=bRotY(transformed,t,bTail.x*tailW);transformed=bRotZ(transformed,t,bTail.y*tailW);
+}`);
+   };
+   m.customProgramCacheKey=()=>'meshy-boba';
+  });
+  holder.add(g.scene);for(const c of model.root.children)if(c!==holder)c.visible=false;ready=true;
+ }).catch(err=>console.warn('Meshy Boba did not load; keeping the built Boba.',err));
+ return {
+  get ready(){return ready;},
+  update(carrying){
+   if(!ready)return;
+   const leg=(front,side)=>model.paws.find(p=>p.front===front&&p.side===side);
+   const order=[leg(true,-1),leg(true,1),leg(false,-1),leg(false,1)];
+   U.bLegs.value.set(...order.map(p=>p?p.g.rotation.x:0));U.bLift.value.set(...order.map(p=>p?(p.g.position.y-p.y)/S:0));
+   U.bHead.value.set(model.head.rotation.x,model.head.rotation.y,model.head.rotation.z);U.bTail.value.set(model.tail.rotation.y,model.tail.rotation.z);
+   holder.scale.set(S*model.torso.scale.x,S*model.torso.scale.y,S*model.torso.scale.z);
+   if(carrying&&model.ball.visible){                                          // the ball sits in the Meshy mouth, bent the same way as the head
+    q.copy(MOUTH).sub(NECK).applyEuler(e.set(model.head.rotation.x,model.head.rotation.y,model.head.rotation.z)).add(NECK);
+    holder.updateWorldMatrix(true,false);model.ball.position.copy(holder.localToWorld(q));
+   }
+  }
+ };
+}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function buildBoba3D(host,{rotateGesture=true}={}){
  let renderer;try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});}catch{renderer=createSoftwareRenderer();}
@@ -177,7 +229,7 @@ export function buildBoba3D(host,{rotateGesture=true}={}){
  const key=new THREE.DirectionalLight(0xfff8ef,1.85);key.position.set(3,5,4);scene.add(key);
  const fill=new THREE.DirectionalLight(0xe7efff,.75);fill.position.set(-3,2,1);scene.add(fill);
  const rim=new THREE.DirectionalLight(0xfff0e2,.83);rim.position.set(0,3,-3);scene.add(rim);
- lowDetail=!!renderer.isSoftware;const model=dogModel(scene);lowDetail=false;
+ lowDetail=!!renderer.isSoftware;const model=dogModel(scene);lowDetail=false;const real=renderer.isSoftware?null:attachMeshy(model);
  // Contact shadow on the invisible floor also works over rear-camera video.
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=128;shadowCanvas.height=128;
  const ctx=shadowCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,4,64,64,62);grad.addColorStop(0,'rgba(43,32,43,.33)');grad.addColorStop(.5,'rgba(43,32,43,.20)');grad.addColorStop(1,'rgba(43,32,43,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
@@ -227,6 +279,7 @@ export function buildBoba3D(host,{rotateGesture=true}={}){
     if(fetching&&t<.85&&!motion.matches){model.ball.position.set(.32*(1-t/.85),.066+Math.sin(t/.85*pi)*.065,.70);}
     else {model.head.updateWorldMatrix(true,false);model.ball.position.copy(model.head.localToWorld(v(0,-.115,.352)));}
   }
+  real?.update(carrying&&!(fetching&&t<.85&&!motion.matches));
   cameraPose();renderer.render(scene,camera);
  }
  function loop(now){raf=0;if(!visible||disposed)return;if(now-lastFrame>(renderer.isSoftware?(action==='idle'?240:90):36)){lastFrame=now;if(!document.body.classList.contains('boba-ar-open')||host.closest('#boba-ar'))draw(now);}if(!motion.matches)raf=requestAnimationFrame(loop);}
