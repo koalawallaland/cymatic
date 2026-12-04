@@ -31,7 +31,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   #alert-vig{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 160px 40px #ff3b6bcc}
   @keyframes pdflash{0%{opacity:.95}100%{opacity:0}}body.flash #flash{animation:pdflash .6s ease-out}body.jam #flash{background:#a98bff;animation:pdflash .7s ease-out}
   body.cam-cctv::after{content:'';position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0004 3px 4px);box-shadow:inset 0 0 120px #000a}
-  body.pixel-dream #view canvas{image-rendering:pixelated}body.mw-refuge #view canvas{image-rendering:auto}
+  body.pixel-dream #view canvas{image-rendering:pixelated}body.mw-refuge #view canvas,body.mw-aquarium #view canvas{image-rendering:auto}
   @media (pointer:coarse){#vn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 360px)}#vn-box{font-size:14px}#pd-dock{right:8px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 240px)}#mission{width:min(180px,46vw);font-size:11px}}
   @media (prefers-reduced-motion:reduce){#vn-more{animation:none}body.flash #flash,body.jam #flash{animation:none;opacity:.3}}`;
   document.head.append(css);
@@ -76,11 +76,11 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
     speak, drones, mission, pixel,
     resize() { pixel.resize(); },
     update(active, dt, time) {
-      const limbo = getPhase() === 'limbo'&&!document.body.classList.contains('mw-refuge');                       // none of this belongs to the normal morning
+      const limbo = getPhase() === 'limbo'&&!(document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium'));                       // none of this belongs to the normal morning
       $('pd-dock').hidden = !limbo; drones.setEnemies(limbo && dronesBox.checked && !document.body.classList.contains('mw-quiet'));
       drones.update(active && limbo, dt, time); mission.update(active && limbo, dt, time); myc.update(active && limbo, dt, time);
     },
-    applyCamera() { if(document.body.classList.contains('mw-refuge'))drones.resetCamera();else drones.applyCamera(); },
-    render() { if(document.body.classList.contains('mw-refuge'))renderer.render(scene,camera);else pixel.render(); },
+    applyCamera() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))drones.resetCamera();else drones.applyCamera(); },
+    render() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))renderer.render(scene,camera);else pixel.render(); },
   };
 }

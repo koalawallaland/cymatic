@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100f1b"><title>Lantern Tide · Cymatic Aquarium</title><meta name="description" content="An interactive virtual goldfish gallery in Mall World.">
+<link rel="stylesheet" href="style.css?v=lantern1">
+<script type="importmap">{"imports":{"three":"../squish/vendor/three.module.js"}}</script></head><body>
+<main id="gallery"><canvas id="view" tabindex="0" aria-label="Interactive aquarium: drag to look, tap a tank or floor to approach. Arrow keys or WASD to walk."></canvas><canvas id="pond" aria-label="Interactive compatibility pond" hidden></canvas>
+<header><div><p class="kicker"><i></i> TOKYO / MEMORY GALLERY</p><h1>Lantern <em>Tide.</em></h1><p class="sub">A gallery of living light</p></div><a href="../mall-world/">Mall World ↗</a></header>
+<div id="center" aria-hidden="true"></div>
+<div class="dock">
+ <div id="context" role="status" aria-live="polite"><div class="kicker" id="number">GINZA · 01</div><h2 id="title">Where the moon meets the water.</h2><p id="hint">Drag to look · Tap an exhibit to approach</p></div>
+ <div class="controls"><button id="explore" type="button">✧ Explore</button><button id="feed" class="primary" hidden>Feed fish</button><button id="ripple" hidden>Ripple</button><button id="light" hidden>Light</button><button id="observe" hidden>Field note</button></div>
+ <div class="secondary"><button id="motion" type="button">Pause motion</button><span id="mode" hidden>Compatibility pond · 3D unavailable</span><span id="note" role="status"></span></div>
+</div></main>
+<dialog id="map"><div class="sheet"><div class="sheet-top"><span class="kicker">LANTERN TIDE</span><button data-close>Close ×</button></div><h2>Walk the water.</h2><p>Choose an exhibit or wander without a destination.</p><div id="places"></div><button id="entrance" class="wide">Return to entrance</button><div class="foot"><a href="../zeptoverse/">Zeptoverse ↗</a><a href="../home.html">Cymatic Studio ↗</a><p>An original fictional gallery inspired by the Art Aquarium Museum in Ginza. All fish and water are simulated.</p><a href="https://artaquarium.jp/" target="_blank" rel="noopener">Real-world inspiration ↗</a></div></div></dialog>
+<dialog id="facts"><div class="sheet"><div class="sheet-top"><span class="kicker">FIELD NOTES / FISH</span><button data-close>Back ×</button></div><h2 id="fact-title"></h2><p id="fact-subtitle" class="kicker"></p><p id="fact-copy"></p><p class="foot">This is a simulated exhibition. Fish follow a gentle current, respond to virtual food, and remain within their habitat.</p><button data-close class="wide">Return to water</button></div></dialog>
+<noscript><p>JavaScript is required to explore the aquarium.</p></noscript><script type="module" src="ui.js?v=lantern1"></script></body></html>
