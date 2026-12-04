@@ -3,7 +3,8 @@ const panel = document.querySelector('#desk-news');
 const status = panel.querySelector('[data-news-status]');
 const list = panel.querySelector('[data-news-items]');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const featuredCyber = { title: 'Google reports autonomous AI-driven exploitation framework exploit_agent', url: 'https://cyberscoop.com/google-fully-automated-ai-cyberattack/', date: '2026-11-16', source: 'CyberScoop / Google Threat Intelligence' };\nconst stories = [
+const featuredCyber = { title: 'Google reports autonomous AI-driven exploitation framework exploit_agent', url: 'https://cyberscoop.com/google-fully-automated-ai-cyberattack/', date: '2026-11-16', source: 'CyberScoop / Google Threat Intelligence' };
+const stories = [
   {
     label: 'Aviation',
     short: 'FAA ground stop updates',
@@ -26,10 +27,20 @@ const feeds = [
   'https://abcnews.com/abcnews/technologyheadlines',
 ];
 const freshFor = 48 * 60 * 60 * 1000;
-let headlines = ['AI CYBERATTACKS · Google reports autonomous exploit agent', 'FAA ground stop', 'New Orleans tanker collision'];
+const archiveHeadline = 'ARCHIVE · Nov 16 · Google AI exploit-agent report';
+let headlines = ['NEWS · Checking source feeds…'];
 let current = 0;
 let timer;
 let lastSuccess = 0;
+
+function featuredRow() {
+  const featured = document.createElement('li');
+  const featureLink = document.createElement('a');
+  featureLink.href = featuredCyber.url;
+  featureLink.textContent = featuredCyber.title;
+  featured.append('Archive · Nov 16 · ', featureLink, ' — reported by ', featuredCyber.source, ' (historical report; not a live incident alert)');
+  return featured;
+}
 
 function showHeadline() {
   banner.textContent = headlines[current];
@@ -57,7 +68,7 @@ async function readFeed(url) {
     url: item.querySelector('link')?.textContent.trim(),
     date: Date.parse(item.querySelector('pubDate')?.textContent),
   })).filter(item => item.title && /^https:\/\/(?:www\.)?abcnews\.com\//i.test(item.url) &&
-    item.date > Date.now() - freshFor);
+    item.date > Date.now() - freshFor && item.date <= Date.now());
 }
 
 async function refresh() {
@@ -65,10 +76,12 @@ async function refresh() {
   const results = await Promise.allSettled(feeds.map(readFeed));
   const working = results.filter(result => result.status === 'fulfilled');
   if (!working.length) {
-    status.textContent = lastSuccess ? 'Refresh unavailable. Showing the last retrieved headlines.' :
-      'Automatic refresh unavailable. Open a source below for the latest coverage.';
-    if (!lastSuccess || Date.now() - lastSuccess > freshFor) {
-      headlines = ['AI CYBERATTACKS · Google reports autonomous exploit agent'];
+    const recentCache = lastSuccess && Date.now() - lastSuccess <= freshFor;
+    status.textContent = recentCache ? 'Refresh unavailable. Showing previously retrieved headlines; not live.' :
+      'Automatic refresh unavailable. Showing the dated archive only. Open a source below for the latest coverage.';
+    if (!recentCache) {
+      headlines = [archiveHeadline];
+      list.replaceChildren(featuredRow());
       updateRotation();
     }
     return;
@@ -93,13 +106,13 @@ async function refresh() {
     row.append(`${label} · `, anchor, ' — ', date);
     return row;
   });
-  const featured = document.createElement('li');\n  const featureLink = document.createElement('a');\n  featureLink.href = featuredCyber.url;\n  featureLink.textContent = featuredCyber.title;\n  featured.append('AI cyberattacks · Nov 16 · ', featureLink, ' — reported by ', featuredCyber.source, ' (verified report; not a live incident alert)');\n  list.replaceChildren(featured, ...rows);
+  list.replaceChildren(featuredRow(), ...rows);
   lastSuccess = Date.now();
   const time = new Date(lastSuccess).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   status.textContent = matches.length
     ? `ABC News feeds checked at ${time}. ${working.length < feeds.length ? 'Some feeds unavailable.' : 'Refreshes every 2 minutes.'}`
     : `No matching recent headlines at ${time}. Source links are below.`;
-  headlines = ['AI CYBERATTACKS · Google reports autonomous exploit agent', ...matches.map(story => story.short)];
+  headlines = matches.length ? [...matches.map(story => 'NEWS · ' + story.short), archiveHeadline] : [archiveHeadline];
   updateRotation();
 }
 
