@@ -1,6 +1,6 @@
 import {createReturnRun} from './boba-return.mjs';
 import {createFetchRun} from './boba-fetch.mjs?v=1';
-import {buildBoba} from './boba-renderer.mjs?v=10';
+import {buildBoba} from './boba-renderer.mjs?v=11';
 export function initAR({onPet,onPaw,onFetch}){
  const $=id=>document.getElementById(id);
  const dialog=$('boba-ar'),launch=$('boba-ar-launch'),video=$('boba-ar-video'),world=$('boba-ar-world'),dog=$('boba-ar-dog'),hint=$('boba-ar-hint'),size=$('boba-ar-size');
