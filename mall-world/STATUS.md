@@ -3,6 +3,12 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## A note by the bed · 2026-12-04 (Claude, at KT's request)
+
+KT sent a post about awe (trees that talk, whales that sing, the moon moving the sea) and asked for it as a little note on the wall. A yellow note, taped to the black wall by the manga tower (`dream-living.js`); Use reads it. The wording is Claude's own take on the idea, not the post's text. Checked: `npm test`, `tests/preview.py`, `tests/playthrough.py`.
+
+**Reference games (KT, 4 Dec):** Satisfactory and Civilization are on the list for Craft Anything. Satisfactory especially for the energy grid: generators, poles and wires, capacity against demand, a fuse that trips when you overdraw, batteries to ride out the gaps. Borrow the mechanics as ideas and build them our own way; no assets, names or code from the games.
+
 ## Morning interactions and exclusive music · 2026-12-03 (Astra, KT's request)
 
 - Live `mall-world/review-engine/` and regenerated preview only; shared apartment kettle is now a separate animated group. Beta engine, Roblox, locked access, and the preview boundary are unchanged.
