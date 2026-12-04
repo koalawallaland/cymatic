@@ -21,7 +21,7 @@
     <h1>Morphospace</h1>
     <p class="lede">How does a local electrical perturbation spread through a coupled tissue?</p>
     <p>Explore a numerical model, then follow the evidence from cell migration and animal patterning to specific human trials.</p>
-    <nav aria-label="Notebook sections"><a href="#experiment">Experiment</a><a href="#methods">Model &amp; controls</a><a href="#ledger">Evidence ledger</a><a href="#roadmap">Research roadmap</a></nav>
+    <nav aria-label="Notebook sections"><a href="#experiment">Experiment</a><a href="#methods">Model &amp; controls</a><a href="#ledger">Evidence ledger</a><a href="#cellgemma">CellGemma</a><a href="#roadmap">Research roadmap</a></nav>
   </header>
 
   <section id="experiment" aria-labelledby="experiment-title">
@@ -91,6 +91,29 @@
       <article><p class="kind">Vendor method · measurement claim</p><h3>Biofield Imaging (BFI)</h3><p>The vendor describes camera capture followed by filtering of light intensity. Pseudocolor maps pixel values. Inferring volts or electric field units requires an independently calibrated transducer and a validated mapping under controlled conditions. Lighting, exposure, reflections and processing can all produce spatial patterns.</p><a href="https://www.biofieldimaging.com/about-biofield-imaging.html">BFI vendor method</a></article>
       <article><p class="kind">Published computational method</p><h3>BETSE</h3><p>A published multiphysics framework for modeling bioelectric tissue dynamics. Each biological use requires its own parameter justification and validation dataset.</p><a href="https://doi.org/10.3389/fbioe.2016.00055">Pietak &amp; Levin (2016)</a> · <a href="https://github.com/betsee/betse">Engine source</a></article>
     </div>
+  </section>
+
+  <section id="cellgemma" aria-labelledby="cellgemma-title">
+    <p class="eyebrow">Biology notebook · 04 December 2026 · Computational biology</p>
+    <h2 id="cellgemma-title">CellGemma: a virtual cell meets the wet lab</h2>
+    <p class="lede">Can a model predict which intervention changes a cell's identity enough for an immune cell to recognize it?</p>
+    <p><strong>Evidence status:</strong> research preprint and prospective cell-culture validation; not a clinical treatment. Reference discovered through <a href="https://www.instagram.com/reel/DgeFYPxvz_7/">Izabella Mancewicz (@izabellamancewicz), December 2, 2026</a>. The underlying research was released December 1 by Google DeepMind, Google Research and the University of Pennsylvania.</p>
+    <div class="ledger">
+      <article><p class="kind">Model / virtual screen</p><h3>Predicting cellular responses</h3><p>CellGemma extends Gemma 4 E4B with gene-specific tokens. It predicts context-dependent expression changes after chemical, immune, genetic or clinical perturbations, rather than simulating all cellular physics. Training included over 564 million cell states. The researchers ran more than one million computational predictions spanning approximately 20,000 gene targets and 15,000 compounds.</p><p>On 32 held-out evaluations, its mean recovered biological signal on Pearson Δ was 48.9%, compared with 32.7% for the mean-shift baseline. This number is a benchmark metric, not a percentage of successful clinical predictions.</p></article>
+      <article><p class="kind">Mechanism / experimental validation</p><h3>Making a target visible</h3><p>CAR T cells recognize a selected protein displayed on a cell's surface. The team sought compounds that could increase GPNMB on thyroid cancer cells that expressed too little of it. NVP-BHG712, a model-prioritized compound, increased surface GPNMB and enhanced the response to GPNMB-directed CAR T cells in B-CPAP and IHH-4 cultures. TPC-1 showed little additional killing despite increased target expression.</p><p>GPNMB expression is an intermediate biomarker; it is not equivalent to tumor eradication.</p></article>
+      <article><p class="kind">Observed data / figure A.16</p><h3>Relative tumor area at 48.7 hours</h3>
+        <figure aria-label="B-CPAP cell culture remaining tumor area by pretreatment; lower is less area">
+          <p class="small">GPNMB CAR T cells · B-CPAP culture · percentage of starting area · mean of two human T-cell donors.</p>
+          <div><label>Vehicle control — <strong>80.5%</strong><br><meter min="0" max="100" value="80.5" style="width:100%;height:1.1rem;accent-color:var(--plum)">80.5%</meter></label></div>
+          <div><label>Marimastat — <strong>59.2%</strong><br><meter min="0" max="100" value="59.2" style="width:100%;height:1.1rem;accent-color:var(--plum)">59.2%</meter></label></div>
+          <div><label>DMH-1 — <strong>52.2%</strong><br><meter min="0" max="100" value="52.2" style="width:100%;height:1.1rem;accent-color:var(--plum)">52.2%</meter></label></div>
+          <div><label>NVP-BHG712 — <strong>8.8%</strong><br><meter min="0" max="100" value="8.8" style="width:100%;height:1.1rem;accent-color:var(--plum)">8.8%</meter></label></div>
+          <figcaption><p>Replotted numerical values from the original report; fluorescent tumor area is a culture endpoint, not a patient survival or cure rate.</p></figcaption>
+        </figure>
+      </article>
+      <article><p class="kind">Limits / next research questions</p><h3>What remains unknown</h3><ul><li>Performance in intact tumors, normal tissue, and different cell types.</li><li>Whether raising the antigen on healthy cells might also make them immune targets.</li><li>Independent replication, selectivity, and eventual clinical safety and efficacy.</li></ul><p><strong>Microlab connection:</strong> CellGemma models molecular gene-expression responses; MORPHOSPACE models a simplified tissue voltage proxy. They can inspire complementary hypothesis-generation tools, but their variables and validation requirements differ. A future virtual-cell explorer could compare model predictions with publicly measured expression changes, not imply that a simulated cell is a full biological replica.</p></article>
+    </div>
+    <p class="small"><strong>Primary sources and tools:</strong> <a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf">Research report (Figures 6, A.16–A.18)</a> · <a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/">Release announcement</a> · <a href="https://deepmind.google/models/gemma/cellgemma/">Official model page</a> · <a href="https://huggingface.co/google/cellgemma-e4b">Open model weights</a> · <a href="https://gemma.ai/models/cellgemma/inference/">Inference guide</a> · <a href="https://huggingface.co/spaces/google/cellgemma">Perturbation Studio</a>.</p>
   </section>
 
   <section id="roadmap">
