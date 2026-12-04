@@ -173,7 +173,7 @@ function dogModel(scene){
 function attachMeshy(model){
  const S=1.485/1.705, holder=group(model.root,0,.851*S,-.06);holder.scale.setScalar(S);
  const U={bLegs:{value:new THREE.Vector4()},bLift:{value:new THREE.Vector4()},bHead:{value:new THREE.Vector3()},bTail:{value:new THREE.Vector2()}};
- const NECK=v(0,.28,.44),TAIL=v(.05,.25,-.55),MOUTH=v(0,.1,.9),e=new THREE.Euler(),q=v(0,0,0);
+ const NECK=v(0,.28,.44),TAIL=v(.05,.25,-.55),MOUTH=v(0,.2,.93),e=new THREE.Euler(),q=v(0,0,0);
  let ready=false;
  import('./gltf-loader.mjs').then(({GLTFLoader})=>new GLTFLoader().loadAsync('boba.glb?v=meshy1')).then(g=>{
   g.scene.traverse(o=>{
