@@ -3,9 +3,9 @@
 import * as T from 'three';
 import {EYE} from '@mall/world';
 import {SANCTUARY_STATIONS,refugeAvailable} from '../../zeptoverse/sanctuary.js?v=room2';
-import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=room2';
+import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=z2471';
 
-import {buildRefugeRoom} from '../../zeptoverse/room.js?v=room2';
+import {buildRefugeRoom} from '../../zeptoverse/room.js?v=z2471';
 import {createKoalaRig} from '@mall/dream-models';
 
 const CX=1720, THRESHOLD=[864.05,1.85], DISCOVERY='mw-refuge-discovered-v1';
@@ -19,7 +19,7 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
  try{discovered=!preview&&localStorage.getItem(DISCOVERY)==='1';}catch{}
  const room=buildRefugeRoom({scene,colliders:world.colliders,cx:CX,visible:false,koalaFactory:createKoalaRig});
  const {group,lightOrgan}=room,entry=room.createEntry(863.25,THRESHOLD[1]);entry.g.visible=false;
- const css=document.createElement('link');css.rel='stylesheet';css.href='../zeptoverse/sanctuary.css?v=room2';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='../zeptoverse/sanctuary.css?v=z2471';document.head.append(css);
  const style=document.createElement('style');style.textContent=`
  #zv-dialog{box-sizing:border-box;width:min(94vw,630px);max-height:84dvh;padding:16px;border:1px solid #d2b8de;border-radius:20px;color:#fff4fc;background:linear-gradient(140deg,#352c4a,#19283d);overflow:auto;box-shadow:0 24px 80px #100a22bb}
  #zv-dialog::backdrop{background:#1d14349e;backdrop-filter:blur(3px)}#zv-close{display:block;margin:0 0 12px auto;border:1px solid #b7a2ca;border-radius:12px;background:#42354f;color:#fff2f9;padding:10px 13px;font:12px system-ui}
@@ -31,7 +31,7 @@ export function mountZeptoverse({scene,world,player,morning,experience,crystals,
  const dlg=document.createElement('dialog');dlg.id='zv-dialog';dlg.setAttribute('aria-label','Zeptoverse station');dlg.innerHTML='<button id="zv-close" type="button">Back to room</button><div id="zv-content"></div>';document.body.append(dlg);
  const route=document.createElement('button');route.id='zv-route';route.type='button';route.hidden=true;document.body.append(route);
  const hush=document.createElement('div');hush.id='zv-hush';hush.hidden=true;hush.textContent='PROTECTED · Tension easing · Anchor recovering';document.body.append(hush);
- const panel=mountSanctuaryPanel(dlg.querySelector('#zv-content'),{progress:getProgress,gameItems:()=>[...experience.archiveItems,...crystals.archiveItems],moveGameItem:(id,dest)=>id.startsWith('drone:')?experience.moveArchive(id,dest):crystals.moveArchive(id,dest),onPrismNotes:lightOrgan});
+ const panel=mountSanctuaryPanel(dlg.querySelector('#zv-content'),{progress:getProgress,gameItems:()=>[...experience.archiveItems,...crystals.archiveItems],moveGameItem:(id,dest)=>id.startsWith('drone:')?experience.moveArchive(id,dest):crystals.moveArchive(id,dest),onPrismNotes:lightOrgan,onRelicAngle:room.setRelicAngle});
  function showStation(id){if(!inside||dlg.open)return;pause();document.getElementById('intro').hidden=true;panel.show(id);dlg.showModal();}
  function close(){if(!dlg.open)return;panel.stop?.();dlg.close();enter();}
  dlg.querySelector('#zv-close').onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close();});

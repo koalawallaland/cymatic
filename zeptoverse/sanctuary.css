@@ -42,3 +42,16 @@
 .zv-fm1{display:block;width:100%;height:440px;border:0;background:transparent;border-radius:9px}
 .zv-prism-live{text-align:center;color:#b2f2e0;font:11px/1.45 monospace;margin:2px 10px 10px;min-height:1.5em}
 .zv-panel button.zv-fifth[data-sounding=true]{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 15px var(--note)}
+
+/* 247: a calm, tactile optical study, not extra ambient audio. */
+.zv-247{border:1px solid #8b809e;border-radius:15px;padding:13px;background:linear-gradient(150deg,#302841,#192236);margin:12px 0;min-width:0}
+.zv-247-heading h3{font:25px Georgia,serif;color:#f4edf7}.zv-247-heading .zv-subtitle{margin:6px 0 10px}
+.zv-247-stage{background:radial-gradient(ellipse at 50% 35%,#343650,#12182b 76%);border:1px solid #666680;border-radius:12px;overflow:hidden}
+.zv-247-stage svg{display:block;width:100%;max-height:300px}
+.zv-247-meters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+.zv-247-meters div{display:grid;gap:2px;background:#151b2c;border:1px solid #635c76;border-radius:9px;padding:8px;min-width:0}
+.zv-247-meters strong{font:clamp(19px,4vw,29px) ui-monospace,monospace;color:#c8f5e1;font-variant-numeric:tabular-nums}
+.zv-247-meters small,.zv-247-meters span{font:10px/1.4 system-ui;color:#d4c9dc}.zv-247-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:15px}.zv-247-label output{font:14px monospace;color:#c2f2de}.zv-247 input[type=range]{display:block;width:100%;height:40px;margin:0;accent-color:#c2f2de;touch-action:pan-y}
+.zv-247-buttons,.zv-247-marks{display:flex;gap:6px;flex-wrap:wrap}.zv-247-buttons button{flex:1}.zv-247-marks{margin:8px 0}
+.zv-247-marks span{border:1px solid #74698a;border-radius:20px;padding:4px 9px;color:#c5bbd1;font:11px monospace}.zv-247-marks .observed{border-color:#b6e7cf;color:#ccf7e1;background:#2d4845}
+.zv-247>button{display:block;width:100%;margin:6px 0}.zv-247-science{margin-top:9px;font-size:12px;color:#d1c9dc}.zv-247-science summary{cursor:pointer;color:#c2f2de;padding:7px 0}.zv-247-science a{color:#c2f2de;text-decoration:underline;overflow-wrap:anywhere}

@@ -3,6 +3,11 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Relic 247 · Echo Library (Astra, KT's reference, 2026-12-04)
+
+- The physical Zeptoverse library now houses a two-center photon interferometer with native view-dependent thin-film iridescence (not a holo.spot renderer integration). E / Use the library, inspect Relic 247, and rotate its molecular axis; three recorded orientations (0°, 90°, 180°) let the player preserve a unique local memory in the existing Echo archive. No quest lock, added soundtrack, new inventory item, or change to the sealed chamber.
+- Based on KT's Physics Uncovered reference and Grundmann et al., *Science* (2020), DOI 10.1126/science.abb9318. The geometric delay R cos θ/c and projected photon phase are calculated, with illustrative rather than experimental wave traces. Same interaction in both game and public refuge; no GPU needed for study controls. The previously rendered compatibility room still shows its original shelf.
+
 ## Lantern Tide · Sanctuary of Four Currents (Astra, KT's request, 2026-12-04)
 
 - The optional Tokyo gallery now opens into an original mossy water-temple sanctuary, not a modern aquarium: carved masonry arches, moonwell, twin silver-green streams, leafy vines, iridescent crystals, stone basins, 25 simulated fish and an optional four-seal ritual. Read a basin's inscription, select its named light palette, awaken its seal; all four illuminate the moonwell. No combat, purchase, inventory requirement, mandatory objective, new music track, or real animals.

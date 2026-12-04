@@ -87,8 +87,24 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  shelf(5.4,-2.3,rose);sign('ECHO LIBRARY','220 · memory shelf',5.4,2.89,-1.74,0,1.9);
  for(let row=0;row<3;row++)for(let i=0;i<3;i++){
   crystal(-6.25+i*.85,.97+row*.67,-2.22,.28+(i%2)*.1,i%2?lilac:stone);
-  for(let b=0;b<3;b++){const bx=4.55+i*.66+b*.11,h=.32+.06*((i+b+row)%3);box(bx,.70+row*.67+h/2,-2.22,.1,h,.3,[velvet,pearl,plum][(b+i)%3]);box(bx,.74+row*.67,-2.055,.065,.022,.009,gold);}
+  if(row!==1)for(let b=0;b<3;b++){const bx=4.55+i*.66+b*.11,h=.32+.06*((i+b+row)%3);box(bx,.70+row*.67+h/2,-2.22,.1,h,.3,[velvet,pearl,plum][(b+i)%3]);box(bx,.74+row*.67,-2.055,.065,.022,.009,gold);}
  }
+ // Relic 247: a physical two-center interferometer occupying the central
+ // shelf. Native thin-film iridescence (no extra renderer passes); the
+ // molecule's rotation is tied to the interactive study, not an idle effect.
+ const relic=new T.Group();relic.name='Relic 247 · photon interferometer';relic.position.set(5.4,1.35,-2.14);group.add(relic);
+ const holo=new T.MeshPhysicalMaterial({color:'#e6e2ed',metalness:.52,roughness:.23,iridescence:.72,iridescenceIOR:1.36,iridescenceThicknessRange:[180,390],clearcoat:.6});
+ box(0,.04,0,2.1,.08,.61,ink,false,relic);box(0,.085,0,1.9,.025,.52,holo,false,relic);
+ ring(0,.29,0,.405,.021,gold,relic,true);ring(0,.29,0,.31,.009,mint,relic,true);
+ const molecule=new T.Group();molecule.name='Relic 247 · molecular axis';molecule.position.y=.29;relic.add(molecule);
+ box(0,0,0,.58,.039,.039,holo,false,molecule);
+ for(const x of [-.29,.29]){sphere(x,0,0,.123,.123,.123,holo,molecule);sphere(x,.005,.02,.056,.056,.056,x<0?mint:rose,molecule);}
+ // Fixed beam direction, with two small lens holders on the same plinth.
+ for(const x of [-.85,.85]){mesh(new T.CylinderGeometry(.08,.10,.25,16),gold,x,.15,0,relic);const lens=ring(x,.31,0,.105,.025,holo,relic);lens.rotation.y=Math.PI/2;}
+ const beam=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-.85,.29,0),new T.Vector3(.85,.29,0)]),new T.LineBasicMaterial({color:'#b9f2dd',transparent:true,opacity:.58,toneMapped:false}));relic.add(beam);
+ sign('247','photon interferometer',0,.13,.33,0,.72,relic);
+ function setRelicAngle(angle){if(Number.isFinite(angle))molecule.rotation.y=-Math.max(0,Math.min(180,angle))*Math.PI/180;}
+ setRelicAngle(45);
  for(const x of [-6.8,6.8])for(const z of [-6.5,5.7]){box(x,.2,z,.9,.4,.9,rim,true);crystal(x,1.1,z,1.2,x<0?stone:lilac);}
  // Prism organ: an original set of elongated glass resonators, with color-
  // mapped internal reflected rays. Static light, no flashing or strobing.
@@ -152,5 +168,5 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  const starGeo=new T.BufferGeometry(),stars=[];for(let i=0;i<130;i++){const a=i*2.399963;const r=6.5*Math.sqrt((i+.5)/130);stars.push(Math.cos(a)*r,5.23,Math.sin(a)*r);}
  starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));const star=new T.Points(starGeo,new T.PointsMaterial({color:'#f5ddfc',size:.043,transparent:true,opacity:.8}));group.add(star);
  
- return {group,lightOrgan,backDoor,future,koala,createEntry:(x,z)=>doorway(x,z,Math.PI/2,'ZEPTOVERSE','quiet threshold',mint,scene),update(time,quiet){if(!quiet){backDoor.diamond.rotation.y=time*.27;future.diamond.rotation.y=-time*.21;if(rig)rig.idle(time,false);else koala.position.y=.15+.013*Math.sin(time*1.4);}}};
+ return {group,lightOrgan,setRelicAngle,backDoor,future,koala,createEntry:(x,z)=>doorway(x,z,Math.PI/2,'ZEPTOVERSE','quiet threshold',mint,scene),update(time,quiet){if(!quiet){backDoor.diamond.rotation.y=time*.27;future.diamond.rotation.y=-time*.21;if(rig)rig.idle(time,false);else koala.position.y=.15+.013*Math.sin(time*1.4);}}};
 }

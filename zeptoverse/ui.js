@@ -1,11 +1,11 @@
-import {mountSanctuaryPanel} from './sanctuary-ui.js?v=room2';
+import {mountSanctuaryPanel} from './sanctuary-ui.js?v=z2471';
 import {SANCTUARY_STATIONS} from './sanctuary.js?v=room2';
 import {arrival,views,free,walkingPath} from './navigation.js?v=room2';
 const $=id=>document.getElementById(id);
 const view=$('refuge'),canvas=$('world'),still=$('still'),explore=$('explore-dialog'),dialog=$('station-dialog'),use=$('use');
 let room=null,travel=null,current=null,webgl=false;
 const byId=id=>SANCTUARY_STATIONS.find(s=>s.id===id);
-const panel=mountSanctuaryPanel($('sanctuary-content'),{standalone:true,onReturn:()=>location.href='../mall-world/',onPrismNotes:notes=>room?.lightOrgan(notes)});
+const panel=mountSanctuaryPanel($('sanctuary-content'),{standalone:true,onReturn:()=>location.href='../mall-world/',onPrismNotes:notes=>room?.lightOrgan(notes),onRelicAngle:angle=>room?.setRelicAngle(angle)});
 function describe(id=null,moving=false){
  current=id;const s=byId(id);
  $('station-kicker').textContent=s?('REFUGE / '+(s.id==='vault'?'110':s.id==='echo'?'220':s.id==='future'?'330':'01')):'THE SANCTUARY';
@@ -38,7 +38,7 @@ $('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 addEventListener('storage',e=>{if(e.key==='crynet.zeptoverse.v1'&&dialog.open)panel.render();});
 function fallback(){webgl=false;view.classList.remove('live');canvas.tabIndex=-1;canvas.style.pointerEvents='none';$('view-mode').hidden=false;still.src='renders/'+(current||'arrival')+'.webp';describe(current);}
 async function init(){
- const [T,{buildRefugeRoom},{createKoalaRig}]=await Promise.all([import('three'),import('./room.js?v=room2'),import('@mall/dream-models')]);
+ const [T,{buildRefugeRoom},{createKoalaRig}]=await Promise.all([import('three'),import('./room.js?v=z2471'),import('@mall/dream-models')]);
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
  const scene=new T.Scene();scene.background=new T.Color('#191629');scene.fog=new T.Fog('#39334e',20,38);

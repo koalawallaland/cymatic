@@ -1,5 +1,7 @@
 import {archiveRepository,chambers,items,transfer,addSeed,normalizeState} from './archive.js?v=refuge1';
 import {SANCTUARY_STATIONS,guideReply} from './sanctuary.js?v=fmprism1';
+import {mount247} from './zepto247-ui.js?v=z2471';
+import {DISCOVERY_ID,DISCOVERY_NAME,DISCOVERY_TEXT} from './zepto247.js?v=z2471';
 import {mountPrism} from './prism-ui.js?v=fmprism1';
 const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(label,run,cls='')=>{const b=node('button',cls,label);b.type='button';b.onclick=run;return b;};
@@ -7,9 +9,9 @@ const count=(n,word)=>n+' '+word+(n===1?'':'s');
 
 // Shared accessible UI: the browser's archive and the 3D game's actual stations
 // render exactly the same archive, with extra source-owned inventory in game.
-export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({}),gameItems=()=>[],moveGameItem=()=>false,onRest=()=>{},onReturn=()=>{},onPrismNotes=()=>{},standalone=false}={}) {
- const repo=archiveRepository(storage);let view='guide',reply='',status='',resting=false,prism=null;
- const stop=()=>{prism?.dispose();prism=null;};
+export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({}),gameItems=()=>[],moveGameItem=()=>false,onRest=()=>{},onReturn=()=>{},onPrismNotes=()=>{},onRelicAngle=()=>{},standalone=false}={}) {
+ const repo=archiveRepository(storage);let view='guide',reply='',status='',resting=false,prism=null,relic=null;
+ const stop=()=>{prism?.dispose();prism=null;relic?.dispose();relic=null;};
  root.classList.add('zv-panel');
  function show(id){if(!SANCTUARY_STATIONS.some(x=>x.id===id))return;stop();view=id;reply='';status='';render();}
  function row(item,dest,game=false){
@@ -41,6 +43,18 @@ export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({})
    }
    root.append(node('p','zv-kicker','ARCHIVE SIGNATURES'),node('p','zv-subtitle',standalone?'These local signatures are separate from acquired game equipment.':'These are sample signatures from the archive, not mission equipment.'),group('Loose signatures',all.filter(i=>i.kind==='material'&&s.locations[i.id]==='satchel'),'01'),group('Material chamber',all.filter(i=>i.kind==='material'&&s.locations[i.id]==='01'),'satchel'));
   }else if(view==='echo'){
+   const openStudy=button('Inspect Relic 247 · photon interferometer',()=>{
+    openStudy.remove();
+    const host=node('div');head.after(host);
+    relic=mount247(host,{onAngle:onRelicAngle,saved:repo.read().custom.some(i=>i.id===DISCOVERY_ID),onPreserve:()=>{
+     if(repo.read().custom.some(i=>i.id===DISCOVERY_ID))return true;
+     const ok=repo.change(s=>addSeed(s,DISCOVERY_NAME,DISCOVERY_TEXT,DISCOVERY_ID));
+     // Update the shelf in place, without losing the user's observations.
+     if(ok&&!repo.persistent)foot.textContent='Browser storage unavailable; discovery is temporary.';
+     if(ok){const saved=repo.read(),item=saved.custom.find(i=>i.id===DISCOVERY_ID),shelf=root.querySelectorAll('.zv-shelf')[1];if(shelf&&item){const allEcho=[...items,...saved.custom].filter(i=>i.kind==='echo'&&saved.locations[i.id]==='02');shelf.replaceWith(group('Memory shelf',allEcho,'satchel'));}}
+     return ok;
+    }});
+   },'zv-primary');root.append(openStudy);
    root.append(node('p','zv-subtitle','Leave a small piece of this moment here. It will still be waiting when you return.'),group('Satchel',all.filter(i=>i.kind==='echo'&&s.locations[i.id]==='satchel'),'02'),group('Memory shelf',all.filter(i=>i.kind==='echo'&&s.locations[i.id]==='02'),'satchel'));
    const form=node('form','zv-seed');const a=node('label','','Memory name'),name=node('input'),b=node('label','','A thought to preserve'),desc=node('textarea');
    name.required=true;name.maxLength=64;name.placeholder='A light left on';desc.maxLength=240;desc.rows=3;desc.placeholder='What should still be here tomorrow?';
