@@ -12,7 +12,7 @@ export function mesh(group, geometry, surface, x, y, z, scale = [1,1,1]) {
 
 // Shared procedural koala: rigid meshes parented to a named joint hierarchy.
 // Works in Mall World and the face-tracking studio without a separate VRM asset.
-export function createKoalaRig(){
+export function createKoalaRig({white=false}={}){
   const root=new T.Group();root.name='KOALA-avatar';
   const sphere=new T.SphereGeometry(1,24,16);
   const oval=(g,m,x,y,z,a,b,c)=>mesh(g,sphere,m,x,y,z,[a,b,c]);
@@ -22,7 +22,7 @@ export function createKoalaRig(){
   const furCanvas=document.createElement('canvas');furCanvas.width=furCanvas.height=128;{const g=furCanvas.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,128,128);for(let i=0;i<5200;i++){const v=Math.random()*255|0;g.strokeStyle=`rgba(${v},${v},${v},.5)`;g.beginPath();const x=Math.random()*128,y=Math.random()*128;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*3,y+2+Math.random()*4);g.stroke();}}
   const furBump=new T.CanvasTexture(furCanvas);furBump.wrapS=furBump.wrapT=T.RepeatWrapping;furBump.repeat.set(5,5);
   const fur={roughness:1,bumpMap:furBump,bumpScale:2.2};
-  const gray=material('#a99a90',fur),grayDark=material('#958579',fur),fluff=material('#f7e8d5',fur),
+  const gray=material(white?'#f3eee8':'#a99a90',fur),grayDark=material(white?'#d8c7c6':'#958579',fur),fluff=material(white?'#fff9ee':'#f7e8d5',fur),
     pink=material('#f0b1aa',{roughness:.9}),nose=material('#5b3f38',{roughness:.5}),black=material('#3a2622'),
     iris=material('#6b3d24',{roughness:.4}),irisLight=material('#b9773f',{roughness:.4}),shine=material('#fffaf2'),mouthMat=material('#7a4a44');
   const joints=[];

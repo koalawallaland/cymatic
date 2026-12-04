@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as T from '../squish/vendor/three.module.js';
 import {archiveRepository,addSeed,transfer,STORAGE_KEY} from '../zeptoverse/archive.js';
 import {SANCTUARY_STATIONS,refugeAvailable,moveOwned,normalizeStowed,guideReply} from '../zeptoverse/sanctuary.js';
+import {arrival,views,free,walkingPath} from '../zeptoverse/navigation.js';
 import {chooseMusic,musicDirector} from '../mall-world/review-engine/dream-music.js';
 
 function memory(){const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};}
@@ -52,19 +53,24 @@ test('sanctuary ambience owns music exclusively; hidden or paused room is silent
 // Run the real Three.js room constructor and travel hooks without WebGL. The
 // geometry, doors and colliders are still real; only browser UI is stubbed.
 test('physical refuge opens, stations respond, return preserves surface position and no preview access',async()=>{
+ const three=new URL('../squish/vendor/three.module.js',import.meta.url).href;
+ const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
+ const room=data(readFileSync(new URL('../zeptoverse/room.js',import.meta.url),'utf8').replace("from 'three'","from "+JSON.stringify(three)).replace("from './prism.js?v=room2'","from "+JSON.stringify(new URL('../zeptoverse/prism.js',import.meta.url).href)));
+ const models=data(readFileSync(new URL('../mall-world/review-engine/dream-models.js',import.meta.url),'utf8').replace("from 'three'","from "+JSON.stringify(three)).replace("import {modelSlot} from '@mall/dream-glb';","const modelSlot=()=>{};"));
  const source=readFileSync(new URL('../mall-world/review-engine/dream-zeptoverse.js',import.meta.url),'utf8')
   .replace("from 'three'","from "+JSON.stringify(new URL('../squish/vendor/three.module.js',import.meta.url).href))
   .replace("import {EYE} from '@mall/world';","const EYE=1.6;")
-  .replace("from '../../zeptoverse/sanctuary.js?v=fmprism1'","from "+JSON.stringify(new URL('../zeptoverse/sanctuary.js',import.meta.url).href))
-  .replace("from '../../zeptoverse/prism.js?v=fmprism1'","from "+JSON.stringify(new URL('../zeptoverse/prism.js',import.meta.url).href))
-  .replace("import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=fmprism1';","const mountSanctuaryPanel=(root,opts)=>({show(id){root.station=id;root.opts=opts;}});");
+  .replace("from '../../zeptoverse/sanctuary.js?v=room2'","from "+JSON.stringify(new URL('../zeptoverse/sanctuary.js',import.meta.url).href))
+  .replace("from '../../zeptoverse/room.js?v=room2'","from "+JSON.stringify(room))
+  .replace("from '@mall/dream-models'","from "+JSON.stringify(models))
+  .replace("import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=room2';","const mountSanctuaryPanel=(root,opts)=>({show(id){root.station=id;root.opts=opts;}});");
  const {mountZeptoverse}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const nodes=new Map(),classes=new Set();
  class El{constructor(tag){this.tagName=tag;this.hidden=false;this.children=[];this.style={};this.open=false;this.value='condo';this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)};}
   append(...els){this.children.push(...els);for(const e of els){if(e.id)nodes.set(e.id,e);}}
   setAttribute(){} addEventListener(){} showModal(){this.open=true;} close(){this.open=false;}
   querySelector(sel){if(!nodes.has(sel))nodes.set(sel,new El('div'));return nodes.get(sel);}
-  getContext(){return {fillStyle:'',strokeStyle:'',beginPath(){},roundRect(){},fill(){},stroke(){},fillText(){}};}}
+  getContext(){return new Proxy({},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});}}
  globalThis.document={createElement:tag=>new El(tag),head:new El('head'),body:new El('body'),getElementById:id=>{if(!nodes.has(id))nodes.set(id,new El('div'));return nodes.get(id);},querySelector:()=>null};
  globalThis.window={};globalThis.localStorage=memory();globalThis.addEventListener=()=>{};
  const scene=new T.Scene();scene.fog=new T.Fog('#fff',1,100);const world={colliders:[]};
@@ -78,6 +84,15 @@ test('physical refuge opens, stations respond, return preserves surface position
  assert.match(hook().label,/Enter Zeptoverse/);assert.equal(hook().run(),true);assert.equal(refuge.inside,true);
  const origin=1720;assert.equal(player.pos.x,origin);assert.ok(refuge.group.visible);assert.equal(localStorage.getItem('mw-refuge-discovered-v1'),'1');
  assert.ok(world.colliders.some(c=>c.minX<origin-7.9&&c.maxX>origin-8.1&&c.minZ<-8&&c.maxZ>8));
+ // The public walkthrough uses the same geometry; all station-to-station
+ // routes must resolve without intersecting the furniture or outer walls.
+ const local=world.colliders.map(c=>({...c,minX:c.minX-origin,maxX:c.maxX-origin}));
+ for(const a of [arrival,...Object.values(views)])for(const b of [arrival,...Object.values(views)]){
+  assert.ok(free(b.p[0],b.p[2],local),'blocked viewpoint '+JSON.stringify(b.p));
+  const path=walkingPath(a.p,b.p,local);assert.ok(path.length,'unreachable viewpoint '+JSON.stringify(a.p)+' → '+JSON.stringify(b.p));
+  assert.deepEqual(path.at(-1),b.p);
+ }
+
  for(const id of ['vault','echo','guide','future','prism']){const s=SANCTUARY_STATIONS.find(s=>s.id===id);player.pos.set(origin+s.x,1.6,s.z);assert.ok(hook().label);hook().run();assert.equal(nodes.get('#zv-content').station,id);if(id==='prism'){const organ=refuge.group.getObjectByName('Prism organ');assert.ok(organ);const rays=[];organ.traverse(o=>{if(o.isLine&&o.material.opacity===.88)rays.push(o.material)});assert.ok(rays.length>=60);nodes.get('#zv-content').opts.onPrismNotes([0,6]);assert.notEqual(rays[0].color.getHex(),rays[1].color.getHex());}nodes.get('zv-dialog').close();active=true;}
  const seat=SANCTUARY_STATIONS.find(s=>s.id==='rest');player.pos.set(origin+seat.x,1.6,seat.z-1.3);hook().run();assert.equal(player.seat.id,'zv-cushion');hook().run();assert.equal(player.seat,null);
  const ret=SANCTUARY_STATIONS.find(s=>s.id==='return');player.pos.set(origin+ret.x,1.6,ret.z);hook().run();
