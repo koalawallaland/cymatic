@@ -1,3 +1,4 @@
+import {createWitchSynth} from './dream-witch-synth.js';
 import {createAngelcore} from './dream-angelcore.js';
 import * as T from 'three';
 import {createHHKBBench} from './dream-hhkb.js?v=bench1';
@@ -84,6 +85,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   actions.innerHTML='<button id="desk-scoot">Scoot chair in · R</button><button id="desk-computer">Use computer · O</button><button id="desk-cup">Put mug down · H</button><button id="desk-sip">Sip coffee · U</button>';
   dlg.innerHTML='<header><div><small>KOALAWALLALAND / WORKSTATION</small><h2>Morning desktop</h2></div><button id="desk-close">Back to room</button></header><nav aria-label="Desktop apps"></nav><section id="desk-content" aria-live="polite"></section>';
   const tabs=[['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
+  const witch=createWitchSynth({quietMusic:hushMusic});
   const angelcore=createAngelcore({claim:onMusicComplete,wasClaimed:()=>wasSideClaimed('angelcore'),quietMusic:hushMusic});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){angelcore.stop();if(dlg.open&&tab==='music')show('music');}});
   let tab='pc', note='';try{note=localStorage.getItem('mw-desk-note')||''}catch{}
@@ -99,13 +101,17 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(calibrate)calibrate.hidden=claimed;
   }
   function show(id){
-    angelcore.stop();
+    angelcore.stop();witch.stop();
     tab=id; for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));
     if(['pc','news','sculpts'].includes(id))morning.completeDesk(id);
     if(id==='pc')content.innerHTML='<article><small>INBOX · THIS MORNING</small><h3>Studio render finished</h3><p>The overnight render is ready for review.</p></article><article><h3>Project check-in</h3><p>Review the sculpt notes, then get breakfast.</p></article><button data-go="sculpts">Open projects</button>';
     if(id==='news')content.innerHTML='<article><small>LOCAL BRIEFING · FICTIONAL IN-GAME NEWS</small><h3>Small offshore seismic swarm</h3><p>No shaking reported. Scheduled utility maintenance continues downtown.</p></article><article><h3>Marine layer lingers</h3><p>Cool sidewalks this morning.</p></article>';
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}
-    if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};angelcore.render(content);}
+    if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};angelcore.render(content);
+      const lesson=document.createElement('button');lesson.type='button';lesson.textContent='Play Afterimage · synth lesson';
+      lesson.onclick=()=>{angelcore.stop();content.replaceChildren();witch.render(content);content.querySelector('#witch-lesson')?.focus();};
+      content.append(lesson);
+    }
     if(id==='hhkb'){
       hhkbBench.render(content);
       const clue=document.createElement('p');clue.dataset.hhkbEffect='';clue.setAttribute('role','status');content.append(clue);
@@ -119,7 +125,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     content.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
   }
   function open(id='pc'){if(!player.seat?.desk||morning.phase!=='day'||dlg.open)return;pause();q('intro').hidden=true;dlg.showModal();show(id);}
-  function close(){if(!dlg.open)return;angelcore.stop();dlg.close();enter();}
+  function close(){if(!dlg.open)return;angelcore.stop();witch.stop();dlg.close();enter();}
   q('desk-close').onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
   morning.deskOpen=open;
   q('desk-scoot').onclick=()=>living.scoot();
