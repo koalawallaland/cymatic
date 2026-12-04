@@ -91,6 +91,7 @@ export function createHHKBBench({storage, legacy = 0, onComplete = () => {}} = {
           const keys=doc.createElement('div'); keys.className='hhkb-keys'; proof.append(keys);
           const echo=()=>{ typed.textContent=buffer.padEnd(PROOF.length,'·'); };
           const feed=(key) => {
+            if (step !== PARTS.length) return;
             buffer=advanceProof(buffer,key); echo();
             if(buffer===PROOF){step++;put();repaint();q('.hhkb-instruction').tabIndex=-1;q('.hhkb-instruction').focus();announce('HELLO registered. Keyboard ready.');onComplete();}
           };
