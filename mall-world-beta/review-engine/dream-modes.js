@@ -32,13 +32,12 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
   #reticle{position:fixed;z-index:5;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f4ecfb99;pointer-events:none;transition:transform .15s,background .15s,box-shadow .15s}
   #reticle.live{transform:scale(2.6);background:#eba9d0;box-shadow:0 0 0 2px #f4ecfb,0 0 14px #eba9d0}
   body.third-person #reticle{display:none}
-  #use:not([hidden])::before{content:'E';display:inline-block;min-width:22px;margin-right:9px;padding:2px 5px;border-radius:5px;background:#f4ecfb;color:#241c2e;font:700 12px ui-monospace,Menlo,monospace;text-align:center;box-shadow:0 2px 0 #b9a6d6;animation:usepulse 1.1s ease-in-out infinite}
-  @media (pointer:coarse){#use:not([hidden])::before{display:none}}
-  @keyframes usepulse{50%{transform:translateY(-2px)}}
+  #use kbd{display:inline-block;min-width:22px;margin-right:9px;padding:2px 5px;border-radius:5px;background:#f4ecfb;color:#241c2e;font:700 12px ui-monospace,Menlo,monospace;text-align:center;box-shadow:0 2px 0 #b9a6d6}
+  @media (pointer:coarse){#use kbd{display:none}}
   #use:not([hidden]){border-color:#eba9d0;box-shadow:0 0 18px #eba9d066}
   body.mode-glitch #view canvas{animation:modeglitch .5s steps(5) 1}
   @keyframes modeglitch{0%{filter:contrast(1.7) hue-rotate(40deg);transform:translateX(-6px)}25%{filter:invert(.18) saturate(2.4);transform:translateX(7px) scaleY(1.02)}50%{filter:contrast(2) hue-rotate(-60deg);transform:translateX(-3px)}75%{filter:saturate(0);transform:translateX(4px)}100%{filter:none;transform:none}}
-  @media (prefers-reduced-motion:reduce){body.mode-glitch #view canvas{animation:none}#use:not([hidden])::before{animation:none}}
+  @media (prefers-reduced-motion:reduce){body.mode-glitch #view canvas{animation:none}#use kbd{animation:none}}
   @media (pointer:coarse){#objective{top:104px;width:min(210px,42vw);font-size:11px}}`;
   document.head.append(css);
 

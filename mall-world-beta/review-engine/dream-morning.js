@@ -6,7 +6,7 @@ import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 import { STEPS, SEATS } from '@mall/dream-living';
-import { buildBoba } from './dream-boba.js?v=live33';   // relative, so a stale import map cannot break the page
+import { buildBoba } from './dream-boba.js?v=meshy1';   // relative, so a stale import map cannot break the page
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -69,7 +69,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   B(CX - 7.1, .45, CZ, .2, .9, 10.4, wallM, true); B(CX - 7.1, 2.75, CZ, .2, .5, 10.4, wallM); B(CX - 7.1, 1.7, -4.2, .2, 1.6, 2, wallM, true); B(CX - 7.1, 1.7, 4.2, .2, 1.6, 2, wallM, true);
   const windowM = lit('#ffe9c4', .9), pane = B(CX - 7.15, 1.7, CZ, .06, 1.6, 6.4, windowM, true);
   B(CX - 4, 1.05, 5.02, 1, 2.1, .08, mat('#8a6f63'));                                         // front door
-  B(CX + 5.2, .3, -3.4, 2.2, .5, 3, mat('#d9c7d6'), true); B(CX + 5.2, .62, -3.4, 2.1, .16, 2.9, white); B(CX + 5.2, .78, -4.5, 1.6, .2, .6, mat('#f3c9da'));   // bed
+  B(CX + 5.2, .14, -3.4, 2.2, .28, 3, mat('#1d1b20'), true); B(CX + 5.2, .37, -3.4, 2.1, .2, 2.9, white);   // bed: low, like KT's. Bedding, pillows and lamps are in dream-condo.js
   B(CX - 3.4, .45, -4.55, 6.6, .9, .9, white, true); B(CX - 3.4, .92, -4.55, 6.7, .05, 1, mat('#55505c'));                                                     // kitchen counter
   B(CX - 4, .96, -4.55, 1.1, .04, .8, mat('#17171c'));                                                                                                          // cooktop
   const pan = B(CX - 4, 1.0, -4.5, .5, .05, .5, mat('#4a3a3a'));
@@ -108,7 +108,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   for (let i = 0; i < 5; i++) add(new T.ConeGeometry(.018, .035, 8), mat('#d9263b'), .05 + (i % 2) * .035, .03, -.05 + i * .022, plate).rotation.z = Math.PI;
   // The dog: Boba, a Samoyed. Built and posed in dream-boba.js; what he pays attention to is decided below (bobaTick).
   const dog = new T.Group(); scene.add(dog); const boba = buildBoba(dog, mat); dog.userData.boba = boba;
-  dog.position.set(CX - 3.3, 0, 3.75); dog.rotation.y = Math.PI;
+  dog.position.set(CX - 2.75, 0, 4.15); dog.rotation.y = Math.PI;
   B(CX + 1.2, .06, 2.2, 1, .12, .8, mat('#d8c6ee'));                                                                                                          // dog bed
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1;
 
@@ -222,7 +222,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   // Boba's attention (Astra, 3 Dec 2026): wait by the door before the leash; stop at the same hedge every morning; look back
   // if KT falls behind; settle under the desk while she works; raise his ears before the earthquake alert.
   let hedgeT = 0, hedgeDone = false;
-  const HEDGE = [CX + 7, 5.7], DOOR_SPOT = [CX - 3.3, 3.75], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
+  const HEDGE = [CX + 7, 5.7], DOOR_SPOT = [CX - 2.75, 4.15], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
   function bobaTick(dt, time) {
     const t = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0 }, P = player.pos;
     const turnTo = yaw => { const d = Math.atan2(Math.sin(yaw - dog.rotation.y), Math.cos(yaw - dog.rotation.y)); dog.rotation.y += d * Math.min(1, dt * 7); };
@@ -376,7 +376,19 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act) act = a; }
       act ??= spare;
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
-      use.hidden = !(active && act); if (act) use.textContent = (mobile || act.wait ? '' : 'E · ') + act.label; use.classList.toggle('waiting', !!act?.wait);
+      use.hidden = !(active && act);
+      if (act) {
+        const key = !mobile && !act.wait;
+        // A single keycap, with the actual action as accessible button text.
+        if (use.dataset.action !== act.label || use.dataset.key !== String(key)) {
+          use.dataset.action = act.label; use.dataset.key = String(key);
+          use.replaceChildren();
+          if (key) { const cap = document.createElement('kbd'); cap.textContent = 'E'; cap.setAttribute('aria-hidden', 'true'); use.append(cap, ' '); }
+          use.append(document.createTextNode(act.label));
+          use.setAttribute('aria-label', act.label + (key ? ' (E)' : ''));
+        }
+      }
+      use.classList.toggle('waiting', !!act?.wait);
       if (performance.now() > saidUntil) said.style.opacity = 0;
       gacha.update(dt, quiet); said.classList.toggle('denpa', phase !== 'day'); strip.classList.toggle('live', phase === 'limbo'); strip.classList.toggle('still', !!quiet);
 
