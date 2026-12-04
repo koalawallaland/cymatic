@@ -7,21 +7,67 @@ const stamp=x=>{if(typeof x==='number')return x;if(typeof x!=='string')return Na
 const age=t=>Number.isFinite(t)?Math.max(0,Math.floor((now()-t)/60000))+'m ago':'time unknown';
 const time=t=>Number.isFinite(t)?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'time unknown';
 const fresh=(t,mins)=>Number.isFinite(t)&&now()-t<mins*60000&&t<now()+300000;
-const txt=(id,t)=>{if($(id))$(id).textContent=t};
+const txt=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
 async function get(url){let c=new AbortController(),to=setTimeout(()=>c.abort(),13000);try{let r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(to)}}
 const current='https://schumann.today/api/public/snapshot';
 function fromDirect(d){const match=/^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})$/.exec(d?.timestamp);if(!match)return null;return {sourceStatus:d.data_current===true?'current':'last available',samples:[{observedAt:match[3]+'-'+match[2]+'-'+match[1]+'T'+match[4]+':'+match[5]+':00Z',frequencies:d.frequencies}]}}
 const ranges=[[5,10],[10,17],[17,24],[23,31]];
 const valid=s=>Number.isFinite(stamp(s?.observedAt))&&stamp(s.observedAt)<now()+300000&&ranges.every(([lo,hi],i)=>{let v=num(s.frequencies?.['F'+(i+1)]);return v>=lo&&v<=hi});
-let saved=[],sourceState='unavailable';
-async function resonance(){let results=await Promise.allSettled([get(rawURL),get(localURL),get(current).then(fromDirect)]);let found=results.filter(r=>r.status==='fulfilled'&&r.value&&Array.isArray(r.value.samples)).map(r=>r.value);let rows=new Map(saved.map(s=>[stamp(s.observedAt),s]));let best=-Infinity;for(const f of found){for(const s of f.samples.filter(valid)){let t=stamp(s.observedAt);rows.set(t,s);if(t>best){best=t;sourceState=f.sourceStatus}}}if(!found.length)sourceState='unavailable';saved=[...rows.values()].sort((a,b)=>stamp(a.observedAt)-stamp(b.observedAt)).slice(-168);return saved}
+let saved=[],sourceState='unavailable',directConfirmed=false,sourceCheckedAt=0;
+const PULSE_MAX_AGE=75, PULSE_CHECK_MAX_AGE=10, PULSE_SLOWDOWN=10;
+async function resonance(){
+ const results=await Promise.allSettled([get(rawURL),get(localURL),get(current).then(fromDirect)]);
+ const sets=results.map(r=>r.status==='fulfilled'&&r.value&&Array.isArray(r.value.samples)?r.value:null);
+ const rows=new Map(saved.map(s=>[stamp(s.observedAt),s]));
+ for(const f of sets.filter(Boolean))for(const s of f.samples.filter(valid))rows.set(stamp(s.observedAt),s);
+ saved=[...rows.values()].sort((a,b)=>stamp(a.observedAt)-stamp(b.observedAt)).slice(-168);
+ const latestAt=stamp(saved.at(-1)?.observedAt);
+ // A direct provider response takes precedence over cached flags, including when it says stale.
+ const direct=sets[2],directSample=direct?.samples.filter(valid).at(-1),matched=directSample&&stamp(directSample.observedAt)===latestAt;
+ sourceCheckedAt=now();
+ directConfirmed=Boolean(matched&&direct.sourceStatus==='current');
+ if(directConfirmed)sourceState='current';
+ else if(direct)sourceState='last available';
+ else if(Number.isFinite(latestAt))sourceState='cached';
+ else sourceState='unavailable';
+ return saved;
+}
 function latest(){return saved.at(-1)}
-function showMap(){let s=latest(),t=stamp(s?.observedAt);txt('ecg-map-hz',s?num(s.frequencies.F1).toFixed(3)+' Hz':'— Hz');txt('ecg-map-age',s?(sourceState==='current'&&fresh(t,150)?(Math.abs(num(s.frequencies.F1)-7.83)<=.35?'🟢 Near reference':'🟡 Review drift')+' · '+age(t):'⚪ Last stored · '+age(t)):'⚪ Open source monitor');}
+function pulseStatus(){
+ const s=latest(),t=stamp(s?.observedAt),hz=num(s?.frequencies?.F1);
+ const verified=directConfirmed&&sourceState==='current'&&fresh(t,PULSE_MAX_AGE)&&fresh(sourceCheckedAt,PULSE_CHECK_MAX_AGE)&&Number.isFinite(hz)&&hz>=5&&hz<=10;
+ return {verified,t,hz,period:verified?PULSE_SLOWDOWN/hz:null};
+}
+function updateHeart(){
+ const h=$('earth-heart');if(!h)return;
+ const {verified,t,hz,period}=pulseStatus(),was=h.dataset.pulseReady==='true';
+ h.dataset.pulseReady=String(verified);
+ if(verified){
+  h.style.setProperty('--earth-period',period.toFixed(4)+'s');
+  txt('pulse-freshness','🟢 Source-confirmed cadence · '+age(t));
+  txt('pulse-cadence',hz.toFixed(3)+' Hz ÷ 10 = one visual beat every '+period.toFixed(3)+' s · stylized trace');
+ }else{
+  h.style.removeProperty('--earth-period');
+  txt('pulse-freshness',Number.isFinite(t)?'⚪ Pulse held · no fresh confirmed source':'⚪ Waiting for a fresh F1 reading');
+  txt('pulse-cadence',Number.isFinite(t)?'Last sample '+age(t)+' · no invented motion':'Cadence follows measured F1, slowed 10× · not a raw waveform');
+ }
+ if(was&&!verified){mark('sr-state','missing','Last stored reading');result('sr','missing','Schumann frequency stale or unconfirmed','');headline()}
+ if(was!==verified)h.dispatchEvent(new Event('pulsechange'));
+}
+function showMap(){
+ const s=latest(),{verified,t,period}=pulseStatus();
+ txt('ecg-map-hz',s?num(s.frequencies.F1).toFixed(3)+' Hz':'— Hz');
+ txt('ecg-map-age',s?(verified?'🟢 Source-confirmed · '+age(t):'⚪ Stored / unconfirmed · '+age(t)):'⚪ Open source monitor');
+ for(const icon of document.querySelectorAll('.ecg-dock-heart')){
+  icon.dataset.pulseReady=String(verified);
+  if(verified)icon.style.setProperty('--earth-period',period.toFixed(4)+'s');else icon.style.removeProperty('--earth-period');
+ }
+}
 if($('ecg-map-hz')){
  const modal=$('ecg-dialog'),frame=$('ecg-frame'),btn=$('ecg-open');
  function open(e){if(!modal?.showModal)return;e.preventDefault();if(!frame.src||frame.getAttribute('src')==='about:blank')frame.src='planetary-ecg.html?embed=1';modal.showModal();}
  btn?.addEventListener('click',open);$('ecg-close')?.addEventListener('click',()=>modal.close());$('ecg-map-meter')?.addEventListener('click',open);
- const update=()=>resonance().then(showMap);update();setInterval(()=>{if(!document.hidden)update()},300000);return;
+ const update=()=>resonance().then(showMap);update();setInterval(()=>{if(!document.hidden)update()},300000);setInterval(showMap,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});return;
 }
 if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed');
 const el=(tag,attrs={},t)=>{let n=document.createElementNS(NS,tag);for(let [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(t!==undefined)n.textContent=t;return n};
@@ -37,7 +83,7 @@ function graph(id,points,{start=now()-24*H,end=now(),lo=0,hi=9,color='#a6f4dc',b
  svg.append(el('path',{d:path,fill:'none',stroke:color,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));if(data.length<40)data.forEach(p=>svg.append(el('circle',{cx:x(p.t),cy:y(p.v),r:2.5,fill:color})));
 }
 function showSR(){
- let s=latest(),t=stamp(s?.observedAt),ok=sourceState==='current'&&fresh(t,150),p=saved.at(-2),delta=s&&p?num(s.frequencies.F1)-num(p.frequencies.F1):NaN,ref=s?num(s.frequencies.F1)-7.83:NaN,b=compareBaseline(saved);
+ let s=latest(),t=stamp(s?.observedAt),ok=pulseStatus().verified,p=saved.at(-2),delta=s&&p?num(s.frequencies.F1)-num(p.frequencies.F1):NaN,ref=s?num(s.frequencies.F1)-7.83:NaN,b=compareBaseline(saved);
  $('fundamental').replaceChildren(document.createTextNode(s?num(s.frequencies.F1).toFixed(3)+' ':'— '));let hz=document.createElement('span');hz.textContent='Hz';$('fundamental').append(hz);
  if(ok){if(b.candidate){mark('sr-state','watch','Repeated unusual shift');result('sr','watch','Schumann frequency candidate','Two unusual same-direction departures at one station; independent confirmation needed.')}
  else{let near=Math.abs(ref)<=.35;mark('sr-state',near?'ok':'watch',near?'Near reference':'Away from reference');result('sr',near?'ok':'watch',near?'Schumann near reference':'Schumann away from reference',near?'Within 0.35 Hz of nominal; not a statistical test.':'Reference deviation warrants context, not an anomaly declaration.')}}
@@ -46,6 +92,7 @@ function showSR(){
  $('modes').replaceChildren();[7.83,14.3,20.8,27.3].forEach((ref,i)=>{let d=document.createElement('div');d.className='mode';let small=document.createElement('small');small.textContent='F'+(i+1)+' · ~'+ref;let x=document.createElement('b');x.textContent=s?num(s.frequencies['F'+(i+1)]).toFixed(3):'—';d.append(small,x);$('modes').append(d)});
  let rows=saved.map(s=>({t:stamp(s.observedAt),v:num(s.frequencies.F1)})),day=rows.filter(p=>p.t>=now()-24*H);graph('sr-chart',day,{lo:Math.min(7,...day.map(p=>p.v)),hi:Math.max(9,...day.map(p=>p.v)),maxGap:1.5*H,reference:7.83});txt('sr-points',day.length+' recorded samples · gaps retained');
  txt('baseline-title',!ok?'⚪ Current data needed':!b.ready?'⚪ Learning this station’s baseline':b.candidate?'🟡 Candidate shift · verify independently':'🟢 No repeated baseline departure');
+ updateHeart();
  txt('baseline-note',!b.ready?b.n+' / 14 comparable historical samples; '+b.days+' / 5 required days. No statistical anomaly claim yet.':'Median '+b.centre.toFixed(3)+' Hz · '+b.n+' comparable samples across '+b.days+' days. '+(b.candidate?'Two consecutive values meet our exploratory review rule.':'No two consecutive same-direction outliers meet the review rule.'));
 }
 
@@ -70,5 +117,5 @@ async function solar(){try{let rows=(await get(noaa+'/json/goes/primary/xrays-6-
 async function quakes(){try{let d=await get('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson'),end=now(),start=end-24*H,t=num(d.metadata?.generated);if(!Array.isArray(d.features)||!Number.isFinite(t))throw Error();let bins=Array.from({length:24},(_,i)=>({t:start+i*H,v:0})),rows=d.features.filter(f=>f.properties?.type==='earthquake'&&num(f.properties?.time)>=start&&num(f.properties?.time)<=end+300000);for(let f of rows){let i=Math.floor((f.properties.time-start)/H);if(i>=0&&i<24)bins[i].v++}let ranked=rows.filter(f=>Number.isFinite(num(f.properties.mag))).sort((a,b)=>num(b.properties.mag)-num(a.properties.mag)),top=ranked[0]?.properties,mag=num(top?.mag),ok=fresh(t,20);txt('q-value',rows.length);txt('q-big',top?'M'+mag.toFixed(1):'—');txt('q-place',top?top.place+' · '+time(num(top.time)):'No magnitude in current catalog');let link=$('q-event');link.classList.add('hidden');try{let u=new URL(top?.url);if(u.protocol==='https:'&&u.hostname==='earthquake.usgs.gov'){link.href=u.href;link.classList.remove('hidden')}}catch{}
  sourceLine('q-time',{t},20);let tone=mag>=7?'event':mag>=6?'watch':mag>=5?'watch':'ok';mark('q-status',!ok?'missing':!top?'missing':tone,!ok?'Stale catalog':!top?'No magnitude':mag>=7?'Major earthquake':mag>=6?'Strong earthquake':mag>=5?'Notable earthquake':'Below M5 in catalog');if(!ok||!top)result('q','missing','Seismic catalog stale or missing magnitude','');else result('q',tone,'M'+mag.toFixed(1)+' earthquake · '+top.place,'Strongest reported event in past 24 hours · '+time(num(top.time))+'; '+rows.filter(f=>num(f.properties.mag)>=4.5).length+' M4.5+ events worldwide.');graph('q-chart',bins,{start,end,lo:0,hi:Math.max(4,...bins.map(p=>p.v)),bars:true,color:'#ff879e'})}catch{txt('q-time','Unavailable · retry scheduled');mark('q-status','missing','Catalog unavailable');result('q','missing','USGS quake catalog unavailable','')}}
 let loading=false;async function refresh(){if(loading)return;loading=true;$('refresh').disabled=true;txt('checked','Checking sources…');await Promise.allSettled([resonance().then(showSR),kp(),solar(),quakes()].map(p=>p.finally(headline)));headline();txt('checked','Last checked: '+time(now())+' · auto-refresh every 5 min; embedded source every minute.');$('refresh').disabled=false;loading=false}
-$('refresh').addEventListener('click',refresh);refresh();setInterval(()=>{if(!document.hidden)refresh()},300000);
+$('refresh').addEventListener('click',refresh);refresh();setInterval(()=>{if(!document.hidden)refresh()},300000);setInterval(updateHeart,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateHeart();refresh()}});
 })();
