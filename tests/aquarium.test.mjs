@@ -5,7 +5,8 @@ import * as T from '../squish/vendor/three.module.js';
 import {walkingPath,free} from '../zeptoverse/navigation.js';
 const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const three=new URL('../squish/vendor/three.module.js',import.meta.url).href;
-const src=data(readFileSync(new URL('../aquarium/scene.js',import.meta.url),'utf8').replace("from 'three'","from "+JSON.stringify(three)));
+const temple=data(readFileSync(new URL('../aquarium/temple.js',import.meta.url),'utf8').replace("from 'three'","from "+JSON.stringify(three)));
+const src=data(readFileSync(new URL('../aquarium/scene.js',import.meta.url),'utf8').replace("from 'three'","from "+JSON.stringify(three)).replace("from './temple.js?v=shrine1'","from "+JSON.stringify(temple)));
 const {buildAquarium,EXHIBITS,ARRIVAL}=await import(src);
 function setup(){
  const nodes=new Map(),classes=new Set();
@@ -31,10 +32,14 @@ test('real aquarium geometry has four tanks and connected walkable viewpoints; f
  const orig=tank.fish[0].x;
  for(let i=0;i<240;i++)a.update(.05,i*.05);
  assert.notEqual(tank.fish[0].x,orig);assert.equal(tank.particles.length,0);assert.equal(tank.ripples.length,0);assert.equal(a.getCooldown('moon'),0);
+ assert.equal(a.attune('moon').ok,false);assert.equal(a.ritual.count,0);
+ for(const [id,palette] of [['moon','pearl'],['lantern','gold'],['prism','jade'],['garden','rose']]){a.setPalette(id,palette);assert.ok(a.attune(id).ok);assert.equal(a.tanks.get(id).sealMat.emissiveIntensity,1.7)}
+ assert.ok(a.ritual.complete);assert.ok(a.attune('moon').already);assert.equal(a.ritual.count,4);
+ assert.ok(a.group.getObjectByName('Moonwell core'));assert.ok(a.group.children.some(o=>o.isInstancedMesh));
  for(const f of a.allFish){assert.ok(Math.hypot(f.x,f.z)<=f.limit+1e-8);assert.ok(f.y>=f.minY&&f.y<=f.maxY);assert.ok(Number.isFinite(f.yaw));}
 });
 test('Mall World portal opens a physical gallery; station actions work and return preserves Tokyo position; preview stays unchanged',async()=>{
- const {get,classes}=setup();const game=readFileSync(new URL('../mall-world/review-engine/dream-aquarium.js',import.meta.url),'utf8').replace("from 'three'","from "+JSON.stringify(three)).replace("import {EYE} from '@mall/world';","const EYE=1.6;").replace("from '../../aquarium/scene.js?v=lantern1'","from "+JSON.stringify(src));
+ const {get,classes}=setup();const game=readFileSync(new URL('../mall-world/review-engine/dream-aquarium.js',import.meta.url),'utf8').replace("from 'three'","from "+JSON.stringify(three)).replace("import {EYE} from '@mall/world';","const EYE=1.6;").replace("from '../../aquarium/scene.js?v=shrine1'","from "+JSON.stringify(src));
  // The data URL is large, but contains the actual scene module.
  const {mountAquarium}=await import(data(game));
  const scene=new T.Scene();scene.fog=new T.Fog('#fff',1,100);
@@ -43,7 +48,7 @@ test('Mall World portal opens a physical gallery; station actions work and retur
  const options={scene,world,player,morning,pause:()=>{active=false;},enter:()=>{active=true;},getActive:()=>active,blocked:()=>blocked};
  const a=mountAquarium(options),hook=()=>morning.hooks[0]({dist:(x,z)=>Math.hypot(x-player.pos.x,z-player.pos.z)});
  blocked=true;assert.equal(hook(),null);blocked=false;assert.match(hook().label,/Enter Ginza/);assert.ok(hook().run());assert.ok(a.inside&&a.group.visible&&classes.has('mw-aquarium'));
- for(const e of EXHIBITS){player.pos.set(1760+e.p[0],1.6,e.p[2]);assert.match(hook().label,new RegExp(e.name));hook().run();assert.equal(get('at-dialog').open,true);get('at-feed').onclick();assert.ok(get('at-feed').disabled);get('at-ripple').onclick();get('at-light').onclick();assert.match(get('at-light').textContent,/Rose/);get('at-close').onclick();assert.ok(active);}
+ for(const e of EXHIBITS){player.pos.set(1760+e.p[0],1.6,e.p[2]);assert.match(hook().label,new RegExp(e.name));hook().run();assert.equal(get('at-dialog').open,true);get('at-feed').onclick();assert.ok(get('at-feed').disabled);get('at-ripple').onclick();get('at-light').onclick();assert.match(get('at-light').textContent,/Rose/);const n=a.ritual.count;get('at-attune').onclick();assert.equal(a.ritual.count,n+(e.id==='garden'?1:0));get('at-close').onclick();assert.ok(active);}
  a.update(.05,1,false);player.pos.set(1760,1.6,7.1);assert.match(hook().label,/Return/);assert.ok(hook().run());assert.deepEqual(player.pos.toArray(),[17,1.6,-49.1]);assert.equal(player.yaw,1.2);assert.equal(player.pitch,.3);assert.ok(!a.inside&&!a.group.visible&&!classes.has('mw-aquarium'));
  globalThis.window.MallWorldPreview=true;assert.equal(mountAquarium(options).inside,false);assert.equal(morning.hooks.length,1);
 });

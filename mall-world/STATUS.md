@@ -3,6 +3,11 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Lantern Tide · Sanctuary of Four Currents (Astra, KT's request, 2026-12-04)
+
+- The optional Tokyo gallery now opens into an original mossy water-temple sanctuary, not a modern aquarium: carved masonry arches, moonwell, twin silver-green streams, leafy vines, iridescent crystals, stone basins, 25 simulated fish and an optional four-seal ritual. Read a basin's inscription, select its named light palette, awaken its seal; all four illuminate the moonwell. No combat, purchase, inventory requirement, mandatory objective, new music track, or real animals.
+- Physical entrance remains in Mall World's Tokyo lounge. The shared room is built by `aquarium/scene.js` + `aquarium/temple.js`; interactive standalone entrance `/aquarium/`, also linked from the Zeptoverse archive. Both game and public entrance use the same geometry and ritual rules. Non-WebGL devices have an explicitly labeled illustrated sanctuary with working fish, water, lighting and seals. Full device playtest remains separate from automated geometry/navigation tests.
+
 ## A note by the bed · 2026-12-04 (Claude, at KT's request)
 
 KT sent a post about awe (trees that talk, whales that sing, the moon moving the sea) and asked for it as a little note on the wall. A yellow note, taped to the black wall by the manga tower (`dream-living.js`); Use reads it. The wording is Claude's own take on the idea, not the post's text. Checked: `npm test`, `tests/preview.py`, `tests/playthrough.py`.
