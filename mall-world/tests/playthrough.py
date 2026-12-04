@@ -54,6 +54,7 @@ async def main():
         await chore(pg, 'morning: breakfast, step by step', 'stove', 866, -3.9); check('morning: stood up to cook', await pg.evaluate("!__t.player.seat"))
         await pg.evaluate("__t.player.jump()"); await pg.wait_for_function("__t.player.lift>.2", timeout=20000); check('body: jump leaves the floor', True); await pg.wait_for_function("__t.player.lift===0", timeout=20000); check('body: and lands', True)
         await at(pg, 873.7, -3.4); check('body: the bed offers a seat', 'Sit on the bed' in await label(pg), await label(pg)); await use(pg); check('body: seated on the bed', await pg.evaluate("__t.player.seat?.id") == 'bed'); check('body: Use stands you up', 'Stand up' in await label(pg), await label(pg)); await use(pg); check('body: standing again', await pg.evaluate("!__t.player.seat"))
+        await at(pg, 873.35, -3.9); check('the note by the bed', 'Read the note' in await label(pg), await label(pg)); await use(pg)
         await at(pg, 876.3, 2.4); check('easter egg: the framed photo by the desk', 'Look at the photo' in await label(pg), await label(pg)); await use(pg)
         await chore(pg, 'morning: eat, seated', 'eat', 874.6, 3.0)
         await pg.wait_for_function("__t.morning.alertOpen", timeout=240000); check('event: tension rose', await pg.evaluate("MallWorldState.tension>50"), await pg.evaluate("MallWorldState.tension"))

@@ -7,6 +7,7 @@
 //            how high the seat is, where you stand up to.
 //   · THE DESK CHAIR swivels to face the screens when you sit in it. While you are in it, everything on the desk
 //            is within reach (dream-morning.js reads player.seat.desk).
+//   · A NOTE on the black wall by the bed, in KT's spirit (4 Dec). Use to read it.
 //   · A PHOTO on the wall by the desk: an easter egg. Walk up to it and press Use.
 //   · CHORES Tasks in dream-morning.js can now have steps (see STEPS). Making coffee is six small actions
 //            instead of one tap; a few of them take a moment, and the kettle steams while you wait.
@@ -85,6 +86,22 @@ export function mountLiving({ scene, player, morning, mobile }) {
   morning.hooks.push(({ dist, home }) => home && !player.seat && !morning.alertOpen && dist(PHOTO.x - .6, PHOTO.z) < 1.2
     ? { label: 'Look at the photo', run: () => { morning.say(PHOTO_LINES[looked++ % PHOTO_LINES.length], 5); tone(660, 0, .5, .015, 'sine'); dispatchEvent(new CustomEvent('mallworld:photo')); } } : null);
 
+  // ---- A note on the black wall by the bed (KT, 4 Dec 2026): something she saw and wanted to keep.
+  // Claude's own wording of the idea in the post she sent; the post's text itself is not copied. ----
+  const NOTE = { x: CX + 3.35, y: 1.42, z: -4.968, w: .3, h: .3 };
+  const NOTE_TEXT = ['trees talk underground', 'whales sing', 'caterpillars become', 'butterflies', 'the moon pulls the sea', '', 'stay amazed'];
+  { const c = document.createElement('canvas'); c.width = 320; c.height = 320; const g = c.getContext('2d');
+    g.fillStyle = '#ffe98a'; g.fillRect(0, 0, 320, 320); g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(0, 300, 320, 20);
+    g.fillStyle = '#120e16'; g.font = 'bold 27px "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive'; g.textBaseline = 'top';
+    NOTE_TEXT.forEach((l, i) => { g.save(); g.translate(22, 26 + i * 38); g.rotate(-.02 + (i % 2) * .015); g.fillText(l, 0, 0); g.restore(); });
+    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    const note = new T.Mesh(new T.PlaneGeometry(NOTE.w, NOTE.h), new T.MeshLambertMaterial({ map: tex, emissive: '#3a3320', emissiveIntensity: .35 }));
+    note.name = 'Note on the wall'; note.position.set(NOTE.x, NOTE.y, NOTE.z); note.rotation.z = .05; scene.add(note);
+    const tape = new T.Mesh(new T.PlaneGeometry(.09, .03), new T.MeshStandardMaterial({ color: '#f2c6d6', transparent: true, opacity: .85 }));
+    tape.position.set(NOTE.x + .01, NOTE.y + NOTE.h / 2 - .005, NOTE.z + .002); tape.rotation.z = -.12; scene.add(tape); }
+  morning.hooks.push(({ dist, home }) => home && !player.seat && !morning.alertOpen && dist(NOTE.x, NOTE.z + .6) < .7
+    ? { label: 'Read the note', run: () => { morning.say('Trees talk underground. Whales sing. Caterpillars become butterflies. The moon pulls the sea. Stay amazed.', 6); tone(520, 0, .4, .014, 'sine'); } } : null);
+
   // ---- Sitting ----
   const desk = SEATS.find(s=>s.desk), rest = {x:desk.x,z:desk.z,yaw:desk.yaw,exit:[...desk.exit]}; let scooted = false;
   const scoot = () => { if (player.seat !== desk) return; scooted = !scooted; player.yaw = scooted ? Math.PI : rest.yaw; };
@@ -99,7 +116,7 @@ export function mountLiving({ scene, player, morning, mobile }) {
   });
 
   return {
-    scoot, get scooted(){return scooted;}, seats: SEATS, steps: STEPS, jumpButton: jump, photo: PHOTO,
+    scoot, get scooted(){return scooted;}, seats: SEATS, steps: STEPS, jumpButton: jump, photo: PHOTO, note: NOTE,
     update(dt, active) {
       jump.hidden = !(mobile && active && !player.frozen);
       if (player.seat !== desk) scooted = false;
