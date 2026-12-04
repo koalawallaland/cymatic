@@ -3,6 +3,17 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Boba walks smoothly · 2026-12-04 (Claude, at KT's request)
+
+KT, on her phone: "His walking is very choppy but otherwise he looks good".
+
+- **Engine:** `review-engine/` in live `mall-world/`; `preview.html` regenerated. Beta copy not touched (carry `dream-morning.js` and `dream-boba.js` across when it next syncs).
+- **Cause:** `moveTo` in `dream-morning.js` jumped Boba to full speed, stopped him dead 15 cm from his target, and set off again the moment KT moved: stop-start every few frames. On the street he also flipped between "waiting" and "going" at one 3.2 m threshold.
+- **Fix:** he has a velocity that eases toward where he wants to be and slows as he arrives; waiting uses two thresholds (start at 3.2 m ahead, stop at 2 m). The leg cycle in `dream-boba.js` is now driven by his actual speed (0.9 m per stride), so the paws keep pace with the ground.
+- **Measured** following KT in the lobby, walking and stopping: 21 stop-starts before, 2 after (the two times she stopped).
+- `tests/mall-world-lock.test.mjs`: the beta now has a `<meta>` before the lock script, which the test read as the lock missing. It now checks the lock is the first script.
+- **Checked:** `npm test` (42), `tests/preview.py`, `tests/playthrough.py`. **Not checked:** a real phone.
+
 ## KT's Meshy Boba and "Tender Forever" · 2026-12-03 (Claude, at KT's request)
 
 - **Boba is KT's Meshy model now** (`models/boba.glb`, `dream-boba.js?v=meshy1`). Her download was 178 MB / 4.9M triangles; cut to 29k triangles with 1024px WebP textures (1.6 MB). Meshy can only auto-rig humans, so his movement is the existing rig: the model is bent in the vertex shader by region (legs at the hips, head at the neck, tail at its root) from the same pose values, and the body tilt follows the rig. Walk, sit, lie, sniff and look all checked in screenshots. If the file fails to load, the built Boba stays.

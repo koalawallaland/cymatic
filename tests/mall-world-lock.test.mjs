@@ -14,7 +14,7 @@ const importMap = html => JSON.parse(html.match(/<script type="importmap">(.*?)<
 test('every current Mall World page runs the lock before anything else', () => {
   for (const [page, src] of Object.entries(LOCKED)) {
     const html = read(page), tag = `<script src="${src}"></script>`;
-    assert.ok(html.includes('<head>' + tag), page + ' should load ' + src + ' first in <head>');
+    assert.ok(html.includes(tag) && html.indexOf(tag) === html.indexOf('<script'), page + ' should load ' + src + ' as its first script');   // a <meta> before it is fine (the beta added noindex)
     assert.ok(html.indexOf(tag) < html.indexOf('type="module"'), page + ' should lock before the game loads');
   }
 });

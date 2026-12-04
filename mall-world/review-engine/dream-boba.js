@@ -154,7 +154,8 @@ vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); retu
       real.add(g.scene); body.visible = false;
     } catch (e) { console.warn('Boba: Meshy model did not load, keeping the built one', e); }
   })();
-  const pose = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0 }, target = { ...pose };
+  const pose = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0, speed: 0 }, target = { ...pose };
+  const STRIDE = .9;   // metres of ground per full leg cycle, so the paws keep pace with the ground instead of paddling
   let phase = 0;
   return {
     root, target, pose,
@@ -164,7 +165,7 @@ vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); retu
       const k = 1 - Math.exp(-6 * dt);
       for (const key of Object.keys(pose)) pose[key] += (target[key] - pose[key]) * k;
       const { sit, lie, sniff, look, ears: e, wag, walk } = pose;
-      phase += dt * (6 + 6 * walk);
+      phase += target.speed > .05 || pose.speed > .05 ? dt * pose.speed / STRIDE * Math.PI * 2 : dt * (6 + 6 * walk);   // by distance while he moves
       root.position.y = .017 - .10 * sit - .12 * lie + Math.abs(Math.sin(phase)) * .014 * walk;
       body.rotation.x = .38 * sit * (1 - lie);                                                                  // sitting: front up, rear down
       head.rotation.x = -.55 * sniff - .3 * sit * (1 - lie) + .1 * lie;                                         // keep the face level when sitting

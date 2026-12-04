@@ -6,7 +6,7 @@ import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 import { STEPS, SEATS } from '@mall/dream-living';
-import { buildBoba } from './dream-boba.js?v=meshy1';   // relative, so a stale import map cannot break the page
+import { buildBoba } from './dream-boba.js?v=smooth1';   // relative, so a stale import map cannot break the page
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -221,22 +221,31 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const inside = () => { player.stand?.(); player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
   // Boba's attention (Astra, 3 Dec 2026): wait by the door before the leash; stop at the same hedge every morning; look back
   // if KT falls behind; settle under the desk while she works; raise his ears before the earthquake alert.
-  let hedgeT = 0, hedgeDone = false;
+  let hedgeT = 0, hedgeDone = false, waiting = false; const bv = { x: 0, z: 0 };   // bv: Boba's velocity, so he speeds up and slows down instead of starting and stopping dead
   const HEDGE = [CX + 7, 5.7], DOOR_SPOT = [CX - 2.75, 4.15], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
   function bobaTick(dt, time) {
-    const t = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0 }, P = player.pos;
+    const t = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0, speed: 0 }, P = player.pos;
     const turnTo = yaw => { const d = Math.atan2(Math.sin(yaw - dog.rotation.y), Math.cos(yaw - dog.rotation.y)); dog.rotation.y += d * Math.min(1, dt * 7); };
     const yawTo = (x, z) => Math.atan2(-(x - dog.position.x), -(z - dog.position.z));
     const headTo = (x, z) => { const r = yawTo(x, z) - dog.rotation.y; return clamp(Math.atan2(Math.sin(r), Math.cos(r)), -.9, .9); };
+    // KT, 4 Dec: "His walking is very choppy". He used to jump to full speed, stop dead a step from the target, then go again
+    // as soon as she moved: stop-start every few frames. Now he has a velocity that eases toward where he wants to be,
+    // slows down as he arrives, and turns toward where he is actually going. The gait is driven by that speed (dream-boba.js).
     const moveTo = (x, z, speed = 3.4) => { const dx = x - dog.position.x, dz = z - dog.position.z, d = Math.hypot(dx, dz);
-      if (d > 8) { dog.position.x = x; dog.position.z = z; return 0; }
-      if (d < .15) return 0; const v = Math.min(d, speed * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; turnTo(Math.atan2(-dx, -dz)); return Math.min(1, d / .6); };
+      if (d > 8) { dog.position.x = x; dog.position.z = z; bv.x = bv.z = 0; return 0; }
+      const want = d < .15 ? 0 : Math.min(speed, (d - .1) * 2.4), k = 1 - Math.exp(-5 * dt);
+      bv.x += ((d > 1e-4 ? dx / d : 0) * want - bv.x) * k; bv.z += ((d > 1e-4 ? dz / d : 0) * want - bv.z) * k;
+      const sp = Math.hypot(bv.x, bv.z); t.speed = sp;
+      if (d < .15 && sp < .12) { bv.x = bv.z = 0; t.speed = 0; return 0; }
+      dog.position.x += bv.x * dt; dog.position.z += bv.z * dt; if (sp > .08) turnTo(Math.atan2(-bv.x, -bv.z));
+      return Math.max(.05, Math.min(1, sp / 1.2)); };
     if (walk > 0) {
       const lobbyNow = P.x > 1000; dog.position.y = lobbyNow ? 0 : .16;
       if (walk === 1 && !lobbyNow && !hedgeDone && dog.position.x > HEDGE[0] - .4 && Math.abs(P.x - dog.position.x) < 6) {   // the same hedge, every morning
         hedgeT += dt; t.walk = moveTo(HEDGE[0], HEDGE[1], 2) * .6; if (hedgeT > .4) { turnTo(Math.PI); t.sniff = 1; t.wag = .7; } if (hedgeT > 3.2) hedgeDone = true;
       } else if (walk === 1 && !lobbyNow) {                                                              // out: he leads, a step ahead
-        if (dog.position.x - P.x > 3.2) { turnTo(yawTo(P.x, P.z)); t.wag = .9; t.ears = .6; }         // she has fallen behind: he looks back
+        waiting = dog.position.x - P.x > (waiting ? 2 : 3.2);                                            // two thresholds, so he does not flicker between waiting and going
+        if (waiting) { t.walk = moveTo(dog.position.x, dog.position.z) * .5; turnTo(yawTo(P.x, P.z)); t.wag = .9; t.ears = .6; }   // she has fallen behind: he eases to a stop and looks back
         else t.walk = moveTo(P.x + 1.4, P.z + .3, 3.8);
       } else t.walk = moveTo(P.x - 1.1, P.z + .5, 4.2);                                                 // home, and in the lobby: just behind her
       t.wag = Math.max(t.wag, .6);
