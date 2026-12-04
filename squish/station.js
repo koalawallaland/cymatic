@@ -55,8 +55,8 @@ function playMagic(kind='bubble'){
  }catch{}
 }
 
-const sounds=['9113546532','9113546474','9113547940'].map(id=>new Audio(`assets/wax_${id}.ogg`));
-const bigCrack=new Audio('assets/wax_9120826936.ogg');
+const sounds=['2','1','3'].map(n=>new Audio(`assets/wax-crack-${n}.ogg`));   // original sounds, CC0: assets/sound-source/make_wax.py
+const bigCrack=new Audio('assets/wax-crack-big.ogg');
 function playCrack(first=false){if(!sound)return;const a=first?bigCrack:sounds[Math.floor(Math.random()*sounds.length)];a.currentTime=0;a.volume=.42;a.playbackRate=1.1+Math.random()*.3;a.play().catch(()=>{});}
 function splat(){
   if(!sound)return;
