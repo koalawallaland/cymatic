@@ -9,6 +9,15 @@ KT sent a post about awe (trees that talk, whales that sing, the moon moving the
 
 **Reference games (KT, 4 Dec):** Satisfactory and Civilization are on the list for Craft Anything. Satisfactory especially for the energy grid: generators, poles and wires, capacity against demand, a fuse that trips when you overdraw, batteries to ride out the gaps. Borrow the mechanics as ideas and build them our own way; no assets, names or code from the games.
 
+## Zeptoverse refuge · 2026-12-03 (Astra, KT's request)
+
+- **Actual place in the game:** after the morning event, find the quiet threshold by the west-facing window in KT's condo (E / Use). The sanctuary is a walkable enclosed 3D room at its own off-map coordinates, with the Material vault, Echo library, White Koala, rest alcove, sealed chamber and return door. Once discovered, Z / Zeptoverse button or Pomera `refuge` returns there from safe surface locations; the return restores the previous position and view. Not a fast-travel shortcut through the elevator or descent.
+- **Storage:** real recovered Eyes Above drone modules and unequipped geode crystals are moved, not duplicated. Source saves remain `mw-morning-sidequests-v1` and `mw-crystals` (new stowed/stored arrays). Equipped crystals and required power-restoration parts cannot be stored. Stored crystals are excluded from the instrument bench and carried capacity/pruning. Local same-browser archive signatures and custom memory seeds retain the existing `crynet.zeptoverse.v1` format, shared with the surface page; import/export cannot grant or remove acquired game equipment.
+- **Safe space:** no pursuers, drone attacks, slips, nightmare visuals, radio static or competing soundtracks while inside. Insanity and Tension gradually drop, Anchor recovers; no free progression Resonance is invented. Battery drain pauses. Original soft synthesized sanctuary music is mutually exclusive with other music sources. Quiet-mode visits keep the chapter path; White Koala's scripted advice reads actual quest progress and inventory.
+- **Lore:** surface archive retains `OWNER: SELENE / STATUS: NOT YET CREATED` but never identifies who she is. The in-game 330 Hz door is sealed with owner unresolved; future drone anomaly reveal and assembly remain later story work. No new public access to locked Mall World; the 8-bit teaser does not instantiate the refuge. Beta and Roblox untouched.
+- Standalone `zeptoverse/` redesigned as an illustrated point-to-point version of the same room, with clickable stations, storage, memory library, dialogue and return link. It does not manipulate live game equipment or stats.
+- Checked: targeted 30 Node tests (including actual 3D geometry constructor, interaction hooks, return location, storage, advice, no preview path and soundtrack exclusivity); browser/device WebGL playtest remains pending.
+
 ## Morning interactions and exclusive music · 2026-12-03 (Astra, KT's request)
 
 - Live `mall-world/review-engine/` and regenerated preview only; shared apartment kettle is now a separate animated group. Beta engine, Roblox, locked access, and the preview boundary are unchanged.

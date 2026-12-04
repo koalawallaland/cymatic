@@ -200,7 +200,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   $s('#s1-close').onclick = seanceClose; dlg.addEventListener('cancel', e => { e.preventDefault(); seanceClose(); });
 
   // ---- Sound: everything is synthesised, nothing is downloaded ----
-  let ac = null, master = null, music = 0, hiss = null, playlistRequested = false; const voices = new Map();
+  let ac = null, master = null, music = 0, hiss = null, hissGate = null, playlistRequested = false; const voices = new Map();
   const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); master = ac.createGain(); master.connect(ac.destination); } } ac?.resume(); return ac; };
   const noise = (secs = 2) => { const b = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
   const tone = (hz, t0, dur, vol = .05, type = 'triangle', owner = null) => { if (!hz || vol <= 0) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .05); if (owner) { const set = voices.get(owner) ?? new Set(); voices.set(owner, set); const v = { o, g }; set.add(v); o.onended = () => { set.delete(v); o.disconnect(); g.disconnect(); }; } };
@@ -215,7 +215,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   }
   function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(master); s.start(); s.stop(t + secs + .1); }
   function alertTone() { if (!audio()) return; for (let i = 0; i < 4; i++) { tone(620, ac.currentTime + i * .5, .38, .05, 'square'); tone(930, ac.currentTime + i * .5, .38, .04, 'square'); } }
-  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hiss.connect(f).connect(g).connect(master); hiss.start(); }
+  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hissGate=ac.createGain();hiss.connect(f).connect(g).connect(hissGate).connect(master); hiss.start(); }
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
@@ -289,12 +289,13 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   return {
     outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
     get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { stopMusic, musicTone: (owner, hz, t, dur, vol, type) => { if (audio()) tone(hz,t,dur,vol,type,owner); }, tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
-    update(dt, time, amount, active, quiet) {
+    update(dt, time, amount, active, quiet, refuge=false) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
       if (active && isDriving()) sig.car = Math.max(0, sig.car - dt / 15);
-      if (active && phase === 'limbo') sig.deck = Math.max(0, sig.deck - dt / 120);
-      if (active && step === 'powered') sig.car = Math.max(0, sig.car - dt / 40);          // the place now drinks from the car
+      if (hissGate) hissGate.gain.setTargetAtTime(refuge?0:1,ac.currentTime,.1);
+      if (active && !refuge && phase === 'limbo') sig.deck = Math.max(0, sig.deck - dt / 120);
+      if (active && !refuge && step === 'powered') sig.car = Math.max(0, sig.car - dt / 40);          // the place now drinks from the car
       if (phase === 'limbo' && step === 'powered') sig.grid = 2;
 
       // ---- The event ----

@@ -182,7 +182,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel,
   $('dock-cam').addEventListener('click', cycleCam);
   $('dock-jam').addEventListener('click', jam);
   document.addEventListener('keydown', (event) => {
-    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (document.body.classList.contains('mw-refuge')||event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.closest?.('input,select,textarea,button,a')) return;
     if (event.code === 'KeyF') befriend();
     else if (event.code === 'KeyX') cycleCam();   // C and J already mean Characters and Field notes in this engine
@@ -331,7 +331,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel,
     relayNeed: (zone) => RELAY_NEED[zone] ?? 0,
     relayOpen: (zone) => owned.size >= (RELAY_NEED[zone] ?? 0),
     zoneLabel: (zone) => ZONE_LABEL[zone] || zone,
-    applyCamera,
+    applyCamera, resetCamera(){if(camMode)setCam(0);you.visible=false;},
     update(active, dt, t) {
       updateCompanions(dt, t);
       if (!active) return;

@@ -7,6 +7,7 @@
 //   STORY — the numbers, and what the instruments in this mall do with them.
 // The odds printed on the cards are the odds in the code. Wording marked [ph] is Claude's placeholder for Astra.
 import * as T from 'three';
+import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
 export const SPECIES = [
   { id: 'quartz', name: 'QUARTZ', oneIn: 0, colour: '#eaf6ff', lean: 'q', real: 'Piezoelectric. Squeeze it and it makes a voltage; drive it and it rings at one exact pitch. This is how a watch keeps time.' },
@@ -28,8 +29,14 @@ const grade = v => v >= 95 ? ['PRISTINE', '#ff4d6d'] : v >= 80 ? ['FINE', '#c77d
 
 const onePath = () => document.body.classList.contains('mw-quiet');   // parked while the one path is being played
 export function mountCrystals({ scene, player, morning, bloom, field = null, mobile }) {
-  let st = { items: [], seated: {}, taken: {}, n: 0 }; try { Object.assign(st, JSON.parse(localStorage.getItem('mw-crystals') ?? '{}')); } catch {}
-  const save = () => { try { localStorage.setItem('mw-crystals', JSON.stringify(st)); } catch {} };
+  let st = { items: [], seated: {}, taken: {}, n: 0, stored: [] }; try { Object.assign(st, JSON.parse(localStorage.getItem('mw-crystals') ?? '{}')); } catch {}
+  const owned=()=>st.items.map(c=>c.id), equipped=id=>Object.values(st.seated).includes(id);
+  st.stored=normalizeStowed(owned(),st.stored).filter(id=>!equipped(id));
+  const carried=()=>st.items.filter(c=>!st.stored.includes(c.id));
+  const save = () => { try { localStorage.setItem('mw-crystals', JSON.stringify(st)); return true; } catch { return false; } };
+  const archiveItems=()=>st.items.map(c=>({id:'crystal:'+c.id,name:SPECIES.find(s=>s.id===c.sp)?.name??'Crystal',kind:'material',symbol:'◇',locked:equipped(c.id),description:'Q '+c.q+' · Piezo '+c.piezo+' · Clarity '+c.clarity+' · Charge '+c.charge,location:st.stored.includes(c.id)?'01':'satchel'}));
+  function moveArchive(id,dest){if(!id.startsWith('crystal:'))return false;const n=Number(id.slice(8));if(equipped(n)||dest==='satchel'&&st.stored.includes(n)&&carried().length>=40)return false;const next=moveOwned(owned(),st.stored,n,dest);if(!next)return false;const old=st.stored;st.stored=next;if(!save()){st.stored=old;return false;}label();publish();return true;}
+
   function roll(forced = {}) {
     let sp = SPECIES[Math.random() < .5 ? 0 : 1]; for (const s of [...SPECIES].reverse()) if (s.oneIn && Math.random() < 1 / s.oneIn) { sp = s; break; }
     if (forced.species) sp = SPECIES.find(s => s.id === forced.species);
@@ -38,7 +45,7 @@ export function mountCrystals({ scene, player, morning, bloom, field = null, mob
     if (forced.traits) c.traits = forced.traits; Object.assign(c, forced.stats ?? {}); return c;
   }
   // What the seated crystals do. Read by the other modules through MallWorldState.gear.
-  const eff = (c, k) => c ? c[k] * (c.traits.includes('phantom') ? 1.5 : 1) : 0, seated = d => st.items.find(c => c.id === st.seated[d]);
+  const eff = (c, k) => c ? c[k] * (c.traits.includes('phantom') ? 1.5 : 1) : 0, seated = d => carried().find(c => c.id === st.seated[d]);
   function gear() { const i = seated('instrument'), s = seated('scope'), r = seated('receiver');
     return { reach: Math.min(2.5, 1 + eff(i, 'q') / 60), feed: Math.min(4, (1 + eff(i, 'piezo') / 70) * (i?.traits.includes('twinned') ? 2 : 1)), clarity: eff(s, 'clarity') * .45 + (s?.traits.includes('twinned') ? 10 : 0),
       perceive: Math.min(2.5, 1 + eff(r, 'q') / 50), sight: Math.min(4, (1 + eff(r, 'charge') / 50) * (r?.traits.includes('enhydro') ? 3 : 1)), resonance: [i, s, r].some(c => c?.traits.includes('schumann')) ? 20 : 0 }; }
@@ -83,20 +90,20 @@ export function mountCrystals({ scene, player, morning, bloom, field = null, mob
   const dlg = document.createElement('dialog'); dlg.id = 'crystals'; document.body.append(dlg);
   function bench() { const G = gear();
     const dev = { instrument: `reach ×${G.reach.toFixed(2)} · feeds cultures ×${G.feed.toFixed(2)}`, scope: `letters +${Math.round(G.clarity)}% clearer`, receiver: `hears doors ×${G.perceive.toFixed(2)} farther · field sight ×${G.sight.toFixed(2)}` };
-    dlg.innerHTML = `<h2>CRYSTALS · ${st.items.length}</h2>${Object.entries(DEVICES).map(([d, name]) => { const c = seated(d); return `<div class="dev"><b>${name}</b><small>${c ? SPECIES.find(s => s.id === c.sp).name + ' seated · ' : 'empty socket · '}${dev[d]}</small></div>`; }).join('')}
-      <ul>${st.items.length ? '' : '<li>No crystals yet. Geodes turn up where ground has been healed, and in a few other corners.</li>'}${[...st.items].reverse().map(c => { const sp = SPECIES.find(s => s.id === c.sp);
+    dlg.innerHTML = `<h2>CRYSTALS · ${carried().length}</h2><p>${st.stored.length} stored in Zeptoverse</p>${Object.entries(DEVICES).map(([d, name]) => { const c = seated(d); return `<div class="dev"><b>${name}</b><small>${c ? SPECIES.find(s => s.id === c.sp).name + ' seated · ' : 'empty socket · '}${dev[d]}</small></div>`; }).join('')}
+      <ul>${carried().length ? '' : '<li>No crystals yet. Geodes turn up where ground has been healed, and in a few other corners.</li>'}${[...carried()].reverse().map(c => { const sp = SPECIES.find(s => s.id === c.sp);
         return `<li class="c" style="--c:${sp.colour}"><b>${sp.name}${oddsOf(sp.oneIn)}</b> ${c.traits.map(id => `<span class="tr">${TRAITS.find(x => x.id === id).name}</span>`).join('')}${Object.entries(STATS).map(([k, [n]]) => `<div class="row" style="--g:${grade(c[k])[1]}"><span>${n}</span><i><b style="width:${c[k]}%"></b></i><em>${c[k]}</em></div>`).join('')}
           ${Object.entries(DEVICES).map(([d, name]) => `<button type="button" data-c="${c.id}" data-d="${d}" class="${st.seated[d] === c.id ? 'on' : ''}">${st.seated[d] === c.id ? '■' : '□'} ${name}</button>`).join('')}</li>`; }).join('')}</ul><button type="button" class="x">Close</button>`;
     dlg.querySelector('.x').onclick = () => dlg.close();
-    for (const b of dlg.querySelectorAll('button[data-c]')) b.onclick = () => { const id = +b.dataset.c, d = b.dataset.d; for (const k of Object.keys(st.seated)) if (st.seated[k] === id) delete st.seated[k]; if (b.classList.contains('on')) delete st.seated[d]; else st.seated[d] = id; save(); publish(); morning.sound.tone(880, morning.sound.now + .01, .2, .04, 'triangle'); bench(); };
+    for (const b of dlg.querySelectorAll('button[data-c]')) b.onclick = () => { const id = +b.dataset.c, d = b.dataset.d; if(!carried().some(c=>c.id===id))return; for (const k of Object.keys(st.seated)) if (st.seated[k] === id) delete st.seated[k]; if (b.classList.contains('on')) delete st.seated[d]; else st.seated[d] = id; save(); publish(); morning.sound.tone(880, morning.sound.now + .01, .2, .04, 'triangle'); bench(); };
     if (!dlg.open) dlg.showModal(); }
-  const btn = document.createElement('button'); btn.id = 'crystals-btn'; btn.type = 'button'; btn.onclick = bench; const label = () => { btn.textContent = `◇ ${st.items.length}`; btn.setAttribute('aria-label', `Crystals: ${st.items.length}`); }; label();
+  const btn = document.createElement('button'); btn.id = 'crystals-btn'; btn.type = 'button'; btn.onclick = bench; const label = () => { btn.textContent = `◇ ${carried().length}`; btn.setAttribute('aria-label', `Crystals: ${carried().length}`); }; label();
   (document.getElementById('dex-btn') ?? document.getElementById('characters'))?.after(btn);
-  const crack = (g, forced) => { st.taken[g.key] = g.patch ? 1 : Date.now(); const c = roll(forced); st.items.push(c); if (st.items.length > 40) st.items.splice(0, st.items.findIndex(x => !Object.values(st.seated).includes(x.id)) + 1 || 1); save(); label(); reveal(c); return c; };
+  const crack = (g, forced) => { st.taken[g.key] = g.patch ? 1 : Date.now(); const c = roll(forced); st.items.push(c); if (carried().length > 40) {const i=st.items.findIndex(x=>!st.stored.includes(x.id)&&!equipped(x.id));if(i>=0)st.items.splice(i,1);} save(); label(); reveal(c); return c; };
   morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo' || onePath()) return null; for (const g of geodes) if (ready(g) && dist(g.x, g.z) < 1.7) return { label: 'Crack the geode', run: () => crack(g) }; return null; });
 
-  return { geodes, roll, crack, bench, gear, get items() { return st.items; }, state: st,
-    seat(id, d) { st.seated[d] = id; save(); publish(); },
+  return { geodes, roll, crack, bench, gear, get items() { return st.items; }, get archiveItems(){return archiveItems();},moveArchive,state: st,
+    seat(id, d) { if(!carried().some(c=>c.id===id))return; st.seated[d] = id; save(); publish(); },
     update(dt, time, quiet) { const limbo = morning.phase === 'limbo'; btn.hidden = !limbo && !st.items.length;
       for (const g of geodes) { const on = limbo && ready(g) && !onePath(); g.m.visible = g.g.visible = on; if (on && !quiet) { g.g.position.y = .36 + Math.sin(time * 2 + g.x) * .04; g.g.rotation.y = time; } }
       if (showing) { t += dt; drawGeode(showing); } if (window.MallWorldState && !window.MallWorldState.gear) publish(); } };

@@ -27,8 +27,9 @@ import {mountBook} from '@mall/dream-book';
 import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
-import {chooseMusic,musicDirector} from './dream-music.js?v=one-music1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=coffee-walk1';
+import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=refuge1';
+import {mountZeptoverse} from './dream-zeptoverse.js?v=refuge1';
 import {mountLobby} from './dream-lobby.js?v=live33';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
@@ -45,7 +46,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#191a27');scene.
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const world=new World(scene,1337,renderer.capabilities.getMaxAnisotropy());const player=new Player(camera,renderer.domElement,world);player.attach();
 const hemi=new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8);scene.add(hemi);const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
 if($('recenter'))$('recenter').onclick=()=>{studioFramed=false;player.pitch=0};
-const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,studioFramed=false,music=null;
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,studioFramed=false,music=null,refuge=null;
 function pause(){music?.silence();player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
 function enter(){active=true;$('intro').hidden=true;if(mobile){player.locked=true;$('touch').hidden=false}else {player.lock();setTimeout(()=>{if(active&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
 $('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active)pause()});
@@ -73,13 +74,14 @@ function frameCharacters(){
   player.vel.set(0,0,0);player.bobOffset=0;player.keys.clear();player.touchInput=null;
   player.fov=70;camera.fov=70;camera.updateProjectionMatrix();camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0);
 }
-function travel(destination){$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;}
+function travel(destination){if(refuge?.inside){$('destination').value=refuge.returnDestination??'condo';return;}$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;}
 $('destination').onchange=()=>travel($('destination').value);
 if($('characters'))$('characters').onclick=()=>travel('studio');
 document.addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&!document.querySelector('dialog[open]')&&!e.target.matches?.('input,textarea,select'))travel('studio');if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))studioFramed=false;});
 if(new URLSearchParams(location.search).get('view')==='characters')travel('studio');
 const premium=mountPremium({world,player,travel});
 const room=()=>{
+  if(refuge?.inside)return 'zeptoverse';
   if(premium.contains(player.pos))return 'premium';
   if(player.pos.x>90){
     return Object.keys(destinations).find(key=>{
@@ -117,18 +119,19 @@ const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
 const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});
 const quietFrame=mountQuiet({morning,depths,mobile});
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths});
+refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 const chip=mountChip({morning,modes,player});
-music=musicDirector({playlist:morning.setPlaylistActive,chip:chip.setMusicActive,radio:dream.setMusicActive,depth:depths.setMusicActive});
+music=musicDirector({playlist:morning.setPlaylistActive,chip:chip.setMusicActive,radio:dream.setMusicActive,depth:depths.setMusicActive,sanctuary:refuge.setMusicActive});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.silence()});
 addEventListener('pagehide',()=>music.silence());
-const updateMusic=()=>music.update(chooseMusic({active,visible:!document.hidden,dialog:!!document.querySelector('dialog[open]'),radioPanel:!!$('dream-panel')?.open,phase:morning.phase,blast:morning.eventT>=5,playlist:morning.playlistRequested,radio:dream.radioRequested,depth:depths.where(),pixel:document.body.classList.contains('pixel-dream')&&modes.amount>.05}));
+const updateMusic=()=>music.update(chooseMusic({active,visible:!document.hidden,dialog:!!document.querySelector('dialog[open]'),radioPanel:!!$('dream-panel')?.open,phase:morning.phase,blast:morning.eventT>=5,playlist:morning.playlistRequested,radio:dream.radioRequested,depth:depths.where(),refuge:refuge.inside,pixel:document.body.classList.contains('pixel-dream')&&modes.amount>.05}));
 const lobby=mountLobby({scene,world,player,morning});
-const deck=mountDeck({morning,field,modes,objective:()=>modes.objective(),mobile,pause,enter,player,read:()=>({heard:dentition.heard,key:dentition.key,door019:dentition.door,healed:bloom.healed,lower:depths.arrived})});
+const deck=mountDeck({morning,field,modes,refuge,objective:()=>modes.objective(),mobile,pause,enter,player,read:()=>({heard:dentition.heard,key:dentition.key,door019:dentition.door,healed:bloom.healed,lower:depths.arrived})});
 const sequences=mountSequences({port,modes,morning,dentition,player,mobile});
 const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning.step,slipping:field.slipping,lucid:field.lucid,sight:field.state.sight,bpm:field.state.bpm,res:field.state.resonance,workshopDoor:workshop.door,built:workshop.built,hail:hail.cut,healed:bloom.healed,crystals:crystals.items.length,key:dentition.key,door019:dentition.door,heard:dentition.heard,lower:depths.arrived,exits:depths.exits,ended:depths.ended,place:$('zone')?.textContent||''})});
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo};
+if(new URLSearchParams(location.search).has('debug'))window.__t={refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -141,7 +144,7 @@ addEventListener('blur',()=>{release();looking=null});document.addEventListener(
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);port.resize();if(studioFramed)frameCharacters()});
 document.addEventListener('mousemove',e=>{if(player.locked&&(e.movementX||e.movementY))studioFramed=false});
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving && !driverDoor.busy && !experience.pouring)player.update(dt,avatar.pace);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving && !driverDoor.busy && !experience.pouring)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
   travel('premium');
   camera.position.copy(player.pos);
@@ -149,9 +152,9 @@ if(active&&premium.atEntrance(player.pos)){
 }
 const reduced=$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
-light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
-const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
+light.position.copy(camera.position);const here=room();const zone=here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
+const horror=!refuge.inside&&$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);port.render()}animate();
 $('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});

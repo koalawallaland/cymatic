@@ -33,3 +33,22 @@ export function addSeed(state,name,description,id){
  if(!name||state.custom.length>=100||!/^seed-[a-z0-9-]{1,80}$/i.test(id)||state.custom.some(i=>i.id===id))return state;
  return {...state,custom:[...state.custom,{id,name,description,kind:'echo',symbol:'✧'}],locations:{...state.locations,[id]:'02'}};
 }
+
+// Read on every transaction, so the standalone archive and the game see each
+// other's memory seeds and signatures without overwriting an older snapshot.
+export function archiveRepository(storage) {
+ let fallback=initialState(),persistent=true,pending=false;
+ return {
+  read(){
+   if(pending)return fallback;
+   try{const raw=storage.getItem(STORAGE_KEY);fallback=raw?normalizeState(JSON.parse(raw)):initialState();persistent=true;}catch{persistent=false;}
+   return fallback;
+  },
+  change(mutate){
+   const before=this.read(),next=mutate(before);if(next===before)return false;fallback=normalizeState(next);
+   try{storage.setItem(STORAGE_KEY,JSON.stringify(fallback));pending=false;persistent=true;}catch{pending=true;persistent=false;}
+   return true;
+  },
+  get persistent(){return persistent;}
+ };
+}

@@ -1,6 +1,7 @@
 // Exactly one soundtrack owns playback. Diegetic effects (bells, footsteps, earthquake) are not music.
-export function chooseMusic({active,visible,dialog,radioPanel,phase,blast,playlist,radio,depth,pixel}) {
+export function chooseMusic({active,visible,dialog,radioPanel,phase,blast,playlist,radio,depth,pixel,refuge=false}) {
   if (!visible) return null;
+  if (refuge) return !dialog&&active?'sanctuary':null;
   if (dialog || !active) return radioPanel && radio && phase === 'limbo' && !depth ? 'radio' : null;
   if (phase === 'event' && blast) return null;
   if (phase === 'limbo' && depth) return depth === 'cab' ? null : 'depth';

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
 export const SALVAGE = [
   { x:870.1, z:6.85, name:'Mechanical tray', parts:['Airframe','Motor set ×4','Propeller set ×4'] },
@@ -23,11 +24,15 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(['bloom','pour'].includes(e.detail.fx)) {pour=0;pourFor=e.detail.fx==='pour'?3.5:3;}
     if(e.detail.fx==='take'){resetPour();carrying=true;filled=true;cupLiquid.visible=true;}
   });
-  const storeKey='mw-morning-sidequests-v1'; let saved={caches:[],hhkb:0};
-  try { const raw=JSON.parse(localStorage.getItem(storeKey)||'null'); if(raw) saved={caches:Array.isArray(raw.caches)?raw.caches.filter(i=>Number.isInteger(i)&&i>=0&&i<SALVAGE.length):[],hhkb:Math.max(0,Math.min(HHKB_STEPS.length,Number(raw.hhkb)||0))}; }catch{}
+  const storeKey='mw-morning-sidequests-v1'; let saved={caches:[],hhkb:0,stowed:[]};
+  try { const raw=JSON.parse(localStorage.getItem(storeKey)||'null'); if(raw) saved={caches:Array.isArray(raw.caches)?raw.caches.filter(i=>Number.isInteger(i)&&i>=0&&i<SALVAGE.length):[],hhkb:Math.max(0,Math.min(HHKB_STEPS.length,Number(raw.hhkb)||0)),stowed:Array.isArray(raw.stowed)?raw.stowed:[]}; }catch{}
   const collected=new Set(saved.caches); let hhkb=Math.floor(saved.hhkb);
-  const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify({caches:[...collected],hhkb}));}catch{}};
   const inventory=()=>SALVAGE.flatMap((s,i)=>collected.has(i)?s.parts:[]);
+  let stowed=normalizeStowed(inventory(),saved.stowed);
+  const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify({caches:[...collected],hhkb,stowed}));return true;}catch{return false;}};
+  const moveArchive=(id,dest)=>{if(!id.startsWith('drone:'))return false;const next=moveOwned(inventory(),stowed,id.slice(6),dest);if(!next)return false;const old=stowed;stowed=next;if(!save()){stowed=old;return false;}return true;};
+  const archiveItems=()=>inventory().map(name=>({id:'drone:'+name,name,kind:'material',symbol:'▧',description:'Eyes Above · recovered module',location:stowed.includes(name)?'01':'satchel'}));
+
   const make=(geo,color,x,y,z,parent,emissive=false)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.65,...(emissive?{emissive:color,emissiveIntensity:.8}:{})}));m.position.set(x,y,z);parent.add(m);return m;};
   const caches=SALVAGE.map((s,i)=>{
     const g=new T.Group();g.name='Drone salvage: '+s.name;g.position.set(s.x,.18,s.z);scene.add(g);g.visible=false;
@@ -79,7 +84,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}
     if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};}
     if(id==='hhkb'){content.innerHTML='<article><small>OPTIONAL SIDE QUEST · HHKB</small><h3>'+ (hhkb===HHKB_STEPS.length?'Keyboard ready':'Build your keyboard')+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><ol>'+HHKB_STEPS.map((s,i)=>'<li>'+(i<hhkb?'✓ ':'')+s+'</li>').join('')+'</ol><button id="hhkb-next" '+(hhkb===HHKB_STEPS.length?'disabled':'')+'>'+(HHKB_STEPS[hhkb]||'Build complete')+'</button></article><p>Take your time; this is not required to finish the morning.</p>';if(hhkb===HHKB_STEPS.length-1){const test=document.createElement('input');test.placeholder='Type HELLO';test.setAttribute('aria-label','Keyboard test: type HELLO');test.style.cssText='color:#f7e9ed;background:#191620;border:1px solid #72667e;border-radius:8px;padding:9px;margin:0 6px 8px 0';content.querySelector('article').insertBefore(test,q('hhkb-next'));q('hhkb-next').disabled=true;test.oninput=()=>{q('hhkb-next').disabled=test.value.trim().toUpperCase()!=='HELLO';};}q('hhkb-next').onclick=()=>{if(hhkb<HHKB_STEPS.length){hhkb++;save();show('hhkb');}};}
-    if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?'✓ ':'□ ')+p+'</li>').join('')+'</ul><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':'Look for three recycling trays along Boba’s morning walk.')+'</p></article>';}
+    if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?(stowed.includes(p)?'◇ Vault · ':'✓ Satchel · '):'□ ')+p+'</li>').join('')+'</ul><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':'Look for three recycling trays along Boba’s morning walk.')+'</p></article>';}
     content.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
   }
   function open(id='pc'){if(!player.seat?.desk||morning.phase!=='day'||dlg.open)return;pause();q('intro').hidden=true;dlg.showModal();show(id);}
@@ -97,7 +102,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   mugAction.onpointerdown=e=>{if(e.pointerType==='touch'){e.preventDefault();sip();}};
   mugAction.onclick=sip;
   addEventListener('keydown',e=>{if(e.repeat||dlg.open||document.querySelector('dialog[open]')||e.target.matches?.('input,textarea,select'))return;if(e.code==='KeyU'&&filled&&(!actions.hidden||!mugAction.hidden)){carrying=true;sip();}if(actions.hidden||!player.seat?.desk)return;if(e.code==='KeyR')living.scoot();if(e.code==='KeyO')open();if(e.code==='KeyH')putCup();});
-  return {get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,
+  return {get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,
     beforeAvatar(dt,active){
       const day=morning.phase==='day', home=Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
       const desk=!!player.seat?.desk&&day&&active;actions.hidden=!desk;

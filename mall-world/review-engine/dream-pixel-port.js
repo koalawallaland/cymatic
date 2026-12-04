@@ -4,7 +4,7 @@
 // a visual-novel dialogue box behind speak(who, lines), and the two toggles (Pixel dream look, Drones).
 import { createPixelDream } from './pd-pixel.js?v=soft-memory1';
 import { mountPortraits } from './pd-portraits.js';
-import { mountDrones } from './pd-drones.js';
+import { mountDrones } from './pd-drones.js?v=refuge1';
 import { mountMission } from './pd-mission.js';
 import { mountMycelium } from './pd-mycelium.js';
 import { KOALA, spriteCanvas } from './pd-sprites.js';
@@ -76,11 +76,11 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
     speak, drones, mission, pixel,
     resize() { pixel.resize(); },
     update(active, dt, time) {
-      const limbo = getPhase() === 'limbo';                       // none of this belongs to the normal morning
+      const limbo = getPhase() === 'limbo'&&!document.body.classList.contains('mw-refuge');                       // none of this belongs to the normal morning
       $('pd-dock').hidden = !limbo; drones.setEnemies(limbo && dronesBox.checked && !document.body.classList.contains('mw-quiet'));
       drones.update(active && limbo, dt, time); mission.update(active && limbo, dt, time); myc.update(active && limbo, dt, time);
     },
-    applyCamera() { drones.applyCamera(); },
+    applyCamera() { if(document.body.classList.contains('mw-refuge'))drones.resetCamera();else drones.applyCamera(); },
     render() { pixel.render(); },
   };
 }

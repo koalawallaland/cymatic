@@ -3,6 +3,7 @@ import { material, mesh } from '@mall/dream-models';
 import { destinations } from '@mall/dream-map';
 
 const memories = {
+  zeptoverse:['A room between worlds','Nothing follows you into the refuge.'],
   atrium:['Offline','The stream ended an hour ago. The chair is still warm.'],
   premium:['Complimentary sanitation','The fixtures worked in every wing. By the end, I was the only thing with a privacy setting.'],
   hotel:['Do not disturb','Someone put the cup down on the other side of the door. It was already cold.'],
@@ -253,7 +254,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     sync();
   }
   function open(){
-    if(panel.open||hud.hidden)return;
+    if(panel.open||hud.hidden||room()==='zeptoverse')return;
     pause();
     showRoom();
     panel.showModal();
@@ -273,16 +274,16 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     setMusicActive, get radioRequested(){return enabled;},
     suspend(){if(panel.open)dismiss(false);},
     update(dt,camera,active,horror,premiumRisk){
-      const here=room();
+      const here=room(),sanctuary=here==='zeptoverse';
       const quiet=motion.matches||document.querySelector('#dream-quiet').checked;
-      hud.hidden=!active;
+      hud.hidden=!active||sanctuary;
       if(active){
         elapsed+=dt;
         const safety=elapsed<closedUntil;
         const refuge=['atrium','ahwahnee','shrine'].includes(here);
         const risk=here==='premium'?premiumRisk:here==='pools'||here==='aircraft'?1.85:1.12;
         const pursuit=shadow.visible&&shadow.position.distanceTo(camera.position)<3?.8:0;
-        insanity=clamp(insanity+dt*(safety?-.48:refuge?-.52:risk*(horror?1.37:1)+pursuit),0,100);
+        insanity=clamp(insanity+dt*(sanctuary?-3.8:safety?-.48:refuge?-.52:risk*(horror?1.37:1)+pursuit),0,100);
         if(here!==seenRoom){record(here);seenRoom=here;}
       }
       const amount=insanity/100;
@@ -293,11 +294,11 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
       scene.fog.color.copy(here==='premium'?premiumTint:horizon);
       scene.fog.near=horror?25-amount*23:34-amount*10;
       scene.fog.far=horror?108-amount*91:130-amount*27;
-      renderer.domElement.style.filter=horror
+      renderer.domElement.style.filter=sanctuary?'none':horror
         ?`saturate(${1-amount*.45}) contrast(${1+amount*.25})`
         :`saturate(${1+amount*.48}) hue-rotate(${quiet?0:amount*12*Math.sin(elapsed*.32)}deg)`;
-      world.setNightmare(horror&&insanity>=64);
-      const canFollow=elapsed>=closedUntil&&here!=='atrium'&&here!=='shrine'&&here!=='ahwahnee';
+      world.setNightmare(!sanctuary&&horror&&insanity>=64);
+      const canFollow=!sanctuary&&elapsed>=closedUntil&&here!=='atrium'&&here!=='shrine'&&here!=='ahwahnee';
       camera.getWorldDirection(behind);
       behind.y=0;
       behind.normalize().negate();

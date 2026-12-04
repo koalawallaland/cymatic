@@ -66,13 +66,14 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
   const apply = on => {
     if (on === pixelOn) return; pixelOn = on;
     if (pixelBox) { pixelBox.checked = on; pixelBox.dispatchEvent(new Event('change')); }
-    if (!reduced()) { document.body.classList.add('mode-glitch'); setTimeout(() => document.body.classList.remove('mode-glitch'), 520); }
-    try { const s = morning.sound; s.tone(on ? 439 : 110, s.now + .001, .22, .05, 'square'); s.tone(on ? 110 : 439, s.now + .08, .22, .04, 'square'); } catch {}
+    if (!reduced()&&!document.body.classList.contains('mw-refuge')) { document.body.classList.add('mode-glitch'); setTimeout(() => document.body.classList.remove('mode-glitch'), 520); }
+    try { if(document.body.classList.contains('mw-refuge'))return;const s = morning.sound; s.tone(on ? 439 : 110, s.now + .001, .22, .05, 'square'); s.tone(on ? 110 : 439, s.now + .08, .22, .04, 'square'); } catch {}
   };
 
   const where = () => ($('zone')?.textContent || '');
   const objective = () => {
     const ph = morning.phase, st = morning.step;
+    if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
     if (ph === 'day') return OBJECTIVES.day; if (ph === 'event') return OBJECTIVES.event;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
     if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;
@@ -111,6 +112,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
         else amt = 1 - Math.max(0, ...(bloom.patches ?? []).map(q => q.p || 0));                     // limbo is remembered until the ground resolves it
         want = amt >= .5;
       }
+      if(document.body.classList.contains('mw-refuge')&&setting==='cycle'){want=false;amt=0;}
       apply(want);
       if (port.pixel) { port.pixel.amount = amt; port.pixel.enabled = amt > 0; document.body.classList.toggle('pixel-dream', amt > 0); }
       const text = objective(); if (objText.textContent !== text) objText.textContent = text; card.hidden = !text;

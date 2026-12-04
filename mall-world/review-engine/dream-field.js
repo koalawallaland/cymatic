@@ -140,11 +140,12 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
 
   return {
     state, post, fire, get slipping() { return slip > 0; }, get lucid() { return lucid; }, goLucid, forceSlip() { slipAt = 0; }, calm() { st.tension = clamp(st.tension - 20, 0, 100); st.anchor = clamp(st.anchor + 15, 0, 100); save(); },
-    update(dt, time, active, home, quiet) {
+    update(dt, time, active, home, quiet, refuge=false) {
       const phase = morning.phase, step = morning.step, eT = morning.eventT;
       // ----- stats -----
       if (active) {
-        if (phase === 'day') st.tension = Math.max(0, st.tension - dt * 4);
+        if (refuge) { st.tension=clamp(st.tension-dt*5,0,100);st.anchor=clamp(st.anchor+dt*3.5,0,100); }
+        else if (phase === 'day') st.tension = Math.max(0, st.tension - dt * 4);
         else if (phase === 'event') st.tension = clamp(Math.max(st.tension, eT > 5 ? 70 : eT > 1.5 ? 35 : 5), 0, 100);
         else { const target = clamp((home ? 30 : 48) - (step === 'powered' ? 18 : 0) - st.anchor * .2, 4, 100); st.tension += clamp(target - st.tension, -dt * 2, dt * 2); st.anchor = Math.max(0, st.anchor - dt * (home ? .03 : .08)); }
         const res = phase === 'limbo' ? clamp(((window.MallWorldState?.gear ?? {}).resonance ?? 0) + (step === 'contact' ? 0 : 20) + morning.got.length * 12 + (step === 'powered' ? 14 : 0) + st.taps * 2 + (getBuilt() ? 20 : 0), 0, 100) : 0;
@@ -152,7 +153,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
         if ((saveT += dt) > 5) { saveT = 0; save(); }
       }
       if (active && player) {                                          // the body: slow at rest, racing on standing or running, greying out past a point
-        const speed = Math.hypot(player.vel.x, player.vel.z), moving = speed > .5;
+        const speed = refuge?0:Math.hypot(player.vel.x, player.vel.z), moving = speed > .5;
         if (!moving) still += dt; else { if (still > 4) surge = 1; still = 0; }
         surge = Math.max(0, surge - dt / 7); exert = clamp(exert + dt * (speed > 4.5 ? .1 : -.15), 0, 1);      // a long run does it too
         const target = 48 + Math.min(1, speed / 7) * 62 + surge * 46 + exert * 34 + st.tension * .18 - Math.min(12, st.anchor * .1);
@@ -170,7 +171,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
       if (active) {
         if (!said) { said = true; if (phase === 'day') fire('start'); else { fired.add('limbo'); listeners = 3; } }
         if (phase === 'event') { if (eT > 2) fire('quake'); if (eT > 5.6) fire('blast'); if (eT > 7.4) { fire('lost'); listeners = 0; } }
-        if (phase === 'limbo') {
+        if (phase === 'limbo'&&!refuge) {
           if (wasPhase !== 'limbo') { listeners = 0; nextAt = time + 6; }
           fire('limbo'); if (fired.has('limbo') && queue.length === 0 && listeners < 3) listeners = 3;
           if (!morning.alertOpen) fire(step);
@@ -184,7 +185,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
           else if ((slipAt -= dt * (1 + Math.min(st.lucids ?? 0, 4) * .25)) < 0) {   // Astra, 2 Dec: slips follow lucidity, not Insanity. The more often you have stayed, the more often they come slip = 5; slipAt = 80 + Math.random() * 70; slipEl.style.opacity = quiet ? 0 : 1;
             const [who, text] = FIELD_COPY.chat.start[slips % FIELD_COPY.chat.start.length]; post(who, text, SLIP_STAMPS[slips++ % SLIP_STAMPS.length]); }
         } else if (slip > 0) { slip = 0; slipEl.style.opacity = 0; lucidBtn.hidden = true; lucid = false; }
-        if (queue.length && time > nextAt) { const [who, text] = queue.shift(); post(who, text); nextAt = time + 1.1 + Math.random() * 1.6; }
+        if (!refuge && queue.length && time > nextAt) { const [who, text] = queue.shift(); post(who, text); nextAt = time + 1.1 + Math.random() * 1.6; }
       }
       win.classList.toggle('limbo', phase === 'limbo'); count.textContent = phase === 'limbo' ? `listeners ${listeners}` : phase === 'event' && eT > 7.4 ? 'offline' : `♥ ${listeners}`;
       // ----- the room's small things, only when you are there -----
@@ -196,7 +197,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
         if (phase === 'limbo' && !quiet) { stareAt -= .11; if (stareAt < 0) { stare = 2.2; stareAt = 15 + Math.random() * 12; } if (stare > 0) stare -= .11; } else stare = 0;
         drawCartoon(time, mode);
       }
-      if (active && !quiet && (motifAt -= dt) < 0) { motifAt = phase === 'day' ? 16 : 34; if (phase === 'day' || (phase === 'limbo' && !morning.alertOpen)) motif(phase === 'day' ? .012 : .02); }
+      if (active && !refuge && !quiet && (motifAt -= dt) < 0) { motifAt = phase === 'day' ? 16 : 34; if (phase === 'day' || (phase === 'limbo' && !morning.alertOpen)) motif(phase === 'day' ? .012 : .02); }
     },
   };
 }
