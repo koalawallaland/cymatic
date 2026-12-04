@@ -28,7 +28,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=coffee-walk2';
+import {mountMorningExperience} from './dream-morning-experience.js?v=quest-log1';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2471';
 import {mountAquarium} from './dream-aquarium.js?v=shrine1';
 import {mountLobby} from './dream-lobby.js?v=live33';   // relative, like dream-chip   // relative, so a stale import map can never break the page
@@ -101,7 +101,7 @@ const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
 const living=mountLiving({scene,player,morning,mobile});
 const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
-const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter});
+const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive:()=>active});
 if (new URLSearchParams(location.search).get('playtest') === 'driver-door') {
   player.pos.set(STREET.carSpot[0] + .5, EYE, STREET.carSpot[1] + 3.3);
   player.vel.set(0,0,0); player.yaw = .12; player.pitch = 0;
@@ -119,7 +119,7 @@ const hail=mountHail({scene,player,morning,bloom,mobile});
 const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,field,pause,enter});
 const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
 const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});
-const quietFrame=mountQuiet({morning,depths,mobile});
+const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests});
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths});
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 aquarium=mountAquarium({scene,world,player,morning,pause,enter,getActive:()=>active,blocked:()=>refuge.inside||coast.driving||!!depths.where()||depths.riding||depths.falling,onArrival:()=>{studioFramed=false;}});

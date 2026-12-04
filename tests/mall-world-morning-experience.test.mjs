@@ -35,3 +35,16 @@ test('drone materials are optional collectible modules; HHKB stays outside requi
   const taskList=readFileSync(new URL('../mall-world/review-engine/dream-morning.js',import.meta.url),'utf8').split('const TASKS = [')[1].split('];')[0];
   assert.ok(!/hhkb|drone|salvage/i.test(taskList));
 });
+
+test('Eyes Above salvage stays available after returning home and in a resumed Limbo save',()=>{
+  const src=readFileSync(new URL('../mall-world/review-engine/dream-morning-experience.js',import.meta.url),'utf8');
+  const data=src.slice(src.indexOf('export const SALVAGE'),src.indexOf('export function mountMorningExperience')).replaceAll('export const','const');
+  const available=Function(data+'return salvageAvailable')();
+  assert.equal(available({phase:'day',walkStage:0,done:[]}),false);
+  assert.equal(available({phase:'day',walkStage:1,done:[]}),true);
+  assert.equal(available({phase:'day',walkStage:2,done:[]}),true);
+  assert.equal(available({phase:'day',walkStage:0,done:['door']}),true);
+  assert.equal(available({phase:'event',walkStage:0,done:['door']}),false);
+  assert.equal(available({phase:'limbo',walkStage:0,done:[]}),true);
+  assert.equal(src.match(/salvageAvailable\(morning\)/g)?.length,3,'world meshes, interaction hooks and quest log share one availability rule');
+});

@@ -8,8 +8,12 @@ export const SALVAGE = [
 ];
 export const HHKB_STEPS = ['Prepare the case','Fit the plate and PCB','Seat the domes and sliders','Close the housing','Fit the keycaps','Run the key test'];
 const TOTAL = SALVAGE.flatMap(s=>s.parts);
+// A completed walk unlocks the street permanently; Limbo saves resume after
+// the morning. Neither a phase change nor returning home discards salvage.
+export const salvageAvailable = ({phase,walkStage,done}) =>
+  phase==='limbo'||(phase==='day'&&(!!walkStage||done.includes('door')));
 
-export function mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter}) {
+export function mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive=()=>true}) {
   const {kettle,mug} = morning.apartment, kettleHome=kettle.position.clone(), mugHome=mug.position.clone();
   const target=new T.Vector3(), handle=new T.Vector3(), tip=new T.Vector3(), grip=new T.Vector3(), mid=new T.Vector3(), up=new T.Vector3(0,1,0);
   const water=new T.Mesh(new T.CylinderGeometry(.006,.009,1,8),new T.MeshBasicMaterial({color:0xc8e6f1,transparent:true,opacity:.75})); scene.add(water); water.visible=false;
@@ -43,7 +47,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     return {g,halo};
   });
   morning.hooks.push(({dist})=>{
-    if(morning.phase!=='day'||!morning.walkStage)return null;
+    if(!salvageAvailable(morning))return null;
     const i=SALVAGE.findIndex((s,i)=>!collected.has(i)&&dist(s.x,s.z)<1.45);
     if(i<0)return null;
     return {label:'Collect · '+SALVAGE[i].name,run(){collected.add(i);save();morning.say('Eyes Above · '+inventory().length+'/'+TOTAL.length+' modules recovered. '+SALVAGE[i].parts.join(' · '),6);const a=morning.sound;a.tone(660,a.now+.02,.2,.035);a.tone(880,a.now+.18,.3,.025);}};
@@ -64,32 +68,64 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     #desk-terminal button[aria-pressed=true]{background:#d9c1eb;color:#211e2a}
     #desk-terminal button:disabled{opacity:.5;cursor:default}#desk-terminal article{background:#2d2838;border-radius:10px;padding:12px;margin:12px 0}
     #desk-terminal textarea{width:100%;box-sizing:border-box;color:#f7e9ed;background:#191620;border:1px solid #72667e;padding:8px;border-radius:8px;min-height:65px;font:inherit}
-    #desk-terminal progress{width:100%;accent-color:#d7b9ef}#desk-terminal ul{padding-left:20px}
+    #desk-terminal .quest-done{color:#c5dba4}#desk-terminal .quest-actions{display:flex;gap:8px;flex-wrap:wrap}#desk-terminal progress{width:100%;accent-color:#d7b9ef}#desk-terminal ul{padding-left:20px}
   `;document.head.append(css);
   const el=(tag,id)=>{const e=document.createElement(tag);e.id=id;document.body.append(e);return e;};
   const actions=el('div','desk-actions'), walkHud=el('div','walk-salvage'), mugAction=el('button','mug-action'), dlg=el('dialog','desk-terminal');
   actions.hidden=walkHud.hidden=mugAction.hidden=true;
   actions.innerHTML='<button id="desk-scoot">Scoot chair in · R</button><button id="desk-computer">Use computer · O</button><button id="desk-cup">Put mug down · H</button><button id="desk-sip">Sip coffee · U</button>';
-  dlg.innerHTML='<header><div><small>KOALAWALLALAND / WORKSTATION</small><h2>Morning desktop</h2></div><button id="desk-close">Back to room</button></header><nav aria-label="Desktop apps"></nav><section id="desk-content" aria-live="polite"></section>';
-  const tabs=[['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
-  let tab='pc', note='';try{note=localStorage.getItem('mw-desk-note')||''}catch{}
-  const q=id=>document.getElementById(id);
+  dlg.innerHTML='<header><div><small>KOALAWALLALAND / WORKSTATION</small><h2 id="desk-title">Morning desktop</h2></div><button id="desk-close">Back to room</button></header><nav aria-label="Desktop apps"></nav><section id="desk-content" aria-live="polite"></section>';
+  dlg.setAttribute('aria-labelledby','desk-title');
+  const tabs=[['quests','Quest log'],['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
+  let tab='pc', note='', questMode=false, resumeOnClose=true;try{note=localStorage.getItem('mw-desk-note')||''}catch{}
+  const q=id=>document.getElementById(id), isPreview=!!q('preview-end');
   const nav=dlg.querySelector('nav'), content=q('desk-content');
   for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>show(id);nav.append(b);}
+  const canBuild=()=>!!player.seat?.desk&&['day','limbo'].includes(morning.phase);
   function show(id){
+    if((isPreview&&id==='quests')||(questMode&&!['quests','drone','hhkb'].includes(id)))return;
     tab=id; for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));
     if(['pc','news','sculpts'].includes(id))morning.completeDesk(id);
+    if(id==='quests'){
+      const day=morning.phase==='day', limbo=morning.phase==='limbo';
+      const got=inventory(), tasks=morning.tasks;
+      const status=day?'<ol>'+tasks.map(t=>'<li class="'+(t.done?'quest-done':'')+'">'+(t.done?'✓ ':t.ready?'○ ':'· ')+t.label+'</li>').join('')+'</ol>'
+        :limbo?'<ul>'+[...q('sig-body').querySelectorAll('li')].map(li=>'<li></li>').join('')+'</ul>':'<p>Stay with Boba while the event unfolds.</p>';
+      content.innerHTML='<article><small>MAIN QUEST</small><h3>'+(day?'Morning routine':limbo?'The signal · restore power':'The event')+'</h3><p id="quest-current"></p>'+status+'</article>'
+        +'<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone modules · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':salvageAvailable(morning)?'Return to the street outside the condo; the uncollected trays are still there.':'Start Boba’s walk to find the three sidewalk trays.')+'</p><button data-go="drone">Drone inventory &amp; locations</button></article>'
+        +'<article><small>OPTIONAL SIDE QUEST</small><h3>HHKB build · '+hhkb+'/'+HHKB_STEPS.length+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><p>'+(canBuild()?'Continue your keyboard at the desk.':'Sit at your home desk to build or continue your keyboard.')+'</p><button data-go="hhkb">'+(canBuild()?'Continue build':'View build checklist')+'</button></article>'
+        +'<article><small>MALL EXPLORATION · LIMBO</small><h3>Dew Engine &amp; drone companions</h3><p id="quest-dew"></p><ul id="quest-dew-parts"></ul><p>Find the scout in the Atrium, the hauler in the Hotel and the jammer in Toilet World. Befriend nearby drones with F or tap the prompt. X opens drone cameras; G jams with the jammer.</p><button id="quest-controls">Show full controls</button><p><small>Full controls also restore patrol drones if enabled in settings.</small></p></article>';
+      q('quest-current').textContent=q('objective')?.textContent.trim()||'';
+      if(limbo){
+        const source=q('sig-body').querySelectorAll('li');
+        content.querySelectorAll('article:first-child li').forEach((li,i)=>li.textContent=source[i]?.textContent||'');
+        q('quest-dew').textContent=q('mission-sub')?.textContent||'Find parts and install them at the Atrium bench.';
+        for(const item of q('mission-list')?.children||[]){const li=document.createElement('li');li.textContent=item.textContent;q('quest-dew-parts').append(li);}
+      }else q('quest-dew').textContent='Available in Limbo. Rebuild the Dew Engine at the Atrium bench.';
+      q('quest-controls').onclick=()=>{const menu=q('quiet-menu');if(menu&&document.body.classList.contains('mw-quiet'))menu.click();close();};
+    }
     if(id==='pc')content.innerHTML='<article><small>INBOX · THIS MORNING</small><h3>Studio render finished</h3><p>The overnight render is ready for review.</p></article><article><h3>Project check-in</h3><p>Review the sculpt notes, then get breakfast.</p></article><button data-go="sculpts">Open projects</button>';
     if(id==='news')content.innerHTML='<article><small>LOCAL BRIEFING · FICTIONAL IN-GAME NEWS</small><h3>Small offshore seismic swarm</h3><p>No shaking reported. Scheduled utility maintenance continues downtown.</p></article><article><h3>Marine layer lingers</h3><p>Cool sidewalks this morning.</p></article>';
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}
     if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article><article><small>CRYNET / LOCAL RADIO</small><h3>Shelter radio</h3><p>Someone is still listening under Wilshire.</p><a href="./broadcast/" data-crynet-broadcast>Open shelter radio</a></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};}
-    if(id==='hhkb'){content.innerHTML='<article><small>OPTIONAL SIDE QUEST · HHKB</small><h3>'+ (hhkb===HHKB_STEPS.length?'Keyboard ready':'Build your keyboard')+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><ol>'+HHKB_STEPS.map((s,i)=>'<li>'+(i<hhkb?'✓ ':'')+s+'</li>').join('')+'</ol><button id="hhkb-next" '+(hhkb===HHKB_STEPS.length?'disabled':'')+'>'+(HHKB_STEPS[hhkb]||'Build complete')+'</button></article><p>Take your time; this is not required to finish the morning.</p>';if(hhkb===HHKB_STEPS.length-1){const test=document.createElement('input');test.placeholder='Type HELLO';test.setAttribute('aria-label','Keyboard test: type HELLO');test.style.cssText='color:#f7e9ed;background:#191620;border:1px solid #72667e;border-radius:8px;padding:9px;margin:0 6px 8px 0';content.querySelector('article').insertBefore(test,q('hhkb-next'));q('hhkb-next').disabled=true;test.oninput=()=>{q('hhkb-next').disabled=test.value.trim().toUpperCase()!=='HELLO';};}q('hhkb-next').onclick=()=>{if(hhkb<HHKB_STEPS.length){hhkb++;save();show('hhkb');}};}
-    if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?(stowed.includes(p)?'◇ Vault · ':'✓ Satchel · '):'□ ')+p+'</li>').join('')+'</ul><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':'Look for three recycling trays along Boba’s morning walk.')+'</p></article>';}
+    if(id==='hhkb'){content.innerHTML='<article><small>OPTIONAL SIDE QUEST · HHKB</small><h3>'+ (hhkb===HHKB_STEPS.length?'Keyboard ready':'Build your keyboard')+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><ol>'+HHKB_STEPS.map((s,i)=>'<li>'+(i<hhkb?'✓ ':'')+s+'</li>').join('')+'</ol><button id="hhkb-next" '+(hhkb===HHKB_STEPS.length||!canBuild()?'disabled':'')+'>'+(HHKB_STEPS[hhkb]||'Build complete')+'</button></article><p>'+(canBuild()?'Take your time; this is not required to finish the morning.':'Sit at your home desk to continue the build.')+'</p>';if(hhkb===HHKB_STEPS.length-1&&canBuild()){const test=document.createElement('input');test.placeholder='Type HELLO';test.setAttribute('aria-label','Keyboard test: type HELLO');test.style.cssText='color:#f7e9ed;background:#191620;border:1px solid #72667e;border-radius:8px;padding:9px;margin:0 6px 8px 0';content.querySelector('article').insertBefore(test,q('hhkb-next'));q('hhkb-next').disabled=true;test.oninput=()=>{q('hhkb-next').disabled=test.value.trim().toUpperCase()!=='HELLO';};}q('hhkb-next').onclick=()=>{if(canBuild()&&hhkb<HHKB_STEPS.length){hhkb++;save();show('hhkb');}};}
+    if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?(stowed.includes(p)?'◇ Vault · ':'✓ Satchel · '):'□ ')+p+'</li>').join('')+'</ul><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':'Look for three recycling trays on the sidewalk outside your condo. You can return after Boba’s walk, including in Limbo.')+'</p><ol>'+SALVAGE.map((s,i)=>'<li class="'+(collected.has(i)?'quest-done':'')+'">'+(collected.has(i)?'✓ ':'○ ')+s.name+' · '+s.parts.join(', ')+'</li>').join('')+'</ol></article>';}
     content.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
   }
-  function open(id='pc'){if(!player.seat?.desk||morning.phase!=='day'||dlg.open)return;pause();q('intro').hidden=true;dlg.showModal();show(id);}
-  function close(){if(!dlg.open)return;dlg.close();enter();}
+  function launch(id,journal){
+    if((journal&&isPreview)||document.querySelector('dialog[open],#preview-end:not([hidden])'))return;
+    questMode=journal;resumeOnClose=getActive();pause();q('intro').hidden=true;
+    dlg.querySelector('header small').textContent=journal?'MALL WORLD / JOURNAL':'KOALAWALLALAND / WORKSTATION';
+    dlg.querySelector('h2').textContent=journal?'Quest log':'Morning desktop';
+    q('desk-close').textContent=journal?'Return to world':'Back to room';
+    for(const b of nav.children)b.hidden=(isPreview&&b.dataset.tab==='quests')||(journal&&!['quests','hhkb','drone'].includes(b.dataset.tab));
+    dlg.showModal();show(id);
+  }
+  function open(id='pc'){if(!player.seat?.desk||morning.phase!=='day')return;launch(id,false);}
+  function openQuests(){launch('quests',true);}
+  function close(){if(!dlg.open)return;dlg.close();if(resumeOnClose)enter();else q('intro').hidden=false;}
   q('desk-close').onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
+  if(!isPreview){const journalButton=document.createElement('button');journalButton.type='button';journalButton.id='pause-quests';journalButton.textContent='Quest log';journalButton.onclick=openQuests;q('enter').after(journalButton);}
   morning.deskOpen=open;
   q('desk-scoot').onclick=()=>living.scoot();
   q('desk-computer').onclick=()=>open();
@@ -101,15 +137,17 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   // Keep the joystick's captured pointer down. A second finger may not generate a click.
   mugAction.onpointerdown=e=>{if(e.pointerType==='touch'){e.preventDefault();sip();}};
   mugAction.onclick=sip;
-  addEventListener('keydown',e=>{if(e.repeat||dlg.open||document.querySelector('dialog[open]')||e.target.matches?.('input,textarea,select'))return;if(e.code==='KeyU'&&filled&&(!actions.hidden||!mugAction.hidden)){carrying=true;sip();}if(actions.hidden||!player.seat?.desk)return;if(e.code==='KeyR')living.scoot();if(e.code==='KeyO')open();if(e.code==='KeyH')putCup();});
-  return {get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,
+  addEventListener('keydown',e=>{if(e.repeat||dlg.open||document.querySelector('dialog[open]')||e.target.matches?.('input,textarea,select'))return;if(e.code==='KeyQ'){e.preventDefault();openQuests();return;}if(e.code==='KeyU'&&filled&&(!actions.hidden||!mugAction.hidden)){carrying=true;sip();}if(actions.hidden||!player.seat?.desk)return;if(e.code==='KeyR')living.scoot();if(e.code==='KeyO')open();if(e.code==='KeyH')putCup();});
+  return {get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,openQuests,
     beforeAvatar(dt,active){
       const day=morning.phase==='day', home=Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
       const desk=!!player.seat?.desk&&day&&active;actions.hidden=!desk;
       q('desk-scoot').textContent=living.scooted?'Scoot chair out · R':'Scoot chair in · R';q('desk-cup').hidden=q('desk-sip').hidden=!filled;
       q('desk-cup').textContent=carrying?'Put mug down · H':'Pick up mug · H';mugAction.hidden=!(carrying&&day&&active&&!desk);
-      walkHud.hidden=!(morning.walkStage&&day&&active&&player.pos.x<1000);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
-      caches.forEach(({g,halo},i)=>{g.visible=day&&!!morning.walkStage&&!collected.has(i);if(g.visible)halo.rotation.z+=dt;});
+      const salvage=salvageAvailable(morning);
+      const onStreet=player.pos.x>864&&player.pos.x<886&&player.pos.z>5.4&&player.pos.z<11;
+      walkHud.hidden=!(salvage&&active&&onStreet&&collected.size<SALVAGE.length);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
+      caches.forEach(({g,halo},i)=>{g.visible=salvage&&!collected.has(i);if(g.visible)halo.rotation.z+=dt;});
       if(!day&&carrying)putCup();
       // The brew timer belongs to morning.stepWait; walking away only cancels
       // this optional animation, never the completed action or the mug.
