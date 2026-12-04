@@ -78,7 +78,7 @@
 }
 
 /* Planetary ECG dock: does not remove or resize the live map. */
-.ecg-dock-heart{display:inline-block;transform-origin:center;animation:ecg-dock-beat 1.25s ease-in-out 3;color:#ff9dac}@keyframes ecg-dock-beat{0%,100%{transform:scale(.94);opacity:.76}12%{transform:scale(1.12);opacity:1}24%{transform:scale(.96);opacity:.82}36%{transform:scale(1.06);opacity:1}53%,85%{transform:scale(.94);opacity:.76}}@media(prefers-reduced-motion:reduce){.ecg-dock-heart{animation:none}}
+.ecg-dock-heart{display:inline-block;transform-origin:center;color:#82989b}.ecg-dock-heart[data-pulse-ready="true"]{color:#ff9dac;animation:ecg-dock-beat var(--earth-period,1.25s) ease-in-out 3}@keyframes ecg-dock-beat{0%,100%{transform:scale(.94);opacity:.76}18%{transform:scale(1.12);opacity:1}52%,85%{transform:scale(.94);opacity:.76}}@media(prefers-reduced-motion:reduce){.ecg-dock-heart{animation:none}}
 #ecg-map-meter{color:inherit;text-decoration:none;cursor:pointer;background:linear-gradient(110deg,#102a2c,#10212b)}
 #ecg-map-meter:hover{background:#193c40}
 #ecg-map-meter b{font-size:16px;white-space:nowrap}
@@ -121,7 +121,7 @@
 </aside></main><footer class="footer"><span>PUBLIC OBSERVATIONS ONLY · No UAP detection, earthquake prediction, or inferred base coordinates.</span><span id="clock">—</span></footer>
 </div>
 <dialog id="ecg-dialog" aria-label="Planetary ECG"><div class="ecg-dialog-head"><b>♡ PLANETARY ECG</b><a href="planetary-ecg.html" target="_blank" rel="noopener">Full instrument</a><button id="ecg-close" type="button" aria-label="Close planetary ECG">Close ×</button></div><iframe id="ecg-frame" src="about:blank" title="Planetary ECG live data instrument"></iframe></dialog>
-<script src="planetary-ecg.js?v=2-glance" defer></script>
+<script src="planetary-ecg.js?v=3-measured-pulse" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js?v=20261129-quiet-dock" defer></script>
 </body></html>
