@@ -1,7 +1,12 @@
 // dream-boba.js — Boba, KT's Samoyed, as a small posable rig. Shape refined from KT's own Tripo turnaround videos
 // (3 Dec 2026, used as reference only): a long, deep body under a thick ruff, a fox-like wedge face, small upright
 // triangle ears, black nose and dark almond eyes, feathered legs, and a big plume tail curled forward over the back
-// and lying to one side. Head is at local -z. Built from simple shapes; no model files.
+// and lying to one side. Head is at local -z. Built from simple shapes.
+//
+// KT's Meshy Boba (3 Dec 2026): models/boba.glb, made by KT in Meshy from her photo of him and cut down for phones
+// (4.9M -> 29k triangles, 1024px textures, 1.6 MB). When it loads, it replaces the shapes and is bent by region in
+// the vertex shader (legs at the hips, head at the neck, tail at its root) so the same poses still drive him. If it
+// cannot load, the shapes stay. Credit: model created with Meshy (CC BY 4.0 if made on the free plan) — see LICENSE.
 //
 // Poses blend smoothly toward targets that dream-morning sets: sit, lie, sniff (head down), look (head turn, radians),
 // ears (0 relaxed, 1 pricked), wag (tail speed), walk (gait strength). Astra (3 Dec 2026): "Boba should be the first
@@ -107,10 +112,53 @@ export function buildBoba(parent, mat) {
   // foreground mascot. The existing attention, gait and interaction rig stays.
   coat(tail,[.105,.19,-.19],[.13,.115,.24],310,.058,991);
   root.scale.setScalar(.76); root.position.y=.017;
+
+  // KT's Meshy Boba. Model space: head at +z, so it sits under a half turn; angles about x and z flip sign.
+  const realPivot = new T.Group(); realPivot.position.copy(body.position); root.add(realPivot);
+  const real = new T.Group(); real.rotation.y = Math.PI; realPivot.add(real);
+  const S = .78 / 1.705 / .76;                                            // about 0.78 m to the ear tips once the rig's .76 is applied
+  real.scale.setScalar(S); real.position.y = -body.position.y + .851 * S; // paws on the floor
+  const U = { bLegs: { value: new T.Vector4() }, bNod: { value: 0 }, bLook: { value: 0 }, bWag: { value: 0 } };
+  let realMesh = null;
+  (async () => {
+    if (typeof document === 'undefined') return;                          // tests and workers keep the shapes
+    try {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const g = await new GLTFLoader().loadAsync(new URL('../models/boba.glb?v=meshy1', import.meta.url).href);
+      g.scene.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material; m.metalness = 0; m.metalnessMap = null; m.roughness = 1; m.roughnessMap = null; m.side = T.FrontSide; m.emissive = new T.Color('#fff6ee'); m.emissiveIntensity = .07; if (m.normalScale) m.normalScale.setScalar(.6);   // lift the baked crevices so the coat reads white
+        m.onBeforeCompile = sh => {
+          Object.assign(sh.uniforms, U);
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+uniform vec4 bLegs; uniform float bNod, bLook, bWag;
+vec3 bRotX(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); return c + vec3(p.x, k * p.y - s * p.z, s * p.y + k * p.z); }
+vec3 bRotY(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); return c + vec3(k * p.x + s * p.z, p.y, -s * p.x + k * p.z); }
+vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); return c + vec3(k * p.x - s * p.y, s * p.x + k * p.y, p.z); }`).replace('#include <begin_vertex>', `#include <begin_vertex>
+{
+  vec3 q = position;
+  bool front = q.z > 0.;
+  float legW = smoothstep(-.3, -.5, q.y) * (front ? smoothstep(.12, .26, q.z) : smoothstep(-.28, -.4, q.z));
+  float a = front ? (q.x < -.06 ? bLegs.x : bLegs.y) : (q.x < .06 ? bLegs.z : bLegs.w);
+  transformed = bRotX(transformed, front ? vec3(0., -.28, .42) : vec3(0., -.28, -.54), a * legW);
+  float headW = smoothstep(.42, .62, q.z) * smoothstep(-.1, .18, q.y);
+  transformed = bRotX(transformed, vec3(0., .28, .44), bNod * headW);
+  transformed = bRotY(transformed, vec3(0., .28, .44), bLook * headW);
+  float tailW = smoothstep(-.5, -.72, q.z) * smoothstep(.08, .3, q.y);
+  transformed = bRotZ(transformed, vec3(.05, .25, -.55), bWag * tailW);
+}`);
+        };
+        m.customProgramCacheKey = () => 'meshy-boba';
+        o.castShadow = true; o.receiveShadow = true; realMesh = o;
+      });
+      real.add(g.scene); body.visible = false;
+    } catch (e) { console.warn('Boba: Meshy model did not load, keeping the built one', e); }
+  })();
   const pose = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0 }, target = { ...pose };
   let phase = 0;
   return {
     root, target, pose,
+    get real() { return realMesh; },
     set(t) { Object.assign(target, t); return this; },
     update(dt, time) {
       const k = 1 - Math.exp(-6 * dt);
@@ -127,6 +175,11 @@ export function buildBoba(parent, mat) {
       }
       for (const [i, ear] of ears.entries()) { ear.rotation.x = -.18 + .24 * e; ear.rotation.z = (i ? -1 : 1) * (.18 - .08 * e); ear.scale.y = 1 + .06 * e; }
       tail.rotation.z = Math.sin(time * (3 + 9 * wag)) * (.05 + .14 * wag);
+      // the Meshy body follows the same rig: body tilt on the pivot, legs/head/tail bent in the shader (signs flipped by the half turn)
+      realPivot.rotation.x = body.rotation.x; real.position.y = -body.position.y + .851 * S - .06 * lie;
+      const L = legs.map(l => -l.leg.rotation.x);                         // legs[]: front -x, front +x, rear -x, rear +x (rig space)
+      U.bLegs.value.set(L[1], L[0], L[3], L[2]);                          // model space mirrors x
+      U.bNod.value = -head.rotation.x; U.bLook.value = head.rotation.y; U.bWag.value = -tail.rotation.z;
     }
   };
 }

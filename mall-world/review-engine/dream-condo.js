@@ -25,6 +25,17 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
   art('axolotl.png', .46, .46, CX + 1.57, 2.04, 4.8, Math.PI); art('bao.png', .42, .42, CX + 2.07, 2.02, 4.8, Math.PI);
   for (const [dx, c, h] of [[.55, '#f0b9cf', .22], [.63, '#bcd6ff', .26], [.71, '#f7d9a8', .2], [.79, '#cfe3b0', .24]]) box(CX + 1.9 + dx, 1.805 + h / 2, 4.82, .06, h, .18, mat(c));
   art('lilac-koala.png', 1, 1, CX + 6.98, 2.05, -3.4, -Math.PI / 2, '#f6f2ee');
+  // "Tender Forever" (KT, 3 Dec 2026: "add this to my house somewhere"): her relief panel, made in Meshy, hung on the
+  // east wall between the lilac koala and the 1990s photo. models/tender-forever.glb, cut from 1.47M to 44k triangles.
+  // It came without colour, so it is cast plaster, the way her resin pieces come out of the mould before paint.
+  { const g = new T.Group(); g.name = 'Tender Forever (relief)'; g.position.set(CX + 7.0 - .15, 1.75, -.3); g.rotation.y = -Math.PI / 2; scene.add(g);
+    const plaster = mat('#f1e9df', { roughness: .9 });
+    (async () => { try {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const m = (await new GLTFLoader().loadAsync('./models/tender-forever.glb?v=1')).scene;
+      m.scale.setScalar(.7); m.traverse(o => { if (o.isMesh) { o.material = plaster; o.castShadow = o.receiveShadow = true; } }); g.add(m);
+    } catch (e) { console.warn('Tender Forever did not load', e); } })();
+    const spot = new T.SpotLight('#ffe8cc', 6, 3.2, .6, .7); spot.position.set(0, 1.0, 1.2); g.add(spot, spot.target); }
 
   // Living corner: rug, a sofa facing the window, a low table with the boba on it.
   box(CX - 3.7, .006, .8, 4.4, .012, 3.2, mat('#f1cfdc')); box(CX - 3.7, .013, .8, 3.9, .004, 2.7, mat('#f8e6ee'));
