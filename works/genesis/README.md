@@ -4,6 +4,7 @@ A public computational genetics research workbench within Cymatic Microlab.
 - `index.html` / `app.js` / `style.css`: visual research portal with actual pilot aggregates, gene explorer, literature-based comparative panel and local model-score calculator.
 - `pilot.json`: real aggregate results with source checksums. No personal or per-cell data.
 - `analyze.py`: reproducible public GEO secondary analysis; Python 3.11+, NumPy.
+- `validation-preflight.json` / `validation_preflight.py`: independent-cohort metadata profiling (58,823 cells; no gene-expression validation yet).
 - `protocol.md`: study design, methodological limits, sources, replication acceptance gates.
 - `private-genome.html`: separate offline, streaming file inspector; no website uploads, no identifiers committed, no clinical annotation.
 - `test-unit.cjs`: Node 20+ logic tests with mocked DOM, synthetic genome-format fixtures.
