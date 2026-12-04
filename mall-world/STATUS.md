@@ -1,7 +1,14 @@
 # Mall World: status and ownership
 
-Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
+Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
+
+## Kitchen movement repair · 2026-12-04 (Astra; KT's Mac recording)
+
+- Target: live web engine `mall-world/review-engine/` and generated 8-bit preview; claimed `player.js`, `dream-morning-experience.js`, `main.js`, entry cache versions and focused regression tests. No beta, Roblox, room art, audio, lock or story edits.
+- The old pour stance (z=-3.74) was 0.04 m inside the kitchen counter's expanded collision radius, trapping slower/high-refresh walking steps. Reproduced the stuck position at 120 Hz. Allow an already overlapping player to move toward clearance or slide along furniture, never deeper into it; preserve the original wall constraint.
+- The new pouring stance (z=-3.60) is outside the counter radius. Approach through collision-checked small steps. Movement/jump releases the optional pose, without changing the existing timed brew step; carrying/sipping never disables movement. Bump module versions so a refresh gets the repair.
+- Verification of the repair before publishing: 69/69 Node tests; headless desktop Chromium with actual pointer lock and KT avatar: S escaped old overlap, S released pour animation, S+U moved while sipping and retained the mug, no page errors. Physical Mac/phone retest still pending. KT explicitly approved publishing on 4 Dec.
 
 ## Relic 247 · Echo Library (Astra, KT's reference, 2026-12-04)
 

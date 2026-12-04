@@ -13,6 +13,15 @@ const JUMP_SPEED = 4.3; // m/s upward: a hop of about 0.75 m
 const GRAVITY = 12.5; // m/s²
 const SEAT_EYE = 0.62; // eye height above the seat you are sitting on
 const SKIN = 1e-4; // touching a wall is not the same as being inside it
+const MOVE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+// Signed distance to a box: outside is positive; inside is negative, even when
+// the player centre is inside the furniture. This detects incremental escape.
+function boxClearance(x, z, b) {
+  const dx = Math.max(b.minX - x, x - b.maxX);
+  const dz = Math.max(b.minZ - z, z - b.maxZ);
+  return dx > 0 || dz > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz);
+}
 
 export class Player {
   constructor(camera, domElement, world) {
@@ -122,6 +131,12 @@ export class Player {
     return true;
   }
 
+  get hasMovementInput() {
+    return this.touchInput
+      ? Math.hypot(this.touchInput.forward, this.touchInput.side) > .01
+      : MOVE_KEYS.some(key => this.keys.has(key));
+  }
+
   get isRunning() {
     return this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
   }
@@ -222,6 +237,12 @@ export class Player {
         const nx = Math.max(b.minX, Math.min(p.x, b.maxX)), nz = Math.max(b.minZ, Math.min(p.z, b.maxZ));
         const ox = p.x - nx, oz = p.z - nz;
         if (ox * ox + oz * oz >= (r - SKIN) * (r - SKIN)) continue;
+        // A scripted pose can begin slightly inside a collider. Allow small
+        // steps that decrease penetration (or slide tangentially outside its
+        // actual box), without allowing motion deeper into it or through walls.
+        const prior = boxClearance(axis === "x" ? from : p.x, axis === "z" ? from : p.z, b);
+        const next = boxClearance(p.x, p.z, b);
+        if (prior < r - SKIN && (next > prior + 1e-9 || (prior >= 0 && next >= prior - 1e-9))) continue;
         // How far along this axis the circle can sit and still only touch the box.
         const other = axis === "x" ? oz : ox, reach = Math.sqrt(Math.max(0, r * r - other * other));
         const lo = axis === "x" ? b.minX : b.minZ, hi = axis === "x" ? b.maxX : b.maxZ;
