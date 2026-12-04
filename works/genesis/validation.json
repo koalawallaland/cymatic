@@ -1,0 +1,1867 @@
+{
+  "study": "001B",
+  "source": "GSE241132",
+  "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE241132",
+  "design": "Three true paired donor groups, four timepoints; primary keratinocyte day 1 versus intact; others descriptive sensitivities.",
+  "measurement": "Equal donor mean of paired differences in log2(CPM+1) of summed 10x UMI counts, using all feature counts as denominator.",
+  "direction_tolerance": 0.05,
+  "minimum_cells_per_group_sample": 50,
+  "days": [
+    0,
+    1,
+    7,
+    30
+  ],
+  "panel": [
+    "GJA1",
+    "GJB2",
+    "KCNJ2",
+    "SCN5A",
+    "ATP1A1",
+    "PIEZO1",
+    "YAP1",
+    "WNT3A"
+  ],
+  "metadata": {
+    "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE241nnn/GSE241132/suppl/GSE241132_cell_metadata.txt.gz",
+    "sha256": "59f216e582d1e06c049eb9fe676aa1a693298c0160769ff324ffcc4ab72b3d22"
+  },
+  "pilot_sha256": "c6ea0067d6b1ae5755d3decd0b0d5bd1f28662056a8732fe16d45470d74525f5",
+  "archive_files": {
+    "GSM7717079_PWH26D0.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717079/suppl/GSM7717079_PWH26D0.zip",
+      "sha256": "8d96f8a7f2f14d48acf7693ed8105e87035a19c0f9cb86f81bafa725d30909ae",
+      "bytes": 51157062
+    },
+    "GSM7717080_PWH26D1.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717080/suppl/GSM7717080_PWH26D1.zip",
+      "sha256": "4306d0e32a9c522d27ea42a9cbff3685d31b875d5d9ad6018da0e21e32390353",
+      "bytes": 64868661
+    },
+    "GSM7717081_PWH26D7.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717081/suppl/GSM7717081_PWH26D7.zip",
+      "sha256": "ca1cda90497cb24dcf5392cced591ae8ae5c6ef0c1ffc2281d341ed6b69ab354",
+      "bytes": 66276766
+    },
+    "GSM7717082_PWH26D30.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717082/suppl/GSM7717082_PWH26D30.zip",
+      "sha256": "5bb952ca8583437e6908fa7cf59be96ed98f136c0f92763d7246de454816a518",
+      "bytes": 41861347
+    },
+    "GSM7717083_PWH27D0.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717083/suppl/GSM7717083_PWH27D0.zip",
+      "sha256": "cdd52cf31fe0f170d3306178dbbd131f35d2d807a81e1c7b26d98dfe5ed671f4",
+      "bytes": 42377414
+    },
+    "GSM7717084_PWH27D1.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717084/suppl/GSM7717084_PWH27D1.zip",
+      "sha256": "64e949d80e128b578b1127ae084604db0d9d1b32e1f6334a4f1320dfc6d94f77",
+      "bytes": 83361013
+    },
+    "GSM7717085_PWH27D7.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717085/suppl/GSM7717085_PWH27D7.zip",
+      "sha256": "a38908a9f9d70e9c09d56e33dd81c064e8c132fece2f0f1d1ac97297968f09c8",
+      "bytes": 92028725
+    },
+    "GSM7717086_PWH27D30.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717086/suppl/GSM7717086_PWH27D30.zip",
+      "sha256": "3b8bbf00b74d9ea1605523cdff7183ac15bd6885798f5ca972e8d497cfa47768",
+      "bytes": 75711938
+    },
+    "GSM7717087_PWH28D0.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717087/suppl/GSM7717087_PWH28D0.zip",
+      "sha256": "232d5510afe7f2dc419e236aa06963dd2892fe41e0501f2f989eaf06c3ee6c50",
+      "bytes": 49292125
+    },
+    "GSM7717088_PWH28D1.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717088/suppl/GSM7717088_PWH28D1.zip",
+      "sha256": "33a3b6e4a6f69e35178dbcbd5f0296d1cf03fc39d8bcde7415fb0d1492bfa9ef",
+      "bytes": 68331389
+    },
+    "GSM7717089_PWH28D7.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717089/suppl/GSM7717089_PWH28D7.zip",
+      "sha256": "aef48e8a3dbcd8253314efd6cff147cc6a7e4def748f96dcab637adab54a6739",
+      "bytes": 75283055
+    },
+    "GSM7717090_PWH28D30.zip": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM7717nnn/GSM7717090/suppl/GSM7717090_PWH28D30.zip",
+      "sha256": "de3c42d6e8cebdaee51792b7a02dc48fe337a74a0b8cfc654d7e1d1bae1c5261",
+      "bytes": 65341983
+    }
+  },
+  "archive_qc": {
+    "GSM7717079_PWH26D0.zip": {
+      "matrix_cells": 4714,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 4242,
+      "metadata_umi_exact_matches": 11,
+      "metadata_raw_umi_pearson": 0.999064,
+      "metadata_raw_umi_ratio_median": 0.911378,
+      "metadata_umi_le_raw_count": 4242,
+      "group_cells": {
+        "keratinocytes": 1762,
+        "all_singlets": 4242,
+        "basal_I": 326,
+        "spinous_I_II": 1046
+      }
+    },
+    "GSM7717080_PWH26D1.zip": {
+      "matrix_cells": 5038,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 4709,
+      "metadata_umi_exact_matches": 30,
+      "metadata_raw_umi_pearson": 0.999359,
+      "metadata_raw_umi_ratio_median": 0.934347,
+      "metadata_umi_le_raw_count": 4709,
+      "group_cells": {
+        "keratinocytes": 3249,
+        "all_singlets": 4709,
+        "basal_I": 754,
+        "spinous_I_II": 1366
+      }
+    },
+    "GSM7717081_PWH26D7.zip": {
+      "matrix_cells": 4820,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 4483,
+      "metadata_umi_exact_matches": 17,
+      "metadata_raw_umi_pearson": 0.999505,
+      "metadata_raw_umi_ratio_median": 0.935328,
+      "metadata_umi_le_raw_count": 4483,
+      "group_cells": {
+        "keratinocytes": 1751,
+        "all_singlets": 4483,
+        "basal_I": 237,
+        "spinous_I_II": 941
+      }
+    },
+    "GSM7717082_PWH26D30.zip": {
+      "matrix_cells": 3693,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 3408,
+      "metadata_umi_exact_matches": 8,
+      "metadata_raw_umi_pearson": 0.998918,
+      "metadata_raw_umi_ratio_median": 0.912825,
+      "metadata_umi_le_raw_count": 3408,
+      "group_cells": {
+        "keratinocytes": 1193,
+        "all_singlets": 3408,
+        "basal_I": 220,
+        "spinous_I_II": 642
+      }
+    },
+    "GSM7717083_PWH27D0.zip": {
+      "matrix_cells": 3604,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 3265,
+      "metadata_umi_exact_matches": 5,
+      "metadata_raw_umi_pearson": 0.999025,
+      "metadata_raw_umi_ratio_median": 0.908908,
+      "metadata_umi_le_raw_count": 3265,
+      "group_cells": {
+        "keratinocytes": 1624,
+        "all_singlets": 3265,
+        "basal_I": 233,
+        "spinous_I_II": 996
+      }
+    },
+    "GSM7717084_PWH27D1.zip": {
+      "matrix_cells": 7284,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 6491,
+      "metadata_umi_exact_matches": 46,
+      "metadata_raw_umi_pearson": 0.99932,
+      "metadata_raw_umi_ratio_median": 0.928586,
+      "metadata_umi_le_raw_count": 6491,
+      "group_cells": {
+        "keratinocytes": 4497,
+        "all_singlets": 6491,
+        "basal_I": 830,
+        "spinous_I_II": 1819
+      }
+    },
+    "GSM7717085_PWH27D7.zip": {
+      "matrix_cells": 7341,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 6518,
+      "metadata_umi_exact_matches": 5,
+      "metadata_raw_umi_pearson": 0.999743,
+      "metadata_raw_umi_ratio_median": 0.933632,
+      "metadata_umi_le_raw_count": 6518,
+      "group_cells": {
+        "keratinocytes": 2487,
+        "all_singlets": 6518,
+        "basal_I": 305,
+        "spinous_I_II": 1271
+      }
+    },
+    "GSM7717086_PWH27D30.zip": {
+      "matrix_cells": 6605,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 5953,
+      "metadata_umi_exact_matches": 10,
+      "metadata_raw_umi_pearson": 0.99906,
+      "metadata_raw_umi_ratio_median": 0.923053,
+      "metadata_umi_le_raw_count": 5953,
+      "group_cells": {
+        "keratinocytes": 2507,
+        "all_singlets": 5953,
+        "basal_I": 579,
+        "spinous_I_II": 992
+      }
+    },
+    "GSM7717087_PWH28D0.zip": {
+      "matrix_cells": 5052,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 4083,
+      "metadata_umi_exact_matches": 14,
+      "metadata_raw_umi_pearson": 0.998225,
+      "metadata_raw_umi_ratio_median": 0.897349,
+      "metadata_umi_le_raw_count": 4083,
+      "group_cells": {
+        "keratinocytes": 1808,
+        "all_singlets": 4083,
+        "basal_I": 454,
+        "spinous_I_II": 1040
+      }
+    },
+    "GSM7717088_PWH28D1.zip": {
+      "matrix_cells": 4975,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 4578,
+      "metadata_umi_exact_matches": 32,
+      "metadata_raw_umi_pearson": 0.999458,
+      "metadata_raw_umi_ratio_median": 0.944474,
+      "metadata_umi_le_raw_count": 4578,
+      "group_cells": {
+        "keratinocytes": 3383,
+        "all_singlets": 4578,
+        "basal_I": 667,
+        "spinous_I_II": 1141
+      }
+    },
+    "GSM7717089_PWH28D7.zip": {
+      "matrix_cells": 5974,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 5358,
+      "metadata_umi_exact_matches": 17,
+      "metadata_raw_umi_pearson": 0.99961,
+      "metadata_raw_umi_ratio_median": 0.934958,
+      "metadata_umi_le_raw_count": 5358,
+      "group_cells": {
+        "keratinocytes": 2209,
+        "all_singlets": 5358,
+        "basal_I": 417,
+        "spinous_I_II": 1001
+      }
+    },
+    "GSM7717090_PWH28D30.zip": {
+      "matrix_cells": 6421,
+      "features": 36600,
+      "unique_symbols": 36578,
+      "matched_singlets": 5735,
+      "metadata_umi_exact_matches": 4,
+      "metadata_raw_umi_pearson": 0.998944,
+      "metadata_raw_umi_ratio_median": 0.920206,
+      "metadata_umi_le_raw_count": 5735,
+      "group_cells": {
+        "keratinocytes": 1438,
+        "all_singlets": 5735,
+        "basal_I": 239,
+        "spinous_I_II": 716
+      }
+    }
+  },
+  "matrix_cells": 65521,
+  "matched_singlets": 58823,
+  "metadata_umi_exact_matches": 199,
+  "keratinocytes": 27908,
+  "groups": {
+    "keratinocytes": {
+      "cells_by_day": [
+        5194,
+        11129,
+        6447,
+        5138
+      ],
+      "minimum_cells_per_donor_timepoint": 1193,
+      "paired_donors": 3,
+      "genes": [
+        {
+          "gene": "GJA1",
+          "pilot_delta": 0.6785,
+          "day1_delta": -1.038004,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -1.094144,
+            -0.931583
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            8.745869,
+            7.707865,
+            8.43426,
+            8.591061
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -1.038004,
+            -0.311609,
+            -0.154808
+          ],
+          "total_umis_by_day": [
+            59290,
+            80651,
+            61882,
+            40523
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "GJB2",
+          "pilot_delta": 1.7606,
+          "day1_delta": 3.562763,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            3.31637,
+            3.780824
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            4.254636,
+            7.817399,
+            7.98227,
+            5.237546
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            3.562763,
+            3.727634,
+            0.98291
+          ],
+          "total_umis_by_day": [
+            2606,
+            97275,
+            51533,
+            4123
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "KCNJ2",
+          "pilot_delta": 0.1108,
+          "day1_delta": -0.560513,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.742997,
+            -0.22329
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            2.960554,
+            2.400041,
+            3.360755,
+            3.229192
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.560513,
+            0.4002,
+            0.268638
+          ],
+          "total_umis_by_day": [
+            989,
+            1661,
+            1744,
+            897
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "SCN5A",
+          "pilot_delta": 0.4218,
+          "day1_delta": 0.02678,
+          "direction": "near zero",
+          "pilot_direction": "up",
+          "sign_agreement": null,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            0.014832,
+            0.036516
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            0.01998,
+            0.046759,
+            0.007216,
+            0.0
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.02678,
+            -0.012764,
+            -0.01998
+          ],
+          "total_umis_by_day": [
+            2,
+            13,
+            1,
+            0
+          ],
+          "donors_detected_by_day": [
+            2,
+            3,
+            1,
+            0
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "ATP1A1",
+          "pilot_delta": 0.6124,
+          "day1_delta": 1.32782,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            1.17948,
+            1.405629
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            6.158988,
+            7.486808,
+            7.233417,
+            6.256128
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            1.32782,
+            1.074429,
+            0.09714
+          ],
+          "total_umis_by_day": [
+            9842,
+            70193,
+            26638,
+            8168
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "PIEZO1",
+          "pilot_delta": -0.0014,
+          "day1_delta": 0.254378,
+          "direction": "up",
+          "pilot_direction": "near zero",
+          "sign_agreement": null,
+          "positive_pairs": 2,
+          "negative_pairs": 1,
+          "leave_one_out_range": [
+            0.093918,
+            0.400161
+          ],
+          "p": 0.5,
+          "means_log2cpm1": [
+            3.340319,
+            3.594697,
+            3.520023,
+            3.294
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.254378,
+            0.179704,
+            -0.046319
+          ],
+          "total_umis_by_day": [
+            1306,
+            4340,
+            1881,
+            996
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.571429
+        },
+        {
+          "gene": "YAP1",
+          "pilot_delta": 0.1166,
+          "day1_delta": -0.46973,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.566795,
+            -0.412973
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            5.096576,
+            4.626846,
+            5.020273,
+            4.845941
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.46973,
+            -0.076303,
+            -0.250634
+          ],
+          "total_umis_by_day": [
+            4638,
+            9272,
+            5590,
+            3045
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "WNT3A",
+          "pilot_delta": -1.3543,
+          "day1_delta": -0.123519,
+          "direction": "down",
+          "pilot_direction": "down",
+          "sign_agreement": true,
+          "positive_pairs": 1,
+          "negative_pairs": 2,
+          "leave_one_out_range": [
+            -0.224197,
+            0.036474
+          ],
+          "p": 0.75,
+          "means_log2cpm1": [
+            1.038272,
+            0.914753,
+            1.108339,
+            0.8896
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.123519,
+            0.070067,
+            -0.148672
+          ],
+          "total_umis_by_day": [
+            145,
+            345,
+            206,
+            104
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.75
+        }
+      ],
+      "baseline_expression_matched_context": {
+        "GJA1": {
+          "baseline_log2cpm1": 8.745869,
+          "controls": [
+            {
+              "gene": "SNHG8",
+              "baseline_log2cpm1": 8.748732,
+              "day1_delta": -0.271914
+            },
+            {
+              "gene": "SLC25A5",
+              "baseline_log2cpm1": 8.759298,
+              "day1_delta": 0.908275
+            },
+            {
+              "gene": "TRIM29",
+              "baseline_log2cpm1": 8.759986,
+              "day1_delta": -0.601469
+            },
+            {
+              "gene": "RBM3",
+              "baseline_log2cpm1": 8.763571,
+              "day1_delta": 0.535085
+            },
+            {
+              "gene": "EMP2",
+              "baseline_log2cpm1": 8.725624,
+              "day1_delta": -0.799547
+            }
+          ]
+        },
+        "GJB2": {
+          "baseline_log2cpm1": 4.254636,
+          "controls": [
+            {
+              "gene": "ABHD12",
+              "baseline_log2cpm1": 4.254651,
+              "day1_delta": -0.748866
+            },
+            {
+              "gene": "ANTXR1",
+              "baseline_log2cpm1": 4.254502,
+              "day1_delta": -0.313203
+            },
+            {
+              "gene": "NTAN1",
+              "baseline_log2cpm1": 4.255231,
+              "day1_delta": 0.146987
+            },
+            {
+              "gene": "ADGRG6",
+              "baseline_log2cpm1": 4.255394,
+              "day1_delta": -0.351054
+            },
+            {
+              "gene": "JAK2",
+              "baseline_log2cpm1": 4.255627,
+              "day1_delta": -1.280354
+            }
+          ]
+        },
+        "KCNJ2": {
+          "baseline_log2cpm1": 2.960554,
+          "controls": [
+            {
+              "gene": "DZIP1L",
+              "baseline_log2cpm1": 2.960728,
+              "day1_delta": -1.625189
+            },
+            {
+              "gene": "SMYD4",
+              "baseline_log2cpm1": 2.960212,
+              "day1_delta": -0.560994
+            },
+            {
+              "gene": "SIN3B",
+              "baseline_log2cpm1": 2.961294,
+              "day1_delta": 0.352837
+            },
+            {
+              "gene": "UNKL",
+              "baseline_log2cpm1": 2.959671,
+              "day1_delta": -0.680627
+            },
+            {
+              "gene": "MPND",
+              "baseline_log2cpm1": 2.959466,
+              "day1_delta": 0.502931
+            }
+          ]
+        },
+        "SCN5A": {
+          "baseline_log2cpm1": 0.01998,
+          "controls": [
+            {
+              "gene": "A4GNT",
+              "baseline_log2cpm1": 0.01998,
+              "day1_delta": -0.01998
+            },
+            {
+              "gene": "AC005013.5",
+              "baseline_log2cpm1": 0.01998,
+              "day1_delta": -0.015653
+            },
+            {
+              "gene": "AC006296.4",
+              "baseline_log2cpm1": 0.01998,
+              "day1_delta": 0.02248
+            },
+            {
+              "gene": "AC006372.5",
+              "baseline_log2cpm1": 0.01998,
+              "day1_delta": -0.008825
+            },
+            {
+              "gene": "AC008592.7",
+              "baseline_log2cpm1": 0.01998,
+              "day1_delta": -0.011365
+            }
+          ]
+        },
+        "ATP1A1": {
+          "baseline_log2cpm1": 6.158988,
+          "controls": [
+            {
+              "gene": "ANXA5",
+              "baseline_log2cpm1": 6.157777,
+              "day1_delta": 0.28613
+            },
+            {
+              "gene": "RSF1",
+              "baseline_log2cpm1": 6.160464,
+              "day1_delta": -0.880592
+            },
+            {
+              "gene": "CSNK2A1",
+              "baseline_log2cpm1": 6.156879,
+              "day1_delta": -0.162275
+            },
+            {
+              "gene": "EPRS1",
+              "baseline_log2cpm1": 6.161392,
+              "day1_delta": 0.695456
+            },
+            {
+              "gene": "NRDC",
+              "baseline_log2cpm1": 6.156093,
+              "day1_delta": -0.354198
+            }
+          ]
+        },
+        "PIEZO1": {
+          "baseline_log2cpm1": 3.340319,
+          "controls": [
+            {
+              "gene": "FAM111B",
+              "baseline_log2cpm1": 3.340337,
+              "day1_delta": -0.12002
+            },
+            {
+              "gene": "PARP6",
+              "baseline_log2cpm1": 3.340158,
+              "day1_delta": -0.576529
+            },
+            {
+              "gene": "TRMT61A",
+              "baseline_log2cpm1": 3.340571,
+              "day1_delta": 1.006194
+            },
+            {
+              "gene": "RNF2",
+              "baseline_log2cpm1": 3.340627,
+              "day1_delta": -0.184125
+            },
+            {
+              "gene": "FUT10",
+              "baseline_log2cpm1": 3.339416,
+              "day1_delta": -0.472777
+            }
+          ]
+        },
+        "YAP1": {
+          "baseline_log2cpm1": 5.096576,
+          "controls": [
+            {
+              "gene": "NDFIP1",
+              "baseline_log2cpm1": 5.097095,
+              "day1_delta": 0.343603
+            },
+            {
+              "gene": "ELP2",
+              "baseline_log2cpm1": 5.096032,
+              "day1_delta": -0.345012
+            },
+            {
+              "gene": "CMC1",
+              "baseline_log2cpm1": 5.095215,
+              "day1_delta": 0.295666
+            },
+            {
+              "gene": "ASCC3",
+              "baseline_log2cpm1": 5.09521,
+              "day1_delta": 0.085992
+            },
+            {
+              "gene": "AGA",
+              "baseline_log2cpm1": 5.095141,
+              "day1_delta": -0.176176
+            }
+          ]
+        },
+        "WNT3A": {
+          "baseline_log2cpm1": 1.038272,
+          "controls": [
+            {
+              "gene": "LINC01117",
+              "baseline_log2cpm1": 1.038076,
+              "day1_delta": -0.588065
+            },
+            {
+              "gene": "H3C11",
+              "baseline_log2cpm1": 1.038539,
+              "day1_delta": -0.716827
+            },
+            {
+              "gene": "PABPC1L",
+              "baseline_log2cpm1": 1.037909,
+              "day1_delta": -0.358179
+            },
+            {
+              "gene": "GS1-146J4.4",
+              "baseline_log2cpm1": 1.038903,
+              "day1_delta": -0.571971
+            },
+            {
+              "gene": "DLGAP2",
+              "baseline_log2cpm1": 1.0374,
+              "day1_delta": -0.583226
+            }
+          ]
+        }
+      }
+    },
+    "all_singlets": {
+      "cells_by_day": [
+        11590,
+        15778,
+        16359,
+        15096
+      ],
+      "minimum_cells_per_donor_timepoint": 3265,
+      "paired_donors": 3,
+      "genes": [
+        {
+          "gene": "GJA1",
+          "pilot_delta": 0.6785,
+          "day1_delta": -0.727957,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.812549,
+            -0.649471
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            8.397495,
+            7.669538,
+            7.761104,
+            8.693693
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.727957,
+            -0.636391,
+            0.296198
+          ],
+          "total_umis_by_day": [
+            78507,
+            92089,
+            96520,
+            126252
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "GJB2",
+          "pilot_delta": 1.7606,
+          "day1_delta": 3.246507,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            3.041432,
+            3.431882
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            4.415767,
+            7.662273,
+            6.861581,
+            5.145125
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            3.246507,
+            2.445815,
+            0.729358
+          ],
+          "total_umis_by_day": [
+            5001,
+            101070,
+            56999,
+            10687
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "KCNJ2",
+          "pilot_delta": 0.1108,
+          "day1_delta": -0.409927,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.505829,
+            -0.229034
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            2.853513,
+            2.443585,
+            2.798734,
+            2.673383
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.409927,
+            -0.054778,
+            -0.18013
+          ],
+          "total_umis_by_day": [
+            1494,
+            2021,
+            2692,
+            1617
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "SCN5A",
+          "pilot_delta": 0.4218,
+          "day1_delta": -0.173666,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.210568,
+            -0.151967
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            0.280839,
+            0.107173,
+            0.107469,
+            0.133482
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.173666,
+            -0.17337,
+            -0.147357
+          ],
+          "total_umis_by_day": [
+            50,
+            36,
+            34,
+            29
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "ATP1A1",
+          "pilot_delta": 0.6124,
+          "day1_delta": 0.522702,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            0.43722,
+            0.569848
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            7.020461,
+            7.543163,
+            7.211711,
+            6.345523
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.522702,
+            0.19125,
+            -0.674938
+          ],
+          "total_umis_by_day": [
+            29993,
+            84849,
+            65253,
+            24292
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "PIEZO1",
+          "pilot_delta": -0.0014,
+          "day1_delta": -0.019579,
+          "direction": "near zero",
+          "pilot_direction": "near zero",
+          "sign_agreement": null,
+          "positive_pairs": 2,
+          "negative_pairs": 1,
+          "leave_one_out_range": [
+            -0.060604,
+            0.040549
+          ],
+          "p": 1.0,
+          "means_log2cpm1": [
+            3.727521,
+            3.707942,
+            4.263215,
+            3.843422
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.019579,
+            0.535694,
+            0.115901
+          ],
+          "total_umis_by_day": [
+            2856,
+            5509,
+            8175,
+            4088
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 1.0
+        },
+        {
+          "gene": "YAP1",
+          "pilot_delta": 0.1166,
+          "day1_delta": -0.564413,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.628813,
+            -0.515238
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            5.301175,
+            4.736762,
+            5.282072,
+            5.100966
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.564413,
+            -0.019103,
+            -0.200209
+          ],
+          "total_umis_by_day": [
+            8961,
+            11711,
+            16827,
+            10163
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "WNT3A",
+          "pilot_delta": -1.3543,
+          "day1_delta": 0.108511,
+          "direction": "up",
+          "pilot_direction": "down",
+          "sign_agreement": false,
+          "positive_pairs": 2,
+          "negative_pairs": 1,
+          "leave_one_out_range": [
+            0.042918,
+            0.236612
+          ],
+          "p": 0.5,
+          "means_log2cpm1": [
+            0.71782,
+            0.826331,
+            0.577126,
+            0.413739
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.108511,
+            -0.140693,
+            -0.304081
+          ],
+          "total_umis_by_day": [
+            150,
+            353,
+            217,
+            110
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.571429
+        }
+      ]
+    },
+    "basal_I": {
+      "cells_by_day": [
+        1013,
+        2251,
+        959,
+        1038
+      ],
+      "minimum_cells_per_donor_timepoint": 220,
+      "paired_donors": 3,
+      "genes": [
+        {
+          "gene": "GJA1",
+          "pilot_delta": 0.6785,
+          "day1_delta": -0.199469,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 1,
+          "negative_pairs": 2,
+          "leave_one_out_range": [
+            -0.303491,
+            -0.137365
+          ],
+          "p": 0.5,
+          "means_log2cpm1": [
+            7.252242,
+            7.052773,
+            7.319655,
+            7.304226
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.199469,
+            0.067413,
+            0.051984
+          ],
+          "total_umis_by_day": [
+            2745,
+            8018,
+            2935,
+            2280
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.571429
+        },
+        {
+          "gene": "GJB2",
+          "pilot_delta": 1.7606,
+          "day1_delta": 5.084939,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            4.668318,
+            5.654365
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            2.087634,
+            7.172573,
+            6.67817,
+            3.862618
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            5.084939,
+            4.590536,
+            1.774984
+          ],
+          "total_umis_by_day": [
+            74,
+            11388,
+            2026,
+            219
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "KCNJ2",
+          "pilot_delta": 0.1108,
+          "day1_delta": -1.371017,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -1.545363,
+            -1.130032
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            4.99548,
+            3.624463,
+            4.645613,
+            4.921597
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -1.371017,
+            -0.349867,
+            -0.073883
+          ],
+          "total_umis_by_day": [
+            592,
+            681,
+            470,
+            418
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "SCN5A",
+          "pilot_delta": 0.4218,
+          "day1_delta": 0.064874,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 2,
+          "negative_pairs": 1,
+          "leave_one_out_range": [
+            -0.022153,
+            0.189333
+          ],
+          "p": 0.75,
+          "means_log2cpm1": [
+            0.086912,
+            0.151786,
+            0.0,
+            0.0
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.064874,
+            -0.086912,
+            -0.086912
+          ],
+          "total_umis_by_day": [
+            1,
+            7,
+            0,
+            0
+          ],
+          "donors_detected_by_day": [
+            1,
+            3,
+            0,
+            0
+          ],
+          "q": 0.75
+        },
+        {
+          "gene": "ATP1A1",
+          "pilot_delta": 0.6124,
+          "day1_delta": 1.378136,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            1.212239,
+            1.638698
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            6.610809,
+            7.988945,
+            7.242245,
+            6.396742
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            1.378136,
+            0.631435,
+            -0.214068
+          ],
+          "total_umis_by_day": [
+            1734,
+            15395,
+            2847,
+            1162
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "PIEZO1",
+          "pilot_delta": -0.0014,
+          "day1_delta": 0.588454,
+          "direction": "up",
+          "pilot_direction": "near zero",
+          "sign_agreement": null,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            0.467479,
+            0.661469
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            3.087136,
+            3.67559,
+            3.391378,
+            3.1846
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.588454,
+            0.304242,
+            0.097465
+          ],
+          "total_umis_by_day": [
+            137,
+            717,
+            192,
+            113
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "YAP1",
+          "pilot_delta": 0.1166,
+          "day1_delta": -1.038038,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -1.19963,
+            -0.892606
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            5.794582,
+            4.756543,
+            5.685224,
+            5.545655
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -1.038038,
+            -0.109357,
+            -0.248926
+          ],
+          "total_umis_by_day": [
+            923,
+            1570,
+            918,
+            675
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        },
+        {
+          "gene": "WNT3A",
+          "pilot_delta": -1.3543,
+          "day1_delta": -0.567059,
+          "direction": "down",
+          "pilot_direction": "down",
+          "sign_agreement": true,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.621849,
+            -0.457545
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            2.776132,
+            2.209073,
+            2.792411,
+            2.170298
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.567059,
+            0.016279,
+            -0.605834
+          ],
+          "total_umis_by_day": [
+            102,
+            218,
+            104,
+            57
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.333333
+        }
+      ]
+    },
+    "spinous_I_II": {
+      "cells_by_day": [
+        3082,
+        4326,
+        3213,
+        2350
+      ],
+      "minimum_cells_per_donor_timepoint": 642,
+      "paired_donors": 3,
+      "genes": [
+        {
+          "gene": "GJA1",
+          "pilot_delta": 0.6785,
+          "day1_delta": -0.912269,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -1.006965,
+            -0.775996
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            9.108732,
+            8.196463,
+            8.610386,
+            8.77011
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.912269,
+            -0.498346,
+            -0.338622
+          ],
+          "total_umis_by_day": [
+            43645,
+            37150,
+            26133,
+            19030
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.5
+        },
+        {
+          "gene": "GJB2",
+          "pilot_delta": 1.7606,
+          "day1_delta": 3.082131,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            2.464839,
+            3.87743
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            1.093292,
+            4.175423,
+            4.192087,
+            1.840562
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            3.082131,
+            3.098796,
+            0.747271
+          ],
+          "total_umis_by_day": [
+            92,
+            3390,
+            1266,
+            126
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.5
+        },
+        {
+          "gene": "KCNJ2",
+          "pilot_delta": 0.1108,
+          "day1_delta": 0.237556,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 2,
+          "negative_pairs": 1,
+          "leave_one_out_range": [
+            0.096083,
+            0.381941
+          ],
+          "p": 0.5,
+          "means_log2cpm1": [
+            2.0366,
+            2.274156,
+            3.044385,
+            2.534873
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.237556,
+            1.007785,
+            0.498274
+          ],
+          "total_umis_by_day": [
+            249,
+            484,
+            494,
+            211
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.666667
+        },
+        {
+          "gene": "SCN5A",
+          "pilot_delta": 0.4218,
+          "day1_delta": 0.022729,
+          "direction": "near zero",
+          "pilot_direction": "up",
+          "sign_agreement": null,
+          "positive_pairs": 2,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            0.01561,
+            0.034093
+          ],
+          "p": 0.5,
+          "means_log2cpm1": [
+            0.0,
+            0.022729,
+            0.0,
+            0.0
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.022729,
+            0.0,
+            0.0
+          ],
+          "total_umis_by_day": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "donors_detected_by_day": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "q": 0.666667
+        },
+        {
+          "gene": "ATP1A1",
+          "pilot_delta": 0.6124,
+          "day1_delta": 0.999083,
+          "direction": "up",
+          "pilot_direction": "up",
+          "sign_agreement": true,
+          "positive_pairs": 3,
+          "negative_pairs": 0,
+          "leave_one_out_range": [
+            0.883212,
+            1.22041
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            6.126837,
+            7.12592,
+            7.231811,
+            6.124451
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.999083,
+            1.104974,
+            -0.002386
+          ],
+          "total_umis_by_day": [
+            5500,
+            17986,
+            9902,
+            3030
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.5
+        },
+        {
+          "gene": "PIEZO1",
+          "pilot_delta": -0.0014,
+          "day1_delta": 0.020432,
+          "direction": "near zero",
+          "pilot_direction": "near zero",
+          "sign_agreement": null,
+          "positive_pairs": 2,
+          "negative_pairs": 1,
+          "leave_one_out_range": [
+            -0.011008,
+            0.068956
+          ],
+          "p": 0.75,
+          "means_log2cpm1": [
+            2.944338,
+            2.96477,
+            2.942321,
+            2.853418
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            0.020432,
+            -0.002017,
+            -0.09092
+          ],
+          "total_umis_by_day": [
+            535,
+            863,
+            443,
+            282
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.857143
+        },
+        {
+          "gene": "YAP1",
+          "pilot_delta": 0.1166,
+          "day1_delta": -0.610945,
+          "direction": "down",
+          "pilot_direction": "up",
+          "sign_agreement": false,
+          "positive_pairs": 0,
+          "negative_pairs": 3,
+          "leave_one_out_range": [
+            -0.727685,
+            -0.516982
+          ],
+          "p": 0.25,
+          "means_log2cpm1": [
+            4.869845,
+            4.2589,
+            4.899115,
+            4.642965
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.610945,
+            0.02927,
+            -0.22688
+          ],
+          "total_umis_by_day": [
+            2272,
+            2294,
+            1934,
+            1071
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 0.5
+        },
+        {
+          "gene": "WNT3A",
+          "pilot_delta": -1.3543,
+          "day1_delta": -0.020222,
+          "direction": "near zero",
+          "pilot_direction": "down",
+          "sign_agreement": null,
+          "positive_pairs": 2,
+          "negative_pairs": 1,
+          "leave_one_out_range": [
+            -0.075594,
+            0.065174
+          ],
+          "p": 1.0,
+          "means_log2cpm1": [
+            0.446564,
+            0.426342,
+            0.520376,
+            0.419295
+          ],
+          "paired_delta_by_day": [
+            0.0,
+            -0.020222,
+            0.073812,
+            -0.02727
+          ],
+          "total_umis_by_day": [
+            30,
+            45,
+            29,
+            15
+          ],
+          "donors_detected_by_day": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "q": 1.0
+        }
+      ]
+    }
+  },
+  "software": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "limits": "No independent statistical replication: only 3 paired donors, exact p >= 0.25; each group BH across 8 genes. Directions near zero excluded from comparison; timepoint and subtype analyses are descriptive. Platform/contrast differences and cell substate mixture limit cross-cohort comparisons. RNA is not bioelectric function."
+}
