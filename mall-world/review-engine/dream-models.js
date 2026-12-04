@@ -175,9 +175,9 @@ export function createKTRig(){
   oval(head,material('#f0b9b0',{roughness:.8}),0,-.036,faceZ(0,-.036)+.001,.008,.006,.006);            // small soft nose
   const lipMesh=oval(head,lip,0,-.112,faceZ(0,-.112)+.001,.022,.006,.006);
   const lowerLip=oval(head,blush,0,-.117,faceZ(0,-.117)+.001,.015,.007,.005);
-  const mouth=oval(head,material('#533442'),0,-.113,faceZ(0,-.113)+.006,.024,.008,.006);mouth.visible=false;
+  const mouth=oval(head,material('#533442'),0,-.113,faceZ(0,-.113)+.006,.024,.008,.006);mouth.name='KT-mouth-open';mouth.visible=false;
   const mouthShine=oval(head,shine,0,-.109,faceZ(0,-.109)+.012,.016,.003,.002);mouthShine.visible=false;
-  const lids=[];
+  const lids=[]; const brows=[]; const cheeks=[];
   // A lock of hair: a flattened, tapering band that follows a curve and hugs whatever it lies on.
   function lock(group,surface,points,w0,w1,flat=.35,normal){
     const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
@@ -251,7 +251,7 @@ export function createKTRig(){
     lock(head,hairMid,[[x(.18),.06,.07],[x(.25),-.14,.075],[x(.215),-.33,.115],[x(.275),-.5,.13],[x(.21),-.66,.142],[x(.25),-.79,.13]],.05,.024,.4);
     lock(head,hair,[[x(.2),.0,.03],[x(.285),-.2,.05],[x(.25),-.4,.09],[x(.32),-.58,.1],[x(.265),-.75,.11],[x(.31),-.88,.09]],.055,.026,.4);
     lock(head,hairLight,[[x(.19),.04,.082],[x(.258),-.14,.09],[x(.224),-.33,.13],[x(.283),-.5,.145],[x(.22),-.65,.156]],.01,.005,.5);
-    const cheek=oval(head,material('#f2a9a8',{roughness:.9,transparent:true,opacity:.42}),x(.118),-.066,faceZ(.118,-.066)+.002,.036,.016,.004);cheek.rotation.y=side*.5;
+    const cheek=oval(head,material('#f2a9a8',{roughness:.9,transparent:true,opacity:.42}),x(.118),-.066,faceZ(.118,-.066)+.002,.036,.016,.004);cheek.rotation.y=side*.5;cheeks.push(cheek);
     // Almond eyes drawn as layered flat shapes: heavy upper lash with a wing, no outline ring.
     const lid=new T.Group();lid.position.set(x(.09),-.008,faceZ(.088,-.006)+.003);lid.rotation.y=side*.34;head.add(lid);
     const W=.066,HU=.039,HL=.024;
@@ -278,7 +278,9 @@ export function createKTRig(){
       flat(eyes,[[bx-.0035,byy],[bx+.0035,byy-.001],[bx+Math.sin(d)*l,byy+Math.cos(d)*l]],.015);}
     flat(material('#6a4238'),[...ns.filter(n=>n>.05).map(n=>[n*W,lo(n)+.001]),...ns.filter(n=>n>.05).reverse().map(n=>[n*W,lo(n)-.0012-.002*n])],.003);
     flat(material('#d9a99c',{roughness:.9}),[...ns.filter(n=>n>-.8&&n<.85).map(n=>[n*W,up(n)+th(n)+.007]),...ns.filter(n=>n>-.8&&n<.85).reverse().map(n=>[n*W,up(n)+th(n)+.0088])],.002);   // lid crease
-    sweep(head,material('#8a5a48',{roughness:.8}),[[x(.036),.05,faceZ(.036,.05)+.004],[x(.085),.064,faceZ(.085,.064)+.004],[x(.14),.05,faceZ(.14,.05)+.004]],.0042,.0016,.5);   // soft brow
+    const brow=sweep(head,material('#8a5a48',{roughness:.8}),[[x(.036),.05,faceZ(.036,.05)+.004],[x(.085),.064,faceZ(.085,.064)+.004],[x(.14),.05,faceZ(.14,.05)+.004]],.0042,.0016,.5);   // soft brow
+    brow.name='KT-brow-'+(side>0?'left':'right');brows.push({brow,side});
+    lid.name='KT-eye-'+(side>0?'left':'right');irisGroup.name='KT-iris-'+(side>0?'left':'right');
     lids.push({lid,irisGroup,side});
     // Original opal pseudo-koala ears: spiral ridge on a rounded nacre shell with an elongated wing.
     const ear=new T.Group();ear.position.set(x(.195),.192,-.012);head.add(ear);
@@ -301,15 +303,19 @@ export function createKTRig(){
     const yaw=clamp(p.yaw,-.65,.65),pitch=clamp(p.pitch,-.55,.55),roll=clamp(p.roll,-.6,.6),
       jaw=clamp((clamp(p.jaw)-.035)*1.5),smile=clamp(p.smile),pucker=clamp(p.pucker);
     head.rotation.set(-pitch,yaw,-roll,'YXZ');body.rotation.y=yaw*.12;body.rotation.z=-roll*.10;
+    head.position.x=clamp(p.leanX,-.4,.4)*.075;head.position.y=1.48+clamp(p.leanY,-.4,.4)*.065;
+    for(const {brow,side} of brows){const a=clamp((side>0?p.browL:p.browR)??p.brow,-1,1);brow.position.y=a*.019;}
+    for(const cheek of cheeks){cheek.material.opacity=.42+smile*.24;}
     for(const {lid,irisGroup,side} of lids){
       lid.scale.y=Math.max(.07,1-clamp((side>0?p.blinkL:p.blinkR)*1.2));
       irisGroup.position.set(clamp(p.gazeX,-1,1)*.009,clamp(p.gazeY,-1,1)*.006,0);
     }
-    lipMesh.scale.x=.022*(1+smile*.45-pucker*.35);lipMesh.scale.y=.007+jaw*.016;
+    lipMesh.scale.x=.022*(1+smile*.65+clamp(p.wide)*.42-pucker*.45);lipMesh.scale.y=.005+jaw*.023+pucker*.005;
+    const asym=clamp((p.mouthL||0)-(p.mouthR||0),-1,1);lipMesh.rotation.z=asym*.18;mouth.rotation.z=asym*.18;lowerLip.rotation.z=asym*.18;
     lipMesh.position.y=-.112-jaw*.005+smile*.005;
     lowerLip.position.y=lipMesh.position.y-.005-jaw*.010;
-    mouth.visible=jaw>.045;mouth.position.y=lipMesh.position.y;mouth.scale.x=lipMesh.scale.x*.81;mouth.scale.y=.003+jaw*.020;
-    mouthShine.visible=jaw>.35;mouthShine.position.y=mouth.position.y+mouth.scale.y*.56;mouthShine.scale.x=mouth.scale.x*.56;
+    mouth.visible=jaw>.045;mouth.position.y=lipMesh.position.y;mouth.scale.x=lipMesh.scale.x*.81;mouth.scale.y=.003+jaw*.026+pucker*.005;
+    mouthShine.visible=jaw>.25;mouthShine.position.y=mouth.position.y+mouth.scale.y*.56;mouthShine.scale.x=mouth.scale.x*.56;
   }
   function idle(t,quiet){t=quiet?0:t;body.position.y=Math.sin(t*2)*.014;update({blinkL:t%4.7>4.53?1:0,blinkR:t%4.7>4.53?1:0});head.rotation.x=.15+Math.sin(t*.85)*.1;head.rotation.z=Math.sin(t*.72)*.07;}
   update();return {root:avatar,update,idle};
@@ -365,3 +371,4 @@ export function models(parent) {
     koalaRig.idle(time,quiet);
   };
 }
+

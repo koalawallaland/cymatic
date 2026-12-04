@@ -1,0 +1,205 @@
+import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './face-solver.js?v=live4';
+import {createTracker} from './face-engine.js?v=live4';
+const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
+const setStatus=(id,msg,bad=false)=>{const el=$(id);if(el.textContent!==msg)el.textContent=msg;el.classList.toggle('bad',bad)};
+let renderReady=false;
+let T,renderer,scene,camera,rig,rigKind='kt',rigToken=0,loadPromise=null,zoom=1,show='host';
+let pose=neutralPose(),target=neutralPose(),rehearsal='neutral',lastRender=0,renderCount=0,applied=0,healthTime=0;
+let session=0,stream=null,capturing=false,loading=false,tracker=null,worker=null,workerPending=false,backend='',frameHandle=null,lastVideoTime=-1,lastInference=0,lastFaceAt=0,lastResultAt=0,baseline=null,calibrating=false,samples=[],results=0,errors=0,lastStamp=0,startedAt=0,workerWatch=null,initCancel=null;
+let sourceStream=null,sourceToken=0;
+const metrics=[['blinkL','Left eyelid'],['blinkR','Right eyelid'],['jaw','Mouth'],['smile','Smile'],['brow','Brows'],['yaw','Head turn'],['pitch','Head pitch'],['roll','Head tilt'],['gazeX','Eye gaze']];
+for(const [key,label] of metrics){let row=document.createElement('div');row.className='meter';row.innerHTML='<span>'+label+'</span><div class="track"><i></i></div><output>0</output>';row.dataset.key=key;$('meters').append(row);}
+function displayState(label,live=false,bad=false){$('topState').textContent=label;$('topState').classList.toggle('live',live);$('topState').classList.toggle('bad',bad);$('nameplate').textContent=(rigKind==='kt'?'KT ♡':'KOALA ♡')+' · '+label}
+function resize(){
+  if(!renderer||!camera)return;
+  const el=$('avatarWrap'),w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();frameRig();
+}
+function frameRig(){if(!camera||!rig)return;
+  const head=rig.root.getObjectByName(rigKind==='kt'?'KT-head':'koala-head'),y=head?.position.y??1.48;
+  const focus=rigKind==='kt'?y-.06:y-.035;
+  const distance=(rigKind==='kt'?1.70:1.53)*Math.max(1,1.02/camera.aspect)/zoom;
+  camera.position.set(0,focus+.015,distance);camera.lookAt(0,focus,.02);
+}
+async function prepareRenderer(){
+  if(loadPromise)return loadPromise;
+  loadPromise=(async()=>{
+    if(renderer){try{renderer.dispose()}catch{}}
+    T=await import('three');
+    renderer=new T.WebGLRenderer({canvas:$('avatarCanvas'),alpha:true,antialias:true,powerPreference:'high-performance'});
+    renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0,0);scene=new T.Scene();
+    camera=new T.PerspectiveCamera(33,1,.01,50);
+    scene.add(new T.HemisphereLight(0xffeaff,0xaca0bd,2.15));
+    const light=new T.DirectionalLight(0xfff1ea,2.15);light.position.set(2,3,4);scene.add(light);
+    const fill=new T.DirectionalLight(0xd9d8ff,1.15);fill.position.set(-3,1.5,1);scene.add(fill);
+    const rim=new T.DirectionalLight(0xffd1ed,1.2);rim.position.set(-2,2,-3);scene.add(rim);
+    resize();return import('../../mall-world/review-engine/dream-models.js?v=live4');
+  })();try{return await loadPromise}catch(e){loadPromise=null;throw e}
+}
+function disposeRig(old){
+  if(!old)return;scene.remove(old.root);
+  const g=new Set(),m=new Set(),textures=new Set();old.root.traverse(o=>{if(o.geometry)g.add(o.geometry);if(o.material)for(const x of [o.material].flat()){m.add(x);for(const k of ['map','bumpMap','normalMap'])if(x[k])textures.add(x[k]);}});g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());textures.forEach(x=>x.dispose());old.skeleton?.dispose();
+}
+function rigFailure(e){renderReady=false;$('fallback').hidden=false;$('fallbackTitle').textContent='3D avatar unavailable';$('fallbackText').textContent='The picture is only a reference. Retry 3D or open this page in Safari / Chrome with WebGL enabled.';$('retryRig').hidden=false;setStatus('rigStatus','Renderer error: '+String(e.message||e).slice(0,160),true);$('avatarCanvas').style.visibility='hidden';}
+async function openRig(kind){
+  const token=++rigToken;setStatus('rigStatus','Loading '+kind.toUpperCase()+'…');$('retryRig').hidden=true;try{
+    const {createKTRig,createKoalaRig}=await prepareRenderer();if(token!==rigToken)return;
+    const next=kind==='kt'?createKTRig():createKoalaRig();next.root.updateMatrixWorld(true);
+    disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
+    renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
+    $('stageTitle').textContent=(kind==='kt'?'KT':'Koala')+' · Live stage';
+    $('kt').setAttribute('aria-pressed',String(kind==='kt'));$('koala').setAttribute('aria-pressed',String(kind==='koala'));
+    setStatus('rigStatus',(kind==='kt'?'KT':'Koala')+' · actual Mall World 3D rig');
+    displayState(capturing?(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING'):'STANDBY',capturing&&!!baseline&&performance.now()-lastFaceAt<500);
+  }catch(e){if(token===rigToken)rigFailure(e)}
+}
+$('kt').onclick=()=>openRig('kt');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
+$('avatarCanvas').addEventListener('webglcontextlost',e=>{e.preventDefault();rigFailure(Error('WebGL context lost'));});
+$('avatarCanvas').addEventListener('webglcontextrestored',()=>openRig(rigKind));
+new ResizeObserver(resize).observe($('avatarWrap'));
+$('zoom').oninput=()=>{zoom=+$('zoom').value/100;$('zoomVal').textContent=$('zoom').value+'%';frameRig()};$('smooth').oninput=()=>$('smoothVal').textContent=$('smooth').value+'%';
+function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);if(rehearsal==='wink'){p.blinkL=.99;p.smile=.5}else if(rehearsal==='talk'){p.jaw=.2+Math.abs(Math.sin(t/140))*.75;p.pucker=.25*Math.max(0,w)}else if(rehearsal==='turn'){p.yaw=w*.49;p.pitch=Math.cos(t/940)*.25;p.roll=w*.22;p.gazeX=w*.75}else if(rehearsal==='smile'){p.smile=p.mouthL=p.mouthR=.95;p.brow=p.browL=p.browR=.6;p.jaw=.15}return p}
+$('poses').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(capturing||loading)return;rehearsal=b.dataset.pose;$('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));displayState(rehearsal==='neutral'?'STANDBY':'RIG TEST')});
+function setButtons(on){$('start').disabled=on;$('stop').disabled=!on;$('camera').disabled=on;$('calibrate').disabled=!capturing;$('poses').querySelectorAll('button').forEach(x=>x.disabled=on)}
+function closeTracker(){clearTimeout(workerWatch);workerWatch=null;initCancel?.();initCancel=null;worker?.terminate();worker=null;workerPending=false;try{tracker?.close()}catch{}tracker=null}
+function stopFace(msg='Camera off. Tap Start face tracking.',bad=false){
+  ++session;capturing=loading=false;closeTracker();
+  if(frameHandle!==null){if(video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameHandle);else cancelAnimationFrame(frameHandle);frameHandle=null}
+  const old=stream;stream=null;old?.getTracks().forEach(t=>t.stop());video.pause();video.srcObject=null;
+  target=neutralPose();pose=neutralPose();baseline=null;samples=[];calibrating=false;lastFaceAt=lastResultAt=0;lastVideoTime=-1;lastInference=0;results=0;backend='';errors=0;rehearsal='neutral';
+  $('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pose==='neutral')));
+  setButtons(false);displayState('CAMERA OFF',false,bad);setStatus('trackStatus',msg,bad);
+}
+async function refreshDevices(){
+  try{
+    const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);
+    const face=$('camera'),work=$('workCamera'),old=face.value,old2=work.value,used=stream?.getVideoTracks()[0]?.getSettings().deviceId;
+    face.replaceChildren(new Option('Front / default camera',''));work.replaceChildren(new Option('Select separate hands camera',''));
+    for(const [i,d] of devices.entries()){face.add(new Option(d.label||'Camera '+(i+1),d.deviceId));if(d.deviceId!==used)work.add(new Option(d.label||'Camera '+(i+1),d.deviceId))}
+    if([...face.options].some(o=>o.value===old))face.value=old;
+    if([...work.options].some(o=>o.value===old2))work.value=old2;
+  }catch{}
+}
+function recenter(){baseline=null;samples=[];calibrating=true;target=neutralPose();setStatus('trackStatus','Look straight ahead with relaxed eyes and mouth…');displayState('CALIBRATING');}
+function acceptFace(face,timestamp){
+  lastResultAt=performance.now();results++;errors=0;
+  if(!face){if(lastResultAt-lastFaceAt>350){target=neutralPose();displayState('NO FACE');setStatus('trackStatus','Face not found. Face the camera in even light.');}return}
+  lastFaceAt=lastResultAt;
+  if(!baseline){samples.push(face);if(samples.length<9){if(!calibrating)recenter();return}baseline=makeBaseline(samples);calibrating=false;samples=[];}
+  target=retarget(face,baseline);
+  if(renderReady){displayState('LIVE FACE',true);setStatus('trackStatus','Live · your expressions drive '+(rigKind==='kt'?'KT':'Koala')+'.')}
+  else{displayState('TRACKER ONLY',false,true);setStatus('trackStatus','Face detected, but 3D rig is unavailable. Retry 3D.',true);}
+}
+function startWorker(token){
+  return new Promise((resolve,reject)=>{
+    let ready=false;let w;try{w=new Worker(new URL('./face-worker.js?v=live4',import.meta.url),{type:'module'});worker=w}catch(e){reject(e);return}
+    const timer=setTimeout(()=>fail(Error('Worker startup timeout')),10000);
+    function fail(e){clearTimeout(timer);if(worker===w){w.terminate();worker=null;workerPending=false}if(!ready){initCancel=null;reject(e)}else if(capturing&&token===session){fallbackTracking(token,String(e.message||e))}}
+    initCancel=()=>{clearTimeout(timer);reject(Error('Cancelled'))};
+    w.onerror=e=>fail(Error(e.message||'Worker unavailable'));
+    w.onmessage=({data})=>{
+      if(token!==session)return;
+      if(data.type==='ready'){clearTimeout(timer);ready=true;initCancel=null;backend='WORKER CPU';resolve();return}
+      if(data.type==='error'){fail(Error(data.message));return}
+      if(data.type==='result'){clearTimeout(workerWatch);workerPending=false;acceptFace(data.face,data.timestamp)}
+    };
+    w.postMessage({type:'init'});
+  });
+}
+async function mainTracker(token,preferGPU=true){
+  const delegates=preferGPU?['GPU','CPU']:['CPU'];let last;
+  for(const d of delegates){
+    try{const tr=await createTracker(d);if(token!==session){tr.close();throw Error('Cancelled')}tracker=tr;backend=d+' / MAIN';return}
+    catch(e){last=e;if(token!==session)throw e}
+  }
+  throw last;
+}
+async function fallbackTracking(token,reason,preferGPU=true){
+  if(token!==session||loading)return;
+  capturing=false;loading=true;closeTracker();target=neutralPose();setStatus('trackStatus','Switching tracking engine for this browser…');
+  try{await mainTracker(token,preferGPU);if(token!==session)return;loading=false;capturing=true;lastVideoTime=-1;errors=0;setButtons(true);scheduleFrame(token)}
+  catch(e){if(token===session)stopFace('Tracking engine unavailable: '+String(e.message||reason).slice(0,130),true)}
+}
+function scheduleFrame(token){
+  if(!capturing||token!==session||frameHandle!==null)return;
+  const callback=(t,meta)=>{
+    frameHandle=null;if(token!==session||!capturing)return;
+    frame(t,meta,token);scheduleFrame(token);
+  };
+  frameHandle=video.requestVideoFrameCallback?video.requestVideoFrameCallback(callback):requestAnimationFrame(callback);
+}
+async function frame(t,meta,token){
+  const vt=meta?.mediaTime??video.currentTime;
+  if(video.readyState<2||vt===lastVideoTime||t-lastInference<29||workerPending)return;
+  lastVideoTime=vt;lastInference=t;const stamp=Math.max(lastStamp+1,Math.round(performance.now()));lastStamp=stamp;
+  if(worker){
+    const w=worker;workerPending=true;
+    try{
+      const bitmap=await createImageBitmap(video);
+      if(token!==session||w!==worker){bitmap.close();return}
+      workerWatch=setTimeout(()=>{if(token===session&&worker===w)fallbackTracking(token,'Worker frame timeout')},2400);
+      w.postMessage({type:'frame',bitmap,timestamp:stamp},[bitmap]);
+    }catch(e){if(token===session&&w===worker)fallbackTracking(token,e.message)}
+  }else if(tracker){
+    try{const r=tracker.detectForVideo(video,stamp);acceptFace(readFace(r,video.videoWidth/video.videoHeight),stamp)}
+    catch(e){if(++errors>=3){if(backend.startsWith('GPU'))fallbackTracking(token,e.message,false);else stopFace('Face engine interrupted. Restart tracking. '+String(e.message).slice(0,70),true)}}
+  }
+}
+async function startFace(){
+  if(!navigator.mediaDevices?.getUserMedia){setStatus('trackStatus','Camera requires HTTPS and a supported browser. Open the live link directly in Safari or Chrome.',true);return}
+  stopFace();const token=session;loading=true;setButtons(true);displayState('PERMISSION');setStatus('trackStatus','Allow the front camera.');
+  try{
+    const id=$('camera').value;
+    const s=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'user'}}),width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}},audio:false});
+    if(token!==session){s.getTracks().forEach(t=>t.stop());return;}
+    stream=s;video.srcObject=s;await video.play();if(token!==session)return;
+    s.getVideoTracks()[0].addEventListener('ended',()=>{if(token===session)stopFace('Face camera disconnected.',true)},{once:true});
+    setStatus('trackStatus','Loading MediaPipe face tracking…');displayState('LOADING TRACKER');refreshDevices();
+    try{if(typeof Worker!=='undefined'&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas!=='undefined')await startWorker(token);else throw Error('Worker unsupported')}
+    catch(e){if(token!==session)return;await mainTracker(token)}
+    if(token!==session)return;loading=false;capturing=true;startedAt=performance.now();recenter();setButtons(true);scheduleFrame(token);
+  }catch(e){if(token===session)stopFace('Unable to start: '+(e.name==='NotAllowedError'?'camera permission denied. Allow camera access in browser settings.':String(e.message||e).slice(0,140)),true)}
+}
+$('start').onclick=startFace;$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
+navigator.mediaDevices?.addEventListener?.('devicechange',refreshDevices);refreshDevices();
+function tick(t){
+  requestAnimationFrame(tick);const dt=Math.min(.1,(t-(lastRender||t-16))/1000);lastRender=t;
+  if(capturing&&t-Math.max(lastFaceAt,startedAt)>500){target=neutralPose();if(t-Math.max(lastResultAt,startedAt)>1800){displayState('WAITING FOR FRAMES');setStatus('trackStatus','Waiting for camera frames. Keep the tab visible; restart if this continues.');}}
+  if(!capturing&&!loading)target=rehearsalPose(t);
+  filterPose(pose,target,dt,+$('smooth').value/100);
+  if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
+    try{rig.update(pose);renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
+    catch(e){rigFailure(e);disposeRig(rig);rig=null}
+  }
+  if(t-healthTime>350){
+    const elapsed=Math.max(.35,(t-healthTime)/1000);healthTime=t;
+    $('health').textContent=(renderReady?'3D ✓ ':'3D unavailable · ')+(capturing?backend+' · '+Math.round(results/elapsed)+' tracking fps · '+applied+' live applied frames':'Camera off · '+Math.round(renderCount/elapsed)+' render fps');
+    results=0;renderCount=0;
+    for(const row of $('meters').children){const k=row.dataset.key,v=renderReady?clamp(Math.abs(pose[k])/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=Math.round(v*100)}
+  }
+}
+requestAnimationFrame(tick);openRig('kt');
+const shows={host:'CYMATIC / LIVE',game:'CYMATIC / GAME NIGHT',makers:'CYMATIC / MAKERSPACE',afterhours:'AFTER HOURS / SIGNAL IN THE NIGHT',crynet:'CRYNET / TECHNOLOGY BRIEFING'};
+function stopFeed(){
+  ++sourceToken;const s=sourceStream;sourceStream=null;s?.getTracks().forEach(t=>t.stop());feed.pause();feed.srcObject=null;feed.hidden=true;stage.classList.remove('has-feed');$('feedControls').hidden=true;setStatus('feedStatus','');resize();
+}
+function switchShow(next){if(next!==show)stopFeed();show=next;stage.dataset.show=next;$('showTitle').textContent=shows[next];$('gameControls').hidden=next!=='game';$('makersControls').hidden=next!=='makers';$('newsControls').hidden=!['afterhours','crynet'].includes(next);$('presets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.show===next)));refreshDevices();}
+$('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>switchShow(b.dataset.show));
+async function startSource(kind){
+  if(kind==='screen'&&!navigator.mediaDevices?.getDisplayMedia){setStatus('feedStatus','Window sharing is unavailable here. Use desktop Chrome or Safari with screen-share support.',true);return}
+  const id=$('workCamera').value;
+  if(kind==='camera'&&!id){setStatus('feedStatus','Choose a separate workbench camera. Connect it before starting.',true);return}
+  if(kind==='camera'&&!navigator.mediaDevices?.getUserMedia){setStatus('feedStatus','Camera unavailable in this browser.',true);return}
+  if(kind==='camera'&&id===stream?.getVideoTracks()[0]?.getSettings().deviceId){setStatus('feedStatus','That is the face camera. Choose a different one for your hands.',true);return}
+  stopFeed();const token=sourceToken;try{
+    const s=kind==='screen'?await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30}},audio:false}):await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});
+    if(token!==sourceToken){s.getTracks().forEach(t=>t.stop());return;}
+    sourceStream=s;feed.srcObject=s;feed.hidden=false;stage.classList.add('has-feed');await feed.play();if(token!==sourceToken)return;
+    $('feedControls').hidden=false;setStatus('feedStatus',kind==='screen'?'Game/window feed active.':'Workbench camera active.');s.getVideoTracks()[0].addEventListener('ended',()=>{if(token===sourceToken)stopFeed()},{once:true});resize();
+  }catch(e){if(token===sourceToken){stopFeed();setStatus('feedStatus','Could not connect: '+String(e.message||e).slice(0,125),true)}}
+}
+$('share').onclick=()=>$('shareNews').onclick();$('shareNews').onclick=()=>startSource('screen');$('startHands').onclick=()=>startSource('camera');$('stopFeed').onclick=stopFeed;
+$('theater').onclick=async()=>{if(stage.requestFullscreen){try{await stage.requestFullscreen();resize();return}catch{}}stage.classList.add('theater');resize()};
+function exitStage(){if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('theater');resize()}
+$('exitTheater').onclick=exitStage;document.addEventListener('fullscreenchange',resize);document.addEventListener('keydown',e=>{if(e.key==='Escape')exitStage()});
+window.addEventListener('pagehide',()=>{stopFace();stopFeed()});
