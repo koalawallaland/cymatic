@@ -165,12 +165,15 @@ export function furnishApartment({ scene, world, cx }) {
 
   // A matte pink gooseneck and dripper, with the same moving mug as the task.
   cylinder(-1.2,.969,-4.5,.215,.225,.045,plum);
-  cylinder(-1.2,1.17,-4.5,.105,.192,.37,pink);
-  cylinder(-1.2,1.365,-4.5,.114,.11,.028,brass);
-  cylinder(-1.2,1.402,-4.5,.04,.04,.045,plum);
+  const kettle = new T.Group(); kettle.position.set(-1.2,1.17,-4.5); group.add(kettle);
+  const kettleParts = [];
+  kettleParts.push(cylinder(-1.2,1.17,-4.5,.105,.192,.37,pink));
+  kettleParts.push(cylinder(-1.2,1.365,-4.5,.114,.11,.028,brass));
+  kettleParts.push(cylinder(-1.2,1.402,-4.5,.04,.04,.045,plum));
   const spout = new T.CatmullRomCurve3([[-1.33,1.07],[-1.46,1.12],[-1.5,1.34],[-1.61,1.4]].map(([x,y])=>new T.Vector3(x,y,-4.5)));
-  piece(new T.TubeGeometry(spout,16,.019,8,false),pink,0,0,0);
-  piece(new T.TorusGeometry(.126,.022,8,20),brass,-1.04,1.19,-4.5);
+  kettleParts.push(piece(new T.TubeGeometry(spout,16,.019,8,false),pink,0,0,0));
+  kettleParts.push(piece(new T.TorusGeometry(.126,.022,8,20),brass,-1.04,1.19,-4.5));
+  for (const part of kettleParts) { part.position.sub(kettle.position); kettle.add(part); }
   cylinder(-1.83,1.045,-4.5,.088,.125,.2,ivory);
   cylinder(-1.83,1.154,-4.5,.12,.12,.019,brass);
   cylinder(-1.83,1.255,-4.5,.15,.047,.19,pink);
@@ -183,7 +186,7 @@ export function furnishApartment({ scene, world, cx }) {
   piece(new T.CircleGeometry(.065,20),plum,0,.071,0,mug).rotation.x=-Math.PI/2;
 
   return {
-    mug,
+    mug, kettle,
     setPower(on) {
       for (const m of powered) m.color.setScalar(on ? 1 : m===grid ? .055 : 0);
       shade.emissiveIntensity = on ? .55 : 0;

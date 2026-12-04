@@ -2,7 +2,7 @@
 // and an explosion, a vague phone alert, and the same room in its limbo version.
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
-import { furnishApartment } from '../../desk/mall-world/apartment.js';
+import { furnishApartment } from '../../desk/mall-world/apartment.js?v=coffee2';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 import { STEPS, SEATS } from '@mall/dream-living';
@@ -200,16 +200,18 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   $s('#s1-close').onclick = seanceClose; dlg.addEventListener('cancel', e => { e.preventDefault(); seanceClose(); });
 
   // ---- Sound: everything is synthesised, nothing is downloaded ----
-  let ac = null, master = null, music = 0, hiss = null;
+  let ac = null, master = null, music = 0, hiss = null, playlistRequested = false; const voices = new Map();
   const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); master = ac.createGain(); master.connect(ac.destination); } } ac?.resume(); return ac; };
   const noise = (secs = 2) => { const b = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
-  const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .05); };
+  const tone = (hz, t0, dur, vol = .05, type = 'triangle', owner = null) => { if (!hz || vol <= 0) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .05); if (owner) { const set = voices.get(owner) ?? new Set(); voices.set(owner, set); const v = { o, g }; set.add(v); o.onended = () => { set.delete(v); o.disconnect(); g.disconnect(); }; } };
+  const stopMusic = owner => { for (const v of voices.get(owner) ?? []) { v.g.disconnect(); try { v.o.stop(); } catch {} } voices.get(owner)?.clear(); };
   // Everything that comes through the field carries the 7.83 Hz pulse as a tremor.
   const breathe = (gainNode, depth) => { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = fieldNow; d.gain.value = depth; l.connect(d).connect(gainNode.gain); l.start(); return l; };
-  function playlist(on) {
-    clearInterval(music); music = 0; if (!on || !audio()) return;
+  function playlist(on) { playlistRequested = on; if (!on) setPlaylistActive(false); }
+  function setPlaylistActive(on) {
+    if (!!music === on) return; clearInterval(music); music = 0; stopMusic("playlist"); if (!on || !audio()) return;
     const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]]; let step = 0;
-    music = setInterval(() => { const c = chords[(step >> 3) % 4]; tone(c[step % 4] * (step % 8 > 3 ? 2 : 1), ac.currentTime, 1.4, .035); if (step % 8 === 0) tone(c[0] / 2, ac.currentTime, 3.6, .05, 'sine'); step++; }, 420);
+    music = setInterval(() => { const c = chords[(step >> 3) % 4]; tone(c[step % 4] * (step % 8 > 3 ? 2 : 1), ac.currentTime, 1.4, .035, "triangle", "playlist"); if (step % 8 === 0) tone(c[0] / 2, ac.currentTime, 3.6, .05, 'sine', 'playlist'); step++; }, 420);
   }
   function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(master); s.start(); s.stop(t + secs + .1); }
   function alertTone() { if (!audio()) return; for (let i = 0; i < 4; i++) { tone(620, ac.currentTime + i * .5, .38, .05, 'square'); tone(930, ac.currentTime + i * .5, .38, .04, 'square'); } }
@@ -268,7 +270,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
     if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; }
-    if (task.id === 'kettle') { mug.position.set(CX + 3.05, .82, 4.05); }
+    // The coffee interaction now owns the mug's world position.
     if (task.id === 'speaker') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
     if (task.id === 'stove') food.visible = true;
     if (task.id === 'eat') { plate.visible = true; food.visible = false; eventT = 0; phase = 'event'; }
@@ -280,12 +282,13 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const open = t => !done.has(t.id) && (t.after ?? []).every(a => done.has(a));
   const hooks = [];   // other modules add things to do here: ctx => ({ label, run }) or null
   const DESK_TASKS = new Set(['pc', 'speaker', 'news', 'sculpts', 'eat']), DESK_SEAT = SEATS.find(s => s.desk), stepAt = {}; let stepWait = 0;
+  let deskOpen = null;
   let shownStrip = '';
 
   if (phase === 'day') travel('condo');
   return {
-    outside, inside, set lobby(l) { lobby = l; },
-    get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
+    outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
+    get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { stopMusic, musicTone: (owner, hz, t, dur, vol, type) => { if (audio()) tone(hz,t,dur,vol,type,owner); }, tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
@@ -344,7 +347,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       let act = null; stepWait = Math.max(0, stepWait - (active ? dt : 0));
       if (near) {
         const steps = STEPS[near.id], i = stepAt[near.id] ?? 0, st = steps?.[i];
-        if (!st) act = { label: near.label, run: () => finish(near) };
+        if (!st) act = { label: near.label, run: () => { if (deskOpen && ["pc","news","sculpts"].includes(near.id)) deskOpen(near.id); else finish(near); } };
         else if (stepWait > 0) act = { label: steps[i - 1]?.waiting ?? '…', wait: true, run() {} };
         else act = { label: st.label, run: () => {
           audio(); dispatchEvent(new CustomEvent('mallworld:step', { detail: { id: near.id, step: i, fx: st.fx } }));

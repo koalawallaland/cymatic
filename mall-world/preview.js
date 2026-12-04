@@ -22,7 +22,7 @@
   P.clear = function () { mem.clear(); };
 
   var BLOCKED = { KeyP: 1, KeyJ: 1, KeyM: 1, KeyT: 1, KeyL: 1, KeyK: 1, KeyC: 1 };
-  addEventListener('keydown', function (e) { if (ended || BLOCKED[e.code]) { e.stopImmediatePropagation(); if (ended) e.preventDefault(); } }, true);
+  addEventListener('keydown', function (e) { if (ended || (BLOCKED[e.code] && !e.target.matches?.('input,textarea,select'))) { e.stopImmediatePropagation(); if (ended) e.preventDefault(); } }, true);
 
   var css = document.createElement('style');
   css.textContent =

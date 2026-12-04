@@ -19,10 +19,12 @@ async def chore(pg, name, task, x, z, tries=80):
     first = await at(pg, x, z); seen = [first]
     for _ in range(tries):
         if await pg.evaluate(f"__t.morning.done.includes('{task}')"): break
+        if await pg.evaluate("document.getElementById('desk-terminal')?.open"): await pg.click("#desk-close"); await pg.wait_for_timeout(350)
         l = await label(pg)
         if l and l not in seen: seen.append(l)
         if l and not await pg.evaluate("document.getElementById('use').classList.contains('waiting')"): await use(pg, 250)
         else: await pg.wait_for_timeout(300)
+    if await pg.evaluate("document.getElementById('desk-terminal')?.open"): await pg.click("#desk-close"); await pg.wait_for_timeout(350)
     check(name, await pg.evaluate(f"__t.morning.done.includes('{task}')"), seen)
     return seen
 async def step(pg, name, x, z, expect):

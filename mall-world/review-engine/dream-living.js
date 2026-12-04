@@ -86,8 +86,10 @@ export function mountLiving({ scene, player, morning, mobile }) {
     ? { label: 'Look at the photo', run: () => { morning.say(PHOTO_LINES[looked++ % PHOTO_LINES.length], 5); tone(660, 0, .5, .015, 'sine'); dispatchEvent(new CustomEvent('mallworld:photo')); } } : null);
 
   // ---- Sitting ----
+  const desk = SEATS.find(s=>s.desk), rest = {x:desk.x,z:desk.z,yaw:desk.yaw,exit:[...desk.exit]}; let scooted = false;
+  const scoot = () => { if (player.seat !== desk) return; scooted = !scooted; player.yaw = scooted ? Math.PI : rest.yaw; };
   const swivels = new Map();   // seat id -> { object, home }
-  const seatObject = s => { if (!s.swivel) return null; if (!swivels.has(s.id)) { const o = scene.getObjectByName(s.swivel); if (o) swivels.set(s.id, { o, home: o.rotation.y }); } return swivels.get(s.id) ?? null; };
+  const seatObject = s => { if (!s.swivel) return null; if (!swivels.has(s.id)) { const o = scene.getObjectByName(s.swivel); if (o) swivels.set(s.id, { o, home: o.rotation.y, x: o.position.x, z: o.position.z }); } return swivels.get(s.id) ?? null; };
   morning.hooks.push(({ dist, home }) => {
     if (!home || morning.alertOpen) return null;
     if (player.seat) return { label: 'Stand up', run: () => player.stand(), low: true };
@@ -97,11 +99,17 @@ export function mountLiving({ scene, player, morning, mobile }) {
   });
 
   return {
-    seats: SEATS, steps: STEPS, jumpButton: jump, photo: PHOTO,
+    scoot, get scooted(){return scooted;}, seats: SEATS, steps: STEPS, jumpButton: jump, photo: PHOTO,
     update(dt, active) {
       jump.hidden = !(mobile && active && !player.frozen);
+      if (player.seat !== desk) scooted = false;
+      const k = 1 - Math.exp(-7 * dt), swDesk = seatObject(desk);
+      desk.x += ((scooted ? CX+4.81 : rest.x)-desk.x)*k; desk.z += ((scooted ? 3.39 : rest.z)-desk.z)*k;
+      desk.yaw = scooted ? Math.PI : rest.yaw; desk.exit = [desk.x,rest.exit[1]];
+      if (swDesk) { swDesk.o.position.x = swDesk.x + desk.x-rest.x; swDesk.o.position.z = swDesk.z + desk.z-rest.z; }
+      if (player.seat === desk) { player.pos.x=desk.x; player.pos.z=desk.z; }
       // The desk chair turns to face the screens while you are in it, and back when you leave.
-      for (const s of SEATS) { const sw = seatObject(s); if (!sw) continue; const want = player.seat === s ? s.swivelTo : sw.home; sw.o.rotation.y += (want - sw.o.rotation.y) * (1 - Math.exp(-6 * dt)); }
+      for (const s of SEATS) { const sw = seatObject(s); if (!sw) continue; const want = player.seat === s ? (scooted ? 0 : s.swivelTo) : sw.home; sw.o.rotation.y += (want - sw.o.rotation.y) * (1 - Math.exp(-6 * dt)); }
       // Steam.
       steamClock += dt; if (steamFor > 0) { steamFor -= dt; if (steamClock > .14) { steamClock = 0; const p = puffs.find(p => p.t > 1.6); if (p) { p.t = 0; p.x = steamAt[0] + (Math.random() - .5) * .06; p.y = steamAt[1]; p.z = steamAt[2] + (Math.random() - .5) * .06; } } }
       for (const p of puffs) { if (p.t > 1.6) { p.m.visible = false; continue; } p.t += dt; const k = p.t / 1.6; p.m.visible = true; p.m.position.set(p.x + Math.sin(p.t * 3 + p.x * 40) * .03, p.y + k * .55, p.z); p.m.scale.setScalar(.6 + k * 1.8); p.m.material.opacity = .34 * Math.sin(Math.PI * Math.min(1, k)); }

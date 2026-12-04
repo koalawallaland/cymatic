@@ -87,6 +87,9 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   shadow.visible=wheel.visible=false;
   const behind=new T.Vector3(), beside=new T.Vector3();
 
+  const radioVoices = new Set();
+  let radioActive = false;
+  function setMusicActive(on) { if (radioActive === on) return; radioActive = on; clearInterval(soundtrack); if (!audio) return; if (!on) { volume.gain.cancelScheduledValues(audio.currentTime); volume.gain.setValueAtTime(0,audio.currentTime); for (const v of radioVoices) { v.gain.disconnect(); try { v.voice.stop(); } catch {} } radioVoices.clear(); } else if (enabled) { nextChord = audio.currentTime + .08; soundtrack=setInterval(schedule,45); } }
   function tone(frequency, when, duration, level, wave='sine') {
     const voice=audio.createOscillator(), gain=audio.createGain();
     voice.type=wave;
@@ -97,10 +100,10 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     voice.connect(gain).connect(filter);
     voice.start(when);
     voice.stop(when+duration);
-    voice.onended=()=>{voice.disconnect();gain.disconnect();};
+    const v = {voice,gain}; radioVoices.add(v); voice.onended=()=>{radioVoices.delete(v);voice.disconnect();gain.disconnect();};
   }
   function schedule() {
-    if(!enabled||audio.state!=='running')return;
+    if(!radioActive||!enabled||audio.state!=='running')return;
     const mode=room();
     const isHotel=['hotel','standard','ahwahnee','victorian','cabanas','views','village','shore'].includes(mode);
     const dread=document.querySelector('#nightmare').checked;
@@ -133,12 +136,11 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
         filter.connect(volume).connect(audio.destination);
       }
       if(enabled){
+        setMusicActive(false);
         await audio.suspend();
-        clearInterval(soundtrack);
       }else{
         await audio.resume();
-        nextChord=audio.currentTime+.03;
-        soundtrack=setInterval(schedule,45);
+
       }
       enabled=!enabled;
       button.textContent=enabled?'Mute hotel radio':'Enable hotel radio';
@@ -268,6 +270,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     if(event.code==='KeyJ'&&!event.repeat&&!hud.hidden&&!panel.open)open();
   });
   return {
+    setMusicActive, get radioRequested(){return enabled;},
     suspend(){if(panel.open)dismiss(false);},
     update(dt,camera,active,horror,premiumRisk){
       const here=room();

@@ -11,7 +11,8 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   const inner = new T.Group(); body.add(inner);
   let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, playing = null, camDist = CAM_DIST, statue = null;
   const previous = new T.Vector3(), aim = new T.Vector3();
-  let sampled = false, reach = 0, hand = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
+  let reachTurn = true;
+  let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
   try { third = localStorage.getItem('mw-view') !== 'first'; } catch {}
   const button = document.createElement('button'); button.id = 'view-mode'; button.hidden = true; button.setAttribute('aria-label', 'Switch between playing as KT and first person');
   const label = () => { button.textContent = third ? 'View · KT' : 'View · eyes'; };
@@ -24,7 +25,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     if (!m) return;
     const b = new T.Box3().setFromObject(m.scene), size = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = HEIGHT / size.y;
     m.scene.scale.setScalar(k); m.scene.position.set(-c.x * k, -b.min.y * k, -c.z * k); inner.add(m.scene);
-    hand = bindRightHand(m.scene);
+    hand = bindRightHand(m.scene); grip = m.scene.getObjectByName('GripR');
     shoulder = m.scene.getObjectByName('ShoulderR'); elbow = m.scene.getObjectByName('ElbowR');
     const bone = n => m.scene.getObjectByName(n); pelvis = bone('Pelvis');
     legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, hip0: l.hip.quaternion.clone(), knee0: l.knee.quaternion.clone() })); if (legs.length < 2) legs = null;
@@ -40,7 +41,8 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   return {
     get third() { return ready && third; }, get ready() { return ready; }, body,
     get pace() { return ready && third && !isDriving() && !isFramed() ? FOOT_PACE : undefined; },
-    setReach(point, weight) { if (point) aim.copy(point); reach = weight; },
+    setReach(point, weight, turn = true) { if (point) aim.copy(point); reach = weight; reachTurn = turn; },
+    gripWorld(out) { return grip && body.visible ? grip.getWorldPosition(out) : null; },
     update(dt, active, quiet) {
       const on = ready && third && !isDriving() && !isFramed();
       body.visible = on;
@@ -54,9 +56,9 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const seat = player.seat, speed = dt > 0 && !seat ? distance/dt : 0, moving = speed > .06;
       sitAmt += ((seat ? 1 : 0) - sitAmt) * (1 - Math.exp(-9 * dt)); air += ((player.airborne ? 1 : 0) - air) * (1 - Math.exp(-16 * dt));
       if (seat && seat.yaw !== undefined) { const d = seat.yaw + Math.PI - facing; facing += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-10 * dt)); }   // sit facing the way the seat faces
-      if (moving || reach > 0) {
+      if (moving || (reach > 0 && reachTurn)) {
         // Angle the right shoulder slightly toward the handle.
-        const want = reach > 0 ? Math.atan2(aim.x-player.pos.x,aim.z-player.pos.z)+1.18 : Math.atan2(dx,dz);
+        const want = reach > 0 && reachTurn ? Math.atan2(aim.x-player.pos.x,aim.z-player.pos.z)+1.18 : Math.atan2(dx,dz);
         const delta = want-facing;
         facing += Math.atan2(Math.sin(delta),Math.cos(delta)) * (1-Math.exp(-(reach > 0 ? 18 : 12)*dt));
       }

@@ -3,6 +3,14 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Morning interactions and exclusive music · 2026-12-03 (Astra, KT's request)
+
+- Live `mall-world/review-engine/` and regenerated preview only; shared apartment kettle is now a separate animated group. Beta engine, Roblox, locked access, and the preview boundary are unchanged.
+- One soundtrack owner at a time: morning playlist, 8-bit figure, hotel radio, or lower-floor music. Switching stops queued and ringing voices; hidden tabs, pause and other dialogs silence music. Environmental sounds and story tones remain separate. The hotel tuning dialog may intentionally play its radio in limbo.
+- Coffee: wetting and pouring lift/tilt the kettle, with a visible water stream and right-hand IK. Taking the mug attaches it to KT's GripR (or camera-held in first person), with sip, set down and pick up actions. Chair and seated avatar move together to the monitor: R to scoot, O to open desktop, H to put down/pick up coffee, U to sip; touch buttons also provided.
+- Desktop has fictional inbox/news, project notes, playlist controls, and optional HHKB assembly sequence with a typing test. Three salvage trays along the morning street contain ten module types for Eyes Above. Inventory and side quest progress save locally in the full game; no drone assembly/flight yet. Neither side quest gates the morning event. Public preview keeps its ephemeral save.
+- Checked: 21 targeted Node tests, syntax, preview generation. Browser/device visuals and listening remain to be checked.
+
 ## Boba walks smoothly · 2026-12-04 (Claude, at KT's request)
 
 KT, on her phone: "His walking is very choppy but otherwise he looks good".
