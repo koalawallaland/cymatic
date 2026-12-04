@@ -2,6 +2,11 @@ import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './fac
 import {createTracker} from './face-engine.js?v=live4';
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
 const setStatus=(id,msg,bad=false)=>{const el=$(id);if(el.textContent!==msg)el.textContent=msg;el.classList.toggle('bad',bad)};
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const frameCanvas=document.createElement('canvas'),frameContext=frameCanvas.getContext('2d',{alpha:false});
+const sampleCanvas=document.createElement('canvas');sampleCanvas.width=16;sampleCanvas.height=12;
+const sampleContext=sampleCanvas.getContext('2d',{willReadFrequently:true,alpha:false});
+let lastInputAt=0,inputCount=0,lastFrameNumber=-1,lastSignature=null,recoverAt=0,recoveryCount=0,frameError='',rendererWidth=0,rendererHeight=0;
 let renderReady=false;
 let T,renderer,scene,camera,rig,rigKind='kt',rigToken=0,loadPromise=null,zoom=1,show='host';
 let pose=neutralPose(),target=neutralPose(),rehearsal='neutral',lastRender=0,renderCount=0,applied=0,healthTime=0;
@@ -12,13 +17,15 @@ for(const [key,label] of metrics){let row=document.createElement('div');row.clas
 function displayState(label,live=false,bad=false){$('topState').textContent=label;$('topState').classList.toggle('live',live);$('topState').classList.toggle('bad',bad);$('nameplate').textContent=(rigKind==='kt'?'KT ♡':'KOALA ♡')+' · '+label}
 function resize(){
   if(!renderer||!camera)return;
-  const el=$('avatarWrap'),w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();frameRig();
+  const el=$('avatarWrap'),bounds=el.getBoundingClientRect(),w=Math.max(1,Math.round(bounds.width)),h=Math.max(1,Math.round(bounds.height));
+  // Explicit CSS size and viewport in physical pixels. Avoid intrinsic canvas size widening the mobile grid.
+  if(w!==rendererWidth||h!==rendererHeight){rendererWidth=w;rendererHeight=h;renderer.setPixelRatio(isIOS?1:Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  frameRig();
 }
 function frameRig(){if(!camera||!rig)return;
   const head=rig.root.getObjectByName(rigKind==='kt'?'KT-head':'koala-head'),y=head?.position.y??1.48;
-  const focus=rigKind==='kt'?y-.06:y-.035;
-  const distance=(rigKind==='kt'?1.70:1.53)*Math.max(1,1.02/camera.aspect)/zoom;
+  const focus=rigKind==='kt'?y-.105:y-.035;
+  const distance=(rigKind==='kt'?1.92:1.65)*Math.max(1,1.15/camera.aspect)/zoom;
   camera.position.set(0,focus+.015,distance);camera.lookAt(0,focus,.02);
 }
 async function prepareRenderer(){
@@ -26,7 +33,7 @@ async function prepareRenderer(){
   loadPromise=(async()=>{
     if(renderer){try{renderer.dispose()}catch{}}
     T=await import('three');
-    renderer=new T.WebGLRenderer({canvas:$('avatarCanvas'),alpha:true,antialias:true,powerPreference:'high-performance'});
+    rendererWidth=rendererHeight=0;renderer=new T.WebGLRenderer({canvas:$('avatarCanvas'),alpha:true,antialias:true,powerPreference:'high-performance'});
     renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0,0);scene=new T.Scene();
     camera=new T.PerspectiveCamera(33,1,.01,50);
     scene.add(new T.HemisphereLight(0xffeaff,0xaca0bd,2.15));
@@ -56,7 +63,7 @@ async function openRig(kind){
 $('kt').onclick=()=>openRig('kt');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
 $('avatarCanvas').addEventListener('webglcontextlost',e=>{e.preventDefault();rigFailure(Error('WebGL context lost'));});
 $('avatarCanvas').addEventListener('webglcontextrestored',()=>openRig(rigKind));
-new ResizeObserver(resize).observe($('avatarWrap'));
+new ResizeObserver(resize).observe($('avatarWrap'));window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
 $('zoom').oninput=()=>{zoom=+$('zoom').value/100;$('zoomVal').textContent=$('zoom').value+'%';frameRig()};$('smooth').oninput=()=>$('smoothVal').textContent=$('smooth').value+'%';
 function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);if(rehearsal==='wink'){p.blinkL=.99;p.smile=.5}else if(rehearsal==='talk'){p.jaw=.2+Math.abs(Math.sin(t/140))*.75;p.pucker=.25*Math.max(0,w)}else if(rehearsal==='turn'){p.yaw=w*.49;p.pitch=Math.cos(t/940)*.25;p.roll=w*.22;p.gazeX=w*.75}else if(rehearsal==='smile'){p.smile=p.mouthL=p.mouthR=.95;p.brow=p.browL=p.browR=.6;p.jaw=.15}return p}
 $('poses').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(capturing||loading)return;rehearsal=b.dataset.pose;$('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));displayState(rehearsal==='neutral'?'STANDBY':'RIG TEST')});
@@ -64,8 +71,10 @@ function setButtons(on){$('start').disabled=on;$('stop').disabled=!on;$('camera'
 function closeTracker(){clearTimeout(workerWatch);workerWatch=null;initCancel?.();initCancel=null;worker?.terminate();worker=null;workerPending=false;try{tracker?.close()}catch{}tracker=null}
 function stopFace(msg='Camera off. Tap Start face tracking.',bad=false){
   ++session;capturing=loading=false;closeTracker();
-  if(frameHandle!==null){if(video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameHandle);else cancelAnimationFrame(frameHandle);frameHandle=null}
+  if(frameHandle!==null){clearTimeout(frameHandle);frameHandle=null}
   const old=stream;stream=null;old?.getTracks().forEach(t=>t.stop());video.pause();video.srcObject=null;
+  $('cameraMonitor').classList.remove('active');$('resumeVideo').hidden=true;$('cameraDetail').textContent='Camera off';
+  lastInputAt=0;inputCount=0;lastFrameNumber=-1;lastSignature=null;recoverAt=0;recoveryCount=0;frameError='';applied=0;
   target=neutralPose();pose=neutralPose();baseline=null;samples=[];calibrating=false;lastFaceAt=lastResultAt=0;lastVideoTime=-1;lastInference=0;results=0;backend='';errors=0;rehearsal='neutral';
   $('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pose==='neutral')));
   setButtons(false);displayState('CAMERA OFF',false,bad);setStatus('trackStatus',msg,bad);
@@ -116,35 +125,65 @@ async function mainTracker(token,preferGPU=true){
 }
 async function fallbackTracking(token,reason,preferGPU=true){
   if(token!==session||loading)return;
-  capturing=false;loading=true;closeTracker();target=neutralPose();setStatus('trackStatus','Switching tracking engine for this browser…');
-  try{await mainTracker(token,preferGPU);if(token!==session)return;loading=false;capturing=true;lastVideoTime=-1;errors=0;setButtons(true);scheduleFrame(token)}
+  capturing=false;loading=true;clearTimeout(frameHandle);frameHandle=null;closeTracker();target=neutralPose();setStatus('trackStatus','Switching tracking engine for this browser…');
+  try{await mainTracker(token,preferGPU);if(token!==session)return;loading=false;capturing=true;lastVideoTime=-1;lastFrameNumber=-1;lastSignature=null;lastInputAt=0;startedAt=performance.now();errors=0;setButtons(true);scheduleFrame(token)}
   catch(e){if(token===session)stopFace('Tracking engine unavailable: '+String(e.message||reason).slice(0,130),true)}
 }
+// Do not depend on requestVideoFrameCallback: iOS WebKit may never deliver it
+// for an offscreen or uncomposited camera. Poll independently, dedupe real input,
+// then send a copied canvas frame through MediaPipe (avoids video texture bugs).
 function scheduleFrame(token){
   if(!capturing||token!==session||frameHandle!==null)return;
-  const callback=(t,meta)=>{
+  frameHandle=setTimeout(()=>{
     frameHandle=null;if(token!==session||!capturing)return;
-    frame(t,meta,token);scheduleFrame(token);
-  };
-  frameHandle=video.requestVideoFrameCallback?video.requestVideoFrameCallback(callback):requestAnimationFrame(callback);
+    frame(performance.now(),token).catch(e=>{frameError=String(e.message||e)});scheduleFrame(token);
+  },isIOS?48:32);
 }
-async function frame(t,meta,token){
-  const vt=meta?.mediaTime??video.currentTime;
-  if(video.readyState<2||vt===lastVideoTime||t-lastInference<29||workerPending)return;
-  lastVideoTime=vt;lastInference=t;const stamp=Math.max(lastStamp+1,Math.round(performance.now()));lastStamp=stamp;
+function frameNumber(){
+  try{const q=video.getVideoPlaybackQuality?.();if(q?.totalVideoFrames>0)return q.totalVideoFrames}catch{}
+  return (video.webkitDecodedFrameCount>0)?video.webkitDecodedFrameCount:-1;
+}
+function pixelSignature(){
+  sampleContext.drawImage(frameCanvas,0,0,16,12);const d=sampleContext.getImageData(0,0,16,12).data;
+  let hash=2166136261;for(let i=0;i<d.length;i+=4){hash=Math.imul(hash^d[i],16777619);hash=Math.imul(hash^d[i+1],16777619);hash=Math.imul(hash^d[i+2],16777619)}
+  return hash>>>0;
+}
+async function frame(t,token){
+  const track=stream?.getVideoTracks()[0];
+  if(!track||track.readyState!=='live'||track.muted||video.readyState<2||!video.videoWidth||!video.videoHeight||video.paused||t-lastInference<29||workerPending)return;
+  const vt=video.currentTime,fn=frameNumber(),clockMoved=Number.isFinite(vt)&&vt!==lastVideoTime,counterMoved=fn>=0&&fn!==lastFrameNumber;
+  const scale=Math.min(1,(isIOS?480:640)/Math.max(video.videoWidth,video.videoHeight)),w=Math.max(2,Math.round(video.videoWidth*scale)),h=Math.max(2,Math.round(video.videoHeight*scale));
+  if(frameCanvas.width!==w||frameCanvas.height!==h){frameCanvas.width=w;frameCanvas.height=h;lastSignature=null}
+  try{frameContext.drawImage(video,0,0,w,h)}catch(e){frameError='Camera frame copy: '+String(e.message||e);return}
+  // Some live-stream implementations report a constant currentTime/frame count.
+  // Check actual pixels in that case; never manufacture advancing frames.
+  let sig;try{sig=pixelSignature()}catch(e){frameError='Camera pixels unavailable: '+String(e.message||e);return}
+  const pixelMoved=lastSignature!==sig;
+  if(!clockMoved&&!counterMoved&&!pixelMoved)return;
+  lastSignature=sig;lastVideoTime=vt;lastFrameNumber=fn;lastInference=t;lastInputAt=performance.now();inputCount++;frameError='';$('resumeVideo').hidden=true;
+  const stamp=Math.max(lastStamp+1,Math.round(performance.now()));lastStamp=stamp;
   if(worker){
-    const w=worker;workerPending=true;
+    const wk=worker;workerPending=true;
     try{
-      const bitmap=await createImageBitmap(video);
-      if(token!==session||w!==worker){bitmap.close();return}
-      workerWatch=setTimeout(()=>{if(token===session&&worker===w)fallbackTracking(token,'Worker frame timeout')},2400);
-      w.postMessage({type:'frame',bitmap,timestamp:stamp},[bitmap]);
-    }catch(e){if(token===session&&w===worker)fallbackTracking(token,e.message)}
+      const bitmap=await createImageBitmap(frameCanvas);
+      if(token!==session||wk!==worker){bitmap.close();return}
+      workerWatch=setTimeout(()=>{if(token===session&&worker===wk)fallbackTracking(token,'Worker frame timeout')},2400);
+      wk.postMessage({type:'frame',bitmap,timestamp:stamp},[bitmap]);
+    }catch(e){if(token===session&&wk===worker)fallbackTracking(token,e.message)}
   }else if(tracker){
-    try{const r=tracker.detectForVideo(video,stamp);acceptFace(readFace(r,video.videoWidth/video.videoHeight),stamp)}
-    catch(e){if(++errors>=3){if(backend.startsWith('GPU'))fallbackTracking(token,e.message,false);else stopFace('Face engine interrupted. Restart tracking. '+String(e.message).slice(0,70),true)}}
+    try{const r=tracker.detectForVideo(frameCanvas,stamp);acceptFace(readFace(r,w/h),stamp)}
+    catch(e){frameError='Inference: '+String(e.message||e);if(++errors>=3){if(backend.startsWith('GPU'))fallbackTracking(token,e.message,false);else stopFace('Face engine interrupted. Restart tracking. '+String(e.message).slice(0,70),true)}}
   }
 }
+function resumeCapture(){
+  if(!stream||!capturing)return;
+  const saved=stream;recoverAt=performance.now();recoveryCount++;
+  video.muted=true;video.playsInline=true;
+  // Reattach the existing stream once if the browser stalled its playback.
+  if(recoveryCount>1){video.pause();video.srcObject=null;video.srcObject=saved;lastVideoTime=-1;lastFrameNumber=-1;lastSignature=null;}
+  video.play().catch(e=>{frameError='Playback blocked: '+String(e.message||e);$('resumeVideo').hidden=false});
+}
+$('resumeVideo').onclick=()=>startFace();
 async function startFace(){
   if(!navigator.mediaDevices?.getUserMedia){setStatus('trackStatus','Camera requires HTTPS and a supported browser. Open the live link directly in Safari or Chrome.',true);return}
   stopFace();const token=session;loading=true;setButtons(true);displayState('PERMISSION');setStatus('trackStatus','Allow the front camera.');
@@ -152,28 +191,43 @@ async function startFace(){
     const id=$('camera').value;
     const s=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'user'}}),width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}},audio:false});
     if(token!==session){s.getTracks().forEach(t=>t.stop());return;}
-    stream=s;video.srcObject=s;await video.play();if(token!==session)return;
+    stream=s;$('cameraMonitor').classList.add('active');
+    video.muted=true;video.defaultMuted=true;video.playsInline=true;video.autoplay=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
+    video.srcObject=s;await video.play();if(token!==session)return;
+    if(isIOS){$('cameraMonitor').scrollIntoView({block:'nearest',behavior:'auto'});}
     s.getVideoTracks()[0].addEventListener('ended',()=>{if(token===session)stopFace('Face camera disconnected.',true)},{once:true});
     setStatus('trackStatus','Loading MediaPipe face tracking…');displayState('LOADING TRACKER');refreshDevices();
-    try{if(typeof Worker!=='undefined'&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas!=='undefined')await startWorker(token);else throw Error('Worker unsupported')}
+    try{if(!isIOS&&typeof Worker!=='undefined'&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas!=='undefined')await startWorker(token);else throw Error('Worker unsupported')}
     catch(e){if(token!==session)return;await mainTracker(token)}
-    if(token!==session)return;loading=false;capturing=true;startedAt=performance.now();recenter();setButtons(true);scheduleFrame(token);
+    if(token!==session)return;loading=false;capturing=true;startedAt=performance.now();recoverAt=startedAt;recenter();setButtons(true);scheduleFrame(token);
   }catch(e){if(token===session)stopFace('Unable to start: '+(e.name==='NotAllowedError'?'camera permission denied. Allow camera access in browser settings.':String(e.message||e).slice(0,140)),true)}
 }
 $('start').onclick=startFace;$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
 navigator.mediaDevices?.addEventListener?.('devicechange',refreshDevices);refreshDevices();
 function tick(t){
   requestAnimationFrame(tick);const dt=Math.min(.1,(t-(lastRender||t-16))/1000);lastRender=t;
-  if(capturing&&t-Math.max(lastFaceAt,startedAt)>500){target=neutralPose();if(t-Math.max(lastResultAt,startedAt)>1800){displayState('WAITING FOR FRAMES');setStatus('trackStatus','Waiting for camera frames. Keep the tab visible; restart if this continues.');}}
+  if(capturing){
+    const now=performance.now(),sinceInput=now-Math.max(lastInputAt,startedAt);
+    if(now-Math.max(lastFaceAt,startedAt)>500)target=neutralPose();
+    if(sinceInput>2000){
+      const track=stream?.getVideoTracks()[0];displayState(track?.muted?'CAMERA MUTED':'CAMERA STALLED',false,true);
+      setStatus('trackStatus',track?.muted?'Browser has muted the camera. Check camera permission.':'Camera has not delivered frames. Trying to resume playback…',true);
+      if(now-recoverAt>2200&&recoveryCount<2)resumeCapture();
+      if(recoveryCount>=2&&now-recoverAt>2200){$('resumeVideo').hidden=false;setStatus('trackStatus','No camera frames received. Tap Reconnect beside the camera preview.',true);}
+    } else if(now-Math.max(lastResultAt,startedAt)>2500&&inputCount>0){
+      displayState('ENGINE WAIT',false,true);setStatus('trackStatus','Camera frames received; waiting for face inference.',true);
+    }
+  }
   if(!capturing&&!loading)target=rehearsalPose(t);
   filterPose(pose,target,dt,+$('smooth').value/100);
   if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
     try{rig.update(pose);renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
     catch(e){rigFailure(e);disposeRig(rig);rig=null}
   }
-  if(t-healthTime>350){
-    const elapsed=Math.max(.35,(t-healthTime)/1000);healthTime=t;
-    $('health').textContent=(renderReady?'3D ✓ ':'3D unavailable · ')+(capturing?backend+' · '+Math.round(results/elapsed)+' tracking fps · '+applied+' live applied frames':'Camera off · '+Math.round(renderCount/elapsed)+' render fps');
+  if(t-healthTime>850){
+    const elapsed=Math.max(.85,(t-healthTime)/1000);healthTime=t;
+    $('health').textContent=(renderReady?'3D ✓ ':'3D unavailable · ')+(capturing?backend+' · '+Math.round(results/elapsed)+' tracking fps · '+inputCount+' camera frames · '+applied+' applied':'Camera off · '+Math.round(renderCount/elapsed)+' render fps');
+    if(stream){const tr=stream.getVideoTracks()[0];$('cameraDetail').textContent=(video.videoWidth?video.videoWidth+' × '+video.videoHeight:'Waiting for video')+' · '+inputCount+' frames · '+(tr?.muted?'muted':video.paused?'paused':'playing')+(frameError?' · '+frameError.slice(0,100):'');}
     results=0;renderCount=0;
     for(const row of $('meters').children){const k=row.dataset.key,v=renderReady?clamp(Math.abs(pose[k])/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=Math.round(v*100)}
   }
@@ -202,4 +256,5 @@ $('share').onclick=()=>$('shareNews').onclick();$('shareNews').onclick=()=>start
 $('theater').onclick=async()=>{if(stage.requestFullscreen){try{await stage.requestFullscreen();resize();return}catch{}}stage.classList.add('theater');resize()};
 function exitStage(){if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('theater');resize()}
 $('exitTheater').onclick=exitStage;document.addEventListener('fullscreenchange',resize);document.addEventListener('keydown',e=>{if(e.key==='Escape')exitStage()});
-window.addEventListener('pagehide',()=>{stopFace();stopFeed()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing){video.play().catch(()=>{});scheduleFrame(session)}});window.addEventListener('pagehide',()=>{stopFace();stopFeed()});
+
