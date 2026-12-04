@@ -44,6 +44,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     update(dt, active, quiet) {
       const on = ready && third && !isDriving() && !isFramed();
       body.visible = on;
+      document.body.classList.toggle('third-person', on); // no first-person aiming dot over KT’s shoulder
       statue ??= scene.getObjectByName('model:kt')?.parent ?? null; if (statue) statue.visible = !on;   // one KT at a time: the studio's stands in only when you are not her
       const dx = player.pos.x-previous.x, dz = player.pos.z-previous.z;
       const displacement = Math.hypot(dx,dz);

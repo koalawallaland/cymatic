@@ -3,6 +3,13 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## KT's Meshy Boba and "Tender Forever" · 2026-12-03 (Claude, at KT's request)
+
+- **Boba is KT's Meshy model now** (`models/boba.glb`, `dream-boba.js?v=meshy1`). Her download was 178 MB / 4.9M triangles; cut to 29k triangles with 1024px WebP textures (1.6 MB). Meshy can only auto-rig humans, so his movement is the existing rig: the model is bent in the vertex shader by region (legs at the hips, head at the neck, tail at its root) from the same pose values, and the body tilt follows the rig. Walk, sit, lie, sniff and look all checked in screenshots. If the file fails to load, the built Boba stays.
+- **"Tender Forever"**, KT's relief panel (Meshy, untextured), hangs on the east wall between the lilac koala and the 1990s photo, cast-plaster cream with a small warm spot on it (`dream-condo.js?v=tender1`, `models/tender-forever.glb`, 1.47M → 44k triangles, 0.8 MB).
+- Credit for both is in `LICENSE` (Meshy; CC BY 4.0 if made on the free plan). **Beta publish now needs `models/` copied too.**
+- Playthrough: ALL PASSED (90 checks).
+
 ## Visual polish: Boba and the remembered world · 2026-12-03 (Astra, KT's screenshot)
 
 - Live web engine only; no gameplay, save, lock, beta, or Roblox changes. Public 8-bit teaser stays 8-bit, with a softer lavender memory grade (12 luminance steps, subtle Bayer texture, more original color and finer pixels).

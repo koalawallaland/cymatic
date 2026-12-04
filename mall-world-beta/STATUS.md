@@ -3,6 +3,39 @@
 Updated 2026-12-03. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## KT's Meshy Boba and "Tender Forever" · 2026-12-03 (Claude, at KT's request)
+
+- **Boba is KT's Meshy model now** (`models/boba.glb`, `dream-boba.js?v=meshy1`). Her download was 178 MB / 4.9M triangles; cut to 29k triangles with 1024px WebP textures (1.6 MB). Meshy can only auto-rig humans, so his movement is the existing rig: the model is bent in the vertex shader by region (legs at the hips, head at the neck, tail at its root) from the same pose values, and the body tilt follows the rig. Walk, sit, lie, sniff and look all checked in screenshots. If the file fails to load, the built Boba stays.
+- **"Tender Forever"**, KT's relief panel (Meshy, untextured), hangs on the east wall between the lilac koala and the 1990s photo, cast-plaster cream with a small warm spot on it (`dream-condo.js?v=tender1`, `models/tender-forever.glb`, 1.47M → 44k triangles, 0.8 MB).
+- Credit for both is in `LICENSE` (Meshy; CC BY 4.0 if made on the free plan). **Beta publish now needs `models/` copied too.**
+- Playthrough: ALL PASSED (90 checks).
+
+## Visual polish: Boba and the remembered world · 2026-12-03 (Astra, KT's screenshot)
+
+- Live web engine only; no gameplay, save, lock, beta, or Roblox changes. Public 8-bit teaser stays 8-bit, with a softer lavender memory grade (12 luminance steps, subtle Bayer texture, more original color and finer pixels).
+- Boba's existing pose rig gets a smaller, smoother silhouette, rounded ears, tapered muzzle, eye catchlights, directional ruff/plume strands, and corrected seated/lying leg angles. His waiting spot is slightly to the side of the front door, outside the interaction's direct path. This remains a procedural fallback while the original Tripo model is unavailable.
+- One actual E keycap per desktop action, no badge on touch or timed waits; removed the stray aiming reticle in third-person. Existing interactions and the dog-walk objective are unchanged.
+- Checked: 12 targeted Node tests (model poses/bounds, pixel target/shader configuration, prompts, movement and preview locks) and an isolated software-render comparison of Boba. Real browser/WebGL and device playtest remain pending.
+
+## KT's place, from her photos · 2026-12-03 (Claude, at KT's request)
+
+KT: "I want the place to look more like mine. Sapien bookcase with manga, proper bedding etc". Built from the nine photos in `~/Documents/claude-handoff/home-refs` on her Mac.
+
+- **Engine:** `review-engine/` in live `mall-world/`; `preview.html` regenerated. Beta not touched.
+- **Bed corner** (`dream-condo.js`): black wall, low black bed, duvet in a big-flower print in her black, cream and beige, black pillows with two flower pillows, a dotted throw at the foot, a white shelf at the head with two mushroom lamps (battery: they stay lit when the power goes). Bed seat lowered to match (`dream-living.js`).
+- **The print is Claude's own design, not her actual bedding.** Her bedding is Marimekko's Unikko, a protected textile design; Claude did not copy it. It is one canvas (`bedding` in `dream-condo.js`).
+- **Book tower** by the bed: a slim upright with manga stacked flat on small ledges, swapping sides as it rises. Generic spines, no titles.
+- **Kitchen:** her pink and lilac pots on the stove, a bottle of mirin. **Boba's bed:** a fluffy cream flower.
+- **Test fix:** `tests/preview.py` still pressed "Walk the dog" / "Go back in"; the lobby (#148) renamed them "Take Boba out" / "Head home", so the preview check failed on main. Updated.
+- **Checked:** `npm test` (36), `tests/preview.py`, `tests/playthrough.py`, renders. **Not checked:** a real device.
+
+## Zeptoverse surface archive · 2026-12-03 (Astra, requested by KT)
+
+- Standalone web prototype at `zeptoverse/`, linked from Cymatic Studio. Not a new playable CRYNET mission; the locked builds, 8-bit preview and one-path game remain unchanged.
+- Material, Echo and Future crystal chambers; sample signatures, deposits/retrieval, memory seeds, and a read-only Selene transmission. Selene is KT's future self, White Koala is a guide, Labubu a scavenger.
+- Local browser persistence under `crynet.zeptoverse.v1`, with explicit JSON export/import. No cross-device or Roblox inventory synchronization yet; the versioned schema is an integration boundary.
+- Future canonical story: drone-scanning anomaly discovers an archive address whose owner is SELENE and whose status is NOT YET CREATED. Preserve Mission 001 — Eyes Above and later archive progression as design work, not shipped gameplay.
+
 ## Jump, sit, and chores you actually do · 2026-12-03 (Claude, at KT's request)
 
 KT after playing the preview: "when I went to go to my desk i clipped through the wall. we need a jump and sit function. the whole vibe feels great, but you need to be able to actually make coffee, sit at the desk etc".

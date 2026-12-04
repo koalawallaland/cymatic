@@ -6,7 +6,7 @@ import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 import { STEPS, SEATS } from '@mall/dream-living';
-import { buildBoba } from './dream-boba.js?v=soft-memory1';   // relative, so a stale import map cannot break the page
+import { buildBoba } from './dream-boba.js?v=meshy1';   // relative, so a stale import map cannot break the page
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
