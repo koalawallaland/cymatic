@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface Archive · Cymatic Studio</title>
+<meta name="description" content="Read the original interface manuals and try their ideas in Cymatic Studio's interactive design workbench.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="archive.css">
+<script type="module" src="archive.js"></script>
+</head>
+<body>
+<header class="rail"><a href="../../home.html">◈ CYMATIC STUDIO</a><nav aria-label="Cymatic rooms"><a href="../">Experiments</a><a href="../mod-lab/">Mod Lab</a><a href="../../zeptoverse/">Zeptoverse</a></nav></header>
+<main>
+<section class="intro" aria-labelledby="title">
+<div><p class="eyebrow">DESK REFERENCE / VOL. 01</p><h1 id="title">Interface<br>Archive<span>.</span></h1><p class="lede">Before apps all started looking alike, every computer had its own idea of how a person should find their way around.</p></div>
+<div class="motif" aria-hidden="true"><div class="orbit"></div><div class="mini"><i></i><i></i><i></i><b>◈</b><span></span><span></span></div><small>FIG. 01 · SAME TASK, DIFFERENT MACHINE</small></div>
+</section>
+<nav class="jump" aria-label="On this page"><a href="#workbench">01 / Play with the interfaces</a><a href="#library">02 / Browse the manuals</a><a href="#apply">03 / Make a design brief</a></nav>
+<section class="section" id="workbench" aria-labelledby="workbench-title">
+<p class="eyebrow">01 / THE WORKBENCH</p><h2 id="workbench-title">Same job. Different machine.</h2><p>Try tuning the signal and filing it in the vault. Each interface puts a different part of that job first.</p>
+<div class="bench">
+  <div><label for="era">Interface specimen</label><select id="era"></select><article class="worknote"><p class="eyebrow" id="era-year"></p><h3 id="era-name"></h3><p id="era-why"></p><a id="era-source" href="https://aresluna.org/ui-style-guides/" target="_blank" rel="noopener noreferrer">Read the reference ↗</a></article></div>
+  <div class="specimen" id="specimen"><div class="spec-bar"><span aria-hidden="true">● ● ●</span><b id="spec-title">SIGNAL DESK</b><span aria-hidden="true">◈</span></div><div class="spec-body">
+    <div class="routes" aria-label="Signal desk views"><button type="button" aria-controls="receiver" aria-pressed="true" data-view="receiver">Receiver</button><button type="button" aria-controls="vault" aria-pressed="false" data-view="vault">Vault</button></div>
+    <div class="spec-panel" id="receiver"><p id="spec-instruction"></p><label for="frequency">Tuning band</label><select id="frequency"><option value="110">110 Hz · Harbor</option><option value="220">220 Hz · Beacon</option><option value="330">330 Hz · Afterimage</option></select><button id="file" type="button">File this signal</button></div>
+    <div class="spec-panel" id="vault" hidden><h3>Vault</h3><p id="stored">No signal filed yet.</p><button id="undo" type="button">Clear filed signal</button></div>
+    <p class="spec-status" id="spec-status" role="status">Receiver ready. Simulated signal, no audio.</p>
+  </div></div>
+</div>
+</section>
+<section class="section" id="library" aria-labelledby="library-title">
+<p class="eyebrow">02 / THE LIBRARY</p><h2 id="library-title">The original manuals</h2><p id="catalog-info">Explore the preserved platform guides by Marcin Wichary at Aresluna.</p>
+<div class="controls"><label for="search">Search title, platform or year<input id="search" type="search" placeholder="Aqua, Newton, 2003…"></label><label for="period">Era<select id="period"><option value="">All eras</option><option value="1980">1980s</option><option value="1990">1990s</option><option value="2000">2000s</option><option value="2010">2010s</option><option value="2020">2020s</option></select></label><label class="check"><input id="saved-only" type="checkbox"> Saved only</label></div>
+<p id="catalog-status" role="status"></p><ol id="guides" aria-label="Interface guide results"></ol><button type="button" id="more" hidden>Show more guides</button>
+<p class="source"><a href="https://aresluna.org/ui-style-guides/" target="_blank" rel="noopener noreferrer">Full Aresluna archive ↗</a> <a href="https://aresluna.org/ui-style-guides/ui-style-guides.zip" target="_blank" rel="noopener noreferrer">Get original ZIP from Aresluna ↗</a></p>
+</section>
+<section class="section" id="apply" aria-labelledby="apply-title"><p class="eyebrow">03 / TAKE IT TO THE BENCH</p><h2 id="apply-title">Make a design brief</h2><p>Pick the Cymatic surface you want to work on. The brief uses the specimen selected above, with a test you can actually run.</p>
+<label for="target">Design for</label><select id="target"><option value="mod">Mod Lab / parts tray</option><option value="zep">Zeptoverse / keep and retrieve</option><option value="crynet">Mall World / CRYNET terminal</option><option value="studio">Cymatic Studio / project desk</option></select>
+<label class="brief-label" for="brief">Editable brief</label><textarea id="brief" rows="9"></textarea><div class="brief-actions"><button id="copy" type="button">Copy brief</button><button id="download" type="button">Download .md</button><a id="target-link" href="../mod-lab/">Open Mod Lab ↗</a></div><p id="brief-status" role="status"></p>
+</section>
+<footer>Original Cymatic specimens, not emulators. Manuals stay with their original sources. Saved guides stay in this browser. Found via <a href="https://www.instagram.com/archieauburn/reel/DggkEJPsrYD/" target="_blank" rel="noopener noreferrer">Archie Auburn’s reel ↗</a>; archive assembled by <a href="https://aresluna.org/ui-style-guides/" target="_blank" rel="noopener noreferrer">Marcin Wichary ↗</a>.</footer>
+<noscript>Interactive browsing requires JavaScript. <a href="https://aresluna.org/ui-style-guides/">Read the full collection on Aresluna</a>.</noscript>
+</main></body></html>
