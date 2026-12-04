@@ -28,7 +28,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=radio2';
+import {mountMorningExperience} from './dream-morning-experience.js?v=coffee-walk2';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2471';
 import {mountAquarium} from './dream-aquarium.js?v=shrine1';
 import {mountLobby} from './dream-lobby.js?v=live33';   // relative, like dream-chip   // relative, so a stale import map can never break the page
@@ -147,7 +147,7 @@ addEventListener('blur',()=>{release();looking=null});document.addEventListener(
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);port.resize();if(studioFramed)frameCharacters()});
 document.addEventListener('mousemove',e=>{if(player.locked&&(e.movementX||e.movementY))studioFramed=false});
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving && !driverDoor.busy && !experience.pouring)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
   travel('premium');
   camera.position.copy(player.pos);

@@ -111,10 +111,24 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       walkHud.hidden=!(morning.walkStage&&day&&active&&player.pos.x<1000);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
       caches.forEach(({g,halo},i)=>{g.visible=day&&!!morning.walkStage&&!collected.has(i);if(g.visible)halo.rotation.z+=dt;});
       if(!day&&carrying)putCup();
-      if((!day||!home)&&pourFor>0)resetPour();
+      // The brew timer belongs to morning.stepWait; walking away only cancels
+      // this optional animation, never the completed action or the mug.
+      if(pourFor>0&&(!day||!home||(active&&(player.hasMovementInput||player.airborne||player.seat))))resetPour();
       water.visible=false;
       if(pourFor>0){
-        if(active){pour+=dt; const k=1-Math.exp(-12*dt); player.pos.x+=(868.65-player.pos.x)*k; player.pos.z+=(-3.74-player.pos.z)*k; player.vel.set(0,0,0);}
+        if(active){
+          pour+=dt;
+          // Counter ends at z=-4.10. Stay outside its .4 m walking radius,
+          // and use collision-checked movement rather than setting coordinates.
+          const k=1-Math.exp(-12*dt);
+          const dx=(868.65-player.pos.x)*k, dz=(-3.60-player.pos.z)*k;
+          const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.15));
+          for(let i=0;i<steps;i++){
+            player.moveAxis('x',dx/steps);
+            player.moveAxis('z',dz/steps);
+          }
+          player.vel.set(0,0,0);
+        }
         const p=Math.min(1,pour/pourFor); // lift, pour, return
         const a=Math.min(1,p*6,(1-p)*5);
         kettle.position.copy(kettleHome).add(new T.Vector3(-.22*a,.38*a,Math.sin(p*13)*.045*a));kettle.rotation.z=.54*a;

@@ -53,3 +53,31 @@ test('chores have steps, and every seat says where you sit and where you get up'
   for (const s of SEATS) assert.ok(s.label && Number.isFinite(s.x + s.z + s.yaw + s.height) && s.exit.length === 2, s.id);
   assert.equal(SEATS.filter(s => s.desk).length, 1);
 });
+
+test('coffee stance overlap can be walked out of on a high-refresh desktop', () => {
+  const p = new Player(camera, {}, {colliders:[box(866.6, -4.55, 6.6, .9)]});
+  p.locked=true; p.pos.set(868.65,1.6,-3.74); p.keys.add('KeyS');
+  for(let i=0;i<120;i++) p.update(1/120,{walk:1.43});
+  assert.ok(p.pos.z > -3.2, 'back away from the old pour pose: '+p.pos.z);
+});
+
+test('moving deeper into furniture remains blocked even if a scripted pose overlaps it', () => {
+  const p = new Player(camera, {}, {colliders:[box(866.6, -4.55, 6.6, .9)]});
+  p.locked=true; p.pos.set(868.65,1.6,-3.74); p.keys.add('KeyW');
+  for(let i=0;i<120;i++) p.update(1/120,{walk:1.43});
+  assert.ok(p.pos.z >= -3.74 - .0001, 'cannot walk deeper into the counter');
+  p.keys = new Set(['KeyD']); for(let i=0;i<120;i++) p.update(1/120,{walk:1.43});
+  assert.ok(p.pos.x > 869.3, 'can slide alongside the counter');
+});
+
+test('touch joystick escapes an overlapping coffee stance and sip key is not movement', () => {
+  const p = new Player(camera, {}, {colliders:[box(866.6, -4.55, 6.6, .9)]});
+  p.locked=true; p.pos.set(868.65,1.6,-3.74); p.keys.add('KeyU');
+  assert.equal(p.hasMovementInput, false);
+  p.touchInput = {forward:-1,side:0};
+  assert.equal(p.hasMovementInput, true);
+  for(let i=0;i<120;i++) p.update(1/120,{walk:1.43});
+  assert.ok(p.pos.z > -3.2);
+  p.touchInput = {forward:0,side:0};
+  assert.equal(p.hasMovementInput,false);
+});
