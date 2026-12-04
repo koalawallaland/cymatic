@@ -3,6 +3,11 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Eyes Above bench and descent cues · 2026-12-04
+- In the full web build, return from Boba’s walk, sit at the condo desk, choose Eyes Above, and open the salvage on the 3D bench. Saved boxes and modules are reused. The workbench teaches each part’s role by inspection, keyed placement, and a guided screw step. Its unpowered fit check ends the scene; no first flight or real hardware setup is included.
+- The bench is not accessible from the deliberately short public 8-bit teaser. The morning checklist, HHKB, the existing power path, and player saves are not reset. Mounted parts cannot simultaneously be deposited in Zeptoverse.
+- When the ground is ready, the objective points to the amber elevator by the front door. Inside, it says to stand still rather than push another button; the hint clears when the lift moves. No new chapter or access changes.
+
 ## Quest recovery · 2026-12-04 (Astra; KT reported missing drone quests)
 
 - Scope: live web engine only; quiet-frame quest discoverability, existing morning/sidequest journal, salvage availability, and focused tests. The Eyes Above broadcast animation stays removed; no new drone assembly/flight mission or story reset.
