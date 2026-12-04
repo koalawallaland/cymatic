@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1020"><meta name="description" content="Walk through an original responsive gallery of ocean, wind, seismic and ionospheric nature data.">
+<title>Living Atlas · Cymatic</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="atlas">
+  <canvas id="gallery" tabindex="0" aria-label="Interactive projected art gallery. Drag to look. Use W A S D or arrow keys to walk. Select a chamber below for direct access."></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <header class="top">
+    <div class="brand"><span class="eyebrow"><i></i> CYMATIC · EXHIBITION 001</span><h1>Living Atlas<span>✳</span></h1><p>Nature, rendered as a place to inhabit.</p></div>
+    <nav class="exit" aria-label="Leave gallery"><a href="../home.html">← Desk</a><a href="../zeptoverse/">Refuge ↗</a></nav>
+  </header>
+  <div class="mark" aria-hidden="true">+</div>
+  <section class="chamber" aria-labelledby="room-name">
+    <div class="chip" id="room-count">01 / 04 · THE ATMOSPHERE</div>
+    <h2 id="room-name">Wind garden.</h2>
+    <p id="room-description">A field of moving filaments, shaped by marine wind.</p>
+    <div class="reading"><span class="status" id="source-status" data-state="loading">Checking source…</span><strong id="value">—</strong><span id="time">NOAA buoy · awaiting snapshot</span></div>
+  </section>
+  <aside class="mini-controls" aria-label="Camera and movement">
+    <button id="reset" title="Return to entrance">⌂<span>Entrance</span></button>
+    <button id="sound" aria-pressed="false">♫<span>Sound off</span></button>
+    <button id="motion" aria-pressed="false">◌<span>Motion</span></button>
+  </aside>
+  <div class="bottom">
+    <div class="instruction"><span>WASD / arrows to walk · drag to look</span><span class="mobile-hint">Hold arrows · drag the gallery</span><button id="details" aria-haspopup="dialog">Inspect this exhibit ↗</button></div>
+    <nav id="chambers" aria-label="Gallery chambers">
+      <button data-room="0" aria-current="true"><span class="dot wind"></span><span><small>01 · AIR</small>Wind garden</span></button>
+      <button data-room="1"><span class="dot ocean"></span><span><small>02 · WATER</small>Pelagic room</span></button>
+      <button data-room="2"><span class="dot earth"></span><span><small>03 · EARTH</small>Seismic garden</span></button>
+      <button data-room="3"><span class="dot em"></span><span><small>04 · FIELD</small>Ionosphere</span></button>
+    </nav>
+    <div class="foot"><a href="../observatory/">Source observatory ↗</a><span>Original data-driven art · not a literal sensor image</span><button id="refresh">↻ Refresh sources</button></div>
+  </div>
+  <div id="dpad" aria-label="Walk controls">
+    <button data-move="forward" aria-label="Walk forward">↑</button><button data-move="left" aria-label="Walk left">←</button><button data-move="back" aria-label="Walk backward">↓</button><button data-move="right" aria-label="Walk right">→</button>
+  </div>
+  <p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+  <p id="fallback" hidden>Canvas rendering unavailable. You can still select rooms and read their source data.</p>
+  <noscript><p class="fallback">Enable JavaScript for the interactive gallery. <a href="../observatory/">Open the observatory.</a></p></noscript>
+</main>
+<dialog id="exhibit" aria-labelledby="exhibit-title">
+  <div class="dialog-header"><span>EXHIBITION NOTES / <span id="exhibit-num">01</span></span><button id="close" aria-label="Close exhibit notes">×</button></div>
+  <h2 id="exhibit-title">Wind garden</h2><p id="exhibit-text"></p>
+  <div id="data-lines"></div>
+  <p class="note" id="mapping"></p><p class="scent" id="scent"></p>
+  <p class="note">The visuals and optional sound are original mathematical interpretations of data, not raw recordings, biological images or environmental sounds. When data is unavailable, the room uses an explicitly labeled art-only motion.</p>
+  <a id="provider" target="_blank" rel="noopener noreferrer">Data source ↗</a>
+  <details><summary>About the exhibition</summary><p>Inspired by Refik Anadol’s <a href="https://www.instagram.com/reel/DgDD_MSR5c9/" target="_blank" rel="noopener noreferrer">Data Pavilion</a> at Dataland. This gallery is an independent original Cymatic work: procedural art, a different architecture, and publicly available nature measurements. It does not use the installation’s imagery, music, datasets, or scent hardware.</p></details>
+</dialog>
+<script type="module" src="gallery.js"></script>
+</body>
+</html>
