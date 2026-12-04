@@ -1,14 +1,15 @@
 import * as T from 'three';
+import {createHHKBBench} from './dream-hhkb.js?v=bench1';
 
 export const SALVAGE = [
   { x:870.1, z:6.85, name:'Mechanical tray', parts:['Airframe','Motor set ×4','Propeller set ×4'] },
   { x:876.5, z:6.85, name:'Electronics recycling box', parts:['ESC','Flight controller','IMU','Battery module'] },
   { x:882.3, z:6.85, name:'Optics and radio tray', parts:['Radio module','Camera module','GNSS receiver'] },
 ];
-export const HHKB_STEPS = ['Prepare the case','Fit the plate and PCB','Seat the domes and sliders','Close the housing','Fit the keycaps','Run the key test'];
+const LEGACY_HHKB_STEPS = 6;
 const TOTAL = SALVAGE.flatMap(s=>s.parts);
 
-export function mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter}) {
+export function mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,onHHKBComplete = () => {}}) {
   const {kettle,mug} = morning.apartment, kettleHome=kettle.position.clone(), mugHome=mug.position.clone();
   const target=new T.Vector3(), handle=new T.Vector3(), tip=new T.Vector3(), grip=new T.Vector3(), mid=new T.Vector3(), up=new T.Vector3(0,1,0);
   const water=new T.Mesh(new T.CylinderGeometry(.006,.009,1,8),new T.MeshBasicMaterial({color:0xc8e6f1,transparent:true,opacity:.75})); scene.add(water); water.visible=false;
@@ -21,8 +22,11 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(e.detail.fx==='take'){carrying=true;filled=true;cupLiquid.visible=true;}
   });
   const storeKey='mw-morning-sidequests-v1'; let saved={caches:[],hhkb:0};
-  try { const raw=JSON.parse(localStorage.getItem(storeKey)||'null'); if(raw) saved={caches:Array.isArray(raw.caches)?raw.caches.filter(i=>Number.isInteger(i)&&i>=0&&i<SALVAGE.length):[],hhkb:Math.max(0,Math.min(HHKB_STEPS.length,Number(raw.hhkb)||0))}; }catch{}
-  const collected=new Set(saved.caches); let hhkb=Math.floor(saved.hhkb);
+  try { const raw=JSON.parse(localStorage.getItem(storeKey)||'null'); if(raw) saved={caches:Array.isArray(raw.caches)?raw.caches.filter(i=>Number.isInteger(i)&&i>=0&&i<SALVAGE.length):[],hhkb:Math.max(0,Math.min(LEGACY_HHKB_STEPS,Number(raw.hhkb)||0))}; }catch{}
+  const collected=new Set(saved.caches);
+  const hhkb=Math.floor(saved.hhkb);
+  let benchStorage; try { benchStorage=localStorage; } catch {}
+  const hhkbBench=createHHKBBench({storage:benchStorage,legacy:hhkb,onComplete:onHHKBComplete});
   const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify({caches:[...collected],hhkb}));}catch{}};
   const inventory=()=>SALVAGE.flatMap((s,i)=>collected.has(i)?s.parts:[]);
   const make=(geo,color,x,y,z,parent,emissive=false)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.65,...(emissive?{emissive:color,emissiveIntensity:.8}:{})}));m.position.set(x,y,z);parent.add(m);return m;};
@@ -74,7 +78,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(id==='news')content.innerHTML='<article><small>LOCAL BRIEFING · FICTIONAL IN-GAME NEWS</small><h3>Small offshore seismic swarm</h3><p>No shaking reported. Scheduled utility maintenance continues downtown.</p></article><article><h3>Marine layer lingers</h3><p>Cool sidewalks this morning.</p></article>';
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}
     if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};}
-    if(id==='hhkb'){content.innerHTML='<article><small>OPTIONAL SIDE QUEST · HHKB</small><h3>'+ (hhkb===HHKB_STEPS.length?'Keyboard ready':'Build your keyboard')+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><ol>'+HHKB_STEPS.map((s,i)=>'<li>'+(i<hhkb?'✓ ':'')+s+'</li>').join('')+'</ol><button id="hhkb-next" '+(hhkb===HHKB_STEPS.length?'disabled':'')+'>'+(HHKB_STEPS[hhkb]||'Build complete')+'</button></article><p>Take your time; this is not required to finish the morning.</p>';if(hhkb===HHKB_STEPS.length-1){const test=document.createElement('input');test.placeholder='Type HELLO';test.setAttribute('aria-label','Keyboard test: type HELLO');test.style.cssText='color:#f7e9ed;background:#191620;border:1px solid #72667e;border-radius:8px;padding:9px;margin:0 6px 8px 0';content.querySelector('article').insertBefore(test,q('hhkb-next'));q('hhkb-next').disabled=true;test.oninput=()=>{q('hhkb-next').disabled=test.value.trim().toUpperCase()!=='HELLO';};}q('hhkb-next').onclick=()=>{if(hhkb<HHKB_STEPS.length){hhkb++;save();show('hhkb');}};}
+    if(id==='hhkb') hhkbBench.render(content);
     if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?'✓ ':'□ ')+p+'</li>').join('')+'</ul><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':'Look for three recycling trays along Boba’s morning walk.')+'</p></article>';}
     content.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
   }
@@ -88,7 +92,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   q('desk-cup').onclick=putCup;q('desk-sip').onclick=()=>{if(filled){carrying=true;sipping=1.6;}};
   mugAction.onclick=()=>{sipping=1.6;};mugAction.textContent='Sip coffee · U';
   addEventListener('keydown',e=>{if(e.repeat||dlg.open||document.querySelector('dialog[open]')||e.target.matches?.('input,textarea,select'))return;if(e.code==='KeyU'&&filled&&(!actions.hidden||!mugAction.hidden)){carrying=true;sipping=1.6;}if(actions.hidden||!player.seat?.desk)return;if(e.code==='KeyR')living.scoot();if(e.code==='KeyO')open();if(e.code==='KeyH')putCup();});
-  return {get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get pouring(){return pourFor>0;},open,
+  return {get collected(){return inventory();},get hhkb(){return hhkbBench.progress;},get carrying(){return carrying;},get pouring(){return pourFor>0;},open,
     beforeAvatar(dt,active){
       const day=morning.phase==='day', home=Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
       const desk=!!player.seat?.desk&&day&&active;actions.hidden=!desk;
