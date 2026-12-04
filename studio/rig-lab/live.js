@@ -57,7 +57,7 @@ async function openRig(kind){
     $('stageTitle').textContent=(kind==='kt'?'KT':'Koala')+' · Live stage';
     $('kt').setAttribute('aria-pressed',String(kind==='kt'));$('koala').setAttribute('aria-pressed',String(kind==='koala'));
     setStatus('rigStatus',(kind==='kt'?'KT':'Koala')+' · actual Mall World 3D rig');
-    displayState(capturing?(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING'):'STANDBY',capturing&&!!baseline&&performance.now()-lastFaceAt<500);
+    if(capturing)displayState(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING',!!baseline&&performance.now()-lastFaceAt<500);else if(!loading&&$('topState').textContent!=='CAMERA ERROR')displayState('CAMERA OFF');
   }catch(e){if(token===rigToken)rigFailure(e)}
 }
 $('kt').onclick=()=>openRig('kt');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
@@ -67,7 +67,7 @@ new ResizeObserver(resize).observe($('avatarWrap'));window.addEventListener('res
 $('zoom').oninput=()=>{zoom=+$('zoom').value/100;$('zoomVal').textContent=$('zoom').value+'%';frameRig()};$('smooth').oninput=()=>$('smoothVal').textContent=$('smooth').value+'%';
 function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);if(rehearsal==='wink'){p.blinkL=.99;p.smile=.5}else if(rehearsal==='talk'){p.jaw=.2+Math.abs(Math.sin(t/140))*.75;p.pucker=.25*Math.max(0,w)}else if(rehearsal==='turn'){p.yaw=w*.49;p.pitch=Math.cos(t/940)*.25;p.roll=w*.22;p.gazeX=w*.75}else if(rehearsal==='smile'){p.smile=p.mouthL=p.mouthR=.95;p.brow=p.browL=p.browR=.6;p.jaw=.15}return p}
 $('poses').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(capturing||loading)return;rehearsal=b.dataset.pose;$('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));displayState(rehearsal==='neutral'?'STANDBY':'RIG TEST')});
-function setButtons(on){$('start').disabled=on;$('stop').disabled=!on;$('camera').disabled=on;$('calibrate').disabled=!capturing;$('poses').querySelectorAll('button').forEach(x=>x.disabled=on)}
+function setButtons(on){$('start').disabled=on;$('stageStart').hidden=on;$('stop').disabled=!on;$('camera').disabled=on;$('calibrate').disabled=!capturing;$('poses').querySelectorAll('button').forEach(x=>x.disabled=on)}
 function closeTracker(){clearTimeout(workerWatch);workerWatch=null;initCancel?.();initCancel=null;worker?.terminate();worker=null;workerPending=false;try{tracker?.close()}catch{}tracker=null}
 function stopFace(msg='Camera off. Tap Start face tracking.',bad=false){
   ++session;capturing=loading=false;closeTracker();
@@ -77,7 +77,7 @@ function stopFace(msg='Camera off. Tap Start face tracking.',bad=false){
   lastInputAt=0;inputCount=0;lastFrameNumber=-1;lastSignature=null;recoverAt=0;recoveryCount=0;frameError='';applied=0;
   target=neutralPose();pose=neutralPose();baseline=null;samples=[];calibrating=false;lastFaceAt=lastResultAt=0;lastVideoTime=-1;lastInference=0;results=0;backend='';errors=0;rehearsal='neutral';
   $('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pose==='neutral')));
-  setButtons(false);displayState('CAMERA OFF',false,bad);setStatus('trackStatus',msg,bad);
+  setButtons(false);displayState(bad?'CAMERA ERROR':'CAMERA OFF',false,bad);setStatus('trackStatus',msg,bad);
 }
 async function refreshDevices(){
   try{
@@ -185,7 +185,7 @@ function resumeCapture(){
 }
 $('resumeVideo').onclick=()=>startFace();
 async function startFace(){
-  if(!navigator.mediaDevices?.getUserMedia){setStatus('trackStatus','Camera requires HTTPS and a supported browser. Open the live link directly in Safari or Chrome.',true);return}
+  if(!navigator.mediaDevices?.getUserMedia){displayState('CAMERA ERROR',false,true);setStatus('trackStatus','Camera access is unavailable in this browser. Open the link directly in Safari and try again.',true);return}
   stopFace();const token=session;loading=true;setButtons(true);displayState('PERMISSION');setStatus('trackStatus','Allow the front camera.');
   try{
     const id=$('camera').value;
@@ -194,7 +194,7 @@ async function startFace(){
     stream=s;$('cameraMonitor').classList.add('active');
     video.muted=true;video.defaultMuted=true;video.playsInline=true;video.autoplay=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
     video.srcObject=s;await video.play();if(token!==session)return;
-    if(isIOS){$('cameraMonitor').scrollIntoView({block:'nearest',behavior:'auto'});}
+    if(isIOS&&!document.fullscreenElement&&!stage.classList.contains('theater')){$('cameraMonitor').scrollIntoView({block:'nearest',behavior:'auto'});}
     s.getVideoTracks()[0].addEventListener('ended',()=>{if(token===session)stopFace('Face camera disconnected.',true)},{once:true});
     setStatus('trackStatus','Loading MediaPipe face tracking…');displayState('LOADING TRACKER');refreshDevices();
     try{if(!isIOS&&typeof Worker!=='undefined'&&typeof createImageBitmap==='function'&&typeof OffscreenCanvas!=='undefined')await startWorker(token);else throw Error('Worker unsupported')}
@@ -202,7 +202,7 @@ async function startFace(){
     if(token!==session)return;loading=false;capturing=true;startedAt=performance.now();recoverAt=startedAt;recenter();setButtons(true);scheduleFrame(token);
   }catch(e){if(token===session)stopFace('Unable to start: '+(e.name==='NotAllowedError'?'camera permission denied. Allow camera access in browser settings.':String(e.message||e).slice(0,140)),true)}
 }
-$('start').onclick=startFace;$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
+$('start').onclick=startFace;$('stageStart').onclick=startFace;$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
 navigator.mediaDevices?.addEventListener?.('devicechange',refreshDevices);refreshDevices();
 function tick(t){
   requestAnimationFrame(tick);const dt=Math.min(.1,(t-(lastRender||t-16))/1000);lastRender=t;
@@ -257,4 +257,5 @@ $('theater').onclick=async()=>{if(stage.requestFullscreen){try{await stage.reque
 function exitStage(){if(document.fullscreenElement)document.exitFullscreen();stage.classList.remove('theater');resize()}
 $('exitTheater').onclick=exitStage;document.addEventListener('fullscreenchange',resize);document.addEventListener('keydown',e=>{if(e.key==='Escape')exitStage()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing){video.play().catch(()=>{});scheduleFrame(session)}});window.addEventListener('pagehide',()=>{stopFace();stopFeed()});
+
 
