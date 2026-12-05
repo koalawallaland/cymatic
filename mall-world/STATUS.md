@@ -305,3 +305,7 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - A tag only lands where wall is under all four corners (it shrinks to fit, or says there isn't room).
 - Seven cameras: two on the condo facade, five on their own poles, because the morning street's other houses sit behind lawns.
 - Not yet: cameras in the mall and Toilet World, and anything the blinded count unlocks.
+
+## Desk monitor and drone check · 2026-12-05
+- The desk's left monitor (home.html) now plays a Mall World feed (`desk/mall-world-feed.mp4`, captured from the game) and opens `mall-world/` when tapped. The cymatic field moved to the room list.
+- Fix: the finished desk drone sat at y .775, inside the desk (the desk top there is .85), so it never showed. It now sits on the desk between the lamp and the monitor stand.
