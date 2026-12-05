@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#21182c">
+<title>Pond in a Drop · Cymatic Microlab</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="pond.css">
+</head>
+<body>
+<header><a href="./">‹ Cell 3D</a><span>✧ CYMATIC MICROLAB</span><a href="../../home.html">Desk ↗</a></header>
+<main>
+<section class="mast"><div><p class="eyebrow">BIO / 002 · LIVING SLIDE</p><h1>Pond in a <em>drop.</em> <span>✳</span></h1><p>A tiny freshwater world. Find a water bear, watch its neighbors, and follow their movements under your virtual microscope.</p></div><div class="badge">ILLUSTRATED SIMULATION<br><small>Not a live recording · not to scale</small></div></section>
+<div class="layout">
+<section class="scope">
+<div class="scope-head"><span>◉ WET MOUNT / 01</span><span id="status">Observing</span></div>
+<div class="field"><canvas id="pond" tabindex="0" aria-label="Interactive freshwater simulation. Tap an organism to inspect it, or use the organism buttons."></canvas><div class="crosshair" aria-hidden="true">+</div><div class="scope-label">SIMULATED SLIDE · TAP TO SELECT</div></div>
+<div class="scope-controls"><button id="play" aria-pressed="true">Ⅱ Pause</button><button id="follow" aria-pressed="false">◎ Follow</button><button id="reset">↺ Reset slide</button><button id="contrast" aria-pressed="false">◐ Dark field</button></div>
+<div class="dials"><label>Magnification <output id="magOut">1.0×</output><input type="range" id="mag" min="1" max="3" step=".1" value="1"></label><label>Fine focus <output id="focusOut">Sharp</output><input type="range" id="focus" min="0" max="100" value="50"></label><label>Water current <output id="flowOut">Gentle</output><input type="range" id="flow" min="0" max="100" value="20"></label></div>
+<div class="notice" id="event" aria-live="polite">A drop of water is an entire neighborhood. Choose a creature to get closer.</div>
+</section>
+<aside>
+<div class="card specimen"><p class="eyebrow">CHOOSE A NEIGHBOR</p><div class="specimens" id="species"></div><div class="divider"></div><p class="eyebrow" id="kind">MICROANIMAL</p><h2 id="name">Water bear</h2><p id="latin"></p><p id="about"></p><div class="tag" id="detail"></div></div>
+<div class="card experiment"><p class="eyebrow">WHAT HAPPENS IF…</p><h2>Observe an encounter</h2><p>Some tardigrades are predators; others feed on algae. Explore a simplified pursuit of a rotifer, without treating this as a prediction of any species’ behavior.</p><button class="primary" id="encounter" aria-pressed="false">✦ Start encounter</button><button id="food">＋ Add algal particles</button><button id="record">♡ Save observation</button><p id="saved" aria-live="polite"></p></div>
+<div class="card notes"><p class="eyebrow">FIELD NOTES / SOURCES</p><details><summary>Reference &amp; scientific context</summary><p>Visual inspiration: <a href="https://www.instagram.com/reel/DgioYUiRhDV/">Ben Ditto, “Killer”</a>. The organisms and provenance of that video are unconfirmed. The animation here is original and not footage.</p><p>Sources: <a href="https://www.sciencedirect.com/science/article/pii/S0929139321004261">Controlled feeding study of predatory tardigrades and microfaunal prey</a>; <a href="https://www.tandfonline.com/doi/full/10.1080/24750263.2021.1881631">Tardigrade culturing protocols and diets</a>; <a href="https://www.amnh.org/explore/ology/microbiology/pondlife-our-tiny-neighbors">AMNH Pondlife</a>; <a href="https://www.microscopyu.com/galleries/dic-phase-contrast/pond-life">Nikon MicroscopyU real pond-life videos</a>.</p><p>Geometry, speed, relative scale, lighting and organism interactions are illustrative, not experimentally calibrated.</p></details><details><summary>My slide observations <span id="count">0</span></summary><ol id="observations"></ol><button id="clear" hidden>Clear saved observations</button></details></div>
+</aside>
+</div>
+<footer>♡ &nbsp; CYMATIC MICROLAB / A LITTLE WORLD WITHIN A LITTLE WORLD</footer>
+</main>
+<script type="module" src="pond.js"></script>
+</body></html>
