@@ -157,6 +157,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 8px 18px calc(28px + env(safe
 .door:active { transform: scale(.97); }
 .door-art { grid-row: span 2; font-size: 40px; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 20px; background: var(--lilac); }
 .door.store .door-art { background: #fff1cc; }
+.door.delivery { grid-column: 1 / -1; background: linear-gradient(100deg, #fff, #ffe3f2 60%, #f1e2ff); }
+.door.delivery .door-art { background: radial-gradient(circle at 35% 30%, #ffc1e3, #ff5fb0); animation: idle 2.6s ease-in-out infinite; }
+.door.delivery b { font-size: 24px; }
 .door b { font-size: 20px; }
 .door small { color: var(--soft); font-weight: 700; }
 footer { margin-top: 26px; text-align: center; font-size: 13px; color: var(--soft); }
