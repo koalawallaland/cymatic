@@ -294,3 +294,10 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - From KT's photos, as Meshy models: the green city cart by the hedge, and the worn plush giraffe slumped against it. The city crest and phone number are replaced by an original "Public Works" shield.
 - Fix: street props now stand on the sidewalk surface (16 cm up), not sunk to road level.
 - Next: the small tie-dye plush kitten sitting on top of a hydrant (also from KT's photo); its Meshy model hasn't downloaded yet.
+
+## Stencil tags · 2026-12-05
+- KT's stencil: her own avatar (koala ears with narutomaki spirals, angel wings) as a purple spray stencil, `art/kt-stencil.webp`.
+- `review-engine/dream-tags.js`: face any wall and press E (or tap) to spray it. Tags persist in `mw-tags-v1` (newest 48 kept).
+- Six W4TCHERS cameras on the street facades follow you with a blinking red light. Tag one to blind it: purple paint over the lens, light off, head drops.
+- The first tag shows "In a surveillance state, we are all cam girls."
+- Not yet: cameras in the mall and Toilet World, and anything the blinded count unlocks.
