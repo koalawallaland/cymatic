@@ -1,0 +1,7 @@
+# Progress (newest first)
+
+- 2026-12-05 · Toolchain PR: postprocessing glow + madness wobble, Rapier (blinded camera hoods fall), transformers.js photo-to-stencil, Vite dev server, frame-stepping film tool + walking preview. CLAUDE.md, docs/ and the Haiku builder agent added.
+- 2026-12-05 · #188 left desk monitor plays a street-only Mall World loop. #186 monitor opens the game; desk drone fixed (it sat inside the desk).
+- 2026-12-05 · #178–#185 stencil tag kit: KT portrait (two-layer, narutomaki ears), cam girls / perception collapses superposition / eKoala-T / Joey wildstyle; hot pink, chartreuse, lilac; seven W4TCHERS cameras to blind. Joey's plate in the Optical 4rt sticker book.
+- 2026-12-05 · #175–#177 Meshy street props, silver hydrants, W4TCHERS/Irin naming in code.
+- Pending elsewhere: #187 The Interval (18 s without CCTV) awaits KT's playtest.

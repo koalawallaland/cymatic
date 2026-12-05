@@ -1,0 +1,20 @@
+# koalawallaland / cymatic — read this first
+
+KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploys. Write "KT" (never "Katie") in anything about her.
+
+## How work flows (Opus plans, Haiku builds)
+- The main session plans, reviews, commits and opens PRs. Scoped build steps go to the `builder` subagent (`.claude/agents/builder.md`, model: haiku) with exact files, the change, and how to check it.
+- Before starting, read `docs/progress.md` (where things stand), `docs/decisions.md` (what KT has decided — don't relitigate) and `docs/issues.md` (known problems). Update them when you finish: one dated line each, newest first.
+- Branch off `main`, PR, squash-merge. Commit trailer and PR footer as the session asks. Never push straight to `main`.
+
+## Rules that bite
+- **Never** write the Mall World unlock key into the repo, a commit or a PR. Only its hash lives in `mall-world/lock.js`.
+- Every changed game module gets a new `?v=` cache key where it's imported; after any `mall-world/index.html` change run `python3 mall-world/tests/make-preview.py`.
+- `npm test` must pass (81+). Don't put the substring `lock.js` in any file name the preview loads (the lock test greps for it).
+- Original art only: no known characters (e.g. Sailor Moon), no Marimekko Unikko copies, no real city crests. Credit collaborators on their work (Joey: wildstyle piece, keycap creatures).
+- Spending credits on Meshy/Tripo/Canva needs KT's yes. Downloads to her Mac need her yes.
+
+## Mall World (After Closing)
+- Engine: `mall-world/review-engine/` (three.js r0.165 via import map). Toolchain, filming and offline testing: `mall-world/TOOLCHAIN.md`.
+- Status log: `mall-world/STATUS.md`. Canon: Project docs `after-closing-watchers.md` (W4TCHERS = enemy surveillance; the Irin/Wakeful = ancient allies) and `after-closing-sources.md` (citations).
+- Headless playtests: `python3 -m http.server 8769` at the repo root, then the scripts in `mall-world/tests/` with `THREE_DIR` set.
