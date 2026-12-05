@@ -8,6 +8,7 @@ import { mountDrones } from './pd-drones.js?v=refuge1';
 import { mountMission } from './pd-mission.js';
 import { mountMycelium } from './pd-mycelium.js';
 import { KOALA, spriteCanvas } from './pd-sprites.js';
+import { createPost } from '@mall/post';
 
 export function mountPixelPort({ renderer, scene, camera, world, player, room, travel, mobile, getPhase = () => 'limbo' }) {
   const $ = id => document.getElementById(id);
@@ -64,6 +65,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   const dronesBox = box('drones', 'Drones', 'mall-drones', true), pixelBox = box('pixel', 'Pixel dream look', 'mall-pixel', false);
 
   const pixel = createPixelDream(renderer, scene, camera, { mobile }); mountPortraits(scene);
+  const post = createPost({ renderer, scene, camera, mobile });
   const syncPixel = () => { pixel.enabled = pixelBox.checked; document.body.classList.toggle('pixel-dream', pixelBox.checked); }; pixelBox.addEventListener('change', syncPixel); syncPixel();
   addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.target.matches?.('input,textarea,select') && !document.querySelector('dialog[open]')) { pixelBox.checked = !pixelBox.checked; pixelBox.dispatchEvent(new Event('change')); } });
 
@@ -81,6 +83,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
       drones.update(active && limbo, dt, time); mission.update(active && limbo, dt, time); myc.update(active && limbo, dt, time);
     },
     applyCamera() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))drones.resetCamera();else drones.applyCamera(); },
-    render() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))renderer.render(scene,camera);else pixel.render(); },
+    post,
+    render() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))renderer.render(scene,camera);else if(!pixel.enabled&&post.ready)post.render();else pixel.render(); },
   };
 }

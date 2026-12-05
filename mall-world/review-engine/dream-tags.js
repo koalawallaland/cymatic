@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { physics } from '@mall/physics';
+import { stencilFromPhoto } from '@mall/ai';
 
 // KT's stencil (5 Dec 2026): her own avatar, koala ears with narutomaki spirals and angel wings,
 // cut as a spray stencil (two layers for the portrait: a pale base and a bright top). Tag any wall; tags stay. Tagging a W4TCHERS camera blinds it:
@@ -12,7 +14,13 @@ export const STENCILS = [
   { id: 'ekoalat', name: 'eKoala-T for all', file: 'stencil-ekoalat.webp?v=paint1', w: 1.5, aspect: 254 / 768 },
   { id: 'joey', name: 'Joey · wildstyle', file: 'stencil-joey.webp?v=joey1', w: 1.7, aspect: 434 / 768 },   // Joey's piece, used with KT's yes (5 Dec 2026)
 ];
-const byId = id => STENCILS.find(s => s.id === id) ?? STENCILS[0];
+// "Your photo": a stencil cut in the browser from the player's own picture (see dream-ai.js), kept in localStorage.
+const MINE_KEY = 'mw-tags-v1-mine';
+const loadMine = () => { try { const m = JSON.parse(localStorage.getItem(MINE_KEY) || 'null'); if (m?.dataURL?.startsWith('data:image/png')) return { id: 'mine', name: 'Your photo', file: m.dataURL, w: 1.2, aspect: Math.min(3, Math.max(.2, +m.aspect || 1)) }; } catch {} return null; };
+const MINE_SLOT = { id: 'mine-new', name: '+ Your photo', file: null, w: 1.2, aspect: 1 };
+let myPhoto = loadMine();
+const kitList = () => [...STENCILS, ...(myPhoto ? [myPhoto] : []), MINE_SLOT];
+const byId = id => kitList().find(s => s.id === id && s.file) ?? STENCILS[0];
 // Paints: the top colour, and the pale under-layer the portrait's base is cut in.
 export const PAINTS = [
   { id: 'hotpink', name: 'Hot pink', top: '#ff1493', base: '#ffb3d6' },
@@ -37,7 +45,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ tags: tags.map(t => t.data), blind: [...blind], blindPaint })); } catch {} };
 
   const texs = {}, geos = {};
-  const texOf = file => texs[file] ??= (() => { const t = new T.TextureLoader().load(new URL('../art/' + file, import.meta.url).href); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; })();
+  const texOf = file => texs[file] ??= (() => { const t = new T.TextureLoader().load(file.startsWith('data:') ? file : new URL('../art/' + file, import.meta.url).href); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; })();
   const geoOf = st => geos[st.id] ??= new T.PlaneGeometry(st.w, st.w * st.aspect);
   const tagMat = (file, color) => new T.MeshStandardMaterial({ map: texOf(file), color, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, opacity: 0 });
   const decals = new T.Group(); decals.name = 'KT stencil tags'; scene.add(decals);
@@ -62,7 +70,23 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   const pick = document.createElement('button'); pick.id = 'tag-pick'; const can = document.createElement('button'); can.id = 'tag-paint'; kit.append(pick, can);
   const pickCss = document.createElement('style'); pickCss.textContent = `#tag-kit{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));display:flex;gap:6px}#tag-kit[hidden]{display:none}#tag-kit button{border:1px solid #b98ee0;border-radius:999px;background:#2a2136e8;color:#f3e4ff;font:12px system-ui;padding:7px 12px;touch-action:manipulation}#tag-kit i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 2px var(--b)}#tag-kit kbd{font:11px ui-monospace,monospace;border:1px solid #9f86b8;border-radius:4px;padding:0 4px;margin-left:6px}`; document.head.append(pickCss);
   const showPick = () => { pick.replaceChildren('Stencil · ' + current.name + ' ▸'); if (!matchMedia('(pointer:coarse)').matches) { const k = document.createElement('kbd'); k.textContent = 'B'; pick.append(k); } pick.setAttribute('aria-label', 'Change stencil, now ' + current.name); };
-  const nextStencil = () => { current = STENCILS[(STENCILS.indexOf(current) + 1) % STENCILS.length]; try { localStorage.setItem(STORE + '-pick', current.id); } catch {} showPick(); texOf(current.file); if (current.base) texOf(current.base); };
+  const photoInput = Object.assign(document.createElement('input'), { id: 'tag-photo', type: 'file', accept: 'image/*', hidden: true }); document.body.append(photoInput);
+  photoInput.onchange = async () => {
+    const f = photoInput.files?.[0]; photoInput.value = ''; if (!f) return;
+    morning.say('Cutting your stencil…', 4);
+    try {
+      const r = await stencilFromPhoto(f);
+      try { localStorage.setItem(MINE_KEY, JSON.stringify({ dataURL: r.dataURL, aspect: r.aspect })); } catch { morning.say('That photo is too big to keep; try a smaller one.', 4); }
+      myPhoto = loadMine() ?? { id: 'mine', name: 'Your photo', file: r.dataURL, w: 1.2, aspect: r.aspect };
+      delete texs[myPhoto.file]; delete geos.mine; current = myPhoto; try { localStorage.setItem(STORE + '-pick', 'mine'); } catch {}
+      showPick(); morning.say(r.ai ? 'Stencil cut. The AI found your subject.' : 'Stencil cut from the whole photo.', 4);
+    } catch (e) { console.warn(e); morning.say('Could not cut a stencil from that photo.', 4); }
+  };
+  const nextStencil = () => {
+    const list = kitList(); let next = list[(list.findIndex(s => s.id === current.id) + 1) % list.length];
+    if (next === MINE_SLOT) { photoInput.click(); next = list[0]; }
+    current = next; try { localStorage.setItem(STORE + '-pick', current.id); } catch {} showPick(); texOf(current.file); if (current.base) texOf(current.base);
+  };
   const showPaint = () => { const dot = document.createElement('i'); dot.style.background = paint.top; dot.style.setProperty('--b', paint.base); can.replaceChildren(dot, paint.name + ' ▸'); if (!matchMedia('(pointer:coarse)').matches) { const k = document.createElement('kbd'); k.textContent = 'N'; can.append(k); } can.setAttribute('aria-label', 'Change paint, now ' + paint.name); };
   const nextPaint = () => { paint = PAINTS[(PAINTS.indexOf(paint) + 1) % PAINTS.length]; try { localStorage.setItem(STORE + '-paint', paint.id); } catch {} showPaint(); };
   pick.onclick = nextStencil; can.onclick = nextPaint; showPick(); showPaint();
@@ -84,13 +108,13 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     const led = new T.Mesh(new T.SphereGeometry(.014, 8, 6), new T.MeshBasicMaterial({ color: '#ff2b3a' })); led.position.set(.055, .035, f * .3); head.add(led);
     const splat = new T.Mesh(new T.CircleGeometry(.09, 20), new T.MeshStandardMaterial({ color: '#ff1493', roughness: .9 })); splat.position.z = f * .325; if (f < 0) splat.rotation.y = Math.PI; splat.visible = false; head.add(splat);
     const drip = new T.Mesh(new T.BoxGeometry(.018, .12, .01), splat.material); drip.position.set(.02, -.08, f * .322); drip.visible = false; head.add(drip);
-    const cam = { i, root, head, led, splat, drip, f, base: f > 0 ? 0 : Math.PI, yaw: 0 };
+    const cam = { i, root, head, hood, led, splat, drip, f, base: f > 0 ? 0 : Math.PI, yaw: 0 };
     head.rotation.y = 0; root.rotation.y = 0;
     return cam;
   });
   const blindPaint = saved.blindPaint || {};
   const setBlind = c => { c.splat.material.color.set(paintOf(blindPaint[c.i]).top); c.led.visible = false; c.splat.visible = c.drip.visible = true; c.head.rotation.x = .35; };
-  for (const c of cams) if (blind.has(c.i)) setBlind(c);
+  for (const c of cams) if (blind.has(c.i)) { setBlind(c); c.hood.visible = false; }   // it fell off when you tagged it
 
   // ---- Spray sound: a short hiss of filtered noise ----
   function hiss() {
@@ -150,6 +174,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     const first = tags.length === 0 && blind.size === 0;
     if (target.cam) {
       const c = target.cam; blind.add(c.i); blindPaint[c.i] = paint.id; setBlind(c); save(); hiss();
+      physics().then(p => p && p.drop(c.hood, scene, { y: .16, push: [(Math.random() - .5) * 1.2, 1.4, c.f * 1.6], spin: [3 * Math.random(), 4 * (Math.random() - .5), 2] }));   // Rapier: the hood clatters to the sidewalk
       morning.say(first ? CAM_GIRL_LINE : 'W4TCHER blinded · ' + blind.size + '/' + cams.length + ' · the watched watch back', 6);
       dispatchEvent(new CustomEvent('mallworld:tag', { detail: { cam: c.i, blinded: blind.size } }));
       return;

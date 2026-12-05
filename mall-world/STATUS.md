@@ -309,3 +309,10 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 ## Desk monitor and drone check · 2026-12-05
 - The desk's left monitor (home.html) now plays a Mall World feed (`desk/mall-world-feed.mp4`, captured from the game) and opens `mall-world/` when tapped. The cymatic field moved to the room list.
 - Fix: the finished desk drone sat at y .775, inside the desk (the desk top there is .85), so it never showed. It now sits on the desk between the lamp and the monitor stand.
+
+## Toolchain · 2026-12-05
+- postprocessing (`dream-post.js`): bloom, vignette; chromatic aberration and grain follow the Insanity meter. `?fx=0` turns it off.
+- Rapier (`dream-physics.js`): the hood of a camera you blind falls off and lands on the sidewalk.
+- transformers.js (`dream-ai.js`): "+ Your photo" in the stencil picker cuts a stencil from your own photo, on your device.
+- Film mode (`film-time.js` + `tools/film.py`): `?film` freezes time until a script steps it, so recorded footage walks properly.
+- Vite dev server (`npm run dev`). Full notes in `TOOLCHAIN.md`.

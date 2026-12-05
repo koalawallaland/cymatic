@@ -29,6 +29,13 @@ async def start(browser, seed, desktop=False):
             path = os.path.join(THREE_DIR, re.search(r'three@[^/]+/(.*)$', r.request.url).group(1).split('?')[0])
             await (r.fulfill(path=path, content_type='text/javascript') if os.path.exists(path) else r.abort())
         await ctx.route(re.compile(r'three@'), route)
+        # Other CDN packages (postprocessing, Rapier, ...) from the same node_modules folder, when installed there.
+        MODS = os.path.dirname(THREE_DIR)
+        async def npm_route(r):
+            m = re.search(r'cdn\.jsdelivr\.net/npm/((?:@[^/]+/)?[^@/]+)@[^/]+/(.*)$', r.request.url)
+            path = m and os.path.join(MODS, m.group(1), m.group(2).split('?')[0])
+            await (r.fulfill(path=path, content_type='text/javascript') if path and os.path.exists(path) else r.continue_())
+        await ctx.route(re.compile(r'cdn\.jsdelivr\.net/npm/(?!three@)'), npm_route)
     pg = await ctx.new_page()
     errors = []
     pg.on('pageerror', lambda e: errors.append(str(e)))
