@@ -132,13 +132,14 @@ export class Player {
   }
 
   get hasMovementInput() {
+    if (this.padInput && Math.hypot(this.padInput.forward,this.padInput.side) > .01) return true;
     return this.touchInput
       ? Math.hypot(this.touchInput.forward, this.touchInput.side) > .01
       : MOVE_KEYS.some(key => this.keys.has(key));
   }
 
   get isRunning() {
-    return this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+    return !!this.padInput?.run || this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
   }
 
   update(dt, pace) {
@@ -153,8 +154,9 @@ export class Player {
       ? (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) -
           (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0)
       : 0;
-    const f=active&&this.touchInput?this.touchInput.forward:keyF;
-    const s=active&&this.touchInput?this.touchInput.side:keyS;
+    const stick=active&&(this.touchInput||this.padInput);
+    const f=stick?stick.forward:keyF;
+    const s=stick?stick.side:keyS;
     const speed = active && this.isRunning ? (pace?.run ?? RUN_SPEED) : (pace?.walk ?? WALK_SPEED);
 
     const fx = -Math.sin(this.yaw);

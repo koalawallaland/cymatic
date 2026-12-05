@@ -1,3 +1,4 @@
+import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
 import {buildDreamMap,destinations} from '@mall/dream-map';
@@ -47,10 +48,10 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#191a27');scene.
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const world=new World(scene,1337,renderer.capabilities.getMaxAnisotropy());const player=new Player(camera,renderer.domElement,world);player.attach();
 const hemi=new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8);scene.add(hemi);const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
 if($('recenter'))$('recenter').onclick=()=>{studioFramed=false;player.pitch=0};
-const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,studioFramed=false,music=null,refuge=null,aquarium=null;
-function pause(){music?.silence();player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
-function enter(){active=true;$('intro').hidden=true;if(mobile){player.locked=true;$('touch').hidden=false}else {player.lock();setTimeout(()=>{if(active&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
-$('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active)pause()});
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,studioFramed=false,music=null,refuge=null,aquarium=null,padMode=false;
+function pause(){music?.silence();player.touchInput=null;player.padInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
+function enter(){active=true;$('intro').hidden=true;if(mobile||padMode){player.locked=true;$('touch').hidden=!mobile}else {player.lock();setTimeout(()=>{if(active&&!padMode&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
+$('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active){if(padMode)player.locked=true;else pause();}});
 
 const positions={atrium:[0,16],studio:[-2.25,17],toilets:[18,0],premium:PREMIUM_ENTRY,hotel:[-20,0],tokyo:[0,-30]};
 for(const [key,[label,x,z]] of Object.entries(destinations)){
@@ -146,8 +147,60 @@ look.onpointerup=look.onpointercancel=()=>looking=null;
 addEventListener('blur',()=>{release();looking=null});document.addEventListener('visibilitychange',()=>{if(document.hidden){resonance.pause();dream.suspend();pause()}});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);port.resize();if(studioFramed)frameCharacters()});
 document.addEventListener('mousemove',e=>{if(player.locked&&(e.movementX||e.movementY))studioFramed=false});
+const pollPad=createPadReader();
+const visibleButton=id=>{const b=$(id);return b?.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[hidden],[inert]')?b:null;};
+const padHelp='Controller: left stick move, right stick look, A/✕ use, B/○ back, X/□ jump, Y/△ quest log, LB/L1 instrument, Menu pause. D-pad navigates menus.';
+let padHelpShown=false;
+function updatePad(dt){
+  if($('preview-end')||document.hidden)return;
+  const state=pollPad();
+  player.padInput=null;
+  if(!state){
+    if(padMode){padMode=false;if(active&&!mobile&&!document.pointerLockElement)pause();}
+    return;
+  }
+  const {edge,pressed,used,side,forward,lookX,lookY}=state;
+  if(!used&&!padMode)return;
+  if(used&&!padMode){
+    padMode=true;
+    if(active)player.locked=true;
+    if(!padHelpShown&&$('introText')){$('introText').textContent=padHelp;padHelpShown=true;}
+  }
+  const dialog=document.querySelector('dialog[open]');
+  if(dialog){
+    if(edge[1]||edge[9]){
+      // Native Escape fires cancel and lets the owning dialog resume the scene.
+      if(!dialog.requestClose){if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();}
+      else dialog.requestClose();
+    }else navigatePadMenu(dialog,edge);
+    return;
+  }
+  if(!active){
+    if(edge[9]||edge[0]&&!$('intro').contains(document.activeElement)){visibleButton('enter')?.click();return;}
+    navigatePadMenu($('intro'),edge);return;
+  }
+  if(edge[9]){pause();return;}
+  if(coast.driving)return; // driving already samples the pad: triggers, steer, A brake, Y exit
+  if(!player.frozen){
+    if(forward||side)player.padInput={forward,side,run:!!pressed[10]};
+    if(lookX||lookY){
+      studioFramed=false;
+      player.yaw-=lookX*2.2*dt;
+      player.pitch=Math.max(-1.3,Math.min(1.3,player.pitch-lookY*1.65*dt));
+    }
+    if(edge[2])player.jump();
+  }
+  if(edge[3]&&!visibleButton('coast-drive'))experience.openQuests();
+  if(edge[4]&&morning.phase==='limbo')$('keys-btn')?.click();
+  if(edge[0]){
+    const alert=visibleButton('alert');
+    if(alert)alert.click();
+    else if(player.seat?.desk)experience.open();
+    else (visibleButton('use')||visibleButton('drone-prompt')||visibleButton('coast-drive'))?.click();
+  }
+}
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePad(dt);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
   travel('premium');
   camera.position.copy(player.pos);
