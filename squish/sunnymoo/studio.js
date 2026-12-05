@@ -2,6 +2,7 @@ import {reliefWall} from './relief.js';
 import {colors,names,kinds,flows,fresh,title,describe,art,shelfObject} from './maker.js?v=worktop3';
 import {wallConfig} from '../../wall/config.js';
 import {floor} from './tour.js?v=sensory1';
+import * as shop from './shop.js?v=1';
 import {calm,materials,sensoryVat,vatMarkup} from './sensory.js?v=sensory1';
 const room=document.querySelector('#room');
 const labels=['squishy','wax','slime'];
@@ -32,10 +33,10 @@ function make(kind){
  const d=drafts.get(kind)||{r:fresh(kind),index:0,count:0};drafts.set(kind,d);
  const steps=flows[kind],s=steps[d.index],r=d.r;
  const goal=({fill:3,mould:2,cast:2,dip:r.finish+1,fold:3,activate:2})[s.art]||1;
- room.innerHTML='<h2>'+['Squishy studio','Wax cracking studio','Slime kitchen'][kind]+'</h2><div class="bench"><div class="tray"></div><article><div class="step-line"><h3>'+gesture[s.art]+'</h3><small aria-label="Step '+(d.index+1)+' of '+steps.length+'">'+(d.index+1)+' / '+steps.length+'</small></div><div class="choices"></div><div class="buttons"><button class="primary action">'+(toolLabel[s.art]||s.action)+'</button>'+(d.index?'<button class="back">Back one step</button>':'')+'</div><p class="note" role="status"></p><details class="science"><summary>How it works</summary><p>'+s.hint+'</p></details></article></div>';
+ room.innerHTML='<h2 class="bench-title"><a class="to-shop" href="#shop" aria-label="Back to the shop counter">🏪</a>'+['🥟 Squishy bench','🕯️ Wax bench','🫧 Slime bench'][kind]+'</h2><div class="bench">'+shop.benchBadge(kind)+'<div class="tray"></div><article><div class="step-line"><h3>'+gesture[s.art]+'</h3><small class="dots" aria-label="Step '+(d.index+1)+' of '+steps.length+'">'+steps.map((_,i)=>'<i class="'+(i<d.index?'done':i===d.index?'now':'')+'"></i>').join('')+'</small></div><div class="choices"></div><div class="buttons"><button class="primary action">'+(toolLabel[s.art]||s.action)+'</button>'+(d.index?'<button class="back">Back one step</button>':'')+'</div><p class="note" role="status"></p><details class="science"><summary>How it works</summary><p>'+s.hint+'</p></details></article></div>';
  const choices=room.querySelector('.choices'),tray=room.querySelector('.tray');
  renderBench(tray,r,s.art,d.count);
- if(s.options)s.options.forEach((o,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',r[s.key]===i);if(s.key==='pigment'||s.key==='accent')b.innerHTML='<span class="swatch" style="background:'+colors[i]+'"></span>';if(s.key==='shape'&&kind!==2)b.dataset.shape=String(i);b.append(o);b.onclick=()=>{r[s.key]=i;d.count=0;make(kind);room.querySelectorAll('.choices button')[i].focus()};choices.append(b)});
+ if(s.options)s.options.forEach((o,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',r[s.key]===i);if(s.key==='pigment'||s.key==='accent')b.innerHTML='<span class="swatch" style="background:'+colors[i]+'"></span>';if(s.key==='shape'&&kind!==2)b.dataset.shape=String(i);b.append(o);if(shop.wants(kind,s.key)===i){b.classList.add('wanted');b.title='The customer wants this one'}b.onclick=()=>{shop.sound('tap',1+i*.08);r[s.key]=i;d.count=0;make(kind);room.querySelectorAll('.choices button')[i].focus()};choices.append(b)});
  if(d.count)room.querySelector('.note').textContent=d.count+' of '+goal+' complete';
  room.querySelector('.back')?.addEventListener('click',()=>{d.index--;d.count=0;make(kind)});
  const next=room.querySelector('.action');
@@ -44,11 +45,11 @@ function make(kind){
  tray.onpointerdown=e=>{contact=e.pointerId;tray.setPointerCapture(e.pointerId)};
  tray.onpointerup=e=>{if(contact===e.pointerId)next.click();contact=null};tray.onpointercancel=()=>contact=null;
  tray.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next.click()}};
- next.onclick=()=>{if(next.disabled||d.busy)return;d.count++;next.disabled=true;pulse(tray);renderBench(tray,r,s.art,d.count,true);
+ next.onclick=()=>{if(next.disabled||d.busy)return;d.count++;next.disabled=true;pulse(tray);shop.sound(d.count<goal?'pop':'star',1+d.index*.06+d.count*.05);renderBench(tray,r,s.art,d.count,true);
  const status=room.querySelector('.note');status.textContent=d.count<goal?d.count+' of '+goal+' complete. Keep going!':'Ready!';
  if(d.count<goal){status.textContent=s.art==='fill'?['','One pump. The pocket is filling.','Two pumps. Watch the gel rise.'][d.count]:s.art==='dip'?'Coat '+d.count+' is cool. Ready for the next dip.':d.count+' of '+goal+' complete. Keep going!';next.disabled=false;return}
  const token=visit;d.busy=true;choices.querySelectorAll('button').forEach(b=>b.disabled=true);const back=room.querySelector('.back');if(back)back.disabled=true;
- setTimeout(()=>{d.busy=false;d.count=0;d.index++;if(d.index===steps.length){drafts.delete(kind);const stored=save(r);if(token===visit||location.hash==='#'+labels[kind]){play(r,stored?'On your shelf.':'On your shelf for this visit.')}}else if(token===visit||location.hash==='#'+labels[kind]){make(kind);room.querySelector('.action').focus({preventScroll:true})}},750)};
+ setTimeout(()=>{d.busy=false;d.count=0;d.index++;if(d.index===steps.length){drafts.delete(kind);const stored=save(r);if(token===visit||location.hash==='#'+labels[kind]){if(!shop.deliver(room,r,go))play(r,stored?'On your shelf.':'On your shelf for this visit.')}}else if(token===visit||location.hash==='#'+labels[kind]){make(kind);room.querySelector('.action').focus({preventScroll:true})}},750)};
 }
 function play(r,message=''){
  if(r.kind===2){playSlime(r,message);return}
@@ -80,5 +81,6 @@ let sound=false;updateQuiet();
 function tiles(host,items){for(const r of items){const b=document.createElement('button');b.className='tile';const m=signature(r);b.innerHTML=m?vatMarkup(m.name,m.caption,m.hue,m.chrome):shelfObject(r)+'<strong>'+title(r)+'</strong><small>'+describe(r)+'</small>';b.onclick=()=>play(r);host.append(b)}}
 function myShelf(){room.innerHTML='<h2>My shelf</h2><p>'+ (shelf.length?'Pick a design to play again.':'Your finished designs will appear here. Try a studio sample while the shelf is empty.')+'</p><div class="grid"></div>';tiles(room.querySelector('.grid'),shelf.length?shelf:[fresh(0),{...fresh(1),shape:1,pigment:1},{...fresh(2),finish:2,pigment:2}]);}
 function wall(){reliefWall(room,{shelf,api,headers,valid,play,tiles,key})}
-function route(){visit++;const page=location.hash.slice(1)||'floor';document.querySelectorAll('nav a,header a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(page==='wall')wall();else if(page==='shelf')myShelf();else if(page==='floor')floor(room,play,save);else make(Math.max(0,labels.indexOf(page)));if(location.hash)window.scrollTo({top:0})}
+function go(page){if(location.hash==='#'+page)route();else location.hash='#'+page}
+function route(){visit++;const page=location.hash.slice(1)||'shop';document.body.classList.toggle('in-store',['shop','book','decor','squishy','wax','slime'].includes(page));document.querySelectorAll('nav a,header a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(page==='shop')shop.counter(room,go);else if(page==='book')shop.book(room,go);else if(page==='decor')shop.decor(room,go);else if(page==='wall')wall();else if(page==='shelf')myShelf();else if(page==='floor')floor(room,play,save);else make(Math.max(0,labels.indexOf(page)));if(location.hash)window.scrollTo({top:0})}
 window.addEventListener('hashchange',route);document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash){e.preventDefault();route()}});route();

@@ -1,0 +1,129 @@
+/* SQUISH! Squishy Store — game layer (shop.js). Big targets, few words, lots of bounce. */
+body.in-store .brand, body.in-store nav { display: none }
+body.in-store header { padding-bottom: 6px }
+.store { --ink: #3b2440; --cream: #fff8ef; --pink: #ff88b1; --lilac: #a58aeb; color: var(--ink); max-width: 980px; margin: 8px auto 40px; font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif }
+.store h2.store-title { font-size: clamp(1.6rem, 4vw, 2.4rem); color: #fff; margin: 14px 4px 2px; letter-spacing: -.02em }
+.store h2 small { font-size: .55em; opacity: .75; margin-left: 8px }
+.store .hint { color: #f3e8ff; margin: 0 4px 12px; font-weight: 700 }
+
+/* top bar */
+.hud { position: sticky; top: 8px; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 999px; background: #fffaf3ee; box-shadow: 0 6px 0 #0002, 0 10px 30px #2a133f55; backdrop-filter: blur(6px) }
+.hud > span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: #fff; font-weight: 900; font-size: 1.15rem; box-shadow: inset 0 -3px 0 #0001 }
+.hud .purse b { min-width: 2ch }
+.hud .level { position: relative; flex: 1; min-width: 120px; background: #f1e8ff }
+.hud .level i { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 5px; border-radius: 9px; background: linear-gradient(90deg, #ffd36b var(--p), #0001 var(--p)) }
+.hud-btn { min-width: 48px; min-height: 48px; border-radius: 50% !important; font-size: 1.4rem; padding: 0 !important; background: #fff !important; border: 0 !important; box-shadow: inset 0 -4px 0 #0002, 0 2px 0 #0001 !important; color: var(--ink) !important }
+.hud-btn:active { transform: translateY(2px) scale(.94) }
+
+/* the shop scene */
+.stage { position: relative; margin-top: 12px; height: clamp(330px, 52vw, 470px); border-radius: 32px; overflow: hidden; box-shadow: 0 8px 0 #0003, inset 0 0 0 4px #fff8 }
+.stage.small { height: 220px }
+.shopfront { position: absolute; inset: 0 }
+.wall { position: absolute; inset: 0 0 32%; background: radial-gradient(circle at 18% 22%, #fff6 0 3px, transparent 4px) 0 0/46px 46px, linear-gradient(#ffd3e6, #ffbfd9) }
+.shelf { position: absolute; left: 34%; right: 34%; top: 18%; display: flex; justify-content: space-around; align-items: end; height: 40px; border-bottom: 10px solid #f6e2c9; filter: drop-shadow(0 4px 0 #c79a8a55) }
+.mini-jar { width: 22px; height: 30px; border-radius: 6px 6px 9px 9px; background: linear-gradient(160deg, #fff, var(--c) 55%); border: 2px solid #7b5466; animation: jiggle 3s ease-in-out infinite; animation-delay: calc(var(--c, 0) * 0s) }
+.mini-jar:nth-child(2n) { animation-delay: -1.2s; height: 24px }
+.floor { position: absolute; inset: 68% 0 0; background: repeating-linear-gradient(90deg, #f8e6d0 0 60px, #f2d9bd 60px 62px) }
+.counter { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(#fff 0 10px, #ffe2ee 10px); border-top: 6px solid #f3b6cf; box-shadow: 0 -6px 0 #0000000d }
+.decor-sign, .decor-lights, .decor-jars, .decor-item, .decor-rug { display: none }
+.has-sign .decor-sign { display: block; position: absolute; top: 4%; left: 50%; transform: translateX(-50%) rotate(-3deg); font: 900 clamp(22px, 4vw, 40px)/1 ui-rounded, system-ui; color: #fff; text-shadow: 0 0 6px #ff4fa3, 0 0 16px #ff4fa3, 0 0 32px #ff9ad0; animation: flicker 4s infinite }
+.has-lights .decor-lights { display: block; position: absolute; top: 2%; left: 0; right: 0; height: 24px; background: radial-gradient(circle, #fff79c 0 4px, #ffd36b88 5px, transparent 7px) 0 6px/34px 22px repeat-x; animation: twinkle 1.4s steps(2) infinite }
+.has-jars .decor-jars { display: grid; position: absolute; right: 4%; top: 34%; grid-template-columns: repeat(3, 18px); gap: 6px }
+.has-jars .decor-jars span { height: 22px; border-radius: 5px; background: conic-gradient(#ff88b1, #a58aeb, #7cd5bc, #ffc960, #ff88b1); border: 2px solid #fff; box-shadow: 0 0 8px #fff8 }
+.decor-item { position: absolute; font-size: clamp(34px, 6vw, 56px); filter: drop-shadow(0 4px 0 #0002) }
+.has-plant .decor-plant { display: block; left: 3%; bottom: 30% }
+.has-lamp .decor-lamp { display: block; right: 30%; top: 4%; animation: sway 3s ease-in-out infinite }
+.has-bubbles .decor-bubbles { display: block; left: 30%; top: 30%; animation: float 2.6s ease-in-out infinite }
+.has-rug .decor-rug { display: block; position: absolute; left: 25%; right: 25%; top: 25%; height: 40%; border-radius: 50%; background: repeating-radial-gradient(#ff88b1 0 6px, #ffc960 6px 12px, #7cd5bc 12px 18px, #a58aeb 18px 24px); opacity: .7 }
+.has-crown .counter { background: linear-gradient(#fff3b0 0 10px, #ffd36b 10px); border-top-color: #e6a92b }
+
+.keeper { position: absolute; left: 3%; bottom: 14%; width: 30%; display: flex; flex-direction: column; align-items: center; z-index: 2 }
+.sunny svg { width: clamp(96px, 18vw, 160px); animation: bob 2.4s ease-in-out infinite; filter: drop-shadow(0 6px 0 #0002) }
+.bubble { order: -1; position: relative; margin: 0 0 8px; padding: 10px 14px; background: #fff; border-radius: 18px; font-weight: 900; font-size: clamp(.95rem, 2.2vw, 1.25rem); text-align: center; box-shadow: 0 4px 0 #0002; animation: popin .35s cubic-bezier(.3, 1.6, .5, 1) }
+.bubble:after { content: ''; position: absolute; bottom: -10px; left: 50%; border: 10px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translateX(-50%) }
+
+.customer { position: absolute; right: 4%; bottom: 14%; width: 40%; display: flex; align-items: end; justify-content: center; gap: 4px; z-index: 2 }
+.customer .face { font-size: clamp(64px, 12vw, 120px); line-height: 1; animation: bob 2s ease-in-out infinite reverse; filter: drop-shadow(0 6px 0 #0002) }
+.customer .who { position: absolute; bottom: -24px; right: 34%; font-weight: 900; color: #7b5466; background: #fff; padding: 2px 10px; border-radius: 99px }
+.ticket { position: relative; align-self: start; margin-top: -40px; padding: 8px 8px 6px; background: #fff; border-radius: 22px; box-shadow: 0 5px 0 #0002; transform: rotate(3deg); animation: popin .5s .2s both cubic-bezier(.3, 1.6, .5, 1) }
+.ticket:after { content: ''; position: absolute; left: -12px; bottom: 26px; border: 12px solid transparent; border-right-color: #fff; border-left: 0 }
+.ticket-art svg { width: clamp(110px, 18vw, 170px); display: block }
+.ticket-tags { display: flex; gap: 6px; align-items: center; justify-content: center; font-weight: 900 }
+.ticket-tags span { font-size: 1.2rem }
+.ticket-tags .dot { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #7b5466 }
+.ticket-tags .trait { font-size: .9rem; background: #f1e8ff; padding: 2px 8px; border-radius: 99px }
+.tip { position: absolute; top: -12px; right: -10px; background: #ffd36b; padding: 3px 8px; border-radius: 99px; font-weight: 900; font-size: .8rem; transform: rotate(10deg) }
+
+/* buttons */
+.store-actions { display: flex; gap: 12px; justify-content: center; margin: 18px 0 10px }
+.go-make { display: inline-flex !important; align-items: center; gap: 10px; min-height: 68px !important; padding: 0 36px !important; border-radius: 999px !important; border: 0 !important; background: linear-gradient(#ffa3c6, #ff6fa6) !important; color: #fff !important; font: 900 clamp(1.3rem, 3.4vw, 1.8rem)/1 ui-rounded, system-ui !important; text-decoration: none; box-shadow: inset 0 -6px 0 #d94882, 0 6px 0 #0003 !important; text-shadow: 0 2px 0 #c43a74; animation: breathe 1.8s ease-in-out infinite }
+.go-make:active { transform: translateY(4px); box-shadow: inset 0 -2px 0 #d94882, 0 2px 0 #0003 !important }
+.skip { min-width: 68px; min-height: 68px; border-radius: 50% !important; font-size: 1.6rem; background: #fff !important; border: 0 !important; box-shadow: inset 0 -5px 0 #0002, 0 5px 0 #0003 !important }
+.benches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px }
+.benches a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: 22px; background: #fffaf3; color: var(--ink); text-decoration: none; font-weight: 900; font-size: .9rem; box-shadow: inset 0 -5px 0 #0001, 0 4px 0 #0003 }
+.benches a span { font-size: 2rem }
+.benches a.locked { opacity: .55; filter: grayscale(.6) }
+.benches small { font-size: .75rem; opacity: .7 }
+
+/* results */
+.stage.result .made { position: absolute; left: 50%; bottom: 8%; width: 34%; transform: translateX(-50%); z-index: 3; animation: popin .5s cubic-bezier(.3, 1.6, .5, 1) }
+.stage.result .made svg { width: 100%; filter: drop-shadow(0 8px 0 #0002) }
+.reaction { font-size: clamp(36px, 6vw, 56px); align-self: start; animation: popin .4s .5s both cubic-bezier(.3, 1.6, .5, 1) }
+.face.happy-3 { animation: hop .5s ease-in-out 4 }
+.face.happy-0 { animation: shake .4s ease-in-out 2 }
+.stars { display: flex; justify-content: center; gap: 10px; margin-top: 14px }
+.stars span { font-size: clamp(48px, 9vw, 72px); color: #ffffff44; text-shadow: 0 4px 0 #0002 }
+.stars span.on.pop { color: #ffd36b; animation: starpop .45s cubic-bezier(.3, 1.8, .5, 1) }
+.earned { text-align: center; font-weight: 900; color: #fff; font-size: clamp(1.2rem, 3vw, 1.6rem); margin: 6px 0 0; animation: popin .4s 1.2s both }
+.fly-coin { position: fixed; left: 0; top: 0; z-index: 60; font-size: 26px; pointer-events: none }
+
+/* sticker book + decorate */
+.book { display: grid; gap: 10px; background: #fffaf3; padding: 14px; border-radius: 26px; box-shadow: 0 6px 0 #0003 }
+.book-row { display: grid; grid-template-columns: 44px repeat(6, 1fr); gap: 8px; align-items: center }
+.row-icon { font-size: 2rem; text-align: center }
+.sticker { aspect-ratio: 1; display: grid; place-items: center; border-radius: 18px; background: #efe6f5; color: #b9a7c9; font: 900 1.6rem ui-rounded, system-ui; border: 3px dashed #d6c6e2 }
+.sticker.got { background: #fff; border: 3px solid #ffd36b; box-shadow: 0 3px 0 #0001 }
+.sticker svg { width: 100% }
+.decor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 14px }
+.decor-card { display: flex !important; flex-direction: column; gap: 4px; min-height: 140px !important; border-radius: 24px !important; background: #fffaf3 !important; color: var(--ink) !important; border: 0 !important; box-shadow: inset 0 -5px 0 #0001, 0 5px 0 #0003 !important }
+.decor-card .big { font-size: 2.6rem }
+.decor-card.own { opacity: .7 }
+
+/* benches: the customer's order follows you */
+.order-badge { position: absolute; top: 10px; right: 10px; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px 10px 4px 6px; background: #fff; border-radius: 20px; font-size: 32px; box-shadow: 0 4px 0 #0002; animation: popin .4s cubic-bezier(.3, 1.6, .5, 1) }
+.order-badge span svg { width: 70px; display: block }
+.order-badge.wrong small { font: 900 .75rem ui-rounded, system-ui; color: #c43a74; max-width: 7ch }
+.bench { position: relative }
+.choices button.wanted { position: relative; outline: 4px solid #ffd36b; outline-offset: 2px; animation: wanted 1.2s ease-in-out infinite }
+.choices button.wanted:after { content: '✨'; position: absolute; top: -14px; right: -10px; font-size: 22px }
+.step-line .dots { display: inline-flex; gap: 6px }
+.step-line .dots i { width: 12px; height: 12px; border-radius: 50%; background: #0002 }
+.step-line .dots i.done { background: #7cd5bc }
+.step-line .dots i.now { background: #ff88b1; transform: scale(1.3) }
+
+@keyframes bob { 50% { transform: translateY(-6px) } }
+@keyframes jiggle { 50% { transform: scaleY(.94) scaleX(1.05) } }
+@keyframes popin { from { transform: scale(.4); opacity: 0 } }
+@keyframes breathe { 50% { transform: scale(1.04) } }
+@keyframes wanted { 50% { transform: scale(1.06) } }
+@keyframes starpop { from { transform: scale(0) rotate(-40deg) } }
+@keyframes hop { 50% { transform: translateY(-22px) } }
+@keyframes shake { 25% { transform: translateX(-8px) } 75% { transform: translateX(8px) } }
+@keyframes flicker { 0%, 92%, 100% { opacity: 1 } 94% { opacity: .5 } 96% { opacity: .9 } }
+@keyframes twinkle { 50% { filter: brightness(1.4) } }
+@keyframes sway { 50% { transform: rotate(6deg) } }
+@keyframes float { 50% { transform: translateY(-14px) } }
+html[data-calm=true] .store *, html[data-calm=true] .order-badge, html[data-calm=true] .choices button.wanted { animation: none !important }
+@media (max-width: 620px) {
+  .benches { grid-template-columns: repeat(3, 1fr) }
+  .keeper { width: 40%; left: 1% }
+  .customer { width: 56%; right: 1% }
+  .ticket { margin-top: -10px }
+  .hud > span { padding: 6px 10px; font-size: 1rem }
+  .hud-btn { min-width: 42px; min-height: 42px }
+}
+.bench-title { display: flex; align-items: center; gap: 12px; color: #fff; font-size: clamp(1.4rem, 3.6vw, 2rem) }
+.to-shop { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fffaf3; text-decoration: none; font-size: 1.7rem; box-shadow: inset 0 -5px 0 #0002, 0 4px 0 #0003 }
+.to-shop:active { transform: translateY(3px) }
+body.in-store .bench .primary.action { min-height: 64px; padding: 0 30px; font-size: 1.25rem; border-radius: 999px }
+body.in-store .choices button { min-height: 56px; border-radius: 18px; font-size: 1.05rem }
