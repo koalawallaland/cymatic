@@ -3,6 +3,11 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## The Interval · 2026-12-05 (Astra, KT's request)
+- Fictional event in the full web build: after the morning event, the first approach to a still-working street W4TCHERS camera triggers an 18-second feed outage. Camera LEDs extinguish and tracking heads freeze; KT can walk normally or tag a camera. Blinded cameras stay blinded when the feed returns. Once per play session; paused/hidden/alert time is excluded.
+- Existing Irin shadow/wheel, Insanity, Listeners, drone companions, quest state, saves, preview lock, beta and Roblox are unchanged. Inspired by KT's Dec 4 Schumann spectrogram reference; this is authored fiction, not a live measurement or evidence of a timeline jump.
+- No additional quest, HUD panel, reward or chapter gate. The existing narration delivers the beat. Focused timer and street-boundary tests accompany the change; full device playtest pending.
+
 ## Eyes Above bench and descent cues · 2026-12-04
 - In the full web build, return from Boba’s walk, sit at the condo desk, choose Eyes Above, and open the salvage on the 3D bench. Saved boxes and modules are reused. The workbench teaches each part’s role by inspection, keyed placement, and a guided screw step. Its unpowered fit check ends the scene; no first flight or real hardware setup is included.
 - The bench is not accessible from the deliberately short public 8-bit teaser. The morning checklist, HHKB, the existing power path, and player saves are not reset. Mounted parts cannot simultaneously be deposited in Zeptoverse.
