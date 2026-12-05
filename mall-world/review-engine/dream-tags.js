@@ -4,9 +4,18 @@ import * as T from 'three';
 // cut as a purple spray stencil. Tag any wall; tags stay. Tagging a W4TCHERS camera blinds it:
 // in a surveillance state we are all cam girls, so the watched watch back.
 const STORE = 'mw-tags-v1', MAX_TAGS = 48, REACH = 2.4, CAM_REACH = 3.8, SIZE = 1.2;
-const ASPECT = 462 / 512;
-// Street CCTV: [x, z, facing]. Facing +1 looks toward +z (near facades), -1 toward -z (far side).
-export const W4TCHER_CAMS = [[852.4, 5.25, 1], [866.8, 5.25, 1], [884.2, 5.25, 1], [857.6, 19.2, -1], [872.4, 19.2, -1], [889.1, 19.2, -1]];
+// The stencils in KT's kit: her portrait, plus three text pieces she asked for on 5 Dec 2026.
+export const STENCILS = [
+  { id: 'kt', name: 'KT', file: 'kt-stencil.webp?v=tag2', w: SIZE, aspect: 462 / 512 },
+  { id: 'camgirls', name: 'We are all cam girls', file: 'stencil-camgirls.webp?v=txt1', w: 1.6, aspect: 412 / 768 },
+  { id: 'perception', name: 'Perception is position', file: 'stencil-perception.webp?v=txt1', w: 1.6, aspect: 400 / 768 },
+  { id: 'ekoalat', name: 'eKoala-T for all', file: 'stencil-ekoalat.webp?v=txt1', w: 1.5, aspect: 254 / 768 },
+];
+const byId = id => STENCILS.find(s => s.id === id) ?? STENCILS[0];
+// Street CCTV: [x, z, facing, mount]. Facing +1 looks toward +z (near side), -1 toward -z (far side).
+// Only the condo block (863–877) meets the sidewalk in the morning street; the rest are houses behind lawns,
+// so those cameras stand on their own poles at the back of the sidewalk.
+export const W4TCHER_CAMS = [[852.4, 5.75, 1, 'pole'], [866.8, 5.25, 1, 'wall'], [874.0, 5.25, 1, 'wall'], [885.0, 5.75, 1, 'pole'], [857.6, 18.7, -1, 'pole'], [872.4, 18.7, -1, 'pole'], [889.1, 18.7, -1, 'pole']];
 export const CAM_GIRL_LINE = 'In a surveillance state, we are all cam girls.';
 
 const under = (o, root) => { for (let n = o; n; n = n.parent) if (n === root) return true; return false; };
@@ -19,14 +28,14 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   const mine = o => !!avatar?.body && under(o, avatar.body);
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ tags: tags.map(t => t.data), blind: [...blind] })); } catch {} };
 
-  const tex = new T.TextureLoader().load(new URL('../art/kt-stencil.webp?v=tag2', import.meta.url).href);
-  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-  const geo = new T.PlaneGeometry(SIZE, SIZE * ASPECT);
-  const tagMat = () => new T.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, opacity: 0 });
+  const texs = {}, geos = {};
+  const texOf = st => texs[st.id] ??= (() => { const t = new T.TextureLoader().load(new URL('../art/' + st.file, import.meta.url).href); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; })();
+  const geoOf = st => geos[st.id] ??= new T.PlaneGeometry(st.w, st.w * st.aspect);
+  const tagMat = st => new T.MeshStandardMaterial({ map: texOf(st), transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, opacity: 0 });
   const decals = new T.Group(); decals.name = 'KT stencil tags'; scene.add(decals);
   const tmp = new T.Vector3(), q = new T.Quaternion(), zAxis = new T.Vector3(0, 0, 1);
   function place(data, fade = 0) {
-    const m = new T.Mesh(geo, tagMat()); m.name = 'KT stencil tag'; m.userData.tag = true; m.renderOrder = 2;
+    const st = byId(data.k), m = new T.Mesh(geoOf(st), tagMat(st)); m.name = 'KT stencil tag'; m.userData.tag = true; m.renderOrder = 2;
     const n = tmp.fromArray(data.n).normalize();
     m.quaternion.setFromUnitVectors(zAxis, n).multiply(q.setFromAxisAngle(zAxis, data.r || 0));
     m.position.fromArray(data.p).addScaledVector(n, .012 + tags.length * .0004);
@@ -37,10 +46,19 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     return t;
   }
   for (const d of saved.tags) place(d);
+  let current = byId((() => { try { return localStorage.getItem(STORE + '-pick'); } catch { return null; } })());
+  const pick = document.createElement('button'); pick.id = 'tag-pick'; pick.hidden = true; document.body.append(pick);
+  const pickCss = document.createElement('style'); pickCss.textContent = `#tag-pick{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));border:1px solid #b98ee0;border-radius:999px;background:#2a2136e8;color:#f3e4ff;font:12px system-ui;padding:7px 12px;touch-action:manipulation}#tag-pick[hidden]{display:none}#tag-pick kbd{font:11px ui-monospace,monospace;border:1px solid #9f86b8;border-radius:4px;padding:0 4px;margin-left:6px}`; document.head.append(pickCss);
+  const showPick = () => { pick.replaceChildren('Stencil · ' + current.name + ' ▸'); if (!matchMedia('(pointer:coarse)').matches) { const k = document.createElement('kbd'); k.textContent = 'B'; pick.append(k); } pick.setAttribute('aria-label', 'Change stencil, now ' + current.name); };
+  const nextStencil = () => { current = STENCILS[(STENCILS.indexOf(current) + 1) % STENCILS.length]; try { localStorage.setItem(STORE + '-pick', current.id); } catch {} showPick(); texOf(current); };
+  pick.onclick = nextStencil; showPick();
+  addEventListener('keydown', e => { if (e.code === 'KeyB' && !e.repeat && !pick.hidden && !e.target.matches?.('input,textarea,select')) nextStencil(); });
 
   // ---- W4TCHERS: street CCTV that turns to follow you until it is tagged ----
   const M = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .5, metalness: .4, ...extra });
-  const cams = W4TCHER_CAMS.map(([x, z, f], i) => {
+  const poleMat = M('#1d1e22');
+  const cams = W4TCHER_CAMS.map(([x, z, f, mount], i) => {
+    if (mount === 'pole') { const pole = new T.Mesh(new T.CylinderGeometry(.045, .06, 4.3, 10), poleMat); pole.name = 'W4TCHERS pole'; pole.position.set(x, .16 + 2.15, z - f * .05); scene.add(pole); }
     const root = new T.Group(); root.name = 'W4TCHERS camera'; root.position.set(x, 4.05, z + f * .2); root.scale.setScalar(1.6); scene.add(root);   // above the door canopies, big enough to read from the street
     const plate = new T.Mesh(new T.BoxGeometry(.18, .26, .04), M('#2b2c31')); plate.position.z = -f * .1; root.add(plate);
     const arm = new T.Mesh(new T.BoxGeometry(.05, .05, .22), M('#3a3b42')); arm.position.set(0, 0, 0); root.add(arm);
@@ -98,6 +116,20 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     return null;
   }
 
+  // A tag only goes where the wall is under all four corners, so nothing hangs off a corner into the air.
+  const probe = new T.Raycaster(), cp = new T.Vector3(), cn = new T.Vector3(), right = new T.Vector3(), upv = new T.Vector3();
+  function fits(target, st, scale) {
+    cn.fromArray(target.n); right.set(0, 1, 0).cross(cn).normalize(); if (right.lengthSq() < .5) return true;
+    upv.copy(cn).cross(right).normalize();
+    const hw = st.w * scale * .46, hh = st.w * st.aspect * scale * .46;
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      cp.fromArray(target.p).addScaledVector(right, a * hw).addScaledVector(upv, b * hh).addScaledVector(cn, .3);
+      probe.set(cp, cn.clone().negate()); probe.far = .45;
+      const h = probe.intersectObjects(scene.children, true).find(h => h.object.isMesh && !h.object.userData.tag && shown(h.object) && !mine(h.object));
+      if (!h || Math.abs(h.distance - .3) > .16) return false;
+    }
+    return true;
+  }
   function tag(target) {
     const first = tags.length === 0 && blind.size === 0;
     if (target.cam) {
@@ -106,19 +138,22 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
       dispatchEvent(new CustomEvent('mallworld:tag', { detail: { cam: c.i, blinded: blind.size } }));
       return;
     }
-    const data = { p: target.p, n: target.n, r: +((Math.random() - .5) * .18).toFixed(3), s: +(.92 + Math.random() * .16).toFixed(3) };
+    const scale = [1, .75, .55].find(k => fits(target, current, k));
+    if (!scale) { morning.say('Not enough wall here for ' + current.name + '.', 3); return; }
+    const data = { k: current.id, p: target.p, n: target.n, r: +((Math.random() - .5) * .18).toFixed(3), s: +(scale * (.94 + Math.random() * .1)).toFixed(3) };
     place(data, 1); save(); hiss();
     if (first) morning.say(CAM_GIRL_LINE, 6);
     dispatchEvent(new CustomEvent('mallworld:tag', { detail: { tags: tags.length } }));
   }
 
   morning.hooks.push(({ active, dt }) => {
-    if (!active || !getActive() || player.seat || player.frozen) { aim = null; return null; }
+    if (!active || !getActive() || player.seat || player.frozen) { aim = null; pick.hidden = true; return null; }
     const now = performance.now(); if (now - aimAt > 160) { aimAt = now; aim = look(); }
+    pick.hidden = !aim || !!aim.cam;
     if (!aim) return null;
     const target = aim;
     return target.cam ? { label: 'Tag the W4TCHER', run: () => { tag(target); aim = null; } }
-      : { label: 'Tag · stencil', low: true, run: () => { tag(target); aim = null; aimAt = performance.now() + 500; } };
+      : { label: 'Tag · ' + current.name, low: true, run: () => { tag(target); aim = null; aimAt = performance.now() + 500; } };
   });
 
   // Cameras swing to follow you; tags fade in as the paint lands.
@@ -136,5 +171,5 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     }
   })();
 
-  return { get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
+  return { get stencil() { return current.id; }, nextStencil, get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
 }
