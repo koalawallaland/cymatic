@@ -283,3 +283,8 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - His attention, per Astra: sits by the front door looking at KT before the leash; on the walk out he leads a step ahead, stops to sniff the same hedge (x = CX+7) every morning, and looks back if KT falls behind; on the way home he trails behind; while KT sits at the desk he settles under it; his ears go up at the start of the event, before the alert, and he looks toward the door. Not done: recognising the impossible lift (he isn't with KT in limbo yet).
 - Not done (Astra's plan): 8-bit eight-direction sprite from the turnaround (waiting on KT's check of Tripo's free-plan terms) and close interactions with the Furby Hub rig.
 - Playthrough 88/88. `tests/wall.test.mjs` needs `@electric-sql/pglite` installed; unrelated to this branch.
+
+## Meshy props · 2026-12-05 (Claude; KT: "continue in meshy — go ham", style: streamer-overload × cyberpunk × magical girl × sunset crime city)
+- Nine original props, concept-imaged in Meshy (Nano Banana Pro), turned to 3D, then each textured as a low-poly mesh (3–19k faces) and cut to 1024 px WebP textures (5.2 MB total) in `models/props/`.
+- In the game (`review-engine/dream-props.js`): the three sidewalk salvage trays now use the Meshy trays (the pickup ring stays); Wilshire gets a vending machine and the launch pad by the condo, the crescent-heart hanging sign on the storefront, and a payphone and the relay mast across the street. The scout drone appears on the desk once the bench's fit check has passed.
+- Not done yet: the drone does not fly; the launch pad is on the sidewalk (the condo has no balcony yet). Not checked on a phone.
