@@ -2,6 +2,7 @@ import {createReturnRun} from './boba-return.mjs';
 import {createFetchRun} from './boba-fetch.mjs?v=1';
 import {buildBoba} from './boba-renderer.mjs?v=12';
 import {createWander} from './boba-wander.mjs?v=1';
+import {createAnchor} from './boba-anchor.mjs?v=1';
 export function initAR({onPet,onPaw,onFetch}){
  const $=id=>document.getElementById(id);
  const dialog=$('boba-ar'),launch=$('boba-ar-launch'),video=$('boba-ar-video'),world=$('boba-ar-world'),dog=$('boba-ar-dog'),hint=$('boba-ar-hint'),size=$('boba-ar-size');
@@ -9,10 +10,12 @@ export function initAR({onPet,onPaw,onFetch}){
  let rig=null,loading=null,stream=null,generation=0,placing=false,petStart=null,lastPet=0,priorFocus=null,open=false;
  const portraitRun=createReturnRun(world,dog), fetchRun=createFetchRun(world,dog,()=>rig), floor=$('boba-floor'), fetchButton=$('boba-ar-fetch');
  let throwing=false,fetchingNow=false;
+ const anchor=createAnchor(world,video,()=>[dog,world.querySelector('.boba-thrown-ball')]);
  const wander=createWander(world,dog,()=>rig,()=>!open||placing||throwing||fetchingNow||petStart!==null);
  const run={stop(){fetchingNow=false;fetchRun.stop();portraitRun.stop();}};
  function cancelThrow(){throwing=false;fetchButton.setAttribute('aria-pressed','false');world.classList.remove('aim-throw');run.stop();}
  function toss(x,y){
+   x-=anchor.offset.x;y-=anchor.offset.y;                                 // tap is on screen; Boba lives in the room
    cancelThrow();wander.pause(3000);fetchingNow=true;onFetch();
    const back=()=>{fetchingNow=false;wander.pause(3500);say('Boba brought his tennis ball back. Give him a stroke!');};
    const returned=fetchRun.play(x,y,back)||portraitRun.play(x,y,back);
@@ -23,7 +26,7 @@ export function initAR({onPet,onPaw,onFetch}){
  const floorNote=$('boba-floor-note');if(floorNote)floorNote.hidden=arOK||!ios;
  floor.addEventListener('click',()=>{cancelThrow();stopCamera();say('Welcome back. You can pet Boba here.');});
  const say=t=>{hint.textContent=t};
- function stopCamera(){generation++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;world.dataset.camera='off';}
+ function stopCamera(){generation++;anchor.disable();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;world.dataset.camera='off';}
  function close(){open=false;wander.stop();cancelThrow();stopCamera();placing=false;petStart=null;dialog.hidden=true;document.body.classList.remove('boba-ar-open');priorFocus?.focus();if(dialog.open)dialog.close();}
  async function camera(){
    stopCamera();const token=generation;
@@ -60,12 +63,12 @@ export function initAR({onPet,onPaw,onFetch}){
  $('boba-ar-close').addEventListener('click',close);
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  dialog.addEventListener('close',()=>{if(open)close()});
- $('boba-ar-camera').addEventListener('click',()=>{if(stream){stopCamera();say('Camera off. You can still play in preview mode.');}else camera();});
+ $('boba-ar-camera').addEventListener('click',()=>{if(stream){stopCamera();say('Camera off. You can still play in preview mode.');}else{camera();anchor.enable();}});
  $('boba-ar-place').addEventListener('click',()=>setPlace(!placing));
  $('boba-ar-turn').addEventListener('click',()=>{wander.pause(5000);rig?.turn?.(Math.PI/3);say('There’s Boba from another angle! Stroke his coat to pet him.');});
- $('boba-ar-center').addEventListener('click',()=>{dog.style.left='50%';dog.style.top='73%';wander.pause(6000);wander.resize();setPlace(false);});
+ $('boba-ar-center').addEventListener('click',()=>{anchor.recenter();dog.style.left='50%';dog.style.top='73%';wander.pause(6000);wander.resize();setPlace(false);});
  size.addEventListener('input',()=>dog.style.setProperty('--ar-dog-width',size.value+'%'));
- world.addEventListener('pointerdown',e=>{if(throwing){const r=world.getBoundingClientRect();toss(Math.max(24,Math.min(r.width-24,e.clientX-r.left)),Math.max(r.height*.32,Math.min(r.height*.92,e.clientY-r.top)));return;}if(placing){position(e.clientX,e.clientY);setPlace(false);}});
+ world.addEventListener('pointerdown',e=>{if(throwing){const r=world.getBoundingClientRect();toss(Math.max(24,Math.min(r.width-24,e.clientX-r.left)),Math.max(r.height*.32,Math.min(r.height*.92,e.clientY-r.top)));return;}if(placing){anchor.recenter();position(e.clientX,e.clientY);setPlace(false);}});
  dog.addEventListener('pointerdown',e=>{if(placing||throwing)return;run.stop();e.stopPropagation();touchCoat(e);petStart={x:e.clientX,y:e.clientY};dog.setPointerCapture?.(e.pointerId);pet();});
  dog.addEventListener('pointermove',e=>{if(!petStart||placing)return;touchCoat(e);if(Math.hypot(e.clientX-petStart.x,e.clientY-petStart.y)>23){petStart={x:e.clientX,y:e.clientY};pet();}});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])dog.addEventListener(ev,()=>petStart=null);
