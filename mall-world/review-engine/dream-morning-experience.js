@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {mountDroneBench} from './drone-bench.js?v=bench1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
 export const SALVAGE = [
@@ -34,8 +35,9 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const inventory=()=>SALVAGE.flatMap((s,i)=>collected.has(i)?s.parts:[]);
   let stowed=normalizeStowed(inventory(),saved.stowed);
   const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify({caches:[...collected],hhkb,stowed}));return true;}catch{return false;}};
-  const moveArchive=(id,dest)=>{if(!id.startsWith('drone:'))return false;const next=moveOwned(inventory(),stowed,id.slice(6),dest);if(!next)return false;const old=stowed;stowed=next;if(!save()){stowed=old;return false;}return true;};
-  const archiveItems=()=>inventory().map(name=>({id:'drone:'+name,name,kind:'material',symbol:'▧',description:'Eyes Above · recovered module',location:stowed.includes(name)?'01':'satchel'}));
+  const installed=(part)=>bench?.state().seated.includes(part)??false;
+  const moveArchive=(id,dest)=>{if(!id.startsWith('drone:')||(dest==='01'&&installed(id.slice(6))))return false;const next=moveOwned(inventory(),stowed,id.slice(6),dest);if(!next)return false;const old=stowed;stowed=next;if(!save()){stowed=old;return false;}return true;};
+  const archiveItems=()=>inventory().filter(name=>!installed(name)).map(name=>({id:'drone:'+name,name,kind:'material',symbol:'▧',description:'Eyes Above · recovered module',location:stowed.includes(name)?'01':'satchel'}));
 
   const make=(geo,color,x,y,z,parent,emissive=false)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.65,...(emissive?{emissive:color,emissiveIntensity:.8}:{})}));m.position.set(x,y,z);parent.add(m);return m;};
   const caches=SALVAGE.map((s,i)=>{
@@ -62,6 +64,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     #desk-terminal{width:min(92vw,680px);max-height:84dvh;box-sizing:border-box;background:#211e2a;color:#f4e8ed;border:1px solid #b6a2c9;border-radius:17px;padding:clamp(13px,3vw,24px);font:14px/1.5 system-ui;overflow:auto}
     #desk-terminal::backdrop{background:#151221c9;backdrop-filter:blur(5px)}
     #desk-terminal header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    #desk-terminal.drone-workbench-active{width:min(96vw,1050px)}
     #desk-terminal h2{font-size:19px;margin:0;color:#e8c5e4}#desk-terminal small{color:#b5a6c9}
     #desk-terminal nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #54495f;padding:12px 0}
     #desk-terminal button{border:1px solid #8d789c;color:#f8eeed;background:#3b314b;border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
@@ -80,10 +83,13 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   let tab='pc', note='', questMode=false, resumeOnClose=true;try{note=localStorage.getItem('mw-desk-note')||''}catch{}
   const q=id=>document.getElementById(id), isPreview=!!q('preview-end');
   const nav=dlg.querySelector('nav'), content=q('desk-content');
+  const bench=isPreview?null:mountDroneBench({getInventory:()=>inventory().filter(part=>!stowed.includes(part)),storage:globalThis.localStorage});
+  let announcedBench=false;
   for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>show(id);nav.append(b);}
   const canBuild=()=>!!player.seat?.desk&&['day','limbo'].includes(morning.phase);
   function show(id){
     if((isPreview&&id==='quests')||(questMode&&!['quests','drone','hhkb'].includes(id)))return;
+    bench?.unmount();dlg.classList.remove('drone-workbench-active');
     tab=id; for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));
     if(['pc','news','sculpts'].includes(id))morning.completeDesk(id);
     if(id==='quests'){
@@ -92,7 +98,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       const status=day?'<ol>'+tasks.map(t=>'<li class="'+(t.done?'quest-done':'')+'">'+(t.done?'✓ ':t.ready?'○ ':'· ')+t.label+'</li>').join('')+'</ol>'
         :limbo?'<ul>'+[...q('sig-body').querySelectorAll('li')].map(li=>'<li></li>').join('')+'</ul>':'<p>Stay with Boba while the event unfolds.</p>';
       content.innerHTML='<article><small>MAIN QUEST</small><h3>'+(day?'Morning routine':limbo?'The signal · restore power':'The event')+'</h3><p id="quest-current"></p>'+status+'</article>'
-        +'<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone modules · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':salvageAvailable(morning)?'Return to the street outside the condo; the uncollected trays are still there.':'Start Boba’s walk to find the three sidewalk trays.')+'</p><button data-go="drone">Drone inventory &amp; locations</button></article>'
+        +'<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone modules · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><p>'+(got.length===TOTAL.length?'All modules recovered. Sit at your condo desk and open Eyes Above to start assembly.':salvageAvailable(morning)?'Return to the street outside the condo; the uncollected trays are still there.':'Start Boba’s walk to find the three sidewalk trays.')+'</p><button data-go="drone">Drone inventory &amp; locations</button></article>'
         +'<article><small>OPTIONAL SIDE QUEST</small><h3>HHKB build · '+hhkb+'/'+HHKB_STEPS.length+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><p>'+(canBuild()?'Continue your keyboard at the desk.':'Sit at your home desk to build or continue your keyboard.')+'</p><button data-go="hhkb">'+(canBuild()?'Continue build':'View build checklist')+'</button></article>'
         +'<article><small>MALL EXPLORATION · LIMBO</small><h3>Dew Engine &amp; drone companions</h3><p id="quest-dew"></p><ul id="quest-dew-parts"></ul><p>Find the scout in the Atrium, the hauler in the Hotel and the jammer in Toilet World. Befriend nearby drones with F or tap the prompt. X opens drone cameras; G jams with the jammer.</p><button id="quest-controls">Show full controls</button><p><small>Full controls also restore patrol drones if enabled in settings.</small></p></article>';
       q('quest-current').textContent=q('objective')?.textContent.trim()||'';
@@ -109,7 +115,23 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}
     if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article><article><small>CRYNET / LOCAL RADIO</small><h3>Shelter radio</h3><p>Someone is still listening under Wilshire.</p><a href="./broadcast/" data-crynet-broadcast>Open shelter radio</a></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};}
     if(id==='hhkb'){content.innerHTML='<article><small>OPTIONAL SIDE QUEST · HHKB</small><h3>'+ (hhkb===HHKB_STEPS.length?'Keyboard ready':'Build your keyboard')+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><ol>'+HHKB_STEPS.map((s,i)=>'<li>'+(i<hhkb?'✓ ':'')+s+'</li>').join('')+'</ol><button id="hhkb-next" '+(hhkb===HHKB_STEPS.length||!canBuild()?'disabled':'')+'>'+(HHKB_STEPS[hhkb]||'Build complete')+'</button></article><p>'+(canBuild()?'Take your time; this is not required to finish the morning.':'Sit at your home desk to continue the build.')+'</p>';if(hhkb===HHKB_STEPS.length-1&&canBuild()){const test=document.createElement('input');test.placeholder='Type HELLO';test.setAttribute('aria-label','Keyboard test: type HELLO');test.style.cssText='color:#f7e9ed;background:#191620;border:1px solid #72667e;border-radius:8px;padding:9px;margin:0 6px 8px 0';content.querySelector('article').insertBefore(test,q('hhkb-next'));q('hhkb-next').disabled=true;test.oninput=()=>{q('hhkb-next').disabled=test.value.trim().toUpperCase()!=='HELLO';};}q('hhkb-next').onclick=()=>{if(canBuild()&&hhkb<HHKB_STEPS.length){hhkb++;save();show('hhkb');}};}
-    if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?(stowed.includes(p)?'◇ Vault · ':'✓ Satchel · '):'□ ')+p+'</li>').join('')+'</ul><p>'+(got.length===TOTAL.length?'All modules recovered. Assembly awaits a later mission.':'Look for three recycling trays on the sidewalk outside your condo. You can return after Boba’s walk, including in Limbo.')+'</p><ol>'+SALVAGE.map((s,i)=>'<li class="'+(collected.has(i)?'quest-done':'')+'">'+(collected.has(i)?'✓ ':'○ ')+s.name+' · '+s.parts.join(', ')+'</li>').join('')+'</ol></article>';}
+    if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?(installed(p)?'✓ Fitted · ':stowed.includes(p)?'◇ Vault · ':'✓ Satchel · '):'□ ')+p+'</li>').join('')+'</ul><p>'+(got.length===TOTAL.length?'All modules recovered. Sit at your condo desk and open Eyes Above to start assembly.':'Look for three recycling trays on the sidewalk outside your condo. You can return after Boba’s walk, including in Limbo.')+'</p><ol>'+SALVAGE.map((s,i)=>'<li class="'+(collected.has(i)?'quest-done':'')+'">'+(collected.has(i)?'✓ ':'○ ')+s.name+' · '+s.parts.join(', ')+'</li>').join('')+'</ol></article>';}
+    if(id==='drone'&&bench){
+      const heading=content.querySelector('h3');
+      if(bench.complete)heading.textContent='Scout drone assembled';
+      if(canBuild()&&inventory().some(part=>!stowed.includes(part))){
+        const launch=document.createElement('button');launch.type='button';launch.textContent=bench.complete?'Review your drone':'Open salvage boxes · 3D workbench';
+        launch.onclick=()=>{
+          dlg.classList.add('drone-workbench-active');
+          const back=document.createElement('button');back.type='button';back.textContent='Back to inventory';back.onclick=()=>show('drone');
+          const host=document.createElement('div');host.id='crynet-drone-workbench';content.replaceChildren(back,host);
+          bench.mount(host);
+        };
+        heading.after(launch);
+      }else if(inventory().length&&inventory().every(part=>stowed.includes(part))){
+        const tip=document.createElement('p');tip.textContent='Retrieve your modules from Zeptoverse’s vault first.';heading.after(tip);
+      }
+    }
     content.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
   }
   function launch(id,journal){
@@ -121,9 +143,13 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     for(const b of nav.children)b.hidden=(isPreview&&b.dataset.tab==='quests')||(journal&&!['quests','hhkb','drone'].includes(b.dataset.tab));
     dlg.showModal();show(id);
   }
-  function open(id='pc'){if(!player.seat?.desk||morning.phase!=='day')return;launch(id,false);}
+  function open(id='pc'){
+    if(!canBuild()||(isPreview&&morning.phase!=='day'))return;
+    if(id==='pc'&&!isPreview&&morning.phase==='limbo')id='drone';
+    launch(id,false);
+  }
   function openQuests(){launch('quests',true);}
-  function close(){if(!dlg.open)return;dlg.close();if(resumeOnClose)enter();else q('intro').hidden=false;}
+  function close(){if(!dlg.open)return;bench?.unmount();dlg.classList.remove('drone-workbench-active');dlg.close();if(resumeOnClose)enter();else q('intro').hidden=false;}
   q('desk-close').onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
   if(!isPreview){const journalButton=document.createElement('button');journalButton.type='button';journalButton.id='pause-quests';journalButton.textContent='Quest log';journalButton.onclick=openQuests;q('enter').after(journalButton);}
   morning.deskOpen=open;
@@ -141,7 +167,11 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   return {get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,openQuests,
     beforeAvatar(dt,active){
       const day=morning.phase==='day', home=Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
-      const desk=!!player.seat?.desk&&day&&active;actions.hidden=!desk;
+      const desk=canBuild()&&(day||!isPreview)&&active;actions.hidden=!desk;
+      q('desk-computer').textContent=day?'Use computer · O':'Open drone workbench · O';
+      if(bench&&!announcedBench&&day&&home&&active&&!morning.walkStage&&morning.done.includes('door')&&inventory().length&&!bench.complete){
+        announcedBench=true;morning.say('Back with the salvage. Sit at the condo desk and open Eyes Above to unpack the boxes.',8);
+      }
       q('desk-scoot').textContent=living.scooted?'Scoot chair out · R':'Scoot chair in · R';q('desk-cup').hidden=q('desk-sip').hidden=!filled;
       q('desk-cup').textContent=carrying?'Put mug down · H':'Pick up mug · H';mugAction.hidden=!(carrying&&day&&active&&!desk);
       const salvage=salvageAvailable(morning);

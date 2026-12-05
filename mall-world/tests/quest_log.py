@@ -10,9 +10,20 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 THREE_DIR = os.environ.get('THREE_DIR')
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox']
 
-async def start(browser, seed):
-    ctx = await browser.new_context(viewport={'width': 430, 'height': 800}, has_touch=True, is_mobile=True)
+async def start(browser, seed, desktop=False):
+    ctx = await browser.new_context(viewport={'width': 1280, 'height': 800} if desktop else {'width': 430, 'height': 800}, has_touch=not desktop, is_mobile=not desktop)
     await ctx.add_init_script(seed)
+    if desktop:
+        # Headless Chromium does not grant native mouse capture. Drive the same
+        # desktop handlers with its pointer-lock event shim, not the touch path.
+        await ctx.add_init_script("""let mockPointerLock=null;
+          Object.defineProperty(document,'pointerLockElement',{get:()=>mockPointerLock});
+          HTMLElement.prototype.requestPointerLock=function(){
+            mockPointerLock=this;document.dispatchEvent(new Event('pointerlockchange'));return Promise.resolve();
+          };
+          document.exitPointerLock=function(){
+            mockPointerLock=null;document.dispatchEvent(new Event('pointerlockchange'));
+          };""")
     if THREE_DIR:
         async def route(r):
             path = os.path.join(THREE_DIR, re.search(r'three@[^/]+/(.*)$', r.request.url).group(1).split('?')[0])
