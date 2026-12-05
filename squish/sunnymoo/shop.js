@@ -43,7 +43,7 @@ function load() {
   } catch {}
   return {coins: 10, stars: 0, served: 0, decor: [], stickers: [], order: null, sound: true};
 }
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }
+export function persist() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }
 export const level = () => LEVELS.filter(t => s.stars >= t).length;               // 1-based
 const calm = () => document.documentElement.dataset.calm === 'true';
 
@@ -64,7 +64,7 @@ export function sound(name, pitch = 1) {
   try { zzfx(...p); } catch {}
 }
 function buzz(ms = 12) { try { if (!calm()) navigator.vibrate?.(ms); } catch {} }
-function burst(at, hues, power = 1) {
+export function burst(at, hues, power = 1) {
   if (calm()) return;
   const r = at?.getBoundingClientRect?.(), x = r ? (r.left + r.width / 2) / innerWidth : .5, y = r ? (r.top + r.height / 2) / innerHeight : .5;
   confetti({particleCount: Math.round(70 * power), spread: 70 + 30 * power, startVelocity: 32 + 12 * power, origin: {x, y}, colors: hues, scalar: .95, disableForReducedMotion: true, zIndex: 50});
@@ -117,6 +117,7 @@ function hud() {
     <span class="level" aria-label="Shop level ${lv}">⭐ Lv ${lv}<i style="--p:${pct}%"></i></span>
     <button class="hud-btn" data-go="book" aria-label="Sticker book">📒</button>
     <button class="hud-btn" data-go="decor" aria-label="Decorate the shop">🛋️</button>
+    <button class="hud-btn" data-go="trade" aria-label="Trade Corner">🔁</button>
     <button class="hud-btn snd" aria-pressed="${s.sound}" aria-label="Sound">${s.sound ? '🔊' : '🔈'}</button></div>`;
 }
 function sunny(line) {
@@ -198,8 +199,8 @@ export function deliver(room, made, go) {
 }
 export function book(room, go) {
   room.innerHTML = `<div class="store">${hud()}<h2 class="store-title">📒 Sticker book <small>${s.stickers.length} / 18</small></h2>
-    <p class="hint">Make every colour of every kind!</p>
-    <div class="book">${KINDS.map((k, kind) => `<div class="book-row"><span class="row-icon">${k.icon}</span>${colors.map((c, p) => { const got = s.stickers.includes(kind * 6 + p); return `<span class="sticker ${got ? 'got' : ''}" title="${names[p]} ${k.name}">${got ? art({...fresh(kind), pigment: p, ...(kind === 2 ? {finish: p % 3} : {shape: p % 3})}, 'play') : '?'}</span>`; }).join('')}</div>`).join('')}</div>
+    <p class="hint">Make every colour of every kind!${(s.gold || []).length ? ' Gold ones come from real code cards.' : ''}</p>
+    <div class="book">${KINDS.map((k, kind) => `<div class="book-row"><span class="row-icon">${k.icon}</span>${colors.map((c, p) => { const got = s.stickers.includes(kind * 6 + p); return `<span class="sticker ${got ? 'got' : ''}" title="${names[p]} ${k.name}">${got ? art({...fresh(kind), pigment: p, ...(kind === 2 ? {finish: p % 3} : {shape: p % 3})}, 'play') : '?'}</span>`; }).join('')}</div>`).join('')}${(s.gold || []).length ? `<div class="book-row gold-book"><span class="row-icon">🏅</span>${s.gold.map(g => `<span class="sticker got gold">${{'gold-bao': '🥟', 'gold-kitty': '🐱', 'gold-cloud': '☁️', 'gold-berry': '🍓', 'gold-glitter': '✨', 'gold-galaxy': '🌌'}[g] || '⭐'}</span>`).join('')}</div>` : ''}</div>
     <div class="store-actions"><a class="go-make" href="#shop">Back to the counter</a></div></div>`;
   wire(room, go);
 }

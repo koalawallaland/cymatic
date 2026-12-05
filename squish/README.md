@@ -19,3 +19,12 @@ every colour of every kind fills an 18-sticker book. Progress lives in `localSto
 uploaded. Libraries: canvas-confetti 1.9.4 (ISC) and ZzFX 1.4.0 (MIT), see `vendor/THIRD-PARTY-LICENSES.txt`; all
 sounds are generated in code and the wax crackles are original (see `assets/sound-source/`). Quiet mode turns off
 sound, confetti and animation.
+
+## Trade Corner + code cards (5 Dec 2026)
+
+`sunnymoo/#trade` (🔁 in the store's top bar): customers mark what they **want** and **have** from
+`sunnymoo/trade-catalog.json`, see Coco's **trade stars** (tiers, not prices), and show a **swap card** QR at a swap
+table or the trade-in counter. Scanning a friend's QR opens `#swap=…` with "you can swap!" matches. No chat, no
+accounts, nothing uploaded. **Code cards** that come with real items unlock gold stickers + 50 coins at
+`#code=XXXX-XXXX`; only salted SHA-256 hashes live in `sunnymoo/codes.json`, the printable cards are kept privately.
+Edit `trade-catalog.json` to match the real shop (items marked `sample` are placeholders). QR: qrcode-generator (MIT).
