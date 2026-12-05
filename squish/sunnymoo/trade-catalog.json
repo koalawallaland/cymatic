@@ -1,27 +1,47 @@
 {
-  "note": "Coco's trade rules, not prices. Edit freely: tier is common, uncommon, rare or chase. Items marked sample are placeholders until the real shop list is set.",
+  "note": "Coco's trade rules, not prices. Edit freely: tier is common, uncommon, rare or chase. Lines are the real products KT wants to stock (5 Dec 2026); exact SKUs and tiers to be set from the wholesale order. Brand names are the makers' trademarks; authentic stock only.",
   "tiers": {"common": 1, "uncommon": 2, "rare": 4, "chase": 8},
   "groups": [
-    {"id": "clicks", "name": "Coco Clicks", "items": [
-      {"id": "c-bao", "name": "Bao Bun click", "icon": "🥟", "tier": "common", "sample": true},
-      {"id": "c-kitty", "name": "Kitty click", "icon": "🐱", "tier": "common", "sample": true},
-      {"id": "c-berry", "name": "Strawberry milk click", "icon": "🍓", "tier": "uncommon", "sample": true},
-      {"id": "c-cloud", "name": "Cloud click", "icon": "☁️", "tier": "uncommon", "sample": true},
-      {"id": "c-glitter", "name": "Glitter resin click", "icon": "✨", "tier": "rare", "sample": true},
-      {"id": "c-galaxy", "name": "Galaxy glow click (chase)", "icon": "🌌", "tier": "chase", "sample": true}
+    {"id": "rms", "name": "RMS Mystery Dumplings", "items": [
+      {"id": "r-original", "name": "Original mystery dumpling", "icon": "🥟", "tier": "common"},
+      {"id": "r-stuffed", "name": "Stuffed Bun edition", "icon": "🥟", "tier": "common"},
+      {"id": "r-glitter", "name": "Glitter edition", "icon": "✨", "tier": "uncommon"},
+      {"id": "r-uv", "name": "Rainbow / UV mystery bun", "icon": "🌈", "tier": "uncommon"},
+      {"id": "r-seashell", "name": "Seashell edition", "icon": "🐚", "tier": "uncommon"},
+      {"id": "r-ultra", "name": "Ultra-rare dumpling (chase)", "icon": "💎", "tier": "chase"}
     ]},
-    {"id": "squish", "name": "Squishies", "items": [
-      {"id": "s-mochi", "name": "Mochi squishy", "icon": "🍡", "tier": "common", "sample": true},
-      {"id": "s-bao", "name": "Giant bao squishy", "icon": "🥟", "tier": "uncommon", "sample": true},
-      {"id": "s-cake", "name": "Cake squishy", "icon": "🍰", "tier": "common", "sample": true},
-      {"id": "s-dream", "name": "Dream drop", "icon": "💧", "tier": "uncommon", "sample": true},
-      {"id": "s-taba", "name": "Taba squishy", "icon": "🍞", "tier": "rare", "sample": true}
+    {"id": "natasha", "name": "Natasha squishy babies", "items": [
+      {"id": "b-pink", "name": "Natasha baby · pink", "icon": "👶", "tier": "common"},
+      {"id": "b-blue", "name": "Natasha baby · blue", "icon": "👶", "tier": "common"},
+      {"id": "b-yellow", "name": "Natasha baby · yellow", "icon": "👶", "tier": "common"},
+      {"id": "b-purple", "name": "Natasha baby · purple", "icon": "👶", "tier": "uncommon"},
+      {"id": "b-glitter", "name": "Natasha baby · glitter", "icon": "👶", "tier": "rare"},
+      {"id": "b-jumbo", "name": "Natasha baby · jumbo", "icon": "🍼", "tier": "rare"}
+    ]},
+    {"id": "taba", "name": "Taba squishies", "items": [
+      {"id": "t-yummies", "name": "Taba-licious Yummies", "icon": "🍬", "tier": "common"},
+      {"id": "t-jelly", "name": "Taba jelly squeezeable", "icon": "🍮", "tier": "common"},
+      {"id": "t-onigiri", "name": "Taba onigiri", "icon": "🍙", "tier": "uncommon"},
+      {"id": "t-deluxe", "name": "Taba Deluxe silicone", "icon": "🧸", "tier": "rare"},
+      {"id": "t-cat", "name": "Taba white cat", "icon": "🐱", "tier": "uncommon"}
+    ]},
+    {"id": "clickeez", "name": "Clickeez", "items": [
+      {"id": "k-s1", "name": "Clickeez Series 1", "icon": "⌨️", "tier": "common"},
+      {"id": "k-pearls", "name": "Clickeez Ocean Pearls", "icon": "🫧", "tier": "uncommon"},
+      {"id": "k-juice", "name": "Clickeez Juice Bar", "icon": "🧃", "tier": "uncommon"},
+      {"id": "k-keyboard", "name": "Clickeez Keyboard Mega Pack", "icon": "🎹", "tier": "rare"}
     ]},
     {"id": "needoh", "name": "NeeDoh (authentic only)", "items": [
-      {"id": "n-nicecube", "name": "Nice Cube", "icon": "🧊", "tier": "rare", "sample": true},
-      {"id": "n-colorchange", "name": "Color Change", "icon": "🌈", "tier": "uncommon", "sample": true},
-      {"id": "n-shroom", "name": "Groovy Shroom", "icon": "🍄", "tier": "uncommon", "sample": true},
-      {"id": "n-niceberg", "name": "Nice Berg", "icon": "🏔️", "tier": "rare", "sample": true}
+      {"id": "n-nicecube", "name": "Nice Cube", "icon": "🧊", "tier": "rare"},
+      {"id": "n-colorchange", "name": "Color Change", "icon": "🌈", "tier": "uncommon"},
+      {"id": "n-shroom", "name": "Groovy Shroom", "icon": "🍄", "tier": "uncommon"},
+      {"id": "n-niceberg", "name": "Nice Berg", "icon": "🏔️", "tier": "rare"}
+    ]},
+    {"id": "clicks", "name": "Coco Clicks (handmade resin)", "items": [
+      {"id": "c-bao", "name": "Bao Bun click", "icon": "🥟", "tier": "uncommon", "sample": true},
+      {"id": "c-kitty", "name": "Kitty click", "icon": "🐱", "tier": "uncommon", "sample": true},
+      {"id": "c-glitter", "name": "Glitter resin click", "icon": "✨", "tier": "rare", "sample": true},
+      {"id": "c-galaxy", "name": "Galaxy glow click (chase)", "icon": "🌌", "tier": "chase", "sample": true}
     ]}
   ]
 }

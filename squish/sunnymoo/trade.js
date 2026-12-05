@@ -10,7 +10,7 @@ import {sound, state as s, persist, burst} from './shop.js?v=2';
 const GOLD = {'gold-bao': ['🥟', 'Gold bao'], 'gold-kitty': ['🐱', 'Gold kitty'], 'gold-cloud': ['☁️', 'Gold cloud'], 'gold-berry': ['🍓', 'Gold berry'], 'gold-glitter': ['✨', 'Gold glitter'], 'gold-galaxy': ['🌌', 'Gold galaxy']};
 let catalog = null;
 async function load() {
-  if (!catalog) catalog = await (await fetch('trade-catalog.json?v=1')).json();
+  if (!catalog) catalog = await (await fetch('trade-catalog.json?v=2')).json();
   s.haves ??= []; s.wants ??= []; s.gold ??= []; s.redeemed ??= [];
   return catalog;
 }

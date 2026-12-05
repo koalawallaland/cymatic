@@ -3,7 +3,7 @@ import {colors,names,kinds,flows,fresh,title,describe,art,shelfObject} from './m
 import {wallConfig} from '../../wall/config.js';
 import {floor} from './tour.js?v=sensory1';
 import * as shop from './shop.js?v=2';
-import {trade,swapView} from './trade.js?v=1';
+import {trade,swapView} from './trade.js?v=2';
 import {calm,materials,sensoryVat,vatMarkup} from './sensory.js?v=sensory1';
 const room=document.querySelector('#room');
 const labels=['squishy','wax','slime'];
