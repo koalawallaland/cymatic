@@ -314,6 +314,7 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 ## Desk monitor and drone check · 2026-12-05
 - The desk's left monitor (home.html) now plays a Mall World feed (`desk/mall-world-feed.mp4`, captured from the game) and opens `mall-world/` when tapped. The cymatic field moved to the room list.
 - Fix: the finished desk drone sat at y .775, inside the desk (the desk top there is .85), so it never showed. It now sits on the desk between the lamp and the monitor stand.
+- Fix (5 Dec 2026): KT glided down the street in the desk feed, standing still facing the camera. The feed is re-captured with her really walking (her Walk clip, facing where she goes), frame by frame on a fixed clock so the stride matches her speed.
 
 ## Toolchain · 2026-12-05
 - postprocessing (`dream-post.js`): bloom, vignette; chromatic aberration and grain follow the Insanity meter. `?fx=0` turns it off.
