@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {mountDroneBench} from './drone-bench.js?v=bench1';
+import {prop,mountStreetProps} from './dream-props.js?v=meshy1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
 export const SALVAGE = [
@@ -46,8 +47,13 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     make(new T.BoxGeometry(.46,.04,.34),'#221e2b',0,.2,0,g);
     s.parts.forEach((p,j)=>{const x=-.16+(j%3)*.16,z=j===3?.09:-.06;make(i===0?new T.CylinderGeometry(.054,.054,.06,10):new T.BoxGeometry(.1,.045,.09),i===1?'#529a79':'#c6b9dc',x,.25,z,g);});
     const halo=make(new T.TorusGeometry(.10,.012,8,20),'#dcff87',0,.64,0,g,true);halo.rotation.x=Math.PI/2;
+    // KT's Meshy trays (5 Dec 2026) take the place of the plain boxes; the floating ring still marks a pickup.
+    prop(g,['tray-mech','box-elec','tray-optics'][i],{length:.66,y:-.18,yaw:Math.PI}).then(h=>{if(h)for(const c of g.children)if(c!==halo&&c!==h)c.visible=false;});
     return {g,halo};
   });
+  mountStreetProps(scene);
+  // The finished drone waits on the desk once the bench's fit check has passed.
+  let deskDrone=null;prop(scene,'drone',{length:.44,x:870+5.6,y:.775,z:4.2,yaw:-Math.PI/2}).then(h=>{deskDrone=h;if(h)h.visible=false;});
   morning.hooks.push(({dist})=>{
     if(!salvageAvailable(morning))return null;
     const i=SALVAGE.findIndex((s,i)=>!collected.has(i)&&dist(s.x,s.z)<1.45);
@@ -178,6 +184,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       const onStreet=player.pos.x>864&&player.pos.x<886&&player.pos.z>5.4&&player.pos.z<11;
       walkHud.hidden=!(salvage&&active&&onStreet&&collected.size<SALVAGE.length);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
       caches.forEach(({g,halo},i)=>{g.visible=salvage&&!collected.has(i);if(g.visible)halo.rotation.z+=dt;});
+      if(deskDrone)deskDrone.visible=!!bench?.complete;
       if(!day&&carrying)putCup();
       // The brew timer belongs to morning.stepWait; walking away only cancels
       // this optional animation, never the completed action or the mug.
