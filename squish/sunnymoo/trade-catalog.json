@@ -1,0 +1,27 @@
+{
+  "note": "Coco's trade rules, not prices. Edit freely: tier is common, uncommon, rare or chase. Items marked sample are placeholders until the real shop list is set.",
+  "tiers": {"common": 1, "uncommon": 2, "rare": 4, "chase": 8},
+  "groups": [
+    {"id": "clicks", "name": "Coco Clicks", "items": [
+      {"id": "c-bao", "name": "Bao Bun click", "icon": "🥟", "tier": "common", "sample": true},
+      {"id": "c-kitty", "name": "Kitty click", "icon": "🐱", "tier": "common", "sample": true},
+      {"id": "c-berry", "name": "Strawberry milk click", "icon": "🍓", "tier": "uncommon", "sample": true},
+      {"id": "c-cloud", "name": "Cloud click", "icon": "☁️", "tier": "uncommon", "sample": true},
+      {"id": "c-glitter", "name": "Glitter resin click", "icon": "✨", "tier": "rare", "sample": true},
+      {"id": "c-galaxy", "name": "Galaxy glow click (chase)", "icon": "🌌", "tier": "chase", "sample": true}
+    ]},
+    {"id": "squish", "name": "Squishies", "items": [
+      {"id": "s-mochi", "name": "Mochi squishy", "icon": "🍡", "tier": "common", "sample": true},
+      {"id": "s-bao", "name": "Giant bao squishy", "icon": "🥟", "tier": "uncommon", "sample": true},
+      {"id": "s-cake", "name": "Cake squishy", "icon": "🍰", "tier": "common", "sample": true},
+      {"id": "s-dream", "name": "Dream drop", "icon": "💧", "tier": "uncommon", "sample": true},
+      {"id": "s-taba", "name": "Taba squishy", "icon": "🍞", "tier": "rare", "sample": true}
+    ]},
+    {"id": "needoh", "name": "NeeDoh (authentic only)", "items": [
+      {"id": "n-nicecube", "name": "Nice Cube", "icon": "🧊", "tier": "rare", "sample": true},
+      {"id": "n-colorchange", "name": "Color Change", "icon": "🌈", "tier": "uncommon", "sample": true},
+      {"id": "n-shroom", "name": "Groovy Shroom", "icon": "🍄", "tier": "uncommon", "sample": true},
+      {"id": "n-niceberg", "name": "Nice Berg", "icon": "🏔️", "tier": "rare", "sample": true}
+    ]}
+  ]
+}

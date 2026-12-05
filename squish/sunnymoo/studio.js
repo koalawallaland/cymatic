@@ -2,7 +2,8 @@ import {reliefWall} from './relief.js';
 import {colors,names,kinds,flows,fresh,title,describe,art,shelfObject} from './maker.js?v=worktop3';
 import {wallConfig} from '../../wall/config.js';
 import {floor} from './tour.js?v=sensory1';
-import * as shop from './shop.js?v=1';
+import * as shop from './shop.js?v=2';
+import {trade,swapView} from './trade.js?v=1';
 import {calm,materials,sensoryVat,vatMarkup} from './sensory.js?v=sensory1';
 const room=document.querySelector('#room');
 const labels=['squishy','wax','slime'];
@@ -82,5 +83,5 @@ function tiles(host,items){for(const r of items){const b=document.createElement(
 function myShelf(){room.innerHTML='<h2>My shelf</h2><p>'+ (shelf.length?'Pick a design to play again.':'Your finished designs will appear here. Try a studio sample while the shelf is empty.')+'</p><div class="grid"></div>';tiles(room.querySelector('.grid'),shelf.length?shelf:[fresh(0),{...fresh(1),shape:1,pigment:1},{...fresh(2),finish:2,pigment:2}]);}
 function wall(){reliefWall(room,{shelf,api,headers,valid,play,tiles,key})}
 function go(page){if(location.hash==='#'+page)route();else location.hash='#'+page}
-function route(){visit++;const page=location.hash.slice(1)||'shop';document.body.classList.toggle('in-store',['shop','book','decor','squishy','wax','slime'].includes(page));document.querySelectorAll('nav a,header a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(page==='shop')shop.counter(room,go);else if(page==='book')shop.book(room,go);else if(page==='decor')shop.decor(room,go);else if(page==='wall')wall();else if(page==='shelf')myShelf();else if(page==='floor')floor(room,play,save);else make(Math.max(0,labels.indexOf(page)));if(location.hash)window.scrollTo({top:0})}
+function route(){visit++;const page=location.hash.slice(1)||'shop';document.body.classList.toggle('in-store',['shop','book','decor','squishy','wax','slime','trade'].includes(page)||/^(swap|code)=/.test(page));document.querySelectorAll('nav a,header a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(page==='trade')trade(room,go);else if(page.startsWith('swap='))swapView(room,go,page.slice(5));else if(page.startsWith('code='))trade(room,go,'code',page.slice(5));else if(page==='shop')shop.counter(room,go);else if(page==='book')shop.book(room,go);else if(page==='decor')shop.decor(room,go);else if(page==='wall')wall();else if(page==='shelf')myShelf();else if(page==='floor')floor(room,play,save);else make(Math.max(0,labels.indexOf(page)));if(location.hash)window.scrollTo({top:0})}
 window.addEventListener('hashchange',route);document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash){e.preventDefault();route()}});route();
