@@ -6,7 +6,7 @@ import {PLUSH, MYSTERY, SPIN, START_HEARTS} from './plush-data.js?v=1';
 
 const KEY = 'squish-plush-v1';
 const $ = id => document.getElementById(id);
-const art = (id, v) => `plush/art/${id}-${v}.webp?v=1`;
+const art = (id, v) => `plush/art/${id}-${v}.webp?v=2`;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = Object.fromEntries(PLUSH.map(p => [p.id, p]));

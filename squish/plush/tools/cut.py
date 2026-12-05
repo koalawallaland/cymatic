@@ -49,7 +49,12 @@ def key(rgb):
     base = background(rgb)
     tint = np.linalg.norm(rgb / rgb.sum(-1, keepdims=True).clip(1) - base / base.sum(-1, keepdims=True), axis=-1)
     shade = (tint < .012) & (rgb.mean(-1) < base.mean(-1) + 4) & (dist < 70)
-    lab, _ = ndimage.label(shade | bg)
+    # Smooth, backdrop-coloured areas next to the backdrop (vignette, shading
+    # between ears and arms) are backdrop too; fur and fabric are textured.
+    lum = rgb.mean(-1)
+    rough = np.sqrt(np.maximum(ndimage.uniform_filter(lum * lum, 5) - ndimage.uniform_filter(lum, 5) ** 2, 0))
+    smooth = (dist < 40) & (rough < 3.2) & (tint < .014)
+    lab, _ = ndimage.label(shade | smooth | bg)
     bg = np.isin(lab, np.unique(lab[bg]))
     solid = ~bg
     solid = ndimage.binary_opening(solid, iterations=2)
