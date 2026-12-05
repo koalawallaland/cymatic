@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Plush delivery: drive a holo pink mini truck through a snowy village and bring every plush home for the holidays.">
+<meta name="theme-color" content="#2a2150">
+<title>Plush Delivery · SQUISH! · koalawallaland</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="delivery.css?v=1">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Snowy village. Drag anywhere to drive, or tap a spot to drive there."></canvas>
+<header class="hud-top">
+  <a class="round" href="../" aria-label="Back to the plush shop">←</a>
+  <p class="pill hearts" aria-live="polite"><span aria-hidden="true">💗</span><b id="hearts">0</b><span class="sr">hearts</span></p>
+  <p class="pill gifts"><span aria-hidden="true">🎁</span><b id="done">0</b>/<b id="total">6</b><span class="sr">houses delivered</span></p>
+  <button class="round" id="sound" aria-pressed="true" aria-label="Sound on">♪</button>
+</header>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<div class="hud-bottom">
+  <div class="cargo" aria-label="Plush in your truck"><span class="cargo-label">In the truck</span><div class="slots" id="slots"></div></div>
+  <button class="horn" id="horn" aria-label="Honk the horn">📯<span>beep!</span></button>
+</div>
+<div class="stick" id="stick" aria-hidden="true"><i></i></div>
+<div class="intro" id="intro">
+  <div class="intro-card">
+    <p class="eyebrow">SQUISH! holiday run</p>
+    <h1>Plush Delivery</h1>
+    <p>Every house wants a plush for the holidays. Load up at the <b>Plush Shop</b>, then drive to each house!</p>
+    <p class="how"><span>👆 drag to drive</span><span>👉 tap to go there</span></p>
+    <button id="go">Let’s go! 🎀</button>
+  </div>
+</div>
+<div class="intro" id="win" hidden>
+  <div class="intro-card">
+    <p class="eyebrow">Every house is happy</p>
+    <h1>Delivered! ⭐</h1>
+    <p id="win-line">You brought a plush to every house.</p>
+    <button id="again">Deliver again 🎁</button>
+    <a class="link" href="../">Back to the Plush Shop</a>
+  </div>
+</div>
+<p class="loading" id="loading">Warming up the truck…</p>
+<script type="module" src="delivery.js?v=1"></script>
+</body>
+</html>
