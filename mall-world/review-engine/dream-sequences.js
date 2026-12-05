@@ -1,7 +1,10 @@
 // dream-sequences.js — authored 8-bit sequences. A sequence is a small script: a trigger, a title card, some lines in the
 // visual-novel box, and an exit. While one plays the picture is forced to 8-bit and KT stands still; any key or tap on the
 // card skips it. Each plays once (stored under mw-seq) and can be replayed from the Book later. Wording is [ph] for Astra.
-// The villains are invented composites, never real people: the Feed (attention as a drug), the Grid Barons, the Watchers.
+// The villains are invented composites, never real people: the Feed (attention as a drug), the Grid Barons, the W4TCHERS
+// (the surveillance state: drones, CCTV, cameras). Not to be confused with the Irin, the Wakeful: the ancient wheel of
+// eyes and the shadow, who are on the player's side, though the game keeps that unclear until later (KT, 5 Dec 2026;
+// see the project doc "after-closing-watchers").
 export const SEQUENCES = {
   collapse: {   // limbo arrives: the stream dies and the Listeners start
     title: 'THE FEED GOES QUIET', sub: 'CHANNEL_01 · 0 VIEWERS',

@@ -65,6 +65,8 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   const dreamTint=new T.Color('#e8a9d4'), horrorTint=new T.Color('#422330');
   const premiumTint=new T.Color('#ece0fa');
 
+  // The Irin (the Wakeful): the shadow and the wheel of eyes. Ancient and on the player's side, though nothing here says so
+  // yet (KT, 5 Dec 2026). They are not the W4TCHERS, the surveillance drones and cameras, who are the enemy.
   const shadow=new T.Group(), wheel=new T.Group();
   scene.add(shadow,wheel);
   const soot=material('#1b1827',{emissive:'#080610'});
