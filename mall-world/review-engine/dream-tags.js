@@ -8,7 +8,7 @@ const STORE = 'mw-tags-v1', MAX_TAGS = 48, REACH = 2.4, CAM_REACH = 3.8, SIZE = 
 export const STENCILS = [
   { id: 'kt', name: 'KT', file: 'kt-stencil.webp?v=paint1', base: 'kt-stencil-base.webp?v=paint1', w: SIZE, aspect: 462 / 512 },
   { id: 'camgirls', name: 'We are all cam girls', file: 'stencil-camgirls.webp?v=paint1', w: 1.6, aspect: 412 / 768 },
-  { id: 'perception', name: 'Perception is position', file: 'stencil-perception.webp?v=paint1', w: 1.6, aspect: 400 / 768 },
+  { id: 'perception', name: 'Perception collapses superposition', file: 'stencil-perception.webp?v=super1', w: 1.6, aspect: 411 / 768 },
   { id: 'ekoalat', name: 'eKoala-T for all', file: 'stencil-ekoalat.webp?v=paint1', w: 1.5, aspect: 254 / 768 },
 ];
 const byId = id => STENCILS.find(s => s.id === id) ?? STENCILS[0];
