@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mountDroneBench} from './drone-bench.js?v=bench1';
-import {prop,mountStreetProps} from './dream-props.js?v=meshy1';
+import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
 export const SALVAGE = [
@@ -48,10 +48,10 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     s.parts.forEach((p,j)=>{const x=-.16+(j%3)*.16,z=j===3?.09:-.06;make(i===0?new T.CylinderGeometry(.054,.054,.06,10):new T.BoxGeometry(.1,.045,.09),i===1?'#529a79':'#c6b9dc',x,.25,z,g);});
     const halo=make(new T.TorusGeometry(.10,.012,8,20),'#dcff87',0,.64,0,g,true);halo.rotation.x=Math.PI/2;
     // KT's Meshy trays (5 Dec 2026) take the place of the plain boxes; the floating ring still marks a pickup.
-    prop(g,['tray-mech','box-elec','tray-optics'][i],{length:.66,y:-.18,yaw:Math.PI}).then(h=>{if(h)for(const c of g.children)if(c!==halo&&c!==h)c.visible=false;});
+    prop(g,['tray-mech','box-elec','tray-optics'][i],{length:.66,y:-.02,yaw:Math.PI}).then(h=>{if(h)for(const c of g.children)if(c!==halo&&c!==h)c.visible=false;});
     return {g,halo};
   });
-  mountStreetProps(scene);
+  mountStreetProps(scene);mountHydrants(scene);
   // The finished drone waits on the desk once the bench's fit check has passed.
   let deskDrone=null;prop(scene,'drone',{length:.44,x:870+5.6,y:.775,z:4.2,yaw:-Math.PI/2}).then(h=>{deskDrone=h;if(h)h.visible=false;});
   morning.hooks.push(({dist})=>{
