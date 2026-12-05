@@ -1,0 +1,35 @@
+---
+title: Places
+type: place
+updated: 2026-12-05
+sources: [STATUS.md, ONE-PATH.md, CONTEXT.md]
+---
+
+# Places
+
+Every place in the web game, in the order you meet them, then the ones off the path. Where a place's code lives is in brackets.
+
+## On the path
+
+- **KT's condo** (`dream-condo.js`, `dream-living.js`). Rebuilt from KT's photos: black wall, low black bed with an original big-flower print (not her real bedding, which is a protected design), mushroom lamps, a book tower of manga with generic spines, pink and lilac pots, Boba's cream flower bed, and a small 1990s photo of KT as an easter egg (STATUS, 3 Dec). A yellow note about awe is taped by the manga tower (STATUS, 4 Dec). The desk is where email, playlist, news and breakfast happen ([everyday actions](../systems/everyday-actions.md)).
+- **The lobby** (`dream-lobby.js`). From KT's footage: diagonal beige tile, cream panelled walls, glass doors, potted bamboo, a brushed-steel lift. The flat's front door goes down in the lift; the glass doors go out (STATUS, 3 Dec). This ordinary lift is separate from the impossible one.
+- **KT's street** (`dream-street.js`). In the ordinary morning: her real Beverly Hills residential street under a flat silver overcast, two-storey stucco houses behind lawns and hedges, very tall thin fan palms, a STOP on the road, silver hydrants with red kerbs, the green city cart and the worn plush giraffe (STATUS, 3 and 5 Dec). Wilshire props: a vending machine, a launch pad, a crescent-heart sign, a payphone and a relay mast (STATUS, 5 Dec). In limbo it turns back into the remembered shop block; once the ground is held it can go to dusk, with neon and an "ALWAYS OPEN" rooftop sign (STATUS, 3 Dec).
+- **Limbo.** After the event: the same world, pastel but increasingly impossible (CONTEXT, **Astra's rule**). You hold one patch of ground with the instrument (ONE-PATH).
+- **The impossible elevator** (`dream-depths.js`). "There is an elevator in the atrium. It was not there this morning." It loops until you stand still, then descends (ONE-PATH, **Astra's words**).
+- **The lower floor.** "Everything is the color of old honey. The stores are closed, but nothing has been put away. It smells like elementary school." (ONE-PATH, **Astra's words**)
+- **The escalator and the exit.** "I've been going up for longer than the building is tall." The exit puts you back inside: "The door works. The world doesn't." (ONE-PATH, **Astra's words**)
+
+## Off the path
+
+- **Mall atrium and wings**, including the Night Gallery, Sunset Terminal and Dream Lobby (Roblox; CONTEXT). Live wind blows in the web atrium (STATUS).
+- **Toilet World**, and **Mall World Premium™**, a privacy-draining "free trial" wing you walk into through a neon frame (STATUS, Premium handoff). See [villains](villains.md).
+- **The workshop and Chamber 019.** A tone-locked door (110, 220, 330 Hz) opens to the workshop bench where the Spiritoscope is assembled; door 019 leads to Chamber 019 and the receiver (playthrough test). Astra's full design for Chamber 019, a Victorian séance parlour meets physics lab with six stations and three modes, is in [ideas](../ideas.md).
+- **The Zeptoverse refuge** (`dream-zeptoverse.js`, `zeptoverse/`). A safe room reached by the quiet threshold at the condo's west window: Material vault, Echo library (with Relic 247, a photon interferometer), White Koala, rest alcove, sealed 330 Hz chamber, and a Prism Organ played on the built-in FM-1. No pursuers; Insanity and Tension drop (STATUS, 3–4 Dec).
+- **Lantern Tide, the Sanctuary of Four Currents** (`aquarium/`). An original mossy water temple opening off the Tokyo gallery, with a four-seal ritual (STATUS, 4 Dec).
+- **HALCYON-9 annex** (Roblox only). See [villains](villains.md).
+- **The surface shelter** (`mall-world-home/`). An optional homestead side activity, not wired into any build (STATUS, 2 Dec).
+- **Mission Beach coast and the 21-place atlas** (draft PR #113): coast, flooding, a drivable Model Y (CONTEXT; STATUS).
+
+## Requested, not placed
+
+Astra's story order adds Park Hyatt, Flight 220, Hotel del Coronado, The Standard and the poolrooms, the Ahwahnee Great Lounge, Jiufen and the Sanctuary of Light, and a Tokyo/Mori gallery. Also requested: Pompidou, Bradbury, Grand Central Market, Amtrak, Mission Beach and Market, Belmont Park, SeaWorld, Catalina (STATUS). See [story](story.md).

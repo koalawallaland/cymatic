@@ -3,6 +3,11 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Wiki · 2026-12-05 (Claude, at KT's request)
+- `mall-world/wiki/` pulls STATUS, CONTEXT, ONE-PATH, TOOLCHAIN and `docs/` into linked pages (world, systems, making), after Karpathy's LLM Wiki pattern. Start at `wiki/index.md`. Docs only; no game files touched.
+- `wiki/questions.md` lists where the records disagree (which build is the working build; Selene; SEER vs W4TCHERS; the later chapters already in the live game; dusk) and decisions only KT can make.
+- Astra adds notes to `wiki/raw/`; Claude folds them in, so they never edit the same page.
+
 ## Eyes Above bench and descent cues · 2026-12-04
 - In the full web build, return from Boba’s walk, sit at the condo desk, choose Eyes Above, and open the salvage on the 3D bench. Saved boxes and modules are reused. The workbench teaches each part’s role by inspection, keyed placement, and a guided screw step. Its unpowered fit check ends the scene; no first flight or real hardware setup is included.
 - The bench is not accessible from the deliberately short public 8-bit teaser. The morning checklist, HHKB, the existing power path, and player saves are not reset. Mounted parts cannot simultaneously be deposited in Zeptoverse.

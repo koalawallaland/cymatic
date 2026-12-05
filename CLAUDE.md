@@ -16,5 +16,6 @@ KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploy
 
 ## Mall World (After Closing)
 - Engine: `mall-world/review-engine/` (three.js r0.165 via import map). Toolchain, filming and offline testing: `mall-world/TOOLCHAIN.md`.
+- Wiki: `mall-world/wiki/` (start at its `index.md`; open questions for KT in `questions.md`). After changing STATUS, CONTEXT, ONE-PATH, TOOLCHAIN or `docs/`, ingest the change into the wiki as its `CLAUDE.md` describes.
 - Status log: `mall-world/STATUS.md`. Canon: Project docs `after-closing-watchers.md` (W4TCHERS = enemy surveillance; the Irin/Wakeful = ancient allies) and `after-closing-sources.md` (citations).
 - Headless playtests: `python3 -m http.server 8769` at the repo root, then the scripts in `mall-world/tests/` with `THREE_DIR` set.

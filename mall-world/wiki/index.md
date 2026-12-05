@@ -1,0 +1,56 @@
+---
+title: Index
+type: overview
+updated: 2026-12-05
+sources: []
+---
+
+# Index
+
+Every page in the Mall World wiki, with what it holds. Read this first; it's updated on every ingest.
+
+## Start here
+
+- [Mall World at a glance](overview.md): what the game is, where it stands, who does what.
+- [Questions for KT](questions.md): where sources disagree, and decisions only KT can make. 14 items.
+- [Ideas and parked work](ideas.md): everything wanted but not built, kept so it isn't lost.
+
+## World
+
+- [Premise, theme and tone](world/premise.md): GATE kids, the theme, tone references, Astra's tone rules, teaching for real.
+- [KT, the player](world/kt.md): the first GATE kid; her avatar, view modes, open choices.
+- [Boba](world/boba.md): KT's Samoyed; his behaviour, his Meshy model, his role as an anchor.
+- [Watchers, SEER and the Irin](world/watchers.md): W4TCHERS (enemy), the Irin or Wakeful (allies), SEER, Listeners.
+- [Villains](world/villains.md): tech billionaires as satire, The Founder of HALCYON-9, the underground city, Premium™.
+- [Allies and voices](world/allies-and-voices.md): Listeners, deceased engineers, Hare, White Koala, Labubu, Selene, companion drones.
+- [Places](world/places.md): condo, lobby, street, limbo, the impossible elevator, lower floor, exit; Toilet World, Zeptoverse, Lantern Tide, HALCYON-9 and more.
+- [Story and the one path](world/story.md): why one path, the path step by step, what comes after, Astra's longer story order.
+
+## Systems
+
+- [Resonance, Tension, Anchor, Insanity](systems/stats.md): the four stats and how they should show.
+- [Sound and music](systems/sound-and-music.md): music as the key, the 110/220/330 tones, the path's sound layers, the soundtrack rules.
+- [Stencils and cameras](systems/stencils-and-cameras.md): spray tags, blinding cameras, stencils, paints, your own photo.
+- [Drones, salvage and power](systems/drones-and-salvage.md): Eyes Above, the bench, power from the car, the draft Dew Engine and mycelium.
+- [Everyday actions and the screen](systems/everyday-actions.md): jump, sit, step-by-step chores, the desk, the quiet frame, the quest journal.
+
+## Making it
+
+- [Builds, engines and the lock](making/builds.md): every build, its engine and who can see it; the lock; Roblox CRYNET.
+- [How KT, Astra and Claude work](making/how-we-work.md): who owns what, the rules, why work got lost, where old chats are.
+- [Toolchain, filming and tests](making/toolchain.md): the seven libraries, frame-stepped filming, the tests.
+
+## Sources
+
+- [STATUS.md](sources/status.md): the live build log. Ingested 5 Dec.
+- [CONTEXT.md](sources/context.md): background as of 2 Dec. Ingested 5 Dec.
+- [ONE-PATH.md](sources/one-path.md): the one path decision. Ingested 5 Dec.
+- [TOOLCHAIN.md](sources/toolchain.md): libraries and filming. Ingested 5 Dec.
+- [The repo's docs folder and CLAUDE.md](sources/repo-docs.md): decisions, progress, issues, rules. Ingested 5 Dec.
+- [Raw folder](raw/README.md): new material KT hands over. Empty so far.
+
+## About this wiki
+
+- [Schema](CLAUDE.md): how the wiki is kept (ingest, query, lint).
+- [For Astra](AGENTS.md): how other assistants add to it.
+- [Log](log.md): every ingest, query and lint pass, in order.
