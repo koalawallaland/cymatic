@@ -288,3 +288,9 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - Nine original props, concept-imaged in Meshy (Nano Banana Pro), turned to 3D, then each textured as a low-poly mesh (3–19k faces) and cut to 1024 px WebP textures (5.2 MB total) in `models/props/`.
 - In the game (`review-engine/dream-props.js`): the three sidewalk salvage trays now use the Meshy trays (the pickup ring stays); Wilshire gets a vending machine and the launch pad by the condo, the crescent-heart hanging sign on the storefront, and a payphone and the relay mast across the street. The scout drone appears on the desk once the bench's fit check has passed.
 - Not done yet: the drone does not fly; the launch pad is on the sidewalk (the condo has no balcony yet). Not checked on a phone.
+
+## Beverly Hills street details · 2026-12-05 (Claude; KT's street photos)
+- Silver hydrants (KT: "Beverly Hills has silver fire hydrants") on both sidewalks, eight in all, built in code, with the kerb painted red beside each one.
+- From KT's photos, as Meshy models: the green city cart by the hedge, and the worn plush giraffe slumped against it. The city crest and phone number are replaced by an original "Public Works" shield.
+- Fix: street props now stand on the sidewalk surface (16 cm up), not sunk to road level.
+- Next: the small tie-dye plush kitten sitting on top of a hydrant (also from KT's photo); its Meshy model hasn't downloaded yet.
