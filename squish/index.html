@@ -1,30 +1,83 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="The Sunny Place squish station. Pick a squishy, dip it in pastel wax and crack the shell.">
-<title>Squish station · koalawallaland</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="The SQUISH! Plush Shop. Hug a plush to earn hearts, spin it round, and adopt every friend.">
+<meta name="theme-color" content="#f3eafd">
+<title>SQUISH! Plush Shop · koalawallaland</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="station.css?v=store1">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="preload" href="plush/art/kt-0.webp" as="image">
+<link rel="stylesheet" href="plush/plush.css?v=2">
 </head>
 <body>
+<header class="bar">
+  <a class="back" href="../home.html" aria-label="Back to the desk">←</a>
+  <p class="hearts" aria-live="polite"><span aria-hidden="true">💗</span><b id="hearts">3</b><span class="sr">hearts</span></p>
+  <button id="sound" class="round" aria-pressed="true" aria-label="Sound on">♪</button>
+</header>
 <main>
-<header><a href="../home.html">← back to the desk</a><span>THE SUNNY PLACE</span><button id="sound" aria-pressed="true">♪ sound on</button></header>
-<div class="intro"><p class="eyebrow">a little soft spot</p><h1>Squish station<span>♡</span></h1><p>Pick a friend. Give it a squeeze. Dip, crack, repeat.</p></div>
-<a class="store-door" href="sunnymoo/#shop" aria-label="Open the SQUISH! Squishy Store: make squishies, wax crackles and slime for customers"><span class="door-art" aria-hidden="true">🏪</span><span><b>SQUISH! Squishy Store</b><small>Make it · sell it · fill your sticker book</small></span><span class="door-go" aria-hidden="true">Play ➜</span></a>
-<div class="station">
-<section class="play" aria-label="Squishy play space">
-<div id="stage"><canvas id="view" aria-label="Selected squishy. Use the Squeeze button or press Space to play." tabindex="0"></canvas><span class="stage-label">squeeze a little happiness</span><p id="loading" role="status">Unpacking the squishies…</p></div>
-<div class="under"><h2 id="name">Your squishy</h2><span id="counter">soft &amp; ready</span></div>
-<p id="status" role="status" aria-live="polite">Loading the original collection…</p>
-<div class="actions"><button id="squeeze" class="primary" disabled>Squeeze ♡</button><button id="dip" disabled>Dip in wax</button><button id="reset" disabled>Remove wax</button></div>
-<fieldset id="colors"><legend>Wax color</legend></fieldset>
-<p class="hint">Tap the squishy or press Space to squeeze. The first squeeze cracks the wax; keep going to pop off every piece.</p>
-</section>
-<aside><div class="shelf-head"><h2>Pick your squishy</h2><span id="total"></span></div><label class="search">Find a friend<input id="search" type="search" placeholder="Butter, bao, paw…" autocomplete="off"></label><div id="collection" role="group" aria-label="Squishy collection"></div><p id="empty" hidden>No squishies match. Try another name.</p><details><summary>Visit the original wax bar</summary><canvas id="bar" aria-label="Original pastel wax bar from The Sunny Place"></canvas></details></aside>
-</div>
-<footer>From Katie’s <i>The Sunny Place</i> · a pocket of softness in koalawallaland</footer>
-</main><script type="module" src="station.js?v=wax-cc0-20261204"></script>
-</body></html>
+  <section class="front" aria-labelledby="title">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="sign">
+      <span class="bulbs" aria-hidden="true"></span>
+      <h1 id="title"><small>SQUISH!</small> Plush Shop</h1>
+    </div>
+    <div class="window">
+      <span class="lights" aria-hidden="true"></span>
+      <div class="shelf" id="shelf-a" role="list" aria-label="Top shelf"></div>
+      <div class="shelf" id="shelf-b" role="list" aria-label="Bottom shelf"></div>
+      <p class="bubble" id="greet" role="status">Tap a friend to say hi! ♡</p>
+    </div>
+  </section>
 
+  <section class="goal" aria-label="Your goal">
+    <span class="goal-icon" aria-hidden="true">⭐</span>
+    <div class="goal-text"><b id="goal-title">Adopt every friend</b><span class="track"><i id="goal-bar"></i></span></div>
+    <b class="goal-count" id="goal-count">0/4</b>
+  </section>
+
+  <section class="pile" aria-labelledby="pile-title">
+    <h2 id="pile-title">My plush pile</h2>
+    <div class="basket" id="pile" role="list"><p class="empty" id="pile-empty">Hug a friend to earn 💗, then adopt them!</p></div>
+  </section>
+
+  <nav class="doors" aria-label="More to play">
+    <a class="door station" href="station.html"><span class="door-art" aria-hidden="true">🫧</span><b>Squish station</b><small>Squeeze · dip · crack</small></a>
+    <a class="door store" href="sunnymoo/#shop"><span class="door-art" aria-hidden="true">🏪</span><b>Squishy Store</b><small>Make it · sell it</small></a>
+  </nav>
+
+  <footer>Plush art made with Canva AI from KT’s own characters · a pocket of softness in koalawallaland</footer>
+</main>
+
+<div class="show" id="show" hidden>
+  <div class="show-card" role="dialog" aria-modal="true" aria-labelledby="show-name">
+    <button class="round close" id="close" aria-label="Back to the shop">✕</button>
+    <div class="stage" id="stage">
+      <span class="spot" aria-hidden="true"></span>
+      <span class="pedestal" aria-hidden="true"></span>
+      <button class="plush-big" id="big" aria-label="Hug"></button>
+      <p class="bubble say" id="say" aria-live="polite"></p>
+      <span class="drag-hint" id="drag-hint" aria-hidden="true">⟵ swipe to spin ⟶</span>
+    </div>
+    <h2 id="show-name"></h2>
+    <p class="show-tag" id="show-tag"></p>
+    <div class="show-actions">
+      <button class="round spin" id="spin" aria-label="Spin around">⟲</button>
+      <button class="hug" id="hug"><span aria-hidden="true">🤗</span> Hug</button>
+      <button class="adopt" id="adopt"></button>
+    </div>
+    <div class="cert" id="cert" hidden>
+      <div class="cert-card">
+        <p class="cert-top">Adoption certificate</p>
+        <img id="cert-img" alt="">
+        <p class="cert-name" id="cert-name"></p>
+        <p class="cert-line">is yours forever ♡</p>
+        <span class="stamp" aria-hidden="true">ADOPTED</span>
+        <button class="adopt" id="cert-ok">Yay!</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="plush/plush.js?v=2"></script>
+</body>
+</html>
