@@ -53,7 +53,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   });
   mountStreetProps(scene);mountHydrants(scene);
   // The finished drone waits on the desk once the bench's fit check has passed.
-  let deskDrone=null;prop(scene,'drone',{length:.44,x:870+5.6,y:.775,z:4.2,yaw:-Math.PI/2}).then(h=>{deskDrone=h;if(h)h.visible=false;});
+  let deskDrone=null;prop(scene,'drone',{length:.5,x:870+6.25,y:.86,z:4.2,yaw:-Math.PI/2*.8})   // desk top is .85 here; at .775 it sat inside the desk.then(h=>{deskDrone=h;if(h)h.visible=false;});
   morning.hooks.push(({dist})=>{
     if(!salvageAvailable(morning))return null;
     const i=SALVAGE.findIndex((s,i)=>!collected.has(i)&&dist(s.x,s.z)<1.45);

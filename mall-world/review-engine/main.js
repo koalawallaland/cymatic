@@ -29,7 +29,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=bh1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=drone2';
 import {mountTags} from './dream-tags.js?v=joey1';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2471';
 import {mountAquarium} from './dream-aquarium.js?v=shrine1';
