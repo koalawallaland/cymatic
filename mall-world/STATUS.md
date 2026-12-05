@@ -3,6 +3,11 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Wiki · 2026-12-05 (Claude, at KT's request)
+- `mall-world/wiki/` pulls STATUS, CONTEXT, ONE-PATH, TOOLCHAIN and `docs/` into linked pages (world, systems, making), after Karpathy's LLM Wiki pattern. Start at `wiki/index.md`. Docs only; no game files touched.
+- `wiki/questions.md` lists where the records disagree (which build is the working build; Selene; SEER vs W4TCHERS; the later chapters already in the live game; dusk) and decisions only KT can make.
+- Astra adds notes to `wiki/raw/`; Claude folds them in, so they never edit the same page.
+
 ## Eyes Above bench and descent cues · 2026-12-04
 - In the full web build, return from Boba’s walk, sit at the condo desk, choose Eyes Above, and open the salvage on the 3D bench. Saved boxes and modules are reused. The workbench teaches each part’s role by inspection, keyed placement, and a guided screw step. Its unpowered fit check ends the scene; no first flight or real hardware setup is included.
 - The bench is not accessible from the deliberately short public 8-bit teaser. The morning checklist, HHKB, the existing power path, and player saves are not reset. Mounted parts cannot simultaneously be deposited in Zeptoverse.
@@ -106,7 +111,7 @@ KT: "I want the place to look more like mine. Sapien bookcase with manga, proper
 ## Zeptoverse surface archive · 2026-12-03 (Astra, requested by KT)
 
 - Standalone web prototype at `zeptoverse/`, linked from Cymatic Studio. Not a new playable CRYNET mission; the locked builds, 8-bit preview and one-path game remain unchanged.
-- Material, Echo and Future crystal chambers; sample signatures, deposits/retrieval, memory seeds, and a read-only Selene transmission. Selene is KT's future self, White Koala is a guide, Labubu a scavenger.
+- Material, Echo and Future crystal chambers; sample signatures, deposits/retrieval, memory seeds, and a read-only Selene transmission. Selene is KT's future self, White Koala is a guide. (The scavenger's name is dropped: KT, 5 Dec; a new one is to come.)
 - Local browser persistence under `crynet.zeptoverse.v1`, with explicit JSON export/import. No cross-device or Roblox inventory synchronization yet; the versioned schema is an integration boundary.
 - Future canonical story: drone-scanning anomaly discovers an archive address whose owner is SELENE and whose status is NOT YET CREATED. Preserve Mission 001 — Eyes Above and later archive progression as design work, not shipped gameplay.
 

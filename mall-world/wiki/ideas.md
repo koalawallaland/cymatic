@@ -1,0 +1,52 @@
+---
+title: Ideas and parked work
+type: overview
+updated: 2026-12-05
+sources: [CONTEXT.md, STATUS.md, ONE-PATH.md]
+---
+
+# Ideas and parked work
+
+Everything wanted but not built, or built and parked, kept here so it isn't lost. Under "cut, don't add", none of this is next until the [one path](world/story.md) plays well (ONE-PATH).
+
+## From KT's brief (not built)
+
+Quantum weirdness and timeline warping; sonar ping; light and field sensors; the cyberdeck build; deceased engineers and patents; hyperpop and angelcore lessons in a rhythm game; instruments as keys everywhere; evacuation-zone styling (STATUS; CONTEXT).
+
+## Astra's build order (for what isn't in Roblox yet)
+
+1. Acoustic Dentition tooth keys
+2. Séance workshop: patents, salvage, assemble, calibrate
+3. Deceased contacts: Edison, Bentov, Puharich, Shannon, Hagelbarger
+4. Insanity progression
+5. Anchors: boba, coffee, blankets, music, memorials
+6. Offline Pomera
+7. Persistent chat identities
+8. Gateway-inspired power-up
+
+(STATUS; CONTEXT.) Parts of 1, 2 and 6 already appear in the web game's powered chapter (the tooth key, the workshop bench, the Pomera): see [questions](questions.md).
+
+## Chamber 019, the Séance Room (Astra's design)
+
+An explorable room behind a concealed door, Victorian spiritualist parlour meets physics lab. Six stations: séance table (Ouija board, automatic writing, pendulum, planchette), the Talking Box (radio sweep, phoneme synthesis, noise, recording), Edison's optical detector, a scrying mirror, an EVP station, environmental monitoring. Three modes: Séance, Laboratory, Archive. The Talking Box must always show whether its output is radio, random phonemes or AI speech. No invented sensor readings. The Resonance Vault stays separate and locked (STATUS).
+
+## From PR #95's design notes
+
+Seeds and plant growing, rare and lost seeds, light alternatives, soil cleanup, a Geiger counter with real fallout-safety skills from US government guidance, potions. Never present potions, plants or the game as medical treatment (CONTEXT).
+
+## Optional side activities (KT, 2 Dec)
+
+The surface shelter: carry one found thing up, place it, plant a seed, spend an evening on a hobby. Farming, decorating, hobbies, rhythm, power grids and a Civilization-style skill tree are optional too; the main story never needs them (STATUS). Satisfactory and Civilization are reference games for Craft Anything, as mechanics only (STATUS, 4 Dec).
+
+## Parked references
+
+- Tetragonula stingless-bee comb grows in spirals by the same rules as crystal and nacre growth (Cardoso et al., *J. R. Soc. Interface*, 2020). Candidate use: the shape healed ground grows in (ONE-PATH, KT, 2 Dec).
+- Astra's carry-forward list: the studio, KT's koala avatar, sound-and-teeth keys, resonance navigation, coffee as recalibration, optional escalating horror, sunset travel, the complete Del, the Ahwahnee lounge only, the independent shrine (STATUS).
+- Related builds that share ideas: Nacre (a circuit-fixing learn-engineering game), the avatar studio room, the KoalaPet landing page (CONTEXT).
+
+## Small things still to do
+
+- Astra to rewrite the objective lines, the three 8-bit sequences and the public preview cards (ONE-PATH; STATUS, 3 Dec).
+- The lift arrives before KT presses and Boba's ears lift (STATUS, 3 Dec).
+- The tie-dye plush kitten on a hydrant, from KT's photo (STATUS, 5 Dec).
+- The scout drone's first flight, and a balcony for the launch pad (STATUS, 5 Dec).

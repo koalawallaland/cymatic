@@ -1,0 +1,15 @@
+# Log
+
+Append-only. Newest at the bottom. `grep "^## \[" log.md | tail -5` shows the latest.
+
+## [2026-12-05] setup | wiki created
+KT asked for a Karpathy-style LLM wiki to pull the scattered Mall World records together. Wrote the schema (CLAUDE.md), AGENTS.md for Astra, index, overview, questions, ideas and the raw folder guide.
+
+## [2026-12-05] ingest | CONTEXT.md, ONE-PATH.md, STATUS.md, TOOLCHAIN.md, docs/, repo CLAUDE.md
+First ingest of every living Mall World doc. Created 8 world pages, 5 system pages, 3 making pages and 5 source summaries. Searched KT's past Claude chats outside Projects: nothing newer than CONTEXT.md (2 Dec) turned up; the 3–5 Dec work lives in the Mall World Project, which this wiki can't read.
+
+## [2026-12-05] lint | first pass
+Found 5 clashes between sources and 6 decisions only KT can make; filed in questions.md with 3 gaps. Flagged Labubu (a real toy brand) against the original-names rule. Link and front-matter check: tools/lint.py.
+
+## [2026-12-05] decision | Labubu dropped
+KT: scratch Labubu, find something else. Updated allies-and-voices, questions (item 9 is now the new name), index; STATUS and docs/decisions.md. The name was only in the docs, not the game.
