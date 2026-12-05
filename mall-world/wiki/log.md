@@ -10,3 +10,6 @@ First ingest of every living Mall World doc. Created 8 world pages, 5 system pag
 
 ## [2026-12-05] lint | first pass
 Found 5 clashes between sources and 6 decisions only KT can make; filed in questions.md with 3 gaps. Flagged Labubu (a real toy brand) against the original-names rule. Link and front-matter check: tools/lint.py.
+
+## [2026-12-05] decision | Labubu dropped
+KT: scratch Labubu, find something else. Updated allies-and-voices, questions (item 9 is now the new name), index; STATUS and docs/decisions.md. The name was only in the docs, not the game.

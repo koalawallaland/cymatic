@@ -22,7 +22,7 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 6. KT's trained-for skill as a GATE kid (CONTEXT). See [KT](world/kt.md).
 7. The in-fiction date GATE ended (CONTEXT).
 8. Who Hare is, the voice that answers at the workshop bench (only in the playthrough test). See [allies and voices](world/allies-and-voices.md).
-9. **Labubu** is named as a scavenger in the Zeptoverse archive (STATUS, 3 Dec). Labubu is a real toy brand, and the repo rule is original names and art only. Rename, or keep as a passing reference?
+9. **A new name for the Zeptoverse scavenger.** KT dropped Labubu on 5 Dec (a real toy brand); the replacement is open (decisions, 5 Dec).
 10. What does blinding cameras unlock (STATUS, 5 Dec)? See [stencils and cameras](systems/stencils-and-cameras.md).
 11. Which Tripo login has the original Boba model (STATUS, 3 Dec)? And may the 8-bit Boba sprite be made under Tripo's free-plan terms?
 
