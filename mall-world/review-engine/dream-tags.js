@@ -10,6 +10,7 @@ export const STENCILS = [
   { id: 'camgirls', name: 'We are all cam girls', file: 'stencil-camgirls.webp?v=paint1', w: 1.6, aspect: 412 / 768 },
   { id: 'perception', name: 'Perception collapses superposition', file: 'stencil-perception.webp?v=super1', w: 1.6, aspect: 411 / 768 },
   { id: 'ekoalat', name: 'eKoala-T for all', file: 'stencil-ekoalat.webp?v=paint1', w: 1.5, aspect: 254 / 768 },
+  { id: 'joey', name: 'Joey · wildstyle', file: 'stencil-joey.webp?v=joey1', w: 1.7, aspect: 434 / 768 },   // Joey's piece, used with KT's yes (5 Dec 2026)
 ];
 const byId = id => STENCILS.find(s => s.id === id) ?? STENCILS[0];
 // Paints: the top colour, and the pale under-layer the portrait's base is cut in.

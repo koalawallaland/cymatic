@@ -300,7 +300,7 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - `review-engine/dream-tags.js`: face any wall and press E (or tap) to spray it. Tags persist in `mw-tags-v1` (newest 48 kept).
 - Six W4TCHERS cameras on the street facades follow you with a blinking red light. Tag one to blind it: purple paint over the lens, light off, head drops.
 - The first tag shows "In a surveillance state, we are all cam girls."
-- Text stencils (B or the Stencil chip cycles): "In a surveillance state / we are all / CAM GIRLS", "PERCEPTION / COLLAPSES / SUPERPOSITION" (was "Perception is position" until 5 Dec), "eKoala-T for all or eKoala-T for none". Fonts: Big Shoulders Stencil and Saira Stencil One (OFL), baked white-on-alpha into `art/stencil-*.webp` and tinted by the paint.
+- Text stencils (B or the Stencil chip cycles): "In a surveillance state / we are all / CAM GIRLS", "PERCEPTION / COLLAPSES / SUPERPOSITION" (was "Perception is position" until 5 Dec), "eKoala-T for all or eKoala-T for none", and Joey's wildstyle piece (his art, credited, added with KT's yes). Fonts: Big Shoulders Stencil and Saira Stencil One (OFL), baked white-on-alpha into `art/stencil-*.webp` and tinted by the paint.
 - Paints (N or the paint chip cycles): Hot pink #ff1493, Chartreuse #a6e000, Lilac #a77bd6. The KT portrait is two layers: a pale under-layer (light pink, pale chartreuse or pale lilac) cut slightly off-register, with the bright top over it. A blinded camera's paint matches the can you used.
 - A tag only lands where wall is under all four corners (it shrinks to fit, or says there isn't room).
 - Seven cameras: two on the condo facade, five on their own poles, because the morning street's other houses sit behind lawns.

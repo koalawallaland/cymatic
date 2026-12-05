@@ -12,5 +12,15 @@
     "description": "A wider hidden-prism angle in a pastel field of iridescent light.",
     "poster": "wide-prism.webp",
     "animation": "wide-prism.anim.mp4"
+  },
+  {
+    "id": "Joey-Wildstyle",
+    "name": "Joey · Wildstyle",
+    "description": "Joey's wildstyle piece as a holographic die-cut: his linework as he drew it, the letters filled with shifting pastel prism.",
+    "poster": "joey-wildstyle.webp",
+    "animation": "joey-wildstyle.anim.mp4",
+    "label": "JOEY / WILDSTYLE",
+    "series": "GUEST PLATE / JOEY",
+    "alt": "Joey's wildstyle graffiti piece as a holographic die-cut sticker"
   }
 ]
