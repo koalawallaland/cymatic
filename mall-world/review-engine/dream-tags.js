@@ -19,7 +19,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   const mine = o => !!avatar?.body && under(o, avatar.body);
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ tags: tags.map(t => t.data), blind: [...blind] })); } catch {} };
 
-  const tex = new T.TextureLoader().load(new URL('../art/kt-stencil.webp?v=tag1', import.meta.url).href);
+  const tex = new T.TextureLoader().load(new URL('../art/kt-stencil.webp?v=tag2', import.meta.url).href);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   const geo = new T.PlaneGeometry(SIZE, SIZE * ASPECT);
   const tagMat = () => new T.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, opacity: 0 });

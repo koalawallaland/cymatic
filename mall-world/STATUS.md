@@ -296,7 +296,7 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - Next: the small tie-dye plush kitten sitting on top of a hydrant (also from KT's photo); its Meshy model hasn't downloaded yet.
 
 ## Stencil tags · 2026-12-05
-- KT's stencil: her own avatar (koala ears with narutomaki spirals, angel wings) as a purple spray stencil, `art/kt-stencil.webp`.
+- KT's stencil: her own avatar (koala ears with narutomaki spirals and ruffled rims, angel wings) as a purple spray stencil, `art/kt-stencil.webp`.
 - `review-engine/dream-tags.js`: face any wall and press E (or tap) to spray it. Tags persist in `mw-tags-v1` (newest 48 kept).
 - Six W4TCHERS cameras on the street facades follow you with a blinking red light. Tag one to blind it: purple paint over the lens, light off, head drops.
 - The first tag shows "In a surveillance state, we are all cam girls."
