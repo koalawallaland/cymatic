@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { createFeedInterval, onCameraBlock, INTERVAL_COPY } from './feed-interval.js';
 
 // KT's stencil (5 Dec 2026): her own avatar, koala ears with narutomaki spirals and angel wings,
 // cut as a spray stencil (two layers for the portrait: a pale base and a bright top). Tag any wall; tags stay. Tagging a W4TCHERS camera blinds it:
@@ -33,6 +34,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   let saved = { tags: [], blind: [] };
   try { const raw = JSON.parse(localStorage.getItem(STORE) || 'null'); if (raw) saved = { tags: Array.isArray(raw.tags) ? raw.tags.filter(t => Array.isArray(t.p) && Array.isArray(t.n)).slice(-MAX_TAGS) : [], blind: Array.isArray(raw.blind) ? raw.blind.filter(i => Number.isInteger(i) && i >= 0 && i < W4TCHER_CAMS.length) : [], blindPaint: raw.blindPaint && typeof raw.blindPaint === 'object' ? raw.blindPaint : {} }; } catch {}
   const blind = new Set(saved.blind), tags = [];
+  const feed = createFeedInterval();
   const mine = o => !!avatar?.body && under(o, avatar.body);
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ tags: tags.map(t => t.data), blind: [...blind], blindPaint })); } catch {} };
 
@@ -89,7 +91,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     return cam;
   });
   const blindPaint = saved.blindPaint || {};
-  const setBlind = c => { c.splat.material.color.set(paintOf(blindPaint[c.i]).top); c.led.visible = false; c.splat.visible = c.drip.visible = true; c.head.rotation.x = .35; };
+  const setBlind = c => { c.root.userData.feedOnline = false; c.splat.material.color.set(paintOf(blindPaint[c.i]).top); c.led.visible = false; c.splat.visible = c.drip.visible = true; c.head.rotation.x = .35; };
   for (const c of cams) if (blind.has(c.i)) setBlind(c);
 
   // ---- Spray sound: a short hiss of filtered noise ----
@@ -163,6 +165,13 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   }
 
   morning.hooks.push(({ active, dt }) => {
+    const onBlock = onCameraBlock(player.pos);
+    const nearLiveCamera = onBlock && cams.some(c => !blind.has(c.i) && Math.hypot(player.pos.x - c.root.position.x, player.pos.z - c.root.position.z) < 14);
+    const beat = feed.update({ dt, active: active && getActive() && !document.hidden && !morning.alertOpen, limbo: morning.phase === 'limbo', nearLiveCamera, preview: !!window.MallWorldPreview });
+    if (beat) {
+      if (onBlock) morning.say(INTERVAL_COPY[beat], 6);
+      dispatchEvent(new CustomEvent('mallworld:feed-interval', { detail: { state: feed.state } }));
+    }
     if (!active || !getActive() || player.seat || player.frozen) { aim = null; kit.hidden = true; return null; }
     const now = performance.now(); if (now - aimAt > 160) { aimAt = now; aim = look(); }
     kit.hidden = !aim || !!aim.cam;
@@ -180,6 +189,9 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     for (const t of tags) if (t.fade) { t.fade = Math.max(0, t.fade - dt * 1.6); for (const l of t.layers) l.material.opacity = 1 - t.fade; }
     for (const c of cams) {
       if (blind.has(c.i)) continue;
+      // No mechanical tracking or recording during the fictional missing interval.
+      c.root.userData.feedOnline = !feed.offline;
+      if (feed.offline) { c.led.visible = false; continue; }
       c.led.visible = (now % 1400) < 700;
       const dx = player.pos.x - c.root.position.x, dz = player.pos.z - c.root.position.z;
       const want = Math.hypot(dx, dz) < 14 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dx, dz * c.f) * c.f)) : Math.sin(now / 2600 + c.i) * .7;
@@ -187,5 +199,5 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     }
   })();
 
-  return { get stencil() { return current.id; }, get paint() { return paint.id; }, nextStencil, nextPaint, get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
+  return { feed, get stencil() { return current.id; }, get paint() { return paint.id; }, nextStencil, nextPaint, get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
 }
