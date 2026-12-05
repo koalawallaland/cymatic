@@ -131,7 +131,7 @@ function renderPlate(){
  if(!editions.length)return;
  const e=editions[plate],image=$('plate-image'),video=$('plate-video'),request=++plateRenderId;
  const poster='plates/'+e.poster,source='plates/'+e.animation,playing=platePlaying&&currentSection==='plates';
- image.src=poster;image.alt=e.name+' — SERAPH art';image.hidden=playing;video.hidden=!playing;
+ image.src=poster;image.alt=e.alt||e.name+' — SERAPH art';$('plate-artist').textContent=e.label||'KT / SERAPH';$('plate-series').textContent=e.series||'SERAPH / LENTICULAR EDITIONS';image.hidden=playing;video.hidden=!playing;
  video.poster=poster;video.muted=true;video.playsInline=true;video.autoplay=playing;
  if(playing){
   if(video.getAttribute('src')!==source)video.src=source;
@@ -144,7 +144,7 @@ function renderPlate(){
  $('plate-play').textContent=playing?'Pause animation':'Play animation';$('plate-play').setAttribute('aria-pressed',String(playing));
  [...$('thumbs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===plate)));
 }
-async function loadPlates(){try{editions=await (await fetch('editions.json?v=heart-2')).json();$('plate-count').textContent=editions.length;editions.forEach((e,i)=>{const b=document.createElement('button');const img=new Image();img.src='plates/'+e.poster;img.loading='lazy';img.alt='';b.append(img,document.createTextNode(String(i+1).padStart(2,'0')+' '+e.name));b.addEventListener('click',()=>{plate=i;renderPlate()});$('thumbs').append(b)});renderPlate()}catch{$('edition-name').textContent='Plates could not load';$('edition-description').textContent='Refresh the page to try again.'}}
+async function loadPlates(){try{editions=await (await fetch('editions.json?v=joey-1')).json();$('plate-count').textContent=editions.length;editions.forEach((e,i)=>{const b=document.createElement('button');const img=new Image();img.src='plates/'+e.poster;img.loading='lazy';img.alt='';b.append(img,document.createTextNode(String(i+1).padStart(2,'0')+' '+e.name));b.addEventListener('click',()=>{plate=i;renderPlate()});$('thumbs').append(b)});renderPlate()}catch{$('edition-name').textContent='Plates could not load';$('edition-description').textContent='Refresh the page to try again.'}}
 const bookSections=['instrument','plates','memorial'];
 function switchTab(section,writeHash=true){
  if(!bookSections.includes(section))section='instrument';
