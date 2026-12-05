@@ -5,13 +5,15 @@
 import * as THREE from 'three';
 import confetti from '../vendor/confetti.module.mjs';
 import {zzfx} from '../vendor/zzfx.js';
-import {PLUSH} from '../plush/plush-data.js?v=1';
+import {PLUSH as ALL, CREW} from '../plush/plush-data.js?v=2';
+// Only the truck crew ride along and are wished for.
+const PLUSH = ALL.filter(p => CREW.includes(p.id));
 
 const $ = id => document.getElementById(id);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = Object.fromEntries(PLUSH.map(p => [p.id, p]));
-const artUrl = (id, v = 0) => `../plush/art/${id}-${v}.webp?v=2`;
+const artUrl = (id, v = 0) => `../plush/art/${id}-${v}.webp?v=3`;
 
 // ---------- shared hearts (same save as the Plush Shop) ----------
 const KEY = 'squish-plush-v1';

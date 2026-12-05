@@ -2,11 +2,11 @@
 // Libraries: canvas-confetti (ISC) and ZzFX (MIT), see ../vendor/THIRD-PARTY-LICENSES.txt.
 import confetti from '../vendor/confetti.module.mjs';
 import {zzfx} from '../vendor/zzfx.js';
-import {PLUSH, MYSTERY, SPIN, START_HEARTS} from './plush-data.js?v=1';
+import {PLUSH, SPIN, START_HEARTS} from './plush-data.js?v=2';
 
 const KEY = 'squish-plush-v1';
 const $ = id => document.getElementById(id);
-const art = (id, v) => `plush/art/${id}-${v}.webp?v=2`;
+const art = (id, v) => `plush/art/${id}-${v}.webp?v=3`;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = Object.fromEntries(PLUSH.map(p => [p.id, p]));
@@ -75,21 +75,13 @@ function friendButton(p, i) {
   b.onclick = () => { hop(b); sound('hop'); setTimeout(() => open(p.id, b), calm() ? 0 : 200); };
   return b;
 }
-function mysteryButton() {
-  const b = document.createElement('button');
-  b.className = 'friend mystery'; b.setAttribute('role', 'listitem');
-  b.setAttribute('aria-label', 'Mystery box. A new friend is coming soon.');
-  b.innerHTML = `<span class="art"></span><span class="tag">${MYSTERY.name}</span>`;
-  b.onclick = () => { hop(b); sound('nope'); greet(pick(MYSTERY.lines)); };
-  return b;
-}
 function hop(el) { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 520); }
 function greet(text) { const g = $('greet'); g.textContent = text; g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); }
 
 function renderShop() {
   const [a, b] = [$('shelf-a'), $('shelf-b')];
-  a.replaceChildren(...PLUSH.slice(0, 2).map(friendButton));
-  b.replaceChildren(...PLUSH.slice(2).map((p, i) => friendButton(p, i + 2)), mysteryButton());
+  a.replaceChildren(...PLUSH.slice(0, 3).map(friendButton));
+  b.replaceChildren(...PLUSH.slice(3).map((p, i) => friendButton(p, i + 3)));
   const n = s.adopted.length, all = PLUSH.length;
   $('goal-count').textContent = `${n}/${all}`;
   $('goal-bar').style.width = `${(n / all) * 100}%`;
