@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Plush Pool: drop your plush into a sunny pool with floaties, flowers and lily pads.">
+<meta name="theme-color" content="#bfeaf2">
+<title>Plush Pool · SQUISH! · koalawallaland</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="pool.css?v=1">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="A sunny pool. Tap something in the tray to drop it in, drag things around in the water, tap the water to make ripples."></canvas>
+<header class="top">
+  <a class="round" href="../../furby-hub/" aria-label="Back to Furby Hub">←</a>
+  <h1 class="title"><small>SQUISH!</small> Plush Pool</h1>
+  <p class="pill" aria-live="polite"><span aria-hidden="true">💗</span><b id="hearts">0</b><span class="sr">hearts</span></p>
+  <button class="round" id="sound" aria-pressed="true" aria-label="Sound on">♪</button>
+</header>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<nav class="tray" aria-label="Things to put in the pool">
+  <div class="tabs" role="tablist">
+    <button role="tab" class="tab on" data-tab="plush" aria-selected="true">🧸 Plush</button>
+    <button role="tab" class="tab" data-tab="float" aria-selected="false">🛟 Floaties</button>
+    <button role="tab" class="tab" data-tab="bloom" aria-selected="false">🌸 Flowers</button>
+    <button role="tab" class="tab tools" data-tab="tools" aria-selected="false">✨ Magic</button>
+  </div>
+  <div class="items" id="items"></div>
+</nav>
+<p class="loading" id="loading">Filling the pool…</p>
+<script type="module" src="pool.js?v=1"></script>
+</body>
+</html>
