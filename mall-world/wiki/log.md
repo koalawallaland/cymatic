@@ -13,3 +13,6 @@ Found 5 clashes between sources and 6 decisions only KT can make; filed in quest
 
 ## [2026-12-05] decision | Labubu dropped
 KT: scratch Labubu, find something else. Updated allies-and-voices, questions (item 9 is now the new name), index; STATUS and docs/decisions.md. The name was only in the docs, not the game.
+
+## [2026-12-06] ingest | the Concourse and pool flowers
+STATUS and docs/ changed: new plaza and underground level, P2, Poolrooms flowers. Updated places, sources/status, index. No new clashes.
