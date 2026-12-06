@@ -43,6 +43,7 @@ The surface shelter: carry one found thing up, place it, plant a seed, spend an 
 - Tetragonula stingless-bee comb grows in spirals by the same rules as crystal and nacre growth (Cardoso et al., *J. R. Soc. Interface*, 2020). Candidate use: the shape healed ground grows in (ONE-PATH, KT, 2 Dec).
 - Astra's carry-forward list: the studio, KT's koala avatar, sound-and-teeth keys, resonance navigation, coffee as recalibration, optional escalating horror, sunset travel, the complete Del, the Ahwahnee lounge only, the independent shrine (STATUS).
 - Visual references from 6 Dec (dream map, Angel Engine, joint 3D gallery, plasma globe): see [the summary](sources/visual-references-2026-12-06.md). Parked until Chapter I ships.
+- KT asked for (6 Dec, after Chapter I): her avatar dancing in front of a plasma globe; a Jiufen-like lantern hillside street with the warm gold festival-light feel of the devotional images, no deity shown (decisions, 6 Dec).
 - Related builds that share ideas: Nacre (a circuit-fixing learn-engineering game), the avatar studio room, the KoalaPet landing page (CONTEXT).
 
 ## Small things still to do

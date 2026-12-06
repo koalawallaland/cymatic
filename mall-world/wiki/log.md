@@ -22,3 +22,6 @@ KT said yes to freezing new Mall World features until Chapter I is done, with on
 
 ## [2026-12-06] ingest | visual references
 KT sent screenshots of social posts. Traced each to its original source in raw/; summary in sources/; parked in ideas; two new questions (itch.io release, the Baba Balak Nath images). Index updated.
+
+## [2026-12-06] ingest | KT's answers on the 6 Dec references
+Plasma globe: KT's avatar instead of the GIF. Devotional images: aesthetic only, Jiufen-like. Updated sources summary, ideas, questions (item 13 answered), index; docs/decisions.md.
