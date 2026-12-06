@@ -20,8 +20,21 @@ export const PLUSH = [
     id: 'sunny', name: 'Sunny', price: 6, tint: '#ffe7a8',
     tag: 'Runs the SQUISH! store',
     lines: ['Moo-velous!', 'Welcome to the shop!', 'Udderly cute!', 'Want a squishy too?', 'Sunshine hug!']
+  },
+  {
+    id: 'grimboi', name: 'Grimboi', price: 7, tint: '#e8e4ec', credit: 'art by Joey',
+    tag: 'The GAF skeleton · art by Joey',
+    lines: ['Yo! ☝️', 'Rattle rattle!', 'Bone-afide hug!', 'Grim but cuddly!', 'GAF forever!']
+  },
+  {
+    id: 'coco', name: 'Coco', price: 8, tint: '#ffd1e6',
+    tag: 'Heart eyes · pink everything',
+    lines: ['Hiii! 💗', 'Best friends forever!', 'Heart eyes for you!', 'Let’s play!', 'So squishy!']
   }
 ];
+
+// Who rides in the pink truck on Plush Delivery (Koala and Sunny stay in the shop).
+export const CREW = ['kt', 'coco', 'boba', 'grimboi'];
 
 // A spot saved for the plush Coco designs next.
 export const MYSTERY = {
