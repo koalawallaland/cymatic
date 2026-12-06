@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · Mall World Chapter I plays end to end headless, 90/90 checks (two stale checks updated). Finish list written: `mall-world/CHAPTER-ONE.md`.
 - 2026-12-06 · Site audit fixes: shared layer + share previews (og/twitter) + descriptions on every page, a way home on all of them, shop waitlist (from #43), clearer duplicate titles, phone tap areas, home.html#cloud opens the cloud, KOE voice bank as lossless FLAC (8 MB → 0.4 MB), beta reuses the live avatar model, .pyc untracked.
 - 2026-12-06 · Spirograph auto-draw: picking a shape draws it in light, layer by layer, on night paper (toggle back to paper). New presets: Spirograph stars (5/7/9/11-point gear stars) and Spirograph bloom. Reduced motion draws it at once.
 - 2026-12-06 · Desk cymatics also follow the record player without the mic: nearly still and dim when paused, pulsing and moving through patterns when playing.
