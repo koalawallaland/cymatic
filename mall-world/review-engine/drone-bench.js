@@ -281,7 +281,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
  }
  const finish=()=>{
   if(state.checked||state.seated.length!==kit.length)return;
-  state.checked=true;save();say('Fit check passed. The scout is assembled, unpowered, and ready for a future flight lesson.');
+  state.checked=true;save();say('Fit check passed. Leave the desk and go to the west window for Eyes Above’s virtual first flight.');
   onComplete({seated:[...state.seated]});
  };
  function say(line){notice=line;redraw();}
@@ -293,7 +293,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
   q('.db-opening').textContent=state.opened.length?'Parts laid out. Select one to lift it over the build mat.':'Open a recovered container to lay out its parts.';
   q('.db-card h4').textContent=state.checked?'Fit check passed':next?'Step '+(state.seated.length+1)+' of '+kit.length+' · '+next[0]:'Unpowered fit check';
   q('.db-step').textContent=next?next[1]+' · '+labels[next[2]]:'Check the frame, mark orientation, and four rotor hubs. Nothing spins here.';
-  q('.db-detail').textContent=next?next[3]:'Assembly is complete. Calibration and flight are not part of this bench.';
+  q('.db-detail').textContent=next?next[3]:'Assembly is complete. Find the first-flight terminal at the west window.';
   for(const b of root.querySelectorAll('[data-box]')){
    const [name,parts]=groups[+b.dataset.box], owned=parts.some(p=>available.includes(p));
    b.textContent=name+(state.opened.includes(name)?' · laid out':owned?' · open':' · not on desk');

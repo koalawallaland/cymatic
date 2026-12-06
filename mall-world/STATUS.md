@@ -3,6 +3,12 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Eyes Above first flight · 2026-12-06
+
+- In the full web game, pass the workbench’s unpowered fit check, stand up, and go to the west window for the balcony survey. Pilot a fictional scout on a small top-down survey grid, scan Lantern Lane, and land back at the balcony. The reserve allows a short route with room for mistakes. Recalling before landing leaves no new survey.
+- The recovered street stays on the mission map on this browser after reload. It does not expose the full city map, build the breaker puzzle, reveal Selene, or unlock anything in the teaser. The map is a fictional in-game instrument, not a real flight simulator.
+- Used the relevant Game Dev Agent Skills save, input and UI practices, and adapted the existing standalone Craft Anything survey loop. Tap, keyboard arrow keys and the engine’s standard dialog focus work without new hardware. Browser regression: `mall-world/tests/drone_bench.py` from salvage through landing and map reopen.
+
 ## Chapter I route and map recovery · 2026-12-06
 
 - The amber street elevator takes priority over an overlapping optional salvage pickup once the chapter objective points there. The pickup is still available around the edge of the door's reach.
