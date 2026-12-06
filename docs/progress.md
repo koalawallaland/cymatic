@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · Desk cymatics also follow the record player without the mic: nearly still and dim when paused, pulsing and moving through patterns when playing.
 - 2026-12-06 · Desk cymatics: 🎤 sync chip on the right monitor listens through the mic (YouTube audio can't be read by the page); loudest pitch picks the Chladni mode, loudness and bass drive motion and glow.
 - 2026-12-06 · World Pulse map on the desk: Leaflet now hosted with the site (`observatory/vendor/leaflet`, BSD-2) instead of a CDN, so the desk map can't fail with "Map library unavailable".
 - 2026-12-06 · Desk: live cymatics moved to the right monitor (were hidden under the Mall World feed); both monitor clips fall back to animated WebP when the phone blocks video autoplay (Low Power Mode).

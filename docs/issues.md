@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-06 · Without the mic, the cymatics pulse on a steady beat, not the song's own (YouTube won't share its audio). iPhones may route the page's own music to the earpiece while the mic is on, so mic sync works best with music on another speaker.
 - 2026-12-06 · The plaza shares the world's sky, so it is sunset there, not night, until time of day is per place.
 - 2026-12-06 · The escalator reel's real location is unconfirmed; City National Plaza (ex-ARCO Plaza) is the closest public match, not a confirmed one.
 - 2026-12-05 · transformers.js photo stencil: the AI path (background removal) can't be tested in the sandbox (Hugging Face Hub blocked); only the plain-threshold fallback is tested.
