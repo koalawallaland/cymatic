@@ -22,6 +22,14 @@ export const ROOMS = [
 const SHOPS = ['KEY & HEEL', 'PHOTO · 1 HOUR', 'FLOWERS', 'CARDS · GIFTS', 'TRAVEL', 'SHOE SHINE', 'OPTICAL', 'WATCH REPAIR', 'BAKERY', 'NEWS · CANDY'];
 const BOUNDS = { x0: 676, x1: 740, z0: -428, z1: -292 };
 const SEEN_KEY = 'mw-concourse-v1';
+const ROOM_IDS = new Set(ROOMS.map(room => room.id));
+export function readConcourseSeen(storage) {
+  try {
+    // This map is optional. Reject damaged or newer-shaped data without touching any other save.
+    const value = JSON.parse((storage ?? globalThis.localStorage).getItem(SEEN_KEY) || '[]');
+    return new Set(Array.isArray(value) ? value.filter(id => ROOM_IDS.has(id)) : []);
+  } catch { return new Set(); }
+}
 const BAY_TOP = [PLAZA[0], PLAZA[1] - 3.2], BAY_FOOT = [690, -303.6], NOCLIP = [721, -423.4];
 
 function edges(r) {
@@ -122,7 +130,7 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   world.sign('CONCOURSE ↓  SHOPS · FOOD COURT', PX, 4.25, PZ - 3, 0, 6);
 
   // ---- the level below ----
-  const seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'));
+  const seen = readConcourseSeen();
   const flick = [];
   let shopIndex = 0;
   for (const r of ROOMS) {

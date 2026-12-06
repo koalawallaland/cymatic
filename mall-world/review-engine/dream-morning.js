@@ -387,7 +387,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
       let spare = null;                                                                  // a hook marked `low` (sitting down) only gets the button when nothing else wants it
-      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act) act = a; }
+      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act || (a.chapterGate && act.optionalPickup)) act = a; }
       act ??= spare;
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
       use.hidden = !(active && act);
