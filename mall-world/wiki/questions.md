@@ -26,10 +26,9 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 10. What does blinding cameras unlock (STATUS, 5 Dec)? See [stencils and cameras](systems/stencils-and-cameras.md).
 11. Which Tripo login has the original Boba model (STATUS, 3 Dec)? And may the 8-bit Boba sprite be made under Tripo's free-plan terms?
 12. **Release Chapter I free on itch.io with a tip jar?** That's how the "free weird girl games" KT sent are shipped (Mori Hime, Shredoka, Bonnie's Bakery). See [visual references, 6 Dec](sources/visual-references-2026-12-06.md).
-13. The Sidh Baba Balak Nath images (6 Dec): what drew KT to them? He's a worshipped deity, so the game won't depict him or his temple; a warm festival-light archway on its own could be ours.
 
 ## Gaps in this wiki
 
-14. The canon docs `after-closing-watchers.md` and `after-closing-sources.md`, and the reference doc `mall-world-reference-kt-walk-footage-2026-12-03.md` and the Astra consult of 3 Dec, live in the Claude Mall World Project, which this wiki can't read. Paste or export them into `raw/` and they'll be ingested.
-15. Astra's files (Mall-World-Review.html, the Nov 14 zip, 39 reference images, character sheets) are in her ChatGPT projects (STATUS). A list or export from Astra into `raw/` would let the wiki cover them.
-16. Almost nothing has been played on a real phone or heard by a person (STATUS, throughout). Not a question, but the biggest unknown in the project.
+13. The canon docs `after-closing-watchers.md` and `after-closing-sources.md`, and the reference doc `mall-world-reference-kt-walk-footage-2026-12-03.md` and the Astra consult of 3 Dec, live in the Claude Mall World Project, which this wiki can't read. Paste or export them into `raw/` and they'll be ingested.
+14. Astra's files (Mall-World-Review.html, the Nov 14 zip, 39 reference images, character sheets) are in her ChatGPT projects (STATUS). A list or export from Astra into `raw/` would let the wiki cover them.
+15. Almost nothing has been played on a real phone or heard by a person (STATUS, throughout). Not a question, but the biggest unknown in the project.

@@ -12,7 +12,7 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 ## Start here
 
 - [Mall World at a glance](overview.md): what the game is, where it stands, who does what.
-- [Questions for KT](questions.md): where sources disagree, and decisions only KT can make. 16 items.
+- [Questions for KT](questions.md): where sources disagree, and decisions only KT can make. 15 items.
 - [Ideas and parked work](ideas.md): everything wanted but not built, kept so it isn't lost.
 - [Feature registry and release checklist](../FEATURES.md): every feature the game must keep, the five-act slice, and the 10-item checklist. [Builds and rollback](../RELEASES.md).
 - [Visual references, 6 Dec](sources/visual-references-2026-12-06.md): the dream map, the Gateway report, Angel Engine, free indie games as a release model, and what can't be used.

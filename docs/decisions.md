@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-06 · Plasma-globe reference: use KT's own avatar dancing in front of the globe, not the GIF character from her story. Baba Balak Nath images are aesthetic only: a Jiufen-like lantern hillside street with that warm gold festival-light feel; no deity, temple or devotional text in the game.
 - 2026-12-06 · Chapter I stays ONE-PATH (morning → event → radio → patch → elevator → payphone), as Astra recommended. The five acts and the 10-item checklist are the product roadmap; Chapter I ships by the release gate in `mall-world/CHAPTER-ONE.md`. RF pet and Cherry Blossom archive come after Chapter I.
 - 2026-12-06 · Build Mall World vertically: one master build, a feature registry no change may silently break, versioned releases with rollback, and a separate dev build for experiments (KT's production note).
 - 2026-12-06 · The Moon Block Relay connects to a real AirPod (KT: "It's supposed to connect to an actual AirPod"). Browsers can't read AirPod motion, so it's an iOS companion app that drives the web shrine. Both shrines must match the 3D look of the rest of Mall World.
