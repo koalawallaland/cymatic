@@ -16,3 +16,6 @@ KT: scratch Labubu, find something else. Updated allies-and-voices, questions (i
 
 ## [2026-12-06] ingest | the Concourse and pool flowers
 STATUS and docs/ changed: new plaza and underground level, P2, Poolrooms flowers. Updated places, sources/status, index. No new clashes.
+
+## [2026-12-06] ingest | Chapter I finish list and the freeze
+KT said yes to freezing new Mall World features until Chapter I is done, with one finish list Claude owns (`../CHAPTER-ONE.md`, read in place like STATUS). Updated index; STATUS and docs/decisions.md. No new clashes; the boss question joins item 14's real-device gap as the list's open items.
