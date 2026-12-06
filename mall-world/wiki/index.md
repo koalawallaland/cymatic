@@ -1,7 +1,7 @@
 ---
 title: Index
 type: overview
-updated: 2026-12-05
+updated: 2026-12-06
 sources: []
 ---
 
@@ -23,7 +23,7 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 - [Watchers, SEER and the Irin](world/watchers.md): W4TCHERS (enemy), the Irin or Wakeful (allies), SEER, Listeners.
 - [Villains](world/villains.md): tech billionaires as satire, The Founder of HALCYON-9, the underground city, Premium™.
 - [Allies and voices](world/allies-and-voices.md): Listeners, deceased engineers, Hare, White Koala, the scavenger, Selene, companion drones.
-- [Places](world/places.md): condo, lobby, street, limbo, the impossible elevator, lower floor, exit; Toilet World, Zeptoverse, Lantern Tide, HALCYON-9 and more.
+- [Places](world/places.md): condo, lobby, street, limbo, the impossible elevator, lower floor, exit; Toilet World, Zeptoverse, Lantern Tide, HALCYON-9, the Concourse and P2, and more.
 - [Story and the one path](world/story.md): why one path, the path step by step, what comes after, Astra's longer story order.
 
 ## Systems

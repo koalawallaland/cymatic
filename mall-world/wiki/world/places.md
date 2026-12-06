@@ -1,7 +1,7 @@
 ---
 title: Places
 type: place
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [STATUS.md, ONE-PATH.md, CONTEXT.md]
 ---
 
@@ -29,6 +29,8 @@ Every place in the web game, in the order you meet them, then the ones off the p
 - **HALCYON-9 annex** (Roblox only). See [villains](villains.md).
 - **The surface shelter** (`mall-world-home/`). An optional homestead side activity, not wired into any build (STATUS, 2 Dec).
 - **Mission Beach coast and the 21-place atlas** (draft PR #113): coast, flooding, a drivable Model Y (CONTEXT; STATUS).
+- **The Plaza and the Concourse** (708, -230). An open escalator down to a level built from one room list: escalator bay, lower concourse, food court, service corridor, ramp, and P2, which is yellow backrooms with a gap to Level 0. A minimap fills in as rooms are walked. Built from KT's escalator reel; loosely after LA's 1970s plaza malls, not a copy of one (STATUS, 6 Dec; decisions, 6 Dec).
+- **Poolrooms flowers.** Floating flowers to scoop, float or set down, and a stir that turns a basin into a whirlpool. Reference: the flower-pool post, made backrooms-esque (KT decided, 6 Dec; STATUS, 6 Dec).
 
 ## Requested, not placed
 

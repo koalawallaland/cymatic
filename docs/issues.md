@@ -1,5 +1,7 @@
 # Known issues (newest first)
 
+- 2026-12-06 · The plaza shares the world's sky, so it is sunset there, not night, until time of day is per place.
+- 2026-12-06 · The escalator reel's real location is unconfirmed; City National Plaza (ex-ARCO Plaza) is the closest public match, not a confirmed one.
 - 2026-12-05 · transformers.js photo stencil: the AI path (background removal) can't be tested in the sandbox (Hugging Face Hub blocked); only the plain-threshold fallback is tested.
 - 2026-12-05 · postprocessing on phones is untested on a real device; it turns itself off after ~3 s of slow frames. `?fx=0` forces it off.
 - 2026-12-05 · Companion drones are small in footage; they read mostly through their dialogue boxes.
