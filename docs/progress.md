@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · Desk cymatics respond to the record player without the mic: still and dim when paused, vibrating on a pulse with changing patterns when playing. Mic sync fixed for iPhone (audio started inside the tap), with a live level meter and a "can't hear music" note; bigger tap area.
 - 2026-12-06 · Desk cymatics: 🎤 sync chip on the right monitor listens through the mic (YouTube audio can't be read by the page); loudest pitch picks the Chladni mode, loudness and bass drive motion and glow.
 - 2026-12-06 · World Pulse map on the desk: Leaflet now hosted with the site (`observatory/vendor/leaflet`, BSD-2) instead of a CDN, so the desk map can't fail with "Map library unavailable".
 - 2026-12-06 · Desk: live cymatics moved to the right monitor (were hidden under the Mall World feed); both monitor clips fall back to animated WebP when the phone blocks video autoplay (Low Power Mode).
