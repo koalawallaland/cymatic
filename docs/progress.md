@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · Two Mall World shrines as standalone 3D pages beside Konpira, outside the Chapter I build: `mall-world/moon-relay.html` (moon blocks / 擲筊 on a lacquered altar; three.js, Rapier physics, bloom; the W4TCHERS' Feed forecasts and misses; three 聖筊 confirms) with a companion iOS app, `apps/moon-relay-ios/`, that links a real AirPod (live mirror, landed face from gravity); and `mall-world/angel-machine.html` (stained-glass reliquary on a galvanized junction box by the Wing B fountain; eight pixel-glass panes as Chladni plates; match the sand by ear to wake the Wakeful). Not locked, like Konpira.
 - 2026-12-06 · Game team as subagents in `.claude/agents/`: producer, playtester, art reviewer, UX reviewer, alongside the builder. Roles after Claude Code Game Studios (MIT); prompts written for this repo.
 - 2026-12-06 · Mall World Chapter I plays end to end headless, 90/90 checks (two stale checks updated). Finish list written: `mall-world/CHAPTER-ONE.md`.
 - 2026-12-06 · Site audit fixes: shared layer + share previews (og/twitter) + descriptions on every page, a way home on all of them, shop waitlist (from #43), clearer duplicate titles, phone tap areas, home.html#cloud opens the cloud, KOE voice bank as lossless FLAC (8 MB → 0.4 MB), beta reuses the live avatar model, .pyc untracked.

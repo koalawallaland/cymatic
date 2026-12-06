@@ -1,5 +1,7 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-06 · The Moon Block Relay connects to a real AirPod (KT: "It's supposed to connect to an actual AirPod"). Browsers can't read AirPod motion, so it's an iOS companion app that drives the web shrine. Both shrines must match the 3D look of the rest of Mall World.
+- 2026-12-06 · Yes to the Moon Block Relay and the Angel Machine as Mall World shrines. Under the Chapter I freeze they live as standalone pages; putting them in the 3D path waits until Chapter I is done.
 - 2026-12-06 · Mall World feature freeze until Chapter I is done. One finish list (`mall-world/CHAPTER-ONE.md`), owned by Claude, play-tested after every change. New ideas go to `mall-world/wiki/ideas.md`, not the build.
 - 2026-12-06 · The escalator reel gets both a game level (escalator down into an underground concourse mapped room by room) and a real-world reference map from public records only. The flower-pool post goes in the Poolrooms as reference, made backrooms-esque.
 - 2026-12-05 · Labubu is out of Mall World (a real toy brand). The Zeptoverse scavenger needs a new, original name; not picked yet.
