@@ -578,8 +578,10 @@
   });
 
 
-  // Geometric study presets: each component is its own automatically colored layer.
+  // Geometric study presets. Picking one draws it in light, line by line, the way a pen would:
+  // each part is its own colored layer, recorded as polylines and then played back with a glow.
   const studies = [
+    ["Spirograph stars (change the gear)", "stars"], ["Spirograph bloom", "bloom"],
     ["Seed of Life", "seed"], ["Flower of Life", "flower"],
     ["Metatron's Cube", "metatron"], ["Sri Yantra", "yantra"],
     ["Golden Spiral", "spiral"], ["Vesica Piscis", "vesica"],
@@ -588,38 +590,84 @@
     ["Circle Grid", "grid"], ["Nested Geometry", "nested"]
   ];
   const palette = ["#ff6aa9","#69d9f8","#f7c56c","#a78bfa","#83e6ac","#ff9479","#c4b5fd","#72d6ca","#f7a5d4","#e2db87"];
+  const starInks = ["#f2a3c4","#f3c879","#b9a4f5","#f7b0e0","#ffd98f","#a996f0"];
   const toolsPanel = spiro.querySelector(".dt-spiro-tools");
   const presetPanel = document.createElement("div");
   presetPanel.className = "dt-field dt-sacred-presets";
   presetPanel.style.cssText = "display:grid;gap:8px;margin:10px 0";
   const presetLabel = document.createElement("label");
-  presetLabel.textContent = "Sacred geometry study";
+  presetLabel.textContent = "Auto-draw a shape";
   const presetSelect = document.createElement("select");
-  presetSelect.setAttribute("aria-label","Choose geometric study");
+  presetSelect.setAttribute("aria-label","Choose a shape to draw");
   presetSelect.innerHTML = '<option value="">Freehand Spirograph</option>' + studies.map(([name,id]) => '<option value="'+id+'">'+name+'</option>').join("");
+  const presetActions = document.createElement("div");
+  presetActions.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px";
   const layerButton = document.createElement("button");
   layerButton.type = "button";
   layerButton.className = "dt-button";
-  layerButton.textContent = "Add colored study";
+  layerButton.textContent = "Draw again";
+  const nightButton = document.createElement("button");
+  nightButton.type = "button";
+  nightButton.className = "dt-button";
+  nightButton.setAttribute("aria-pressed", "false");
+  nightButton.textContent = "Night paper";
   const colorNote = document.createElement("small");
-  colorNote.textContent = "Each added geometric layer gets a different rainbow ink automatically.";
-  presetPanel.append(presetLabel,presetSelect,layerButton,colorNote);
+  colorNote.textContent = "Pick a shape and it draws itself in light. Each part gets its own ink; drawing again layers on top.";
+  presetActions.append(layerButton, nightButton);
+  presetPanel.append(presetLabel,presetSelect,presetActions,colorNote);
   toolsPanel.insertBefore(presetPanel, toolsPanel.firstChild);
+
+  const nightStyle = document.createElement("style");
+  nightStyle.textContent = "#desk-spiro .dt-paper.is-night{background:#07060c;border-color:#5d4f78}#desk-spiro .dt-paper.is-night [data-dt-plate]{opacity:.14;filter:invert(1)}";
+  document.head.append(nightStyle);
+  function setNight(on) {
+    paper.classList.toggle("is-night", on);
+    nightButton.setAttribute("aria-pressed", String(on));
+  }
+  nightButton.addEventListener("click", () => setNight(!paper.classList.contains("is-night")));
+
+  // A recorder that takes the same calls as a canvas path and keeps them as polylines.
+  function recorder() {
+    const layers = [];
+    const stack = [];
+    let layer = null, poly = null, m = [1, 0, 0, 1, 0, 0];
+    const at = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+    const push = ([x, y]) => {
+      if (!poly) { poly = [[x, y]]; layer.polys.push(poly); return; }
+      const [px, py] = poly[poly.length - 1], n = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / 5));
+      for (let i = 1; i <= n; i++) poly.push([px + (x - px) * i / n, py + (y - py) * i / n]);
+    };
+    const sweep = (fn, a0, a1, r) => {
+      const n = Math.max(8, Math.ceil(Math.abs(a1 - a0) * r / 4));
+      for (let i = 0; i <= n; i++) push(at(...fn(a0 + (a1 - a0) * i / n)));
+    };
+    return {
+      layers,
+      begin(color) { layer = { color, polys: [] }; layers.push(layer); poly = null; },
+      beginPath() { poly = null; }, stroke() {},
+      moveTo(x, y) { poly = null; push(at(x, y)); },
+      lineTo(x, y) { push(at(x, y)); },
+      arc(cx, cy, r, a0, a1) { sweep(a => [cx + r * Math.cos(a), cy + r * Math.sin(a)], a0, a1, r); },
+      ellipse(cx, cy, rx, ry, rot, a0, a1) {
+        const c = Math.cos(rot), s = Math.sin(rot);
+        sweep(a => { const x = rx * Math.cos(a), y = ry * Math.sin(a); return [cx + x * c - y * s, cy + x * s + y * c]; }, a0, a1, Math.max(rx, ry));
+      },
+      save() { stack.push(m.slice()); }, restore() { m = stack.pop() || [1, 0, 0, 1, 0, 0]; },
+      translate(x, y) { m[4] += m[0] * x + m[2] * y; m[5] += m[1] * x + m[3] * y; },
+      rotate(t) { const c = Math.cos(t), s = Math.sin(t), [a, b, cc, d] = m; m[0] = a * c + cc * s; m[1] = b * c + d * s; m[2] = cc * c - a * s; m[3] = d * c - b * s; },
+    };
+  }
+
+  let pen = null;
   let layerCount = 0;
-  function strokeLayer(draw) {
-    ink.save();
-    ink.strokeStyle = palette[layerCount++ % palette.length];
-    ink.lineWidth = 1.75;
-    ink.lineCap = "round";
-    ink.lineJoin = "round";
-    ink.beginPath();
+  function strokeLayer(draw, color) {
+    pen.begin(color || palette[layerCount++ % palette.length]);
+    pen.beginPath();
     draw();
-    ink.stroke();
-    ink.restore();
   }
   const point = (x,y) => [center+x,center+y];
-  function line(x1,y1,x2,y2) { ink.moveTo(...point(x1,y1)); ink.lineTo(...point(x2,y2)); }
-  function circle(x,y,r) { ink.moveTo(center+x+r,center+y); ink.arc(center+x,center+y,r,0,turn); }
+  function line(x1,y1,x2,y2) { pen.moveTo(...point(x1,y1)); pen.lineTo(...point(x2,y2)); }
+  function circle(x,y,r) { pen.moveTo(center+x+r,center+y); pen.arc(center+x,center+y,r,0,turn); }
   function polygon(n,r,rotation=-Math.PI/2,cx=0,cy=0) {
     const pts=Array.from({length:n},(_,i)=>[cx+r*Math.cos(rotation+i*turn/n),cy+r*Math.sin(rotation+i*turn/n)]);
     pts.forEach((p,i)=>line(...p,...pts[(i+1)%n]));
@@ -630,9 +678,23 @@
     positions.forEach(([x,y])=>strokeLayer(()=>circle(x,y,scale)));
     if(outer) strokeLayer(()=>circle(0,0,scale*2));
   }
-  function drawStudy(id) {
-    stopTrace();
+  // One gear rolling inside the ring: the same path the gear draws by hand.
+  // points/laps picks the gear size directly: a gear 2/5 of the ring draws a five-point star in two laps.
+  function gearStar(points, laps, hole, color, spin = 0) {
+    const wheel = ring * laps / points * .985;
+    strokeLayer(() => {
+      const steps = Math.ceil(turn * laps / .02);
+      for (let i = 0; i <= steps; i++) {
+        const [x, y] = penPosition(i / steps * turn * laps + spin, ring * .985, wheel, wheel * hole);
+        if (i === 0) pen.moveTo(...point(x, y)); else pen.lineTo(...point(x, y));
+      }
+    }, color);
+  }
+  function record(id) {
+    pen = recorder();
     const R=178;
+    if(id==="stars") [[5,2,1.25],[7,3,1.2],[9,4,1.15],[7,2,1.3],[11,4,1.1]].forEach(([n,k,h],i)=>gearStar(n,k,h,starInks[i%starInks.length],i*.37));
+    if(id==="bloom") [[12,5,.86],[8,3,.86],[12,5,.58],[8,3,.58],[3,1,.86],[12,5,.24]].forEach(([n,k,h],i)=>gearStar(n,k,h,palette[i%palette.length],i*.17));
     if(id==="seed") seed(91,true);
     if(id==="flower" || id==="grid") {
       const s=id==="flower"?62:51;
@@ -662,19 +724,20 @@
     }
     if(id==="spiral") {
       const phi=(1+Math.sqrt(5))/2;
-      strokeLayer(()=>{for(let t=0;t<6*Math.PI;t+=.018){let r=3*Math.pow(phi,t/(Math.PI/2));if(r>230)break;let x=r*Math.cos(t),y=r*Math.sin(t);if(t===0)ink.moveTo(...point(x,y));else ink.lineTo(...point(x,y));}});
+      strokeLayer(()=>{for(let t=0;t<6*Math.PI;t+=.018){let r=3*Math.pow(phi,t/(Math.PI/2));if(r>230)break;let x=r*Math.cos(t),y=r*Math.sin(t);if(t===0)pen.moveTo(...point(x,y));else pen.lineTo(...point(x,y));}});
       for(let i=0;i<7;i++)strokeLayer(()=>circle(0,0,7*Math.pow(phi,i)));
     }
     if(id==="torus") {
-      for(let i=0;i<20;i++)strokeLayer(()=>{ink.save();ink.translate(center,center);ink.rotate(i*Math.PI/20);ink.ellipse(0,0,190,62,0,0,turn);ink.restore();});
+      for(let i=0;i<20;i++)strokeLayer(()=>{pen.save();pen.translate(center,center);pen.rotate(i*Math.PI/20);pen.ellipse(0,0,190,62,0,0,turn);pen.restore();});
       strokeLayer(()=>circle(0,0,190));
     }
     if(id==="triquetra") {
-      for(let i=0;i<3;i++)strokeLayer(()=>{const a=i*turn/3-Math.PI/2;ink.arc(center+90*Math.cos(a),center+90*Math.sin(a),145,a+.45,a+Math.PI*1.62);});
+      for(let i=0;i<3;i++)strokeLayer(()=>{const a=i*turn/3-Math.PI/2;pen.arc(center+90*Math.cos(a),center+90*Math.sin(a),145,a+.45,a+Math.PI*1.62);});
       strokeLayer(()=>circle(0,0,193));
     }
     if(id==="vector") {
-      const a=polygon(6,175);
+      let a;
+      strokeLayer(()=>{a=polygon(6,175);});
       const b=Array.from({length:6},(_,i)=>[115*Math.cos(i*turn/6),115*Math.sin(i*turn/6)]);
       strokeLayer(()=>{b.forEach((p,i)=>line(...p,...b[(i+1)%6]));});
       for(let i=0;i<6;i++)strokeLayer(()=>{line(...a[i],...a[(i+2)%6]);line(...a[i],...a[(i+3)%6]);});
@@ -683,10 +746,71 @@
       for(let i=0;i<7;i++)strokeLayer(()=>polygon(i%2?6:3,195-i*25,i%2?0:-Math.PI/2));
       seed(42);
     }
-    clear.disabled=false;
-    traceStatus.textContent="Added "+studies.find(x=>x[1]===id)[0]+" in separate rainbow-colored layers.";
+    return pen.layers;
   }
-  layerButton.addEventListener("click",()=>{if(presetSelect.value)drawStudy(presetSelect.value);else traceStatus.textContent="Choose a geometric study first.";});
+
+  // Playback: every part is drawn at once if motion is reduced; otherwise the pen travels
+  // each layer in turn with a glow, a bright head, and the whole study takes about 4 to 9 seconds.
+  let drawing = null;
+  function stopDrawing() { if (drawing) cancelAnimationFrame(drawing.frame); drawing = null; }
+  function strokeStyle(color, glow) {
+    ink.lineCap = "round"; ink.lineJoin = "round";
+    ink.strokeStyle = color; ink.lineWidth = paper.classList.contains("is-night") ? 1.5 : 1.9;
+    ink.shadowColor = color; ink.shadowBlur = glow; ink.globalAlpha = .9;
+  }
+  function playStudy(id) {
+    stopTrace(); stopDrawing();
+    const layers = record(id), name = studies.find(x => x[1] === id)[0];
+    const segs = [];
+    for (const l of layers) for (const p of l.polys) for (let i = 1; i < p.length; i++) segs.push([l.color, p[i - 1], p[i], Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])]);
+    const total = segs.reduce((n, s) => n + s[3], 0);
+    clear.disabled = false;
+    // The gear stays off the finished drawing until you touch the paper or change a control.
+    const finish = () => { ink.shadowBlur = 0; ink.globalAlpha = 1; guide.clearRect(0, 0, size, size); traceStatus.textContent = name + " drawn."; };
+    if (reduceMotion.matches || !total) {
+      ink.save();
+      for (const [color, a, b] of segs) { strokeStyle(color, 6); ink.beginPath(); ink.moveTo(...a); ink.lineTo(...b); ink.stroke(); }
+      ink.restore(); finish(); return;
+    }
+    const duration = Math.min(9000, Math.max(4000, total / 9));
+    const speed = total / duration;
+    let index = 0, start = null;
+    traceStatus.textContent = "Drawing " + name + "…";
+    drawing = { frame: 0 };
+    let travelled = 0;
+    function step(now) {
+      if (!drawing) return;
+      start ??= now;
+      const goal = Math.min(total, (now - start) * speed);
+      ink.save();
+      let head = null;
+      while (index < segs.length && travelled + segs[index][3] <= goal) {
+        const [color, a, b, len] = segs[index];
+        strokeStyle(color, 7); ink.beginPath(); ink.moveTo(...a); ink.lineTo(...b); ink.stroke();
+        travelled += len; head = [b, color]; index++;
+      }
+      ink.restore();
+      guide.clearRect(0, 0, size, size);
+      if (head) {   // the pen's light
+        const [[x, y], color] = head;
+        const g = guide.createRadialGradient(x, y, 0, x, y, 16);
+        g.addColorStop(0, "#ffffff"); g.addColorStop(.25, color); g.addColorStop(1, "transparent");
+        guide.fillStyle = g; guide.beginPath(); guide.arc(x, y, 16, 0, turn); guide.fill();
+      }
+      if (index < segs.length) drawing.frame = requestAnimationFrame(step);
+      else { drawing = null; finish(); }
+    }
+    drawing.frame = requestAnimationFrame(step);
+  }
+  presetSelect.addEventListener("change", () => {
+    if (!presetSelect.value) { stopDrawing(); renderGuide(); traceStatus.textContent = "Freehand. Drag around the ring."; return; }
+    if (!paper.classList.contains("is-night")) setNight(true);
+    playStudy(presetSelect.value);
+  });
+  layerButton.addEventListener("click",()=>{if(presetSelect.value)playStudy(presetSelect.value);else traceStatus.textContent="Choose a shape first.";});
+  paper.addEventListener("pointerdown", stopDrawing);
+  trace.addEventListener("click", stopDrawing);
+  clear.addEventListener("click", stopDrawing);
 
 
   // Liquid Geometry: convert the *current* ink raster into a planar dipping frame.

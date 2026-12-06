@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · Spirograph auto-draw: picking a shape draws it in light, layer by layer, on night paper (toggle back to paper). New presets: Spirograph stars (5/7/9/11-point gear stars) and Spirograph bloom. Reduced motion draws it at once.
 - 2026-12-06 · Desk cymatics also follow the record player without the mic: nearly still and dim when paused, pulsing and moving through patterns when playing.
 - 2026-12-06 · Desk cymatics: 🎤 sync chip on the right monitor listens through the mic (YouTube audio can't be read by the page); loudest pitch picks the Chladni mode, loudness and bass drive motion and glow.
 - 2026-12-06 · World Pulse map on the desk: Leaflet now hosted with the site (`observatory/vendor/leaflet`, BSD-2) instead of a CDN, so the desk map can't fail with "Map library unavailable".
