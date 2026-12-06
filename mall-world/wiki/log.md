@@ -22,3 +22,6 @@ KT said yes to freezing new Mall World features until Chapter I is done, with on
 
 ## [2026-12-06] ingest | docs/progress.md, docs/decisions.md
 Two shrines added as side pages (Moon Block Relay, Angel Machine). Filed in ideas.md with Claude's placeholder placement; KT's yes recorded in decisions.
+
+## [2026-12-06] ingest | docs/progress.md, docs/decisions.md, docs/issues.md
+Shrines rebuilt in 3D (three.js, Rapier, bloom); Moon Block Relay gets a real-AirPod iOS companion. Updated ideas.md; KT's AirPod decision and the untested-app issue recorded.
