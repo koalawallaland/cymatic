@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · Desk: live cymatics moved to the right monitor (were hidden under the Mall World feed); both monitor clips fall back to animated WebP when the phone blocks video autoplay (Low Power Mode).
 - 2026-12-06 · Plush Pool (`squish/pool/`): drop the six plush, floaties (donut, stripy, rainbow, star, ducky), lily pads and flowers into a pool; plush ride floaties; whirlpool, big splash, bubbles, pool party (+3 💗), tidy; remembers the pool. Doors from Furby Hub and the shop.
 - 2026-12-05 · Plush Shop: Grimboi (art by Joey) and Coco on the shelves (six plush, mystery box retired); Boba and Sunny sharper. Art upscaled from Canva previews (FSRCNN) since no full-size files. Delivery crew: KT, Coco, Boba, Grimboi.
 - 2026-12-05 · Mall World wiki (`mall-world/wiki/`, Karpathy LLM-wiki pattern): 16 pages from STATUS, CONTEXT, ONE-PATH, TOOLCHAIN and docs/, plus questions.md (14 items for KT) and a link/front-matter lint (`python3 mall-world/wiki/tools/lint.py`).
