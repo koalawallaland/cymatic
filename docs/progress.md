@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · The Concourse: The Plaza (708, -230) with an open escalator going down; below it seven rooms from one data list (escalator bay in striped tile and mirror, lower concourse with shuttered shops, food court, service corridor, ramp, P2) with a YOU ARE HERE board and a minimap that fills in as rooms are walked. P2 is yellow backrooms with a gap to Level 0. Pool flowers in the Poolrooms: scoop, float, stir into a whirlpool. Test: `mall-world/tests/concourse.py`.
 - 2026-12-05 · Mall World wiki (`mall-world/wiki/`, Karpathy LLM-wiki pattern): 16 pages from STATUS, CONTEXT, ONE-PATH, TOOLCHAIN and docs/, plus questions.md (14 items for KT) and a link/front-matter lint (`python3 mall-world/wiki/tools/lint.py`).
 - 2026-12-05 · Toolchain PR: postprocessing glow + madness wobble, Rapier (blinded camera hoods fall), transformers.js photo-to-stencil, Vite dev server, frame-stepping film tool + walking preview. CLAUDE.md, docs/ and the Haiku builder agent added.
 - 2026-12-05 · #188 left desk monitor plays a street-only Mall World loop. #186 monitor opens the game; desk drone fixed (it sat inside the desk).

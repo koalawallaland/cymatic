@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-06 · The escalator reel gets both a game level (escalator down into an underground concourse mapped room by room) and a real-world reference map from public records only. The flower-pool post goes in the Poolrooms as reference, made backrooms-esque.
 - 2026-12-05 · Labubu is out of Mall World (a real toy brand). The Zeptoverse scavenger needs a new, original name; not picked yet.
 - 2026-12-05 · All seven libraries from thedudecommits' list are part of the toolchain (three.js, postprocessing, Rapier, transformers.js, meshoptimizer, Vite, Playwright). Vite is a dev server only; the site keeps no build step.
 - 2026-12-05 · The in-game condo desk doesn't match KT's current desk, so it stays off the desk monitor and previews until it's rebuilt.

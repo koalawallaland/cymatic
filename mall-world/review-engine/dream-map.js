@@ -9,6 +9,7 @@ export const destinations = {
   views: ['The Del · The Views',510,144], village: ['The Del · Beach Village',510,216],
   shore: ['The Del · Shore House',510,288], delgrounds: ['The Del · Grounds & Beach',510,360], jiufen: ['Jiufen · 九份',600,0],
   shrine: ['Pink Shrine',600,72],
+  plaza: ['The Plaza · Concourse Escalator',708,-230],
 };
 
 export function buildDreamMap(scene, world) {

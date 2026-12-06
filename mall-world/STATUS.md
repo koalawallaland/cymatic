@@ -3,6 +3,13 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## The Concourse and pool flowers · 2026-12-06 (Claude, at KT's request)
+- New destination **The Plaza · Concourse Escalator** (708, -230): a granite plaza with an open escalator pit, striped tile walls and green-lit doors at the foot. "Ride the escalator down" fades you to the level below (`review-engine/dream-concourse.js`).
+- Below: Escalator Bay, Lower Concourse (north and south, shuttered shops), Food Court, Service Corridor (EMPLOYEES ONLY), Ramp to P2, and P2, which is yellow backrooms, not parking. Every room is one entry in `ROOMS`; walls, doorways, the YOU ARE HERE board and the minimap are generated from it. Rooms fill in on the minimap as you walk them (saved in `mw-concourse-v1`). A gap in P2's far wall leads to `../backrooms/level-zero/`.
+- Loosely after public descriptions of LA's 1970s plaza malls (escalators from a street plaza, brick walkways, striped tile and mirror escalator bays, a lower level turned to parking). Not a copy of a real building; the reel's location is unconfirmed.
+- Poolrooms: 16 floating flowers (plumeria, hibiscus, lily). Scoop one up (it comes up dry), float it or set it down, or stir a basin into a whirlpool; flowers that go down the middle come back at the edge (`review-engine/dream-poolflowers.js`). A low fluorescent hum in both places.
+- Test: `THREE_DIR=… python3 mall-world/tests/concourse.py [shots-dir]`.
+
 ## Wiki · 2026-12-05 (Claude, at KT's request)
 - `mall-world/wiki/` pulls STATUS, CONTEXT, ONE-PATH, TOOLCHAIN and `docs/` into linked pages (world, systems, making), after Karpathy's LLM Wiki pattern. Start at `wiki/index.md`. Docs only; no game files touched.
 - `wiki/questions.md` lists where the records disagree (which build is the working build; Selene; SEER vs W4TCHERS; the later chapters already in the live game; dusk) and decisions only KT can make.
