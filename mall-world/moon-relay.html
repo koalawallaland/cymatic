@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Throw the moon blocks (jiaobei) and ask the dead engineers. CRYNET forecasts every throw and gets it wrong."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Throw the moon blocks (jiaobei) and ask the dead engineers. CRYNET forecasts every throw and gets it wrong."><meta property="og:title" content="Moon Block Relay · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/moon-relay.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moon Block Relay · Mall World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter+Tight:wght@400;600&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an in-world shrine terminal in Mall World after closing; dry, a little eerie, satire aimed at CRYNET.
+   IDEA: a sonar-mapped altar floor where GATE kids throw jiaobei to reach the dead engineers.
+   PICTURE: the floor itself: two lacquered moon blocks tumbling onto a sweeping sonar grid.
+   COLOUR and TYPE: night plum ground, lacquer red, holo mint for sonar. Michroma titles, Noto Serif TC for the verdict.
+   LAYOUT: title strip, the altar floor big, ask bar under it, then log and how-to-read. */
+:root{color-scheme:dark;--bg:#120a1c;--deep:#0a0612;--ink:#f3ecff;--dim:#b9a9cf;--red:#e3263b;--mint:#8affd6;--line:#3a2550}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Michroma,system-ui,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+a{color:var(--mint)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<nav class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:14px;font-size:14px"><a href="./">← Mall World</a><a href="angel-machine.html">Next shrine: the Angel Machine</a></nav>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding-block:20px 14px}
+.top svg{width:46px;height:46px;flex:none}
+.top h1{font-size:clamp(20px,3.4vw,34px)}
+.top p{margin:4px 0 0;color:var(--dim);font-size:14px}
+</style>
+<header class="wrap top">
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M27 15c5-8 13-11 19-10-2 3-4 5-7 7 4-1 7 0 8 1-3 2-7 4-10 4 3 1 5 2 6 4-5 1-10 0-14-2z" fill="#8affd6"/>
+    <circle cx="20" cy="27" r="15" fill="#e3263b"/>
+    <circle cx="20" cy="27" r="8" fill="#ff9fb0"/>
+    <circle cx="20" cy="27" r="3" fill="#120a1c"/>
+  </svg>
+  <div>
+    <h1>Moon Block Relay</h1>
+    <p>Mall World · CRYNET sector · after closing. CRYNET can model you. It can't call the throw.</p>
+  </div>
+</header>
+
+<style>
+.stage{position:relative;height:clamp(360px,62vh,580px);border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 45%,#2a1238 0%,#170b22 55%,#0a0612 100%);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-size:13px;align-items:flex-start}
+.chip{background:#0a0612cc;border:1px solid var(--line);border-radius:12px;padding:8px 11px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--dim)}
+.chip b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+.chip .ok{color:var(--mint)}.chip .no{color:#ff7d8c}
+.pips{display:flex;gap:6px;margin-top:5px;justify-content:flex-end}
+.pips i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--red)}
+.pips i.on{background:var(--red);box-shadow:0 0 10px var(--red)}
+.verdict{position:absolute;left:0;right:0;bottom:14px;text-align:center;pointer-events:none;padding-inline:16px}
+.verdict .zh{font-family:"Noto Serif TC",serif;font-size:clamp(42px,8vw,64px);line-height:1;text-shadow:0 0 26px #e3263b99}
+.verdict .en{font-size:17px;font-weight:600;margin-top:6px}
+.verdict .sub{font-size:14px;color:var(--dim)}
+.verdict.pop .zh{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media(max-width:600px){.hud{font-size:12px}.chip{padding:6px 9px}.chip b{font-size:13px}}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage" aria-label="Altar floor. Flick up or tap to throw the moon blocks.">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="chip" id="fc"><span>CRYNET forecast</span><b>Standing by</b><span id="rec">Record 0 / 0</span></div>
+      <div class="chip" style="text-align:right"><span>Holy throws</span><div class="pips" id="pips"><i></i><i></i><i></i></div></div>
+    </div>
+    <div class="verdict" id="vd" aria-live="polite">
+      <div class="zh">擲筊</div>
+      <div class="en">Ask, then throw.</div>
+      <div class="sub">Flick up on the floor, tap, or press Space.</div>
+    </div>
+  </div>
+</main>
+
+<style>
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px) auto auto;gap:10px;align-items:end;padding-block:16px 8px}
+.ask label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.ask input,.ask select{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--deep);padding:0 12px;font-size:16px}
+.ask button{height:48px;border-radius:12px;border:0;padding:0 18px;cursor:pointer;font-weight:600}
+#go{background:var(--red);color:#fff;box-shadow:0 0 0 1px #ff8a96 inset,0 8px 24px #e3263b55}
+#go:disabled{opacity:.55;cursor:wait}
+#snd{background:#24143a;color:var(--dim);border:1px solid var(--line)}
+@media(max-width:760px){.ask{grid-template-columns:minmax(0,1fr) auto}.ask label:first-child{grid-column:1/-1}#go{grid-column:1/-1}}
+</style>
+<form class="wrap ask" id="ask">
+  <label>Your question<input id="q" maxlength="140" autocomplete="off" placeholder="Should I restore power to the food court first?"></label>
+  <label>Channel
+    <select id="ch">
+      <option>The Mall itself</option>
+      <option>Nikola Tesla · power</option>
+      <option>Hedy Lamarr · signals</option>
+      <option>Ada Lovelace · engines</option>
+      <option>Grace Hopper · code</option>
+      <option>Your ancestors</option>
+    </select>
+  </label>
+  <button type="button" id="snd" aria-pressed="true">Sound on</button>
+  <button type="submit" id="go">Throw the blocks</button>
+</form>
+
+<style>
+.low{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding-block:18px 40px}
+.low h2{font-size:18px;margin-bottom:12px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#1a0f27;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.log .r{font-family:"Noto Serif TC",serif;font-size:22px;line-height:1}
+.log .q{overflow-wrap:anywhere}.log .q small{display:block;color:var(--dim);font-size:13px}
+.log time{color:var(--dim);font-size:13px;white-space:nowrap}
+.empty{color:var(--dim)}
+.read{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.read li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center}
+.pair{display:flex;gap:6px}
+.m{width:38px;height:18px;border-radius:38px 38px 5px 5px}
+.flat{background:linear-gradient(#f7c3a6,#e08e6a)}
+.round{background:radial-gradient(circle at 35% 25%,#ff9a9a,#c4142a 50%,#5e0613)}
+.read b{font-family:"Noto Serif TC",serif;margin-right:6px}
+.note{color:var(--dim);font-size:14px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#clr{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px}
+@media(max-width:760px){.low{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap low">
+  <div>
+    <h2>Tonight's relay log</h2>
+    <ul class="log" id="log"></ul>
+    <button id="clr" type="button">Clear log</button>
+  </div>
+  <div>
+    <h2>How the blocks read</h2>
+    <ul class="read">
+      <li><span class="pair"><i class="m flat"></i><i class="m round"></i></span><span><b>聖筊</b>One flat, one round: yes. Three in a row on the same question confirms it.</span></li>
+      <li><span class="pair"><i class="m flat"></i><i class="m flat"></i></span><span><b>笑筊</b>Both flat: they're laughing. Ask plainer, or you already know.</span></li>
+      <li><span class="pair"><i class="m round"></i><i class="m round"></i></span><span><b>陰筊</b>Both round: no. Not this way.</span></li>
+    </ul>
+    <p class="note">Built on yetone's 博杯 (Bo Bei) app, which reads real AirPods by motion and by an inaudible sonar ping (<a href="https://www.4gamers.com.tw/news/detail/83710/airpods-buabei-app">4Gamers report</a>). A browser can't reach your AirPods, so here each block lands by your device's secure random generator, the one thing CRYNET doesn't get to see first.</p>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=0,H=0;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+
+const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+const blocks=[-1,1].map(s=>({nx:.5+s*.13,ny:.5,z:0,a:s*.25,phase:s<0?0:Math.PI,anim:null}));
+const pings=[];
+const NAMES={sheng:'聖筊',xiao:'笑筊',yin:'陰筊'};
+let busy=false,pending=null,streak=0,lastQ=null,hits=0,total=0,sound=true;
+
+/* audio */
+let ac=null;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function clack(v){if(!ac||!sound)return;const n=Math.floor(ac.sampleRate*.07),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1300+Math.random()*900;f.Q.value=5;const g=ac.createGain();g.gain.value=1.2*v;s.connect(f).connect(g).connect(ac.destination);s.start()}
+function ping(){if(!ac||!sound)return;const t=ac.currentTime;[[1760,0,.22],[2637,.14,.1]].forEach(([fr,dl,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(fr,t+dl);o.frequency.exponentialRampToValueAtTime(fr*.97,t+dl+.9);g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(v,t+dl+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dl+1.1);o.connect(g).connect(ac.destination);o.start(t+dl);o.stop(t+dl+1.2)})}
+
+/* drawing */
+function moon(w,h){ctx.beginPath();ctx.ellipse(0,h*.35,w/2,h*.85,0,Math.PI,0);ctx.ellipse(0,h*.35,w*.3,h*.4,0,0,Math.PI,true);ctx.closePath()}
+function drawBlock(b,S){
+  const x=b.nx*W,y=b.ny*H-b.z*S*1.7,sc=1+b.z*.45,c=Math.cos(b.phase),flat=c>=0,k=Math.max(.16,Math.abs(c)),w=S,h=S*.42;
+  ctx.save();ctx.translate(x,y);ctx.rotate(b.a);ctx.scale(sc,sc);
+  ctx.save();ctx.translate(0,(1-k)*h*.32);ctx.scale(1,k);moon(w,h);ctx.fillStyle='#4a0410';ctx.fill();ctx.restore();
+  ctx.save();ctx.scale(1,k);moon(w,h);
+  if(flat){const g=ctx.createLinearGradient(0,-h*.5,0,h*.35);g.addColorStop(0,'#f9cdb2');g.addColorStop(1,'#d9805d');ctx.fillStyle=g;ctx.fill();
+    ctx.save();ctx.clip();ctx.strokeStyle='rgba(120,40,30,.28)';ctx.lineWidth=1.2;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.ellipse(0,h*.35,w*.38+i*w*.025,h*.62+i*h*.06,0,Math.PI,0);ctx.stroke()}ctx.restore();
+    ctx.strokeStyle='#a8432f';ctx.lineWidth=2;moon(w,h);ctx.stroke();
+  }else{const g=ctx.createRadialGradient(-w*.12,-h*.35,2,0,0,w*.6);g.addColorStop(0,'#ff9f9f');g.addColorStop(.35,'#e3263b');g.addColorStop(1,'#5e0613');ctx.fillStyle=g;ctx.fill();
+    ctx.save();ctx.clip();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(-w*.16,-h*.3,w*.14,h*.07,-.35,0,7);ctx.fill();ctx.restore();
+    ctx.strokeStyle='#ff7d8c';ctx.globalAlpha=.6;ctx.lineWidth=1.5;moon(w,h);ctx.stroke();ctx.globalAlpha=1;}
+  ctx.restore();ctx.restore();
+}
+function floor(now){
+  const cx=W/2,cy=H*.5,rmax=Math.hypot(W,H)*.6;
+  ctx.strokeStyle='rgba(138,255,214,.09)';ctx.lineWidth=1;
+  for(let r=46;r<rmax;r+=46){ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke()}
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*rmax,cy+Math.sin(a)*rmax);ctx.stroke()}
+  if(!RM&&ctx.createConicGradient){const g=ctx.createConicGradient(now/1700,cx,cy);g.addColorStop(0,'rgba(138,255,214,0)');g.addColorStop(.9,'rgba(138,255,214,0)');g.addColorStop(1,'rgba(138,255,214,.16)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  for(let i=pings.length-1;i>=0;i--){const p=pings[i],age=(now-p.t)/1400;if(age>1){pings.splice(i,1);continue}if(age<0)continue;ctx.strokeStyle=`rgba(138,255,214,${(1-age)*.8})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x*W,p.y*H,10+age*Math.min(W,H)*.55,0,7);ctx.stroke()}
+}
+function frame(now){
+  step(now);
+  ctx.clearRect(0,0,W,H);floor(now);
+  const S=Math.min(W*.26,H*.34,190);
+  for(const b of blocks){const sc=1-b.z*.25;ctx.save();ctx.translate(b.nx*W+b.z*S*.25,b.ny*H+S*.12+b.z*S*.15);ctx.scale(sc,sc*.45);ctx.fillStyle=`rgba(0,0,0,${.5-b.z*.25})`;ctx.beginPath();ctx.arc(0,0,S*.5,0,7);ctx.fill();ctx.restore()}
+  [...blocks].sort((a,b)=>a.z-b.z).forEach(b=>drawBlock(b,S));
+  requestAnimationFrame(frame);
+}
+
+/* throw */
+function step(now){
+  let moving=false;
+  for(const b of blocks){const A=b.anim;if(!A)continue;
+    let t=Math.min(1,(now-A.t0)/A.dur);const e=1-(1-t)**3,u=Math.pow(t,.8);
+    b.nx=A.sx+(A.tx-A.sx)*e;b.ny=A.sy+(A.ty-A.sy)*e;
+    b.z=Math.abs(Math.sin(Math.PI*3*u))*(1-t)**1.5*1.2;
+    b.phase=A.p1*e;b.a=A.a0+(A.a1-A.a0)*e;
+    const k=Math.min(3,Math.floor(3*u+1e-9));if(k>A.hit){A.hit=k;clack(1/k)}
+    if(t>=1){b.z=0;b.anim=null}else moving=true;
+  }
+  if(!moving&&pending)resolve(now);
+}
+function forecast(){const r=rnd(),k=r<.4?'sheng':r<.7?'yin':'xiao';return{k,conf:(97+rnd()*2.9).toFixed(1)}}
+function throwBlocks(power=.6,dir=0){
+  if(busy)return;busy=true;audio();$('#go').disabled=true;
+  const q=$('#q').value.trim(),ch=$('#ch').value;
+  if(q!==lastQ||streak>=3){streak=0;lastQ=q}
+  const fc=forecast();
+  $('#fc').innerHTML='<span>CRYNET forecast</span><b></b><span>Watching the throw…</span>';
+  $('#fc b').textContent=`${NAMES[fc.k]} · ${fc.conf}% sure`;
+  setVerdict('','The blocks are in the air.','',false);
+  const faces=[rnd()<.5?1:0,rnd()<.5?1:0],now=performance.now();
+  blocks.forEach((b,i)=>{const s=i?1:-1;
+    let turns=Math.round(4+power*5+rnd()*3);if((turns%2===0)!==(faces[i]===1))turns++;
+    b.anim={t0:now,dur:1450+rnd()*350,sx:.5+s*.05,sy:1.15,tx:Math.min(.85,Math.max(.15,.5+s*(.08+rnd()*.14)+dir*.25)),ty:.36+rnd()*.24,p1:turns*Math.PI,a0:s*.2,a1:s*.2+(rnd()-.5)*5,hit:0};
+    b.phase=0;
+  });
+  pending={faces,q,ch,fc};
+}
+function resolve(now){
+  const{faces,q,ch,fc}=pending;pending=null;busy=false;$('#go').disabled=false;
+  const n=faces[0]+faces[1],res=n===1?'sheng':n===2?'xiao':'yin';
+  streak=res==='sheng'?streak+1:0;total++;const hit=fc.k===res;if(hit)hits++;
+  blocks.forEach((b,i)=>pings.push({t:now+i*160,x:b.nx,y:b.ny}));ping();
+  document.querySelectorAll('#pips i').forEach((p,i)=>p.classList.toggle('on',i<streak));
+  $('#fc').innerHTML='<span>CRYNET forecast</span><b></b><span id="rec"></span>';
+  $('#fc b').innerHTML=hit?'<span class="ok">Matched, by luck</span>':'<span class="no">Prediction failed</span>';
+  $('#rec').textContent=`Record ${hits} / ${total}`;
+  const copy={sheng:['Yes. The line is open.',streak>=3?'Three in a row. The answer stands.':`Holy throw ${streak} of 3. Throw again to confirm.`],
+    xiao:['They’re laughing.','Ask it plainer, or you already know.'],
+    yin:['No.','Not this way. Rethink it, then ask again.']}[res];
+  setVerdict(NAMES[res],copy[0],copy[1],true);
+  log.unshift({t:Date.now(),q:q||'(silent question)',ch,res,c:res==='sheng'&&streak>=3});log.length=Math.min(log.length,30);save();renderLog();
+}
+function setVerdict(zh,en,sub,pop){const v=$('#vd');v.classList.remove('pop');v.querySelector('.zh').textContent=zh||' ';v.querySelector('.en').textContent=en;v.querySelector('.sub').textContent=sub||' ';if(pop){void v.offsetWidth;v.classList.add('pop')}}
+
+/* log */
+let log=[];try{log=JSON.parse(localStorage.getItem('crynet-moonblocks')||'[]')}catch(e){log=[]}
+function save(){try{localStorage.setItem('crynet-moonblocks',JSON.stringify(log))}catch(e){}}
+function renderLog(){const ul=$('#log');ul.innerHTML='';
+  if(!log.length){const li=document.createElement('p');li.className='empty';li.textContent='No throws yet tonight. The floor is listening.';ul.append(li);return}
+  for(const e of log){const li=document.createElement('li'),r=document.createElement('span'),q=document.createElement('span'),s=document.createElement('small'),tm=document.createElement('time');
+    r.className='r';r.textContent=NAMES[e.res];q.className='q';q.textContent=e.q;s.textContent=e.ch+(e.c?' · confirmed':'');q.append(s);
+    tm.textContent=new Date(e.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});li.append(r,q,tm);ul.append(li)}}
+renderLog();
+$('#clr').onclick=()=>{log=[];save();renderLog()};
+
+/* input */
+$('#ask').addEventListener('submit',e=>{e.preventDefault();throwBlocks(.5+rnd()*.4,0)});
+$('#snd').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',sound)};
+let down=null;
+stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointerup',e=>{if(!down)return;const dy=down.y-e.clientY,dx=e.clientX-down.x,dt=Math.max(16,performance.now()-down.t);down=null;
+  const p=dy>20?Math.min(1,dy/dt/1.6):.5;throwBlocks(p,Math.max(-1,Math.min(1,dx/Math.max(1,W))))});
+stage.addEventListener('pointercancel',()=>down=null);
+addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();throwBlocks(.6,0)}});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

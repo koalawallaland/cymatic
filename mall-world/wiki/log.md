@@ -19,3 +19,6 @@ STATUS and docs/ changed: new plaza and underground level, P2, Poolrooms flowers
 
 ## [2026-12-06] ingest | Chapter I finish list and the freeze
 KT said yes to freezing new Mall World features until Chapter I is done, with one finish list Claude owns (`../CHAPTER-ONE.md`, read in place like STATUS). Updated index; STATUS and docs/decisions.md. No new clashes; the boss question joins item 14's real-device gap as the list's open items.
+
+## [2026-12-06] ingest | docs/progress.md, docs/decisions.md
+Two shrines added as side pages (Moon Block Relay, Angel Machine). Filed in ideas.md with Claude's placeholder placement; KT's yes recorded in decisions.

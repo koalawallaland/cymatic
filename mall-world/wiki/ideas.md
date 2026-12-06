@@ -1,7 +1,7 @@
 ---
 title: Ideas and parked work
 type: overview
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [CONTEXT.md, STATUS.md, ONE-PATH.md]
 ---
 
@@ -50,3 +50,11 @@ The surface shelter: carry one found thing up, place it, plant a seed, spend an 
 - The lift arrives before KT presses and Boba's ears lift (STATUS, 3 Dec).
 - The tie-dye plush kitten on a hydrant, from KT's photo (STATUS, 5 Dec).
 - The scout drone's first flight, and a balcony for the launch pad (STATUS, 5 Dec).
+
+## Shrines built as side pages (KT, 6 Dec)
+
+KT said yes to two shrines on the path. Under the Chapter I freeze they are standalone pages, like Konpira, not part of the build (decisions, 6 Dec; progress, 6 Dec).
+
+- **Moon Block Relay** (`../moon-relay.html`): throw two moon blocks (擲筊) and ask the Mall itself, Tesla, Hedy Lamarr, Ada Lovelace, Grace Hopper or the ancestors. CRYNET forecasts each throw at 99% and misses about half the time; three 聖筊 in a row confirms. After yetone's 博杯 app, which reads AirPods by motion and an inaudible sonar ping; the web page can't reach AirPods, so the throw is a secure random draw (progress, 6 Dec).
+- **Angel Machine** (`../angel-machine.html`): stained glass welded on a galvanized junction box, CRYNET UNIT 444. Eight panes are eight loop steps and eight Chladni plates; match each pane's sand to wake the winged halo-eye, which brings power back with a transmission line. Tempo runs angelcore to hyperpop. Covers "sonar ping", "deceased engineers" and "hyperpop and angelcore lessons" from KT's brief above (progress, 6 Dec).
+- **Claude's placeholder** for where they go once Chapter I is done: the Angel Machine behind the Wing B fountain as a power-restoring instrument puzzle; the Moon Block Relay as a shrine in the lower concourse. Not settled until KT says so.
