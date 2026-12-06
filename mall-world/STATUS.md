@@ -15,6 +15,10 @@ Background that replaces reading old chats: `CONTEXT.md` in this folder. Full wr
 - Concourse map loading accepts the current array of known rooms. Missing, malformed or differently shaped data falls back to an empty optional map. No other save is rewritten. The map is written again only when a room is discovered.
 - Applied the targeted advice from Game Dev Agent Skills (save validation and action prompts), not the full framework. Browser regression: `mall-world/tests/chapter_route.py` checks both source-audit failures and preserves existing progress. The 8-bit teaser keeps its intended cutoff.
 
+## Eyes Above button fix · 2026-12-06 (Claude, KT's report)
+- KT had 10/10 modules but no "Open salvage boxes · 3D workbench" button. The button also required the seated-at-desk check to still pass while the desktop was open; it now shows whenever the desktop was opened at the desk (not from the quest log). From the quest log it now says how to get to the bench instead of saying nothing.
+- `drone_bench.py` and `quest_log.py` pass.
+
 ## The Concourse and pool flowers · 2026-12-06 (Claude, at KT's request)
 - New destination **The Plaza · Concourse Escalator** (708, -230): a granite plaza with an open escalator pit, striped tile walls and green-lit doors at the foot. "Ride the escalator down" fades you to the level below (`review-engine/dream-concourse.js`).
 - Below: Escalator Bay, Lower Concourse (north and south, shuttered shops), Food Court, Service Corridor (EMPLOYEES ONLY), Ramp to P2, and P2, which is yellow backrooms, not parking. Every room is one entry in `ROOMS`; walls, doorways, the YOU ARE HERE board and the minimap are generated from it. Rooms fill in on the minimap as you walk them (saved in `mw-concourse-v1`). A gap in P2's far wall leads to `../backrooms/level-zero/`.
