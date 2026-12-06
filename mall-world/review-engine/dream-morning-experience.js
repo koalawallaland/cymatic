@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mountDroneBench} from './drone-bench.js?v=first-flight1';
-import {mountFirstFlight} from './dream-first-flight.js?v=first-flight1';
+import {mountFirstFlight} from './dream-first-flight.js?v=lantern1';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
@@ -95,7 +95,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const bench=isPreview?null:mountDroneBench({getInventory:()=>inventory().filter(part=>!stowed.includes(part)),storage:globalThis.localStorage});
   const flightReady=()=>!!bench?.complete&&['day','limbo'].includes(morning.phase)&&!player.seat;
   const flight=isPreview?null:mountFirstFlight({player,morning,pause,enter,getActive,ready:flightReady,storage:globalThis.localStorage});
-  const flightStatus=()=>flight?.complete?'Survey complete · Lantern Lane is on the Eyes Above map.':bench?.complete?'Fit check complete. Stand up and go to the west window for the balcony survey.':null;
+  const flightStatus=()=>flight?.laneRestored?'Lantern Lane · one window lit. The main grid is still down.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. Stand up and go to the west window for the balcony survey.':null;
   if(flight)morning.hooks.push(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
   let announcedBench=false;
   for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>show(id);nav.append(b);}
@@ -177,7 +177,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   mugAction.onpointerdown=e=>{if(e.pointerType==='touch'){e.preventDefault();sip();}};
   mugAction.onclick=sip;
   addEventListener('keydown',e=>{if(e.repeat||dlg.open||document.querySelector('dialog[open]')||e.target.matches?.('input,textarea,select'))return;if(e.code==='KeyQ'){e.preventDefault();openQuests();return;}if(e.code==='KeyU'&&filled&&(!actions.hidden||!mugAction.hidden)){carrying=true;sip();}if(actions.hidden||!player.seat?.desk)return;if(e.code==='KeyR')living.scoot();if(e.code==='KeyO')open();if(e.code==='KeyH')putCup();});
-  return {get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,openQuests,
+  return {get laneRestored(){return !!flight?.laneRestored;},get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,openQuests,
     beforeAvatar(dt,active){
       const day=morning.phase==='day', home=Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
       const desk=canBuild()&&(day||!isPreview)&&active;actions.hidden=!desk;

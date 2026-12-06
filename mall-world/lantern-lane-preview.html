@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lantern Lane · Mall World Preview</title>
+<style>html{color-scheme:dark;background:#181524}body{max-width:650px;margin:0 auto;padding:clamp(18px,5vw,44px);box-sizing:border-box;background:radial-gradient(ellipse at top right,#32243f,transparent 70%)}.preview-note{margin:20px 0 0;color:#dcc9df;font:13px/1.5 system-ui}</style>
+<main id="lantern-preview"></main>
+<p class="preview-note">A standalone story preview. It doesn’t unlock Mall World or change your game save.</p>
+<script type="module">
+import {mountLanternPanel} from './review-engine/dream-lantern-lane.js?v=lantern1';
+mountLanternPanel(document.querySelector('#lantern-preview'),{preview:true});
+</script>
+</html>
