@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta name="description" content="Play KOE, a pocket singing synth with vowels, editable lyrics, koala voices, and a stylus keyboard.">
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>koe pocket · under the desk · koalawallaland</title><meta property="og:type" content="website"><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="koe pocket · a tiny singing synth"><meta property="og:description" content="Play a pocket singing synth with a stylus keyboard, your own lyrics, and three voices."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/koe/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/koe.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="koe pocket · a tiny singing synth"><meta name="twitter:description" content="Play a pocket singing synth with a stylus keyboard, your own lyrics, and three voices."><meta name="twitter:image" content="https://koalawallaland.github.io/cymatic/og/koe.png">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -708,7 +708,7 @@ async function loadBank() {
   kvLoading = (async () => {
     kvBusy = true; render();
     let takes = null;
-    try { takes = await VB.loadWav('voicebank/koala-voice.wav', ctx); kvSource = 'published'; } catch (e) { takes = null; }
+    try { takes = await VB.loadWav('voicebank/koala-voice.flac', ctx); kvSource = 'published'; } catch (e) { takes = null; }
     if (!takes || !Object.keys(takes).length) { try { const all = await VB.db.all(); if (Object.keys(all).length) { takes = all; kvSource = 'local'; } } catch (e) {} }
     if (takes && kv) { const n = await VB.fill(kv, takes); kvReady = n > 0; }
     kvBusy = false; render();
