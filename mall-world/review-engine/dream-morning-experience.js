@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mountDroneBench} from './drone-bench.js?v=first-flight1';
-import {mountFirstFlight} from './dream-first-flight.js?v=lantern1';
+import {mountFirstFlight} from './dream-first-flight.js?v=lane2';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
@@ -96,7 +96,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const flightReady=()=>!!bench?.complete&&['day','limbo'].includes(morning.phase)&&!player.seat;
   const flight=isPreview?null:mountFirstFlight({player,morning,pause,enter,getActive,ready:flightReady,storage:globalThis.localStorage});
   const flightStatus=()=>flight?.laneRestored?'Lantern Lane · one window lit. The main grid is still down.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. Stand up and go to the west window for the balcony survey.':null;
-  if(flight)morning.hooks.push(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
+  if(flight)morning.hooks.push(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.relayReady?'Open Eyes Above · Lantern Lane':flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
   let announcedBench=false;
   for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>show(id);nav.append(b);}
   const canBuild=()=>!!player.seat?.desk&&['day','limbo'].includes(morning.phase);

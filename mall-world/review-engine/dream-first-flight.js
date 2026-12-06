@@ -1,4 +1,5 @@
-import {lanternAvailable,mountLanternPanel} from './dream-lantern-lane.js?v=lantern1';
+import {LANTERN_KEY,lanternSaved} from './dream-lantern-lane.js?v=lane2';
+import {mountLaneMission} from './lantern-mission.js?v=lane2';
 // Eyes Above: a small, fictional survey rather than a real-flight trainer.
 export const FLIGHT_KEY='mw-eyes-above-survey-v1';
 const HOME=[1,3], TARGET=[3,1], STREET='Lantern Lane';
@@ -59,14 +60,24 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
   </div><p data-save></p><button type="button" data-lantern hidden>Open Lantern Lane relay</button></div><div data-lantern-panel hidden></div>`;
   document.body.append(dialog);
   const q=x=>dialog.querySelector(x),buttons=[...dialog.querySelectorAll('[data-flight]')];
-  const relayReady=()=>lanternAvailable({phase:morning.phase,step:morning.step,survey:completed});
-  const lantern=mountLanternPanel(q('[data-lantern-panel]'),{storage,sound:morning.sound});
+  const relayReady=()=>morning.phase==='limbo'&&morning.step==='powered';
+  let laneRestored=lanternSaved(storage), mission=null;
   function showLantern(on){
-    q('[data-survey-panel]').hidden=on;q('[data-lantern-panel]').hidden=!on;
-    q('[data-lantern]').textContent=lantern.restored?'Revisit Lantern Lane':'Open Lantern Lane relay';
+    const panel=q('[data-lantern-panel]');
+    mission?.destroy();mission=null;panel.replaceChildren();
+    q('[data-survey-panel]').hidden=on;panel.hidden=!on;
+    q('[data-lantern]').textContent=laneRestored?'Revisit Lantern Lane':'Fly the Lantern Lane mission';
     q('#eyes-flight-title').textContent=on?'Balcony relay':'First flight';
+    if(on){
+      mission=mountLaneMission(panel,{restored:laneRestored,onFinish(){
+        laneRestored=true;
+        completed=true;writeOK=rememberSurvey(storage);
+        try{storage?.setItem(LANTERN_KEY,JSON.stringify({version:1,restored:true}));}catch{}
+      }});
+      panel.querySelector('[data-only]:not([hidden]) button')?.focus();
+    }
   }
-  q('[data-lantern]').onclick=()=>{if(relayReady()){showLantern(true);q('[data-lantern-panel] [data-show]:not([hidden]) button')?.focus();}};
+  q('[data-lantern]').onclick=()=>{if(relayReady())showLantern(true);};
   function render(){
     q('[data-lantern]').hidden=!relayReady();
     const show=completed||s.scan;
@@ -99,14 +110,14 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
   const open=()=>{
     if(!ready()||dialog.open||document.querySelector('dialog[open]'))return;
     s=startFlight();resumed=getActive();pause();const intro=document.getElementById('intro');if(intro)intro.hidden=true;
-    showLantern(false);dialog.showModal();render();q('[data-flight="launch"]').focus();
+    showLantern(false);dialog.showModal();render();(relayReady()?q('[data-lantern]'):q('[data-flight="launch"]')).focus();
   };
-  const close=()=>{if(!dialog.open)return;dialog.close();if(resumed)enter();};
+  const close=()=>{if(!dialog.open)return;showLantern(false);dialog.close();if(resumed)enter();};
   q('[data-close]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
   for(const b of buttons)b.onclick=()=>act(b.dataset.flight);
   dialog.addEventListener('keydown',e=>{
     const a={ArrowUp:'north',ArrowRight:'east',ArrowDown:'south',ArrowLeft:'west'}[e.key];
     if(a&&q('[data-lantern-panel]').hidden&&s.phase==='flying'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();if(!e.repeat)act(a);}
   });
-  return {open,get complete(){return completed;},get laneRestored(){return lantern.restored;},get relayReady(){return relayReady();}};
+  return {open,get complete(){return completed;},get laneRestored(){return laneRestored;},get relayReady(){return relayReady();}};
 }
