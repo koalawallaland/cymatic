@@ -90,7 +90,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   dlg.setAttribute('aria-labelledby','desk-title');
   const tabs=[['quests','Quest log'],['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
   let tab='pc', note='', questMode=false, resumeOnClose=true;try{note=localStorage.getItem('mw-desk-note')||''}catch{}
-  const q=id=>document.getElementById(id), isPreview=!!q('preview-end');
+  const q=id=>document.getElementById(id), isPreview=!!q('preview-end');let fromDesk=false;
   const nav=dlg.querySelector('nav'), content=q('desk-content');
   const bench=isPreview?null:mountDroneBench({getInventory:()=>inventory().filter(part=>!stowed.includes(part)),storage:globalThis.localStorage});
   const flightReady=()=>!!bench?.complete&&['day','limbo'].includes(morning.phase)&&!player.seat;
@@ -132,7 +132,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(id==='drone'&&bench){
       const heading=content.querySelector('h3');
       if(bench.complete)heading.textContent='Scout drone assembled';
-      if(canBuild()&&inventory().some(part=>!stowed.includes(part))){
+      if((canBuild()||fromDesk)&&inventory().some(part=>!stowed.includes(part))){
         const launch=document.createElement('button');launch.type='button';launch.textContent=bench.complete?'Review your drone':'Open salvage boxes · 3D workbench';
         launch.onclick=()=>{
           dlg.classList.add('drone-workbench-active');
@@ -141,13 +141,15 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
           bench.mount(host);
         };
         heading.after(launch);
+      }else if(inventory().some(part=>!stowed.includes(part))){
+        const tip=document.createElement('p');tip.textContent='Open your desk computer at the condo to build: sit at the desk, then tap the computer.';heading.after(tip);
       }else if(inventory().length&&inventory().every(part=>stowed.includes(part))){
         const tip=document.createElement('p');tip.textContent='Retrieve your modules from Zeptoverse’s vault first.';heading.after(tip);
       }
     }
     content.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
   }
-  function launch(id,journal){
+  function launch(id,journal){fromDesk=!journal;
     if((journal&&isPreview)||document.querySelector('dialog[open],#preview-end:not([hidden])'))return;
     questMode=journal;resumeOnClose=getActive();pause();q('intro').hidden=true;
     dlg.querySelector('header small').textContent=journal?'MALL WORLD / JOURNAL':'KOALAWALLALAND / WORKSTATION';
