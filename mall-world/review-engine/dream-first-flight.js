@@ -37,7 +37,7 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
   dialog.innerHTML=`<style>
     #eyes-flight{box-sizing:border-box;width:min(93vw,560px);max-height:86dvh;padding:16px;border:1px solid #af91b9;border-radius:18px;background:#221a30;color:#fdf0f7;font:14px/1.4 system-ui}
     #eyes-flight::backdrop{background:#160d25c9}
-    #eyes-flight header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #eyes-flight header{position:sticky;top:0;z-index:3;background:#221a30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px}
     #eyes-flight h2{margin:2px 0;font:700 24px Georgia,serif}
     #eyes-flight small{color:#efd1ee}#eyes-flight p{margin:.55rem 0}
     #eyes-flight svg{display:block;width:100%;height:auto;background:#101324;border:1px solid #63557c;border-radius:12px}
