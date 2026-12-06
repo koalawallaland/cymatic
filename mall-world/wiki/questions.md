@@ -1,7 +1,7 @@
 ---
 title: Questions for KT
 type: questions
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [STATUS.md, CONTEXT.md, ONE-PATH.md, decisions.md, progress.md]
 ---
 
@@ -25,9 +25,10 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 9. **A new name for the Zeptoverse scavenger.** KT dropped Labubu on 5 Dec (a real toy brand); the replacement is open (decisions, 5 Dec).
 10. What does blinding cameras unlock (STATUS, 5 Dec)? See [stencils and cameras](systems/stencils-and-cameras.md).
 11. Which Tripo login has the original Boba model (STATUS, 3 Dec)? And may the 8-bit Boba sprite be made under Tripo's free-plan terms?
+12. **Which is Chapter I: ONE-PATH or the five acts?** ONE-PATH (2 Dec, KT approved Astra's four changes) runs morning → event → radio → patch → elevator → payphone. KT's production note (6 Dec) adds Eyes Above, an RF pet, a Cherry Blossom archive and an Irin encounter (decisions, 6 Dec; [FEATURES](../FEATURES.md)).
 
 ## Gaps in this wiki
 
-12. The canon docs `after-closing-watchers.md` and `after-closing-sources.md`, and the reference doc `mall-world-reference-kt-walk-footage-2026-12-03.md` and the Astra consult of 3 Dec, live in the Claude Mall World Project, which this wiki can't read. Paste or export them into `raw/` and they'll be ingested.
-13. Astra's files (Mall-World-Review.html, the Nov 14 zip, 39 reference images, character sheets) are in her ChatGPT projects (STATUS). A list or export from Astra into `raw/` would let the wiki cover them.
-14. Almost nothing has been played on a real phone or heard by a person (STATUS, throughout). Not a question, but the biggest unknown in the project.
+13. The canon docs `after-closing-watchers.md` and `after-closing-sources.md`, and the reference doc `mall-world-reference-kt-walk-footage-2026-12-03.md` and the Astra consult of 3 Dec, live in the Claude Mall World Project, which this wiki can't read. Paste or export them into `raw/` and they'll be ingested.
+14. Astra's files (Mall-World-Review.html, the Nov 14 zip, 39 reference images, character sheets) are in her ChatGPT projects (STATUS). A list or export from Astra into `raw/` would let the wiki cover them.
+15. Almost nothing has been played on a real phone or heard by a person (STATUS, throughout). Not a question, but the biggest unknown in the project.

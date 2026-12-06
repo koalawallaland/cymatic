@@ -142,4 +142,4 @@ async def main():
         print('lights on:', await pg.evaluate("__t.polish.lightsOn"), ' pixel ratio:', await pg.evaluate("__t.polish.ratio"))
         check('no script errors', not errs, errs[:4]); await b.close()
     print(f"\n{'ALL PASSED' if not fails else str(len(fails)) + ' FAILED: ' + ', '.join(fails)}"); sys.exit(1 if fails else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
