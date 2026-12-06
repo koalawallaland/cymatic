@@ -19,3 +19,6 @@ STATUS and docs/ changed: new plaza and underground level, P2, Poolrooms flowers
 
 ## [2026-12-06] ingest | Chapter I finish list and the freeze
 KT said yes to freezing new Mall World features until Chapter I is done, with one finish list Claude owns (`../CHAPTER-ONE.md`, read in place like STATUS). Updated index; STATUS and docs/decisions.md. No new clashes; the boss question joins item 14's real-device gap as the list's open items.
+
+## [2026-12-06] ingest | visual references
+KT sent screenshots of social posts. Traced each to its original source in raw/; summary in sources/; parked in ideas; two new questions (itch.io release, the Baba Balak Nath images). Index updated.
