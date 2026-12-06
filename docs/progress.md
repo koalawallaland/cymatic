@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-06 · Game team as subagents in `.claude/agents/`: producer, playtester, art reviewer, UX reviewer, alongside the builder. Roles after Claude Code Game Studios (MIT); prompts written for this repo.
 - 2026-12-06 · Mall World Chapter I plays end to end headless, 90/90 checks (two stale checks updated). Finish list written: `mall-world/CHAPTER-ONE.md`.
 - 2026-12-06 · Site audit fixes: shared layer + share previews (og/twitter) + descriptions on every page, a way home on all of them, shop waitlist (from #43), clearer duplicate titles, phone tap areas, home.html#cloud opens the cloud, KOE voice bank as lossless FLAC (8 MB → 0.4 MB), beta reuses the live avatar model, .pyc untracked.
 - 2026-12-06 · Spirograph auto-draw: picking a shape draws it in light, layer by layer, on night paper (toggle back to paper). New presets: Spirograph stars (5/7/9/11-point gear stars) and Spirograph bloom. Reduced motion draws it at once.
