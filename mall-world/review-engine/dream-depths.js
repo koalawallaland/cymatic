@@ -35,8 +35,53 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   const ind = tex(64, 32, g => { g.fillStyle = '#120a0a'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#ff7a3a'; g.font = '700 22px ui-monospace,monospace'; g.textAlign = 'center'; g.fillText('▼ 1', 32, 24); }); add(new T.PlaneGeometry(.4, .2), new T.MeshBasicMaterial({ map: ind }), AT[0], 2.5, AT[1] + .35).rotation.y = Math.PI;
   // the same door by KT's front door, on the building's street face. It is not there in the morning: it appears once the ground outside is held.
   const homeDoor = new T.Group(); homeDoor.position.set(HOME[0], 0, HOME[1] + .05); scene.add(homeDoor); homeDoor.visible = false;
-  { const fr = new T.Mesh(new T.BoxGeometry(1.8, 2.5, .1), mat('#3a3340')); fr.position.set(0, 1.25, 0); const d = new T.Mesh(new T.BoxGeometry(1.5, 2.3, .08), doorM); d.position.set(0, 1.15, .04); const seam = new T.Mesh(new T.BoxGeometry(.03, 2.3, .09), dark); seam.position.set(0, 1.15, .045);
-    const lamp = new T.Mesh(new T.PlaneGeometry(.4, .2), new T.MeshBasicMaterial({ map: ind })); lamp.position.set(0, 2.62, .06); const glowL = new T.PointLight('#ffb65c', 2.2, 5); glowL.position.set(0, 2.2, .9); homeDoor.add(fr, d, seam, lamp, glowL); }
+  {
+    const fr = new T.Mesh(new T.BoxGeometry(1.8, 2.5, .1), mat('#3a3340')); fr.position.set(0, 1.25, 0);
+    const gap = .134, leaf = (1.5 - gap) / 2;
+    for (const side of [-1, 1]) {
+      const d = new T.Mesh(new T.BoxGeometry(leaf, 2.3, .08), doorM);
+      d.position.set(side * (leaf + gap) / 2, 1.15, .04);
+      homeDoor.add(d);
+      const jamb = new T.Mesh(new T.BoxGeometry(.018, 2.29, .086), dark);
+      jamb.position.set(side * (gap / 2 + .009), 1.15, .043); homeDoor.add(jamb);
+    }
+    // A shallow aperture, not a new destination. Trace the sightline onto
+    // the existing lower-level carpet so the pattern shifts as you lean.
+    const glimpse = new T.Mesh(new T.PlaneGeometry(gap, 2.26), new T.ShaderMaterial({
+      uniforms: { carpetMap: { value: carpet } },
+      vertexShader: `
+        varying vec3 seamPoint; varying vec2 seamUV;
+        void main() {
+          seamUV = uv;
+          vec4 p = modelMatrix * vec4(position, 1.0);
+          seamPoint = p.xyz;
+          gl_Position = projectionMatrix * viewMatrix * p;
+        }`,
+      fragmentShader: `
+        uniform sampler2D carpetMap;
+        varying vec3 seamPoint;
+        varying vec2 seamUV;
+        void main() {
+          vec3 ray = normalize(seamPoint - cameraPosition);
+          float fall = seamPoint.y / max(.035, -ray.y);
+          vec2 floorPt = vec2(seamPoint.x - ${HOME[0].toFixed(2)}, 0.0) + fall * vec2(ray.x, -ray.z);
+          float depth = max(0.0, floorPt.y);
+          float carpetCut = (1.0 - smoothstep(-.11, -.025, ray.y)) * (1.0 - smoothstep(10.0, 23.0, depth));
+          vec3 carpet = texture2D(carpetMap, fract(floorPt * .72)).rgb;
+          float warmth = .37 + .63 * exp(-depth * .12);
+          vec3 amber = carpet * vec3(1.8, 1.16, .62) * warmth + vec3(.16, .064, .016) * warmth;
+          vec3 back = vec3(.04, .014, .008) + vec3(.17, .063, .022) * exp(-abs(seamPoint.y - 1.14) * 12.0);
+          float edge = smoothstep(0.0, .11, seamUV.x) * (1.0 - smoothstep(.89, 1.0, seamUV.x));
+          gl_FragColor = vec4(mix(back, amber, carpetCut) * (.38 + .62 * edge), 1.0);
+          #include <colorspace_fragment>
+        }`
+    }));
+    glimpse.name = 'Chapter I · lower-level carpet through the elevator seam';
+    glimpse.position.set(0, 1.15, .083); homeDoor.add(glimpse);
+    const lamp = new T.Mesh(new T.PlaneGeometry(.4, .2), new T.MeshBasicMaterial({ map: ind })); lamp.position.set(0, 2.62, .06);
+    const glowL = new T.PointLight('#ffb65c', 2.2, 5); glowL.position.set(0, 2.2, .9);
+    homeDoor.add(fr, lamp, glowL);
+  }
   B(CAB[0], -.1, CAB[1], 3, .2, 3, dark); B(CAB[0], 2.7, CAB[1], 3, .2, 3, mat('#d8cfc2'));
   for (const [x, z, w, d] of [[0, -1.5, 3, .1], [0, 1.5, 3, .1], [-1.5, 0, .1, 3], [1.5, 0, .1, 3]]) B(CAB[0] + x, 1.3, CAB[1] + z, w, 2.6, d, mat('#8a6f58', { roughness: .4 }), true);
   for (const s of [-1, 1]) B(CAB[0] + s * 1.42, 1, CAB[1], .06, .06, 2.8, brass);
