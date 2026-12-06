@@ -1,0 +1,28 @@
+/* The SQUISH! Plush Shop window at the top of Furby Hub: Coco's first stop. */
+.plush-hero { position: relative; margin: 0 0 22px; border-radius: 30px; overflow: hidden; color: #4b3551;
+  background: radial-gradient(ellipse at 50% 0, #fff 0, transparent 60%), linear-gradient(180deg, #fbf6ff, #efe3fc 70%, #ead9fb);
+  box-shadow: 0 18px 40px #8a5fa855; border: 6px solid #fff; font-family: 'Zen Maru Gothic', ui-rounded, system-ui, sans-serif; }
+.plush-hero .awning { height: 46px; background: repeating-linear-gradient(90deg, #ff9fcb 0 46px, #fff6fb 46px 92px); position: relative; }
+.plush-hero .awning::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 20px;
+  background: radial-gradient(circle at 23px 0, #ff9fcb 22px, transparent 23px) 0 0 / 92px 20px repeat-x,
+    radial-gradient(circle at 69px 0, #fff6fb 22px, transparent 23px) 0 0 / 92px 20px repeat-x; }
+.plush-hero h2 { margin: 30px 0 2px; text-align: center; font-size: clamp(30px, 6vw, 52px); font-weight: 900; letter-spacing: -.03em; line-height: 1;
+  background: linear-gradient(180deg, #ff6fb1, #c56cf0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.plush-hero .eyebrow { margin: 0; text-align: center; font-size: 13px; letter-spacing: .3em; font-weight: 900; color: #e79a3c; }
+.plush-hero .shelf { display: flex; justify-content: center; align-items: flex-end; gap: clamp(2px, 1.6vw, 18px); padding: 10px 12px 0; position: relative; }
+.plush-hero .shelf::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -14px; height: 18px; border-radius: 9px;
+  background: linear-gradient(#f6d9c4 0 60%, #e5b99c 60%); box-shadow: 0 10px 16px #a86e7a33; }
+.plush-hero .pal { position: relative; z-index: 1; display: block; width: clamp(60px, 14vw, 150px); aspect-ratio: .7; touch-action: manipulation; }
+.plush-hero .pal img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 8px 6px #7a4d8a33);
+  transform-origin: 50% 100%; animation: ph-idle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.plush-hero .pal:active img { animation: ph-hop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ph-idle { 50% { transform: translateY(-5px) rotate(var(--t, 1.2deg)); } }
+@keyframes ph-hop { 45% { transform: translateY(-16px) scale(.95, 1.06); } }
+.plush-hero .doors { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 34px 16px 18px; }
+.plush-hero .door { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 68px; border-radius: 22px; text-decoration: none;
+  font-weight: 900; font-size: clamp(18px, 3.4vw, 24px); color: #fff; background: linear-gradient(180deg, #ff8fc4, #f468ac); box-shadow: 0 8px 18px #f468ac55, inset 0 -5px 0 #d94f93; }
+.plush-hero .door.drive { color: #4b3551; background: linear-gradient(100deg, #fff, #ffe3f2 60%, #f1e2ff); box-shadow: 0 8px 18px #8a5fa833, inset 0 -5px 0 #eadcf6; }
+.plush-hero .door.swim { color: #fff; background: linear-gradient(180deg, #7fd6e6, #4fbad0); box-shadow: 0 8px 18px #4fbad055, inset 0 -5px 0 #3a9fb3; }
+.plush-hero .door:active { transform: scale(.96); }
+@media (max-width: 520px) { .plush-hero .doors { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .plush-hero .pal img { animation: none; } }
