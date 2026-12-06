@@ -276,6 +276,11 @@ paintSound();
 
 renderShop();
 renderPile();
+// Arriving from Furby Hub with ?plush=id opens that plush on the turntable.
+{
+  const want = new URLSearchParams(location.search).get('plush');
+  if (want && byId[want]) setTimeout(() => open(want, document.querySelector(`.friend[data-id="${want}"]`)), calm() ? 0 : 450);
+}
 if (s.adopted.length === PLUSH.length) greet('Welcome back! Your plush missed you ♡');
 else if (s.adopted.length) greet(`Welcome back! ${PLUSH.length - s.adopted.length} more friend${PLUSH.length - s.adopted.length > 1 ? 's' : ''} to adopt ♡`);
 // Warm the cache so the turntable never blinks.
