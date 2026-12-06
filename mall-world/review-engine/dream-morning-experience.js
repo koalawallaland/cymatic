@@ -58,7 +58,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(!salvageAvailable(morning))return null;
     const i=SALVAGE.findIndex((s,i)=>!collected.has(i)&&dist(s.x,s.z)<1.45);
     if(i<0)return null;
-    return {label:'Collect · '+SALVAGE[i].name,run(){collected.add(i);save();morning.say('Eyes Above · '+inventory().length+'/'+TOTAL.length+' modules recovered. '+SALVAGE[i].parts.join(' · '),6);const a=morning.sound;a.tone(660,a.now+.02,.2,.035);a.tone(880,a.now+.18,.3,.025);}};
+    return {label:'Collect · '+SALVAGE[i].name,optionalPickup:true,run(){collected.add(i);save();morning.say('Eyes Above · '+inventory().length+'/'+TOTAL.length+' modules recovered. '+SALVAGE[i].parts.join(' · '),6);const a=morning.sound;a.tone(660,a.now+.02,.2,.035);a.tone(880,a.now+.18,.3,.025);}};
   });
   const css=document.createElement('style');css.textContent=`
     #desk-actions{position:fixed;z-index:6;left:12px;top:105px;display:grid;gap:5px;max-width:145px}

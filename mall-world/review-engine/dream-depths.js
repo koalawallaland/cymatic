@@ -128,7 +128,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
     for (let k = 0; k < 2; k++) for (let i = 0; i < 16; i++) { const t = t0 + k * 1.1 + i * .045; tone(i % 2 ? 1320 : 1100, t, .05, v, 'sine'); } };
   morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo' || riding || falling) return null; const w = where();
     const up = !w && dist(AT[0], AT[1] - .8) < 1.8 ? 'atrium' : !w && homeDoor.visible && dist(HOME[0], HOME[1] + 1.1) < 1.7 ? 'street' : '';
-    if (up) return { label: 'Call the elevator', run: () => { cabFrom = up; st.origin = up; save(); stillT = 0; chose = false; showFloor('1'); ding(); go(CAB[0], CAB[1] + .4, 0); } };
+    if (up) return { label: 'Call the elevator', chapterGate: up === 'street', run: () => { cabFrom = up; st.origin = up; save(); stillT = 0; chose = false; showFloor('1'); ding(); go(CAB[0], CAB[1] + .4, 0); } };
     if (w === 'cab' && dist(CAB[0] + 1, CAB[1] - .7) < 1.1) return { label: 'Press a floor', run: () => { chose = true; stillT = 0; st.loops++; save(); const n = ['3', '2', '1', '1', '1', '1 ', 'l'][Math.min(6, st.loops)]; showFloor(n);
       setTimeout(() => { chose = false; if (where() !== 'cab') return; ding(); morning.say(DEPTHS_COPY.loop[Math.min(2, st.loops - 1)], 6); if (cabFrom === 'lower') go(LX - 20, LZ, -Math.PI / 2); else surface(); }, 2300); } };
     if (w === 'lower') { if (dist(LX - 21, LZ) < 1.7) return { label: 'Call the elevator', run: () => { ding(); flash('#fff0d8'); surface(); } };

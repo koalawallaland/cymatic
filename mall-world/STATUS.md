@@ -3,6 +3,12 @@
 Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Chapter I route and map recovery · 2026-12-06
+
+- The amber street elevator takes priority over an overlapping optional salvage pickup once the chapter objective points there. The pickup is still available around the edge of the door's reach.
+- Concourse map loading accepts the current array of known rooms. Missing, malformed or differently shaped data falls back to an empty optional map. No other save is rewritten. The map is written again only when a room is discovered.
+- Applied the targeted advice from Game Dev Agent Skills (save validation and action prompts), not the full framework. Browser regression: `mall-world/tests/chapter_route.py` checks both source-audit failures and preserves existing progress. The 8-bit teaser keeps its intended cutoff.
+
 ## The Concourse and pool flowers · 2026-12-06 (Claude, at KT's request)
 - New destination **The Plaza · Concourse Escalator** (708, -230): a granite plaza with an open escalator pit, striped tile walls and green-lit doors at the foot. "Ride the escalator down" fades you to the level below (`review-engine/dream-concourse.js`).
 - Below: Escalator Bay, Lower Concourse (north and south, shuttered shops), Food Court, Service Corridor (EMPLOYEES ONLY), Ramp to P2, and P2, which is yellow backrooms, not parking. Every room is one entry in `ROOMS`; walls, doorways, the YOU ARE HERE board and the minimap are generated from it. Rooms fill in on the minimap as you walk them (saved in `mw-concourse-v1`). A gap in P2's far wall leads to `../backrooms/level-zero/`.
