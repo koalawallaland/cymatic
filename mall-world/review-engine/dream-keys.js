@@ -24,10 +24,11 @@ export function mountKeys({ morning, player, mobile }) {
       const want = lock.seq, got = played.slice(-want.length); if (got.length === want.length && got.every((n, k) => n === want[k])) { played.length = 0; lock.onOpen(); for (const [k, n] of want.entries()) morning.sound.tone(7.83 * n * 2, morning.sound.now + .5 + k * .12, 1.4, .04, 'sine'); } } };
   PADS.forEach((pad, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<b>${i + 1}</b>${Math.round(pad.hz)}`; b.style.setProperty('--k', ['#ffc2e0', '#ffd9a8', '#fff3a8', '#c8f2d8', '#b9e6ff', '#d9c8ff'][i]); b.setAttribute('aria-label', `Note ${i + 1}, ${Math.round(pad.hz)} hertz, ${pad.n} times the fundamental`); b.addEventListener('pointerdown', e => { e.preventDefault(); play(i); }); panel.append(b); });
   const toggle = () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); document.body.classList.toggle('keys-open', !panel.hidden); };
-  btn.onclick = toggle;
+  btn.onclick = () => { reopen = false; toggle(); };
   addEventListener('keydown', e => { if (e.repeat || document.querySelector('dialog[open]') || e.target.matches?.('input,textarea,select')) return;
     if (e.code === 'KeyK') toggle(); else if (!panel.hidden && /^Digit[1-6]$/.test(e.code)) play(+e.code.slice(5) - 1); });
-  const hide = () => { if (!panel.hidden) toggle(); }; addEventListener('mallworld:hush', hide);   // put the instrument away for title cards and when you leave a patch
+  const hide = () => { if (!panel.hidden) toggle(); }; let reopen = false;   // a title card puts the instrument away and gives it back after (playtest 6 Dec: LISTEN closed it mid-tuning)
+  addEventListener('mallworld:hush', e => { reopen = !!e.detail?.seq && !panel.hidden; hide(); }); addEventListener('mallworld:seq-end', () => { if (reopen && panel.hidden) toggle(); reopen = false; });   // put the instrument away for title cards and when you leave a patch
   return { hide,
     play, get open() { return !panel.hidden; }, show() { if (panel.hidden) toggle(); },
     addLock(lock) { locks.push(lock); return lock; },            // { at:[x,z], seq:[multiples], open:()=>bool, onOpen:()=>void, range?, hint? }

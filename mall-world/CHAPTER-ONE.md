@@ -36,6 +36,26 @@ The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT appro
 8. [ ] The dev build checked
 9. [ ] Release candidate shown to KT with known issues and test results; KT approves; tag `mall-world-v0.1`
 
+## Playtest 1 · 6 Dec (playtester agent, phone 390×844 and desktop 1440×900)
+
+No blockers: every beat is reachable at both sizes. Screenshots were taken in the session's workspace, not kept in the repo.
+
+**Confusing** (fix in this order)
+1. ~~Beat 4: the LISTEN title card put the instrument away on your first note and never gave it back.~~ **Fixed 6 Dec** (`tests/listen_card.py`).
+2. Beat 8: the payphone ring is sound only; on a muted phone nothing tells you. Fix per Astra: handset animation and the caption *A telephone is ringing nearby.* (gate item 2).
+3. Reloading mid-chapter starts you in the atrium while the objective points elsewhere, with nothing showing the way.
+4. In limbo, "Mission · Dew Engine 0/8", "◈ 0/3" and the "EYES ABOVE · 0/10" message compete with the one objective line, and the first two stay up on the lower floor, where nothing should tell you what to do.
+5. "Tag · KT" (stencil picker) is the only Use prompt in the elevator cab, exactly when the line says don't press anything; also at the front door and the payphone.
+6. The ▦▦▦ dialogue box from LISTEN sits mid-screen into the elevator ride. Check on a device; it hides itself after about 13 s.
+7. After Continue on the chapter card there is no objective at all.
+
+**Polish**
+- Phone: subtitles run under the Jump button; keyboard shortcut letters show on touch ("Use computer · O"); the camera fills with KT's hair in the cab and at the kerb.
+- Neon signs at dusk double letters ("LAUNDRRY"); "Oh. An exit." is white on a near-white floor; title-card subtitle overlaps "TAP / ANY KEY TO SKIP".
+- The morning objective doesn't move on after Boba and coffee; the desktop alert says "tap to dismiss".
+- The payphone reads as a navy box and the glowing patch as a flat lime disc.
+- For the art reviewer: the duvet print reads close to Unikko at a glance (STATUS says it's original).
+
 ## What stands between this and "Chapter I is done"
 
 1. **Nobody has played it start to finish on a real phone or Mac.** This is the biggest gap. Needs KT, about 15 minutes, headphones on. Claude sends the link and a one-screen checklist; KT reports what felt wrong.
