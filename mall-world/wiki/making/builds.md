@@ -14,7 +14,7 @@ Every version of Mall World that exists, which engine it runs on, and who can se
 | Build | Folder | Engine | State |
 |---|---|---|---|
 | Live game | `mall-world/` | `review-engine/` | Locked to visitors. Where the 3–5 Dec work went (STATUS) |
-| Beta | `mall-world-beta/` | its own copy of `review-engine/` | Locked. Carries the one path and the game-feel work (ONE-PATH). Not updated since the Dec 3 work; files to carry across are listed in STATUS |
+| Beta | `mall-world-beta/` | its own copy of `review-engine/` | Locked. Superseded 5 Dec: KT chose live `mall-world/` as the real build. Checked 7 Dec: nothing only the beta has, apart from an unused `roblox-assets/` folder of 21 PNGs. Retiring it is KT's call (decisions, 5 Dec; Loose ends sheet, 7 Dec) |
 | Classic | `mall-world/classic.html` | old `engine/` | Locked. The pixel look and Insanity bar KT preferred (CONTEXT) |
 | 8-bit preview | `mall-world/preview.html` | same files as live | **Public.** The morning and the event only, no saves, ends on a "More soon." card (STATUS, 3 Dec) |
 | Surface shelter | `mall-world-home/` | standalone | Locked; not wired into any build (STATUS, 2 Dec) |

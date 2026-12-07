@@ -39,10 +39,12 @@ button:focus-visible,label.file:focus-within{outline:2px solid var(--tiff);outli
       <button data-theme="bedroom" aria-pressed="true">purple bedroom</button>
       <button data-theme="sakura" aria-pressed="false">sakura train track</button>
       <button id="mic" aria-pressed="false">mic: off</button>
+      <button id="cam" aria-pressed="false">camera: off</button>
+      <button id="recenter" hidden>recenter</button>
       <label class="file">load 3D avatar (.vrm) <input type="file" id="vrm" accept=".vrm" hidden></label>
     </div>
   </div>
-  <p class="note">Mic audio stays in your browser; nothing is recorded or uploaded.</p>
+  <p class="note" id="note">Turn the camera on and KT follows your head, blinks when you blink and talks when you talk. Mic and camera stay in your browser; nothing is recorded or uploaded.</p>
 </main>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
@@ -50,7 +52,8 @@ import { mountStudioRoom3D } from "./room3d.js";
 const cv = document.getElementById("room");
 let room;
 try { room = await mountStudioRoom3D(cv, { theme: "bedroom", art: { open: new URL("../studio/art/kt-opal-open.webp", import.meta.url).href, blink: new URL("../studio/art/kt-opal-blink.webp", import.meta.url).href } }); }
-catch (e) { document.querySelector(".note").textContent = "This room needs WebGL, which this browser has turned off."; throw e; }
+catch (e) { document.getElementById("note").textContent = "This room needs WebGL, which this browser has turned off."; throw e; }
+window.studioRoom = room; // handle for other scripts (setPose, useCamera)
 const themeBtns = document.querySelectorAll("[data-theme]");
 themeBtns.forEach(b => b.addEventListener("click", () => {
   room.setTheme(b.dataset.theme);
@@ -61,8 +64,17 @@ mic.addEventListener("click", () => {
   if (mic.getAttribute("aria-pressed") === "true") { room.stopMic(); mic.setAttribute("aria-pressed", "false"); mic.textContent = "mic: off"; return; }
   room.useMic().then(() => { mic.setAttribute("aria-pressed", "true"); mic.textContent = "mic: on"; }).catch(() => { mic.textContent = "mic blocked"; });
 });
+const cam = document.getElementById("cam"), recenter = document.getElementById("recenter"), note = document.getElementById("note");
+cam.addEventListener("click", async () => {
+  if (cam.getAttribute("aria-pressed") === "true") { room.stopCamera(); cam.setAttribute("aria-pressed", "false"); cam.textContent = "camera: off"; recenter.hidden = true; return; }
+  cam.textContent = "camera: starting…"; cam.disabled = true;
+  try { await room.useCamera(); cam.setAttribute("aria-pressed", "true"); cam.textContent = "camera: on"; recenter.hidden = false; note.textContent = "Look straight at the screen, then press recenter if she sits crooked."; }
+  catch (e) { cam.textContent = "camera: off"; note.textContent = e && e.name === "NotAllowedError" ? "Camera permission was blocked. Allow it in the browser's site settings and try again." : "Motion capture couldn't start: " + (e && e.message ? e.message : "unknown error"); }
+  cam.disabled = false;
+});
+recenter.addEventListener("click", () => room.calibrate());
 document.getElementById("vrm").addEventListener("change", e => {
-  const f = e.target.files[0]; if (f) room.loadVRM(f).catch(() => { document.querySelector(".note").textContent = "Couldn't read that file. It needs to be a .vrm."; });
+  const f = e.target.files[0]; if (f) room.loadVRM(f).catch(() => { document.getElementById("note").textContent = "Couldn't read that file. It needs to be a .vrm."; });
 });
 </script>
 </body>

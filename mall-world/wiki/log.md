@@ -40,5 +40,17 @@ KT sent screenshots of social posts. Traced each to its original source in raw/;
 ## [2026-12-06] ingest | KT's answers on the 6 Dec references
 Plasma globe: KT's avatar instead of the GIF. Devotional images: aesthetic only, Jiufen-like. Updated sources summary, ideas, questions (item 13 answered), index; docs/decisions.md.
 
+## [2026-12-06] ingest | docs/progress.md, docs/decisions.md, docs/issues.md
+Feynman Studio added as a standalone desk notebook outside the frozen Chapter I path. KT clarified that Taiwanese/Chinese dreamcore is foundational for Mall World itself; the studio borrows that visual language rather than defining its scope.
+
+## [2026-12-07] ingest | beta check
+docs/ changed: the 5 Dec build decision recorded, beta checked. Answered questions.md #1; updated making/builds. No new clashes.
+
+## [2026-12-07] ingest | drones-first proposal
+CHAPTER-ONE and docs/progress changed: Astra's proposal recorded, not adopted. Added questions 7–9 and the Hauler/Jammer idea. Clash with the 6 Dec one-path decision noted as question 7.
+
+## [2026-12-07] ingest | drones first adopted
+docs/decisions and CHAPTER-ONE changed: KT adopted drones-first, the drone-led descent and the broadcast's return. Questions 7–9 answered.
+
 ## [2026-12-06] ingest | docs/progress.md
 Added tools/vibevoice for free local voice lines (VibeVoice-Realtime-0.5B); speech only.

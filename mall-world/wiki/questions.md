@@ -11,7 +11,7 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 
 ## Sources that disagree
 
-1. **Which build is the working build?** On 2 Dec the beta was named the working build and live `mall-world/` was "behind on purpose" (ONE-PATH; STATUS; CONTEXT). From 3 to 5 Dec nearly all new work (street, lobby, Boba, chores, Zeptoverse, stencils, toolchain) went into live `mall-world/`, and the beta was not updated (STATUS). Is live `mall-world/` now the working build, and is the beta retired? See [builds](making/builds.md).
+1. *(Answered 5 Dec: live `mall-world/` is the real build; see [builds](making/builds.md).)*
 2. **Selene.** The Zeptoverse archive (3 Dec) calls Selene KT's future self; the refuge entry the same day says the game never identifies her; KT's decision of 4 Dec keeps Selene out for now (STATUS; decisions). Should the archive's SELENE owner line stay in the game while she is on hold? See [allies and voices](world/allies-and-voices.md).
 3. **SEER, the W4TCHERS and HALCYON-9.** CONTEXT (2 Dec) calls SEER the surveillance company. In Roblox SEER is a predictor inside the HALCYON-9 annex (STATUS). On 4 Dec the enemy surveillance became the W4TCHERS (decisions). Is SEER HALCYON-9's product, the company behind the W4TCHERS, or something retired? See [watchers](world/watchers.md).
 4. **The path versus the later chapters.** "After the path, not before: the workshop, the tooth, Chamber 019, the cyberdeck" (STATUS, 2 Dec), yet the live game's powered chapter already has the card, the Spiritoscope parts, the tone-locked door, the workshop, the tooth key, door 019 and Chamber 019 (playthrough test). Are those kept as they are, hidden, or folded into the path? See [story](world/story.md).
@@ -32,3 +32,9 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 13. The canon docs `after-closing-watchers.md` and `after-closing-sources.md`, and the reference doc `mall-world-reference-kt-walk-footage-2026-12-03.md` and the Astra consult of 3 Dec, live in the Claude Mall World Project, which this wiki can't read. Paste or export them into `raw/` and they'll be ingested.
 14. Astra's files (Mall-World-Review.html, the Nov 14 zip, 39 reference images, character sheets) are in her ChatGPT projects (STATUS). A list or export from Astra into `raw/` would let the wiki cover them.
 15. Almost nothing has been played on a real phone or heard by a person (STATUS, throughout). Not a question, but the biggest unknown in the project.
+
+## Drones first (Astra, 7 Dec)
+
+7. *(Answered 7 Dec: yes, see decisions.)* **Should Chapter I become drones first?** Morning → salvage → assembly → first flight → the Event → emergency power → second flight → the drone finds the way down → After Closing, with tuning, the HHKB and cymatics optional. It reverses the 6 Dec one-path order (decisions). See [CHAPTER-ONE.md](../CHAPTER-ONE.md).
+8. *(Answered 7 Dec: yes.)* **The descent trigger.** Astra proposes the drone discovers the entrance and loses its connection during the descent. Yes or no?
+9. *(Answered 7 Dec: bring it back; restored.)* **The Eyes Above broadcast** (4c204da) was removed an hour after it went in (599d94b). Leave it out, or bring it back?
