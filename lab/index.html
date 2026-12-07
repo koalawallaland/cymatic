@@ -21,7 +21,7 @@
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Modak&family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Modak&family=Zen+Maru+Gothic:wght@500;700;900&family=Dela+Gothic+One&family=Nunito:wght@400;600;700;800;900&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap">
 <style>
 /* Layout: one full-bleed WebGL stage. The prompt floats on top, the tools sit under the thumb. */
 :root{
@@ -237,8 +237,8 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
 <div id="ui">
   <header class="top"><nav class="lab-nav" aria-label="Lab navigation"><a href="../home.html">← My desk</a><button type="button" data-action="room" disabled>Lab room</button><button type="button" data-action="cast" disabled>Make a keycap →</button><button type="button" data-help-open>Help</button><button type="button" data-printer-open>Printer · January</button></nav>
     <div class="brand">
-      <h1>Mini Resin Lab</h1>
-      <ol class="steps" id="steps"><li>Mix</li><li>Pour</li><li>Cure</li><li>Reveal</li></ol>
+      <div class="brand-title"><h1>Mini Resin Lab</h1><p class="zh brand-zh" lang="zh-Hant-TW">迷你樹脂實驗室</p></div>
+      <ol class="steps" id="steps"><li>Mix <span class="zh" lang="zh-Hant-TW">調和</span></li><li>Pour <span class="zh" lang="zh-Hant-TW">倒模</span></li><li>Cure <span class="zh" lang="zh-Hant-TW">固化</span></li><li>Reveal <span class="zh" lang="zh-Hant-TW">脫模</span></li></ol>
     </div>
     <p id="prompt" aria-live="polite"></p>
   </header>
@@ -277,6 +277,121 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
     </div>
   </footer>
 </div>
+
+<div id="entry" aria-label="Outside the Mini Resin Lab">
+  <div class="e-view" aria-hidden="true">
+    <div class="e-world">
+      <div class="e-floor"><i class="e-pool"></i></div>
+      <div class="e-ceil"><i style="top:300px"></i><i style="top:900px"></i><i style="top:1500px"></i><i style="top:2100px"></i><i style="top:2560px"></i></div>
+      <div class="e-wall e-l">
+        <b class="e-poster e-p1"><span class="zh">鍵帽翻模</span><em>KEYCAP<br>CASTING</em><small>每日 · daily</small></b>
+        <b class="e-poster e-p2"><span>✧</span><em>RESIN<br>CLASS</em><small class="zh">週三晚上</small></b>
+        <b class="e-box"></b>
+      </div>
+      <div class="e-wall e-r">
+        <b class="e-poster e-p3"><span class="zh">樹脂</span><em>mix · pour<br>cure · reveal</em></b>
+        <b class="e-vend"><i></i><i></i><i></i><i></i><i></i><i></i><small class="zh">飲料</small></b>
+        <b class="e-poster e-p4"><span>ฅ^•ﻌ•^ฅ</span><em>lab cat<br>on duty</em></b>
+      </div>
+      <div class="e-end">
+        <div class="e-fascia"><span class="zh">迷你樹脂實驗室</span><b>MINI RESIN LAB</b></div>
+        <i class="e-lantern e-ll"></i><i class="e-lantern e-lr"></i>
+        <div class="e-win e-wl"><p class="e-stk" style="--n:#ff2f9e">樹脂 (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</p><div class="e-shelf"><i style="--c:#ffb6d9"></i><i style="--c:#c7a8ff"></i><i style="--c:#9fe3ff"></i><i style="--c:#e6f98d"></i></div></div>
+        <div class="e-win e-wr"><p class="e-stk" style="--n:#22c6e6">ʕ•ᴥ•ʔ⌨ 鍵帽</p><div class="e-shelf"><i style="--c:#ffd27a"></i><i style="--c:#ff9fb0"></i><i style="--c:#b6f0d8"></i><i style="--c:#d9c4ff"></i></div></div>
+        <div class="e-door">
+          <i class="e-glow"></i>
+          <i class="e-pane e-pl"><span class="e-open zh">營業中</span></i>
+          <i class="e-pane e-pr"><span class="e-dot">樹</span></i>
+          <i class="e-noren"><span class="zh">樹</span><span class="zh">脂</span></i>
+        </div>
+        <p class="e-enter">(っ˘ω˘ς) ENTER<small><span class="zh">入口</span> · THE LAB</small></p>
+      </div>
+    </div>
+    <i class="e-haze"></i><i class="e-scan"></i><i class="e-flash"></i>
+  </div>
+  <a class="e-desk" href="../home.html">← My desk</a>
+  <button type="button" class="e-go">Walk in <span class="zh">走進去</span> →</button>
+</div>
+<style id="entry-style">
+/* The way in: an after-hours tiled passage (Taiwanese dreamcore: jade tubes, lantern warmth, CRT softness)
+   ending at the lab's little shopfront. Tap and you walk down it; the doors slide open and you step inside. */
+#entry{position:fixed;inset:0;z-index:80;overflow:hidden;background:#fbe3f3;cursor:pointer;transition:opacity .7s ease}
+#entry.gone{opacity:0;pointer-events:none}
+.e-view{position:absolute;inset:0;perspective:800px;perspective-origin:50% 48%;overflow:hidden}
+.e-world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(500px)}
+.e-world>div{position:absolute;backface-visibility:visible}
+.e-floor{width:1000px;height:2800px;left:-500px;top:-1400px;transform:translate3d(0,320px,-800px) rotateX(90deg);
+  background:radial-gradient(40% 18% at 50% 0%,#fff8,transparent 70%),
+    repeating-linear-gradient(90deg,#fff9 0 3px,transparent 3px 100px),repeating-linear-gradient(0deg,#fff9 0 3px,transparent 3px 100px),
+    linear-gradient(0deg,#f6d3ea,#e9dcff 60%,#fde9f5)}
+.e-pool{position:absolute;left:30%;right:30%;top:0;height:900px;background:radial-gradient(50% 60% at 50% 0%,#fff6c8cc,transparent 70%)}
+.e-ceil{width:1000px;height:2800px;left:-500px;top:-1400px;transform:translate3d(0,-320px,-800px) rotateX(-90deg);background:linear-gradient(0deg,#f4ecff,#fdf6ff)}
+.e-ceil i{position:absolute;left:41%;width:18%;height:22px;border-radius:11px;background:#f2fff9;box-shadow:0 0 30px 10px #c9ffe8,0 0 90px 30px #c9ffe866}
+.e-wall{width:2800px;height:640px;left:-1400px;top:-320px;
+  background:linear-gradient(0deg,transparent 0 37%,#fff 37% 38.5%,transparent 38.5%),
+    repeating-linear-gradient(90deg,#ffffffb0 0 2px,transparent 2px 34px),repeating-linear-gradient(0deg,#ffffffb0 0 2px,transparent 2px 34px),
+    linear-gradient(0deg,#c9f1df 0 37%,#fff4ea 37%)}
+.e-l{transform:translate3d(-500px,0,-800px) rotateY(90deg)}
+.e-r{transform:translate3d(500px,0,-800px) rotateY(-90deg)}
+.e-poster{position:absolute;top:120px;width:150px;height:210px;padding:14px;border:6px solid #fff;border-radius:10px;box-shadow:0 10px 20px -8px #b07ccf77;
+  display:flex;flex-direction:column;justify-content:space-between;font:900 20px/1 "Dela Gothic One","Zen Maru Gothic",sans-serif;color:#3d2b52}
+.e-poster em{font-style:normal;font-size:22px;line-height:1.05}
+.e-poster small{font:800 13px Nunito,sans-serif}
+.e-poster span{font-size:28px}
+.e-p1{left:1700px;background:linear-gradient(160deg,#ffd3ea,#ffb3d6);transform:rotate(-2deg)}
+.e-p2{left:900px;background:linear-gradient(160deg,#e6f98d,#c9f5e3);transform:rotate(1.5deg)}
+.e-p3{left:1000px;background:linear-gradient(160deg,#d9c4ff,#bfe2ff);transform:rotate(2deg)}
+.e-p4{left:2150px;background:linear-gradient(160deg,#fff3c4,#ffd3ea);transform:rotate(-1.5deg)}
+.e-box{position:absolute;left:2350px;top:90px;width:110px;height:140px;border-radius:8px;background:#eae6f2;border:4px solid #fff;box-shadow:inset 0 0 0 2px #d7cde6}
+.e-vend{position:absolute;left:1500px;top:150px;width:200px;height:490px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,#ff9fc4,#ff7eb6);border:6px solid #fff;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:26px 18px 210px;box-shadow:0 0 40px #ff7eb655}
+.e-vend i{border-radius:10px;background:linear-gradient(180deg,#fff,#d6f6ff)}
+.e-vend small{position:absolute;bottom:150px;left:0;right:0;text-align:center;font:700 24px "LXGW WenKai TC",serif;color:#fff}
+.e-end{width:1000px;height:640px;left:-500px;top:-320px;transform:translateZ(-2200px);
+  background:repeating-linear-gradient(90deg,#ffffffb0 0 2px,transparent 2px 34px),repeating-linear-gradient(0deg,#ffffffb0 0 2px,transparent 2px 34px),linear-gradient(0deg,#c9f1df 0 37%,#fff4ea 37%)}
+.e-fascia{position:absolute;left:140px;right:140px;top:46px;height:96px;border-radius:18px;background:#fffdf8;border:6px solid #fff;box-shadow:0 12px 30px -10px #ff5a6e66,0 0 0 2px #f8cfd6;
+  display:flex;align-items:center;justify-content:center;gap:22px}
+.e-fascia span{font:700 38px "LXGW WenKai TC","Noto Sans TC",serif;color:#e0405a;letter-spacing:.08em}
+.e-fascia b{font:400 30px "Dela Gothic One",sans-serif;color:#3d2b52;letter-spacing:.02em}
+.e-lantern{position:absolute;top:40px;width:54px;height:76px;border-radius:46%;background:radial-gradient(60% 50% at 50% 45%,#ffd0a0,#ff5a6e 70%,#d8344a);box-shadow:0 0 30px #ff5a6eaa}
+.e-lantern::before,.e-lantern::after{content:"";position:absolute;left:30%;right:30%;height:8px;background:#7a3b2e;border-radius:3px}
+.e-lantern::before{top:-5px}.e-lantern::after{bottom:-5px}
+.e-ll{left:62px}.e-lr{right:62px}
+.e-win{position:absolute;top:200px;width:230px;height:250px;border:8px solid #fff;border-radius:16px;background:linear-gradient(180deg,#fff6c8,#ffd3ea 60%,#e7dcff);box-shadow:inset 0 0 40px #fff,0 10px 30px -14px #b07ccf}
+.e-wl{left:60px}.e-wr{right:60px}
+.e-stk{margin:26px 12px 0;padding:8px 10px;border-radius:14px;background:#ffffffd9;text-align:center;font:900 19px/1.1 "Zen Maru Gothic",sans-serif;
+  color:color-mix(in srgb,var(--n) 60%,#3d2b52);text-shadow:0 0 12px color-mix(in srgb,var(--n) 50%,transparent);white-space:nowrap}
+.e-shelf{position:absolute;left:14px;right:14px;bottom:30px;display:flex;justify-content:space-around;padding-bottom:8px;border-bottom:6px solid #fff}
+.e-shelf i{width:34px;height:30px;border-radius:7px;background:var(--c);box-shadow:inset 0 -6px 0 #0001,0 0 12px var(--c)}
+.e-door{position:absolute;left:340px;width:320px;top:250px;height:390px;border:10px solid #fff;border-bottom:0;border-radius:14px 14px 0 0;overflow:hidden;background:#fff}
+.e-glow{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 40%,#fff,#fff6c8 40%,#ffd3ea 80%)}
+.e-pane{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(160deg,#ffffffd0,#f3e4ffd0 45%,#ffd3eacc);border:4px solid #fff;transition:transform 1s cubic-bezier(.6,.02,.2,1);
+  display:flex;align-items:center;justify-content:center}
+.e-pl{left:0}.e-pr{right:0}
+.e-open{padding:6px 10px;border-radius:8px;background:#e0405a;color:#fff;font-size:22px;font-weight:700;transform:rotate(-3deg)}
+.e-dot{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#c2408a;font:700 30px "LXGW WenKai TC",serif;box-shadow:0 0 0 4px #ffd3ea}
+.e-noren{position:absolute;left:0;right:0;top:0;height:96px;display:flex;gap:6px;transition:transform 1s cubic-bezier(.6,.02,.2,1)}
+.e-noren span{flex:1;display:grid;place-items:center;background:linear-gradient(180deg,#b58cf0,#8f6fe0);color:#fff;font-size:34px;border-radius:0 0 10px 10px}
+.e-enter{position:absolute;left:50%;top:172px;transform:translateX(-50%);margin:0;padding:6px 18px;border-radius:18px;background:#fff;color:#e0405a;
+  font:900 30px/1.05 "Zen Maru Gothic",sans-serif;text-align:center;white-space:nowrap;text-shadow:0 0 12px #ff5a6e55;box-shadow:0 5px 0 #f6b3bf,0 14px 30px -14px #ff5a6e;
+  display:flex;flex-direction:column;align-items:center;animation:eFlick 4s steps(1) infinite}
+.e-enter small{font:800 11px/1.2 Nunito,sans-serif;letter-spacing:.2em;color:#c2408a}
+@keyframes eFlick{0%,92%,100%{opacity:1}93%{opacity:.55}95%{opacity:1}96%{opacity:.7}}
+#entry.open .e-pl{transform:translateX(-100%)}#entry.open .e-pr{transform:translateX(100%)}#entry.open .e-noren{transform:translateY(-100%)}
+.e-haze{position:absolute;inset:0;pointer-events:none;background:radial-gradient(26% 26% at 50% 48%,#fff8,transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 55%,#f3c6e399)}
+.e-scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3px)}
+.e-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 60% at 50% 50%,#fff,#fff6e8);opacity:0;transition:opacity .45s ease}
+#entry.through .e-flash{opacity:1}
+.e-desk,.e-go{position:absolute;z-index:2;font:800 14px/1.1 Nunito,"Noto Sans TC",sans-serif;color:#3d2b52;text-decoration:none;border-radius:999px;border:2px solid #efd3ec;background:#fff;box-shadow:0 3px 0 #f3d4ea}
+.e-desk{left:14px;top:14px;padding:9px 14px}
+.e-go{left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:52px;white-space:nowrap;padding:12px 26px;font-size:17px;cursor:pointer;
+  background:linear-gradient(180deg,#f9ffd6,#e6f98d);border-color:#c8dc63;color:#2b3410;box-shadow:0 5px 0 #c8dc63,0 18px 30px -14px #9fb84a;animation:eNudge 2.4s ease-in-out infinite}
+.e-go .zh{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-weight:700;margin-inline:4px;color:#5a6b1d}
+.e-go:focus-visible,.e-desk:focus-visible{outline:3px solid #3d9cf5;outline-offset:3px}
+@keyframes eNudge{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}
+#entry.going .e-go,#entry.going .e-desk{opacity:0;pointer-events:none;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){.e-go,.e-enter{animation:none}.e-pane,.e-noren{transition:none}}
+</style>
 
 <script src="../keysound.js"></script>
 <script>
@@ -328,6 +443,15 @@ float micaW(vec3 w){w=pow(max(w,vec3(1e-4)),vec3(1.7));float s=w.x+w.y+w.z;retur
 vec3 halftone(vec2 fc,vec3 c,float cell){vec3 o;mat2 m=mat2(.707,-.707,.707,.707);
  for(int i=0;i<3;i++){vec2 q=m*(fc+vec2(float(i-1)*cell*.11,0.))/cell;float d=length(fract(q)-.5);o[i]=smoothstep(.72*sqrt(max(c[i],0.)),.72*sqrt(max(c[i],0.))-.1,d);}return o;}
 float sdR(vec2 p,float b,float r){vec2 d=abs(p)-vec2(b-r);return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+
+/* dream sky: sakura pink into lilac, baby blue and cream, with two soft glows */
+vec3 dream(vec2 p,float t){float y=clamp(.5-p.y*.75,0.,1.);
+ vec3 a=vec3(.992,.906,.953),b=vec3(.937,.894,1.),c=vec3(.871,.941,1.),d=vec3(1.,.957,.878);
+ vec3 col=y<.33?mix(a,b,y/.33):(y<.66?mix(b,c,(y-.33)/.33):mix(c,d,(y-.66)/.34));
+ col+=vec3(1.,.96,.78)*.2*exp(-5.*length(p-vec2(.55,.38+.02*sin(t*.3))));
+ col+=vec3(1.,.83,.92)*.16*exp(-4.*length(p-vec2(-.6,.12)));
+ col+=.02*sin(p.x*3.+p.y*2.+t*.25)*vec3(.6,.4,1.);
+ return col;}
 `;
 const FS_MIX=COMMON+`
 uniform float uA,uB,uStir,uSpin,uBloom,uFed,uBurst;out vec4 o;
@@ -336,8 +460,7 @@ void main(){
  vec2 p=(gl_FragCoord.xy-.5*uRes)/m-vec2(0.,.04);
  float R=.36,r=length(p);
  float k=smoothstep(.0,1.,uStir);
- vec3 bg=trip(p*(1.-.25*k),uT,k);
- bg=mix(vec3(.05,.02,.12),bg,.34+.62*k);
+ vec3 bg=mix(dream(p,uT),trip(p*(1.-.25*k),uT,k),.16*k);
  bg+=stars(p+vec2(0.,uT*.006),uT,11.)*(.5+k)*film(p.x+p.y+uT*.02)+stars(p*1.4,uT*.8,23.)*.7;
  bg*=1.-.45*smoothstep(R,R*2.4,r)*(1.-k);
  /* two pools that meet in the cup */
@@ -381,8 +504,8 @@ void main(){
  q.y-=uPeel*1.35;q/=(1.+uPeel*.55);
  q=q/(1.+dot(uTilt,q)*.2);
  float body=sdR(q,1.,.2),cav=sdR(q,.74,.2);
- vec3 bg=trip(q*.7,uT,.55)*.5+vec3(.02,.01,.05);
- bg=mix(bg,halftone(gl_FragCoord.xy,bg,min(uRes.x,uRes.y)/78.),.34);
+ vec3 bg=dream(q*.8,uT);
+ bg=mix(bg,halftone(gl_FragCoord.xy,bg,min(uRes.x,uRes.y)/78.),.06);
  bg+=stars(q+vec2(0.,uT*.01),uT,4.5)*.8*film(q.x+uT*.03);
  float sh=smoothstep(.2,-.02,body-vec2(.03,-.05).y);
  bg*=1.-.55*sh;
@@ -533,10 +656,9 @@ void main(){
 const FS_BG=COMMON+`
 uniform float uBurst;out vec4 o;
 void main(){vec2 p=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);
- vec3 c=trip(p*.8,uT,.8)*.55+vec3(.03,.01,.07);
- c*=1.-.5*length(p);
- c=mix(c,halftone(gl_FragCoord.xy,c,min(uRes.x,uRes.y)/78.),.34);
- c+=stars(p,uT,9.)*film(p.x-p.y+uT*.03)+stars(p*1.3,uT*.7,19.)*.8;
+ vec3 c=dream(p,uT);
+ c=mix(c,halftone(gl_FragCoord.xy,c,min(uRes.x,uRes.y)/78.),.06);
+ c+=(stars(p,uT,9.)*film(p.x-p.y+uT*.03)+stars(p*1.3,uT*.7,19.)*.8)*.35;
  float r=length(p),sr=(1.-uBurst)*1.6,ang=atan(p.y,p.x);
  c+=exp(-abs(r-sr)*14.)*uBurst*(film(r*2.+ang*.5)+.5);
  c+=uBurst*uBurst*pow(.5+.5*sin(ang*12.+uT*.2),12.)*exp(-r*1.6)*film(ang*.3);
@@ -558,15 +680,15 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes;
 const FS_ROOM=COMMON+`
 out vec4 o;
 void main(){vec2 p=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);
- vec3 c=vec3(.016,.012,.04);
+ vec3 c=dream(p,uT);
  float f=fbm(p*1.6+vec2(uT*.03,-uT*.015));
- c+=vec3(.62,.05,.4)*pow(f,2.)*smoothstep(1.3,.1,length(p-vec2(-.4,.45)));
- c+=vec3(.0,.38,.55)*pow(fbm(p*2.1-uT*.02+5.),2.2)*smoothstep(1.3,.1,length(p-vec2(.45,.2)));
- c+=vec3(.5,.1,.02)*pow(fbm(p*1.3+uT*.015+11.),2.5)*smoothstep(1.,.1,length(p));
+ c=mix(c,vec3(1.,.84,.93),.55*pow(f,2.)*smoothstep(1.3,.1,length(p-vec2(-.4,.45))));
+ c=mix(c,vec3(.8,.92,1.),.55*pow(fbm(p*2.1-uT*.02+5.),2.2)*smoothstep(1.3,.1,length(p-vec2(.45,.2))));
+ c=mix(c,vec3(1.,.95,.82),.4*pow(fbm(p*1.3+uT*.015+11.),2.5)*smoothstep(1.,.1,length(p)));
  vec2 rp=vec2(p.x*64.+p.y*6.,p.y*4.+uT*3.1);float id=floor(rp.x);
  float rn=step(.84,hash(vec2(id,1.)))*smoothstep(.0,.92,fract(rp.y+hash(vec2(id,2.))*9.))*smoothstep(.5,.3,abs(fract(rp.x)-.5));
- c+=rn*.2*vec3(.72,.88,1.);
- c=mix(c,halftone(gl_FragCoord.xy,c*1.8,min(uRes.x,uRes.y)/90.)*.55,.13);
+ c=mix(c,vec3(.8,.72,.98),rn*.32);
+ c=mix(c,halftone(gl_FragCoord.xy,c,min(uRes.x,uRes.y)/90.),.05);
  o=vec4(c,1.);}`;
 const FS_TEX=`#version 300 es
 precision highp float;uniform sampler2D uTex;uniform vec2 uRes;out vec4 o;
@@ -1144,7 +1266,7 @@ function buildBoard(){const box=$('keys');box.textContent='';box.className=KB.ty
     const c=document.createElement('button');c.type='button';c.className='cap';c.dataset.w=q.w;c.dataset.h=q.h;c.dataset.k=q.k;c.dataset.role=ACC.has(q.k)?'x':MOD.has(q.k)||q.k===''?'m':'a';if(q.k==='')c.dataset.role=KB.type==='topre'?'a':'m';c.dataset.dx=q.x+q.y;
     c.textContent=(q.k.length>3&&KB.type==='mx')?q.k.slice(0,3):q.k;c.setAttribute('aria-label',(q.k||'Space')+' keycap');so.appendChild(c);box.appendChild(so)});
   applySet(false);renderTray()}
-function sizeBoard(){const box=$('keys'),L=box._L;if(!L)return;const bd=$('board'),wd=bd.parentElement.clientWidth-12;let u=wd/L.w,fit=false;if(S.stage==='room'&&!$('tRoom').hidden&&matchMedia('(min-width:700px)').matches){const top=document.querySelector('header.top').getBoundingClientRect().bottom,rest=$('tRoom').getBoundingClientRect().height-box.getBoundingClientRect().height,pad=parseFloat(getComputedStyle($('ui')).paddingBottom)||14,wall=100,avail=innerHeight-top-wall-rest-pad;if(avail<u*L.h){u=Math.max(avail/L.h,u*.55);fit=true}}box.style.setProperty('--u',u+'px');box.style.height=u*L.h+'px';bd.style.width=fit?(u*L.w+12)+'px':'';bd.style.marginInline=fit?'auto':''}
+function sizeBoard(){const box=$('keys'),L=box._L;if(!L)return;const bd=$('board'),wd=bd.parentElement.clientWidth-12;let u=wd/L.w,fit=false;if(S.stage==='room'&&!$('tRoom').hidden){const top=document.querySelector('header.top').getBoundingClientRect().bottom,rest=$('tRoom').getBoundingClientRect().height-box.getBoundingClientRect().height,pad=parseFloat(getComputedStyle($('ui')).paddingBottom)||14,wall=matchMedia('(min-width:700px)').matches?100:150,avail=innerHeight-top-wall-rest-pad;if(avail<u*L.h){u=Math.max(avail/L.h,u*.55);fit=true}}box.style.setProperty('--u',u+'px');box.style.height=u*L.h+'px';bd.style.width=fit?(u*L.w+12)+'px':'';bd.style.marginInline=fit?'auto':''}
 function applySet(wave=true){const t=curSet();document.querySelectorAll('#keys .cap,#tray .cap:not(.art)').forEach(c=>{if(c.classList.contains('art'))return;const r=c.dataset.role;
     c.style.setProperty('--d',wave?(c.dataset.dx*.022)+'s':'0s');c.style.setProperty('--cb',r==='x'?t.x:r==='m'?t.m:t.a);c.style.setProperty('--cl',r==='a'?t.l:t.lm)});
   $('note').textContent=(t.flag?'*I couldn\u2019t confirm this name as an official release. ':'')+(t.mine?'Your own pour. ':'')+'On-screen colors are approximate.'}
@@ -1186,6 +1308,30 @@ function goRoom(){S.stage='room';$('room').hidden=false;$('enter').hidden=false;
   if(!$('keys').firstChild){renderSets();buildBoard()}
   $('catBtn').hidden=false;catSay('');EV.cat='sit';requestAnimationFrame(layoutRoom);layoutRoom()}
 function shojiGo(fn){const s=$('shoji');s.hidden=false;void s.offsetWidth;s.classList.add('close');thockWood();setTimeout(()=>{fn();setTimeout(()=>{s.classList.remove('close');thockWood();setTimeout(()=>{s.hidden=true},560)},230)},CALM?120:520)}
+/* the way in: walk down the passage, the doors slide open, step into the workbench */
+function entrance(){const E=document.getElementById('entry');if(!E)return;
+  if(/^#(desk|lab|keyboard)$/.test(location.hash)){E.remove();return}
+  const reduce=CALM||matchMedia('(prefers-reduced-motion: reduce)').matches,W=E.querySelector('.e-world');let going=false;
+  const done=()=>{E.classList.add('gone');setTimeout(()=>E.remove(),750)};
+  const go=()=>{if(going)return;going=true;E.classList.add('going');
+    if(reduce){goLab();done();return}
+    const T=2400,t0=performance.now(),Z0=entryZ0(),Z1=2380;let steps=0;
+    const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+    const tick=now=>{const k=Math.min(1,(now-t0)/T),e=ease(k),walk=Math.sin(k*Math.PI);
+      W.style.transform='translateZ('+(Z0+(Z1-Z0)*e)+'px) translateY('+(Math.sin(k*T/1000*Math.PI*3.4)*5*walk)+'px)';
+      const st=Math.floor(k*T/1000*1.7);if(st>steps&&k<.9){steps=st;try{thockWood()}catch(_){}}
+      if(k>.66)E.classList.add('open');
+      if(k>.93&&!E.classList.contains('through')){E.classList.add('through');goLab()}
+      if(k<1)requestAnimationFrame(tick);else setTimeout(done,350)};
+    requestAnimationFrame(tick)};
+  E.addEventListener('click',e=>{if(!e.target.closest('a'))go()});
+  const key=e=>{if(!document.getElementById('entry')){removeEventListener('keydown',key,true);return}
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Tab')return;
+    e.stopPropagation();if(['Enter',' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();go()}};
+  addEventListener('keydown',key,true);
+  W.style.transform='translateZ('+entryZ0()+'px)'}
+function entryZ0(){return innerWidth<600?1150:innerWidth<1000?850:500}
 function thockWood(){const was=KB.type;KB.type='topre';thock(.45);KB.type=was}
 $('roomStart').onclick=()=>shojiGo(()=>{goLab();goFill()});$('enter').onclick=()=>shojiGo(goLab);$('toRoom').onclick=()=>shojiGo(goRoom);
 $('toKb').onclick=()=>{const c=COLORS,pk=S.lastPicks||[0,1,2],nm=$('capName').value.trim()||'My pour';
@@ -1393,7 +1539,7 @@ function frame(now){
   }
 if(capNext){const f=capNext;capNext=null;f()}}
 window.__lab={S,EV,KB,UFO,goPour,goRoom,goLab,goFill,get total(){return total},fill(pts,per){for(const[q,c]of pts){for(let i=0;i<per;i++){inject(q[0],q[1],.17,c);simStep(0,0)}}upload()},CAP,get simMs(){return simMs},stats:()=>{let c=0,m=0;for(let i=0;i<CELLS;i++){if(mask[i]){m++;if(cov[i]>.5)c++}}return{cov:c/m}}};
-syncPalette();drawWinStatic();goRoom();
+syncPalette();drawWinStatic();goRoom();entrance();
 requestAnimationFrame(frame);
 })();
 </script>
@@ -1546,4 +1692,110 @@ requestAnimationFrame(frame);
   if (location.hash === '#printer') { showStep(0); printer.showModal(); }
 })();
 </script>
+<style id="dream-skin">
+/* Dream skin: the lab in the spooky-action look (Taiwanese dreamcore kawaii).
+   COLOUR sakura pink and lilac haze into baby blue, plum ink, chartreuse kept for "go"
+   TYPE Dela Gothic One title, Zen Maru Gothic display, Nunito text, LXGW WenKai TC captions
+   SHAPE sticker cards with white rims, pill buttons that press down */
+:root{color-scheme:light;--void:#3d2b52;--milk:#3d2b52;--mute:#6e5f86;--glass:#ffffffe0;--glassS:#fff;--line:#efd3ec;--acid:#e6f98d;--plum:#efe4ff;
+  --body:Nunito,"Noto Sans TC","PingFang TC",system-ui,sans-serif;--display:"Zen Maru Gothic",Nunito,sans-serif;
+  --dream-pink:#ff7eb6;--dream-rose:#c2408a;--dream-mint:#7fdcb7}
+html,body{background:#fde7f3;color:#3d2b52}
+body{font-family:var(--body)}
+.zh{font-family:"LXGW WenKai TC","Noto Sans TC",serif;letter-spacing:.04em}
+
+/* title and steps */
+.brand{flex-wrap:wrap;align-items:flex-end;row-gap:7px}
+#steps{flex-wrap:nowrap;justify-content:flex-start;width:100%}
+.brand h1{font:400 clamp(23px,2.8vw,30px)/1.04 "Dela Gothic One","Zen Maru Gothic",sans-serif;color:transparent;
+  background:linear-gradient(180deg,#fff 0%,#ffe3f5 28%,#c4a2ff 46%,#5a3c9e 51%,#d6f6ff 57%,#ff9fd8 82%,#fff3c4 100%);background-size:100% 1.04em;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.2px #3e2266;paint-order:stroke fill;
+  filter:drop-shadow(-2px 0 0 #ff4fa3aa) drop-shadow(2px 0 0 #3fe0ffaa) drop-shadow(0 6px 14px #b07ccf55);animation:dreamShimmer 6s ease-in-out infinite alternate}
+@keyframes dreamShimmer{0%{background-position:0 -.08em}100%{background-position:0 .12em}}
+.brand-zh{margin:3px 0 0;font-size:clamp(12px,1.4vw,15px);line-height:1.2;color:var(--dream-rose)}
+.steps{gap:4px;font:800 10.5px/1 var(--body);flex-wrap:nowrap;letter-spacing:.01em;text-transform:none}
+.steps li{opacity:1;padding:4px 7px;white-space:nowrap;border-radius:999px;background:#ffffffc7;border:2px solid var(--line);color:var(--mute)}
+.steps li .zh{margin-left:3px;font-size:10px;color:var(--dream-rose)}
+.steps li.on{background:linear-gradient(180deg,#f2fffa,#c9f5e3);border-color:var(--dream-mint);color:#1f5a45;box-shadow:0 3px 0 var(--dream-mint)}
+
+/* top menu: pills like the spooky chapter bar */
+.lab-nav{gap:8px}
+.lab-nav a,.lab-nav button{min-height:36px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;color:#3d2b52;font:800 13px/1.1 var(--body);box-shadow:0 3px 0 #f3d4ea}
+.lab-nav a:hover,.lab-nav button:hover:not(:disabled){border-color:var(--dream-pink)}
+.lab-nav button[data-action="cast"]{background:linear-gradient(180deg,#f9ffd6,#e6f98d);border-color:#c8dc63;color:#2b3410;box-shadow:0 3px 0 #c8dc63}
+.lab-nav a:focus-visible,.lab-nav button:focus-visible{outline:3px solid #3d9cf5}
+@media(max-width:560px){.lab-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:2px 4px 6px}.lab-nav::-webkit-scrollbar{display:none}.lab-nav a,.lab-nav button{flex:none;font-size:12.5px;padding:6px 11px}}
+
+/* the speech card */
+#prompt{background:#ffffffeb;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:3px solid #fff;border-radius:24px 24px 24px 8px;
+  box-shadow:0 18px 40px -18px #c28bd088,0 0 0 1px var(--line);color:#3d2b52;font-family:var(--body);font-weight:600;line-height:1.5;padding:11px 16px}
+
+/* buttons in the tool panels */
+#ui .tools :where(button:not(.cap,.setc,.bottle,.chip,.swatch,#enter)),#nogl button{
+  font:800 15px/1.1 var(--body);color:#3d2b52;background:linear-gradient(180deg,#fff,#ffe8f4);border:2px solid #f6c3de;border-radius:999px;box-shadow:0 4px 0 #f3b6d6}
+#ui .tools button.go:not(#enter){background:linear-gradient(180deg,#f9ffd6,#e6f98d);border-color:#c8dc63;color:#2b3410;box-shadow:0 4px 0 #c8dc63}
+#ui .tools button[aria-pressed=true]:not(.setc){background:linear-gradient(180deg,#f2fffa,#c9f5e3);border-color:var(--dream-mint);box-shadow:0 4px 0 var(--dream-mint);color:#1f5a45}
+#ui .tools :where(button:not(.cap,.setc,.bottle,.chip,.swatch,#enter)):active{transform:translateY(3px);box-shadow:0 1px 0 #f3b6d6}
+.tools button:disabled{opacity:.5}
+
+/* keyboard view card (wide screens; phones stay edge to edge) */
+@media(min-width:700px){#tRoom{background:#ffffffbd;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:3px solid #fff;border-radius:32px;padding:14px 16px;box-shadow:0 18px 40px -18px #c28bd088,0 0 0 1px var(--line)}}
+#typed{background:#fff;border:2px solid var(--line);border-radius:999px;color:#7b52c8;text-shadow:none;font:600 13px/16px ui-monospace,Menlo,monospace;padding:4px 14px}
+#typed:empty::before{color:var(--mute);opacity:.8}
+#ui .kbtabs button{min-height:32px;padding:5px 12px;font-size:13px;white-space:nowrap}
+#ui .tools .kbtabs .sel{background:linear-gradient(180deg,#f2fffa,#c9f5e3);border-color:var(--dream-mint);box-shadow:0 3px 0 var(--dream-mint);color:#1f5a45}
+#ui .tools .kbtabs .mini{background:#fff;border-color:var(--line);box-shadow:0 3px 0 #f3d4ea}
+.setc{background:#fff;color:#3d2b52;border:2px solid var(--line);border-radius:999px;font:700 12px/1 var(--body);box-shadow:0 2px 0 #f3d4ea}
+.setc[aria-pressed=true]{background:linear-gradient(180deg,#f2fffa,#c9f5e3);border-color:var(--dream-mint);color:#1f5a45;font-weight:800}
+#note{color:var(--mute);opacity:1}
+#tray{background:#ffffffb3;border:2px dashed #e7c3e3;border-radius:16px}
+.lab-community-link,.lab-community-tip a{color:#3d2b52}
+.lab-community-link{width:max-content;max-width:100%;padding:9px 18px;border:2px solid var(--line);border-radius:999px;background:#fff;font:800 13px/1.3 var(--body);box-shadow:0 4px 0 #f3b6d6}
+.lab-community-tip{color:var(--mute)}
+.chips .chip,.swatch{border-color:#fff}
+.fillrow{color:#3d2b52;font-weight:700}
+.name{color:#3d2b52;font-weight:800}
+.name input{background:#fff;color:#3d2b52;border:2px solid var(--line);border-radius:14px}
+#loot{color:#3d2b52}
+
+/* phones: title on one line, steps as a compact row beneath, tighter tools */
+@media(max-width:559px){.brand{flex-wrap:wrap;align-items:baseline;row-gap:6px}.brand-title{display:flex;align-items:baseline;gap:8px}.brand-zh{margin:0}
+ .steps{justify-content:flex-start}.steps li .zh{display:none}
+ #prompt{font-size:15px;padding:9px 13px}
+ #ui .tools :where(button:not(.cap,.setc,.bottle,.chip,.swatch,#enter)){font-size:14px}
+ #ui #roomStart{min-height:44px}#ui .kbtabs button{padding:5px 10px;font-size:12.5px}
+ .lab-community-link{font-size:12px;padding:8px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* the wall: windows onto a pastel dusk, signs as lantern stickers */
+#wall{border-block:7px solid #fff;box-shadow:0 18px 40px -20px #b07ccf88}
+.pane,.pane:nth-child(1),.pane:nth-child(3){filter:none;border-inline:5px solid #fff;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#ffffffa8 calc(25% - 2px) 25%),
+    repeating-linear-gradient(0deg,transparent 0 calc(20% - 2px),#ffffffa8 calc(20% - 2px) 20%),
+    radial-gradient(55% 70% at 72% 28%,#fff6c8,transparent 70%),linear-gradient(180deg,#ffd3ea,#e7dcff 55%,#d7ecff)}
+.pane:nth-child(3){background-color:#def0ff}
+#shadowCat{fill:#b58cf0;opacity:.2;filter:blur(1px)}
+#room .neon{background:#ffffffe8;border:2px solid #fff;border-radius:18px;color:color-mix(in srgb,var(--n) 58%,#3d2b52);
+  text-shadow:0 0 14px color-mix(in srgb,var(--n) 50%,transparent);box-shadow:0 10px 24px -12px var(--n),0 0 0 1px var(--line)}
+#room .neon .han{border-color:color-mix(in srgb,var(--n) 35%,transparent)}
+#enter{background:#fff;border:2px solid #fff;border-radius:20px;color:#e0405a;text-shadow:0 0 12px #ff5a6e55;box-shadow:0 5px 0 #f6b3bf,0 14px 30px -14px #ff5a6e,0 0 0 1px #f8cfd6}
+#enter small{color:var(--dream-rose);text-shadow:none}
+#enter:hover{color:#c92d48}
+
+/* the shoji wipe between rooms */
+#shoji .door{background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#fff calc(25% - 3px) 25%),repeating-linear-gradient(0deg,transparent 0 calc(16.66% - 3px),#fff calc(16.66% - 3px) 16.66%),linear-gradient(135deg,#ffd3ea,#f3e4ff 50%,#def0ff);border-inline:7px solid #fff}
+
+/* little floating bits */
+#catSay,#spell{color:#3d2b52}
+#nogl{color:#3d2b52}
+
+/* dialogs: sticker cards */
+.lab-dialog{background:#fffafd;color:#3d2b52;border:3px solid #fff;border-radius:32px;box-shadow:0 30px 80px -24px #b07ccf99,0 0 0 1px var(--line);font-family:var(--body)}
+.lab-dialog::backdrop{background:#f3e4fbc7;backdrop-filter:blur(6px)}
+.lab-dialog h2{font:900 26px/1.15 var(--display)}
+.lab-dialog button:not(.dialog-close){font:800 15px/1.1 var(--body);border-radius:999px}
+.lab-dialog .dialog-close{color:#3d2b52;background:#fff;border:2px solid var(--line)}
+.lab-dialog .next{background:linear-gradient(180deg,#f9ffd6,#e6f98d);color:#2b3410;border:2px solid #c8dc63;box-shadow:0 4px 0 #c8dc63}
+.lab-dialog .secondary{color:#3d2b52;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 #f3d4ea}
+.lab-dialog .route,.lab-dialog a{color:var(--dream-rose)}
+</style>
 </body></html>
