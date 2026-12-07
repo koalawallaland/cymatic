@@ -1,6 +1,6 @@
 # Decisions (KT's calls — newest first)
 
-- 2026-12-07 · The resin lab wears the spooky-action page's look (pastel Taiwanese dreamcore kawaii), and visitors walk in through the passage entrance and arrive at the workbench.
+- 2026-12-07 · KT rejected the pastel dreamcore restyle and walk-in passage entrance for the resin lab (reverted). Ask her direction before re-theming the lab again.
 - 2026-12-05 · Live `mall-world/` is the real Mall World build, not `mall-world-beta/`; the beta isn't retired until it's checked for anything only it has (checked 7 Dec: nothing).
 - 2026-12-06 · Plasma-globe reference: use KT's own avatar dancing in front of the globe, not the GIF character from her story. Baba Balak Nath images are aesthetic only: a Jiufen-like lantern hillside street with that warm gold festival-light feel; no deity, temple or devotional text in the game.
 - 2026-12-06 · Chapter I stays ONE-PATH (morning → event → radio → patch → elevator → payphone), as Astra recommended. The five acts and the 10-item checklist are the product roadmap; Chapter I ships by the release gate in `mall-world/CHAPTER-ONE.md`. RF pet and Cherry Blossom archive come after Chapter I.
