@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {mountDroneBench} from './drone-bench.js?v=first-flight1';
-import {mountFirstFlight} from './dream-first-flight.js?v=lane2';
+import {mountDroneBench} from './drone-bench.js?v=scout1';
+import {mountFirstFlight} from './dream-first-flight.js?v=scout1';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 

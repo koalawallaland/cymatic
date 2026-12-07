@@ -1,3 +1,4 @@
+import {loadScout,disposeScout} from './scout-model.js?v=1';
 // Civilian scout assembly, a virtual game kit. No powered assembly or flight here.
 const groups = [
   ['Mechanical tray', ['Airframe','Motor set ×4','Propeller set ×4']],
@@ -168,7 +169,11 @@ function makeView(host, T, hooks) {
  cyl(driver,0,.389,0,.039,.197,aluminum,.75);
  cyl(driver,0,.267,0,.022,.09,aluminum,.75);
  driver.visible=false;hits.set(driver,()=>hooks.tighten());
- let disposed=false, data=null, raf=0;
+ let disposed=false, data=null, raf=0, scout=null;
+ loadScout(T,3.65).then(model=>{
+  if(disposed){disposeScout(model);return;}
+  scout=model;scout.position.y=.03;scout.rotation.y=Math.PI;scout.visible=false;scene.add(scout);
+ }).catch(()=>{});
  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const ray=new T.Raycaster(), pointer=new T.Vector2();
  let began;
@@ -202,7 +207,11 @@ function makeView(host, T, hooks) {
     lid.rotation.x=reduce?target:lid.rotation.x*.85+target*.15;
    });
    
-   ready.forEach((g,i)=>{g.visible=state.seated.includes(kit[i][0])||(fastening&&i===1);});
+   const finished=!!scout&&state.checked;
+   if(scout)scout.visible=finished;
+   if(finished)host.dataset.scoutModel='meshy';
+   else delete host.dataset.scoutModel;
+   ready.forEach((g,i)=>{g.visible=!finished&&(state.seated.includes(kit[i][0])||(fastening&&i===1));});
    driver.visible=fastening;
    const targetPad=pad[Math.min(secured,3)], theta=-secured*Math.PI*.52;
    const steer=reduce?1:.30;
@@ -230,7 +239,7 @@ function makeView(host, T, hooks) {
    disposed=true;cancelAnimationFrame(raf);observer.disconnect();
    dom.removeEventListener('pointerdown',down);dom.removeEventListener('pointerup',up);dom.remove();
    geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
-   renderer.dispose();renderer.forceContextLoss?.();
+   disposeScout(scout);renderer.dispose();renderer.forceContextLoss?.();
   }
  };
 }

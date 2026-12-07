@@ -7,18 +7,15 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=ARGS, executable_path=os.environ.get('CHROMIUM'))
         desktop = os.environ.get('DESKTOP')=='1'
-        ctx, pg, errors = await start(browser, "localStorage.setItem('mw-quiet','1')", desktop=desktop)
+        # Salvage and the lobby route are covered separately in quest_log.py.
+        # Seed only the three recovered boxes, not the bench or survey.
+        ctx, pg, errors = await start(browser, """
+          localStorage.setItem('mw-quiet','1');
+          if (!localStorage.getItem('mw-morning-sidequests-v1'))
+            localStorage.setItem('mw-morning-sidequests-v1',JSON.stringify({caches:[0,1,2]}));
+        """, desktop=desktop)
         await pg.click('#enter')
         await pg.wait_for_function("window.__t.player.locked")
-        await at(pg, 866, 4.3, 'Take Boba out')
-        await use(pg)
-        for x, label in [(870.1,'Mechanical tray'),(876.5,'Electronics recycling box'),(882.3,'Optics and radio tray')]:
-            await at(pg, x, 6.85, label)
-            await use(pg)
-        await pg.evaluate("__t.player.pos.set(885.5,1.6,7.5)")
-        await pg.wait_for_function("__t.morning.walkStage===2")
-        await at(pg, 866, 6.1, 'Head home')
-        await use(pg)
         await at(pg, 872.7, 3.23, 'Sit at your desk')
         await use(pg)
         await (pg.keyboard.press('o') if desktop else pg.click('#desk-computer'))
@@ -52,6 +49,9 @@ async def main():
         await pg.click('.db-check')
         assert '10 / 10' in await pg.locator('.db-count').inner_text()
         assert await pg.locator('.db-check').is_disabled()
+        await pg.wait_for_selector('.db-view[data-scout-model="meshy"] canvas', timeout=25000)
+        if os.environ.get('SCOUT_BENCH_SCREENSHOT'):
+            await pg.locator('.db-view').screenshot(path=os.environ['SCOUT_BENCH_SCREENSHOT'])
         await pg.click('#desk-close')
         await (pg.keyboard.press('o') if desktop else pg.click('#desk-computer'))
         await pg.click('[data-tab=drone]')
@@ -61,11 +61,15 @@ async def main():
         await at(pg,864.3,-1.2,'Open Eyes Above · first flight')
         await use(pg)
         flight = pg.locator('#eyes-flight[open]')
+        await flight.locator('.scout-viewport[data-scout-model="meshy"] canvas').wait_for(timeout=25000)
         await flight.get_by_role('button',name='Launch scout').click()
         assert await flight.get_by_role('button',name='Scan street').is_disabled()
         assert await flight.get_by_role('button',name='Land at balcony').is_enabled()
         for action in ('north','east','north','east','scan','west','south','west','south','land'):
             await flight.locator(f'[data-flight="{action}"]').click()
+            if action == 'scan' and os.environ.get('SCOUT_FLIGHT_SCREENSHOT'):
+                await pg.wait_for_timeout(600)
+                await flight.locator('.scout-viewport').screenshot(path=os.environ['SCOUT_FLIGHT_SCREENSHOT'])
         assert 'Survey saved' in await flight.locator('[data-save]').inner_text()
         assert 'Lantern Lane' in await flight.locator('[data-state]').inner_text()
         await pg.reload()
@@ -78,5 +82,5 @@ async def main():
         assert not errors, errors
         await ctx.close()
         await browser.close()
-        print('PASS main game: Boba walk, three trays, real desk, actual 3D workbench, ten fitted parts, fit check, first flight, return, map persists after reload')
+        print('PASS main game with salvage seeded: real desk, ten fitted parts, Meshy scout on the bench and in 3D flight, landing and survey reload')
 if __name__ == '__main__': asyncio.run(main())
