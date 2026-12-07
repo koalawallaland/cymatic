@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-07 · `npm test`: waitlist.test.mjs and wall.test.mjs fail on a fresh clone after `npm ci` (Cannot find package '@electric-sql/pglite'); not in package.json deps. 137/139 pass otherwise.
 - 2026-12-06 · Mall World Chapter I: the payphone ring has no visual cue, reloading mid-chapter starts you in the atrium, and the drone and Dew Engine panels compete with the objective (full list in `mall-world/CHAPTER-ONE.md`).
 - 2026-12-06 · Vertical slice gaps: no RF pet, no Cherry Blossom archive, no written Irin encounter, no city grid to restore; the dev build (`mall-world-beta/`) is a stale copy from before 6 Dec.
 - 2026-12-06 · Feynman Studio's interactions are covered by structural/unit checks but have not yet been touched on a real phone; the canvas and control layout still need KT's device playtest.
