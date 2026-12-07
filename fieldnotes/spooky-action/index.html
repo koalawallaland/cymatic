@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spooky Action, Warm Room</title>
+<meta name="description" content="An interactive, plain-English walkthrough of Purdue's room-temperature entanglement of an electron and a carbon-13 nucleus in boron nitride (Nature Materials, Dec 2026). Field Notes No. 019.">
+<meta property="og:site_name" content="koalawallaland">
+<meta property="og:title" content="Spooky action at room temperature">
+<meta property="og:description" content="Purdue entangled an electron and a nucleus in a flake of boron nitride, no freezer. An interactive walkthrough with field notes.">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@400;600;800&family=LXGW+WenKai+TC:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer as a Taiwanese dreamcore kawaii keepsake: soft, glowing, a little uncanny-sweet
+   IDEA a pastel dream over the Jiufen hills at dusk: lanterns, haze, a boba-pearl nucleus and a mochi electron holding hands
+   PICTURE live dream sky with hills, a Taipei 101 silhouette, floating lanterns, a sparkly honeycomb and the two spin friends
+   COLOUR sakura pink and lilac haze into baby blue, mint laser, lantern red, boba brown; plum ink; chartreuse notebook kept
+   TYPE Zen Maru Gothic rounded display + Nunito text; LXGW WenKai TC for the Traditional Chinese captions; Kalam for notes
+   LAYOUT title across the top, dream scene full width beneath; sticker-card chapters alternate, stacking on phones */
+:root{color-scheme:light;--ink:#3d2b52;--mute:#6e5f86;--card:#ffffffe6;--line:#efd3ec;--pink:#ff7eb6;--mint:#22a97c;--e:#3d9cf5;--n:#8a5a44;--lan:#ff5a6e;--nb:#e6f98d;--nbi:#2b3410}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;background:#fde7f3}
+body{margin:0;color:var(--ink);font:16.5px/1.65 Nunito,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(60% 40% at 85% 8%,#fff6c8aa,transparent 70%),radial-gradient(50% 35% at 10% 30%,#ffd3ea99,transparent 70%),linear-gradient(180deg,#fde7f3 0%,#efe4ff 30%,#def0ff 62%,#fff4e0 100%)}
+h1,h2,h3{font-family:"Zen Maru Gothic",Nunito,sans-serif;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,4vw,34px);font-weight:900}
+p{margin:.6em 0;max-width:66ch}
+a{color:#c2408a}
+.zh{font-family:"LXGW WenKai TC",serif;letter-spacing:.04em}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:800 15px Nunito,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff,#ffe8f4);border:2px solid #f6c3de;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #f3b6d6}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b6d6}
+button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(--e);outline-offset:2px}
+button[aria-pressed=true]{background:linear-gradient(180deg,#e2fff3,#b8f2dc);border-color:#7fdcb7;box-shadow:0 4px 0 #7fdcb7}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.ch.flip .txt{order:2}
+.kick{display:inline-flex;gap:8px;align-items:baseline;background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:800;font-size:14px;color:#c2408a;margin-bottom:12px}
+.panel{background:var(--card);border:3px solid #fff;border-radius:32px;padding:16px;box-shadow:0 18px 40px -18px #c28bd088,0 0 0 1px var(--line)}
+.read{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-top:10px}
+.read b{color:var(--ink)}
+.fig{position:relative;min-height:300px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Nunito,sans-serif}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:10px max(5vw,16px);background:#fff4fbdd;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);border-bottom:2px dotted #f2bfdc}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;padding:7px 13px;border-radius:999px;background:#fff;border:2px solid var(--line)}
+.scroll a:hover{border-color:var(--pink)}
+@media(max-width:760px){.ch{grid-template-columns:minmax(0,1fr)}.ch.flip .txt{order:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<radialGradient id="irisR" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#fff7b0"/><stop offset=".3" stop-color="#ffc2e2"/><stop offset=".58" stop-color="#c59bff"/><stop offset=".82" stop-color="#6f7dff"/><stop offset="1" stop-color="#3b2a8f"/></radialGradient>
+<radialGradient id="irisA" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#fff4c4"/><stop offset=".35" stop-color="#ffc27a"/><stop offset=".65" stop-color="#ff8f8f"/><stop offset=".85" stop-color="#c0567a"/><stop offset="1" stop-color="#5e2a4a"/></radialGradient>
+<linearGradient id="ivR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a6e"/><stop offset=".45" stop-color="#6f5cff"/><stop offset=".8" stop-color="#c39bff"/><stop offset="1" stop-color="#ffd1f0"/></linearGradient>
+<linearGradient id="ivA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e1f1a"/><stop offset=".45" stop-color="#c0562e"/><stop offset=".8" stop-color="#ffa25a"/><stop offset="1" stop-color="#ffe2a8"/></linearGradient>
+<linearGradient id="scl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb8ff"/><stop offset=".45" stop-color="#fff"/></linearGradient>
+<radialGradient id="pup" cx=".4" cy=".35"><stop offset="0" stop-color="#5a3a8a"/><stop offset="1" stop-color="#160b2a"/></radialGradient>
+<linearGradient id="haloG"><stop offset="0" stop-color="#ff7eb6"/><stop offset=".35" stop-color="#b58cf0"/><stop offset=".7" stop-color="#5fc8ff"/><stop offset="1" stop-color="#7fe8c2"/></linearGradient>
+<radialGradient id="eyeGlow"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#ffe6f4" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6f4" stop-opacity="0"/></radialGradient>
+<radialGradient id="bodyE" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#bfe2ff"/><stop offset="1" stop-color="#7cbcf5"/></radialGradient>
+<radialGradient id="bodyN" cx=".35" cy=".3"><stop offset="0" stop-color="#d9b29a"/><stop offset=".6" stop-color="#8a5a44"/><stop offset="1" stop-color="#4f3126"/></radialGradient>
+<filter id="chroma" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="-1.4" dy="0" result="ro"><animate class="smil" attributeName="dx" values="-1.4;-2.8;-.5;-1.9;-1.4" dur="2.6s" repeatCount="indefinite"/></feOffset><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb"/><feOffset in="gb" dx="1.4" dy="0" result="gbo"><animate class="smil" attributeName="dx" values="1.4;2.4;.7;2.1;1.4" dur="2.1s" repeatCount="indefinite"/></feOffset><feBlend in="ro" in2="gbo" mode="screen"/></filter>
+<filter id="eyeBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs></svg>
+
+<style>
+.hero{padding-bottom:0}
+.hero h1{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;font-size:clamp(32px,6vw,60px);line-height:1.04;letter-spacing:-.005em;max-width:17ch;color:transparent;background:linear-gradient(180deg,#ffffff 0%,#ffe3f5 28%,#c4a2ff 46%,#5a3c9e 51%,#d6f6ff 57%,#ff9fd8 82%,#fff3c4 100%);background-size:100% 1.04em;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.3px #3e2266;paint-order:stroke fill;filter:drop-shadow(-2px 0 0 #ff4fa3aa) drop-shadow(2px 0 0 #3fe0ffaa) drop-shadow(0 6px 14px #b07ccf55);animation:shimmer 6s ease-in-out infinite alternate,glitch 4s steps(1) infinite}
+@keyframes shimmer{0%{background-position:0 -.08em}100%{background-position:0 .12em}}
+@keyframes glitch{0%,86%,100%{transform:none}88%{transform:translateX(-2px) skewX(-4deg)}90%{transform:translateX(2px)}92%{transform:none}}
+.hero .zh{font-size:clamp(18px,2.6vw,24px);color:#c2408a;margin-top:8px}
+.hero .sub{color:var(--mute);font-size:clamp(16px,2vw,19px);max-width:60ch;margin-top:12px}
+.scene{position:relative;height:clamp(300px,48vw,480px);margin-top:22px;border-radius:40px;overflow:hidden;border:4px solid #fff;box-shadow:0 24px 50px -24px #b07ccf99;background:#fbe3f3}
+.scene canvas,#heroChars{position:absolute;inset:0;width:100%;height:100%}
+.scene canvas{z-index:0}#heroChars{z-index:2}#bigEye{z-index:3}
+.scene::before{content:"";position:absolute;inset:-60%;z-index:1;pointer-events:none;background:conic-gradient(from 0deg,#ff7eb6,#ffe07a,#7fe8c2,#5fc8ff,#b58cf0,#ff7eb6);opacity:.32;mix-blend-mode:soft-light;animation:spin 26s linear infinite}
+.scene::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#heroChars{pointer-events:none}
+#bigEye{position:absolute;top:3%;right:3%;width:clamp(120px,27%,250px);height:auto;aspect-ratio:260/330;cursor:pointer;overflow:visible;filter:drop-shadow(-3px 0 0 #ff7eb699) drop-shadow(3px 0 0 #5fc8ff99);animation:float 5s ease-in-out infinite}
+#bigEye:focus-visible{outline:3px solid var(--e);outline-offset:4px;border-radius:24px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px;margin-top:18px}
+.facts div{background:#fff;border-radius:24px;padding:14px 16px;border:2px solid var(--line);box-shadow:0 6px 0 #f6d9ee}
+.facts b{display:block;font:900 clamp(22px,3vw,28px) "Zen Maru Gothic",sans-serif;white-space:nowrap}
+.facts span{color:var(--mute);font-size:14px}
+</style>
+<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:9;background:#fff;border:2px solid #efd3ec;border-radius:999px;padding:8px 14px;font:800 14px Nunito,sans-serif;color:#3d2b52;text-decoration:none;box-shadow:0 4px 0 #f3b6d6">← Field Notes</a>
+<header class="band hero">
+  <div class="wrap">
+    <h1>Spooky action at room temperature</h1>
+    <div class="zh">室溫裡的鬼魅超距作用</div>
+    <p class="sub">Purdue physicists tied one electron and one atomic nucleus into a single shared quantum state inside a flake of boron nitride, without a freezer. Here is how, one interactive step at a time.</p>
+    <div class="scene"><canvas id="hero" aria-label="Pastel dream sky over hills with lanterns and a honeycomb lattice; a one-eyed electron orb linked to a one-eyed carbon-13 nucleus, with rays and rippling signal rings, lit by a mint laser, while fancy goldfish (panda orandas, a panda ranchu, popeyes, ranchus and more) swim through the sky"></canvas><svg id="heroChars" aria-hidden="true"></svg><svg id="bigEye" viewBox="-30 -80 260 330" role="button" tabindex="0" aria-label="Dreamy anime eye watching the experiment. Tap to make it blink."><g id="bigEyeG"></g></svg></div>
+    <div class="facts">
+      <div><b style="color:var(--mint)">~300 K</b><span>room temperature, no cryostat</span></div>
+      <div><b style="color:var(--e)">38 µs</b><span>electron coherence, up from 148 ns</span></div>
+      <div><b style="color:var(--n)">0.89</b><span>best Bell-state fidelity (1.0 is perfect)</span></div>
+      <div><b style="color:var(--lan)">~1 ms</b><span>signal memory using the nucleus</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#spin">自旋 Spin</a><a href="#pair">糾纏 Entanglement</a><a href="#noise">熱 Heat</a><a href="#bench">實驗 Experiment</a><a href="#memory">記憶 Memory</a><a href="#notes">筆記 Field notes</a><a href="#threads">線索 Threads</a><a href="#build">動手做 Build one</a><a href="#sources">出處 Sources</a>
+</nav>
+
+<style>
+#spinsvg .arm{transform-origin:100px 100px;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+#spinsvg .arm.wob{animation:wob 1.6s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(60deg)}50%{transform:rotate(120deg)}}
+</style>
+<section class="band" id="spin"><div class="wrap ch">
+  <div class="txt">
+    <div class="kick">Chapter 1 <span class="zh">自旋</span></div>
+    <h2>A spin is a tiny compass that only answers up or down</h2>
+    <p>Electrons and some atomic nuclei behave like microscopic magnets. That property is called spin. Before you look, a spin can sit in a blend of up and down at once. The moment you measure it, it commits to one answer, at random.</p>
+    <p>A nearby magnetic field nudges how the spin wobbles. That sensitivity is why spins make great magnetic sensors.</p>
+  </div>
+  <div class="panel">
+    <div class="fig" style="min-height:240px"><svg id="spinsvg" viewBox="0 0 200 200" role="img" aria-label="Spin arrow on a smiling electron">
+      <defs><radialGradient id="eg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#bfe2ff"/><stop offset="1" stop-color="#7cbcf5"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="80" fill="#fff6fb" stroke="#f2c2dd" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <text x="100" y="16" text-anchor="middle" fill="#6e5f86" font-size="13" font-weight="800">up ✦</text>
+      <text x="100" y="196" text-anchor="middle" fill="#6e5f86" font-size="13" font-weight="800">down</text>
+      <g class="arm wob" id="arm"><line x1="100" y1="100" x2="100" y2="36" stroke="#3d9cf5" stroke-width="7" stroke-linecap="round"/><path d="M87 46 Q100 18 113 46Z" fill="#3d9cf5"/></g>
+      <g filter="url(#chroma)"><circle cx="100" cy="100" r="30" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="f1"></g></g>
+    </svg></div>
+    <div class="row"><button id="mBtn">Measure</button><button id="mReset">Back to a blend</button></div>
+    <div class="read" id="mRead">Not measured yet. Tap measure a few times.</div>
+  </div>
+</div></section>
+
+<section class="band" id="pair"><div class="wrap ch flip">
+  <div class="txt">
+    <div class="kick">Chapter 2 <span class="zh">量子糾纏</span></div>
+    <h2>Entangled spins share one answer between them</h2>
+    <p>Entangle two spins and neither has its own answer anymore. Each one alone still looks random, but the pair is locked: in the state Purdue made, one always comes out opposite the other. Einstein called this “spooky action at a distance.”</p>
+    <p>Try both modes. Independent spins agree about half the time. Entangled spins come out opposite every time. You still can’t use it to send a message, because neither side controls which random answer it gets.</p>
+  </div>
+  <div class="panel">
+    <div class="fig" style="min-height:200px"><svg id="pairsvg" viewBox="0 0 360 170" role="img" aria-label="Two spins: a mochi electron and a boba-pearl nucleus"></svg></div>
+    <div class="row"><button id="modeE" aria-pressed="true">Entangled</button><button id="modeI" aria-pressed="false">Independent</button></div>
+    <div class="row" style="margin-top:10px"><button id="pBtn">Measure pair</button><button id="p20">Run ×20</button><button id="pReset">Clear</button></div>
+    <div class="read" id="pRead">0 runs so far.</div>
+  </div>
+</div></section>
+
+<section class="band" id="noise"><div class="wrap ch">
+  <div class="txt">
+    <div class="kick">Chapter 3 <span class="zh">熱的雜訊</span></div>
+    <h2>Heat scrambles the timing, and pulses unscramble it</h2>
+    <p>At room temperature the atoms around a spin jiggle and their tiny magnetic fields knock it off rhythm. Picture runners leaving the line together and drifting apart. Once they’re out of step, the quantum information is gone. That’s why most entanglement experiments run near absolute zero.</p>
+    <p>The Purdue team fought this with dynamical decoupling: flip the spin over and over so the drifts cancel, like telling the runners to turn around and run back. With 1,024 flips the electron stayed in step for <b>38 µs</b> instead of <b>148 ns</b>, roughly 250 times longer.</p>
+  </div>
+  <div class="panel">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center">
+      <div class="fig" style="min-height:230px"><svg id="decay"></svg></div>
+      <svg id="dial" viewBox="0 0 120 120" role="img" aria-label="Spread of spin phases after 10 microseconds"></svg>
+    </div>
+    <label for="pulses" class="read" style="display:block">Refocusing flips: <b id="pN">1</b></label>
+    <input id="pulses" type="range" min="0" max="10" step="1" value="0" style="width:100%;accent-color:#ff7eb6;height:44px">
+    <div class="read" id="dRead"></div>
+    <div class="read" style="font-size:13px">The 1-flip and 1,024-flip values are measured. Values in between are sketched on a smooth curve to show the trend.</div>
+  </div>
+</div></section>
+
+<style>
+#stage .lit{opacity:1;transition:opacity .4s}
+#stage .dim{opacity:.13;transition:opacity .4s}
+.steps{display:grid;gap:8px;margin:12px 0 0;padding:0}
+.steps li{list-style:none;padding:10px 14px;border-radius:20px;border:2px solid var(--line);background:#fff;color:var(--mute);cursor:pointer}
+.steps li.on{border-color:#7fdcb7;color:var(--ink);background:#eafff6}
+.ket{font:800 17px Nunito,sans-serif;color:var(--e);white-space:nowrap}
+</style>
+<section class="band" id="bench"><div class="wrap ch flip">
+  <div class="txt">
+    <div class="kick">Chapter 4 <span class="zh">五個脈衝</span></div>
+    <h2>The experiment, in five pulses</h2>
+    <p>The stage is hexagonal boron nitride (hBN), a layered crystal that peels into sheets a few atoms thick. The team shot carbon-13 atoms into it and baked it, leaving defects where one electron spin sits right next to one carbon-13 nucleus. Green laser light resets and reads the electron through how brightly the defect glows red. Microwaves steer the electron; radio waves steer the nucleus.</p>
+    <ol class="steps" id="stepList"></ol>
+  </div>
+  <div class="panel">
+    <div class="fig" style="min-height:260px"><svg id="stage" viewBox="0 0 420 280" role="img" aria-label="Diagram of the defect in hBN with laser, microwave and radio pulses"></svg></div>
+    <div class="read">State now: <span class="ket" id="ket"></span></div>
+    <div class="row" style="margin-top:10px"><button id="sPrev">Previous</button><button id="sNext">Next pulse</button></div>
+  </div>
+</div></section>
+
+<section class="band" id="memory"><div class="wrap ch">
+  <div class="txt">
+    <div class="kick">Chapter 5 <span class="zh">指南針與記憶卡</span></div>
+    <h2>A compass with a memory card listens longer</h2>
+    <p>Purdue’s own analogy: the electron is <i>“an extremely sensitive compass”</i> and the nucleus is a memory card. The electron senses a magnetic signal but forgets fast. The nucleus barely senses anything but remembers for a long time. Hand the reading to the nucleus and you can keep listening.</p>
+    <p>Listening longer means telling frequencies apart more finely. With the memory, a 15 MHz test signal stayed trackable for about 1 ms instead of 130 µs, giving a spectral line only 0.7 kHz wide. Because hBN is so thin, a sensor like this could sit within nanometres of whatever it measures.</p>
+    <p><b>Reality check:</b> this is a lab result. The authors call it fundamental research, not a device. Room-temperature electron–nuclear entanglement has existed in diamond since 2008; the first here is doing it in a 2D, peelable material.</p>
+  </div>
+  <div class="panel">
+    <div class="fig" style="min-height:250px"><svg id="mem"></svg></div>
+    <div class="row"><button id="memOff" aria-pressed="true">Electron alone</button><button id="memOn" aria-pressed="false">With nuclear memory</button></div>
+    <div class="read" id="memRead"></div>
+    <div class="read" style="font-size:13px">The wiggles are drawn slowed down so you can see them; the decay times are the paper’s.</div>
+  </div>
+</div></section>
+
+<style>
+.nb{color:var(--nbi);border-radius:14px 34px 34px 14px;padding:clamp(26px,4vw,46px) clamp(20px,4vw,48px) clamp(22px,4vw,44px) clamp(44px,6vw,72px);position:relative;box-shadow:0 30px 60px -30px #a6c23c88,0 8px 0 #cfe66f;background:repeating-linear-gradient(transparent 0 31px,#2b341016 31px 32px),var(--nb)}
+.nb::before{content:"";position:absolute;left:clamp(16px,2.4vw,28px);top:18px;bottom:18px;border-left:2px dashed #ff7eb688}
+.nb .tape{position:absolute;top:-14px;width:110px;height:30px;border-radius:4px;opacity:.9;background:repeating-linear-gradient(45deg,#ffc6e0 0 8px,#ffe4f0 8px 16px)}
+.nb .tape.b{right:12%;transform:rotate(4deg);background:repeating-linear-gradient(45deg,#c8e6ff 0 8px,#e6f4ff 8px 16px)}
+.nb .tape.a{left:14%;transform:rotate(-5deg)}
+.nb h2{font-family:Kalam,"LXGW WenKai TC",cursive;font-weight:700;font-size:clamp(28px,4.4vw,40px);letter-spacing:0}
+.nb .date{font-family:Kalam,cursive;font-size:18px;opacity:.75}
+.nb .zh{font-size:19px;color:#a33a78;margin-top:4px}
+.nb p{font-size:17px;line-height:1.75;max-width:68ch}
+.nb h3{font-family:Kalam,cursive;font-size:22px;letter-spacing:0;margin-top:18px}
+.nb ul{margin:.4em 0 .8em;padding-left:1.2em;max-width:66ch;line-height:1.7}
+</style>
+<section class="band" id="notes"><div class="wrap">
+  <article class="nb">
+    <span class="tape a"></span><span class="tape b"></span>
+    <div class="date">Field notes · Sat, Dec 5, 2026</div>
+    <h2>Two spins, one secret, no freezer</h2>
+    <div class="zh">兩個自旋，一個秘密，不用冰箱</div>
+    <p><b>What happened.</b> A team at Purdue led by Tongcang Li linked two tiny magnets, one electron and one carbon nucleus, so they behave as a single unit. They did it inside boron nitride, a crystal that comes in sheets only a few atoms thick, and they did it at ordinary room temperature. The paper came out in <i>Nature Materials</i> on Dec 4.</p>
+    <p><b>Why that’s hard.</b> Quantum links are fragile. Heat makes atoms jiggle, and the jiggling scrambles the link in a blink. So labs usually chill things to a few degrees above absolute zero. Here, the trick was to flip the electron back and forth over a thousand times so the scrambling cancels itself out. That kept it steady about 250 times longer than before.</p>
+    <p><b>How to picture it.</b> The electron is a super-sensitive compass needle that forgets quickly. The nucleus is a dull needle with an excellent memory. Linked up, the compass can hand its reading to the memory and keep listening. Longer listening means sharper hearing for magnetic whispers.</p>
+    <p><b>Why anyone should care.</b> Because the material is so thin, a sensor made from it could press right up against a cell, a battery material or a new magnet and read fields at the scale of single molecules, all without cryogenics.</p>
+    <h3>What it is not</h3>
+    <ul>
+      <li>Not faster-than-light messaging. Each side still gets a random answer.</li>
+      <li>Not a product. It’s a first demonstration on a lab bench.</li>
+      <li>Not the first warm entanglement ever. Diamond did this in 2008. The new part is the 2D material.</li>
+    </ul>
+    <h3>Question to chase</h3>
+    <p>Birds may sense north with linked electron spins in an eye protein, also at body temperature. If nature does warm spin tricks and labs are catching up in thin crystals, what’s the smallest warm system that can still keep a secret?</p>
+  </article>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.card{border:3px solid #fff;border-radius:30px;padding:20px;background:var(--card);box-shadow:0 14px 30px -16px #c28bd088,0 0 0 1px var(--line)}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{font-size:15.5px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;margin-bottom:10px}
+</style>
+<section class="band" id="threads"><div class="wrap">
+  <div class="kick">Threads <span class="zh">相關線索</span></div>
+  <h2>Where this connects</h2>
+  <div class="cards">
+    <div class="card"><span class="tag" style="background:#dcefff;color:#1f6fc0">Magnetoreception</span><h3>Same cast, different stage</h3>
+      <p>The leading idea for how birds sense north runs on the same ingredients: two electron spins born linked, at body temperature, steered by nearby nuclear spins and Earth’s field. A 2025 TU Munich study even read fly cryptochrome, the eye protein at the center of that idea, with this same light-plus-radio trick (ODMR), and calibrated it with boron nitride spin defects.</p>
+      <p>Honest gap: there’s still no evidence birds <i>need</i> entanglement, as opposed to plain quantum coherence, for their compass to work.</p></div>
+    <div class="card"><span class="tag" style="background:#f3e3d8;color:#7a4a33">Room-temp nuclear polarization</span><h3>A clean, verified version of the spin hand-off</h3>
+      <p>Step 2 of the experiment moves the electron’s alignment onto a nucleus at room temperature, then checks it with full state tomography. That’s the hand-off behind dynamic nuclear polarization, the trick used to boost NMR and MRI signals, done one atom at a time and measured.</p>
+      <p>It’s also a good benchmark for how carefully a room-temperature spin claim should be verified.</p></div>
+    <div class="card"><span class="tag" style="background:#dcfbea;color:#137a55">Play with it</span><h3>A coherence sandbox</h3>
+      <p>The Chapter 3 figure is a tiny coherence sandbox: spins drift, refocusing pulses pull them back, and the readout shows what survives. Slide from 1 to 1,024 flips and watch the fan of arrows close.</p></div>
+  </div>
+</div></section>
+
+<style>
+.tiers{display:grid;gap:14px;margin-top:20px}
+.tier{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;border:3px solid #fff;border-radius:30px;padding:20px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.tier .cost{font:900 22px "Zen Maru Gothic",sans-serif;white-space:nowrap}
+.tier .lvl{color:var(--mute);font-size:14px}
+.tier ul{margin:.3em 0;padding-left:1.1em;line-height:1.65}
+.warn{border:2px solid #ffb3c1;background:#fff0f3;border-radius:24px;padding:14px 18px;margin-top:14px;max-width:none}
+@media(max-width:600px){.tier{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style>
+<section class="band" id="build"><div class="wrap">
+  <div class="kick">DIY <span class="zh">自己動手做</span></div>
+  <h2>Can you test this yourself? Yes, with diamond</h2>
+  <p>You can’t make spin defects in boron nitride at home: that takes an ion implanter and a furnace. Its older cousin, the nitrogen-vacancy (NV) centre in diamond, works the same way (green light in, red glow out, microwaves flip the spin). Universities now publish cheap builds of it for classrooms.</p>
+  <div class="tiers">
+    <div class="tier"><div><div class="cost" style="color:var(--mint)">≈ $115–290</div><div class="lvl">Weekend build · very doable</div></div>
+      <div><b>Continuous-wave ODMR diamond magnetometer.</b> Shine green light on an NV-rich diamond, filter for the red glow, sweep microwaves near 2.87 GHz and watch the glow dip. Bring a magnet close and the single dip splits in two: you’re watching electron spins respond to a field.
+      <ul><li>Parts: NV diamond (micro-powder works), high-power green LED or low-power 532 nm module, red long-pass filter, photodiode, a cheap PLL microwave board, a wire-loop antenna, a microcontroller.</li>
+      <li>Recipes: the school setup under about $115 (MDPI 2025), the 3D-printed modular kit under about $290 (Stegemann et al.), the LED-only magnetometer from Warwick, and Quantum Village’s fully open Uncut Gem (PCBs and firmware on GitHub).</li></ul><div class="lvl" style="font-size:13px">Prices converted from euros at about $1.16 per euro (Dec 2026), rounded; actual part costs vary.</div></div></div>
+    <div class="tier"><div><div class="cost" style="color:var(--e)">Stretch</div><div class="lvl">Mechatronics-level project</div></div>
+      <div><b>Pulsed mode: Rabi oscillations and a spin echo.</b> Add a fast microwave switch and nanosecond pulse timing (an FPGA or pulse generator). You can then flip the spins on purpose and run your own small version of Chapter 3’s refocusing trick.</div></div>
+    <div class="tier"><div><div class="cost" style="color:var(--lan)">Lab only</div><div class="lvl">Not realistic at home</div></div>
+      <div><b>Entangling one electron with one nucleus.</b> Needs isolated single defects, a confocal microscope, an arbitrary waveform generator and precise RF control. The way onto this rung is a university spin-physics lab.</div></div>
+  </div>
+  <p class="warn"><b>Safety:</b> a 532 nm laser module can permanently damage eyes, even from reflections; wear goggles rated for 532 nm or use the LED design. Keep microwave power at the milliwatt level these builds use, and don’t add amplifiers.</p>
+  <p><b>Bonus:</b> an NV diamond senses the field along four crystal axes, so even a basic build can record the direction of a magnetic field, not just its strength.</p>
+</div></section>
+
+<style>
+#sources ol{padding-left:1.2em;line-height:1.7;max-width:80ch}
+#sources li{margin-bottom:6px;overflow-wrap:anywhere}
+footer{color:var(--mute);font-size:14px;margin-top:14px}
+</style>
+<section class="band" id="sources"><div class="wrap">
+  <h2 style="font-size:22px">Sources <span class="zh" style="font-size:18px;color:#c2408a">出處</span></h2>
+  <ol>
+    <li>Gao, Ge, Dikshit, Vaidya, Ju &amp; Li, “Room-temperature quantum entanglement in a van der Waals material,” <i>Nature Materials</i> (Dec 4, 2026), doi <a href="https://doi.org/10.1038/s41563-026-02805-1">10.1038/s41563-026-02805-1</a>. Preprint with methods: <a href="https://arxiv.org/abs/2509.23170">arXiv:2509.23170</a>.</li>
+    <li>Purdue University release, “Room-temperature ‘spooky action’ may lead to more efficient quantum sensors,” via <a href="https://www.eurekalert.org/news-releases/1154423">EurekAlert!</a></li>
+    <li>Neumann et al., “Multipartite entanglement among single spins in diamond,” <i>Science</i> 320, 1326 (2008), <a href="https://doi.org/10.1126/science.1157233">doi</a>.</li>
+    <li>Meng et al. (TU Munich / Freiburg), “Optically detected and radio wave-controlled spin chemistry in cryptochrome,” <a href="https://arxiv.org/abs/2504.16566">arXiv:2504.16566</a>.</li>
+    <li>“Components for an inexpensive CW-ODMR NV-based magnetometer,” <a href="https://mdpi.com/2673-8724/5/3/18">MDPI (2025)</a>.</li>
+    <li>Stegemann et al., “Modular low-cost 3D printed setup for experiments with NV centers in diamond,” <i>Eur. J. Phys.</i> 44, 035402 (2023), <a href="https://doi.org/10.1088/1361-6404/acbe7c">doi</a>.</li>
+    <li>Williams et al., “A portable LED-based diamond magnetometer for outreach and teaching labs,” <a href="https://arxiv.org/abs/2512.03106">arXiv:2512.03106</a>.</li>
+    <li>Goldfish photos from Wikimedia Commons, cut out and animated; some recolored for the panda, chocolate, lemon and sakura variants:
+      <a href="https://commons.wikimedia.org/wiki/File:Black_Moor_Goldfish.jpg">Black Moor Goldfish</a> by KDBlackmore (public domain) ·
+      <a href="https://commons.wikimedia.org/wiki/File:Blue_Ranchu.jpg">Blue Ranchu</a> by Lawrencekhoo (CC BY-SA 4.0; also the chocolate ranchu) ·
+      <a href="https://commons.wikimedia.org/wiki/File:Aquarium_tropical_de_Pierrefitte-Nestalas_03082018_Carassius_auratus_Lionhead_goldfish_1.jpg">Lionhead goldfish 1</a> by Vassil (CC0; also the panda oranda) ·
+      <a href="https://commons.wikimedia.org/wiki/File:LionheadGoldfishSideviewRodsan18b.jpg">Lionhead goldfish side view</a> by Roderick Santos (CC BY 2.5; also the panda and lemon ranchus) ·
+      <a href="https://commons.wikimedia.org/wiki/File:Brainfish.jpg">Brainfish</a>, Wikimedia Commons uploader (CC BY-SA 3.0; also the sakura oranda). Recolored versions are shared under the same licenses.</li>
+    <li>The three plain goldfish are KT’s own, from photos of her tank. Swimming here in loving memory.</li>
+    <li>Carney &amp; Kumaran, “Uncut Gem: an open-source hackable quantum sensor,” <a href="https://arxiv.org/abs/2509.18329">arXiv:2509.18329</a> · <a href="https://github.com/QuantumVillage">GitHub</a>.</li>
+  </ol>
+  <footer>Interactive figures are simplified teaching models built on the paper’s reported numbers. ✦ 做個好夢</footer>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={e:'#3d9cf5',eL:'#bfe2ff',n:'#8a5a44',nL:'#c99a7c',mint:'#22a97c',mintL:'#7fe8c2',pink:'#ff7eb6',lan:'#ff5a6e',mute:'#6e5f86',ink:'#3d2b52',line:'#efd3ec',blush:'#ff9cc8'};
+/* ---------- anime eyes: iridescent iris, star sparkle, spiky lashes, blink ---------- */
+const lerp=(a,b,o)=>a+(b-a)*o,F=v=>v.map(n=>n.toFixed(1)).join(',');
+const starD=(x,y,s)=>`M${x} ${y-s} Q${x+s*.16} ${y-s*.16} ${x+s} ${y} Q${x+s*.16} ${y+s*.16} ${x} ${y+s} Q${x-s*.16} ${y+s*.16} ${x-s} ${y} Q${x-s*.16} ${y-s*.16} ${x} ${y-s}Z`;
+const heartD=(x,y,s)=>`M${x} ${y+s*.9} C${x-s*1.4} ${y-s*.1} ${x-s*.6} ${y-s*1.1} ${x} ${y-s*.35} C${x+s*.6} ${y-s*1.1} ${x+s*1.4} ${y-s*.1} ${x} ${y+s*.9}Z`;
+function eyeG(key,o,pal,detail,gx,gy){
+  const lc=pal==='A'?'#2a140c':'#241030';
+  const open='M22 40 C70 8 140 -2 182 26 C198 70 186 140 116 168 C66 178 30 156 22 124 C14 98 14 66 22 40Z';
+  const LO=[[22,40],[70,8],[140,-2],[182,26]],LC=[[24,132],[66,174],[140,172],[184,118]];
+  const lid=LO.map((p,i)=>[lerp(LC[i][0],p[0],o),lerp(LC[i][1],p[1],o)]);
+  const bez=(a,b,c,d)=>t=>{const m=1-t;return [0,1].map(i=>m*m*m*a[i]+3*m*m*t*b[i]+3*m*t*t*c[i]+t*t*t*d[i])};
+  const P=bez(...lid),D=t=>{const a=P(Math.max(0,t-.01)),b=P(Math.min(1,t+.01)),dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;return [dx/n,dy/n]};
+  const lidP=`M${F(lid[0])} C${F(lid[1])} ${F(lid[2])} ${F(lid[3])}`;
+  const below=`${lidP} L240 ${lid[3][1].toFixed(1)} L240 260 L-40 260 L-40 ${lid[0][1].toFixed(1)}Z`;
+  const th=t=>(detail?14:21)*(t<.12?.25+t/.16:1)+(detail?10:13)*t;
+  const inn=[],out=[];for(let i=0;i<=28;i++){const t=i/28,p=P(t),d=D(t),n=[d[1],-d[0]],w=th(t);inn.push(p);out.push([p[0]+n[0]*w,p[1]+n[1]*w])}
+  const band=`M${inn.map(F).join(' L')} L${out.reverse().map(F).join(' L')}Z`;
+  const strand=(b,dir,len,wid,curl)=>{const pp=[-dir[1],dir[0]],tip=[b[0]+dir[0]*len,b[1]+dir[1]*len],c=[b[0]+dir[0]*len*.5+pp[0]*len*curl,b[1]+dir[1]*len*.5+pp[1]*len*curl];
+    return `<path d="M${F([b[0]-pp[0]*wid/2,b[1]-pp[1]*wid/2])} Q${F(c)} ${F(tip)} Q${F([c[0]+pp[0]*wid*.35,c[1]+pp[1]*wid*.35])} ${F([b[0]+pp[0]*wid/2,b[1]+pp[1]*wid/2])}Z" fill="${lc}"/>`};
+  const rot=(d,n,a)=>{const v=[d[0]*Math.cos(a)+n[0]*Math.sin(a),d[1]*Math.cos(a)+n[1]*Math.sin(a)],m=Math.hypot(v[0],v[1]);return [v[0]/m,v[1]/m]};
+  const lashes=[[1,.2,38,14],[1,.72,31,12.5],[.86,1.2,23,10]].map(([t,a,len,wid])=>{const p=P(t),d=D(t),n=[d[1],-d[0]],w=th(t)*.5,b=[p[0]+n[0]*w,p[1]+n[1]*w];return strand(b,rot(d,n,a),len*(.55+.45*o),wid,-.24)}).join('');
+  const low=`<path d="M184 104 C178 136 156 160 126 168" fill="none" stroke="${lc}" stroke-width="${detail?5.5:9}" stroke-linecap="round" opacity=".9"/>`+strand([183,112],[.85,.52],15,6,.2)+strand([176,134],[.7,.72],12,5,.2);
+  const crease=o>.4?`<path d="M${[.4,.6,.8,.95].map(t=>{const p=P(t),d=D(t),n=[d[1],-d[0]],w=th(t)+9;return F([p[0]+n[0]*w,p[1]+n[1]*w])}).join(' L')}" fill="none" stroke="${lc}" stroke-width="${detail?2:3.5}" stroke-linecap="round" stroke-linejoin="round" opacity="${((o-.4)*.8).toFixed(2)}"/>`:'';
+  const cx=100+gx,cy=98+gy;
+  const ov=detail?`<g clip-path="url(#i${key})" filter="url(#eyeBlur)"><ellipse cx="${cx-22}" cy="${cy-6}" rx="18" ry="26" fill="#ff8fcf" opacity=".6"/><ellipse cx="${cx+22}" cy="${cy+26}" rx="20" ry="16" fill="#8af0cf" opacity=".55"/><ellipse cx="${cx}" cy="${cy+46}" rx="30" ry="14" fill="#fff3b0" opacity=".75"/></g>`:'';
+  const hi=`<ellipse cx="${cx+30}" cy="${cy+40}" rx="22" ry="9" transform="rotate(-25 ${cx+30} ${cy+40})" fill="#fff" opacity=".32"/>`
+    +`<ellipse cx="${cx-24}" cy="${cy-28}" rx="${detail?15:17}" ry="${detail?22:24}" transform="rotate(-18 ${cx-24} ${cy-28})" fill="#fff"/><circle cx="${cx+24}" cy="${cy-34}" r="${detail?8:10}" fill="#fff"/>`
+    +`<path d="${starD(cx+12,cy+24,detail?13:18)}" fill="#fff" stroke="${pal==='A'?'#ff7a3d':'#ff9b4a'}" stroke-width="${detail?2.2:3.5}" stroke-linejoin="round"/><circle cx="${cx-28}" cy="${cy+30}" r="${detail?4:6}" fill="#fff"/>`
+    +(detail?`<path d="${heartD(cx+30,cy-8,6)}" fill="#fff" opacity=".9"/>`:'');
+  return `<defs><clipPath id="c${key}"><path d="${open}"/></clipPath><clipPath id="l${key}"><path d="${below}"/></clipPath>${detail?`<clipPath id="i${key}"><ellipse cx="${cx}" cy="${cy}" rx="60" ry="74"/></clipPath>`:''}</defs>
+  ${crease}<g clip-path="url(#c${key})"><g clip-path="url(#l${key})"><path d="${open}" fill="url(#scl)"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="60" ry="74" fill="url(#iv${pal})"/>${ov}
+  <ellipse cx="${cx}" cy="${cy+4}" rx="40" ry="52" fill="none" stroke="#fff" stroke-width="2" opacity=".22"/>
+  <ellipse cx="${cx}" cy="${cy+2}" rx="17" ry="26" fill="url(#pup)"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="59" ry="73" fill="none" stroke="${pal==='A'?'#4a1a12':'#1e1250'}" stroke-width="3.5" opacity=".7"/>${hi}
+  <path d="${lidP}" fill="none" stroke="#5b3fb0" stroke-width="30" opacity=".22"/></g></g>
+  <path d="M182 26 C198 70 186 140 116 168 C66 178 30 156 22 124 C14 98 14 66 22 40" fill="none" stroke="${lc}" stroke-width="${detail?1.6:3}" opacity="${(.15+.3*o).toFixed(2)}"/>
+  ${low}<path d="${band}" fill="${lc}"/>${lashes}`;
+}
+function faceSVG(key,x,y,r,o,pal,gx,flip,gy){
+  const k=r*1.3/200,sx=flip?-k:k,det=r>=22;
+  const eye=`<g transform="translate(${(x-(flip?-100:100)*k).toFixed(2)} ${(y-78*k).toFixed(2)}) scale(${sx.toFixed(4)} ${k.toFixed(4)})">${eyeG(key,o,pal,det,flip?-gx:gx,gy||0)}</g>`;
+  const blush=[-1,1].map(q=>`<ellipse cx="${x+q*r*.56}" cy="${y+r*.62}" rx="${r*.13}" ry="${r*.06}" fill="${C.blush}" opacity=".85"/>`).join('');
+  const a1=Math.PI*1.12,a2=Math.PI*1.38,rr=r*.82,rim=`<path d="M${x+rr*Math.cos(a1)} ${y+rr*Math.sin(a1)} A${rr} ${rr} 0 0 1 ${x+rr*Math.cos(a2)} ${y+rr*Math.sin(a2)}" fill="none" stroke="#fff" stroke-width="${r*.08}" stroke-linecap="round" opacity=".7"/>`;
+  return rim+eye+blush;
+}
+function bigEye(o,gz){
+  const dots=[0,1,2,3,4].map(i=>{const a=Math.PI*(.25+.125*i);return `<circle cx="${(100-Math.cos(a)*44).toFixed(1)}" cy="${(192+Math.sin(a)*14).toFixed(1)}" r="4.5" fill="#3b1d47"/>`}).join('');
+  return `<ellipse cx="100" cy="88" rx="120" ry="108" fill="url(#eyeGlow)"/>
+  <ellipse cx="97" cy="-50" rx="62" ry="13" fill="none" stroke="#ff7eb6" stroke-width="7" opacity=".55"/><ellipse cx="103" cy="-50" rx="62" ry="13" fill="none" stroke="#5fc8ff" stroke-width="7" opacity=".55"/><ellipse cx="100" cy="-50" rx="62" ry="13" fill="none" stroke="url(#haloG)" stroke-width="7"/>
+  ${eyeG('big',o,'R',true,gz.x,gz.y)}${dots}<path d="M100 214 C93 224 92 232 100 234 C108 232 107 224 100 214Z" fill="#3b1d47"/>`;
+}
+const faces=new Map();
+function regFace(key,elId,p){const q0=typeof p==='function'?p():p;const f={o:1,busy:0,elId,big:!!q0.big,gz:{x:q0.gx||0,y:0},draw(o){this.o=o;const el=document.getElementById(elId);if(!el)return;const q=typeof p==='function'?p():p;el.innerHTML=q.big?bigEye(o,this.gz):faceSVG(key,q.x,q.y,q.r,o,q.pal,this.gz.x,q.flip,this.gz.y)}};faces.set(key,f);f.draw(1)}
+function blink(key,twice){const f=faces.get(key);if(!f||f.busy||reduce)return;f.busy=1;const t0=performance.now(),dur=170;
+  const step=now=>{const p=(now-t0)/dur,o=p<.5?1-p*2:Math.min(1,(p-.5)*2);f.draw(Math.max(0,o));if(p<1)requestAnimationFrame(step);else{f.busy=0;f.draw(1);if(twice)setTimeout(()=>blink(key),120)}};requestAnimationFrame(step)}
+if(!reduce)setInterval(()=>faces.forEach((f,k)=>{if(Math.random()<.13)blink(k,Math.random()<.2)}),700);
+
+/* ---------- hero dream scene ---------- */
+const hc=$('hero'),hx=hc.getContext('2d');let HW=0,HH=0;
+const sizeHero=()=>{const r=hc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);HW=r.width;HH=r.height;hc.width=HW*d;hc.height=HH*d;hx.setTransform(d,0,0,d,0,0)};
+const geo=()=>{const W=HW,H=HH,cx=W*.47,cy=H*.5,s=Math.max(26,Math.min(W,H)/9);return {W,H,cx,cy,s,nx:cx+s*2.3,ny:cy+s*.95}};
+function heroChars(){const g=geo(),sv=$('heroChars');if(!g.W)return;sv.setAttribute('viewBox',`0 0 ${g.W} ${g.H}`);
+  sv.innerHTML=`<g filter="url(#chroma)"><circle cx="${g.cx}" cy="${g.cy}" r="${g.s*.85}" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="hfE"></g><circle cx="${g.nx}" cy="${g.ny}" r="${g.s*.64}" fill="url(#bodyN)" stroke="#fff" stroke-width="3"/><g id="hfN"></g></g>`;
+  faces.get('hE').draw(1);faces.get('hN').draw(1)}
+const heroRO=new ResizeObserver(()=>{sizeHero();heroChars();if(reduce)drawHero(1.2)});heroRO.observe(hc);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const stars=Array.from({length:40},()=>({x:rnd(),y:rnd()*.55,s:1+rnd()*2.2,p:rnd()*6}));
+const lanterns=Array.from({length:9},()=>({x:rnd(),y:.12+rnd()*.5,s:.6+rnd()*.6,p:rnd()*6}));
+const clouds=Array.from({length:6},()=>({x:rnd(),y:.1+rnd()*.45,s:.7+rnd()*.8,v:.004+rnd()*.008}));
+function lab(t,x,y,c,al){hx.font='800 14px Nunito,sans-serif';hx.textAlign=al||'left';hx.lineJoin='round';hx.lineWidth=6;hx.strokeStyle='#fff';hx.strokeText(t,x,y);hx.fillStyle=c;hx.fillText(t,x,y)}
+function cloud(x,y,s){hx.fillStyle='rgba(255,255,255,.78)';[[0,0,26],[24,-10,30],[52,0,24],[26,8,26]].forEach(([dx,dy,r])=>{hx.beginPath();hx.arc(x+dx*s,y+dy*s,r*s,0,7);hx.fill()})}
+function hills(H,W,base,amp,col,ph){hx.fillStyle=col;hx.beginPath();hx.moveTo(0,H);for(let x=0;x<=W;x+=8)hx.lineTo(x,base-amp*(.6+.4*Math.sin(x/W*6+ph))*(.7+.3*Math.sin(x/W*15+ph*2)));hx.lineTo(W,H);hx.fill()}
+function tower(x,base,h){hx.fillStyle='#c9b6e8';const w=h*.13;let y=base;hx.fillRect(x-w*.7,y-h*.12,w*1.4,h*.12);y-=h*.12;for(let i=0;i<8;i++){const sh=h*.085;hx.beginPath();hx.moveTo(x-w*.45,y);hx.lineTo(x-w*.62,y-sh);hx.lineTo(x+w*.62,y-sh);hx.lineTo(x+w*.45,y);hx.fill();y-=sh}hx.fillRect(x-w*.18,y-h*.08,w*.36,h*.08);hx.fillRect(x-1.5,y-h*.2,3,h*.12)}
+function lantern(x,y,s,t,p){const b=Math.sin(t*1.1+p)*4;y+=b;const w=14*s,h=18*s;const g=hx.createRadialGradient(x,y,0,x,y,w*3);g.addColorStop(0,'rgba(255,150,120,.45)');g.addColorStop(1,'rgba(255,150,120,0)');hx.fillStyle=g;hx.beginPath();hx.arc(x,y,w*3,0,7);hx.fill();hx.fillStyle='#ff5a6e';hx.beginPath();hx.ellipse(x,y,w,h,0,0,7);hx.fill();hx.fillStyle='#ffd27a';hx.fillRect(x-w*.55,y-h-3*s,w*1.1,4*s);hx.fillRect(x-w*.55,y+h-1*s,w*1.1,4*s);hx.strokeStyle='rgba(255,220,200,.7)';hx.lineWidth=1;hx.beginPath();hx.ellipse(x,y,w*.45,h,0,0,7);hx.stroke();hx.strokeStyle='#ffd27a';hx.beginPath();hx.moveTo(x,y+h+3*s);hx.lineTo(x,y+h+10*s);hx.stroke()}
+function sparkle(x,y,r,a){hx.save();hx.globalAlpha=a;hx.fillStyle='#fff';hx.beginPath();hx.moveTo(x,y-r);hx.quadraticCurveTo(x,y,x+r,y);hx.quadraticCurveTo(x,y,x,y+r);hx.quadraticCurveTo(x,y,x-r,y);hx.quadraticCurveTo(x,y,x,y-r);hx.fill();hx.restore()}
+function arrow(x1,y1,x2,y2,c,w){hx.save();hx.strokeStyle=c;hx.fillStyle=c;hx.lineWidth=w;hx.lineCap='round';hx.shadowColor='#fff';hx.shadowBlur=10;hx.beginPath();hx.moveTo(x1,y1);hx.lineTo(x2,y2);hx.stroke();const a=Math.atan2(y2-y1,x2-x1);hx.beginPath();hx.moveTo(x2+Math.cos(a)*9,y2+Math.sin(a)*9);hx.lineTo(x2+Math.cos(a+2.3)*11,y2+Math.sin(a+2.3)*11);hx.lineTo(x2+Math.cos(a-2.3)*11,y2+Math.sin(a-2.3)*11);hx.fill();hx.restore()}
+function heart(x,y,s,col){hx.fillStyle=col;hx.beginPath();hx.moveTo(x,y+s*.9);hx.bezierCurveTo(x-s*1.4,y-s*.1,x-s*.6,y-s*1.1,x,y-s*.35);hx.bezierCurveTo(x+s*.6,y-s*1.1,x+s*1.4,y-s*.1,x,y+s*.9);hx.fill()}
+const HUE={irisR:[[52,100,85],[328,100,88],[268,100,80],[234,100,72],[250,55,36]],irisA:[[45,100,88],[33,100,74],[0,100,78],[340,45,55],[322,38,27]],haloG:[[333,100,75],[268,75,75],[200,100,69],[160,70,70]],ivR:[[250,62,27],[248,100,68],[266,100,80],[320,100,91]],ivA:[[5,57,24],[16,61,47],[26,100,68],[40,100,83]]};
+const hueStops=Object.entries(HUE).map(([id,b])=>[document.querySelectorAll('#'+id+' stop'),b]);
+function shiftHue(t){const off=t*38;hueStops.forEach(([st,b])=>st.forEach((e,i)=>{const [h,sa,l]=b[i];e.setAttribute('stop-color',`hsl(${((h+off)%360).toFixed(0)}, ${sa}%, ${l}%)`)}))}
+function rays(x,y,r0,r1,t,n){hx.save();hx.translate(x,y);hx.rotate(t*.25);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,w=Math.PI/n*.55;hx.fillStyle=i%2?'rgba(255,240,150,.32)':'rgba(255,255,255,.28)';hx.beginPath();hx.moveTo(Math.cos(a-w*.3)*r0,Math.sin(a-w*.3)*r0);hx.lineTo(Math.cos(a-w)*r1,Math.sin(a-w)*r1);hx.lineTo(Math.cos(a+w)*r1,Math.sin(a+w)*r1);hx.lineTo(Math.cos(a+w*.3)*r0,Math.sin(a+w*.3)*r0);hx.fill()}hx.restore()}
+function denpa(x,y,r0,span,t,a0){[['255,79,163',-3,0],['63,224,255',3,0],['170,255,80',0,2]].forEach(([c,ox,oy])=>{for(let i=0;i<3;i++){const p=(t*.45+i/3)%1;hx.strokeStyle=`rgba(${c},${(1-p)*a0})`;hx.lineWidth=3;hx.beginPath();hx.arc(x+ox,y+oy,r0+p*span,0,7);hx.stroke()}})}
+/* ---------- photographic goldfish: cut-out sprites, body-wave warp ---------- */
+const SPR=[
+ ['blackmoor',1.05],['blueranchu',.85],['chocranchu',.82],['redcap',1.2],['rwranchu',.9],['pandaranchu',.88],
+ ['lemonranchu',.84],['redcap3',1.0],['sakura',.98],['kt_pair',1.0],['kt_solo',.62],['kt_duo',.78]
+].map(([k,len])=>{const img=new Image();img.decoding='async';img.src='fish/'+k+'.webp';
+  const f={k,len,img,x0:rnd(),y:.1+rnd()*.66,v:.012+rnd()*.022,dir:rnd()<.5?-1:1,d:.62+rnd()*.55,ph:rnd()*6,beat:3.4+rnd()*1.6,frames:null};
+  img.onload=()=>bake(f);return f});
+const NF=16;
+function bake(f){const img=f.img,iw=img.naturalWidth,ih=img.naturalHeight,FW=Math.min(innerWidth>800&&(devicePixelRatio||1)>1?280:200,iw),FH=Math.round(FW*ih/iw),pad=Math.ceil(FH*.12),cw=iw/FW;f.frames=[];f.pad=pad;f.FH=FH;f.FW=FW;
+  for(let k=0;k<NF;k++){const c=document.createElement('canvas');c.width=FW;c.height=FH+2*pad;const g=c.getContext('2d');g.imageSmoothingQuality='high';const ph=k/NF*Math.PI*2;
+    for(let x=0;x<FW;x++){const u=x/(FW-1),wg=Math.pow(1-u,1.8),wave=ph-u*3.3,dy=Math.sin(wave)*FH*.07*wg,sq=1+Math.sin(wave+1.3)*.035*wg;
+      g.drawImage(img,x*cw,0,cw,ih,x,pad+FH/2-FH/2*sq+dy,1,FH*sq)}
+    f.frames.push(c)}}
+SPR.sort((a,b)=>a.d-b.d);
+function swimSprite(f,x,y,w,t){
+  if(!f.frames)return;const fr=f.frames[Math.floor(((t*f.beat+f.ph)/(Math.PI*2)*NF)%NF+NF)%NF],sc=w/f.FW,h=fr.height*sc;
+  hx.save();hx.translate(x,y);hx.scale(f.dir,1);hx.rotate(Math.sin(t*1.2+f.ph)*.05);hx.drawImage(fr,-w/2,-h/2,w,h);hx.restore();
+}
+function school(t,W,H,s){SPR.forEach(f=>{const m=.22,span=1+2*m,fx=(((f.x0+f.dir*f.v*t)%span)+span)%span-m,x=fx*W,y=(f.y+Math.sin(t*.45+f.ph)*.035)*H,w=s*2.5*f.len*f.d;
+  hx.globalAlpha=f.d<.8?.85:1;swimSprite(f,x,y,w,t);hx.globalAlpha=1;
+  for(let k=0;k<3;k++){const p=((t*.5+f.ph+k/3)%1),bx=x+f.dir*w*.5+Math.sin(p*7+f.ph)*3,by=y-w*.08-p*w*.9;hx.strokeStyle=`rgba(255,255,255,${(1-p)*.85})`;hx.lineWidth=1.2;hx.beginPath();hx.arc(bx,by,1.4+p*w*.03,0,7);hx.stroke()}})}
+function drawHero(t){
+  if(!HW)return;const {W,H,cx,cy,s,nx,ny}=geo();
+  const sky=hx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#d9c8ff');sky.addColorStop(.45,'#ffd1e8');sky.addColorStop(.8,'#ffe9d6');sky.addColorStop(1,'#fff3c9');hx.fillStyle=sky;hx.fillRect(0,0,W,H);
+  const sun=hx.createRadialGradient(W*.8,H*.62,0,W*.8,H*.62,H*.5);sun.addColorStop(0,'rgba(255,250,220,.95)');sun.addColorStop(1,'rgba(255,250,220,0)');hx.fillStyle=sun;hx.fillRect(0,0,W,H);
+  stars.forEach(st=>sparkle(st.x*W,st.y*H,st.s*2,.35+.4*Math.sin(t*1.6+st.p)));
+  clouds.forEach(c=>cloud(((c.x+t*c.v)%1.2-.1)*W,c.y*H,c.s*Math.min(1,W/700)));
+  hills(H,W,H*.83,H*.2,'#d8c6f2',.5);tower(W*.82,H*.78,H*.42);hills(H,W,H*.9,H*.14,'#c4b0ec',2.1);hills(H,W,H*.97,H*.09,'#b8a2e4',4);
+  hx.save();hx.globalAlpha=.55;hx.strokeStyle='#fff';hx.lineWidth=1.2;
+  const dx=s*Math.sqrt(3),dy=s*1.5;
+  for(let r=-1;r*dy<H*.95;r++)for(let c=-1;c*dx<W+dx;c++){const x=c*dx+(r%2?dx/2:0)+(cx%dx),y=r*dy+(cy%dy),dd=Math.hypot(x-cx,y-cy);if(dd>Math.min(W,H)*.75)continue;hx.globalAlpha=.6*(1-dd/(Math.min(W,H)*.75));hx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;k?hx.lineTo(x+s*Math.cos(a),y+s*Math.sin(a)):hx.moveTo(x+s*Math.cos(a),y+s*Math.sin(a))}hx.closePath();hx.stroke()}
+  hx.restore();
+  rays(cx,cy,s*.9,Math.max(W,H)*.6,t,18);
+  lanterns.forEach(l=>lantern(l.x*W,l.y*H,l.s*Math.min(1.2,W/600),t,l.p));
+  school(t,W,H,s);
+  const pulse=.55+.45*Math.sin(t*2.2);
+  hx.save();hx.globalAlpha=.35+.35*pulse;hx.strokeStyle=C.mintL;hx.lineWidth=12;hx.lineCap='round';hx.shadowColor='#fff';hx.shadowBlur=20;hx.beginPath();hx.moveTo(-20,-20);hx.lineTo(cx,cy);hx.stroke();hx.restore();
+  for(let i=1;i<6;i++){const f=i/6;sparkle(cx*f+Math.sin(t*3+i)*6,cy*f+Math.cos(t*2+i)*6,4+2*Math.sin(t*4+i),.9)}
+  const rg=hx.createRadialGradient(cx,cy,0,cx,cy,s*2.4);rg.addColorStop(0,`rgba(255,110,150,${.45*pulse})`);rg.addColorStop(1,'rgba(255,110,150,0)');hx.fillStyle=rg;hx.beginPath();hx.arc(cx,cy,s*2.4,0,7);hx.fill();
+  denpa(cx,cy,s*.95,s*4.2,t,.65);denpa(nx,ny,s*.6,s*2.2,t+.7,.35);
+  const mx=cx+s*1.3,my=cy-s*.35;
+  hx.save();hx.setLineDash([2,8]);hx.lineDashOffset=-t*20;hx.lineCap='round';hx.strokeStyle=C.pink;hx.lineWidth=3.5;hx.beginPath();hx.moveTo(cx,cy);hx.quadraticCurveTo(mx,my,nx,ny);hx.stroke();hx.restore();
+  heart(cx*.25+mx*.5+nx*.25,cy*.25+my*.5+ny*.25-2+Math.sin(t*3)*2,s*.22,C.pink);
+  const ph=t*1.7,L=s*1.8,ex=L*.45*Math.cos(ph),ey=-L*(.9+.08*Math.sin(ph));
+  arrow(cx,cy,cx+ex,cy+ey,C.e,4.5);
+  arrow(nx,ny,nx-ex*.5,ny-ey*.55,C.n,3.5);
+  if(W>440){lab('electron',cx+s*.85,cy-L*.8,C.e);lab('carbon-13 nucleus',nx-s*.3,ny+s*1.05,C.n);lab('532 nm laser',W*.1,H*.2,C.mint);lab('hBN honeycomb',16,H-16,C.ink)}
+  else{lab('electron',cx+s*.75,cy-L*.85,C.e);lab('nucleus',nx-s*.6,ny+s*1.1,C.n)}
+}
+regFace('hE','hfE',()=>{const g=geo();return {x:g.cx,y:g.cy,r:g.s*.85,pal:'R',gx:10,flip:1}});
+regFace('hN','hfN',()=>{const g=geo();return {x:g.nx,y:g.ny,r:g.s*.64,pal:'A',gx:-12}});
+regFace('big','bigEyeG',{big:1});
+{const be=$('bigEye');let pend=0;
+  be.addEventListener('click',()=>blink('big'));be.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();blink('big')}});
+  const cl=(v,m)=>Math.max(-m,Math.min(m,v));let px=0,py=0;
+  const look=()=>{pend=0;faces.forEach(f=>{const el=f.big?be:document.getElementById(f.elId);if(!el)return;const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;
+    const dx=px-(r.left+r.width/2),dy=py-(r.top+r.height*(f.big?.45:.5));
+    f.gz=f.big?{x:cl(dx/12,14),y:cl(dy/16,10)}:{x:cl(dx/8,16),y:cl(dy/10,12)};if(!f.busy)f.draw(f.o)})};
+  addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(!pend){pend=1;requestAnimationFrame(look)}},{passive:true});
+  addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;if(!pend){pend=1;requestAnimationFrame(look)}},{passive:true})}
+sizeHero();heroChars();
+if(reduce){drawHero(1.2);document.querySelectorAll('.smil').forEach(a=>a.remove())}else{const loop=ms=>{drawHero(ms/1000);shiftHue(ms/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+
+/* ---------- ch1 spin ---------- */
+regFace('s1','f1',{x:100,y:100,r:30,pal:'R'});
+let up=0,dn=0;const arm=$('arm');
+$('mBtn').onclick=()=>{const u=Math.random()<.5;u?up++:dn++;arm.classList.remove('wob');arm.style.transform=`rotate(${u?0:180}deg)`;$('mRead').innerHTML=`Result: <b>${u?'up':'down'}</b> · tally <b>${up}</b> up, <b>${dn}</b> down`};
+$('mReset').onclick=()=>{arm.style.transform='';arm.classList.add('wob');$('mRead').textContent=`Back in a blend of up and down. Tally kept: ${up} up, ${dn} down.`};
+
+/* ---------- ch2 pair ---------- */
+let ent=true,runs=0,opp=0,last=null;
+function drawPair(){
+  const a=last?last[0]:null,b=last?last[1]:null;
+  const arr=(x,v,c)=>{if(v===null)return `<g opacity=".8"><line x1="${x}" y1="78" x2="${x+28}" y2="56" stroke="${c}" stroke-width="5" stroke-linecap="round"/><text x="${x}" y="152" text-anchor="middle" fill="${C.mute}" font-size="13" font-weight="700">blend</text></g>`;const y2=v?28:128;return `<line x1="${x}" y1="78" x2="${x}" y2="${y2}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M${x-10} ${v?40:116} Q${x} ${v?14:142} ${x+10} ${v?40:116}Z" fill="${c}"/><text x="${x}" y="${v?162:14}" text-anchor="middle" fill="${c}" font-size="14" font-weight="800">${v?'up':'down'}</text>`};
+  $('pairsvg').innerHTML=`${ent?`<path d="M96 78 Q180 26 264 78" fill="none" stroke="${C.pink}" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round"/><path d="M180 47 c-9 -9 -18 2 0 13 c18 -11 9 -22 0 -13z" fill="${C.pink}"/>`:''}
+  ${arr(70,a,C.e)}${arr(290,b,C.n)}
+  <g filter="url(#chroma)"><circle cx="70" cy="78" r="29" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="pfE"></g></g>
+  <g filter="url(#chroma)"><circle cx="290" cy="78" r="25" fill="url(#bodyN)" stroke="#fff" stroke-width="3"/><g id="pfN"></g></g>
+  <text x="180" y="104" text-anchor="middle" fill="${C.mute}" font-size="13" font-weight="700">${ent?'linked state':'no link'}</text>`;
+  faces.get('pE')?.draw(1);faces.get('pN')?.draw(1);
+}
+function measurePair(){const a=Math.random()<.5,b=ent?!a:Math.random()<.5;last=[a,b];runs++;if(a!==b)opp++}
+function pairRead(){$('pRead').innerHTML=runs?`<b>${opp}</b> of <b>${runs}</b> runs came out opposite (${Math.round(100*opp/runs)}%). ${ent?'Entangled: always opposite.':'Independent: about half, by chance.'}`:'0 runs so far.'}
+const setMode=e=>{ent=e;$('modeE').setAttribute('aria-pressed',e);$('modeI').setAttribute('aria-pressed',!e);runs=0;opp=0;last=null;drawPair();pairRead()};
+$('modeE').onclick=()=>setMode(true);$('modeI').onclick=()=>setMode(false);
+$('pBtn').onclick=()=>{measurePair();drawPair();pairRead()};
+$('p20').onclick=()=>{for(let i=0;i<20;i++)measurePair();drawPair();pairRead()};
+$('pReset').onclick=()=>setMode(ent);
+regFace('pE','pfE',{x:70,y:78,r:29,pal:'R',gx:12,flip:1});regFace('pN','pfN',{x:290,y:78,r:25,pal:'A',gx:-12});
+drawPair();
+
+/* ---------- ch3 decoherence ---------- */
+const T0=0.148,T1=38;/* µs */
+const T2=k=>T0*Math.pow(T1/T0,k/10);
+const ds=$('decay');let K=0;
+const fmt=v=>v<1?Math.round(v*1000)+' ns':(v<10?v.toFixed(1):Math.round(v))+' µs';
+function drawDecay(){
+  const W=ds.clientWidth,H=ds.clientHeight;if(!W)return;
+  const m={l:38,r:10,t:16,b:30},lo=Math.log10(0.01),hi=Math.log10(1000);
+  const X=t=>m.l+(Math.log10(t)-lo)/(hi-lo)*(W-m.l-m.r),Y=c=>m.t+(1-c)*(H-m.t-m.b);
+  const curve=T=>{let d='';for(let i=0;i<=120;i++){const t=Math.pow(10,lo+(hi-lo)*i/120);d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(Math.exp(-t/T)).toFixed(1)}return d};
+  const ticks=[[0.01,'10 ns'],[0.1,'100 ns'],[1,'1 µs'],[10,'10 µs'],[100,'100 µs'],[1000,'1 ms']].filter((_,i)=>W>=420||i%2==0);
+  const T=T2(K);
+  ds.innerHTML=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${C.line}" stroke-width="2"/>
+  ${ticks.map(([t,l])=>`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${Y(0)}" stroke="#f6e4f2" stroke-dasharray="2 4"/><text x="${X(t)}" y="${H-10}" fill="${C.mute}" font-size="12" font-weight="700" text-anchor="middle">${l}</text>`).join('')}
+  <text x="2" y="${Y(1)+4}" fill="${C.mute}" font-size="12" font-weight="700">100%</text><text x="2" y="${Y(0)}" fill="${C.mute}" font-size="12" font-weight="700">0</text>
+  <path d="${curve(T0)}" fill="none" stroke="${C.lan}" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>
+  <path d="${curve(T)}" fill="none" stroke="${C.pink}" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="${X(T)}" cy="${Y(Math.exp(-1))}" r="7" fill="#fff" stroke="${C.pink}" stroke-width="3"/>
+  <text x="${Math.min(X(T)+10,W-80)}" y="${Y(Math.exp(-1))-12}" fill="${C.ink}" font-size="14" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${fmt(T)}</text>`;
+}
+function drawDial(){
+  const T=T2(K),t=10,c=Math.exp(-t/T),spread=(1-c)*Math.PI;let s='';
+  const cols=[C.e,C.pink,C.mint,'#b58cf0'];
+  for(let i=0;i<14;i++){const a=-Math.PI/2+(i/13-.5)*2*spread,x=60+42*Math.cos(a),y=60+42*Math.sin(a);s+=`<line x1="60" y1="60" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${cols[i%4]}" stroke-width="3" stroke-linecap="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${cols[i%4]}"/>`}
+  $('dial').innerHTML=`<circle cx="60" cy="60" r="52" fill="#fff" stroke="${C.line}" stroke-width="3"/>${s}<circle cx="60" cy="60" r="7" fill="#bfe2ff" stroke="#fff" stroke-width="2"/><text x="60" y="118" text-anchor="middle" fill="${C.mute}" font-size="11" font-weight="700">at 10 µs</text>`;
+  $('pN').textContent=Math.pow(2,K).toLocaleString();
+  $('dRead').innerHTML=`Stays in step for about <b>${fmt(T)}</b>. After 10 µs, <b>${Math.round(c*100)}%</b> of the rhythm survives.`;
+}
+const decRO=new ResizeObserver(drawDecay);decRO.observe(ds);
+$('pulses').oninput=e=>{K=+e.target.value;drawDecay();drawDial()};
+drawDial();
+
+/* ---------- ch4 stage ---------- */
+const steps=[
+ ['Laser reset','A green laser pulse pumps the electron into a known state, “up”. The nucleus is still random.','e↑ · n random',['laser','e','n','glow']],
+ ['Swap to the nucleus','Linked microwave and radio pulses (a SWAP) copy the electron’s tidy “up” onto the nucleus. Then the laser resets the electron again.','e↑ · n↑',['mw','rf','e','n','link']],
+ ['Put the nucleus in a blend','A radio pulse tips the nucleus into an equal blend of up and down.','e↑ · n(↑+↓)',['rf','n','e']],
+ ['Entangle','A microwave pulse flips the electron only when the nucleus is up. Now neither has its own answer: they’re a Bell state.','(e↑n↓ + e↓n↑) / √2',['mw','e','n','link','bell']],
+ ['Check the result','Repeat thousands of times and measure from many angles (tomography) to rebuild the state. Best match to a perfect Bell state: 0.89, at room temperature and 73.5 mT.','fidelity up to 0.89',['laser','glow','e','n','link','bell']]
+];
+let S=0;
+function hexes(){let h='';const s=26,dx=s*Math.sqrt(3);for(let r=0;r<7;r++)for(let c=0;c<9;c++){const x=c*dx+(r%2?dx/2:0)-10,y=r*s*1.5+10;h+=`<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/6+k*Math.PI/3;return (x+s*Math.cos(a)).toFixed(1)+','+(y+s*Math.sin(a)).toFixed(1)}).join(' ')}" fill="${(r+c)%3?'#fff8fc':'#f3ecff'}" stroke="#ecd6ef" stroke-width="1.5"/>`}return h}
+function drawStage(){
+  const on=new Set(steps[S][3]),c=k=>on.has(k)?'lit':'dim';
+  $('stage').innerHTML=`${hexes()}
+  <g class="${c('glow')}"><circle cx="190" cy="150" r="60" fill="${C.lan}" opacity=".16"/><circle cx="190" cy="150" r="36" fill="${C.lan}" opacity=".2"/></g>
+  <g class="${c('laser')}"><line x1="0" y1="20" x2="190" y2="150" stroke="${C.mintL}" stroke-width="12" stroke-linecap="round" opacity=".8"/><text x="14" y="62" fill="${C.mint}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">laser</text></g>
+  <g class="${c('mw')}"><path d="M60 270 q10 -14 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="${C.e}" stroke-width="3.5" stroke-linecap="round"/><text x="60" y="250" fill="${C.e}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">microwave</text></g>
+  <g class="${c('rf')}"><path d="M290 270 q16 -14 32 0 t32 0 t32 0" fill="none" stroke="${C.n}" stroke-width="3.5" stroke-linecap="round"/><text x="300" y="250" fill="${C.n}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">radio</text></g>
+  <g class="${c('link')}"><path d="M208 140 Q250 106 284 126" fill="none" stroke="${C.pink}" stroke-width="3.5" stroke-dasharray="1 8" stroke-linecap="round"/><path d="M246 111 c-7 -7 -14 2 0 10 c14 -8 7 -17 0 -10z" fill="${C.pink}"/></g>
+  <g class="${c('e')}"><line x1="190" y1="150" x2="190" y2="96" stroke="${C.e}" stroke-width="5" stroke-linecap="round"/><g filter="url(#chroma)"><circle cx="190" cy="150" r="23" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="sfE"></g></g><text x="150" y="196" fill="${C.e}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">electron</text></g>
+  <g class="${c('n')}"><g filter="url(#chroma)"><circle cx="300" cy="138" r="20" fill="url(#bodyN)" stroke="#fff" stroke-width="3"/><g id="sfN"></g></g><text x="288" y="180" fill="${C.n}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">¹³C</text></g>
+  <g class="${c('bell')}"><text x="300" y="72" fill="${C.ink}" font-size="17" font-weight="900" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:6px">✦ Bell state ✦</text></g>`;
+  faces.get('sE')?.draw(1);faces.get('sN')?.draw(1);
+  $('ket').textContent=steps[S][2];
+  $('stepList').innerHTML=steps.map((s,i)=>`<li class="${i===S?'on':''}" data-i="${i}" tabindex="0"><b>${i+1}. ${s[0]}</b>${i===S?'<br>'+s[1]:''}</li>`).join('');
+  $('sPrev').disabled=S===0;$('sNext').textContent=S===steps.length-1?'Start over':'Next pulse';
+}
+$('stepList').addEventListener('click',e=>{const li=e.target.closest('li');if(li){S=+li.dataset.i;drawStage()}});
+$('stepList').addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S=+li.dataset.i;drawStage()}});
+$('sPrev').onclick=()=>{if(S>0){S--;drawStage()}};
+$('sNext').onclick=()=>{S=(S+1)%steps.length;drawStage()};
+regFace('sE','sfE',{x:190,y:150,r:23,pal:'R',gx:10,flip:1});regFace('sN','sfN',{x:300,y:138,r:20,pal:'A',gx:-10});
+drawStage();
+
+/* ---------- ch5 memory ---------- */
+let mem=false;const ms=$('mem');
+function drawMem(){
+  const W=ms.clientWidth,H=ms.clientHeight;if(!W)return;
+  const m={l:12,r:12,t:20,b:30},tmax=1.5,X=t=>m.l+t/tmax*(W-m.l-m.r),mid=m.t+(H-m.t-m.b)/2,A=(H-m.t-m.b)/2-4;
+  const tau=mem?1.0:0.13,col=mem?C.n:C.e;let d='',env='',fill='';
+  for(let i=0;i<=600;i++){const t=tmax*i/600,e=Math.exp(-t/tau);d+=(i?'L':'M')+X(t).toFixed(1)+' '+(mid-A*e*Math.sin(t*2*Math.PI*14)).toFixed(1);env+=(i?'L':'M')+X(t).toFixed(1)+' '+(mid-A*e).toFixed(1)}
+  for(let i=600;i>=0;i--){const t=tmax*i/600;fill+='L'+X(t).toFixed(1)+' '+(mid+A*Math.exp(-t/tau)).toFixed(1)}
+  const tk=[0,.5,1,1.5];
+  ms.innerHTML=`<path d="${env}${fill}Z" fill="${mem?'#f3e3d8':'#dcefff'}" opacity=".7"/>
+  <line x1="${m.l}" x2="${W-m.r}" y1="${mid}" y2="${mid}" stroke="${C.line}" stroke-width="2"/>
+  ${tk.map(t=>`<text x="${X(t)}" y="${H-10}" fill="${C.mute}" font-size="12" font-weight="700" text-anchor="${t===0?'start':t===1.5?'end':'middle'}">${t===0?'0':t+' ms'}</text>`).join('')}
+  <path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>
+  <line x1="${X(tau)}" x2="${X(tau)}" y1="${m.t}" y2="${H-m.b}" stroke="${C.pink}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+  <text x="${Math.min(X(tau)+8,W-120)}" y="${m.t+10}" fill="${C.ink}" font-size="14" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${mem?'~1 ms':'~130 µs'}</text>`;
+  $('memRead').innerHTML=mem?'Signal trackable for <b>about 1 ms</b>; spectral line <b>0.7 kHz</b> wide.':'Signal fades in about <b>130 µs</b>, limited by the electron alone.';
+  $('memOff').setAttribute('aria-pressed',!mem);$('memOn').setAttribute('aria-pressed',mem);
+}
+const memRO=new ResizeObserver(drawMem);memRO.observe(ms);
+$('memOff').onclick=()=>{mem=false;drawMem()};$('memOn').onclick=()=>{mem=true;drawMem()};
+}
+</script>
+</body>
+</html>
