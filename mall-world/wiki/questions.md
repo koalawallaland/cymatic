@@ -35,6 +35,6 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 
 ## Drones first (Astra, 7 Dec)
 
-7. **Should Chapter I become drones first?** Morning → salvage → assembly → first flight → the Event → emergency power → second flight → the drone finds the way down → After Closing, with tuning, the HHKB and cymatics optional. It reverses the 6 Dec one-path order (decisions). See [CHAPTER-ONE.md](../CHAPTER-ONE.md).
-8. **The descent trigger.** Astra proposes the drone discovers the entrance and loses its connection during the descent. Yes or no?
-9. **The Eyes Above broadcast** (4c204da) was removed an hour after it went in (599d94b). Leave it out, or bring it back?
+7. *(Answered 7 Dec: yes, see decisions.)* **Should Chapter I become drones first?** Morning → salvage → assembly → first flight → the Event → emergency power → second flight → the drone finds the way down → After Closing, with tuning, the HHKB and cymatics optional. It reverses the 6 Dec one-path order (decisions). See [CHAPTER-ONE.md](../CHAPTER-ONE.md).
+8. *(Answered 7 Dec: yes.)* **The descent trigger.** Astra proposes the drone discovers the entrance and loses its connection during the descent. Yes or no?
+9. *(Answered 7 Dec: bring it back; restored.)* **The Eyes Above broadcast** (4c204da) was removed an hour after it went in (599d94b). Leave it out, or bring it back?

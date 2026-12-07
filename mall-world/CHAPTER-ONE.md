@@ -22,9 +22,9 @@ Build under test: live `mall-world/` (review-engine). The beta, the 8-bit previe
 
 Fixed 6 Dec: two playthrough checks were stale, not broken. On 4 Dec the drone dock was made visible in the quiet frame (cae08ca) and the first objective was rewritten to name the glowing patch (48abd54). The test now expects both.
 
-## Proposed correction: drones first (Astra, 7 Dec) · waiting for KT
+## Drones first (Astra's correction, adopted by KT 7 Dec)
 
-Astra's review (forwarded by KT, 7 Dec) says the tuning path made a side quest the centre of the game, and that Chapter I should teach drones, engineering, the grid and the descent instead. **Not adopted yet:** it reverses KT's 6 Dec decision (one path: morning → event → radio → patch → elevator → payphone), so it needs KT's yes first. Until then the freeze and the beats above stand. Nothing is deleted either way; tuning, the HHKB, cymatics and the shrines become optional quests.
+Astra's review (forwarded by KT, 7 Dec) says the tuning path made a side quest the centre of the game, and that Chapter I should teach drones, engineering, the grid and the descent instead. **KT said yes on 7 Dec** (decisions), replacing the 6 Dec one-path order; the beats table above is the old path until the new one is built. KT also said yes to the descent trigger (the drone finds the entrance and loses signal on the way down) and to bringing the Eyes Above broadcast back (done 7 Dec). Nothing is deleted either way; tuning, the HHKB, cymatics and the shrines become optional quests.
 
 Proposed order, with what the repo has today (Claude checked 7 Dec; ladder: collected → prototyped → integrated → tested → released):
 
@@ -45,7 +45,7 @@ What Claude found that differs from the recovered evidence:
 - The Eyes Above broadcast from 4c204da was taken out on purpose an hour later (599d94b, "Remove Eyes Above animation from the playable Mall World web build"). It stays out unless KT says otherwise.
 - The November 14 ZIP and the original reference images have not been compared with the repo; Claude can do that once they're in `wiki/raw/`.
 
-If KT says yes, the build order is Astra's: drone.glb into the bench → a real launch, flight and landing from the balcony → the flight puts Lantern Lane on the map → the Event and emergency power move before the descent → a second flight over the changed street → the drone finds the way down and loses signal on the descent → radio, patch tuning and the HHKB become optional quests → `npm test`, `tests/playthrough.py` and screenshots of the flight, assembly, map reveal and the changed street before KT approves.
+The build order is Astra's: drone.glb into the bench → a real launch, flight and landing from the balcony → the flight puts Lantern Lane on the map → the Event and emergency power move before the descent → a second flight over the changed street → the drone finds the way down and loses signal on the descent → radio, patch tuning and the HHKB become optional quests → `npm test`, `tests/playthrough.py` and screenshots of the flight, assembly, map reveal and the changed street before KT approves.
 
 ## Chapter I release gate
 
