@@ -7,9 +7,9 @@ The list of record is `features.json`: 35 features, each with the files it needs
 
 If a change makes a feature vanish, one of these fails. A feature leaves the list only when KT says so, in the same PR that removes it.
 
-## The vertical slice: five acts
+## The five acts (roadmap)
 
-From KT's 6 Dec production note. State as of 6 Dec, from the guards and the headless tests. "Headless" means tested in a scripted browser, not yet on a real phone.
+From KT's 6 Dec production note. Chapter I stays ONE-PATH (KT, 6 Dec); the five acts are the roadmap around it. State as of 6 Dec, from the guards and the headless tests. "Headless" means tested in a scripted browser, not yet on a real phone.
 
 | Act | Feature | State | Test |
 |---|---|---|---|
@@ -32,7 +32,9 @@ From KT's 6 Dec production note. State as of 6 Dec, from the guards and the head
 
 Everything else in `features.json` (tooth keys, séance workshop, crystals, the coast and car, Zeptoverse, aquarium, Concourse and more) is kept and checked, but it belongs to later chapters.
 
-## Release checklist
+## Product roadmap: verification status
+
+KT's ten milestones for the whole game, not the Chapter I gate (Astra, 6 Dec). Shipping Chapter I goes by the [Chapter I release gate](CHAPTER-ONE.md#chapter-i-release-gate).
 
 | Milestone | State | Evidence |
 |---|---|---|
@@ -47,4 +49,4 @@ Everything else in `features.json` (tooth keys, séance workshop, crystals, the 
 | Save and reload tested | Partly | Saves hold (quest_log); reloading mid-chapter drops you in the atrium (playtest 1) |
 | Public build verified | No | Needs KT on her phone and Mac |
 
-Score: 1 of 10 fully verified.
+1 of 10 fully verified.

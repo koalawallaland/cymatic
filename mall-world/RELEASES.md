@@ -21,7 +21,7 @@ A Mall World PR merges to live only when all of these pass and the PR says so:
 
 ## Releases
 
-Each time KT has played the live build and is happy with it, it gets a version tag on `main`: `mall-world-v0.1`, `mall-world-v0.2`, … with a GitHub release note listing what changed and the state of `FEATURES.md`.
+Chapter I ships when every box in the [Chapter I release gate](CHAPTER-ONE.md#chapter-i-release-gate) is ticked. Each time KT has played the live build and is happy with it, it gets a version tag on `main`: `mall-world-v0.1`, `mall-world-v0.2`, … with a GitHub release note listing what changed and the state of `FEATURES.md`.
 
 `mall-world-v0.0` is to mark the live build of 6 Dec 2026 (`main` at `090c5f9`), before this process: the baseline to roll back to. Claude's environment can't push tags, so it's made on GitHub: Releases → Draft a new release → tag `mall-world-v0.0`, target that commit.
 

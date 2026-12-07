@@ -28,3 +28,6 @@ Shrines rebuilt in 3D (three.js, Rapier, bloom); Moon Block Relay gets a real-Ai
 
 ## [2026-12-06] ingest | KT's production note, feature registry
 New living docs FEATURES.md and RELEASES.md (read in place); STATUS and docs/ changed. Clash added to questions: the five-act slice vs the ONE-PATH chapter.
+
+## [2026-12-06] ingest | Chapter I stays ONE-PATH
+KT and Astra: the five acts are the roadmap; Chapter I has its own release gate in CHAPTER-ONE.md. Question answered and removed.

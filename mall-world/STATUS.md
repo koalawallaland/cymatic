@@ -5,7 +5,7 @@ Background that replaces reading old chats: `CONTEXT.md` in this folder. Full wr
 
 ## One master build: feature registry, release gate, rollback · 2026-12-06 (Claude, KT's production note)
 - `features.json` lists all 35 features with the files they need and a mounted check. `npm test` fails if a feature's file goes missing or stops being loaded; `tests/features.py` boots the game at phone and desktop sizes and checks each one is there. All 33 built features pass; RF pet and Cherry Blossom archive are registered as not built.
-- `FEATURES.md`: the five-act slice and the 10-item release checklist with evidence (1/10 fully verified). `RELEASES.md`: live vs dev build, the gate for live, version tags and rollback. `../docs/repos.md`: every repository with purpose, status, license and test.
+- `FEATURES.md`: the five-act roadmap and the 10-item roadmap checklist with evidence (1/10 fully verified); Chapter I ships by the release gate in `CHAPTER-ONE.md`. `RELEASES.md`: live vs dev build, the gate for live, version tags and rollback. `../docs/repos.md`: every repository with purpose, status, license and test.
 
 ## Feature freeze and the Chapter I finish list · 2026-12-06 (Claude, KT said yes)
 - No new Mall World features until Chapter I is done. The list, its owner and the rules are in `CHAPTER-ONE.md`. Fixes to the chapter only; ideas go to `wiki/ideas.md`.
