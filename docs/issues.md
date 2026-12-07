@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-07 · The preview still links out to the separate `scout-preview.html` street scene until the in-world balcony flight (#232) lands; until then the scout flight feels like a different game.
 - 2026-12-07 · Home page Chess ("Play KT" / sync) never worked, so it is hidden on `home.html` (`<section id="chess" hidden>`); markup and script are kept so KT can fix it later. Remove `hidden` to bring it back.
 - 2026-12-07 · `npm test`: waitlist.test.mjs and wall.test.mjs fail on a fresh clone after `npm ci` (Cannot find package '@electric-sql/pglite'); not in package.json deps. 137/139 pass otherwise.
 - 2026-12-06 · Mall World Chapter I: the payphone ring has no visual cue, reloading mid-chapter starts you in the atrium, and the drone and Dew Engine panels compete with the objective (full list in `mall-world/CHAPTER-ONE.md`).

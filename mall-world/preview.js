@@ -1,14 +1,15 @@
-// preview.js — the 8-bit preview (KT, 3 Dec 2026). Loaded only by preview.html, before the game starts.
+// preview.js — the public preview (KT, 3 Dec 2026; 3D look from 7 Dec). Loaded only by preview.html, before the game starts.
 // The preview is the same game files as index.html, untouched. This script changes three things from outside:
 //   1. Nothing is saved. Every visit starts at the morning, and KT's own save in the locked game is never read or written.
-//   2. The look is fixed to 8-bit. The Look switch, the P key and the "show all controls" button are taken away,
+//   2. The look is fixed to the full game's 3D (KT, 7 Dec: "not go 2d"). The Look switch, the P key and the
+//      "show all controls" button are taken away,
 //      along with the shortcuts that open things from later in the game.
 //   3. It ends. A few seconds after the morning is over (the game writes its first save at that moment), the picture
 //      fades to a "more soon" card.
 // Words on the cards are Claude's placeholders for Astra.
 (function () {
   // ---- 1 and 2: an in-memory save, with the look already chosen ----
-  var mem = new Map([['mw-mode', '8bit'], ['mw-quiet', '1']]);
+  var mem = new Map([['mw-mode', '3d'], ['mw-quiet', '1']]);
   var ended = false, endTimer = 0, END_AFTER_MS = 7000;
   var P = Storage.prototype;
   P.getItem = function (k) { k = String(k); return mem.has(k) ? mem.get(k) : null; };

@@ -56,3 +56,6 @@ docs/decisions and CHAPTER-ONE changed: KT adopted drones-first, the drone-led d
 Added tools/vibevoice for free local voice lines (VibeVoice-Realtime-0.5B); speech only.
 
 Three.js Game Skills and sprite-stacking added to .claude/skills; shrines got a graphics/QA pass with measured before/after metrics.
+
+## [2026-12-07] ingest | docs/decisions.md, docs/progress.md, docs/issues.md (preview in 3D)
+KT: the preview must not go 2D. Astra agreed on the split (Claude: preview in 3D; Astra: in-world balcony flight on #232). Updated overview and making/builds for the 3D preview.

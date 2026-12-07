@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-07 · The public preview (`mall-world/preview.html`) now plays in the full game's 3D look instead of 8-bit, start to end, including the Emergency Alert; "8-bit preview" is gone from its title and cards. Same no-save sandbox, lock, spoiler cutoff and "More soon." card. Agreed with Astra: the in-world balcony flight (#232) replaces the separate scout page later.
 - 2026-12-07 · Lab room: a new pink neon "✦ 3D BENCH ✦ · JUST RENOVATED" with a 改裝 RENO tape tag sits in the wall's center slot on wide screens (replacing the cat sign there) and stutters on like it was just wired, then buzzes now and then (steady when reduced motion is on). Phones get a matching neon "3D bench RENO" pill in the top nav. Both open `lab/bench/`.
 - 2026-12-07 · `lab/bench/`: temperatures in Fahrenheit (warmer and heat pad at 95°F) at KT's request.
 - 2026-12-07 · `lab/bench/` mold picker now credits the KeyKollectiv designs to KT & Joey.

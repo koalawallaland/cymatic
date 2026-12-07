@@ -4,7 +4,7 @@ Owner: Claude (KT, 6 Dec: freeze side features, one finish list, Claude owns it,
 Rule while this list is open: **no new Mall World features.** Fixes to Chapter I beats only. Anything else goes to `wiki/ideas.md`.
 Every change to the chapter re-runs `tests/playthrough.py` (see TOOLCHAIN) and `npm test` before its PR.
 
-Build under test: live `mall-world/` (review-engine). The beta, the 8-bit preview and Roblox are downstream until KT says otherwise.
+Build under test: live `mall-world/` (review-engine). The beta, the public preview (3D since 7 Dec) and Roblox are downstream until KT says otherwise.
 
 ## The beats (from ONE-PATH and the 2 Dec chapter build)
 

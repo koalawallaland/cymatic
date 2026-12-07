@@ -1,7 +1,7 @@
 ---
 title: Builds, engines and the lock
 type: process
-updated: 2026-12-05
+updated: 2026-12-07
 sources: [STATUS.md, CONTEXT.md, ONE-PATH.md, progress.md]
 ---
 
@@ -16,7 +16,7 @@ Every version of Mall World that exists, which engine it runs on, and who can se
 | Live game | `mall-world/` | `review-engine/` | Locked to visitors. Where the 3–5 Dec work went (STATUS) |
 | Beta | `mall-world-beta/` | its own copy of `review-engine/` | Locked. Superseded 5 Dec: KT chose live `mall-world/` as the real build. Checked 7 Dec: nothing only the beta has, apart from an unused `roblox-assets/` folder of 21 PNGs. Retiring it is KT's call (decisions, 5 Dec; Loose ends sheet, 7 Dec) |
 | Classic | `mall-world/classic.html` | old `engine/` | Locked. The pixel look and Insanity bar KT preferred (CONTEXT) |
-| 8-bit preview | `mall-world/preview.html` | same files as live | **Public.** The morning and the event only, no saves, ends on a "More soon." card (STATUS, 3 Dec) |
+| Preview | `mall-world/preview.html` | same files as live | **Public.** The morning and the event only, in the full game's 3D look (8-bit until 7 Dec), no saves, ends on a "More soon." card (STATUS, 3 Dec; decisions, 7 Dec) |
 | Surface shelter | `mall-world-home/` | standalone | Locked; not wired into any build (STATUS, 2 Dec) |
 
 - **Build in `review-engine/`.** The old `engine/` is kept only for `classic.html`; main stopped loading it on 29 Nov. Two engines at once is what lost work before (STATUS).
