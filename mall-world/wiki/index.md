@@ -49,7 +49,7 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 - [CONTEXT.md](sources/context.md): background as of 2 Dec. Ingested 5 Dec.
 - [ONE-PATH.md](sources/one-path.md): the one path decision. Ingested 5 Dec.
 - [TOOLCHAIN.md](sources/toolchain.md): libraries and filming. Ingested 5 Dec.
-- [The repo's docs folder and CLAUDE.md](sources/repo-docs.md): decisions, progress, issues, rules. Ingested 5 Dec.
+- [The repo's docs folder and CLAUDE.md](sources/repo-docs.md): decisions, progress, issues, rules. Ingested 6 Dec.
 - [Raw folder](raw/README.md): new material KT hands over. Empty so far.
 
 ## About this wiki
