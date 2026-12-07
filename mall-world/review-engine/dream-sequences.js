@@ -36,11 +36,11 @@ export function mountSequences({ port, modes, morning, dentition, player, mobile
   let done = new Set(), playing = null, timers = []; try { done = new Set(JSON.parse(localStorage.getItem('mw-seq') || '[]')); } catch {}
   const queue = [];
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
-  const finish = () => { if (!playing) return; clear(); playing = null; el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 350); player.frozen = false; try { localStorage.setItem('mw-seq', JSON.stringify([...done])); } catch {} const next = queue.shift(); if (next) setTimeout(() => play(next), 600); };
+  const finish = () => { if (!playing) return; clear(); playing = null; dispatchEvent(new Event('mallworld:seq-end')); el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 350); player.frozen = false; try { localStorage.setItem('mw-seq', JSON.stringify([...done])); } catch {} const next = queue.shift(); if (next) setTimeout(() => play(next), 600); };
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   function play(id, force = false) {
     const s = SEQUENCES[id]; if (!s || (!force && done.has(id))) return; if (playing) { if (!queue.includes(id)) queue.push(id); return; }
-    done.add(id); playing = id; dispatchEvent(new Event('mallworld:hush')); player.frozen = true; player.keys?.clear?.(); player.touchInput = null; modes.hold(40);
+    done.add(id); playing = id; dispatchEvent(new CustomEvent('mallworld:hush', { detail: { seq: id } })); player.frozen = true; player.keys?.clear?.(); player.touchInput = null; modes.hold(40);
     $t.textContent = ''; $s.textContent = ''; el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
     let i = 0; const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const type = () => { $t.textContent = s.title.slice(0, ++i); if (i < s.title.length) later(reduced ? 0 : 55, type); else { $s.textContent = s.sub; later(1600, hideCard); } }; later(500, type);

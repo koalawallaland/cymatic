@@ -1,7 +1,7 @@
 ---
 title: Ideas and parked work
 type: overview
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [CONTEXT.md, STATUS.md, ONE-PATH.md]
 ---
 
@@ -42,6 +42,8 @@ The surface shelter: carry one found thing up, place it, plant a seed, spend an 
 
 - Tetragonula stingless-bee comb grows in spirals by the same rules as crystal and nacre growth (Cardoso et al., *J. R. Soc. Interface*, 2020). Candidate use: the shape healed ground grows in (ONE-PATH, KT, 2 Dec).
 - Astra's carry-forward list: the studio, KT's koala avatar, sound-and-teeth keys, resonance navigation, coffee as recalibration, optional escalating horror, sunset travel, the complete Del, the Ahwahnee lounge only, the independent shrine (STATUS).
+- Visual references from 6 Dec (dream map, Angel Engine, joint 3D gallery, plasma globe): see [the summary](sources/visual-references-2026-12-06.md). Parked until Chapter I ships.
+- KT asked for (6 Dec, after Chapter I): her avatar dancing in front of a plasma globe; a Jiufen-like lantern hillside street with the warm gold festival-light feel of the devotional images, no deity shown (decisions, 6 Dec).
 - Related builds that share ideas: Nacre (a circuit-fixing learn-engineering game), the avatar studio room, the KoalaPet landing page (CONTEXT).
 
 ## Small things still to do
@@ -50,3 +52,12 @@ The surface shelter: carry one found thing up, place it, plant a seed, spend an 
 - The lift arrives before KT presses and Boba's ears lift (STATUS, 3 Dec).
 - The tie-dye plush kitten on a hydrant, from KT's photo (STATUS, 5 Dec).
 - The scout drone's first flight, and a balcony for the launch pad (STATUS, 5 Dec).
+
+## Shrines built as side pages (KT, 6 Dec)
+
+KT said yes to two shrines on the path, and that the moon blocks must connect to a real AirPod. Under the Chapter I freeze they are standalone 3D pages, like Konpira, not part of the build (decisions, 6 Dec; progress, 6 Dec).
+
+- **Moon Block Relay** (`../moon-relay.html`): a lacquered altar in the lower concourse with paper lanterns, candles and a W4TCHERS camera that tracks the blocks. Ask the Mall itself, Tesla, Hedy Lamarr, Ada Lovelace, Grace Hopper or the ancestors. The W4TCHERS' Feed forecasts each throw at 99% and misses about half the time; three 聖筊 in a row confirms. In a browser the blocks fall by Rapier physics. With the iOS app (`apps/moon-relay-ios/`) a real AirPod is the block: it mirrors live and its landed side is read from gravity. One bud streams at a time, so a pair is two throws (progress, decisions, issues, 6 Dec). After yetone's 博杯 app.
+- **Angel Machine** (`../angel-machine.html`): stained glass on a galvanized junction box by the dry Wing B fountain, plate W4TCHERS SEAL 444. Eight pixel-glass panes are loop steps and Chladni plates; match each pane's sand to wake the winged halo-eye, which brings power back with a transmission line. Tempo runs angelcore to hyperpop. Covers "sonar ping", "deceased engineers" and "hyperpop and angelcore lessons" from KT's brief above (progress, 6 Dec).
+- **Claude's placeholder**: what sleeps in the Angel Machine is one of the Wakeful, and both shrines join the 3D path after Chapter I (the machine as a power-restoring puzzle in Wing B, the relay in the lower concourse). Not settled until KT says so.
+- 7 Dec (Astra): drone progression after the scout: a **Hauler** (heavier parts, resources, repairs) and a **Jammer** (blinds W4TCHERS surveillance, hides the player, opens routes). Turns the watchers into the watched. The Irin stay outside anything the player builds. Later expansion, not Chapter I.

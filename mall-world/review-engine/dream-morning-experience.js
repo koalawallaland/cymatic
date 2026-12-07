@@ -90,7 +90,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   dlg.setAttribute('aria-labelledby','desk-title');
   const tabs=[['quests','Quest log'],['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
   let tab='pc', note='', questMode=false, resumeOnClose=true;try{note=localStorage.getItem('mw-desk-note')||''}catch{}
-  const q=id=>document.getElementById(id), isPreview=!!q('preview-end');
+  const q=id=>document.getElementById(id), isPreview=!!q('preview-end');let fromDesk=false;
   const nav=dlg.querySelector('nav'), content=q('desk-content');
   const bench=isPreview?null:mountDroneBench({getInventory:()=>inventory().filter(part=>!stowed.includes(part)),storage:globalThis.localStorage});
   const flightReady=()=>!!bench?.complete&&['day','limbo'].includes(morning.phase)&&!player.seat;
@@ -126,13 +126,13 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(id==='pc')content.innerHTML='<article><small>INBOX · THIS MORNING</small><h3>Studio render finished</h3><p>The overnight render is ready for review.</p></article><article><h3>Project check-in</h3><p>Review the sculpt notes, then get breakfast.</p></article><button data-go="sculpts">Open projects</button>';
     if(id==='news')content.innerHTML='<article><small>LOCAL BRIEFING · FICTIONAL IN-GAME NEWS</small><h3>Small offshore seismic swarm</h3><p>No shaking reported. Scheduled utility maintenance continues downtown.</p></article><article><h3>Marine layer lingers</h3><p>Cool sidewalks this morning.</p></article>';
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}
-    if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article><article><small>CRYNET / LOCAL RADIO</small><h3>Shelter radio</h3><p>Someone is still listening under Wilshire.</p><a href="./broadcast/" data-crynet-broadcast>Open shelter radio</a></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};}
+    if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article><article><small>CRYNET / LOCAL BROADCAST</small><h3>Eyes Above</h3><p>A short signal capture from Wilshire, then the shelter radio. Optional.</p><a href="./broadcast/" data-crynet-broadcast>Watch broadcast</a></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};}
     if(id==='hhkb'){content.innerHTML='<article><small>OPTIONAL SIDE QUEST · HHKB</small><h3>'+ (hhkb===HHKB_STEPS.length?'Keyboard ready':'Build your keyboard')+'</h3><progress max="'+HHKB_STEPS.length+'" value="'+hhkb+'"></progress><ol>'+HHKB_STEPS.map((s,i)=>'<li>'+(i<hhkb?'✓ ':'')+s+'</li>').join('')+'</ol><button id="hhkb-next" '+(hhkb===HHKB_STEPS.length||!canBuild()?'disabled':'')+'>'+(HHKB_STEPS[hhkb]||'Build complete')+'</button></article><p>'+(canBuild()?'Take your time; this is not required to finish the morning.':'Sit at your home desk to continue the build.')+'</p>';if(hhkb===HHKB_STEPS.length-1&&canBuild()){const test=document.createElement('input');test.placeholder='Type HELLO';test.setAttribute('aria-label','Keyboard test: type HELLO');test.style.cssText='color:#f7e9ed;background:#191620;border:1px solid #72667e;border-radius:8px;padding:9px;margin:0 6px 8px 0';content.querySelector('article').insertBefore(test,q('hhkb-next'));q('hhkb-next').disabled=true;test.oninput=()=>{q('hhkb-next').disabled=test.value.trim().toUpperCase()!=='HELLO';};}q('hhkb-next').onclick=()=>{if(canBuild()&&hhkb<HHKB_STEPS.length){hhkb++;save();show('hhkb');}};}
     if(id==='drone'){const got=inventory();content.innerHTML='<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone salvage · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><ul>'+TOTAL.map(p=>'<li>'+(got.includes(p)?(installed(p)?'✓ Fitted · ':stowed.includes(p)?'◇ Vault · ':'✓ Satchel · '):'□ ')+p+'</li>').join('')+'</ul><p>'+(flightStatus()||(got.length===TOTAL.length?'All modules recovered. Sit at your condo desk and open Eyes Above to start assembly.':'Look for three recycling trays on the sidewalk outside your condo. You can return after Boba’s walk, including in Limbo.'))+'</p><ol>'+SALVAGE.map((s,i)=>'<li class="'+(collected.has(i)?'quest-done':'')+'">'+(collected.has(i)?'✓ ':'○ ')+s.name+' · '+s.parts.join(', ')+'</li>').join('')+'</ol></article>';}
     if(id==='drone'&&bench){
       const heading=content.querySelector('h3');
       if(bench.complete)heading.textContent='Scout drone assembled';
-      if(canBuild()&&inventory().some(part=>!stowed.includes(part))){
+      if((canBuild()||fromDesk)&&inventory().some(part=>!stowed.includes(part))){
         const launch=document.createElement('button');launch.type='button';launch.textContent=bench.complete?'Review your drone':'Open salvage boxes · 3D workbench';
         launch.onclick=()=>{
           dlg.classList.add('drone-workbench-active');
@@ -141,13 +141,15 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
           bench.mount(host);
         };
         heading.after(launch);
+      }else if(inventory().some(part=>!stowed.includes(part))){
+        const tip=document.createElement('p');tip.textContent='Open your desk computer at the condo to build: sit at the desk, then tap the computer.';heading.after(tip);
       }else if(inventory().length&&inventory().every(part=>stowed.includes(part))){
         const tip=document.createElement('p');tip.textContent='Retrieve your modules from Zeptoverse’s vault first.';heading.after(tip);
       }
     }
     content.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
   }
-  function launch(id,journal){
+  function launch(id,journal){fromDesk=!journal;
     if((journal&&isPreview)||document.querySelector('dialog[open],#preview-end:not([hidden])'))return;
     questMode=journal;resumeOnClose=getActive();pause();q('intro').hidden=true;
     dlg.querySelector('header small').textContent=journal?'MALL WORLD / JOURNAL':'KOALAWALLALAND / WORKSTATION';

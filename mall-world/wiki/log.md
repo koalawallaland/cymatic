@@ -16,3 +16,38 @@ KT: scratch Labubu, find something else. Updated allies-and-voices, questions (i
 
 ## [2026-12-06] ingest | the Concourse and pool flowers
 STATUS and docs/ changed: new plaza and underground level, P2, Poolrooms flowers. Updated places, sources/status, index. No new clashes.
+
+## [2026-12-06] ingest | Chapter I finish list and the freeze
+KT said yes to freezing new Mall World features until Chapter I is done, with one finish list Claude owns (`../CHAPTER-ONE.md`, read in place like STATUS). Updated index; STATUS and docs/decisions.md. No new clashes; the boss question joins item 14's real-device gap as the list's open items.
+
+## [2026-12-06] ingest | docs/progress.md, docs/decisions.md
+Two shrines added as side pages (Moon Block Relay, Angel Machine). Filed in ideas.md with Claude's placeholder placement; KT's yes recorded in decisions.
+
+## [2026-12-06] ingest | docs/progress.md, docs/decisions.md, docs/issues.md
+Shrines rebuilt in 3D (three.js, Rapier, bloom); Moon Block Relay gets a real-AirPod iOS companion. Updated ideas.md; KT's AirPod decision and the untested-app issue recorded.
+
+## [2026-12-06] ingest | KT's production note, feature registry
+New living docs FEATURES.md and RELEASES.md (read in place); STATUS and docs/ changed. Clash added to questions: the five-act slice vs the ONE-PATH chapter.
+
+## [2026-12-06] ingest | Chapter I stays ONE-PATH
+KT and Astra: the five acts are the roadmap; Chapter I has its own release gate in CHAPTER-ONE.md. Question answered and removed.
+
+## [2026-12-06] ingest | playtest 1
+STATUS, CHAPTER-ONE and docs/ changed: playtest findings and the LISTEN fix. No new clashes.
+## [2026-12-06] ingest | visual references
+KT sent screenshots of social posts. Traced each to its original source in raw/; summary in sources/; parked in ideas; two new questions (itch.io release, the Baba Balak Nath images). Index updated.
+
+## [2026-12-06] ingest | KT's answers on the 6 Dec references
+Plasma globe: KT's avatar instead of the GIF. Devotional images: aesthetic only, Jiufen-like. Updated sources summary, ideas, questions (item 13 answered), index; docs/decisions.md.
+
+## [2026-12-06] ingest | docs/progress.md, docs/decisions.md, docs/issues.md
+Feynman Studio added as a standalone desk notebook outside the frozen Chapter I path. KT clarified that Taiwanese/Chinese dreamcore is foundational for Mall World itself; the studio borrows that visual language rather than defining its scope.
+
+## [2026-12-07] ingest | beta check
+docs/ changed: the 5 Dec build decision recorded, beta checked. Answered questions.md #1; updated making/builds. No new clashes.
+
+## [2026-12-07] ingest | drones-first proposal
+CHAPTER-ONE and docs/progress changed: Astra's proposal recorded, not adopted. Added questions 7–9 and the Hauler/Jammer idea. Clash with the 6 Dec one-path decision noted as question 7.
+
+## [2026-12-07] ingest | drones first adopted
+docs/decisions and CHAPTER-ONE changed: KT adopted drones-first, the drone-led descent and the broadcast's return. Questions 7–9 answered.

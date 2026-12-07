@@ -4,8 +4,20 @@
 - One fictional neighborhood circuit, not a city grid unlock. After the condo has backup power and the scout is fitted, open Eyes Above at the west window. Steer the scout over the dark street, compare radio bands, scan the relay, and land on the balcony. The shared battery cannot serve both the empty sign and the homes; shed the sign to restore the residential circuit. One window lights in the balcony view and on the street. The result saves separately.
 - Separate, replayable `lantern-lane-preview.html` starts after the outage, ready for takeoff. It uses the same flight, load-balancing puzzle, and isometric balcony view without reading or changing saves. The public 8-bit teaser and full-build access gate retain their existing behavior.
 
-Updated 2026-12-04. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
+Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
+
+## Playtest 1 and the LISTEN fix · 2026-12-06 (Claude)
+- The playtester agent played Chapter I at phone and desktop sizes: no blockers; findings are in `CHAPTER-ONE.md`.
+- Fixed the worst one: the LISTEN title card put the pocket instrument away on your first note at the patch and never gave it back. Title cards now return it when they end (`dream-sequences.js`, `dream-keys.js`; keys `listen2`). Test: `tests/listen_card.py`. `playthrough.py` can now be imported by other tests.
+## One master build: feature registry, release gate, rollback · 2026-12-06 (Claude, KT's production note)
+- `features.json` lists all 35 features with the files they need and a mounted check. `npm test` fails if a feature's file goes missing or stops being loaded; `tests/features.py` boots the game at phone and desktop sizes and checks each one is there. All 33 built features pass; RF pet and Cherry Blossom archive are registered as not built.
+- `FEATURES.md`: the five-act roadmap and the 10-item roadmap checklist with evidence (1/10 fully verified); Chapter I ships by the release gate in `CHAPTER-ONE.md`. `RELEASES.md`: live vs dev build, the gate for live, version tags and rollback. `../docs/repos.md`: every repository with purpose, status, license and test.
+
+## Feature freeze and the Chapter I finish list · 2026-12-06 (Claude, KT said yes)
+- No new Mall World features until Chapter I is done. The list, its owner and the rules are in `CHAPTER-ONE.md`. Fixes to the chapter only; ideas go to `wiki/ideas.md`.
+- Playthrough on main: 90/90. Two checks were stale (drone dock now visible in the quiet frame, cae08ca; first objective names the glowing patch, 48abd54) and now expect the current game. `tests/playthrough.py` takes `THREE_DIR` for offline runs.
+- Top of the list: KT plays it once on a real phone with headphones.
 
 ## Eyes Above first flight · 2026-12-06
 
@@ -18,6 +30,10 @@ Background that replaces reading old chats: `CONTEXT.md` in this folder. Full wr
 - The amber street elevator takes priority over an overlapping optional salvage pickup once the chapter objective points there. The pickup is still available around the edge of the door's reach.
 - Concourse map loading accepts the current array of known rooms. Missing, malformed or differently shaped data falls back to an empty optional map. No other save is rewritten. The map is written again only when a room is discovered.
 - Applied the targeted advice from Game Dev Agent Skills (save validation and action prompts), not the full framework. Browser regression: `mall-world/tests/chapter_route.py` checks both source-audit failures and preserves existing progress. The 8-bit teaser keeps its intended cutoff.
+
+## Eyes Above button fix · 2026-12-06 (Claude, KT's report)
+- KT had 10/10 modules but no "Open salvage boxes · 3D workbench" button. The button also required the seated-at-desk check to still pass while the desktop was open; it now shows whenever the desktop was opened at the desk (not from the quest log). From the quest log it now says how to get to the bench instead of saying nothing.
+- `drone_bench.py` and `quest_log.py` pass.
 
 ## The Concourse and pool flowers · 2026-12-06 (Claude, at KT's request)
 - New destination **The Plaza · Concourse Escalator** (708, -230): a granite plaza with an open escalator pit, striped tile walls and green-lit doors at the foot. "Ride the escalator down" fades you to the level below (`review-engine/dream-concourse.js`).

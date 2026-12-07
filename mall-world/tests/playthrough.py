@@ -1,4 +1,5 @@
-import asyncio, sys
+import asyncio, sys, os, re
+THREE_DIR = os.environ.get('THREE_DIR')  # serve three.js from a local package when the CDN is out of reach
 from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
@@ -33,6 +34,11 @@ async def step(pg, name, x, z, expect):
 async def thread(pg): return await pg.evaluate("document.getElementById('thread').textContent")
 async def start(b, url, seed, errs):
     c = await b.new_context(viewport={'width': 430, 'height': 800}, has_touch=True, is_mobile=True); await c.add_init_script(seed)
+    if THREE_DIR:
+        async def route(r):
+            path = os.path.join(THREE_DIR, re.search(r'three@[^/]+/(.*)$', r.request.url).group(1).split('?')[0])
+            await (r.fulfill(path=path, content_type='text/javascript') if os.path.exists(path) else r.abort())
+        await c.route(re.compile(r'three@'), route)
     pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' and 'ERR_' not in m.text and 'Failed to load resource' not in m.text else None)
     await pg.goto(url); await pg.wait_for_function("!document.getElementById('enter').disabled", timeout=120000)
     await pg.click('#enter'); await pg.wait_for_function("window.__t", timeout=60000); await pg.wait_for_timeout(1500); await pg.evaluate("__t.player.locked=true"); return pg
@@ -109,11 +115,12 @@ async def main():
         await pg.wait_for_function("['lower','exit'].every(k=>__t.book.pages.some(p=>p.id===k))", timeout=60000); check('Book: both places are pages', True)
         await step(pg, 'lower floor: elevator back up', 1099.5, 0, 'Call the elevator'); check('back in the atrium', await pg.evaluate("__t.depths.where()") == '')
         # ---------- the one path: the quiet frame ----------
+        # since 4 Dec (cae08ca, 48abd54) the drone dock stays visible in the quiet frame and the first objective names the patch
         QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
         await pg.context.close(); pg = await start(b, BASE + '?debug', QUIET, errs); await pg.wait_for_timeout(1500)
-        shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','pd-dock','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
+        shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
         check('quiet frame: the panels are parked', await pg.evaluate("document.body.classList.contains('mw-quiet')") and not shown, shown)
-        check('quiet frame: one line says what is next', 'humming' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
+        check('quiet frame: one line says what is next', 'glowing patch' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
         check('street elevator: not there before the ground is held', not await pg.evaluate("__t.depths.doorShown"))
         check('look: limbo is 8-bit until the ground is held', await pg.evaluate("__t.modes.amount") == 1, await pg.evaluate("__t.modes.amount"))
         await pg.evaluate("__t.morning.sound.ctx"); c0 = await pg.evaluate("__t.chip.played"); await pg.wait_for_timeout(1800); c1 = await pg.evaluate("__t.chip.played"); check('sound: the remembered street plays its 8-bit figure', c1 > c0, (c0, c1))
@@ -135,4 +142,4 @@ async def main():
         print('lights on:', await pg.evaluate("__t.polish.lightsOn"), ' pixel ratio:', await pg.evaluate("__t.polish.ratio"))
         check('no script errors', not errs, errs[:4]); await b.close()
     print(f"\n{'ALL PASSED' if not fails else str(len(fails)) + ' FAILED: ' + ', '.join(fails)}"); sys.exit(1 if fails else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
