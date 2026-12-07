@@ -6,7 +6,6 @@
 - 2026-12-06 · The Moon Relay iOS app (`apps/moon-relay-ios/`) was written without Xcode and has never been built or run on a device. Apple streams motion from one AirPod at a time (two throws per pair), and Automatic Ear Detection must be off. Toss thresholds are guesses until tried with a real throw.
 - 2026-12-06 · Mall World Chapter I has never been played start to finish on a real phone or Mac, and its sound has never been heard by a person.
 - 2026-12-06 · koalawallaland.github.io still 404s: it needs its own repo named koalawallaland.github.io (with a redirect to /cymatic/), which this session can't create.
-- 2026-12-06 · The shop waitlist needs the `shop_waitlist` table (supabase/migrations/202611130001_shop_waitlist.sql) run on the live Supabase project; until then the form says it can't take names and saves nothing.
 - 2026-12-06 · The desk's mini keyboard keys are 6–8 px on phones by design (a miniature); the full-size keys are on works/keycaps.
 - 2026-12-06 · Without the mic, the cymatics pulse on a steady beat, not the song's own (YouTube won't share its audio). iPhones may route the page's own music to the earpiece while the mic is on, so mic sync works best with music on another speaker.
 - 2026-12-06 · The plaza shares the world's sky, so it is sunset there, not night, until time of day is per place.
