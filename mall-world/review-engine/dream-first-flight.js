@@ -40,8 +40,8 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
     #eyes-flight::backdrop{background:#160d25c9}
     #eyes-flight header{position:sticky;top:0;z-index:3;background:#221a30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px}
     #eyes-flight h2{margin:2px 0;font:700 24px Georgia,serif}
-    #eyes-flight .scout-viewport{height:clamp(188px,49vw,316px);background:#534961;border:1px solid #85728e;border-radius:12px;overflow:hidden}
-    #eyes-flight .scout-viewport canvas{display:block;width:100%;height:100%}
+    #eyes-flight .scout-viewport{position:relative;height:clamp(188px,49vw,316px);background:#534961;border:1px solid #85728e;border-radius:12px;overflow:hidden}
+    #eyes-flight .scout-viewport canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
     #eyes-flight .scout-viewport:not([hidden])+svg{width:46%;min-width:142px;max-width:200px;margin:7px 0 0 auto}
     #eyes-flight small{color:#efd1ee}#eyes-flight p{margin:.55rem 0}
     #eyes-flight svg{display:block;width:100%;height:auto;background:#101324;border:1px solid #63557c;border-radius:12px}
