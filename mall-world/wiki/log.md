@@ -39,3 +39,6 @@ KT sent screenshots of social posts. Traced each to its original source in raw/;
 
 ## [2026-12-06] ingest | KT's answers on the 6 Dec references
 Plasma globe: KT's avatar instead of the GIF. Devotional images: aesthetic only, Jiufen-like. Updated sources summary, ideas, questions (item 13 answered), index; docs/decisions.md.
+
+## [2026-12-06] ingest | docs/progress.md
+Added tools/vibevoice for free local voice lines (VibeVoice-Realtime-0.5B); speech only.
