@@ -12,7 +12,7 @@
 .lab-dialog .route{display:block;margin-top:12px;color:#d8ff3e}.lab-dialog .preview-steps{display:flex;gap:5px;padding:0;list-style:none;font-size:13px}.preview-steps li{flex:1;padding:6px;border-bottom:2px solid #ffffff3d}.preview-steps li[aria-current="step"]{color:#d8ff3e;border-color:#d8ff3e}
 .printer-art{display:block;width:min(220px,55vw);height:245px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 10px 15px #0007)}
 .printer-tag{display:block;color:#d8ff3e;font-weight:700}.printer-caption{color:#c7b9d6;font-size:13px}.lab-dialog .next{display:block;width:100%;margin:14px 0 0;background:#d8ff3e;color:#21122f}.lab-dialog .secondary{background:transparent;color:#fff;border:1px solid #fff6}
-.lab-room-start{width:100%;margin-bottom:4px}
+.lab-room-start{width:100%;margin-bottom:4px} .room-start-row{display:flex;align-items:center;gap:14px;margin-bottom:4px} .room-start-row .lab-room-start{flex:1;min-width:0;width:auto;margin:0} #roomStartRow #enter{position:relative;left:auto;top:auto!important;bottom:auto!important;transform:none;flex:none;align-self:center} #roomStartRow #enter:active{transform:scale(.96)} #typed:empty::before{content:"type on the keys \2727";opacity:.45}
 #nogl{z-index:0;padding-top:240px;padding-bottom:40px;line-height:1.5}
 @media(max-width:420px){.lab-nav a,.lab-nav button{font-size:12px;padding:7px 9px}.lab-dialog{padding:16px}.printer-art{height:190px}#prompt{font-size:15px}}
 </style>
@@ -243,7 +243,7 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
     <p id="prompt" aria-live="polite"></p>
   </header>
   <footer class="tools">
-    <div id="tRoom" hidden><button type="button" id="roomStart" class="go lab-room-start">Make a resin keycap →</button>
+    <div id="tRoom" hidden><div id="roomStartRow" class="room-start-row"><button type="button" id="roomStart" class="go lab-room-start">Make a resin keycap →</button></div>
       <div id="typed" aria-live="off"></div>
       <div class="kbtabs"><button id="kTopre">Topre</button><button id="kMx">Full-size MX</button><button id="kSound" class="mini">Sound on</button><button id="kReset" class="mini">Reset</button></div>
       <div id="sets"></div>
@@ -1176,7 +1176,8 @@ $('tRoom').addEventListener('pointerdown',capDown);addEventListener('pointermove
 addEventListener('keydown',e=>{if(S.stage!=='room'||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;const map={' ':'','Backspace':KB.type==='mx'?'Bksp':'Del','Enter':KB.type==='mx'?'Enter':'Return','Tab':'Tab','Escape':'Esc','Shift':'Shift'};const k=e.key in map?map[e.key]:e.key.toUpperCase();const c=[...document.querySelectorAll('#keys .cap')].find(x=>x.dataset.k===k);if(!c)return;if(e.key===' '||e.key==='Tab'||e.key==='Backspace')e.preventDefault();c.classList.add('dn');setTimeout(()=>c.classList.remove('dn'),90);thock();typeKey(k)});
 $('kTopre').onclick=()=>{KB.type='topre';renderSets();buildBoard();layoutRoom()};$('kMx').onclick=()=>{KB.type='mx';renderSets();buildBoard();layoutRoom()};
 $('kSound').onclick=()=>{KB.sound=!KB.sound;$('kSound').textContent=KB.sound?'Sound on':'Sound off'};$('kReset').onclick=()=>buildBoard();
-function layoutRoom(){const pr=$('prompt').getBoundingClientRect(),tt=$('tRoom').getBoundingClientRect();const r=document.documentElement.style;r.setProperty('--wt',(pr.bottom+8)+'px');r.setProperty('--wb',(innerHeight-tt.top+8)+'px');
+var ENTER_HOME=$('enter').parentNode,ENTER_NEXT=$('enter').nextSibling;function placeEnter(){const e=$('enter'),row=$('roomStartRow');if(matchMedia('(min-width:700px)').matches){if(e.parentNode!==row)row.prepend(e)}else if(e.parentNode===row)ENTER_HOME.insertBefore(e,ENTER_NEXT)}
+function layoutRoom(){placeEnter();const pr=$('prompt').getBoundingClientRect(),tt=$('tRoom').getBoundingClientRect();const r=document.documentElement.style;r.setProperty('--wt',(pr.bottom+8)+'px');r.setProperty('--wb',(innerHeight-tt.top+8)+'px');
   sizeBoard();const c=$('catBtn');if(S.stage==='room'&&!c.hidden)catGo(innerWidth-118,tt.top-92,true);
   const wallBot=tt.top-8;$('enter').style.top=Math.max(pr.bottom+70,wallBot-82)+'px';$('enter').style.bottom='auto'}
 addEventListener('resize',()=>{if(S.stage==='room')layoutRoom();else sizeBoard()});
