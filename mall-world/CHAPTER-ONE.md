@@ -22,6 +22,65 @@ Build under test: live `mall-world/` (review-engine). The beta, the 8-bit previe
 
 Fixed 6 Dec: two playthrough checks were stale, not broken. On 4 Dec the drone dock was made visible in the quiet frame (cae08ca) and the first objective was rewritten to name the glowing patch (48abd54). The test now expects both.
 
+## Drones first (Astra's correction, adopted by KT 7 Dec)
+
+Astra's review (forwarded by KT, 7 Dec) says the tuning path made a side quest the centre of the game, and that Chapter I should teach drones, engineering, the grid and the descent instead. **KT said yes on 7 Dec** (decisions), replacing the 6 Dec one-path order; the beats table above is the old path until the new one is built. KT also said yes to the descent trigger (the drone finds the entrance and loses signal on the way down) and to bringing the Eyes Above broadcast back (done 7 Dec). Nothing is deleted either way; tuning, the HHKB, cymatics and the shrines become optional quests.
+
+Proposed order, with what the repo has today (Claude checked 7 Dec; ladder: collected → prototyped → integrated → tested → released):
+
+| # | Proposed beat | What exists now | State |
+|---|---|---|---|
+| 1 | Morning: coffee, breakfast, Boba's walk | Beat 1 above | tested (headless) |
+| 2 | Salvage: parts from downed drones | Three trays, ten modules (`dream-morning-experience.js`) | tested (`tests/drone_bench.py`) |
+| 3 | Assembly at KT's bench, with her drone.glb | Bench UI (`drone-bench.js`); KT's Meshy `models/props/drone.glb` sits on the desk but the bench doesn't use it yet | integrated; model collected only |
+| 4 | First flight from the balcony over Lantern Lane | `dream-first-flight.js` (#208): a 5×4 grid survey from the west-window terminal that logs Lantern Lane | prototyped: not a flown 3D flight, no pin on the map yet |
+| 5 | The Event | Beat 2 above | tested (headless) |
+| 6 | Emergency power from the car | `dream-modes.js` wire → powered, but it comes after Continue, not before the descent | integrated, wrong place |
+| 7 | Eyes Above again over the changed street | nothing | missing |
+| 8 | The drone finds the anomaly | nothing | missing |
+| 9 | After Closing: elevator, lower floor, escalator, payphone | Beats 5–9 above | tested (headless) |
+
+What Claude found that differs from the recovered evidence:
+- Both recovered bugs are already fixed on main (462d431): the elevator call beats an optional tray pickup, and damaged Concourse map data no longer stops the map.
+- The Eyes Above broadcast from 4c204da was taken out on purpose an hour later (599d94b, "Remove Eyes Above animation from the playable Mall World web build"). It stays out unless KT says otherwise.
+- The November 14 ZIP and the original reference images have not been compared with the repo; Claude can do that once they're in `wiki/raw/`.
+
+The build order is Astra's: drone.glb into the bench → a real launch, flight and landing from the balcony → the flight puts Lantern Lane on the map → the Event and emergency power move before the descent → a second flight over the changed street → the drone finds the way down and loses signal on the descent → radio, patch tuning and the HHKB become optional quests → `npm test`, `tests/playthrough.py` and screenshots of the flight, assembly, map reveal and the changed street before KT approves.
+
+## Chapter I release gate
+
+The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT approves the release). FEATURES.md and RELEASES.md point here. The RF pet, the Cherry Blossom archive and a citywide grid are not part of it and don't block it.
+
+1. [ ] Save and reload restore location, story phase, objective and inventory together
+2. [ ] Payphone: handset animation and the caption *A telephone is ringing nearby.*, also when muted; objective *Answer the telephone.*
+3. [ ] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath)
+4. [ ] Elevator cab: *Use elevator controls* instead of the tag prompt
+5. [ ] After Continue: the right objective for where Continue actually goes
+6. [ ] The polish items below
+7. [ ] Unscripted play on a phone and a Mac, a controller test, and the full regression suite (`npm test`, `tests/features.py`, `tests/playthrough.py`)
+8. [ ] The dev build checked
+9. [ ] Release candidate shown to KT with known issues and test results; KT approves; tag `mall-world-v0.1`
+
+## Playtest 1 · 6 Dec (playtester agent, phone 390×844 and desktop 1440×900)
+
+No blockers: every beat is reachable at both sizes. Screenshots were taken in the session's workspace, not kept in the repo.
+
+**Confusing** (fix in this order)
+1. ~~Beat 4: the LISTEN title card put the instrument away on your first note and never gave it back.~~ **Fixed 6 Dec** (`tests/listen_card.py`).
+2. Beat 8: the payphone ring is sound only; on a muted phone nothing tells you. Fix per Astra: handset animation and the caption *A telephone is ringing nearby.* (gate item 2).
+3. Reloading mid-chapter starts you in the atrium while the objective points elsewhere, with nothing showing the way.
+4. In limbo, "Mission · Dew Engine 0/8", "◈ 0/3" and the "EYES ABOVE · 0/10" message compete with the one objective line, and the first two stay up on the lower floor, where nothing should tell you what to do.
+5. "Tag · KT" (stencil picker) is the only Use prompt in the elevator cab, exactly when the line says don't press anything; also at the front door and the payphone.
+6. The ▦▦▦ dialogue box from LISTEN sits mid-screen into the elevator ride. Check on a device; it hides itself after about 13 s.
+7. After Continue on the chapter card there is no objective at all.
+
+**Polish**
+- Phone: subtitles run under the Jump button; keyboard shortcut letters show on touch ("Use computer · O"); the camera fills with KT's hair in the cab and at the kerb.
+- Neon signs at dusk double letters ("LAUNDRRY"); "Oh. An exit." is white on a near-white floor; title-card subtitle overlaps "TAP / ANY KEY TO SKIP".
+- The morning objective doesn't move on after Boba and coffee; the desktop alert says "tap to dismiss".
+- The payphone reads as a navy box and the glowing patch as a flat lime disc.
+- For the art reviewer: the duvet print reads close to Unikko at a glance (STATUS says it's original).
+
 ## What stands between this and "Chapter I is done"
 
 1. **Nobody has played it start to finish on a real phone or Mac.** This is the biggest gap. Needs KT, about 15 minutes, headphones on. Claude sends the link and a one-screen checklist; KT reports what felt wrong.

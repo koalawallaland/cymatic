@@ -105,6 +105,7 @@ h2{font:700 15px/1.2 Syne,sans-serif;color:#bff3ee;margin:0 0 8px;letter-spacing
       <button type="button" data-room-theme="bedroom">purple bedroom</button>
       <button type="button" data-room-theme="sakura">sakura train track</button>
       <button type="button" id="roomMic">room mic: off</button>
+      <button type="button" id="roomCam">camera: off</button>
     </div>
   </section>
 
@@ -132,6 +133,12 @@ try {
   m.addEventListener("click", () => {
     if (on) { room.stopMic(); on = false; m.textContent = "room mic: off"; return; }
     room.useMic().then(() => { on = true; m.textContent = "room mic: on"; }).catch(() => { m.textContent = "room mic blocked"; });
+  });
+  const c = document.getElementById("roomCam"); let camOn = false;
+  c.addEventListener("click", async () => {
+    if (camOn) { room.stopCamera(); camOn = false; c.textContent = "camera: off"; return; }
+    c.textContent = "camera: starting…";
+    try { await room.useCamera(); camOn = true; c.textContent = "camera: on"; } catch (e) { c.textContent = "camera blocked"; }
   });
 } catch (e) { cv.replaceWith(Object.assign(document.createElement("p"), { textContent: "The studio room needs WebGL." })); }
 </script>

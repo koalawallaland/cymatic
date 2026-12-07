@@ -3,6 +3,13 @@
 Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Playtest 1 and the LISTEN fix · 2026-12-06 (Claude)
+- The playtester agent played Chapter I at phone and desktop sizes: no blockers; findings are in `CHAPTER-ONE.md`.
+- Fixed the worst one: the LISTEN title card put the pocket instrument away on your first note at the patch and never gave it back. Title cards now return it when they end (`dream-sequences.js`, `dream-keys.js`; keys `listen2`). Test: `tests/listen_card.py`. `playthrough.py` can now be imported by other tests.
+## One master build: feature registry, release gate, rollback · 2026-12-06 (Claude, KT's production note)
+- `features.json` lists all 35 features with the files they need and a mounted check. `npm test` fails if a feature's file goes missing or stops being loaded; `tests/features.py` boots the game at phone and desktop sizes and checks each one is there. All 33 built features pass; RF pet and Cherry Blossom archive are registered as not built.
+- `FEATURES.md`: the five-act roadmap and the 10-item roadmap checklist with evidence (1/10 fully verified); Chapter I ships by the release gate in `CHAPTER-ONE.md`. `RELEASES.md`: live vs dev build, the gate for live, version tags and rollback. `../docs/repos.md`: every repository with purpose, status, license and test.
+
 ## Feature freeze and the Chapter I finish list · 2026-12-06 (Claude, KT said yes)
 - No new Mall World features until Chapter I is done. The list, its owner and the rules are in `CHAPTER-ONE.md`. Fixes to the chapter only; ideas go to `wiki/ideas.md`.
 - Playthrough on main: 90/90. Two checks were stale (drone dock now visible in the quiet frame, cae08ca; first objective names the glowing patch, 48abd54) and now expect the current game. `tests/playthrough.py` takes `THREE_DIR` for offline runs.

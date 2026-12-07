@@ -22,3 +22,5 @@ Name new files `YYYY-MM-DD-short-name.md` (or the original file type for images 
 See `../questions.md`, "Gaps in this wiki": the Project canon docs and Astra's files.
 
 This folder is public on the site. Nothing private goes in.
+
+- `2026-12-06-visual-references.md`: social posts KT sent on 6 Dec, traced to their original sources.

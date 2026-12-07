@@ -12,8 +12,10 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 ## Start here
 
 - [Mall World at a glance](overview.md): what the game is, where it stands, who does what.
-- [Questions for KT](questions.md): where sources disagree, and decisions only KT can make. 14 items.
+- [Questions for KT](questions.md): where sources disagree, and decisions only KT can make. 15 items.
 - [Ideas and parked work](ideas.md): everything wanted but not built, kept so it isn't lost.
+- [Feature registry and release checklist](../FEATURES.md): every feature the game must keep, the five-act slice, and the 10-item checklist. [Builds and rollback](../RELEASES.md).
+- [Visual references, 6 Dec](sources/visual-references-2026-12-06.md): the dream map, the Gateway report, Angel Engine, free indie games as a release model, and what can't be used.
 - [Chapter I finish list](../CHAPTER-ONE.md): the beats, their state, and what stands between them and done. Side features are frozen until it's done.
 
 ## World
@@ -47,7 +49,7 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 - [CONTEXT.md](sources/context.md): background as of 2 Dec. Ingested 5 Dec.
 - [ONE-PATH.md](sources/one-path.md): the one path decision. Ingested 5 Dec.
 - [TOOLCHAIN.md](sources/toolchain.md): libraries and filming. Ingested 5 Dec.
-- [The repo's docs folder and CLAUDE.md](sources/repo-docs.md): decisions, progress, issues, rules. Ingested 5 Dec.
+- [The repo's docs folder and CLAUDE.md](sources/repo-docs.md): decisions, progress, issues, rules. Ingested 6 Dec.
 - [Raw folder](raw/README.md): new material KT hands over. Empty so far.
 
 ## About this wiki
