@@ -402,23 +402,57 @@ const foam = new T.Group(); cup.add(foam); foam.visible = false;
 const foamCol = mesh(new T.CylinderGeometry(CUP.r * .95, CUP.r * .85, 1, 36), foamMat, 0, .5, 0, foam);
 const foamTop = mesh(new T.SphereGeometry(CUP.r * .95, 36, 12, 0, Math.PI * 2, 0, Math.PI / 2), foamMat, 0, 1, 0, foam);
 
-// the pressure pot: painted steel tank, domed lid on six bolts, psi gauge, safety valve, air line to the compressor
-const PP = { x: .64, z: -.3, r: .115, h: .2 };
+// KT's pressure pot: a shiny galvanized pail with a base band (stamped ASME plate), pink lid and pink rim gasket,
+// drop-forged swing clamps on welded lugs (cotter pins, wing T-screws), stickers, psi gauge, air line to the compressor
+const PP = { x: .64, z: -.3, r: .112, h: .2 };
 const pp = new T.Group(); pp.position.set(PP.x, benchTop, PP.z); scene.add(pp);
-const ppPaint = std('#b3bac2', { metalness: .5, roughness: .32, envMapIntensity: 2.4 });
-mesh(new T.CylinderGeometry(PP.r, PP.r, PP.h, 48, 1, true), ppPaint, 0, PP.h / 2, 0, pp).material.side = T.DoubleSide;
-mesh(new T.CircleGeometry(PP.r, 48), ppPaint, 0, .002, 0, pp).rotation.x = -Math.PI / 2;
-mesh(new T.TorusGeometry(PP.r + .006, .007, 8, 48), ppPaint, 0, PP.h - .006, 0, pp).rotation.x = Math.PI / 2;
-for (const s of [-1, 1]) mesh(new T.TorusGeometry(.025, .005, 8, 20, Math.PI), zinc, s * (PP.r + .01), PP.h * .7, 0, pp).rotation.set(0, Math.PI / 2, Math.PI / 2 * s);
+const shiny = std('#f1f3f5', { metalness: .72, roughness: .2, envMapIntensity: 3.2, side: T.DoubleSide });
+const pinkLid = phys({ color: '#f2799e', roughness: .5, sheen: .5, sheenColor: new T.Color('#ffd1e0') });
+mesh(new T.CylinderGeometry(PP.r, PP.r, PP.h - .04, 56, 1, true), shiny, 0, .04 + (PP.h - .04) / 2, 0, pp);
+mesh(new T.CircleGeometry(PP.r, 48), std('#9da2a8', { metalness: .8, roughness: .4 }), 0, .045, 0, pp).rotation.x = -Math.PI / 2;
+for (const y of [.075, PP.h - .06]) mesh(new T.TorusGeometry(PP.r + .001, .0025, 6, 56), shiny, 0, y, 0, pp).rotation.x = Math.PI / 2;
+// base band with the stamped plate and the ground label
+{ const c = cv(1024, 160), g = c.getContext('2d'); g.fillStyle = '#c9cdd1'; g.fillRect(0, 0, 1024, 160);
+  for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '60,64,70'},.06)`; g.fillRect(Math.random() * 1024, Math.random() * 160, 30, 6); }
+  g.fillStyle = '#7b8086'; g.font = '700 15px "Courier New",monospace'; ['W      UM', 'MAEWP  15 PSI AT 400°F', 'MAWP   80 PSI AT 400°F', 'MAWP  -20°F', 'YR 2013'].forEach((l, i) => g.fillText(l, 460, 34 + i * 24));
+  g.strokeStyle = '#7b8086'; g.lineWidth = 2; g.strokeRect(410, 40, 36, 36); g.font = '700 11px Arial'; g.fillText('ASME', 412, 63);
+  g.fillStyle = '#f4f4f0'; g.fillRect(130, 50, 54, 54); g.strokeStyle = '#222'; g.lineWidth = 2; g.strokeRect(134, 54, 46, 46); g.beginPath(); g.arc(157, 77, 15, 0, 7); g.stroke();
+  for (const [w, y] of [[16, 72], [11, 79], [6, 86]]) { g.beginPath(); g.moveTo(157 - w / 2, y); g.lineTo(157 + w / 2, y); g.stroke(); } g.beginPath(); g.moveTo(157, 64); g.lineTo(157, 72); g.stroke();
+  g.fillStyle = '#222'; g.beginPath(); g.arc(157, 138, 6, 0, 7); g.fill();
+  const t = ctex(c); mesh(new T.CylinderGeometry(PP.r + .005, PP.r + .005, .045, 56, 1, true, -1.6, 3.2), std('#ffffff', { map: t, metalness: .7, roughness: .3, envMapIntensity: 2 }), 0, .0225, 0, pp);
+  mesh(new T.CylinderGeometry(PP.r + .005, PP.r + .005, .045, 56, 1, true, 1.6, Math.PI * 2 - 3.2), std('#c9cdd1', { metalness: .7, roughness: .3, envMapIntensity: 2 }), 0, .0225, 0, pp); }
+// original stickers (in the spirit of hers: a pastel camo box sticker on the front, an army-camo one on the side)
+const sticker = (w, h, draw, theta, len, y, hh) => { const c = cv(w, h), g = c.getContext('2d'); draw(g, w, h);
+  mesh(new T.CylinderGeometry(PP.r + .0008, PP.r + .0008, hh, 40, 1, true, theta, len), new T.MeshStandardMaterial({ map: ctex(c), transparent: true, roughness: .35 }), 0, y, 0, pp); };
+const camo = (g, w, h, cols, n) => { g.fillStyle = cols[0]; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = cols[1 + i % (cols.length - 1)]; g.beginPath();
+  const x = Math.random() * w, y = Math.random() * h, r = 30 + Math.random() * 70; for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28, rr = r * (.6 + Math.random() * .6); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * .7); } g.fill(); } };
+sticker(1024, 300, (g, w, h) => { camo(g, w, h, ['#f59a8f', '#ffb000', '#1d1d1d', '#f7b6c8', '#2f9a6a', '#ffe14d'], 26); g.fillStyle = '#0006'; for (let i = 0; i < 60; i++) g.fillRect(Math.random() * w, Math.random() * h, 4, 4);
+  g.fillStyle = '#fff'; g.font = '900 150px "Zen Maru Gothic","Arial Rounded MT Bold",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('koala', w / 2, h / 2 + 8); }, -.85, 1.7, .13, .055);
+sticker(900, 280, (g, w, h) => { camo(g, w, h, ['#d8c8a8', '#3d4b2c', '#6b5a3a', '#1f2a1a', '#8a9a6a'], 30);
+  g.fillStyle = '#fff'; g.strokeStyle = '#1f2a1a'; g.lineWidth = 10; g.font = '900 120px "Zen Maru Gothic",sans-serif'; g.textBaseline = 'middle'; g.strokeText('樹脂 LAB', 40, h / 2); g.fillText('樹脂 LAB', 40, h / 2);
+  const kx = 760, ky = h / 2; g.fillStyle = '#c9c4d6'; for (const s of [-1, 1]) { g.beginPath(); g.arc(kx + s * 62, ky - 52, 40, 0, 7); g.fill(); } g.beginPath(); g.arc(kx, ky, 80, 0, 7); g.fill();
+  g.fillStyle = '#3a2e3e'; g.beginPath(); g.ellipse(kx, ky + 12, 20, 28, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; for (const s of [-1, 1]) { g.beginPath(); g.arc(kx + s * 34, ky - 16, 13, 0, 7); g.fill(); }
+  g.fillStyle = '#3a2e3e'; for (const s of [-1, 1]) { g.beginPath(); g.arc(kx + s * 34, ky - 14, 8, 0, 7); g.fill(); } }, .95, 1.5, .1, .05);
+// pink rim gasket at the top of the pail
+mesh(new T.TorusGeometry(PP.r - .002, .006, 10, 56), pinkLid, 0, PP.h, 0, pp).rotation.x = Math.PI / 2;
+// lid: pink, flat, with the gauge, air inlet and safety valve
 const ppLid = new T.Group(); ppLid.position.y = PP.h; pp.add(ppLid);
-mesh(new T.CylinderGeometry(PP.r + .016, PP.r + .016, .012, 48), ppPaint, 0, .006, 0, ppLid);
-const dome = mesh(new T.SphereGeometry(PP.r + .01, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), ppPaint, 0, .012, 0, ppLid); dome.scale.y = .32;
-for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3; mesh(new T.CylinderGeometry(.006, .006, .03, 8), zinc, Math.cos(a) * (PP.r + .01), -.004, Math.sin(a) * (PP.r + .01), ppLid);
-  mesh(new T.CylinderGeometry(.009, .009, .008, 6), zinc, Math.cos(a) * (PP.r + .01), .016, Math.sin(a) * (PP.r + .01), ppLid); }
-const ppGauge = makeGauge('psi', ppLid, -.03, .085, .03, 0, -.15);
-mesh(new T.CylinderGeometry(.006, .006, .03, 10), brass, .05, .045, .02, ppLid); const ring = mesh(new T.TorusGeometry(.008, .002, 6, 16), std('#d2232f'), .05, .062, .02, ppLid);
-mesh(new T.CylinderGeometry(.007, .007, .03, 10), brass, .045, .04, -.05, ppLid);
-{ pp.updateMatrixWorld(); const a = ppLid.localToWorld(new T.Vector3(.045, .055, -.05)); coilHose([a, new T.Vector3(a.x + .05, a.y + .06, a.z - .03), new T.Vector3(a.x + .18, a.y + .02, a.z - .05), new T.Vector3(1.0, benchTop - .02, a.z - .05), new T.Vector3(1.05, .3, a.z)], .005); }
+mesh(new T.CylinderGeometry(PP.r + .012, PP.r + .012, .02, 56), pinkLid, 0, .012, 0, ppLid);
+mesh(new T.TorusGeometry(PP.r + .012, .004, 8, 56), pinkLid, 0, .012, 0, ppLid).rotation.x = Math.PI / 2;
+const ppGauge = makeGauge('psi', ppLid, -.03, .075, .03, 0, -.15);
+mesh(new T.CylinderGeometry(.006, .006, .03, 10), brass, .05, .035, .02, ppLid); mesh(new T.TorusGeometry(.008, .002, 6, 16), std('#d2232f'), .05, .052, .02, ppLid);
+mesh(new T.CylinderGeometry(.007, .007, .03, 10), brass, .045, .03, -.05, ppLid);
+// drop-forged swing clamps on welded lugs, each with a cotter pin and a wing T-screw; they swing out when the lid comes off
+const ppClamps = [], forged = std('#b8bcc2', { metalness: .85, roughness: .35, envMapIntensity: 2.4 });
+for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { const cg = new T.Group(); cg.position.set(Math.cos(a) * (PP.r + .006), PP.h - .035, Math.sin(a) * (PP.r + .006)); cg.rotation.y = -a; pp.add(cg);
+  for (const s of [-1, 1]) box(.014, .03, .004, shiny, .004, 0, s * .009, cg); mesh(new T.CylinderGeometry(.003, .003, .03, 8), shiny, .008, 0, 0, cg).rotation.x = Math.PI / 2;
+  mesh(new T.TorusGeometry(.004, .0008, 6, 12), shiny, .008, -.01, .016, cg);
+  const arm = new T.Group(); arm.position.set(.008, 0, 0); cg.add(arm);
+  const c = mesh(new T.TorusGeometry(.034, .0075, 10, 24, Math.PI), forged, 0, .034, 0, arm); c.rotation.z = -Math.PI / 2;
+  box(.03, .01, .012, forged, -.012, .068, 0, arm);
+  mesh(new T.CylinderGeometry(.003, .003, .045, 10), forged, -.022, .07, 0, arm); box(.026, .006, .005, forged, -.022, .094, 0, arm);
+  ppClamps.push(arm); }
+{ pp.updateMatrixWorld(); const a = ppLid.localToWorld(new T.Vector3(.045, .045, -.05)); coilHose([a, new T.Vector3(a.x + .05, a.y + .06, a.z - .03), new T.Vector3(a.x + .18, a.y + .02, a.z - .05), new T.Vector3(1.0, benchTop - .02, a.z - .05), new T.Vector3(1.05, .3, a.z)], .005); }
 
 // a silicone heat pad under the mold (keeps the mold warm so resin fills every corner) with its little controller
 const heatPad = new T.Group(); heatPad.position.set(MOLD.x, benchTop, MOLD.z); scene.add(heatPad);
@@ -500,7 +534,7 @@ function go(step) { S.step = step;
   if (step === 'degas') { setSteps(2); S.dg = 'load'; S.dgT = 0; S.warned = false; S.vac = 0; S.air = 1; S.foamH = 0; focusOn(new T.Vector3(VAC.x, benchTop + .1, VAC.z), new T.Vector3(VAC.x + .07, 1.27, VAC.z + .3));
     say('Into your vac chamber. Lid on, clamps down…'); controls([]); meter(null); }
   if (step === 'pour') { setSteps(3); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Degassed. The mold’s been warming on the heat pad so it fills every corner. Hold to pour.'); controls([{ label: 'Hold to pour', hold: 'pour', go: true }]); meter(S.fill); }
-  if (step === 'pressure') { setSteps(4); S.pp = 'load'; S.ppT = 0; S.psi = 0; focusOn(new T.Vector3(PP.x, .92, PP.z), new T.Vector3(PP.x - .18, 1.14, PP.z + .44)); say('Straight into the pressure pot while it’s still liquid.'); controls([]); meter(null); }
+  if (step === 'pressure') { setSteps(4); S.pp = 'load'; S.ppT = 0; S.psi = 0; focusOn(new T.Vector3(PP.x, benchTop + .07, PP.z), new T.Vector3(PP.x - .16, 1.08, PP.z + .42)); say('Straight into the pressure pot while it’s still liquid.'); controls([]); meter(null); }
   if (step === 'demold') { setSteps(5); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Cured clear under pressure. Flex the silicone to pop it out.'); controls([{ label: 'Demold', go: true, on: () => { S.demolding = true; controls([]); tick(300, .2, .2); } }]); }
   if (step === 'reveal') { setSteps(5); say('ฅ^•ﻌ•^ฅ  Not one bubble. Name your colorway.'); controls([{ input: 'capName', placeholder: 'Name it' }, { label: 'Put it on the keyboard', go: true, on: toKeyboard }, { label: 'Turn it over', on: () => { S.flip = !S.flip; } }, { label: 'Pour again', on: reset }]); }
 }
@@ -641,7 +675,7 @@ function update(dt, t) {
     if (S.pp === 'out') { moldT = S.ppT < 1 ? tmpV2.set(PP.x, benchTop + PP.h + .14, PP.z) : moldHome; if (S.ppT > 2.2) go('demold'); } }
   if (!S.demolding && S.step !== 'reveal' && S.step !== 'done') mold.position.lerp(moldT, 1 - Math.exp(-dt * 4));
   ppLid.userData.k = lerp(ppLid.userData.k || 0, S.step === 'pressure' && ((S.pp === 'load' && S.ppT < 1.8) || (S.pp === 'out' && S.ppT < 1.6)) ? 1 : 0, 1 - Math.exp(-dt * 5));
-  ppLid.position.set(0, PP.h + ppLid.userData.k * .17, -ppLid.userData.k * .06); ppLid.rotation.x = -ppLid.userData.k * .55; ppGauge.set((S.psi || 0) * .6, dt);
+  ppLid.position.set(0, PP.h + ppLid.userData.k * .17, -ppLid.userData.k * .06); ppLid.rotation.x = -ppLid.userData.k * .55; ppClamps.forEach(c => { c.rotation.z = -Math.min(1, ppLid.userData.k * 1.6) * 1.3; }); ppGauge.set((S.psi || 0) * .6, dt);
   padMat.emissiveIntensity = lerp(padMat.emissiveIntensity, S.step === 'pressure' && S.pp === 'cure' ? .5 : .06, 1 - Math.exp(-dt * 3));
   // demolding: the silicone walls peel outward and the cap rises out, right side up
   if (S.demolding) { S.demold = clamp(S.demold + dt / 1.6); const k = ease(S.demold);
