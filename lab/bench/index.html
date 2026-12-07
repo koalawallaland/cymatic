@@ -477,8 +477,8 @@ const heatPad = new T.Group(); heatPad.position.set(MOLD.x, benchTop, MOLD.z); s
 const padMat = std('#5a5764', { roughness: .8, emissive: '#ff6a3d', emissiveIntensity: 0 });
 rbox(.19, .007, .19, .003, padMat, 0, .0035, 0, heatPad);
 const ctrlC = cv(256, 96), cg = ctrlC.getContext('2d'); const ctrlT = ctex(ctrlC);
-const drawCtrl = (temp, on) => { cg.fillStyle = '#10201a'; cg.fillRect(0, 0, 256, 96); cg.fillStyle = on ? '#7dffb8' : '#3c6b55'; cg.font = '700 52px "Courier New",monospace'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText(`${temp}°C`, 128, 50); ctrlT.needsUpdate = true; };
-drawCtrl(35, true);
+const drawCtrl = (temp, on) => { cg.fillStyle = '#10201a'; cg.fillRect(0, 0, 256, 96); cg.fillStyle = on ? '#7dffb8' : '#3c6b55'; cg.font = '700 52px "Courier New",monospace'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText(`${temp}°F`, 128, 50); ctrlT.needsUpdate = true; };
+drawCtrl(95, true);
 { const b = rbox(.06, .02, .04, .006, std('#8fe0c4', { roughness: .45 }), .12, .01, .07, heatPad); const s = mesh(new T.PlaneGeometry(.04, .015), new T.MeshBasicMaterial({ map: ctrlT, toneMapped: false }), .12, .0205, .07, heatPad); s.rotation.x = -Math.PI / 2; }
 
 // Resiners-style smart resin warmer: mint rounded tub, black glass touch panel (timer and temperature), clear dome lid set aside
@@ -488,8 +488,8 @@ const warm = new T.Group(); warm.position.set(-.45, benchTop, .05); scene.add(wa
   rbox(W + .006, .012, D + .006, .006, mint, 0, .006, 0, warm); box(W - .02, .004, D - .02, std('#7fcfb2', { roughness: .5 }), 0, .016, 0, warm);
   const pc = cv(256, 256), g = pc.getContext('2d'); g.fillStyle = '#0d0f12'; g.beginPath(); g.roundRect(0, 0, 256, 256, 26); g.fill();
   const gl = g.createLinearGradient(0, 0, 256, 256); gl.addColorStop(.55, '#ffffff00'); gl.addColorStop(.56, '#ffffff12'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = '#e8e8e8'; g.font = '700 50px "Courier New",monospace'; g.fillText('30', 36, 92); g.fillText('35', 146, 92); g.font = '600 13px Arial'; g.fillText('min', 100, 92); g.fillText('°C', 214, 70);
-  g.fillText('Time', 50, 114); g.fillText('Temp', 160, 114); g.font = '700 34px Arial'; g.fillText('−', 40, 170); g.fillText('+', 198, 170); g.font = '700 18px "Zen Maru Gothic",sans-serif'; g.fillText('♨ 35°C', 92, 166);
+  g.fillStyle = '#e8e8e8'; g.font = '700 50px "Courier New",monospace'; g.fillText('30', 36, 92); g.fillText('95', 146, 92); g.font = '600 13px Arial'; g.fillText('min', 100, 92); g.fillText('°F', 214, 70);
+  g.fillText('Time', 50, 114); g.fillText('Temp', 160, 114); g.font = '700 34px Arial'; g.fillText('−', 40, 170); g.fillText('+', 198, 170); g.font = '700 18px "Zen Maru Gothic",sans-serif'; g.fillText('♨ 95°F', 92, 166);
   g.strokeStyle = '#e8e8e8'; g.lineWidth = 2; g.beginPath(); g.arc(56, 216, 9, 0, 7); g.stroke(); g.beginPath(); g.arc(128, 216, 9, -1.1, 4.2); g.stroke(); g.fillStyle = '#ff4a4a'; g.fillRect(196, 206, 5, 18);
   const panel = mesh(new T.PlaneGeometry(.07, .07), phys({ map: ctex(pc), roughness: .05, clearcoat: 1, envMapIntensity: 2 }), 0, .048, D / 2 + .0005, warm); panel.castShadow = false; }
 // the clear dome cover with its grey strap handle, set down behind the warmer
@@ -632,7 +632,7 @@ function controls(list) { const box = $('ctl'); box.textContent = ''; for (const
   box.append(b); } }
 
 function go(step) { S.step = step;
-  if (step === 'A') { setSteps(0); focusOn(new T.Vector3(-.05, .88, -.2)); say('Your resin’s been in the warmer at 35°C so it pours thin and lets go of air. Hold to pour Part A to the A line.'); controls([{ label: 'Hold to pour Part A', hold: 'A', go: true }]); meter(S.volA / .5); }
+  if (step === 'A') { setSteps(0); focusOn(new T.Vector3(-.05, .88, -.2)); say('Your resin’s been in the warmer at 95°F so it pours thin and lets go of air. Hold to pour Part A to the A line.'); controls([{ label: 'Hold to pour Part A', hold: 'A', go: true }]); meter(S.volA / .5); }
   if (step === 'B') { setSteps(0); say('Now Part B to the B line. Equal parts by volume (◕ᴗ◕)'); controls([{ label: 'Hold to pour Part B', hold: 'B', go: true }]); meter(S.volB / .5); }
   if (step === 'stir') { setSteps(0); focusOn(new T.Vector3(SM.x, benchTop + .15, SM.z), new T.Vector3(SM.x + .06, 1.13, SM.z + .5)); say('The paddles drop in. Run the mixer slow until the streaks are gone.'); controls([{ label: 'Hold to run the mixer', hold: 'stir', go: true }]); meter(S.mixed); }
   if (step === 'color') { setSteps(1); renderDesigns(); meter(null); }
@@ -779,7 +779,7 @@ function update(dt, t) {
     if (S.pp === 'air') { const filling = S.holding === 'air'; if (filling) S.psi = clamp(S.psi + dt * .28, 0, .84); pourSound(filling ? .3 : 0); meter(S.psi / .84);
       if (S.psi >= .83) { S.pp = 'set'; S.holding = null; pourSound(0); tick(880, .15); meter(null); say('50 psi. Every bubble is squeezed too small to see. Now leave it alone.');
         controls([{ label: 'Let it cure', go: true, on: () => { S.pp = 'cure'; S.cure = 0; controls([]); } }]); } }
-    if (S.pp === 'cure') { S.cure = clamp(S.cure + dt / 4.2); const k = ease(S.cure); meter(S.cure); say(`Curing at 50 psi, heat pad at 35°C… ${Math.round(S.cure * 24)} h`);
+    if (S.pp === 'cure') { S.cure = clamp(S.cure + dt / 4.2); const k = ease(S.cure); meter(S.cure); say(`Curing at 50 psi, heat pad at 95°F… ${Math.round(S.cure * 24)} h`);
       surfMat.roughness = lerp(.06, .015, k); surfMat.iridescence = lerp(.35, .75, k); surfMat.clearcoatRoughness = lerp(.04, .005, k);
       if (S.cure >= 1) { S.pp = 'done'; meter(null); say('24 hours. Vent it before you open the lid.'); controls([{ label: 'Vent and open', go: true, on: () => { S.pp = 'vent'; hiss(1.2); controls([]); } }]); } }
     if (S.pp === 'vent') { S.psi = Math.max(0, S.psi - dt * .9); if (S.psi === 0) { S.pp = 'out'; S.ppT = 0; } }
@@ -838,7 +838,7 @@ function frame() { const dt = Math.min(.05, clock.getDelta()) * SPEED; t += dt;
   cam.position.copy(look.eye); cam.position.y += breathe; cam.lookAt(look.focus);
   cam.rotateY(look.yaw); cam.rotateX(look.pitch);
   composer.render(); requestAnimationFrame(frame); }
-S.swirlDir = 1; drawSwirl(); go('A'); say('You’re at KT’s bench (っ˘ω˘ς) Your resin’s warming at 35°C. Hold to pour Part A.'); frame();
+S.swirlDir = 1; drawSwirl(); go('A'); say('You’re at KT’s bench (っ˘ω˘ς) Your resin’s warming at 95°F. Hold to pour Part A.'); frame();
 window.__bench = { S, go, look, cam, designs: DESIGNS, recast: id => { S.design = DESIGNS.find(x => x.id === id); if (cap) scene.remove(cap); cap = buildCap(); cap.position.y = benchTop + .12; }, capObj: () => cap };
 </script>
 <a class="kwl-home" href="../../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
