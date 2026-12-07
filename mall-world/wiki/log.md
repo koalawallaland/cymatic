@@ -51,3 +51,6 @@ CHAPTER-ONE and docs/progress changed: Astra's proposal recorded, not adopted. A
 
 ## [2026-12-07] ingest | drones first adopted
 docs/decisions and CHAPTER-ONE changed: KT adopted drones-first, the drone-led descent and the broadcast's return. Questions 7–9 answered.
+
+## [2026-12-06] ingest | docs/progress.md
+Added tools/vibevoice for free local voice lines (VibeVoice-Realtime-0.5B); speech only.
