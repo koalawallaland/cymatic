@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@400;600;800&family=LXGW+WenKai+TC:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@400;600;800&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday explainer as a Taiwanese dreamcore kawaii keepsake: soft, glowing, a little uncanny-sweet
    IDEA a pastel dream over the Jiufen hills at dusk: lanterns, haze, a boba-pearl nucleus and a mochi electron holding hands
@@ -50,6 +50,11 @@ svg text{font-family:Nunito,sans-serif}
 .scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;padding:7px 13px;border-radius:999px;background:#fff;border:2px solid var(--line)}
 .scroll a:hover{border-color:var(--pink)}
 @media(max-width:760px){.ch{grid-template-columns:minmax(0,1fr)}.ch.flip .txt{order:0}}
+html[lang^=zh] body{font-family:Nunito,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.85}
+html[lang^=zh] h1,html[lang^=zh] h2,html[lang^=zh] h3{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.02em;line-height:1.3}
+html[lang^=zh] .zh{font-family:Nunito,sans-serif;letter-spacing:0}
+html[lang^=zh] .nb h2,html[lang^=zh] .nb h3,html[lang^=zh] .nb .date{font-family:"LXGW WenKai TC","Noto Sans TC",serif}
+#langBtn{flex:none;min-height:36px;padding:6px 14px;font:800 14px Nunito,"Noto Sans TC",sans-serif;box-shadow:0 3px 0 #7fdcb7;border-color:#7fdcb7;background:linear-gradient(180deg,#f2fffa,#c9f5e3)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -91,24 +96,24 @@ svg text{font-family:Nunito,sans-serif}
 .facts b{display:block;font:900 clamp(22px,3vw,28px) "Zen Maru Gothic",sans-serif;white-space:nowrap}
 .facts span{color:var(--mute);font-size:14px}
 </style>
-<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:9;background:#fff;border:2px solid #efd3ec;border-radius:999px;padding:8px 14px;font:800 14px Nunito,sans-serif;color:#3d2b52;text-decoration:none;box-shadow:0 4px 0 #f3b6d6">← Field Notes</a>
+<a data-k="back" href="../" style="position:fixed;left:12px;bottom:12px;z-index:9;background:#fff;border:2px solid #efd3ec;border-radius:999px;padding:8px 14px;font:800 14px Nunito,sans-serif;color:#3d2b52;text-decoration:none;box-shadow:0 4px 0 #f3b6d6">← Field Notes</a>
 <header class="band hero">
   <div class="wrap">
-    <h1>Spooky action at room temperature</h1>
-    <div class="zh">室溫裡的鬼魅超距作用</div>
-    <p class="sub">Purdue physicists tied one electron and one atomic nucleus into a single shared quantum state inside a flake of boron nitride, without a freezer. Here is how, one interactive step at a time.</p>
-    <div class="scene"><canvas id="hero" aria-label="Pastel dream sky over hills with lanterns and a honeycomb lattice; a one-eyed electron orb linked to a one-eyed carbon-13 nucleus, with rays and rippling signal rings, lit by a mint laser, while fancy goldfish (panda orandas, a panda ranchu, popeyes, ranchus and more) swim through the sky"></canvas><svg id="heroChars" aria-hidden="true"></svg><svg id="bigEye" viewBox="-30 -80 260 330" role="button" tabindex="0" aria-label="Dreamy anime eye watching the experiment. Tap to make it blink."><g id="bigEyeG"></g></svg></div>
+    <h1 data-k="h1">Spooky action at room temperature</h1>
+    <div data-k="h1sub" class="zh">室溫裡的鬼魅超距作用</div>
+    <p data-k="sub" class="sub">Purdue physicists tied one electron and one atomic nucleus into a single shared quantum state inside a flake of boron nitride, without a freezer. Here is how, one interactive step at a time.</p>
+    <div class="scene"><canvas data-ka="aHero" id="hero" aria-label="Pastel dream sky over hills with lanterns and a honeycomb lattice; a one-eyed electron orb linked to a one-eyed carbon-13 nucleus, with rays and rippling signal rings, lit by a mint laser, while photographic fancy goldfish (a black moor, ranchus, red-cap orandas and KT’s own goldfish) swim through the sky"></canvas><svg id="heroChars" aria-hidden="true"></svg><svg data-ka="aEye" id="bigEye" viewBox="-30 -80 260 330" role="button" tabindex="0" aria-label="Dreamy anime eye watching the experiment. Tap to make it blink."><g id="bigEyeG"></g></svg></div>
     <div class="facts">
-      <div><b style="color:var(--mint)">~300 K</b><span>room temperature, no cryostat</span></div>
-      <div><b style="color:var(--e)">38 µs</b><span>electron coherence, up from 148 ns</span></div>
-      <div><b style="color:var(--n)">0.89</b><span>best Bell-state fidelity (1.0 is perfect)</span></div>
-      <div><b style="color:var(--lan)">~1 ms</b><span>signal memory using the nucleus</span></div>
+      <div><b data-k="f1b" style="color:var(--mint)">~300 K</b><span data-k="f1">room temperature, no cryostat</span></div>
+      <div><b data-k="f2b" style="color:var(--e)">38 µs</b><span data-k="f2">electron coherence, up from 148 ns</span></div>
+      <div><b style="color:var(--n)">0.89</b><span data-k="f3">best Bell-state fidelity (1.0 is perfect)</span></div>
+      <div><b data-k="f4b" style="color:var(--lan)">~1 ms</b><span data-k="f4">signal memory using the nucleus</span></div>
     </div>
   </div>
 </header>
 
-<nav class="scroll" aria-label="Sections">
-  <a href="#spin">自旋 Spin</a><a href="#pair">糾纏 Entanglement</a><a href="#noise">熱 Heat</a><a href="#bench">實驗 Experiment</a><a href="#memory">記憶 Memory</a><a href="#notes">筆記 Field notes</a><a href="#threads">線索 Threads</a><a href="#build">動手做 Build one</a><a href="#sources">出處 Sources</a>
+<nav data-ka="aNav" class="scroll" aria-label="Sections">
+  <button id="langBtn" type="button" aria-label="Read this page in Traditional Chinese (繁體中文)">繁體中文</button><a data-k="n1" href="#spin">自旋 Spin</a><a data-k="n2" href="#pair">糾纏 Entanglement</a><a data-k="n3" href="#noise">熱 Heat</a><a data-k="n4" href="#bench">實驗 Experiment</a><a data-k="n5" href="#memory">記憶 Memory</a><a data-k="n6" href="#notes">筆記 Field notes</a><a data-k="n7" href="#threads">線索 Threads</a><a data-k="n8" href="#build">動手做 Build one</a><a data-k="n9" href="#sources">出處 Sources</a>
 </nav>
 
 <style>
@@ -118,56 +123,56 @@ svg text{font-family:Nunito,sans-serif}
 </style>
 <section class="band" id="spin"><div class="wrap ch">
   <div class="txt">
-    <div class="kick">Chapter 1 <span class="zh">自旋</span></div>
-    <h2>A spin is a tiny compass that only answers up or down</h2>
-    <p>Electrons and some atomic nuclei behave like microscopic magnets. That property is called spin. Before you look, a spin can sit in a blend of up and down at once. The moment you measure it, it commits to one answer, at random.</p>
-    <p>A nearby magnetic field nudges how the spin wobbles. That sensitivity is why spins make great magnetic sensors.</p>
+    <div data-k="k1" class="kick">Chapter 1 <span class="zh">自旋</span></div>
+    <h2 data-k="c1h">A spin is a tiny compass that only answers up or down</h2>
+    <p data-k="c1p1">Electrons and some atomic nuclei behave like microscopic magnets. That property is called spin. Before you look, a spin can sit in a blend of up and down at once. The moment you measure it, it commits to one answer, at random.</p>
+    <p data-k="c1p2">A nearby magnetic field nudges how the spin wobbles. That sensitivity is why spins make great magnetic sensors.</p>
   </div>
   <div class="panel">
-    <div class="fig" style="min-height:240px"><svg id="spinsvg" viewBox="0 0 200 200" role="img" aria-label="Spin arrow on a smiling electron">
+    <div class="fig" style="min-height:240px"><svg data-ka="aSpin" id="spinsvg" viewBox="0 0 200 200" role="img" aria-label="Spin arrow on the electron orb">
       <defs><radialGradient id="eg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#bfe2ff"/><stop offset="1" stop-color="#7cbcf5"/></radialGradient></defs>
       <circle cx="100" cy="100" r="80" fill="#fff6fb" stroke="#f2c2dd" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
-      <text x="100" y="16" text-anchor="middle" fill="#6e5f86" font-size="13" font-weight="800">up ✦</text>
-      <text x="100" y="196" text-anchor="middle" fill="#6e5f86" font-size="13" font-weight="800">down</text>
+      <text data-k="up" x="100" y="16" text-anchor="middle" fill="#6e5f86" font-size="13" font-weight="800">up ✦</text>
+      <text data-k="down" x="100" y="196" text-anchor="middle" fill="#6e5f86" font-size="13" font-weight="800">down</text>
       <g class="arm wob" id="arm"><line x1="100" y1="100" x2="100" y2="36" stroke="#3d9cf5" stroke-width="7" stroke-linecap="round"/><path d="M87 46 Q100 18 113 46Z" fill="#3d9cf5"/></g>
       <g filter="url(#chroma)"><circle cx="100" cy="100" r="30" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="f1"></g></g>
     </svg></div>
-    <div class="row"><button id="mBtn">Measure</button><button id="mReset">Back to a blend</button></div>
+    <div class="row"><button data-k="mBtn" id="mBtn">Measure</button><button data-k="mReset" id="mReset">Back to a blend</button></div>
     <div class="read" id="mRead">Not measured yet. Tap measure a few times.</div>
   </div>
 </div></section>
 
 <section class="band" id="pair"><div class="wrap ch flip">
   <div class="txt">
-    <div class="kick">Chapter 2 <span class="zh">量子糾纏</span></div>
-    <h2>Entangled spins share one answer between them</h2>
-    <p>Entangle two spins and neither has its own answer anymore. Each one alone still looks random, but the pair is locked: in the state Purdue made, one always comes out opposite the other. Einstein called this “spooky action at a distance.”</p>
-    <p>Try both modes. Independent spins agree about half the time. Entangled spins come out opposite every time. You still can’t use it to send a message, because neither side controls which random answer it gets.</p>
+    <div data-k="k2" class="kick">Chapter 2 <span class="zh">量子糾纏</span></div>
+    <h2 data-k="c2h">Entangled spins share one answer between them</h2>
+    <p data-k="c2p1">Entangle two spins and neither has its own answer anymore. Each one alone still looks random, but the pair is locked: in the state Purdue made, one always comes out opposite the other. Einstein called this “spooky action at a distance.”</p>
+    <p data-k="c2p2">Try both modes. Independent spins agree about half the time. Entangled spins come out opposite every time. You still can’t use it to send a message, because neither side controls which random answer it gets.</p>
   </div>
   <div class="panel">
-    <div class="fig" style="min-height:200px"><svg id="pairsvg" viewBox="0 0 360 170" role="img" aria-label="Two spins: a mochi electron and a boba-pearl nucleus"></svg></div>
-    <div class="row"><button id="modeE" aria-pressed="true">Entangled</button><button id="modeI" aria-pressed="false">Independent</button></div>
-    <div class="row" style="margin-top:10px"><button id="pBtn">Measure pair</button><button id="p20">Run ×20</button><button id="pReset">Clear</button></div>
+    <div class="fig" style="min-height:200px"><svg data-ka="aPair" id="pairsvg" viewBox="0 0 360 170" role="img" aria-label="Two spins: a mochi electron and a boba-pearl nucleus"></svg></div>
+    <div class="row"><button data-k="modeE" id="modeE" aria-pressed="true">Entangled</button><button data-k="modeI" id="modeI" aria-pressed="false">Independent</button></div>
+    <div class="row" style="margin-top:10px"><button data-k="pBtn" id="pBtn">Measure pair</button><button data-k="p20" id="p20">Run ×20</button><button data-k="pReset" id="pReset">Clear</button></div>
     <div class="read" id="pRead">0 runs so far.</div>
   </div>
 </div></section>
 
 <section class="band" id="noise"><div class="wrap ch">
   <div class="txt">
-    <div class="kick">Chapter 3 <span class="zh">熱的雜訊</span></div>
-    <h2>Heat scrambles the timing, and pulses unscramble it</h2>
-    <p>At room temperature the atoms around a spin jiggle and their tiny magnetic fields knock it off rhythm. Picture runners leaving the line together and drifting apart. Once they’re out of step, the quantum information is gone. That’s why most entanglement experiments run near absolute zero.</p>
-    <p>The Purdue team fought this with dynamical decoupling: flip the spin over and over so the drifts cancel, like telling the runners to turn around and run back. With 1,024 flips the electron stayed in step for <b>38 µs</b> instead of <b>148 ns</b>, roughly 250 times longer.</p>
+    <div data-k="k3" class="kick">Chapter 3 <span class="zh">熱的雜訊</span></div>
+    <h2 data-k="c3h">Heat scrambles the timing, and pulses unscramble it</h2>
+    <p data-k="c3p1">At room temperature the atoms around a spin jiggle and their tiny magnetic fields knock it off rhythm. Picture runners leaving the line together and drifting apart. Once they’re out of step, the quantum information is gone. That’s why most entanglement experiments run near absolute zero.</p>
+    <p data-k="c3p2">The Purdue team fought this with dynamical decoupling: flip the spin over and over so the drifts cancel, like telling the runners to turn around and run back. With 1,024 flips the electron stayed in step for <b>38 µs</b> instead of <b>148 ns</b>, roughly 250 times longer.</p>
   </div>
   <div class="panel">
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center">
       <div class="fig" style="min-height:230px"><svg id="decay"></svg></div>
-      <svg id="dial" viewBox="0 0 120 120" role="img" aria-label="Spread of spin phases after 10 microseconds"></svg>
+      <svg data-ka="aDial" id="dial" viewBox="0 0 120 120" role="img" aria-label="Spread of spin phases after 10 microseconds"></svg>
     </div>
-    <label for="pulses" class="read" style="display:block">Refocusing flips: <b id="pN">1</b></label>
+    <label data-k="pLab" for="pulses" class="read" style="display:block">Refocusing flips: <b id="pN">1</b></label>
     <input id="pulses" type="range" min="0" max="10" step="1" value="0" style="width:100%;accent-color:#ff7eb6;height:44px">
     <div class="read" id="dRead"></div>
-    <div class="read" style="font-size:13px">The 1-flip and 1,024-flip values are measured. Values in between are sketched on a smooth curve to show the trend.</div>
+    <div data-k="c3note" class="read" style="font-size:13px">The 1-flip and 1,024-flip values are measured. Values in between are sketched on a smooth curve to show the trend.</div>
   </div>
 </div></section>
 
@@ -181,31 +186,31 @@ svg text{font-family:Nunito,sans-serif}
 </style>
 <section class="band" id="bench"><div class="wrap ch flip">
   <div class="txt">
-    <div class="kick">Chapter 4 <span class="zh">五個脈衝</span></div>
-    <h2>The experiment, in five pulses</h2>
-    <p>The stage is hexagonal boron nitride (hBN), a layered crystal that peels into sheets a few atoms thick. The team shot carbon-13 atoms into it and baked it, leaving defects where one electron spin sits right next to one carbon-13 nucleus. Green laser light resets and reads the electron through how brightly the defect glows red. Microwaves steer the electron; radio waves steer the nucleus.</p>
+    <div data-k="k4" class="kick">Chapter 4 <span class="zh">五個脈衝</span></div>
+    <h2 data-k="c4h">The experiment, in five pulses</h2>
+    <p data-k="c4p">The stage is hexagonal boron nitride (hBN), a layered crystal that peels into sheets a few atoms thick. The team shot carbon-13 atoms into it and baked it, leaving defects where one electron spin sits right next to one carbon-13 nucleus. Green laser light resets and reads the electron through how brightly the defect glows red. Microwaves steer the electron; radio waves steer the nucleus.</p>
     <ol class="steps" id="stepList"></ol>
   </div>
   <div class="panel">
-    <div class="fig" style="min-height:260px"><svg id="stage" viewBox="0 0 420 280" role="img" aria-label="Diagram of the defect in hBN with laser, microwave and radio pulses"></svg></div>
-    <div class="read">State now: <span class="ket" id="ket"></span></div>
-    <div class="row" style="margin-top:10px"><button id="sPrev">Previous</button><button id="sNext">Next pulse</button></div>
+    <div class="fig" style="min-height:260px"><svg data-ka="aStage" id="stage" viewBox="0 0 420 280" role="img" aria-label="Diagram of the defect in hBN with laser, microwave and radio pulses"></svg></div>
+    <div data-k="stateNow" class="read">State now: <span class="ket" id="ket"></span></div>
+    <div class="row" style="margin-top:10px"><button data-k="sPrev" id="sPrev">Previous</button><button id="sNext">Next pulse</button></div>
   </div>
 </div></section>
 
 <section class="band" id="memory"><div class="wrap ch">
   <div class="txt">
-    <div class="kick">Chapter 5 <span class="zh">指南針與記憶卡</span></div>
-    <h2>A compass with a memory card listens longer</h2>
-    <p>Purdue’s own analogy: the electron is <i>“an extremely sensitive compass”</i> and the nucleus is a memory card. The electron senses a magnetic signal but forgets fast. The nucleus barely senses anything but remembers for a long time. Hand the reading to the nucleus and you can keep listening.</p>
-    <p>Listening longer means telling frequencies apart more finely. With the memory, a 15 MHz test signal stayed trackable for about 1 ms instead of 130 µs, giving a spectral line only 0.7 kHz wide. Because hBN is so thin, a sensor like this could sit within nanometres of whatever it measures.</p>
-    <p><b>Reality check:</b> this is a lab result. The authors call it fundamental research, not a device. Room-temperature electron–nuclear entanglement has existed in diamond since 2008; the first here is doing it in a 2D, peelable material.</p>
+    <div data-k="k5" class="kick">Chapter 5 <span class="zh">指南針與記憶卡</span></div>
+    <h2 data-k="c5h">A compass with a memory card listens longer</h2>
+    <p data-k="c5p1">Purdue’s own analogy: the electron is <i>“an extremely sensitive compass”</i> and the nucleus is a memory card. The electron senses a magnetic signal but forgets fast. The nucleus barely senses anything but remembers for a long time. Hand the reading to the nucleus and you can keep listening.</p>
+    <p data-k="c5p2">Listening longer means telling frequencies apart more finely. With the memory, a 15 MHz test signal stayed trackable for about 1 ms instead of 130 µs, giving a spectral line only 0.7 kHz wide. Because hBN is so thin, a sensor like this could sit within nanometres of whatever it measures.</p>
+    <p data-k="c5p3"><b>Reality check:</b> this is a lab result. The authors call it fundamental research, not a device. Room-temperature electron–nuclear entanglement has existed in diamond since 2008; the first here is doing it in a 2D, peelable material.</p>
   </div>
   <div class="panel">
     <div class="fig" style="min-height:250px"><svg id="mem"></svg></div>
-    <div class="row"><button id="memOff" aria-pressed="true">Electron alone</button><button id="memOn" aria-pressed="false">With nuclear memory</button></div>
+    <div class="row"><button data-k="memOff" id="memOff" aria-pressed="true">Electron alone</button><button data-k="memOn" id="memOn" aria-pressed="false">With nuclear memory</button></div>
     <div class="read" id="memRead"></div>
-    <div class="read" style="font-size:13px">The wiggles are drawn slowed down so you can see them; the decay times are the paper’s.</div>
+    <div data-k="c5note" class="read" style="font-size:13px">The wiggles are drawn slowed down so you can see them; the decay times are the paper’s.</div>
   </div>
 </div></section>
 
@@ -225,21 +230,21 @@ svg text{font-family:Nunito,sans-serif}
 <section class="band" id="notes"><div class="wrap">
   <article class="nb">
     <span class="tape a"></span><span class="tape b"></span>
-    <div class="date">Field notes · Sat, Dec 5, 2026</div>
-    <h2>Two spins, one secret, no freezer</h2>
-    <div class="zh">兩個自旋，一個秘密，不用冰箱</div>
-    <p><b>What happened.</b> A team at Purdue led by Tongcang Li linked two tiny magnets, one electron and one carbon nucleus, so they behave as a single unit. They did it inside boron nitride, a crystal that comes in sheets only a few atoms thick, and they did it at ordinary room temperature. The paper came out in <i>Nature Materials</i> on Dec 4.</p>
-    <p><b>Why that’s hard.</b> Quantum links are fragile. Heat makes atoms jiggle, and the jiggling scrambles the link in a blink. So labs usually chill things to a few degrees above absolute zero. Here, the trick was to flip the electron back and forth over a thousand times so the scrambling cancels itself out. That kept it steady about 250 times longer than before.</p>
-    <p><b>How to picture it.</b> The electron is a super-sensitive compass needle that forgets quickly. The nucleus is a dull needle with an excellent memory. Linked up, the compass can hand its reading to the memory and keep listening. Longer listening means sharper hearing for magnetic whispers.</p>
-    <p><b>Why anyone should care.</b> Because the material is so thin, a sensor made from it could press right up against a cell, a battery material or a new magnet and read fields at the scale of single molecules, all without cryogenics.</p>
-    <h3>What it is not</h3>
+    <div data-k="nbDate" class="date">Field notes · Sat, Dec 5, 2026</div>
+    <h2 data-k="nbH">Two spins, one secret, no freezer</h2>
+    <div data-k="nbSub" class="zh">兩個自旋，一個秘密，不用冰箱</div>
+    <p data-k="nb1"><b>What happened.</b> A team at Purdue led by Tongcang Li linked two tiny magnets, one electron and one carbon nucleus, so they behave as a single unit. They did it inside boron nitride, a crystal that comes in sheets only a few atoms thick, and they did it at ordinary room temperature. The paper came out in <i>Nature Materials</i> on Dec 4.</p>
+    <p data-k="nb2"><b>Why that’s hard.</b> Quantum links are fragile. Heat makes atoms jiggle, and the jiggling scrambles the link in a blink. So labs usually chill things to a few degrees above absolute zero. Here, the trick was to flip the electron back and forth over a thousand times so the scrambling cancels itself out. That kept it steady about 250 times longer than before.</p>
+    <p data-k="nb3"><b>How to picture it.</b> The electron is a super-sensitive compass needle that forgets quickly. The nucleus is a dull needle with an excellent memory. Linked up, the compass can hand its reading to the memory and keep listening. Longer listening means sharper hearing for magnetic whispers.</p>
+    <p data-k="nb4"><b>Why anyone should care.</b> Because the material is so thin, a sensor made from it could press right up against a cell, a battery material or a new magnet and read fields at the scale of single molecules, all without cryogenics.</p>
+    <h3 data-k="nbNot">What it is not</h3>
     <ul>
-      <li>Not faster-than-light messaging. Each side still gets a random answer.</li>
-      <li>Not a product. It’s a first demonstration on a lab bench.</li>
-      <li>Not the first warm entanglement ever. Diamond did this in 2008. The new part is the 2D material.</li>
+      <li data-k="nbL1">Not faster-than-light messaging. Each side still gets a random answer.</li>
+      <li data-k="nbL2">Not a product. It’s a first demonstration on a lab bench.</li>
+      <li data-k="nbL3">Not the first warm entanglement ever. Diamond did this in 2008. The new part is the 2D material.</li>
     </ul>
-    <h3>Question to chase</h3>
-    <p>Birds may sense north with linked electron spins in an eye protein, also at body temperature. If nature does warm spin tricks and labs are catching up in thin crystals, what’s the smallest warm system that can still keep a secret?</p>
+    <h3 data-k="nbQ">Question to chase</h3>
+    <p data-k="nbQp">Birds may sense north with linked electron spins in an eye protein, also at body temperature. If nature does warm spin tricks and labs are catching up in thin crystals, what’s the smallest warm system that can still keep a secret?</p>
   </article>
 </div></section>
 
@@ -251,17 +256,17 @@ svg text{font-family:Nunito,sans-serif}
 .tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;margin-bottom:10px}
 </style>
 <section class="band" id="threads"><div class="wrap">
-  <div class="kick">Threads <span class="zh">相關線索</span></div>
-  <h2>Where this connects</h2>
+  <div data-k="kT" class="kick">Threads <span class="zh">相關線索</span></div>
+  <h2 data-k="tH">Where this connects</h2>
   <div class="cards">
-    <div class="card"><span class="tag" style="background:#dcefff;color:#1f6fc0">Magnetoreception</span><h3>Same cast, different stage</h3>
-      <p>The leading idea for how birds sense north runs on the same ingredients: two electron spins born linked, at body temperature, steered by nearby nuclear spins and Earth’s field. A 2025 TU Munich study even read fly cryptochrome, the eye protein at the center of that idea, with this same light-plus-radio trick (ODMR), and calibrated it with boron nitride spin defects.</p>
-      <p>Honest gap: there’s still no evidence birds <i>need</i> entanglement, as opposed to plain quantum coherence, for their compass to work.</p></div>
-    <div class="card"><span class="tag" style="background:#f3e3d8;color:#7a4a33">Room-temp nuclear polarization</span><h3>A clean, verified version of the spin hand-off</h3>
-      <p>Step 2 of the experiment moves the electron’s alignment onto a nucleus at room temperature, then checks it with full state tomography. That’s the hand-off behind dynamic nuclear polarization, the trick used to boost NMR and MRI signals, done one atom at a time and measured.</p>
-      <p>It’s also a good benchmark for how carefully a room-temperature spin claim should be verified.</p></div>
-    <div class="card"><span class="tag" style="background:#dcfbea;color:#137a55">Play with it</span><h3>A coherence sandbox</h3>
-      <p>The Chapter 3 figure is a tiny coherence sandbox: spins drift, refocusing pulses pull them back, and the readout shows what survives. Slide from 1 to 1,024 flips and watch the fan of arrows close.</p></div>
+    <div class="card"><span data-k="t1tag" class="tag" style="background:#dcefff;color:#1f6fc0">Magnetoreception</span><h3 data-k="t1h">Same cast, different stage</h3>
+      <p data-k="t1p">The leading idea for how birds sense north runs on the same ingredients: two electron spins born linked, at body temperature, steered by nearby nuclear spins and Earth’s field. A 2025 TU Munich study even read fly cryptochrome, the eye protein at the center of that idea, with this same light-plus-radio trick (ODMR), and calibrated it with boron nitride spin defects.</p>
+      <p data-k="t1p2">Honest gap: there’s still no evidence birds <i>need</i> entanglement, as opposed to plain quantum coherence, for their compass to work.</p></div>
+    <div class="card"><span data-k="t2tag" class="tag" style="background:#f3e3d8;color:#7a4a33">Room-temp nuclear polarization</span><h3 data-k="t2h">A clean, verified version of the spin hand-off</h3>
+      <p data-k="t2p">Step 2 of the experiment moves the electron’s alignment onto a nucleus at room temperature, then checks it with full state tomography. That’s the hand-off behind dynamic nuclear polarization, the trick used to boost NMR and MRI signals, done one atom at a time and measured.</p>
+      <p data-k="t2p2">It’s also a good benchmark for how carefully a room-temperature spin claim should be verified.</p></div>
+    <div class="card"><span data-k="t3tag" class="tag" style="background:#dcfbea;color:#137a55">Play with it</span><h3 data-k="t3h">A coherence sandbox</h3>
+      <p data-k="t3p">The Chapter 3 figure is a tiny coherence sandbox: spins drift, refocusing pulses pull them back, and the readout shows what survives. Slide from 1 to 1,024 flips and watch the fan of arrows close.</p></div>
   </div>
 </div></section>
 
@@ -275,21 +280,21 @@ svg text{font-family:Nunito,sans-serif}
 @media(max-width:600px){.tier{grid-template-columns:minmax(0,1fr);gap:8px}}
 </style>
 <section class="band" id="build"><div class="wrap">
-  <div class="kick">DIY <span class="zh">自己動手做</span></div>
-  <h2>Can you test this yourself? Yes, with diamond</h2>
-  <p>You can’t make spin defects in boron nitride at home: that takes an ion implanter and a furnace. Its older cousin, the nitrogen-vacancy (NV) centre in diamond, works the same way (green light in, red glow out, microwaves flip the spin). Universities now publish cheap builds of it for classrooms.</p>
+  <div data-k="kB" class="kick">DIY <span class="zh">自己動手做</span></div>
+  <h2 data-k="bH">Can you test this yourself? Yes, with diamond</h2>
+  <p data-k="bP">You can’t make spin defects in boron nitride at home: that takes an ion implanter and a furnace. Its older cousin, the nitrogen-vacancy (NV) centre in diamond, works the same way (green light in, red glow out, microwaves flip the spin). Universities now publish cheap builds of it for classrooms.</p>
   <div class="tiers">
-    <div class="tier"><div><div class="cost" style="color:var(--mint)">≈ $115–290</div><div class="lvl">Weekend build · very doable</div></div>
-      <div><b>Continuous-wave ODMR diamond magnetometer.</b> Shine green light on an NV-rich diamond, filter for the red glow, sweep microwaves near 2.87 GHz and watch the glow dip. Bring a magnet close and the single dip splits in two: you’re watching electron spins respond to a field.
+    <div class="tier"><div><div data-k="b1c" class="cost" style="color:var(--mint)">≈ $115–290</div><div data-k="b1l" class="lvl">Weekend build · very doable</div></div>
+      <div data-k="b1"><b>Continuous-wave ODMR diamond magnetometer.</b> Shine green light on an NV-rich diamond, filter for the red glow, sweep microwaves near 2.87 GHz and watch the glow dip. Bring a magnet close and the single dip splits in two: you’re watching electron spins respond to a field.
       <ul><li>Parts: NV diamond (micro-powder works), high-power green LED or low-power 532 nm module, red long-pass filter, photodiode, a cheap PLL microwave board, a wire-loop antenna, a microcontroller.</li>
       <li>Recipes: the school setup under about $115 (MDPI 2025), the 3D-printed modular kit under about $290 (Stegemann et al.), the LED-only magnetometer from Warwick, and Quantum Village’s fully open Uncut Gem (PCBs and firmware on GitHub).</li></ul><div class="lvl" style="font-size:13px">Prices converted from euros at about $1.16 per euro (Dec 2026), rounded; actual part costs vary.</div></div></div>
-    <div class="tier"><div><div class="cost" style="color:var(--e)">Stretch</div><div class="lvl">Mechatronics-level project</div></div>
-      <div><b>Pulsed mode: Rabi oscillations and a spin echo.</b> Add a fast microwave switch and nanosecond pulse timing (an FPGA or pulse generator). You can then flip the spins on purpose and run your own small version of Chapter 3’s refocusing trick.</div></div>
-    <div class="tier"><div><div class="cost" style="color:var(--lan)">Lab only</div><div class="lvl">Not realistic at home</div></div>
-      <div><b>Entangling one electron with one nucleus.</b> Needs isolated single defects, a confocal microscope, an arbitrary waveform generator and precise RF control. The way onto this rung is a university spin-physics lab.</div></div>
+    <div class="tier"><div><div data-k="b2c" class="cost" style="color:var(--e)">Stretch</div><div data-k="b2l" class="lvl">Mechatronics-level project</div></div>
+      <div data-k="b2"><b>Pulsed mode: Rabi oscillations and a spin echo.</b> Add a fast microwave switch and nanosecond pulse timing (an FPGA or pulse generator). You can then flip the spins on purpose and run your own small version of Chapter 3’s refocusing trick.</div></div>
+    <div class="tier"><div><div data-k="b3c" class="cost" style="color:var(--lan)">Lab only</div><div data-k="b3l" class="lvl">Not realistic at home</div></div>
+      <div data-k="b3"><b>Entangling one electron with one nucleus.</b> Needs isolated single defects, a confocal microscope, an arbitrary waveform generator and precise RF control. The way onto this rung is a university spin-physics lab.</div></div>
   </div>
-  <p class="warn"><b>Safety:</b> a 532 nm laser module can permanently damage eyes, even from reflections; wear goggles rated for 532 nm or use the LED design. Keep microwave power at the milliwatt level these builds use, and don’t add amplifiers.</p>
-  <p><b>Bonus:</b> an NV diamond senses the field along four crystal axes, so even a basic build can record the direction of a magnetic field, not just its strength.</p>
+  <p data-k="bWarn" class="warn"><b>Safety:</b> a 532 nm laser module can permanently damage eyes, even from reflections; wear goggles rated for 532 nm or use the LED design. Keep microwave power at the milliwatt level these builds use, and don’t add amplifiers.</p>
+  <p data-k="bBonus"><b>Bonus:</b> an NV diamond senses the field along four crystal axes, so even a basic build can record the direction of a magnetic field, not just its strength.</p>
 </div></section>
 
 <style>
@@ -298,31 +303,43 @@ svg text{font-family:Nunito,sans-serif}
 footer{color:var(--mute);font-size:14px;margin-top:14px}
 </style>
 <section class="band" id="sources"><div class="wrap">
-  <h2 style="font-size:22px">Sources <span class="zh" style="font-size:18px;color:#c2408a">出處</span></h2>
+  <h2 data-k="sH" style="font-size:22px">Sources <span class="zh" style="font-size:18px;color:#c2408a">出處</span></h2>
   <ol>
-    <li>Gao, Ge, Dikshit, Vaidya, Ju &amp; Li, “Room-temperature quantum entanglement in a van der Waals material,” <i>Nature Materials</i> (Dec 4, 2026), doi <a href="https://doi.org/10.1038/s41563-026-02805-1">10.1038/s41563-026-02805-1</a>. Preprint with methods: <a href="https://arxiv.org/abs/2509.23170">arXiv:2509.23170</a>.</li>
-    <li>Purdue University release, “Room-temperature ‘spooky action’ may lead to more efficient quantum sensors,” via <a href="https://www.eurekalert.org/news-releases/1154423">EurekAlert!</a></li>
-    <li>Neumann et al., “Multipartite entanglement among single spins in diamond,” <i>Science</i> 320, 1326 (2008), <a href="https://doi.org/10.1126/science.1157233">doi</a>.</li>
-    <li>Meng et al. (TU Munich / Freiburg), “Optically detected and radio wave-controlled spin chemistry in cryptochrome,” <a href="https://arxiv.org/abs/2504.16566">arXiv:2504.16566</a>.</li>
-    <li>“Components for an inexpensive CW-ODMR NV-based magnetometer,” <a href="https://mdpi.com/2673-8724/5/3/18">MDPI (2025)</a>.</li>
-    <li>Stegemann et al., “Modular low-cost 3D printed setup for experiments with NV centers in diamond,” <i>Eur. J. Phys.</i> 44, 035402 (2023), <a href="https://doi.org/10.1088/1361-6404/acbe7c">doi</a>.</li>
-    <li>Williams et al., “A portable LED-based diamond magnetometer for outreach and teaching labs,” <a href="https://arxiv.org/abs/2512.03106">arXiv:2512.03106</a>.</li>
-    <li>Goldfish photos from Wikimedia Commons, cut out and animated; some recolored for the panda, chocolate, lemon and sakura variants:
+    <li data-k="s1">Gao, Ge, Dikshit, Vaidya, Ju &amp; Li, “Room-temperature quantum entanglement in a van der Waals material,” <i>Nature Materials</i> (Dec 4, 2026), doi <a href="https://doi.org/10.1038/s41563-026-02805-1">10.1038/s41563-026-02805-1</a>. Preprint with methods: <a href="https://arxiv.org/abs/2509.23170">arXiv:2509.23170</a>.</li>
+    <li data-k="s2">Purdue University release, “Room-temperature ‘spooky action’ may lead to more efficient quantum sensors,” via <a href="https://www.eurekalert.org/news-releases/1154423">EurekAlert!</a></li>
+    <li data-k="s3">Neumann et al., “Multipartite entanglement among single spins in diamond,” <i>Science</i> 320, 1326 (2008), <a href="https://doi.org/10.1126/science.1157233">doi</a>.</li>
+    <li data-k="s4">Meng et al. (TU Munich / Freiburg), “Optically detected and radio wave-controlled spin chemistry in cryptochrome,” <a href="https://arxiv.org/abs/2504.16566">arXiv:2504.16566</a>.</li>
+    <li data-k="s5">“Components for an inexpensive CW-ODMR NV-based magnetometer,” <a href="https://mdpi.com/2673-8724/5/3/18">MDPI (2025)</a>.</li>
+    <li data-k="s6">Stegemann et al., “Modular low-cost 3D printed setup for experiments with NV centers in diamond,” <i>Eur. J. Phys.</i> 44, 035402 (2023), <a href="https://doi.org/10.1088/1361-6404/acbe7c">doi</a>.</li>
+    <li data-k="s7">Williams et al., “A portable LED-based diamond magnetometer for outreach and teaching labs,” <a href="https://arxiv.org/abs/2512.03106">arXiv:2512.03106</a>.</li>
+    <li data-k="s8">Goldfish photos from Wikimedia Commons, cut out and animated; some recolored for the panda, chocolate, lemon and sakura variants:
       <a href="https://commons.wikimedia.org/wiki/File:Black_Moor_Goldfish.jpg">Black Moor Goldfish</a> by KDBlackmore (public domain) ·
       <a href="https://commons.wikimedia.org/wiki/File:Blue_Ranchu.jpg">Blue Ranchu</a> by Lawrencekhoo (CC BY-SA 4.0; also the chocolate ranchu) ·
-      <a href="https://commons.wikimedia.org/wiki/File:Aquarium_tropical_de_Pierrefitte-Nestalas_03082018_Carassius_auratus_Lionhead_goldfish_1.jpg">Lionhead goldfish 1</a> by Vassil (CC0; also the panda oranda) ·
+      <a href="https://commons.wikimedia.org/wiki/File:Aquarium_tropical_de_Pierrefitte-Nestalas_03082018_Carassius_auratus_Lionhead_goldfish_1.jpg">Lionhead goldfish 1</a> by Vassil (CC0) ·
       <a href="https://commons.wikimedia.org/wiki/File:LionheadGoldfishSideviewRodsan18b.jpg">Lionhead goldfish side view</a> by Roderick Santos (CC BY 2.5; also the panda and lemon ranchus) ·
       <a href="https://commons.wikimedia.org/wiki/File:Brainfish.jpg">Brainfish</a>, Wikimedia Commons uploader (CC BY-SA 3.0; also the sakura oranda). Recolored versions are shared under the same licenses.</li>
-    <li>The three plain goldfish are KT’s own, from photos of her tank. Swimming here in loving memory.</li>
-    <li>Carney &amp; Kumaran, “Uncut Gem: an open-source hackable quantum sensor,” <a href="https://arxiv.org/abs/2509.18329">arXiv:2509.18329</a> · <a href="https://github.com/QuantumVillage">GitHub</a>.</li>
+    <li data-k="s9">The three plain goldfish are KT’s own, from photos of her tank. Swimming here in loving memory.</li>
+    <li data-k="s10">Carney &amp; Kumaran, “Uncut Gem: an open-source hackable quantum sensor,” <a href="https://arxiv.org/abs/2509.18329">arXiv:2509.18329</a> · <a href="https://github.com/QuantumVillage">GitHub</a>.</li>
   </ol>
-  <footer>Interactive figures are simplified teaching models built on the paper’s reported numbers. ✦ 做個好夢</footer>
+  <footer data-k="foot">Interactive figures are simplified teaching models built on the paper’s reported numbers. ✦ 做個好夢</footer>
 </div></section>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ZH={"back": "← 田野筆記", "h1": "室溫下的「鬼魅超距作用」", "h1sub": "Spooky action at room temperature", "sub": "普渡大學的物理學家在一片氮化硼薄片裡，讓一個電子和一個原子核共享同一個量子態，而且完全不需要冷凍。下面一步一步帶你動手看懂，他們是怎麼做到的。", "f1b": "約 300 K", "f1": "室溫，不需要低溫冷卻設備", "f2": "電子的相干時間，原本只有 148 奈秒", "f2b": "38 微秒", "f3": "貝爾態的最佳保真度（1.0 代表完美）", "f4b": "約 1 毫秒", "f4": "利用原子核記住訊號的時間", "n1": "自旋", "n2": "量子糾纏", "n3": "熱雜訊", "n4": "實驗", "n5": "記憶", "n6": "田野筆記", "n7": "相關線索", "n8": "動手做", "n9": "資料出處", "k1": "第一章 <span class=\"zh\">Spin</span>", "c1h": "自旋就像一個只會回答「上」或「下」的小指南針", "c1p1": "電子和某些原子核的行為就像微小的磁鐵，這種性質叫做「自旋」。在你觀察之前，自旋可以同時處在「上」和「下」混合的狀態；一旦你去測量，它就會隨機選定其中一個答案。", "c1p2": "附近的磁場會影響自旋擺動的方式。正因為這麼敏感，自旋很適合拿來做磁場感測器。", "up": "上 ✦", "down": "下", "mBtn": "測量", "mReset": "回到混合狀態", "k2": "第二章 <span class=\"zh\">Entanglement</span>", "c2h": "糾纏的兩個自旋，共享同一個答案", "c2p1": "讓兩個自旋糾纏之後，它們就不再各自擁有自己的答案。單看其中任何一個，結果仍然是隨機的，但這一對是鎖在一起的：在普渡團隊做出的這個量子態裡，兩者的結果永遠相反。愛因斯坦把這種現象稱為「鬼魅般的超距作用」。", "c2p2": "兩種模式都試試看。各自獨立的自旋，大約有一半的機率結果相同；糾纏的自旋則每一次都相反。不過，你還是沒辦法用它來傳遞訊息，因為任何一方都無法控制自己會得到哪一個隨機答案。", "modeE": "糾纏", "modeI": "各自獨立", "pBtn": "測量這一對", "p20": "連續測 20 次", "pReset": "清除", "k3": "第三章 <span class=\"zh\">Heat noise</span>", "c3h": "熱會打亂節奏，脈衝能把它重新對齊", "c3p1": "在室溫下，自旋周圍的原子不停抖動，它們微小的磁場會把自旋撞得亂了節拍。想像一群跑者從同一條起跑線出發，卻越跑越分散；一旦步調不再一致，量子資訊就消失了。這就是為什麼大多數量子糾纏實驗，都要在接近絕對零度的低溫下進行。", "c3p2": "普渡團隊用「動態解耦」來對抗這個問題：一次又一次地翻轉自旋，讓偏移互相抵消，就像叫跑者們掉頭往回跑。翻轉 1,024 次之後，電子保持同步的時間從 <b>148 奈秒</b>延長到 <b>38 微秒</b>，大約長了 250 倍。", "pLab": "重新對齊的翻轉次數：<b id=\"pN\">1</b>", "c3note": "翻轉 1 次和 1,024 次的數值是實驗量測結果；中間的數值是用平滑曲線推估的，只是為了呈現趨勢。", "k4": "第四章 <span class=\"zh\">Five pulses</span>", "c4h": "整個實驗，五個脈衝就說完", "c4p": "舞台是六方氮化硼（hBN），一種層狀晶體，可以剝成只有幾個原子厚的薄片。研究團隊用離子佈植把碳-13 原子打進去，再高溫退火，留下一些缺陷：在那裡，一個電子自旋就緊挨著一個碳-13 原子核。綠色雷射光用來重設電子，並透過缺陷發出的紅光有多亮，來讀出電子的狀態。微波負責操控電子，無線電波負責操控原子核。", "stateNow": "目前狀態：<span class=\"ket\" id=\"ket\"></span>", "sPrev": "上一步", "k5": "第五章 <span class=\"zh\">Compass + memory card</span>", "c5h": "有了記憶卡的指南針，能聽得更久", "c5p1": "這是普渡大學自己的比喻：電子是<i>「一個極其靈敏的指南針」</i>，原子核則是一張記憶卡。電子能感應磁訊號，但忘得很快；原子核幾乎感應不到什麼，卻能記得很久。把讀數交給原子核保管，就能繼續聽下去。", "c5p2": "聽得越久，就越能分辨彼此接近的頻率。有了這個記憶，一個 15 MHz 的測試訊號可以被追蹤約 1 毫秒，而不是 130 微秒，得到的譜線寬度只有 0.7 kHz。由於 hBN 非常薄，這樣的感測器可以貼近到距離被測物只有幾奈米的地方。", "c5p3": "<b>現實面：</b>這是實驗室裡的成果，作者自己也說這是基礎研究，還不是一個裝置。室溫下讓電子與原子核糾纏，早在 2008 年就已經在鑽石中做到；這次的「首次」，是在可以剝離的二維材料中做到。", "memOff": "只有電子", "memOn": "加上原子核記憶", "c5note": "波動是刻意放慢畫的，好讓你看得見；衰減時間則是論文中的數據。", "nbDate": "田野筆記 · 2026 年 12 月 5 日（星期六）", "nbH": "兩個自旋，一個秘密，不用冰箱", "nbSub": "Two spins, one secret, no freezer", "nb1": "<b>發生了什麼事。</b>由 Tongcang Li 帶領的普渡大學團隊，把兩個微小的磁鐵（一個電子和一個碳原子核）連結起來，讓它們表現得像一個整體。他們是在氮化硼裡做到的，這種晶體可以薄到只有幾個原子厚，而且是在一般的室溫下完成。論文於 12 月 4 日刊登在<i>《Nature Materials》</i>（自然材料）期刊。", "nb2": "<b>為什麼這很難。</b>量子連結非常脆弱。熱會讓原子不停抖動，而這些抖動一眨眼就會把連結打亂，所以實驗室通常得把東西冷卻到只比絕對零度高幾度。這次的訣竅，是讓電子來回翻轉上千次，讓干擾自己互相抵消，因此能穩定維持的時間，比以前長了大約 250 倍。", "nb3": "<b>怎麼想像它。</b>電子像是一根超級靈敏、但很健忘的指南針指針；原子核則是一根遲鈍、卻記性極好的指針。兩者連結之後，指南針可以把讀數交給記憶保管，然後繼續聆聽。聽得越久，就越能聽清楚磁場微弱的「悄悄話」。", "nb4": "<b>為什麼值得關心。</b>因為這種材料非常薄，用它做成的感測器可以直接貼在細胞、電池材料或新型磁性材料上，在單一分子的尺度讀取磁場，而且完全不需要極低溫設備。", "nbNot": "它不是什麼", "nbL1": "不是超光速通訊。每一方得到的仍然是隨機的答案。", "nbL2": "不是產品。這只是在實驗桌上的首次示範。", "nbL3": "也不是史上第一次在溫暖環境下的糾纏。鑽石在 2008 年就做到了；這次新的部分是二維材料。", "nbQ": "值得追下去的問題", "nbQp": "鳥類可能是靠眼睛裡一種蛋白質中相互連結的電子自旋來感知北方，而且同樣是在體溫下。如果大自然早就會在溫暖環境下玩自旋的把戲，而實驗室正在薄薄的晶體裡急起直追，那麼，能在溫暖環境中「守住秘密」的系統，最小可以小到什麼程度？", "kT": "相關線索 <span class=\"zh\">Threads</span>", "tH": "這和哪些事情有關", "t1tag": "動物磁感應", "t1h": "同樣的角色，不同的舞台", "t1p": "關於鳥類如何感知北方，目前最主流的說法用的正是同樣的材料：兩個一產生就彼此連結的電子自旋，在體溫下運作，並受到附近原子核自旋和地球磁場的引導。2025 年，慕尼黑工業大學的一項研究，甚至用同樣的「光加無線電波」技巧（ODMR，光偵測磁共振），讀取了果蠅的隱花色素（這個說法核心的眼部蛋白質），並且用氮化硼的自旋缺陷來校準。", "t1p2": "老實說還有一個缺口：目前仍沒有證據顯示，鳥類的磁羅盤<i>需要</i>量子糾纏才能運作，而不只是一般的量子相干性。", "t2tag": "室溫下的原子核極化", "t2h": "乾淨、經過驗證的自旋交接", "t2p": "實驗的第 2 步，在室溫下把電子的排列方向轉移到原子核上，再用完整的量子態層析來檢查。這正是「動態核極化」背後的交接過程（這個技巧被用來增強核磁共振和磁振造影的訊號），只是這次是一次一個原子地完成，並且經過量測。", "t2p2": "它也是一個很好的標竿，說明室溫下的自旋實驗宣稱，應該要被多麼仔細地驗證。", "t3tag": "動手玩玩看", "t3h": "一個相干性的小沙盒", "t3p": "第三章的圖就是一個迷你的相干性沙盒：自旋會漂移，重新對齊的脈衝把它們拉回來，讀數則顯示還剩下多少。把翻轉次數從 1 拉到 1,024，看看那把扇形的箭頭怎麼慢慢收攏。", "kB": "自己動手做 <span class=\"zh\">DIY</span>", "bH": "可以自己動手驗證嗎？可以，用鑽石", "bP": "在家裡做不出氮化硼的自旋缺陷：那需要離子佈植機和高溫爐。不過它的前輩，也就是鑽石中的氮空缺中心（NV center），運作原理一樣：照進綠光、發出紅光、用微波翻轉自旋。現在已經有大學公開了給課堂使用的低成本做法。", "b1c": "約 115–290 美元", "b1l": "一個週末就能完成 · 難度不高", "b1": "<b>連續波 ODMR 鑽石磁力計。</b>用綠光照射富含 NV 中心的鑽石，濾出紅色螢光，再把微波頻率掃過 2.87 GHz 附近，就會看到螢光變暗。把磁鐵靠近，原本單一的暗點會分裂成兩個：你正在看電子自旋對磁場的反應。<ul><li>材料：NV 鑽石（微米級粉末也可以）、高功率綠光 LED 或低功率 532 奈米雷射模組、紅色長波通濾光片、光電二極體、便宜的鎖相迴路（PLL）微波板、一圈導線做成的天線，以及一片微控制器。</li><li>參考做法：不到約 115 美元的學校教學版（MDPI，2025）、不到約 290 美元的 3D 列印模組化套件（Stegemann 等人）、華威大學的純 LED 磁力計，以及 Quantum Village 完全開源的 Uncut Gem（電路板與韌體都放在 GitHub 上）。</li></ul><div class=\"lvl\" style=\"font-size:13px\">價格以約 1 歐元兌 1.16 美元（2026 年 12 月）換算並四捨五入；實際零件價格會有差異。</div>", "b2c": "進階挑戰", "b2l": "機電整合等級的專題", "b2": "<b>脈衝模式：拉比振盪與自旋回波。</b>加上一個高速微波開關和奈秒級的脈衝時序控制（FPGA 或脈衝產生器），就能刻意翻轉自旋，自己做一個縮小版的第三章「重新對齊」實驗。", "b3c": "只能在實驗室", "b3l": "在家不太可行", "b3": "<b>讓一個電子和一個原子核糾纏。</b>需要孤立的單一缺陷、共軛焦顯微鏡、任意波形產生器，以及精準的射頻控制。想挑戰這一關，得進大學的自旋物理實驗室。", "bWarn": "<b>安全提醒：</b>532 奈米的雷射模組即使只是反射光，也可能永久傷害眼睛；請配戴標示適用 532 奈米的雷射護目鏡，或改用 LED 版本。微波功率請維持在這些做法所用的毫瓦等級，不要另外加裝放大器。", "bBonus": "<b>額外好處：</b>NV 鑽石能沿著四個晶軸感測磁場，所以即使是最基本的版本，也能記錄磁場的方向，而不只是強度。", "sH": "資料出處 <span class=\"zh\" style=\"font-size:18px;color:#c2408a\">Sources</span>", "s1": "研究論文：Gao、Ge、Dikshit、Vaidya、Ju 與 Li，〈Room-temperature quantum entanglement in a van der Waals material〉（凡得瓦材料中的室溫量子糾纏），<i>《Nature Materials》</i>（2026 年 12 月 4 日），doi <a href=\"https://doi.org/10.1038/s41563-026-02805-1\">10.1038/s41563-026-02805-1</a>。附實驗方法的預印本：<a href=\"https://arxiv.org/abs/2509.23170\">arXiv:2509.23170</a>。", "s2": "普渡大學新聞稿：〈Room-temperature ‘spooky action’ may lead to more efficient quantum sensors〉（室溫下的「鬼魅作用」可望帶來更有效率的量子感測器），經由 <a href=\"https://www.eurekalert.org/news-releases/1154423\">EurekAlert!</a> 發布。", "s3": "Neumann 等人，〈Multipartite entanglement among single spins in diamond〉（鑽石中單一自旋之間的多體糾纏），<i>《Science》</i>第 320 卷，1326 頁（2008），<a href=\"https://doi.org/10.1126/science.1157233\">doi</a>。", "s4": "Meng 等人（慕尼黑工業大學／弗萊堡大學），〈Optically detected and radio wave-controlled spin chemistry in cryptochrome〉（隱花色素中以光偵測、以無線電波控制的自旋化學），<a href=\"https://arxiv.org/abs/2504.16566\">arXiv:2504.16566</a>。", "s5": "〈Components for an inexpensive CW-ODMR NV-based magnetometer〉（低成本連續波 ODMR NV 磁力計的元件），<a href=\"https://mdpi.com/2673-8724/5/3/18\">MDPI（2025）</a>。", "s6": "Stegemann 等人，〈Modular low-cost 3D printed setup for experiments with NV centers in diamond〉（以 3D 列印打造、模組化的低成本鑽石 NV 中心實驗裝置），<i>《Eur. J. Phys.》</i>第 44 卷，035402（2023），<a href=\"https://doi.org/10.1088/1361-6404/acbe7c\">doi</a>。", "s7": "Williams 等人，〈A portable LED-based diamond magnetometer for outreach and teaching labs〉（供科普與教學實驗使用的可攜式 LED 鑽石磁力計），<a href=\"https://arxiv.org/abs/2512.03106\">arXiv:2512.03106</a>。", "s8": "金魚照片取自維基共享資源（Wikimedia Commons），經過去背並加上游動動畫；其中幾張重新上色，做成熊貓、巧克力、檸檬和櫻花配色：\n      <a href=\"https://commons.wikimedia.org/wiki/File:Black_Moor_Goldfish.jpg\">Black Moor Goldfish</a>（黑龍睛），作者 KDBlackmore（公有領域）·\n      <a href=\"https://commons.wikimedia.org/wiki/File:Blue_Ranchu.jpg\">Blue Ranchu</a>（藍蘭壽），作者 Lawrencekhoo（CC BY-SA 4.0；巧克力蘭壽也是由此改色）·\n      <a href=\"https://commons.wikimedia.org/wiki/File:Aquarium_tropical_de_Pierrefitte-Nestalas_03082018_Carassius_auratus_Lionhead_goldfish_1.jpg\">Lionhead goldfish 1</a>（鶴頂紅），作者 Vassil（CC0）·\n      <a href=\"https://commons.wikimedia.org/wiki/File:LionheadGoldfishSideviewRodsan18b.jpg\">Lionhead goldfish side view</a>（紅白蘭壽），作者 Roderick Santos（CC BY 2.5；熊貓蘭壽和檸檬蘭壽也是由此改色）·\n      <a href=\"https://commons.wikimedia.org/wiki/File:Brainfish.jpg\">Brainfish</a>（鶴頂紅），維基共享資源上傳者（CC BY-SA 3.0；櫻花鶴頂紅也是由此改色）。改色後的版本沿用相同的授權條款分享。", "s9": "那三條一般的金魚是 KT 自己養的，照片來自她的魚缸。牠們在這裡繼續悠游，以此紀念。", "s10": "Carney 與 Kumaran，〈Uncut Gem: an open-source hackable quantum sensor〉（Uncut Gem：可以自由改造的開源量子感測器），<a href=\"https://arxiv.org/abs/2509.18329\">arXiv:2509.18329</a> · <a href=\"https://github.com/QuantumVillage\">GitHub</a>。", "foot": "互動圖表是依據論文公布的數據所做的簡化教學模型。✦ 做個好夢"},ZA={"aHero": "粉彩色的夢幻天空下，有山丘、燈籠和蜂巢狀晶格；一顆只有一隻眼睛的電子球，和一顆只有一隻眼睛的碳-13 原子核連在一起，四周有光芒和向外擴散的訊號波紋，薄荷色的雷射照亮著它們，一群真實照片做成的花式金魚（黑龍睛、蘭壽、鶴頂紅，還有 KT 自己養的金魚）在天空中游來游去。", "aEye": "一隻夢幻的動漫眼睛正看著實驗。點一下，讓它眨眼。", "aNav": "章節", "aSpin": "電子球上的自旋箭頭", "aPair": "兩個自旋：電子與碳-13 原子核", "aDial": "10 微秒後自旋相位的分散程度", "aStage": "hBN 中的缺陷，以及雷射、微波與無線電波脈衝的示意圖"},EN={},EA={};
+let LANG='en';const T=(en,zh)=>LANG==='zh'?zh:en;
+document.querySelectorAll('[data-k]').forEach(e=>{EN[e.dataset.k]=e.innerHTML});
+document.querySelectorAll('[data-ka]').forEach(e=>{EA[e.dataset.ka]=e.getAttribute('aria-label')});
+function applyLang(l,save){LANG=l==='zh'?'zh':'en';document.documentElement.lang=LANG==='zh'?'zh-Hant-TW':'en';
+  document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;e.innerHTML=LANG==='zh'&&ZH[k]!=null?ZH[k]:EN[k]});
+  document.querySelectorAll('[data-ka]').forEach(e=>{const k=e.dataset.ka;e.setAttribute('aria-label',LANG==='zh'&&ZA[k]?ZA[k]:EA[k])});
+  document.title=T('Spooky Action, Warm Room','室溫下的鬼魅超距作用');
+  const b=$('langBtn');b.textContent=T('繁體中文','English');b.setAttribute('aria-label',T('Read this page in Traditional Chinese (繁體中文)','改用英文閱讀這一頁 (English)'));
+  if(save){try{localStorage.setItem('spooky-lang',LANG)}catch(e){}}
+  if(window.__spookyReady)rerender();
+}
 const C={e:'#3d9cf5',eL:'#bfe2ff',n:'#8a5a44',nL:'#c99a7c',mint:'#22a97c',mintL:'#7fe8c2',pink:'#ff7eb6',lan:'#ff5a6e',mute:'#6e5f86',ink:'#3d2b52',line:'#efd3ec',blush:'#ff9cc8'};
 /* ---------- anime eyes: iridescent iris, star sparkle, spiky lashes, blink ---------- */
 const lerp=(a,b,o)=>a+(b-a)*o,F=v=>v.map(n=>n.toFixed(1)).join(',');
@@ -452,8 +469,8 @@ function drawHero(t){
   const ph=t*1.7,L=s*1.8,ex=L*.45*Math.cos(ph),ey=-L*(.9+.08*Math.sin(ph));
   arrow(cx,cy,cx+ex,cy+ey,C.e,4.5);
   arrow(nx,ny,nx-ex*.5,ny-ey*.55,C.n,3.5);
-  if(W>440){lab('electron',cx+s*.85,cy-L*.8,C.e);lab('carbon-13 nucleus',nx-s*.3,ny+s*1.05,C.n);lab('532 nm laser',W*.1,H*.2,C.mint);lab('hBN honeycomb',16,H-16,C.ink)}
-  else{lab('electron',cx+s*.75,cy-L*.85,C.e);lab('nucleus',nx-s*.6,ny+s*1.1,C.n)}
+  if(W>440){lab(T('electron','電子'),cx+s*.85,cy-L*.8,C.e);lab(T('carbon-13 nucleus','碳-13 原子核'),nx-s*.3,ny+s*1.05,C.n);lab(T('532 nm laser','532 奈米雷射'),W*.1,H*.2,C.mint);lab(T('hBN honeycomb','hBN 蜂巢狀晶格'),16,H-16,C.ink)}
+  else{lab(T('electron','電子'),cx+s*.75,cy-L*.85,C.e);lab(T('nucleus','原子核'),nx-s*.6,ny+s*1.1,C.n)}
 }
 regFace('hE','hfE',()=>{const g=geo();return {x:g.cx,y:g.cy,r:g.s*.85,pal:'R',gx:10,flip:1}});
 regFace('hN','hfN',()=>{const g=geo();return {x:g.nx,y:g.ny,r:g.s*.64,pal:'A',gx:-12}});
@@ -472,23 +489,25 @@ if(reduce){drawHero(1.2);document.querySelectorAll('.smil').forEach(a=>a.remove(
 /* ---------- ch1 spin ---------- */
 regFace('s1','f1',{x:100,y:100,r:30,pal:'R'});
 let up=0,dn=0;const arm=$('arm');
-$('mBtn').onclick=()=>{const u=Math.random()<.5;u?up++:dn++;arm.classList.remove('wob');arm.style.transform=`rotate(${u?0:180}deg)`;$('mRead').innerHTML=`Result: <b>${u?'up':'down'}</b> · tally <b>${up}</b> up, <b>${dn}</b> down`};
-$('mReset').onclick=()=>{arm.style.transform='';arm.classList.add('wob');$('mRead').textContent=`Back in a blend of up and down. Tally kept: ${up} up, ${dn} down.`};
+let mState='none',lastU=true;
+function mDraw(){const e=$('mRead');if(mState==='none')e.innerHTML=T('Not measured yet. Tap measure a few times.','還沒測量。多按幾次「測量」試試看。');else if(mState==='reset')e.textContent=T(`Back in a blend of up and down. Tally kept: ${up} up, ${dn} down.`,`又回到上下混合的狀態了。統計保留：上 ${up} 次、下 ${dn} 次。`);else e.innerHTML=T(`Result: <b>${lastU?'up':'down'}</b> · tally <b>${up}</b> up, <b>${dn}</b> down`,`結果：<b>${lastU?'上':'下'}</b> · 統計：上 <b>${up}</b> 次、下 <b>${dn}</b> 次`)}
+$('mBtn').onclick=()=>{const u=Math.random()<.5;u?up++:dn++;lastU=u;mState='m';arm.classList.remove('wob');arm.style.transform=`rotate(${u?0:180}deg)`;mDraw()};
+$('mReset').onclick=()=>{arm.style.transform='';arm.classList.add('wob');mState='reset';mDraw()};
 
 /* ---------- ch2 pair ---------- */
 let ent=true,runs=0,opp=0,last=null;
 function drawPair(){
   const a=last?last[0]:null,b=last?last[1]:null;
-  const arr=(x,v,c)=>{if(v===null)return `<g opacity=".8"><line x1="${x}" y1="78" x2="${x+28}" y2="56" stroke="${c}" stroke-width="5" stroke-linecap="round"/><text x="${x}" y="152" text-anchor="middle" fill="${C.mute}" font-size="13" font-weight="700">blend</text></g>`;const y2=v?28:128;return `<line x1="${x}" y1="78" x2="${x}" y2="${y2}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M${x-10} ${v?40:116} Q${x} ${v?14:142} ${x+10} ${v?40:116}Z" fill="${c}"/><text x="${x}" y="${v?162:14}" text-anchor="middle" fill="${c}" font-size="14" font-weight="800">${v?'up':'down'}</text>`};
+  const arr=(x,v,c)=>{if(v===null)return `<g opacity=".8"><line x1="${x}" y1="78" x2="${x+28}" y2="56" stroke="${c}" stroke-width="5" stroke-linecap="round"/><text x="${x}" y="152" text-anchor="middle" fill="${C.mute}" font-size="13" font-weight="700">${T('blend','混合')}</text></g>`;const y2=v?28:128;return `<line x1="${x}" y1="78" x2="${x}" y2="${y2}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M${x-10} ${v?40:116} Q${x} ${v?14:142} ${x+10} ${v?40:116}Z" fill="${c}"/><text x="${x}" y="${v?162:14}" text-anchor="middle" fill="${c}" font-size="14" font-weight="800">${v?T('up','上'):T('down','下')}</text>`};
   $('pairsvg').innerHTML=`${ent?`<path d="M96 78 Q180 26 264 78" fill="none" stroke="${C.pink}" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round"/><path d="M180 47 c-9 -9 -18 2 0 13 c18 -11 9 -22 0 -13z" fill="${C.pink}"/>`:''}
   ${arr(70,a,C.e)}${arr(290,b,C.n)}
   <g filter="url(#chroma)"><circle cx="70" cy="78" r="29" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="pfE"></g></g>
   <g filter="url(#chroma)"><circle cx="290" cy="78" r="25" fill="url(#bodyN)" stroke="#fff" stroke-width="3"/><g id="pfN"></g></g>
-  <text x="180" y="104" text-anchor="middle" fill="${C.mute}" font-size="13" font-weight="700">${ent?'linked state':'no link'}</text>`;
+  <text x="180" y="104" text-anchor="middle" fill="${C.mute}" font-size="13" font-weight="700">${ent?T('linked state','糾纏中'):T('no link','沒有連結')}</text>`;
   faces.get('pE')?.draw(1);faces.get('pN')?.draw(1);
 }
 function measurePair(){const a=Math.random()<.5,b=ent?!a:Math.random()<.5;last=[a,b];runs++;if(a!==b)opp++}
-function pairRead(){$('pRead').innerHTML=runs?`<b>${opp}</b> of <b>${runs}</b> runs came out opposite (${Math.round(100*opp/runs)}%). ${ent?'Entangled: always opposite.':'Independent: about half, by chance.'}`:'0 runs so far.'}
+function pairRead(){$('pRead').innerHTML=runs?T(`<b>${opp}</b> of <b>${runs}</b> runs came out opposite (${Math.round(100*opp/runs)}%). ${ent?'Entangled: always opposite.':'Independent: about half, by chance.'}`,`共 <b>${runs}</b> 次，其中 <b>${opp}</b> 次結果相反（${Math.round(100*opp/runs)}%）。${ent?'糾纏：每次都相反。':'各自獨立：大約一半，純屬機率。'}`):T('0 runs so far.','目前還沒有測量。')}
 const setMode=e=>{ent=e;$('modeE').setAttribute('aria-pressed',e);$('modeI').setAttribute('aria-pressed',!e);runs=0;opp=0;last=null;drawPair();pairRead()};
 $('modeE').onclick=()=>setMode(true);$('modeI').onclick=()=>setMode(false);
 $('pBtn').onclick=()=>{measurePair();drawPair();pairRead()};
@@ -501,29 +520,29 @@ drawPair();
 const T0=0.148,T1=38;/* µs */
 const T2=k=>T0*Math.pow(T1/T0,k/10);
 const ds=$('decay');let K=0;
-const fmt=v=>v<1?Math.round(v*1000)+' ns':(v<10?v.toFixed(1):Math.round(v))+' µs';
+const fmt=v=>v<1?Math.round(v*1000)+T(' ns',' 奈秒'):(v<10?v.toFixed(1):Math.round(v))+T(' µs',' 微秒');
 function drawDecay(){
   const W=ds.clientWidth,H=ds.clientHeight;if(!W)return;
   const m={l:38,r:10,t:16,b:30},lo=Math.log10(0.01),hi=Math.log10(1000);
   const X=t=>m.l+(Math.log10(t)-lo)/(hi-lo)*(W-m.l-m.r),Y=c=>m.t+(1-c)*(H-m.t-m.b);
   const curve=T=>{let d='';for(let i=0;i<=120;i++){const t=Math.pow(10,lo+(hi-lo)*i/120);d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(Math.exp(-t/T)).toFixed(1)}return d};
-  const ticks=[[0.01,'10 ns'],[0.1,'100 ns'],[1,'1 µs'],[10,'10 µs'],[100,'100 µs'],[1000,'1 ms']].filter((_,i)=>W>=420||i%2==0);
-  const T=T2(K);
+  const ticks=[[0.01,T('10 ns','10 奈秒')],[0.1,T('100 ns','100 奈秒')],[1,T('1 µs','1 微秒')],[10,T('10 µs','10 微秒')],[100,T('100 µs','100 微秒')],[1000,T('1 ms','1 毫秒')]].filter((_,i)=>W>=420||i%2==0);
+  const TT=T2(K);
   ds.innerHTML=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${C.line}" stroke-width="2"/>
   ${ticks.map(([t,l])=>`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${Y(0)}" stroke="#f6e4f2" stroke-dasharray="2 4"/><text x="${X(t)}" y="${H-10}" fill="${C.mute}" font-size="12" font-weight="700" text-anchor="middle">${l}</text>`).join('')}
   <text x="2" y="${Y(1)+4}" fill="${C.mute}" font-size="12" font-weight="700">100%</text><text x="2" y="${Y(0)}" fill="${C.mute}" font-size="12" font-weight="700">0</text>
   <path d="${curve(T0)}" fill="none" stroke="${C.lan}" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>
-  <path d="${curve(T)}" fill="none" stroke="${C.pink}" stroke-width="4.5" stroke-linecap="round"/>
-  <circle cx="${X(T)}" cy="${Y(Math.exp(-1))}" r="7" fill="#fff" stroke="${C.pink}" stroke-width="3"/>
-  <text x="${Math.min(X(T)+10,W-80)}" y="${Y(Math.exp(-1))-12}" fill="${C.ink}" font-size="14" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${fmt(T)}</text>`;
+  <path d="${curve(TT)}" fill="none" stroke="${C.pink}" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="${X(TT)}" cy="${Y(Math.exp(-1))}" r="7" fill="#fff" stroke="${C.pink}" stroke-width="3"/>
+  <text x="${Math.min(X(TT)+10,W-80)}" y="${Y(Math.exp(-1))-12}" fill="${C.ink}" font-size="14" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${fmt(TT)}</text>`;
 }
 function drawDial(){
-  const T=T2(K),t=10,c=Math.exp(-t/T),spread=(1-c)*Math.PI;let s='';
+  const TT=T2(K),t=10,c=Math.exp(-t/TT),spread=(1-c)*Math.PI;let s='';
   const cols=[C.e,C.pink,C.mint,'#b58cf0'];
   for(let i=0;i<14;i++){const a=-Math.PI/2+(i/13-.5)*2*spread,x=60+42*Math.cos(a),y=60+42*Math.sin(a);s+=`<line x1="60" y1="60" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${cols[i%4]}" stroke-width="3" stroke-linecap="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${cols[i%4]}"/>`}
-  $('dial').innerHTML=`<circle cx="60" cy="60" r="52" fill="#fff" stroke="${C.line}" stroke-width="3"/>${s}<circle cx="60" cy="60" r="7" fill="#bfe2ff" stroke="#fff" stroke-width="2"/><text x="60" y="118" text-anchor="middle" fill="${C.mute}" font-size="11" font-weight="700">at 10 µs</text>`;
+  $('dial').innerHTML=`<circle cx="60" cy="60" r="52" fill="#fff" stroke="${C.line}" stroke-width="3"/>${s}<circle cx="60" cy="60" r="7" fill="#bfe2ff" stroke="#fff" stroke-width="2"/><text x="60" y="118" text-anchor="middle" fill="${C.mute}" font-size="11" font-weight="700">${T('at 10 µs','10 微秒時')}</text>`;
   $('pN').textContent=Math.pow(2,K).toLocaleString();
-  $('dRead').innerHTML=`Stays in step for about <b>${fmt(T)}</b>. After 10 µs, <b>${Math.round(c*100)}%</b> of the rhythm survives.`;
+  $('dRead').innerHTML=LANG==='zh'?`大約能保持同步 <b>${fmt(T2(K))}</b>。經過 10 微秒後，還剩下 <b>${Math.round(c*100)}%</b> 的節奏。`:`Stays in step for about <b>${fmt(T2(K))}</b>. After 10 µs, <b>${Math.round(c*100)}%</b> of the rhythm survives.`;
 }
 const decRO=new ResizeObserver(drawDecay);decRO.observe(ds);
 $('pulses').oninput=e=>{K=+e.target.value;drawDecay();drawDial()};
@@ -531,29 +550,29 @@ drawDial();
 
 /* ---------- ch4 stage ---------- */
 const steps=[
- ['Laser reset','A green laser pulse pumps the electron into a known state, “up”. The nucleus is still random.','e↑ · n random',['laser','e','n','glow']],
- ['Swap to the nucleus','Linked microwave and radio pulses (a SWAP) copy the electron’s tidy “up” onto the nucleus. Then the laser resets the electron again.','e↑ · n↑',['mw','rf','e','n','link']],
- ['Put the nucleus in a blend','A radio pulse tips the nucleus into an equal blend of up and down.','e↑ · n(↑+↓)',['rf','n','e']],
- ['Entangle','A microwave pulse flips the electron only when the nucleus is up. Now neither has its own answer: they’re a Bell state.','(e↑n↓ + e↓n↑) / √2',['mw','e','n','link','bell']],
- ['Check the result','Repeat thousands of times and measure from many angles (tomography) to rebuild the state. Best match to a perfect Bell state: 0.89, at room temperature and 73.5 mT.','fidelity up to 0.89',['laser','glow','e','n','link','bell']]
+ [['Laser reset','雷射重設'],['A green laser pulse pumps the electron into a known state, “up”. The nucleus is still random.','一道綠色雷射脈衝把電子推到一個已知的狀態：「上」。這時原子核仍然是隨機的。'],['e↑ · n random','e↑ · n 隨機'],['laser','e','n','glow']],
+ [['Swap to the nucleus','交換到原子核'],['Linked microwave and radio pulses (a SWAP) copy the electron’s tidy “up” onto the nucleus. Then the laser resets the electron again.','一組搭配好的微波與無線電波脈衝（SWAP 交換操作），把電子整齊的「上」複製到原子核上，接著再用雷射把電子重設一次。'],['e↑ · n↑','e↑ · n↑'],['mw','rf','e','n','link']],
+ [['Put the nucleus in a blend','讓原子核處於混合狀態'],['A radio pulse tips the nucleus into an equal blend of up and down.','一道無線電波脈衝，把原子核轉到「上」與「下」各占一半的混合狀態。'],['e↑ · n(↑+↓)','e↑ · n(↑+↓)'],['rf','n','e']],
+ [['Entangle','產生糾纏'],['A microwave pulse flips the electron only when the nucleus is up. Now neither has its own answer: they’re a Bell state.','一道微波脈衝只在原子核為「上」的時候才翻轉電子。現在兩者都不再有各自的答案：它們形成了一個貝爾態。'],['(e↑n↓ + e↓n↑) / √2','(e↑n↓ + e↓n↑) / √2'],['mw','e','n','link','bell']],
+ [['Check the result','檢查結果'],['Repeat thousands of times and measure from many angles (tomography) to rebuild the state. Best match to a perfect Bell state: 0.89, at room temperature and 73.5 mT.','重複上千次，並從許多不同角度測量（量子態層析），把這個量子態重建出來。在室溫、73.5 毫特斯拉的磁場下，與完美貝爾態最好的吻合程度是 0.89。'],['fidelity up to 0.89','保真度最高 0.89'],['laser','glow','e','n','link','bell']]
 ];
 let S=0;
 function hexes(){let h='';const s=26,dx=s*Math.sqrt(3);for(let r=0;r<7;r++)for(let c=0;c<9;c++){const x=c*dx+(r%2?dx/2:0)-10,y=r*s*1.5+10;h+=`<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/6+k*Math.PI/3;return (x+s*Math.cos(a)).toFixed(1)+','+(y+s*Math.sin(a)).toFixed(1)}).join(' ')}" fill="${(r+c)%3?'#fff8fc':'#f3ecff'}" stroke="#ecd6ef" stroke-width="1.5"/>`}return h}
 function drawStage(){
-  const on=new Set(steps[S][3]),c=k=>on.has(k)?'lit':'dim';
+  const L2=a=>LANG==='zh'?a[1]:a[0],on=new Set(steps[S][3]),c=k=>on.has(k)?'lit':'dim';
   $('stage').innerHTML=`${hexes()}
   <g class="${c('glow')}"><circle cx="190" cy="150" r="60" fill="${C.lan}" opacity=".16"/><circle cx="190" cy="150" r="36" fill="${C.lan}" opacity=".2"/></g>
-  <g class="${c('laser')}"><line x1="0" y1="20" x2="190" y2="150" stroke="${C.mintL}" stroke-width="12" stroke-linecap="round" opacity=".8"/><text x="14" y="62" fill="${C.mint}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">laser</text></g>
-  <g class="${c('mw')}"><path d="M60 270 q10 -14 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="${C.e}" stroke-width="3.5" stroke-linecap="round"/><text x="60" y="250" fill="${C.e}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">microwave</text></g>
-  <g class="${c('rf')}"><path d="M290 270 q16 -14 32 0 t32 0 t32 0" fill="none" stroke="${C.n}" stroke-width="3.5" stroke-linecap="round"/><text x="300" y="250" fill="${C.n}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">radio</text></g>
+  <g class="${c('laser')}"><line x1="0" y1="20" x2="190" y2="150" stroke="${C.mintL}" stroke-width="12" stroke-linecap="round" opacity=".8"/><text x="14" y="62" fill="${C.mint}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${T('laser','雷射')}</text></g>
+  <g class="${c('mw')}"><path d="M60 270 q10 -14 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="${C.e}" stroke-width="3.5" stroke-linecap="round"/><text x="60" y="250" fill="${C.e}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${T('microwave','微波')}</text></g>
+  <g class="${c('rf')}"><path d="M290 270 q16 -14 32 0 t32 0 t32 0" fill="none" stroke="${C.n}" stroke-width="3.5" stroke-linecap="round"/><text x="300" y="250" fill="${C.n}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${T('radio','無線電波')}</text></g>
   <g class="${c('link')}"><path d="M208 140 Q250 106 284 126" fill="none" stroke="${C.pink}" stroke-width="3.5" stroke-dasharray="1 8" stroke-linecap="round"/><path d="M246 111 c-7 -7 -14 2 0 10 c14 -8 7 -17 0 -10z" fill="${C.pink}"/></g>
-  <g class="${c('e')}"><line x1="190" y1="150" x2="190" y2="96" stroke="${C.e}" stroke-width="5" stroke-linecap="round"/><g filter="url(#chroma)"><circle cx="190" cy="150" r="23" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="sfE"></g></g><text x="150" y="196" fill="${C.e}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">electron</text></g>
+  <g class="${c('e')}"><line x1="190" y1="150" x2="190" y2="96" stroke="${C.e}" stroke-width="5" stroke-linecap="round"/><g filter="url(#chroma)"><circle cx="190" cy="150" r="23" fill="url(#bodyE)" stroke="#fff" stroke-width="3"/><g id="sfE"></g></g><text x="150" y="196" fill="${C.e}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${T('electron','電子')}</text></g>
   <g class="${c('n')}"><g filter="url(#chroma)"><circle cx="300" cy="138" r="20" fill="url(#bodyN)" stroke="#fff" stroke-width="3"/><g id="sfN"></g></g><text x="288" y="180" fill="${C.n}" font-size="15" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">¹³C</text></g>
-  <g class="${c('bell')}"><text x="300" y="72" fill="${C.ink}" font-size="17" font-weight="900" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:6px">✦ Bell state ✦</text></g>`;
+  <g class="${c('bell')}"><text x="300" y="72" fill="${C.ink}" font-size="17" font-weight="900" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:6px">${T('✦ Bell state ✦','✦ 貝爾態 ✦')}</text></g>`;
   faces.get('sE')?.draw(1);faces.get('sN')?.draw(1);
-  $('ket').textContent=steps[S][2];
-  $('stepList').innerHTML=steps.map((s,i)=>`<li class="${i===S?'on':''}" data-i="${i}" tabindex="0"><b>${i+1}. ${s[0]}</b>${i===S?'<br>'+s[1]:''}</li>`).join('');
-  $('sPrev').disabled=S===0;$('sNext').textContent=S===steps.length-1?'Start over':'Next pulse';
+  $('ket').textContent=L2(steps[S][2]);
+  $('stepList').innerHTML=steps.map((s,i)=>`<li class="${i===S?'on':''}" data-i="${i}" tabindex="0"><b>${i+1}. ${L2(s[0])}</b>${i===S?'<br>'+L2(s[1]):''}</li>`).join('');
+  $('sPrev').disabled=S===0;$('sNext').textContent=S===steps.length-1?T('Start over','重新開始'):T('Next pulse','下一個脈衝');
 }
 $('stepList').addEventListener('click',e=>{const li=e.target.closest('li');if(li){S=+li.dataset.i;drawStage()}});
 $('stepList').addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S=+li.dataset.i;drawStage()}});
@@ -573,15 +592,21 @@ function drawMem(){
   const tk=[0,.5,1,1.5];
   ms.innerHTML=`<path d="${env}${fill}Z" fill="${mem?'#f3e3d8':'#dcefff'}" opacity=".7"/>
   <line x1="${m.l}" x2="${W-m.r}" y1="${mid}" y2="${mid}" stroke="${C.line}" stroke-width="2"/>
-  ${tk.map(t=>`<text x="${X(t)}" y="${H-10}" fill="${C.mute}" font-size="12" font-weight="700" text-anchor="${t===0?'start':t===1.5?'end':'middle'}">${t===0?'0':t+' ms'}</text>`).join('')}
+  ${tk.map(t=>`<text x="${X(t)}" y="${H-10}" fill="${C.mute}" font-size="12" font-weight="700" text-anchor="${t===0?'start':t===1.5?'end':'middle'}">${t===0?'0':t+T(' ms',' 毫秒')}</text>`).join('')}
   <path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>
   <line x1="${X(tau)}" x2="${X(tau)}" y1="${m.t}" y2="${H-m.b}" stroke="${C.pink}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
-  <text x="${Math.min(X(tau)+8,W-120)}" y="${m.t+10}" fill="${C.ink}" font-size="14" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${mem?'~1 ms':'~130 µs'}</text>`;
-  $('memRead').innerHTML=mem?'Signal trackable for <b>about 1 ms</b>; spectral line <b>0.7 kHz</b> wide.':'Signal fades in about <b>130 µs</b>, limited by the electron alone.';
+  <text x="${Math.min(X(tau)+8,W-120)}" y="${m.t+10}" fill="${C.ink}" font-size="14" font-weight="800" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${mem?T('~1 ms','約 1 毫秒'):T('~130 µs','約 130 微秒')}</text>`;
+  $('memRead').innerHTML=mem?T('Signal trackable for <b>about 1 ms</b>; spectral line <b>0.7 kHz</b> wide.','訊號可被追蹤<b>約 1 毫秒</b>；譜線寬度只有 <b>0.7 kHz</b>。'):T('Signal fades in about <b>130 µs</b>, limited by the electron alone.','只靠電子的話，訊號大約 <b>130 微秒</b>就消失了。');
   $('memOff').setAttribute('aria-pressed',!mem);$('memOn').setAttribute('aria-pressed',mem);
 }
 const memRO=new ResizeObserver(drawMem);memRO.observe(ms);
 $('memOff').onclick=()=>{mem=false;drawMem()};$('memOn').onclick=()=>{mem=true;drawMem()};
+
+function rerender(){mDraw();drawPair();pairRead();drawDial();drawDecay();drawStage();drawMem();if(reduce)drawHero(1.2)}
+$('langBtn').onclick=()=>applyLang(LANG==='zh'?'en':'zh',true);
+{let q=null,saved=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}try{saved=localStorage.getItem('spooky-lang')}catch(e){}
+ const auto=(navigator.languages||[navigator.language||'']).some(x=>/^zh/i.test(x||''))?'zh':'en';
+ window.__spookyReady=true;applyLang(q==='zh'||q==='en'?q:(saved||auto),false)}
 }
 </script>
 </body>

@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-07 · `fieldnotes/spooky-action/` in Traditional Chinese (Taiwan usage) with a 繁體中文 / English switch in the top menu: every visible string, live readouts, chart labels, step text and aria labels; auto-picks Chinese for zh browsers, remembers the choice, `?lang=zh` links straight to it (also linked from Field Notes No. 019).
 - 2026-12-07 · Field Notes No. 019 + interactive page `fieldnotes/spooky-action/`: Purdue room-temperature electron–nuclear entanglement in hBN (Nature Materials) as a Taiwanese-dreamcore kawaii walkthrough: one-eyed shoujo orbs that blink and follow the cursor, photographic goldfish (Commons, credited; plus KT's own fish in memory) with baked swim cycles, five interactive chapters, a plain-English journal entry, DIY diamond-magnetometer tiers. Linked from Field Notes and the Diary list.
 - 2026-12-07 · Supabase (live): shop_waitlist table created, so the shop's waitlist form now saves emails (visitors can add, not read); rls_auto_enable() taken out of the public API. Security advisor warnings for both cleared.
 - 2026-12-07 · Mall World loose ends: beta checked for anything only it has (none but an unused roblox-assets folder); Head home fix confirmed on main; PR #147 closed; Mac repo copy checked clean (on Astra's tools/game-skills branch).
