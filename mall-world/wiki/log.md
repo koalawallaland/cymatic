@@ -34,3 +34,8 @@ KT and Astra: the five acts are the roadmap; Chapter I has its own release gate 
 
 ## [2026-12-06] ingest | playtest 1
 STATUS, CHAPTER-ONE and docs/ changed: playtest findings and the LISTEN fix. No new clashes.
+## [2026-12-06] ingest | visual references
+KT sent screenshots of social posts. Traced each to its original source in raw/; summary in sources/; parked in ideas; two new questions (itch.io release, the Baba Balak Nath images). Index updated.
+
+## [2026-12-06] ingest | KT's answers on the 6 Dec references
+Plasma globe: KT's avatar instead of the GIF. Devotional images: aesthetic only, Jiufen-like. Updated sources summary, ideas, questions (item 13 answered), index; docs/decisions.md.
