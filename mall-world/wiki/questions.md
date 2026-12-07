@@ -11,7 +11,7 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 
 ## Sources that disagree
 
-1. **Which build is the working build?** On 2 Dec the beta was named the working build and live `mall-world/` was "behind on purpose" (ONE-PATH; STATUS; CONTEXT). From 3 to 5 Dec nearly all new work (street, lobby, Boba, chores, Zeptoverse, stencils, toolchain) went into live `mall-world/`, and the beta was not updated (STATUS). Is live `mall-world/` now the working build, and is the beta retired? See [builds](making/builds.md).
+1. *(Answered 5 Dec: live `mall-world/` is the real build; see [builds](making/builds.md).)*
 2. **Selene.** The Zeptoverse archive (3 Dec) calls Selene KT's future self; the refuge entry the same day says the game never identifies her; KT's decision of 4 Dec keeps Selene out for now (STATUS; decisions). Should the archive's SELENE owner line stay in the game while she is on hold? See [allies and voices](world/allies-and-voices.md).
 3. **SEER, the W4TCHERS and HALCYON-9.** CONTEXT (2 Dec) calls SEER the surveillance company. In Roblox SEER is a predictor inside the HALCYON-9 annex (STATUS). On 4 Dec the enemy surveillance became the W4TCHERS (decisions). Is SEER HALCYON-9's product, the company behind the W4TCHERS, or something retired? See [watchers](world/watchers.md).
 4. **The path versus the later chapters.** "After the path, not before: the workshop, the tooth, Chamber 019, the cyberdeck" (STATUS, 2 Dec), yet the live game's powered chapter already has the card, the Spiritoscope parts, the tone-locked door, the workshop, the tooth key, door 019 and Chamber 019 (playthrough test). Are those kept as they are, hidden, or folded into the path? See [story](world/story.md).

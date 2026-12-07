@@ -42,3 +42,6 @@ Plasma globe: KT's avatar instead of the GIF. Devotional images: aesthetic only,
 
 ## [2026-12-06] ingest | docs/progress.md, docs/decisions.md, docs/issues.md
 Feynman Studio added as a standalone desk notebook outside the frozen Chapter I path. KT clarified that Taiwanese/Chinese dreamcore is foundational for Mall World itself; the studio borrows that visual language rather than defining its scope.
+
+## [2026-12-07] ingest | beta check
+docs/ changed: the 5 Dec build decision recorded, beta checked. Answered questions.md #1; updated making/builds. No new clashes.
