@@ -48,3 +48,6 @@ docs/ changed: the 5 Dec build decision recorded, beta checked. Answered questio
 
 ## [2026-12-07] ingest | drones-first proposal
 CHAPTER-ONE and docs/progress changed: Astra's proposal recorded, not adopted. Added questions 7–9 and the Hauler/Jammer idea. Clash with the 6 Dec one-path decision noted as question 7.
+
+## [2026-12-07] ingest | drones first adopted
+docs/decisions and CHAPTER-ONE changed: KT adopted drones-first, the drone-led descent and the broadcast's return. Questions 7–9 answered.
