@@ -22,7 +22,16 @@
   P.clear = function () { mem.clear(); };
 
   var BLOCKED = { KeyP: 1, KeyJ: 1, KeyM: 1, KeyT: 1, KeyL: 1, KeyK: 1, KeyC: 1 };
-  addEventListener('keydown', function (e) { if (ended || (BLOCKED[e.code] && !e.target.matches?.('input,textarea,select'))) { e.stopImmediatePropagation(); if (ended) e.preventDefault(); } }, true);
+  addEventListener('keydown', function (e) {
+    if (ended) {
+      var inCard = e.target.closest?.('#preview-end');
+      if (e.key === 'Tab' || (inCard && (e.key === 'Enter' || e.key === ' '))) {
+        e.stopImmediatePropagation(); return; // Keep native navigation/activation; don't steer the game.
+      }
+      e.stopImmediatePropagation(); e.preventDefault(); return;
+    }
+    if (BLOCKED[e.code] && !e.target.matches?.('input,textarea,select')) e.stopImmediatePropagation();
+  }, true);
 
   var css = document.createElement('style');
   css.textContent =
@@ -34,6 +43,8 @@
     '#preview-end h2{margin:0 0 14px;font:700 30px/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}' +
     '#preview-end button{margin:6px 0 16px;padding:14px 20px;border:4px solid #f4ecfb;border-radius:0;background:#eba9d0;color:#241c2e;font:700 16px ui-monospace,Menlo,Consolas,monospace;box-shadow:4px 4px 0 #f4ecfb;cursor:pointer}' +
     '#preview-end a{color:#d9bfe6;font-size:13px}' +
+    '#intro .scout-preview-go,#preview-end .scout-preview-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 13px;border:2px solid #f5cded;color:#fff0f7;font-weight:750;font-size:15px;text-decoration:none;background:#483153}' +
+    '.scout-preview-go:focus-visible{outline:3px solid #f5e88c;outline-offset:3px}' +
     '@media (prefers-reduced-motion:reduce){#preview-end{transition:none}}';
   document.head.append(css);
 
@@ -45,7 +56,7 @@
     setTimeout(function () {                                          // once the card covers the picture, stop the game underneath
       try { document.getElementById('pause').click(); } catch (e) {}
       var intro = document.getElementById('intro'); if (intro) intro.hidden = true;
-      card.querySelector('button').focus();
+      (card.querySelector('.scout-preview-go') || card.querySelector('button')).focus();
     }, 1700);
   }
   window.MallWorldPreview = { end: end, get ended() { return ended; }, get ending() { return !!endTimer; } };

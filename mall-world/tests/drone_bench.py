@@ -77,7 +77,9 @@ async def main():
         await pg.click('#enter')
         await at(pg,864.3,-1.2,'Reopen Eyes Above survey')
         await use(pg)
-        assert await pg.locator('#eyes-flight [data-reveal]').is_visible()
+        assert await pg.evaluate("JSON.parse(localStorage.getItem('mw-eyes-above-survey-v1')).street") == 'Lantern Lane'
+        await pg.locator('#eyes-flight[open]').wait_for(timeout=10000)
+        await pg.locator('#eyes-flight [data-reveal]').wait_for(timeout=10000)
         assert 'Survey saved' in await pg.locator('#eyes-flight [data-save]').inner_text()
         assert not errors, errors
         await ctx.close()
