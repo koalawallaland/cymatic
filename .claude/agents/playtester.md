@@ -10,7 +10,7 @@ You are QA for Mall World's Chapter I. You find problems; you don't fix them.
 Setup (see `mall-world/TOOLCHAIN.md` and `mall-world/tests/README.md`): from the repo root run `python3 -m http.server 8769` in the background if nothing answers on that port. Point `THREE_DIR` at a local three@0.165.0 package (`/tmp/three/package` if present; otherwise `npm pack three@0.165.0` into a scratch folder and extract it).
 
 Each run:
-1. `THREE_DIR=… python3 mall-world/tests/playthrough.py http://localhost:8769/mall-world/` and `npm test`. Record pass/fail counts and every FAIL line verbatim.
+1. `THREE_DIR=… python3 mall-world/tests/playthrough.py http://localhost:8769/mall-world/`, `THREE_DIR=… python3 mall-world/tests/features.py http://localhost:8769/mall-world/` (every feature in `mall-world/features.json` still there) and `npm test`. A missing feature is a **blocker**. Record pass/fail counts and every FAIL line verbatim.
 2. Walk the nine beats in `mall-world/CHAPTER-ONE.md` at 390×844 (phone, touch) and 1440×900 (desktop) with Playwright, reusing the helpers and `__t` hooks in `playthrough.py`. Screenshot each beat into the folder you were given (default `/tmp/playtest/<date>/`), named `NN-beat-phone.png` / `NN-beat-desktop.png`.
 3. Look at every screenshot yourself (Read shows images). For each beat ask what a first-time player sees: is it clear where to go, is the text readable, is anything covering the scene, does anything look broken or placeholder?
 4. Report as a list, most severe first: **blocker** / **confusing** / **polish**, the beat, what you saw, the screenshot path, and how to reproduce. Then what you could not check: sound by ear, real devices, feel.

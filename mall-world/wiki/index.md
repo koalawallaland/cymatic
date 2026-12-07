@@ -14,6 +14,7 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 - [Mall World at a glance](overview.md): what the game is, where it stands, who does what.
 - [Questions for KT](questions.md): where sources disagree, and decisions only KT can make. 14 items.
 - [Ideas and parked work](ideas.md): everything wanted but not built, kept so it isn't lost.
+- [Feature registry and release checklist](../FEATURES.md): every feature the game must keep, the five-act slice, and the 10-item checklist. [Builds and rollback](../RELEASES.md).
 - [Chapter I finish list](../CHAPTER-ONE.md): the beats, their state, and what stands between them and done. Side features are frozen until it's done.
 
 ## World

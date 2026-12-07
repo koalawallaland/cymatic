@@ -25,3 +25,9 @@ Two shrines added as side pages (Moon Block Relay, Angel Machine). Filed in idea
 
 ## [2026-12-06] ingest | docs/progress.md, docs/decisions.md, docs/issues.md
 Shrines rebuilt in 3D (three.js, Rapier, bloom); Moon Block Relay gets a real-AirPod iOS companion. Updated ideas.md; KT's AirPod decision and the untested-app issue recorded.
+
+## [2026-12-06] ingest | KT's production note, feature registry
+New living docs FEATURES.md and RELEASES.md (read in place); STATUS and docs/ changed. Clash added to questions: the five-act slice vs the ONE-PATH chapter.
+
+## [2026-12-06] ingest | Chapter I stays ONE-PATH
+KT and Astra: the five acts are the roadmap; Chapter I has its own release gate in CHAPTER-ONE.md. Question answered and removed.

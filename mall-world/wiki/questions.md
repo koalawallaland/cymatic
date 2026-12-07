@@ -1,7 +1,7 @@
 ---
 title: Questions for KT
 type: questions
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [STATUS.md, CONTEXT.md, ONE-PATH.md, decisions.md, progress.md]
 ---
 

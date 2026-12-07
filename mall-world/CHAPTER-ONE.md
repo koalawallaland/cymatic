@@ -22,6 +22,20 @@ Build under test: live `mall-world/` (review-engine). The beta, the 8-bit previe
 
 Fixed 6 Dec: two playthrough checks were stale, not broken. On 4 Dec the drone dock was made visible in the quiet frame (cae08ca) and the first objective was rewritten to name the glowing patch (48abd54). The test now expects both.
 
+## Chapter I release gate
+
+The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT approves the release). FEATURES.md and RELEASES.md point here. The RF pet, the Cherry Blossom archive and a citywide grid are not part of it and don't block it.
+
+1. [ ] Save and reload restore location, story phase, objective and inventory together
+2. [ ] Payphone: handset animation and the caption *A telephone is ringing nearby.*, also when muted; objective *Answer the telephone.*
+3. [ ] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath)
+4. [ ] Elevator cab: *Use elevator controls* instead of the tag prompt
+5. [ ] After Continue: the right objective for where Continue actually goes
+6. [ ] The polish items below
+7. [ ] Unscripted play on a phone and a Mac, a controller test, and the full regression suite (`npm test`, `tests/features.py`, `tests/playthrough.py`)
+8. [ ] The dev build checked
+9. [ ] Release candidate shown to KT with known issues and test results; KT approves; tag `mall-world-v0.1`
+
 ## What stands between this and "Chapter I is done"
 
 1. **Nobody has played it start to finish on a real phone or Mac.** This is the biggest gap. Needs KT, about 15 minutes, headphones on. Claude sends the link and a one-screen checklist; KT reports what felt wrong.
