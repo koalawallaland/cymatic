@@ -1,5 +1,9 @@
 # Progress (newest first)
 
+- 2026-12-07 · `lab/bench/`: temperatures in Fahrenheit (warmer and heat pad at 95°F) at KT's request.
+- 2026-12-07 · `lab/bench/` mold picker now credits the KeyKollectiv designs to KT & Joey.
+- 2026-12-07 · `lab/bench/`: gear now matches KT's real kit — square acrylic vac chamber with orange lid, tee gauge and red valves; Resiners-style warmer with A/B bottles; dual-head mixer stand. New mold picker at the Color step with KT's KeyKollectiv designs: Marble, Flubburt (rubber, from her Jan 2017 post), Paw sky/sakura, Seed face, Dragonfruit, Custard, Bean, Daisy (pressed flower in clear) and Egg (fried egg in clear, a cap she always wanted to make). Each recolors the silicone mold; embeds show in the cavity before the pour.
+- 2026-12-07 · `lab/bench/` (live at /cymatic/lab/bench/): a 3D resin bench built like KT's Mall World desk. Seated in her chair: pour Part A and B, stir out the streaks, pick three micas, hold to pour a thinning viscous stream that marbles and levels in a one-piece silicone mold, torch the bubbles, UV cure, demold, name it and set it on the HHKB. Keeps the kaomoji neon, lab cat, holo TV (plays KT's clip) and iridescent resin. Classic lab untouched.
 - 2026-12-07 · Drones-first adopted; step 1: the Eyes Above broadcast restored (video, poster, page, desk link) without losing the shelter radio or the share tags.
 - 2026-12-07 · Astra's drones-first correction for Chapter I written into CHAPTER-ONE.md as a proposal with the repo's actual state per beat; three questions for KT in wiki/questions.md (adopt it, the descent trigger, the removed broadcast); Hauler/Jammer to ideas. PR #147 reopened (the chapter plan still needs it).
 - 2026-12-07 · Resin lab: the pastel walk-in entrance and spooky-action restyle (PR #227) went live and were reverted the same day at KT's request. Kept: ENTER sign beside the start bar and the keyboard fit on laptop screens (#225).
