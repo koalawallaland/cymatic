@@ -20,14 +20,14 @@ intro = re.search(r'<div id="intro">.*?</div></div>', out, re.S)
 if not intro: sys.exit('make-preview: intro card not found in index.html')
 # Words are Claude's placeholders for Astra. The checkbox ids stay because the game reads them.
 card = ('<div id="intro"><div class="sheet"><p class="eyebrow">CRYNET / MALL WORLD · 8-BIT PREVIEW</p><h1>After closing.</h1>'
-        '<p>One morning at home, and what happens to it. Or jump straight to the balcony.</p><p><a href="scout-preview.html">Fly the 3D scout →</a></p><p id="introText">Preparing the world…</p>'
+        '<p>One morning at home, and what happens to it. Or jump straight to the balcony.</p><p><a class="scout-preview-go" href="scout-preview.html">Fly the 3D scout →</a></p><p id="introText">Preparing the world…</p>'
         '<button id="enter" disabled>Begin</button><label><input type="checkbox" id="nightmare"> Horror mode</label>'
         '<label><input type="checkbox" id="dream-quiet"> Reduced effects</label></div></div>')
 out = out.replace(intro.group(0), card)
 end = ('<div id="preview-end" hidden role="dialog" aria-modal="true" aria-labelledby="preview-end-title"><div>'
        '<p class="eyebrow">CRYNET / MALL WORLD · 8-BIT PREVIEW</p><h2 id="preview-end-title">More soon.</h2>'
        '<p>The morning ends here. There’s one more thing you can do before the shutters close.</p>'
-       '<p><a href="scout-preview.html">Fly the 3D scout →</a></p>'
+       '<p><a class="scout-preview-go" href="scout-preview.html">Fly the 3D scout →</a></p>'
        '<button type="button" onclick="location.reload()">Play again</button>'
        '<p><a href="../home.html">← Back to the desk</a></p></div></div>')
 out = swap(out, '<div id="touch" hidden>', end + '<div id="touch" hidden>')
