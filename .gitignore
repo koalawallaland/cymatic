@@ -4,3 +4,8 @@ node_modules/
 !.env.example
 __pycache__/
 *.pyc
+
+# VibeVoice (tools/vibevoice): vendored repo, venv and generated audio stay local
+tools/vibevoice/.vendor/
+tools/vibevoice/.venv/
+tools/vibevoice/out/
