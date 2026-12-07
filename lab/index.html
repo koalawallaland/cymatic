@@ -136,6 +136,18 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
 #enter{--n:#ff4a3d;left:40%;bottom:10%;transform:translateX(-50%);min-height:58px;padding:7px 16px 8px;font:900 clamp(21px,6vw,31px)/1.05 "Zen Maru Gothic","Yu Gothic",sans-serif;color:#fff;background:rgba(10,4,20,.5);pointer-events:auto;cursor:pointer;touch-action:manipulation;text-shadow:0 0 3px #fff,0 0 8px var(--n),0 0 18px var(--n),0 0 34px var(--n),0 0 58px var(--n);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px}
 #enter small{font:700 11px/1 var(--body);letter-spacing:.2em;color:#ffd8d2;text-shadow:0 0 7px var(--n)}
 #enter:active{transform:translateX(-50%) scale(.96)}
+/* the renovation: a new neon for the 3D bench that stutters on like it was just wired, then buzzes now and then */
+@keyframes tubeOn{0%{opacity:.12}14%{opacity:1}22%{opacity:.18}38%{opacity:1}46%{opacity:.3}64%,100%{opacity:1}}
+@keyframes tubeBuzz{0%,88%,92%,95%,100%{opacity:1}90%{opacity:.32}93.5%{opacity:.55}}
+.lab-nav a.benchNav{gap:7px;color:#fff;background:rgba(14,4,26,.82);border-color:#ff5fd2b0;text-shadow:0 0 3px #fff,0 0 8px #ff3fc8,0 0 18px #ff3fc8;box-shadow:0 0 16px #ff3fc866,inset 0 0 10px #ff3fc833;animation:tubeOn 1.8s steps(1,end) .5s both,tubeBuzz 7s 2.6s infinite}
+.lab-nav a.benchNav b,#nBench .tape{font:900 10px/1 var(--body,system-ui);font-style:normal;letter-spacing:.12em;padding:3px 6px;border-radius:3px;color:#1a1020;text-shadow:none;background:repeating-linear-gradient(-45deg,#ffd21f 0 7px,#ffe36b 7px 14px);box-shadow:0 1px 3px #0009}
+#nBench{--n:#ff3fc8;display:none;left:50%;top:calc(var(--wt,120px) + 12px);transform:translateX(-50%);pointer-events:auto;text-decoration:none;flex-direction:column;align-items:center;gap:3px;padding:8px 18px 9px;font-size:clamp(20px,2.6vw,32px);white-space:nowrap;cursor:pointer;animation:tubeOn 1.8s steps(1,end) .5s both,tubeBuzz 6s 2.6s infinite}
+#nBench small{font:700 11px/1 var(--body,system-ui);letter-spacing:.18em;color:#ffd6f3;text-shadow:0 0 7px var(--n)}
+#nBench .tape{position:absolute;right:-16px;top:-10px;transform:rotate(10deg);padding:4px 9px}
+#nBench:hover,#nBench:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* wide screens get the wall sign; the nav pill is for phones, and for wide screens whose wall is too short to show its neons */
+@media (min-width:700px){#room #nCat{display:none}#room #nBench{display:flex}.lab-nav a.benchNav{display:none}.lab-wall-tight .lab-nav a.benchNav{display:inline-flex}}
+@media (prefers-reduced-motion:reduce){.lab-nav a.benchNav,#nBench{animation:none}}
 #shoji{z-index:60;position:fixed;inset:0;display:flex;overflow:hidden;pointer-events:auto}
 .door{position:relative;flex:1;background:
  repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#1b1118 calc(25% - 3px) 25%),
@@ -185,6 +197,7 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
   <p class="neon" id="nResin" aria-hidden="true"><span class="han">樹脂</span><span class="kao">(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</span></p>
   <p class="neon" id="nCat" aria-hidden="true"><span class="kao">ฅ^•ﻌ•^ฅ</span><span class="han one">貓</span></p>
   <p class="neon" id="nCap" aria-hidden="true"><span class="kao">ʕ•ᴥ•ʔ⌨</span><span class="han">鍵帽</span></p>
+  <a class="neon" id="nBench" href="bench/" aria-label="New: the 3D resin bench, just renovated"><span>✦ 3D BENCH ✦</span><small><span class="hanS">新工作台</span> · JUST RENOVATED →</small><i class="tape" aria-hidden="true">改裝 RENO</i></a>
 </div>
 <div id="shoji" hidden><div class="door l"></div><div class="door r"></div></div>
 <p id="spell" hidden></p>
@@ -235,7 +248,7 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
 <aside id="saw" hidden><canvas id="sawC" width="160" height="160"></canvas><span>What you saw while pouring</span></aside>
 
 <div id="ui">
-  <header class="top"><nav class="lab-nav" aria-label="Lab navigation"><a href="../home.html">← My desk</a><button type="button" data-action="room" disabled>Lab room</button><button type="button" data-action="cast" disabled>Make a keycap →</button><button type="button" data-help-open>Help</button><button type="button" data-printer-open>Printer · January</button></nav>
+  <header class="top"><nav class="lab-nav" aria-label="Lab navigation"><a href="../home.html">← My desk</a><button type="button" data-action="room" disabled>Lab room</button><button type="button" data-action="cast" disabled>Make a keycap →</button><a href="bench/" class="benchNav" aria-label="3D resin bench, just renovated">✦ 3D bench <b>RENO</b></a><button type="button" data-help-open>Help</button><button type="button" data-printer-open>Printer · January</button></nav>
     <div class="brand">
       <h1>Mini Resin Lab</h1>
       <ol class="steps" id="steps"><li>Mix</li><li>Pour</li><li>Cure</li><li>Reveal</li></ol>
@@ -1182,7 +1195,7 @@ function layoutRoom(){placeEnter();sizeBoard();const pr=$('prompt').getBoundingC
   document.documentElement.classList.toggle('lab-wall-tight',matchMedia('(min-width:700px)').matches&&tt.top-pr.bottom<72);const wallBot=tt.top-8;$('enter').style.top=Math.max(pr.bottom+70,wallBot-82)+'px';$('enter').style.bottom='auto'}
 addEventListener('resize',()=>{if(S.stage==='room')layoutRoom();else sizeBoard()});
 function goRoom(){S.stage='room';$('room').hidden=false;$('enter').hidden=false;$('labWin').hidden=true;$('stamp').hidden=true;$('saw').hidden=true;$('spell').hidden=true;$('wand').toggleAttribute('hidden',true);setStep(-1);show('tRoom');
-  say('Pull caps off, swap sets, or type. For colors beyond these sets, the flickering sign opens the lab.');
+  say('Pull caps off, swap sets, or type. For colors beyond these sets, the ENTER sign opens the lab. New: the 3D bench, just renovated ✦');
   if(!$('keys').firstChild){renderSets();buildBoard()}
   $('catBtn').hidden=false;catSay('');EV.cat='sit';requestAnimationFrame(layoutRoom);layoutRoom()}
 function shojiGo(fn){const s=$('shoji');s.hidden=false;void s.offsetWidth;s.classList.add('close');thockWood();setTimeout(()=>{fn();setTimeout(()=>{s.classList.remove('close');thockWood();setTimeout(()=>{s.hidden=true},560)},230)},CALM?120:520)}
