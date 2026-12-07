@@ -532,7 +532,7 @@ function capGeometry(w = .058, h = .036) {
     p.setXYZ(i, x, y, z); uvA.setXY(i, x / w + .5, z / w + .5); }
   g.computeVertexNormals(); return g; }
 
-/* ---------- KT's KeyKollectiv designs: the molds you can cast from ---------- */
+/* ---------- KeyKollectiv designs (KT & Joey made all of these together): the molds you can cast from ---------- */
 // mica designs marble whatever three micas you pick; the rest have their own colours, layers or embeds
 const DESIGNS = [
   { id: 'marble', name: 'Marble', jp: '大理石', mica: true, sw: '#ff8fbf', mold: '#f6a6c8', tip: 'Pick three micas. They’ll marble as you pour ✧' },
@@ -643,7 +643,7 @@ function go(step) { S.step = step;
   if (step === 'demold') { setSteps(5); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Cured clear under pressure. Flex the silicone to pop it out.'); controls([{ label: 'Demold', go: true, on: () => { S.demolding = true; controls([]); tick(300, .2, .2); } }]); }
   if (step === 'reveal') { setSteps(5); say('ฅ^•ﻌ•^ฅ  Not one bubble. Name your colorway.'); controls([{ input: 'capName', placeholder: 'Name it' }, { label: 'Put it on the keyboard', go: true, on: toKeyboard }, { label: 'Turn it over', on: () => { S.flip = !S.flip; } }, { label: 'Pour again', on: reset }]); }
 }
-function renderDesigns() { focusOn(new T.Vector3(MOLD.x, benchTop + .03, MOLD.z), new T.Vector3(MOLD.x - .03, benchTop + .3, MOLD.z + .2)); say('Pick a mold. These are your KeyKollectiv designs ✧');
+function renderDesigns() { focusOn(new T.Vector3(MOLD.x, benchTop + .03, MOLD.z), new T.Vector3(MOLD.x - .03, benchTop + .3, MOLD.z + .2)); say('Pick a mold: KeyKollectiv caps by KT & Joey ✧');
   controls(DESIGNS.map(d => ({ swatch: d.sw, label: d.name, pressed: S.design === d, on: () => pickDesign(d) }))); }
 function setPreview() { if (preview) { mold.remove(preview); preview = null; } if (!S.design.embed) return; preview = makeEmbed(S.design.embed); preview.position.set(0, floorY + .0015, 0); mold.add(preview); }
 function pickDesign(d) { if (S.step !== 'color') return; S.design = d; silicone.color.set(d.mold); body.material.opacity = d.clear ? .3 : .85; setPreview(); tick(620, .12);

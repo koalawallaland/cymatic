@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-07 · KeyKollectiv caps (paws, window caps, Flubburt, daisy and the rest) were made by KT and Joey together: credit both wherever they appear.
 - 2026-12-07 · Chapter I is drones first (Astra's correction, KT: yes): morning → salvage → assembly → first flight → the Event → emergency power → second flight → the drone finds the way down → After Closing. Radio tuning, the HHKB and cymatics become optional side quests; nothing is deleted. Replaces the 6 Dec one-path order. The drone discovers the entrance and loses its connection during the descent (KT: yes). The Eyes Above broadcast comes back as an optional broadcast (KT: bring it back).
 - 2026-12-07 · KT rejected the pastel dreamcore restyle and walk-in passage entrance for the resin lab (reverted). Ask her direction before re-theming the lab again.
 - 2026-12-05 · Live `mall-world/` is the real Mall World build, not `mall-world-beta/`; the beta isn't retired until it's checked for anything only it has (checked 7 Dec: nothing).
