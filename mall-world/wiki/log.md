@@ -45,3 +45,6 @@ Feynman Studio added as a standalone desk notebook outside the frozen Chapter I 
 
 ## [2026-12-07] ingest | beta check
 docs/ changed: the 5 Dec build decision recorded, beta checked. Answered questions.md #1; updated making/builds. No new clashes.
+
+## [2026-12-07] ingest | drones-first proposal
+CHAPTER-ONE and docs/progress changed: Astra's proposal recorded, not adopted. Added questions 7–9 and the Hauler/Jammer idea. Clash with the 6 Dec one-path decision noted as question 7.

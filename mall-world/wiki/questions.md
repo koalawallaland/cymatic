@@ -32,3 +32,9 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 13. The canon docs `after-closing-watchers.md` and `after-closing-sources.md`, and the reference doc `mall-world-reference-kt-walk-footage-2026-12-03.md` and the Astra consult of 3 Dec, live in the Claude Mall World Project, which this wiki can't read. Paste or export them into `raw/` and they'll be ingested.
 14. Astra's files (Mall-World-Review.html, the Nov 14 zip, 39 reference images, character sheets) are in her ChatGPT projects (STATUS). A list or export from Astra into `raw/` would let the wiki cover them.
 15. Almost nothing has been played on a real phone or heard by a person (STATUS, throughout). Not a question, but the biggest unknown in the project.
+
+## Drones first (Astra, 7 Dec)
+
+7. **Should Chapter I become drones first?** Morning → salvage → assembly → first flight → the Event → emergency power → second flight → the drone finds the way down → After Closing, with tuning, the HHKB and cymatics optional. It reverses the 6 Dec one-path order (decisions). See [CHAPTER-ONE.md](../CHAPTER-ONE.md).
+8. **The descent trigger.** Astra proposes the drone discovers the entrance and loses its connection during the descent. Yes or no?
+9. **The Eyes Above broadcast** (4c204da) was removed an hour after it went in (599d94b). Leave it out, or bring it back?

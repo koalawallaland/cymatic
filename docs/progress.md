@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-07 · Astra's drones-first correction for Chapter I written into CHAPTER-ONE.md as a proposal with the repo's actual state per beat; three questions for KT in wiki/questions.md (adopt it, the descent trigger, the removed broadcast); Hauler/Jammer to ideas. PR #147 reopened (the chapter plan still needs it).
 - 2026-12-07 · Resin lab: the pastel walk-in entrance and spooky-action restyle (PR #227) went live and were reverted the same day at KT's request. Kept: ENTER sign beside the start bar and the keyboard fit on laptop screens (#225).
 - 2026-12-07 · Home page right column: a "Field Notes" card for Spooky action at room temperature (swimming goldfish, 繁體中文 link) now sits where Chess was. Chess is parked with `hidden`, not removed.
 - 2026-12-07 · `fieldnotes/spooky-action/` in Traditional Chinese (Taiwan usage) with a 繁體中文 / English switch in the top menu: every visible string, live readouts, chart labels, step text and aria labels; auto-picks Chinese for zh browsers, remembers the choice, `?lang=zh` links straight to it (also linked from Field Notes No. 019).
