@@ -148,6 +148,10 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
 /* wide screens get the wall sign; the nav pill is for phones, and for wide screens whose wall is too short to show its neons */
 @media (min-width:700px){#room #nCat{display:none}#room #nBench{display:flex}.lab-nav a.benchNav{display:none}.lab-wall-tight .lab-nav a.benchNav{display:inline-flex}}
 @media (prefers-reduced-motion:reduce){.lab-nav a.benchNav,#nBench{animation:none}}
+.in-room .lab-nav [data-action]{display:none}
+.in-room.lab-wall-short #catBtn,.lab-wall-short #room #nCat{visibility:hidden}
+@media (max-width:699px){#roomStartRow{gap:8px}#roomStartRow #enter{font-size:17px;min-height:48px;padding:5px 9px 6px}#roomStartRow #enter small{font-size:9px;letter-spacing:.14em}#roomStartRow .lab-room-start{font-size:15px}}
+@media (max-width:420px){#roomStartRow .lab-room-start{font-size:14px;white-space:nowrap;padding-inline:10px}.lab-nav .pmo{display:none}.lab-nav a.benchNav{gap:5px}.lab-nav a.benchNav b{font-size:9px;padding:3px 4px}}
 #shoji{z-index:60;position:fixed;inset:0;display:flex;overflow:hidden;pointer-events:auto}
 .door{position:relative;flex:1;background:
  repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#1b1118 calc(25% - 3px) 25%),
@@ -248,7 +252,7 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
 <aside id="saw" hidden><canvas id="sawC" width="160" height="160"></canvas><span>What you saw while pouring</span></aside>
 
 <div id="ui">
-  <header class="top"><nav class="lab-nav" aria-label="Lab navigation"><a href="../home.html">← My desk</a><button type="button" data-action="room" disabled>Lab room</button><button type="button" data-action="cast" disabled>Make a keycap →</button><a href="bench/" class="benchNav" aria-label="3D resin bench, just renovated">✦ 3D bench <b>RENO</b></a><button type="button" data-help-open>Help</button><button type="button" data-printer-open>Printer · January</button></nav>
+  <header class="top"><nav class="lab-nav" aria-label="Lab navigation"><a href="../home.html">← My desk</a><button type="button" data-action="room" disabled>Lab room</button><button type="button" data-action="cast" disabled>Make a keycap →</button><a href="bench/" class="benchNav" aria-label="3D resin bench, just renovated">✦ 3D bench <b>RENO</b></a><button type="button" data-help-open>Help</button><button type="button" data-printer-open>Printer<span class="pmo">&nbsp;· January</span></button></nav>
     <div class="brand">
       <h1>Mini Resin Lab</h1>
       <ol class="steps" id="steps"><li>Mix</li><li>Pour</li><li>Cure</li><li>Reveal</li></ol>
@@ -800,7 +804,7 @@ function catEnter(){EV.cat='in';EV.catT=0;const c=$('catBtn'),m=moldBox();c.hidd
 function catLeave(){EV.cat='gone';catSay(EV.hairs?'':'mrow!');catGo(-130,moldBox().top-90);setTimeout(()=>{if(EV.cat==='gone')$('catBtn').hidden=true},1100);
   if(S.stage==='pour')say(EV.hairs?'Too late. There is fur in the cast. You can keep pouring, but it will show.':'Shooed. Keep pouring.')}
 function rainStart(){EV.rain=true;if(EV.open)say('It\u2019s raining and the window is open. Tap the window to close it before the lab gets too humid.')}
-function goLab(){S.stage='lab';$('room').hidden=true;$('enter').hidden=true;$('labWin').hidden=true;$('stamp').hidden=true;$('saw').hidden=true;$('spell').hidden=true;$('wand').toggleAttribute('hidden',true);
+function goLab(){S.stage='lab';document.documentElement.classList.remove('in-room');$('room').hidden=true;$('enter').hidden=true;$('labWin').hidden=true;$('stamp').hidden=true;$('saw').hidden=true;$('spell').hidden=true;$('wand').toggleAttribute('hidden',true);
   setStep(-1);show('tLab');S.picks=[];syncPalette();say('Your lab. Tap anything on the desk, or start a pour when you\u2019re ready.');
   const c=$('catBtn'),L=sceneMap();c.hidden=false;catGo((L.ox+L.d.cat[0]*L.sc)/dpr,(L.oy+L.d.cat[1]*L.sc)/dpr,true);catSay('');EV.cat='sit';S.pitchT=.95;$('turn').textContent='Turn it over'}
 function goFill(){S.stage='mix';$('labWin').hidden=true;$('catBtn').hidden=true;$('stamp').hidden=true;S.pitchT=.95;$('turn').textContent='Turn it over';S.sub='fill';S.fillA=S.fillB=0;S.stir=0;S.spin=0;S.picks=[];S.bloom=0;
@@ -1157,7 +1161,7 @@ function buildBoard(){const box=$('keys');box.textContent='';box.className=KB.ty
     const c=document.createElement('button');c.type='button';c.className='cap';c.dataset.w=q.w;c.dataset.h=q.h;c.dataset.k=q.k;c.dataset.role=ACC.has(q.k)?'x':MOD.has(q.k)||q.k===''?'m':'a';if(q.k==='')c.dataset.role=KB.type==='topre'?'a':'m';c.dataset.dx=q.x+q.y;
     c.textContent=(q.k.length>3&&KB.type==='mx')?q.k.slice(0,3):q.k;c.setAttribute('aria-label',(q.k||'Space')+' keycap');so.appendChild(c);box.appendChild(so)});
   applySet(false);renderTray()}
-function sizeBoard(){const box=$('keys'),L=box._L;if(!L)return;const bd=$('board'),wd=bd.parentElement.clientWidth-12;let u=wd/L.w,fit=false;if(S.stage==='room'&&!$('tRoom').hidden&&matchMedia('(min-width:700px)').matches){const top=document.querySelector('header.top').getBoundingClientRect().bottom,rest=$('tRoom').getBoundingClientRect().height-box.getBoundingClientRect().height,pad=parseFloat(getComputedStyle($('ui')).paddingBottom)||14,wall=100,avail=innerHeight-top-wall-rest-pad;if(avail<u*L.h){u=Math.max(avail/L.h,u*.55);fit=true}}box.style.setProperty('--u',u+'px');box.style.height=u*L.h+'px';bd.style.width=fit?(u*L.w+12)+'px':'';bd.style.marginInline=fit?'auto':''}
+function sizeBoard(){const box=$('keys'),L=box._L;if(!L)return;const bd=$('board'),wd=bd.parentElement.clientWidth-12;let u=wd/L.w,fit=false;if(S.stage==='room'&&!$('tRoom').hidden){const wide=matchMedia('(min-width:700px)').matches;const top=document.querySelector('header.top').getBoundingClientRect().bottom,rest=$('tRoom').getBoundingClientRect().height-box.getBoundingClientRect().height,pad=parseFloat(getComputedStyle($('ui')).paddingBottom)||14,wall=110,avail=innerHeight-top-wall-rest-pad;if(avail<u*L.h){u=Math.max(avail/L.h,u*.55);fit=true}}box.style.setProperty('--u',u+'px');box.style.height=u*L.h+'px';bd.style.width=fit?(u*L.w+12)+'px':'';bd.style.marginInline=fit?'auto':''}
 function applySet(wave=true){const t=curSet();document.querySelectorAll('#keys .cap,#tray .cap:not(.art)').forEach(c=>{if(c.classList.contains('art'))return;const r=c.dataset.role;
     c.style.setProperty('--d',wave?(c.dataset.dx*.022)+'s':'0s');c.style.setProperty('--cb',r==='x'?t.x:r==='m'?t.m:t.a);c.style.setProperty('--cl',r==='a'?t.l:t.lm)});
   $('note').textContent=(t.flag?'*I couldn\u2019t confirm this name as an official release. ':'')+(t.mine?'Your own pour. ':'')+'On-screen colors are approximate.'}
@@ -1189,13 +1193,13 @@ $('tRoom').addEventListener('pointerdown',capDown);addEventListener('pointermove
 addEventListener('keydown',e=>{if(S.stage!=='room'||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;const map={' ':'','Backspace':KB.type==='mx'?'Bksp':'Del','Enter':KB.type==='mx'?'Enter':'Return','Tab':'Tab','Escape':'Esc','Shift':'Shift'};const k=e.key in map?map[e.key]:e.key.toUpperCase();const c=[...document.querySelectorAll('#keys .cap')].find(x=>x.dataset.k===k);if(!c)return;if(e.key===' '||e.key==='Tab'||e.key==='Backspace')e.preventDefault();c.classList.add('dn');setTimeout(()=>c.classList.remove('dn'),90);thock();typeKey(k)});
 $('kTopre').onclick=()=>{KB.type='topre';renderSets();buildBoard();layoutRoom()};$('kMx').onclick=()=>{KB.type='mx';renderSets();buildBoard();layoutRoom()};
 $('kSound').onclick=()=>{KB.sound=!KB.sound;$('kSound').textContent=KB.sound?'Sound on':'Sound off'};$('kReset').onclick=()=>buildBoard();
-var ENTER_HOME=$('enter').parentNode,ENTER_NEXT=$('enter').nextSibling;function placeEnter(){const e=$('enter'),row=$('roomStartRow');if(matchMedia('(min-width:700px)').matches){if(e.parentNode!==row)row.prepend(e)}else if(e.parentNode===row)ENTER_HOME.insertBefore(e,ENTER_NEXT)}
+var ENTER_HOME=$('enter').parentNode,ENTER_NEXT=$('enter').nextSibling;function placeEnter(){const e=$('enter'),row=$('roomStartRow');if(e.parentNode!==row)row.prepend(e)}
 function layoutRoom(){placeEnter();sizeBoard();const pr=$('prompt').getBoundingClientRect(),tt=$('tRoom').getBoundingClientRect();const r=document.documentElement.style;r.setProperty('--wt',(pr.bottom+8)+'px');r.setProperty('--wb',(innerHeight-tt.top+8)+'px');
   sizeBoard();const c=$('catBtn');if(S.stage==='room'&&!c.hidden)catGo(innerWidth-118,tt.top-92,true);
-  document.documentElement.classList.toggle('lab-wall-tight',matchMedia('(min-width:700px)').matches&&tt.top-pr.bottom<72);const wallBot=tt.top-8;$('enter').style.top=Math.max(pr.bottom+70,wallBot-82)+'px';$('enter').style.bottom='auto'}
+  document.documentElement.classList.toggle('lab-wall-short',tt.top-pr.bottom<104);document.documentElement.classList.toggle('lab-wall-tight',tt.top-pr.bottom<(matchMedia('(min-width:700px)').matches?72:58));const wallBot=tt.top-8;$('enter').style.top=Math.max(pr.bottom+70,wallBot-82)+'px';$('enter').style.bottom='auto'}
 addEventListener('resize',()=>{if(S.stage==='room')layoutRoom();else sizeBoard()});
-function goRoom(){S.stage='room';$('room').hidden=false;$('enter').hidden=false;$('labWin').hidden=true;$('stamp').hidden=true;$('saw').hidden=true;$('spell').hidden=true;$('wand').toggleAttribute('hidden',true);setStep(-1);show('tRoom');
-  say('Pull caps off, swap sets, or type. For colors beyond these sets, the ENTER sign opens the lab. New: the 3D bench, just renovated ✦');
+function goRoom(){S.stage='room';document.documentElement.classList.add('in-room');$('room').hidden=false;$('enter').hidden=false;$('labWin').hidden=true;$('stamp').hidden=true;$('saw').hidden=true;$('spell').hidden=true;$('wand').toggleAttribute('hidden',true);setStep(-1);show('tRoom');
+  say('Pull caps off, swap sets, or type. ENTER opens the lab for more colors.');
   if(!$('keys').firstChild){renderSets();buildBoard()}
   $('catBtn').hidden=false;catSay('');EV.cat='sit';requestAnimationFrame(layoutRoom);layoutRoom()}
 function shojiGo(fn){const s=$('shoji');s.hidden=false;void s.offsetWidth;s.classList.add('close');thockWood();setTimeout(()=>{fn();setTimeout(()=>{s.classList.remove('close');thockWood();setTimeout(()=>{s.hidden=true},560)},230)},CALM?120:520)}

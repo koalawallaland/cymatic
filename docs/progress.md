@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-07 · Lab landing cleaned up after KT called it a mess: ENTER now sits beside the start bar at every width (it floated in the wall on phones and the button covered it); the keyboard shrinks to leave the wall room; in the room the nav drops Lab room / Make a keycap (the start row already does that), so it fits one line with the 3D bench pill; shorter prompt; on short screens the cat and the center neon step aside instead of overlapping. Checked at 375×667, 390×844, 613×738, 820×1180, 1024×640, 1280×800.
 - 2026-12-07 · Lab room: a new pink neon "✦ 3D BENCH ✦ · JUST RENOVATED" with a 改裝 RENO tape tag sits in the wall's center slot on wide screens (replacing the cat sign there) and stutters on like it was just wired, then buzzes now and then (steady when reduced motion is on). Phones get a matching neon "3D bench RENO" pill in the top nav. Both open `lab/bench/`.
 - 2026-12-07 · `lab/bench/`: temperatures in Fahrenheit (warmer and heat pad at 95°F) at KT's request.
 - 2026-12-07 · `lab/bench/` mold picker now credits the KeyKollectiv designs to KT & Joey.
