@@ -1705,8 +1705,9 @@ body{font-family:var(--body)}
 .zh{font-family:"LXGW WenKai TC","Noto Sans TC",serif;letter-spacing:.04em}
 
 /* title and steps */
-.brand{align-items:flex-end}
-.brand h1{font:400 clamp(23px,3.2vw,32px)/1.04 "Dela Gothic One","Zen Maru Gothic",sans-serif;color:transparent;
+.brand{flex-wrap:wrap;align-items:flex-end;row-gap:7px}
+#steps{flex-wrap:nowrap;justify-content:flex-start;width:100%}
+.brand h1{font:400 clamp(23px,2.8vw,30px)/1.04 "Dela Gothic One","Zen Maru Gothic",sans-serif;color:transparent;
   background:linear-gradient(180deg,#fff 0%,#ffe3f5 28%,#c4a2ff 46%,#5a3c9e 51%,#d6f6ff 57%,#ff9fd8 82%,#fff3c4 100%);background-size:100% 1.04em;
   -webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.2px #3e2266;paint-order:stroke fill;
   filter:drop-shadow(-2px 0 0 #ff4fa3aa) drop-shadow(2px 0 0 #3fe0ffaa) drop-shadow(0 6px 14px #b07ccf55);animation:dreamShimmer 6s ease-in-out infinite alternate}
