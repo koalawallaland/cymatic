@@ -1,7 +1,7 @@
 ---
 title: Mall World at a glance
 type: overview
-updated: 2026-12-05
+updated: 2026-12-07
 sources: [CONTEXT.md, ONE-PATH.md, STATUS.md, decisions.md, progress.md]
 ---
 
@@ -18,7 +18,7 @@ You start on an ordinary morning in KT's condo with Boba, the event breaks the w
 ## Where it stands (5 Dec 2026)
 
 - **Direction: cut, don't add.** KT played the beta on 2 Dec and said it looked cool but didn't feel like a game. One path through it comes before any new system (ONE-PATH). See [story](world/story.md).
-- **The site's Mall World pages are locked**; the public gets an 8-bit preview of the morning only (STATUS, 3 Dec). See [builds](making/builds.md).
+- **The site's Mall World pages are locked**; the public gets a preview of the morning only, in the same 3D look as the game (STATUS, 3 Dec; 3D since 7 Dec, decisions). See [builds](making/builds.md).
 - Most recent work (3–5 Dec) went into the live engine: KT's real street and lobby, Boba, jump and sit, step-by-step chores, the Zeptoverse refuge, stencil tags, Meshy props, and the new toolchain (STATUS; progress).
 - Almost nothing has been played on a real phone or heard by a person yet (STATUS, throughout).
 - Which build is "the working build" is unclear right now: see [questions](questions.md).

@@ -1,4 +1,4 @@
-"""Headless check of the lock and the 8-bit preview (KT, 3 Dec 2026).
+"""Headless check of the lock and the public preview (KT, 3 Dec 2026; 3D look from 7 Dec).
 
     python3 -m http.server 8769            # from the repo root
     MW_KEY=<KT's key> python3 mall-world/tests/preview.py
@@ -74,18 +74,18 @@ async def main():
         c = await b.new_context(viewport={'width': 430, 'height': 800}, has_touch=True, is_mobile=True); await three_from_disk(c); pg = await c.new_page()
         pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' and 'ERR_' not in m.text and 'Failed to load resource' not in m.text else None)
         # a returning player's real save, written by a page that is not the preview
-        await pg.goto(PUBLIC + 'mall-world/locked.html'); await pg.evaluate("localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:[]}));localStorage.setItem('mw-mode','3d');localStorage.setItem('mw-quiet','0')")
+        await pg.goto(PUBLIC + 'mall-world/locked.html'); await pg.evaluate("localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:[]}));localStorage.setItem('mw-mode','8bit');localStorage.setItem('mw-quiet','0')")
         await pg.goto(PUBLIC + 'mall-world/preview.html?debug'); await pg.wait_for_function("!document.getElementById('enter').disabled", timeout=120000)
         check('preview: not locked', 'preview.html' in pg.url, pg.url)
-        check('preview: the Look switch, Horror mode and the old links are not on the card', await pg.evaluate("getComputedStyle(document.getElementById('mode-setting').closest('label')).display==='none' && getComputedStyle(document.getElementById('nightmare').closest('label')).display==='none' && !document.querySelector('#intro a')"))
+        check('preview: the Look switch, Horror mode and the old links are not on the card', await pg.evaluate("[document.getElementById('mode-setting'),document.getElementById('nightmare')].every(el=>!el||getComputedStyle(el.closest('label')).display==='none') && [...document.querySelectorAll('#intro a')].every(a=>a.classList.contains('scout-preview-go'))"))
         await pg.screenshot(path='/tmp/preview-intro.png')
         await pg.click('#enter'); await pg.wait_for_function("window.__t", timeout=60000); await pg.wait_for_timeout(1500); await pg.evaluate("__t.player.locked=true")
         check('preview: starts at the morning, not from the saved game', await pg.evaluate("__t.morning.phase") == 'day', await pg.evaluate("__t.morning.phase"))
-        check('preview: the look is 8-bit', await pg.evaluate("__t.modes.setting==='8bit' && __t.modes.pixel"), await pg.evaluate("[__t.modes.setting,__t.modes.pixel]"))
+        check('preview: the look is the full game\'s 3D', await pg.evaluate("__t.modes.setting==='3d' && !__t.modes.pixel"), await pg.evaluate("[__t.modes.setting,__t.modes.pixel]"))
         check('preview: the top bar and "show all controls" are gone', await pg.evaluate("getComputedStyle(document.getElementById('hud')).display==='none' && [...document.querySelectorAll('#quiet-bar button')].every(b=>b.title==='Pause'||getComputedStyle(b).display==='none')"))
         for code in ['KeyP', 'KeyC', 'KeyM', 'KeyJ']: await pg.keyboard.press(code)
         await pg.wait_for_timeout(500)
-        check('preview: P, C, M and J do nothing', await pg.evaluate("__t.modes.setting==='8bit' && !document.querySelector('dialog[open]') && __t.player.pos.x>800"), await pg.evaluate("[__t.modes.setting,__t.player.pos.x]"))
+        check('preview: P, C, M and J do nothing', await pg.evaluate("__t.modes.setting==='3d' && !__t.modes.pixel && !document.querySelector('dialog[open]') && __t.player.pos.x>800"), await pg.evaluate("[__t.modes.setting,__t.player.pos.x]"))
         await pg.screenshot(path='/tmp/preview-morning.png')
         await step(pg, 'preview: walk the dog', 866, 4.3, 'Take Boba out'); await at(pg, 885.5, 7.5); await step(pg, 'preview: back in', 866, 6.1, 'Head home')   # the lobby (#148) renamed both
         steps = await chore(pg, 'preview: make coffee, step by step', 'kettle', 868.5, -3.9); check('preview: coffee is several actions, not one tap', len(steps) >= 6 and 'Fill the kettle' in steps[0], steps)
@@ -96,7 +96,7 @@ async def main():
         check('preview: still running through the whole morning', await pg.evaluate("!MallWorldPreview.ending && !MallWorldPreview.ended && document.getElementById('preview-end').hidden"))
         check('preview: a Jump button on a phone', await pg.evaluate("!document.getElementById('jump').hidden"))
         await chore(pg, 'preview: eat, seated', 'eat', 874.6, 3.0)
-        await pg.wait_for_function("__t.morning.alertOpen", timeout=240000); check('preview: the event still looks 8-bit', await pg.evaluate("__t.modes.pixel")); await pg.screenshot(path='/tmp/preview-event.png')
+        await pg.wait_for_function("__t.morning.alertOpen", timeout=240000); check('preview: the event stays 3D, never 2D', await pg.evaluate("!__t.modes.pixel")); await pg.screenshot(path='/tmp/preview-event.png')
         check('preview: not ended while the alert is up', await pg.evaluate("!MallWorldPreview.ending"))
         await pg.evaluate("document.getElementById('alert').click()"); await pg.wait_for_function("__t.morning.phase==='limbo'", timeout=120000)
         check('preview: the end is counting down once the morning is over', await pg.evaluate("MallWorldPreview.ending"))
@@ -105,7 +105,7 @@ async def main():
         await pg.screenshot(path='/tmp/preview-end.png')
         await pg.keyboard.press('KeyK'); await pg.wait_for_timeout(300); check('preview: keys do nothing after the end', await pg.evaluate("!document.querySelector('dialog[open]')"))
         await pg.goto(PUBLIC + 'mall-world/locked.html')
-        check('preview: the real save and settings were not touched', await pg.evaluate("localStorage.getItem('mw-opening')===JSON.stringify({step:'powered',got:[]}) && localStorage.getItem('mw-mode')==='3d' && localStorage.getItem('mw-quiet')==='0'"), await pg.evaluate("[localStorage.getItem('mw-opening'),localStorage.getItem('mw-mode'),localStorage.getItem('mw-quiet')]"))
+        check('preview: the real save and settings were not touched', await pg.evaluate("localStorage.getItem('mw-opening')===JSON.stringify({step:'powered',got:[]}) && localStorage.getItem('mw-mode')==='8bit' && localStorage.getItem('mw-quiet')==='0'"), await pg.evaluate("[localStorage.getItem('mw-opening'),localStorage.getItem('mw-mode'),localStorage.getItem('mw-quiet')]"))
         await pg.goto(PUBLIC + 'mall-world/preview.html?debug'); await pg.wait_for_function("!document.getElementById('enter').disabled", timeout=120000); await pg.click('#enter'); await pg.wait_for_function("window.__t", timeout=60000)
         check('preview: playing again starts at the morning', await pg.evaluate("__t.morning.phase") == 'day')
         check('no page errors', not errs, errs[:4])
