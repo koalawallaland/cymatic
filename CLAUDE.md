@@ -13,6 +13,7 @@ KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploy
 - Every changed game module gets a new `?v=` cache key where it's imported; after any `mall-world/index.html` change run `python3 mall-world/tests/make-preview.py`.
 - `npm test` must pass (81+). Don't put the substring `lock.js` in any file name the preview loads (the lock test greps for it).
 - Original art only: no known characters (e.g. Sailor Moon), no Marimekko Unikko copies, no real city crests. Credit collaborators on their work (Joey: wildstyle piece, keycap creatures).
+- Three.js work (Mall World pages, the engine): use the skills in `.claude/skills/` — start at `threejs-game-director`, score with `threejs-aaa-graphics-builder`'s scorecard, verify with `threejs-qa-release`'s canvas inspector. `sprite-stacking` makes spinning pixel props. Their Tripo, ElevenLabs and Gemini asset skills cost money: KT's yes first.
 - Spending credits on Meshy/Tripo/Canva needs KT's yes. Downloads to her Mac need her yes.
 
 ## Mall World (After Closing)

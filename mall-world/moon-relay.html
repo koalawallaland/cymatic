@@ -27,7 +27,7 @@ a{color:var(--mint)}
 </style>
 </head>
 <body>
-<a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
 <nav class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:max(14px,env(safe-area-inset-top));font-size:14px"><a href="./">← Mall World</a><a href="angel-machine.html">Next shrine: the Angel Machine</a></nav>
 
 <style>
@@ -56,17 +56,17 @@ a{color:var(--mint)}
 .pips{display:flex;gap:6px;margin-top:5px;justify-content:flex-end}
 .pips i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--red)}
 .pips i.on{background:var(--red);box-shadow:0 0 10px var(--red)}
-.verdict{position:absolute;left:0;right:0;bottom:0;padding-block:40px 14px;background:linear-gradient(transparent,#0a0612b8 55%);text-align:center;pointer-events:none;padding-inline:16px;text-shadow:0 2px 16px #000}
-.verdict .zh{font-family:"Noto Serif TC",serif;font-size:clamp(42px,8vw,66px);line-height:1;text-shadow:0 0 26px #e3263bcc,0 2px 10px #000}
+.verdict{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:max-content;max-width:min(92%,560px);padding:10px 22px 12px;border-radius:18px;background:#0a0612d0;border:1px solid #3a255080;text-align:center;pointer-events:none;padding-inline:16px;text-shadow:0 2px 16px #000}
+.verdict .zh{font-family:"Noto Serif TC",serif;font-size:clamp(34px,5vw,48px);line-height:1;text-shadow:0 0 26px #e3263bcc,0 2px 10px #000}
 .verdict .en{font-size:17px;font-weight:600;margin-top:6px}
 .verdict .sub{font-size:14px;color:var(--dim)}
 .verdict.pop .zh{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none}
-@media(max-width:600px){.hud{font-size:12px}.chip{padding:6px 9px}.chip b{font-size:13px}}
+@media(max-width:600px){.hud{font-size:13px}.chip{padding:6px 9px}.chip b{font-size:13px}}
 </style>
 <main class="wrap">
-  <div class="stage" id="stage" aria-label="The altar. Flick up or tap to throw the moon blocks.">
+  <div class="stage" id="stage" tabindex="0" role="button" aria-label="The altar. Flick up, tap, or press Enter to throw the moon blocks.">
     <div class="load" id="load">Lighting the lanterns…</div>
     <div class="hud">
       <div class="chip" id="fc"><span>Feed forecast</span><b>Standing by</b><span id="rec">Record 0 / 0</span></div>
@@ -123,7 +123,7 @@ a{color:var(--mint)}
 .round{background:radial-gradient(circle at 35% 25%,#ff9a9a,#c4142a 50%,#5e0613)}
 .read b{font-family:"Noto Serif TC",serif;margin-right:6px}
 .note{color:var(--dim);font-size:14px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-#clr{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px}
+#clr{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px;min-height:44px}
 @media(max-width:760px){.low{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="wrap low">
@@ -232,6 +232,7 @@ stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:perform
 stage.addEventListener('pointerup',e=>{if(!down)return;const dy=down.y-e.clientY,dx=e.clientX-down.x,dt=Math.max(16,performance.now()-down.t);down=null;
   throwBlocks(dy>20?Math.min(1,dy/dt/1.6):.5,Math.max(-1,Math.min(1,dx/Math.max(1,stage.clientWidth))))});
 stage.addEventListener('pointercancel',()=>down=null);
+stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();throwBlocks(.6,0)}});
 addEventListener('keydown',e=>{const t=document.activeElement.tagName;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON'].includes(t)){e.preventDefault();throwBlocks(.6,0)}});
 
 try{
@@ -245,32 +246,34 @@ async function buildAltar(T,RoomEnvironment){
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.enabled=true;renderer.info.autoReset=false;
+  const diag=()=>{const i=renderer.info;window.__THREE_GAME_DIAGNOSTICS__={renderer:{calls:i.render.calls,triangles:i.render.triangles,geometries:i.memory.geometries,textures:i.memory.textures}}};
+renderer.shadowMap.type=T.PCFSoftShadowMap;
   stage.prepend(renderer.domElement);
   const scene=new T.Scene();scene.background=new T.Color(0x0b0614);scene.fog=new T.Fog(0x0b0614,9,22);
-  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.32;
-  const camera=new T.PerspectiveCamera(36,1,.1,60);const look=new T.Vector3(0,1.3,-.7);
+  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.5;
+  const camera=new T.PerspectiveCamera(36,1,.1,60);const look=new T.Vector3(0,1.28,-.7);
 
   /* textures drawn on canvases */
   const tex=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep)}return t};
-  const terrazzo=tex(512,512,(g,w,h)=>{g.fillStyle='#160d1f';g.fillRect(0,0,w,h);const C=['#2a1838','#35203f','#4a2240','#6a1a2c','#b9a6d8','#8affd6'];for(let i=0;i<2600;i++){g.fillStyle=C[i%181===0?5:i%41===0?4:i%4];g.globalAlpha=.3+Math.random()*.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h,r=.6+Math.random()*(i%41===0?1.4:2.6);for(let k=0;k<5;k++){const a=k/5*6.28+Math.random();g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}},9);
-  const wallTex=tex(512,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#120818');gr.addColorStop(1,'#2a0f22');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,170,200,.06)';g.lineWidth=2;for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}},0);
-  const clothTex=tex(512,320,(g,w,h)=>{g.fillStyle='#3d0614';g.fillRect(0,0,w,h);g.strokeStyle='rgba(230,170,80,.55)';g.lineWidth=3;g.strokeRect(18,18,w-36,h-36);g.lineWidth=1.2;g.strokeRect(30,30,w-60,h-60);g.globalAlpha=.08;for(let i=0;i<900;i++){g.fillStyle=i%2?'#ff9aa8':'#000';g.fillRect(Math.random()*w,Math.random()*h,2,2)}},0);
-  const grain=tex(256,256,(g,w,h)=>{g.fillStyle='#2a0710';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`rgba(255,120,120,${.03+Math.random()*.05})`;g.lineWidth=1+Math.random()*2;g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+Math.random()*20-10,w*.7,y+Math.random()*20-10,w,y);g.stroke()}},1);
+  const terrazzo=tex(512,512,(g,w,h)=>{g.fillStyle='#160d1f';g.fillRect(0,0,w,h);const C=['#2a1838','#35203f','#4a2240','#6a1a2c','#b9a6d8','#8affd6'];for(let i=0;i<2600;i++){g.fillStyle=C[i%181===0?5:i%41===0?4:i%4];g.globalAlpha=.3+Math.random()*.4;g.beginPath();const x=Math.random()*w,y=Math.random()*h,r=.6+Math.random()*(i%41===0?1.4:2.6);for(let k=0;k<5;k++){const a=k/5*6.28+Math.random();g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}},14);
+  const wallTex=tex(512,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#120818');gr.addColorStop(1,'#2a0f22');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,170,200,.14)';g.lineWidth=3;for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.lineWidth=1.5;g.strokeStyle='rgba(255,190,150,.09)';for(let x=0;x<w;x+=64)for(let y=0;y<h;y+=64){g.beginPath();g.arc(x+32,y+32,18,0,7);g.stroke();g.beginPath();g.moveTo(x+32,y+14);g.lineTo(x+32,y+50);g.moveTo(x+14,y+32);g.lineTo(x+50,y+32);g.stroke()}},0);
+  const clothTex=tex(512,320,(g,w,h)=>{g.fillStyle='#3d0614';g.fillRect(0,0,w,h);g.strokeStyle='rgba(230,170,80,.55)';g.lineWidth=3;g.strokeRect(18,18,w-36,h-36);g.lineWidth=1.2;g.strokeRect(30,30,w-60,h-60);g.save();g.globalAlpha=.12;g.fillStyle='#ffd27a';g.font='bold 34px serif';g.textAlign='center';for(let x=60;x<w-40;x+=56){g.fillText('福',x,58);g.fillText('福',x,h-34)}g.restore();g.globalAlpha=.08;for(let i=0;i<900;i++){g.fillStyle=i%2?'#ff9aa8':'#000';g.fillRect(Math.random()*w,Math.random()*h,2,2)}},0);
+  const grain=tex(256,256,(g,w,h)=>{g.fillStyle='#4a0c18';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`rgba(255,120,120,${.03+Math.random()*.05})`;g.lineWidth=1+Math.random()*2;g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+Math.random()*20-10,w*.7,y+Math.random()*20-10,w,y);g.stroke()}},1);
   await document.fonts?.ready?.catch?.(()=>{});
   const neon=tex(1024,320,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
     g.font='700 190px "Noto Serif TC", "Songti TC", serif';g.shadowColor='#ff3b6b';g.shadowBlur=40;g.fillStyle='#ffd6e2';g.fillText('擲筊',w/2,h*.44);g.shadowBlur=18;g.fillText('擲筊',w/2,h*.44);
     g.font='600 40px Michroma, system-ui, sans-serif';g.shadowColor='#3dffd0';g.shadowBlur=24;g.fillStyle='#c9fff0';g.fillText('MOON  BLOCK  RELAY',w/2,h*.88)});
 
   /* room */
-  const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({map:terrazzo,roughness:.38,metalness:.05}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({map:terrazzo,roughness:.5,metalness:.05}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   wallTex.repeat.set(10,3);wallTex.wrapS=wallTex.wrapT=T.RepeatWrapping;const wall=new T.Mesh(new T.PlaneGeometry(40,12),new T.MeshStandardMaterial({map:wallTex,roughness:.85}));wall.position.set(0,6,-4.2);scene.add(wall);
-  const sign=new T.Mesh(new T.PlaneGeometry(4.2,1.31),new T.MeshBasicMaterial({map:neon,transparent:true,toneMapped:false}));sign.position.set(0,3.0,-4.15);sign.scale.setScalar(.92);scene.add(sign);
+  const sign=new T.Mesh(new T.PlaneGeometry(4.2,1.31),new T.MeshBasicMaterial({map:neon,transparent:true,toneMapped:false}));sign.position.set(0,2.8,-4.15);sign.scale.setScalar(.92);scene.add(sign);
   const signGlow=new T.PointLight(0xff4d7a,6,7,2);signGlow.position.set(0,2.9,-3.4);scene.add(signGlow);
 
   /* altar with a gold-rimmed throwing tray */
   const lac=new T.MeshPhysicalMaterial({map:grain,color:0xffffff,roughness:.28,clearcoat:1,clearcoatRoughness:.08});
-  const gold=new T.MeshPhysicalMaterial({color:0xd8a24a,metalness:1,roughness:.28});
+  const gold=new T.MeshPhysicalMaterial({color:0xd8a24a,metalness:1,roughness:.28,emissive:0x331a00,emissiveIntensity:.4});
   const TW=3.4,TD=2.2,TY=1.0;
   const top=new T.Mesh(new T.BoxGeometry(TW,.12,TD),lac);top.position.y=TY-.06;top.castShadow=top.receiveShadow=true;scene.add(top);
   const skirt=new T.Mesh(new T.BoxGeometry(TW-.2,.34,TD-.2),new T.MeshStandardMaterial({color:0x2b050d,roughness:.5}));skirt.position.y=TY-.29;scene.add(skirt);
@@ -294,9 +297,9 @@ async function buildAltar(T,RoomEnvironment){
   const flames=[];
   for(const x of [-1.1,0,1.1]){const h=x?.34:.46,c=new T.Mesh(new T.CylinderGeometry(.07,.075,h,20),new T.MeshStandardMaterial({color:0xf3e6d0,roughness:.6,emissive:0x442200,emissiveIntensity:.3}));c.position.set(x,1.575+h/2,-2.75);c.castShadow=true;scene.add(c);
     const f=new T.Mesh(new T.ConeGeometry(.04,.13,12),new T.MeshBasicMaterial({color:0xffd27a,toneMapped:false}));f.position.set(x,1.575+h+.08,-2.75);scene.add(f);
-    const l=new T.PointLight(0xffa24a,2.4,4,2);l.position.copy(f.position);scene.add(l);flames.push({f,l,ph:Math.random()*6})}
+    const l=new T.PointLight(0xffa24a,5,5,2);l.position.copy(f.position);scene.add(l);flames.push({f,l,ph:Math.random()*6})}
   /* W4TCHERS camera on a bracket, always looking at the blocks */
-  const cam=new T.Group();cam.position.set(2.75,2.55,-1.2);scene.add(cam);
+  const cam=new T.Group();cam.position.set(3.2,2.75,-2.4);scene.add(cam);
   const arm=new T.Mesh(new T.BoxGeometry(.06,.5,.06),new T.MeshStandardMaterial({color:0x8a8f98,metalness:.8,roughness:.35}));arm.position.y=.25;cam.add(arm);
   const head=new T.Group();cam.add(head);
   const housing=new T.Mesh(new T.BoxGeometry(.24,.2,.5),new T.MeshStandardMaterial({color:0xe6e8ec,metalness:.3,roughness:.4}));housing.castShadow=true;head.add(housing);
@@ -304,9 +307,12 @@ async function buildAltar(T,RoomEnvironment){
   const led=new T.Mesh(new T.SphereGeometry(.022,12,8),new T.MeshBasicMaterial({color:0xff2a3a,toneMapped:false}));led.position.set(.08,.07,.255);head.add(led);
 
   /* lights */
+  const trayLight=new T.PointLight(0xffb45a,4,3,2);trayLight.position.set(0,2.0,.3);scene.add(trayLight);
+  const base=new T.Mesh(new T.BoxGeometry(40,.24,.1),new T.MeshStandardMaterial({color:0x2a0f22,roughness:.6}));base.position.set(0,.12,-4.15);scene.add(base);
+  const strip=new T.Mesh(new T.BoxGeometry(40,.025,.02),new T.MeshBasicMaterial({color:0x8affd6,toneMapped:false,transparent:true,opacity:.55}));strip.position.set(0,.25,-4.09);scene.add(strip);
   scene.add(new T.HemisphereLight(0x6b4fa8,0x12060a,.55));
   const key=new T.SpotLight(0xffe2c0,40,14,.5,.55,1.6);key.position.set(-1.2,6.2,3.2);key.target.position.set(0,TY,0);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0004;scene.add(key,key.target);
-  const rim=new T.DirectionalLight(0x6ff3ff,.6);rim.position.set(2,3,-4);scene.add(rim);
+  const rim=new T.DirectionalLight(0x8a6bff,.25);rim.position.set(2,3,-4);scene.add(rim);
 
   /* dust */
   const dustN=RM?0:160,dpos=new Float32Array(dustN*3);for(let i=0;i<dustN;i++){dpos[i*3]=(Math.random()-.5)*7;dpos[i*3+1]=Math.random()*4.5;dpos[i*3+2]=(Math.random()-.5)*5}
@@ -330,7 +336,7 @@ async function buildAltar(T,RoomEnvironment){
 
   /* sonar rings */
   const rings=[];
-  function sonar(x,z){const r=new T.Mesh(new T.RingGeometry(.2,.24,64),new T.MeshBasicMaterial({color:0x8affd6,transparent:true,opacity:.9,toneMapped:false,depthWrite:false,blending:T.AdditiveBlending}));r.rotation.x=-Math.PI/2;r.position.set(x,TY+.01,z);scene.add(r);rings.push({r,t0:performance.now()})}
+  function sonar(x,z){if(RM)return;const r=new T.Mesh(new T.RingGeometry(.2,.24,64),new T.MeshBasicMaterial({color:0x8affd6,transparent:true,opacity:.9,toneMapped:false,depthWrite:false,blending:T.AdditiveBlending}));r.rotation.x=-Math.PI/2;r.position.set(x,TY+.01,z);scene.add(r);rings.push({r,t0:performance.now()})}
 
   /* physics */
   let P=null,world=null,events=null;
@@ -390,7 +396,7 @@ async function buildAltar(T,RoomEnvironment){
     c.addPass(new Pp.EffectPass(camera,new Pp.BloomEffect({intensity:mobile?1:1.25,luminanceThreshold:.62,luminanceSmoothing:.2,mipmapBlur:true,resolutionScale:mobile?.4:.5}),new Pp.VignetteEffect({offset:.3,darkness:.5})));
     composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
   function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=a;
-    if(a<.85){camera.fov=52;camera.position.set(0,3.7,6.6)}else{camera.fov=40;camera.position.set(0,2.85,4.95)}camera.updateProjectionMatrix();camera.lookAt(look)}
+    if(a<.85){camera.fov=52;camera.position.set(0,3.5,7.2)}else{camera.fov=40;camera.position.set(0,2.85,4.95)}camera.updateProjectionMatrix();camera.lookAt(look)}
   new ResizeObserver(resize).observe(stage);resize();
 
   const tmpV=new T.Vector3(),tmpQ=new T.Quaternion();
@@ -411,11 +417,11 @@ async function buildAltar(T,RoomEnvironment){
     tmpV.set((blocks[0].m.position.x+blocks[1].m.position.x)/2,(blocks[0].m.position.y+blocks[1].m.position.y)/2,(blocks[0].m.position.z+blocks[1].m.position.z)/2);
     const m=new T.Matrix4().lookAt(tmpV,cam.getWorldPosition(new T.Vector3()),new T.Vector3(0,1,0));tmpQ.setFromRotationMatrix(m);head.quaternion.slerp(tmpQ,RM?1:.08);
     led.visible=Math.sin(now/280)>-.2;
-    if(!RM){for(const F of flames){const k=1+Math.sin(now/90+F.ph)*.12+Math.sin(now/37+F.ph)*.06;F.l.intensity=2.4*k;F.f.scale.set(1,k,1)}
+    if(!RM){for(const F of flames){const k=1+Math.sin(now/90+F.ph)*.12+Math.sin(now/37+F.ph)*.06;F.l.intensity=5*k;F.f.scale.set(1,k,1)}
       for(const L of lanterns){const f=1+Math.sin(now/310+L.ph)*.06+Math.sin(now/97+L.ph)*.03;L.l.intensity=9*f;L.g.rotation.z=Math.sin(now/1800+L.ph)*.03}
       const a=dust.geometry.attributes.position;for(let i=0;i<dustN;i++){let y=a.getY(i)+dt*.06;if(y>4.5)y=0;a.setY(i,y)}a.needsUpdate=true}
     for(let i=rings.length-1;i>=0;i--){const R=rings[i],k=(now-R.t0)/1300;if(k>1){scene.remove(R.r);R.r.geometry.dispose();R.r.material.dispose();rings.splice(i,1);continue}R.r.scale.setScalar(1+k*6);R.r.material.opacity=.9*(1-k)}
-    if(composer)composer.render(dt);else renderer.render(scene,camera);
+    renderer.info.reset();if(composer)composer.render(dt);else renderer.render(scene,camera);diag();
   }
   requestAnimationFrame(frame);
   return{throwBoth,placeLanded};

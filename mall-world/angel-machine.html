@@ -28,7 +28,7 @@ a{color:var(--pink)}
 </style>
 </head>
 <body>
-<a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
 <nav class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:max(14px,env(safe-area-inset-top));font-size:14px"><a href="./">← Mall World</a><a href="moon-relay.html">Other shrine: the Moon Block Relay</a></nav>
 
 <style>
@@ -51,7 +51,8 @@ a{color:var(--pink)}
 .key{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#1e1838;cursor:pointer;display:grid;place-items:center;font-size:15px;position:relative;padding:0}
 .key.on{border-color:#fff;box-shadow:0 0 14px #fff6}
 .key.ok{background:linear-gradient(#3a2f12,#2a1830);border-color:var(--gold);color:var(--gold)}
-.key small{position:absolute;top:3px;left:6px;font-size:10px;color:var(--dim)}
+.key small{position:absolute;top:3px;left:6px;font-size:12px;color:var(--dim)}
+@media(max-width:560px){.keys{grid-template-columns:repeat(4,minmax(0,1fr))}.key{min-height:52px}}
 @media(max-width:820px){.stagewrap{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(380px,62vh,560px)}}
 </style>
 <main class="wrap stagewrap">
@@ -121,7 +122,7 @@ try{woken=+localStorage.getItem('angel-machine-woken')||0}catch(e){}
 /* pane pictures: one small pixel canvas per pane, used as the glass texture */
 const paneCanvas=Array.from({length:8},()=>{const c=document.createElement('canvas');c.width=RW;c.height=RH;return c});
 const keysEl=$('#keys');
-keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button class="key" data-i="${i}"><small>${i+1}</small><span>·</span></button>`).join('');
+keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><small>${i+1}</small><span>·</span></button>`).join('');
 const keys=[...keysEl.children];
 let onPaneDrawn=()=>{};
 
@@ -191,15 +192,17 @@ function buildMachine(T,RoomEnvironment){
   const stage=$('#stage');
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.enabled=true;renderer.info.autoReset=false;
+  const diag=()=>{const i=renderer.info;window.__THREE_GAME_DIAGNOSTICS__={renderer:{calls:i.render.calls,triangles:i.render.triangles,geometries:i.memory.geometries,textures:i.memory.textures}}};
+renderer.shadowMap.type=T.PCFSoftShadowMap;
   stage.prepend(renderer.domElement);
   const scene=new T.Scene();scene.background=new T.Color(0x0e0920);scene.fog=new T.Fog(0x0e0920,7,18);
-  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.3;
-  const camera=new T.PerspectiveCamera(34,1,.1,60);const look=new T.Vector3(0,1.62,0);
+  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
+  const camera=new T.PerspectiveCamera(34,1,.1,60);const look=new T.Vector3(0,1.72,0);
   const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 
   /* floor and the far concourse */
-  const floor=new T.Mesh(new T.CircleGeometry(14,64),new T.MeshStandardMaterial({color:0x0d0a18,roughness:.25,metalness:.35}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const floor=new T.Mesh(new T.CircleGeometry(14,64),new T.MeshStandardMaterial({color:0x1a1430,roughness:.15,metalness:.35}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const bokehN=70,bp=new Float32Array(bokehN*3),bc=new Float32Array(bokehN*3),pal=[[1,.56,.78],[.73,.65,1],[.55,.94,1],[1,.91,.66]];
   for(let i=0;i<bokehN;i++){const a=Math.random()*Math.PI*1.2+Math.PI*.9,r=7+Math.random()*6;bp.set([Math.cos(a)*r,.6+Math.random()*4,Math.sin(a)*r-2],i*3);bc.set(pal[i%4],i*3)}
   const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(bp,3));bg.setAttribute('color',new T.BufferAttribute(bc,3));
@@ -207,23 +210,29 @@ function buildMachine(T,RoomEnvironment){
   scene.add(new T.Points(bg,new T.PointsMaterial({size:.55,map:disc,vertexColors:true,transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})));
 
   /* the Wing B fountain behind it, dry and faintly lit */
-  const basin=new T.Mesh(new T.TorusGeometry(2.1,.12,16,96),new T.MeshStandardMaterial({color:0xd9d3e6,roughness:.45,metalness:.2}));basin.rotation.x=Math.PI/2;basin.position.set(0,.12,-3.2);basin.receiveShadow=true;scene.add(basin);
-  const pool=new T.Mesh(new T.CircleGeometry(2.05,64),new T.MeshStandardMaterial({color:0x0b2230,emissive:0x2fd6c8,emissiveIntensity:.18,roughness:.05,metalness:.2}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.1,-3.2);scene.add(pool);
-  const spout=new T.Mesh(new T.CylinderGeometry(.18,.3,1.4,24),new T.MeshStandardMaterial({color:0xd9d3e6,roughness:.5}));spout.position.set(0,.7,-3.2);scene.add(spout);
-  const poolLight=new T.PointLight(0x3fe6d6,3,5,2);poolLight.position.set(0,.6,-3.2);scene.add(poolLight);
+  const basin=new T.Mesh(new T.TorusGeometry(2.1,.12,16,96),new T.MeshStandardMaterial({color:0xd9d3e6,roughness:.45,metalness:.2}));basin.rotation.x=Math.PI/2;basin.position.set(1.3,.12,-2.6);basin.receiveShadow=true;scene.add(basin);
+  const pool=new T.Mesh(new T.CircleGeometry(2.05,64),new T.MeshStandardMaterial({color:0x0b2230,emissive:0x2fd6c8,emissiveIntensity:.18,roughness:.05,metalness:.2}));pool.rotation.x=-Math.PI/2;pool.position.set(1.3,.1,-2.6);scene.add(pool);
+  const stone=new T.MeshStandardMaterial({color:0xd9d3e6,roughness:.45,metalness:.2});const spout=new T.Mesh(new T.CylinderGeometry(.07,.12,.7,24),stone);spout.position.set(1.3,.45,-2.6);scene.add(spout);const bowl=new T.Mesh(new T.SphereGeometry(.42,32,12,0,Math.PI*2,Math.PI/2,Math.PI/2),stone);bowl.position.set(1.3,.98,-2.6);scene.add(bowl);
+  const poolLight=new T.PointLight(0x3fe6d6,3,5,2);poolLight.position.set(1.3,.6,-2.6);scene.add(poolLight);
+  const sky=tex(16,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0e0920');gr.addColorStop(.55,'#2a1748');gr.addColorStop(.78,'#5a2a6a');gr.addColorStop(.86,'#3a1f55');gr.addColorStop(1,'#1a1238');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  const backdrop=new T.Mesh(new T.PlaneGeometry(40,14),new T.MeshBasicMaterial({map:sky,fog:false}));backdrop.position.set(0,5,-9);scene.add(backdrop);
   const machine=new T.Group();scene.add(machine);
 
+  let chromeMat=null;const chromeLip=()=>chromeMat||(chromeMat=new T.MeshStandardMaterial({color:0xe9eef4,metalness:1,roughness:.18}));
   /* galvanized junction box */
-  const spangle=tex(512,512,(g,w,h)=>{g.fillStyle='#9aa3ad';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const x=Math.random()*w,y=Math.random()*h,r=4+Math.random()*12,l=168+Math.random()*48|0;g.fillStyle=`rgb(${l},${l+4},${l+10})`;g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.28+Math.random()*.6;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}});
-  const steel=new T.MeshStandardMaterial({map:spangle,metalness:.85,roughness:.38});
+  const spangle=tex(512,512,(g,w,h)=>{g.fillStyle='#9aa3ad';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const x=Math.random()*w,y=Math.random()*h,r=4+Math.random()*12,l=150+Math.random()*50|0;g.fillStyle=`rgb(${l},${l+4},${l+10})`;g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.28+Math.random()*.6;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}});
+  const steel=new T.MeshStandardMaterial({map:spangle,metalness:.85,roughness:.5});
   const BW=1.5,BH=1.1,BD=.95;
   const box=new T.Mesh(new T.BoxGeometry(BW,BH,BD),steel);box.position.y=BH/2;box.castShadow=box.receiveShadow=true;machine.add(box);
   const dark=new T.MeshStandardMaterial({color:0x1c1f26,metalness:.6,roughness:.5});
+  const lip=new T.Mesh(new T.BoxGeometry(BW+.06,.04,BD+.06),chromeLip());lip.position.y=BH+.02;machine.add(lip);
+  for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const bolt=new T.Mesh(new T.CylinderGeometry(.03,.03,.025,12),chromeLip());bolt.rotation.x=Math.PI/2;bolt.position.set(x*(BW/2-.08),BH/2+y*(BH/2-.08),BD/2+.012);machine.add(bolt)}
   for(let i=0;i<6;i++){const k=new T.Mesh(new T.CylinderGeometry(.045,.045,.02,20),dark);k.rotation.x=Math.PI/2;k.position.set(-BW/2+.2+i*(BW-.4)/5,BH-.14,BD/2+.005);machine.add(k)}
   const plateTex=tex(640,96,(g,w,h)=>{g.fillStyle='#1a1430';g.fillRect(0,0,w,h);g.strokeStyle='#c9d0d8';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#e8ecf2';g.font='27px DotGothic16, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('W4TCHERS SEAL 444 · DO NOT POWER',w/2,h/2+2)});
-  const plate=new T.Mesh(new T.PlaneGeometry(1.1,.2),new T.MeshStandardMaterial({map:plateTex,metalness:.2,roughness:.6}));plate.position.set(0,BH*.48,BD/2+.006);machine.add(plate);
+  const plateMat=new T.MeshStandardMaterial({map:plateTex,metalness:.2,roughness:.6,emissive:0xff8fc8,emissiveIntensity:0});const plate=new T.Mesh(new T.PlaneGeometry(1.1,.2),plateMat);plate.position.set(0,BH*.48,BD/2+.006);machine.add(plate);
   const lampMat=new T.MeshBasicMaterial({color:0x5a1630,toneMapped:false});const lamp=new T.Mesh(new T.SphereGeometry(.05,20,12),lampMat);lamp.position.set(BW/2-.16,.16,BD/2+.02);machine.add(lamp);
-  const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-BW/2+.15,.15,BD/2-.1),new T.Vector3(-BW/2-.15,.05,BD/2+.2),new T.Vector3(-BW/2-.6,.02,BD/2+.55),new T.Vector3(-BW/2-1.3,.02,BD/2+.4)]),40,.025,8),new T.MeshStandardMaterial({color:0xcdb99a,roughness:.8}));cord.castShadow=true;machine.add(cord);
+  const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-BW/2+.15,.15,BD/2-.1),new T.Vector3(-BW/2-.15,.05,BD/2+.2),new T.Vector3(-BW/2-.6,.02,BD/2+.55),new T.Vector3(-BW/2-1.3,.02,BD/2+.4)]),40,.025,8),new T.MeshStandardMaterial({color:0x3a3350,roughness:.7}));cord.castShadow=true;machine.add(cord);
+  const plug=new T.Mesh(new T.BoxGeometry(.12,.07,.09),chromeLip());plug.position.set(-BW/2-1.36,.04,BD/2+.4);machine.add(plug);
 
   /* the stained-glass reliquary */
   const chrome=new T.MeshStandardMaterial({color:0xe9eef4,metalness:1,roughness:.18});
@@ -272,10 +281,10 @@ function buildMachine(T,RoomEnvironment){
 
   /* hooks from the game logic */
   const flashUntil=new Array(8).fill(0);
-  onPaneDrawn=(i,lit,hit)=>{paneTex[i].needsUpdate=true;const m=paneMeshes[i].material;m.emissiveIntensity=lit?1.15:hit?(awake?.75:.7):.45;paneLights[i].intensity=lit?3:hit&&awake?1.2:0};
+  onPaneDrawn=(i,lit,hit)=>{paneTex[i].needsUpdate=true;const m=paneMeshes[i].material;m.emissiveIntensity=lit?1.15:hit?(awake?.75:.7):.45;paneLights[i].intensity=lit?3:hit&&awake?2.5:0};
   for(let i=0;i<8;i++)onPaneDrawn(i,false,seq[i]===target[i]);
   flash=i=>{flashUntil[i]=performance.now()+260};
-  onAwake=v=>{drawEye(v);lampMat.color.set(v?0x9dffc9:0x5a1630);haloMat.emissiveIntensity=v?2.4:.25;haloLight.intensity=v?6:0;eyeMesh.material.emissiveIntensity=v?1.1:.5};
+  onAwake=v=>{drawEye(v);lampMat.color.set(v?0x9dffc9:0x5a1630);haloMat.emissiveIntensity=v?3.5:.25;plateMat.emissiveIntensity=v?.35:0;haloLight.intensity=v?6:0;eyeMesh.material.emissiveIntensity=v?1.1:.5};
   onAwake(awake);
 
   /* bloom */
@@ -283,23 +292,23 @@ function buildMachine(T,RoomEnvironment){
   import('postprocessing').then(Pp=>{const c=new Pp.EffectComposer(renderer,{multisampling:0});c.addPass(new Pp.RenderPass(scene,camera));const mobile=matchMedia('(max-width:700px)').matches;
     c.addPass(new Pp.EffectPass(camera,new Pp.BloomEffect({intensity:mobile?1.1:1.35,luminanceThreshold:.55,luminanceSmoothing:.22,mipmapBlur:true,resolutionScale:mobile?.4:.5}),new Pp.VignetteEffect({offset:.3,darkness:.45})));composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
   function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=a;
-    if(a<.8){camera.fov=40;camera.position.set(0,1.95,6.3)}else{camera.fov=34;camera.position.set(0,1.85,6.4)}camera.updateProjectionMatrix();camera.lookAt(look)}
+    if(a<.8){camera.fov=40;camera.position.set(0,1.95,6.3)}else{camera.fov=30;camera.position.set(0,1.95,6.6)}camera.updateProjectionMatrix();camera.lookAt(look)}
   new ResizeObserver(resize).observe(stage);resize();
 
   /* tap a pane, drag to turn */
-  const ray=new T.Raycaster(),ptr=new T.Vector2();let drag=null,spin=-.18,spinTarget=-.18;
+  const ray=new T.Raycaster(),ptr=new T.Vector2(),coarse=matchMedia('(pointer:coarse)').matches;let drag=null,spin=-.18,spinTarget=-.18;
   stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,s:spinTarget,moved:false};stage.setPointerCapture(e.pointerId)});
-  stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;spinTarget=Math.max(-.7,Math.min(.7,drag.s+dx/240))});
+  stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>(coarse?10:6))drag.moved=true;spinTarget=Math.max(-.7,Math.min(.7,drag.s+dx/240))});
   stage.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;const r=stage.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
-    const hit=ray.intersectObjects(paneMeshes)[0];if(hit){cycle(hit.object.userData.i);flash(hit.object.userData.i)}});
+    const hit=ray.intersectObjects(paneMeshes)[0];if(hit){cycle(hit.object.userData.i);flash(hit.object.userData.i);$('#hint')?.remove()}});
   stage.addEventListener('pointercancel',()=>drag=null);
 
   let last=performance.now();
   function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
     spin+=(spinTarget-spin)*(RM?1:.08);machine.rotation.y=spin+(RM?0:Math.sin(now/4200)*.05);
-    halo.position.y=haloY+(RM?0:Math.sin(now/900)*.025);halo.rotation.z+=dt*(awake?.8:.15);
-    for(let i=0;i<8;i++){const f=flashUntil[i]>now;paneMeshes[i].scale.setScalar(f?1.06:1)}
-    if(composer)composer.render(dt);else renderer.render(scene,camera)}
+    halo.position.y=haloY+(RM?0:Math.sin(now/900)*.025);if(!RM)halo.rotation.z+=dt*(awake?.8:.15);
+    for(let i=0;i<8;i++){const f=flashUntil[i]>now;paneMeshes[i].scale.setScalar(f&&!RM?1.06:1)}
+    renderer.info.reset();if(composer)composer.render(dt);else renderer.render(scene,camera);diag()}
   requestAnimationFrame(frame);
 }
 </script>

@@ -54,3 +54,5 @@ docs/decisions and CHAPTER-ONE changed: KT adopted drones-first, the drone-led d
 
 ## [2026-12-06] ingest | docs/progress.md
 Added tools/vibevoice for free local voice lines (VibeVoice-Realtime-0.5B); speech only.
+
+Three.js Game Skills and sprite-stacking added to .claude/skills; shrines got a graphics/QA pass with measured before/after metrics.

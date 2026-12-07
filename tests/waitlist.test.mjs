@@ -52,7 +52,7 @@ test('failures are reported and never claimed as saved', async () => {
 
 test('every page links the shared layer and has a way back to the desk', async () => {
   const pages = (await readdir(new URL('..', import.meta.url), {recursive: true}))
-    .filter(file => file.endsWith('.html') && !file.includes('node_modules'));
+    .filter(file => file.endsWith('.html') && !file.includes('node_modules') && !file.startsWith('.claude'));  // .claude holds agent skills, whose templates are not site pages
   assert.ok(pages.length >= 33);
   for (const page of pages) {
     const html = await readFile(new URL(`../${page}`, import.meta.url), 'utf8');
