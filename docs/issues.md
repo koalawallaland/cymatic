@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-06 · Mall World Chapter I: the payphone ring has no visual cue, reloading mid-chapter starts you in the atrium, and the drone and Dew Engine panels compete with the objective (full list in `mall-world/CHAPTER-ONE.md`).
 - 2026-12-06 · Vertical slice gaps: no RF pet, no Cherry Blossom archive, no written Irin encounter, no city grid to restore; the dev build (`mall-world-beta/`) is a stale copy from before 6 Dec.
 - 2026-12-06 · The Moon Relay iOS app (`apps/moon-relay-ios/`) was written without Xcode and has never been built or run on a device. Apple streams motion from one AirPod at a time (two throws per pair), and Automatic Ear Detection must be off. Toss thresholds are guesses until tried with a real throw.
 - 2026-12-06 · Mall World Chapter I has never been played start to finish on a real phone or Mac, and its sound has never been heard by a person.

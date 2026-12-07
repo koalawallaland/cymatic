@@ -31,3 +31,6 @@ New living docs FEATURES.md and RELEASES.md (read in place); STATUS and docs/ ch
 
 ## [2026-12-06] ingest | Chapter I stays ONE-PATH
 KT and Astra: the five acts are the roadmap; Chapter I has its own release gate in CHAPTER-ONE.md. Question answered and removed.
+
+## [2026-12-06] ingest | playtest 1
+STATUS, CHAPTER-ONE and docs/ changed: playtest findings and the LISTEN fix. No new clashes.
