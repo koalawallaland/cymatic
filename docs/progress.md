@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-07 · Supabase (live): shop_waitlist table created, so the shop's waitlist form now saves emails (visitors can add, not read); rls_auto_enable() taken out of the public API. Security advisor warnings for both cleared.
 - 2026-12-07 · Mall World loose ends: beta checked for anything only it has (none but an unused roblox-assets folder); Head home fix confirmed on main; PR #147 closed; Mac repo copy checked clean (on Astra's tools/game-skills branch).
 - 2026-12-06 · Mall World playtest 1 (playtester agent): no blockers, seven confusing spots and a polish list, now in `mall-world/CHAPTER-ONE.md`. First fix: the LISTEN card gives the instrument back.
 - 2026-12-06 · Mall World audit: 35 features registered in `mall-world/features.json` with two guards (npm test and `tests/features.py`); 33 mounted, RF pet and Cherry Blossom archive not built. Release checklist 1/10 (`mall-world/FEATURES.md`). Builds, releases and rollback in `mall-world/RELEASES.md`; repositories in `docs/repos.md`.
