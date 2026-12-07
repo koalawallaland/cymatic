@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--void);color:var(
     <a href="../">Classic lab</a>
     <h1>Resin Bench</h1>
     <button type="button" id="snd" aria-pressed="true">Sound on</button>
-    <ol class="steps" id="steps"><li>Mix<small>調和</small></li><li>Color<small>上色</small></li><li>Pour<small>倒模</small></li><li>Cure<small>固化</small></li><li>Reveal<small>脫模</small></li></ol>
+    <ol class="steps" id="steps"><li>Mix<small>調和</small></li><li>Color<small>上色</small></li><li>Degas<small>脫泡</small></li><li>Pour<small>倒模</small></li><li>Pressure<small>加壓</small></li><li>Reveal<small>脫模</small></li></ol>
   </div>
   <div class="low">
     <p id="say" aria-live="polite">Pull up a chair (っ˘ω˘ς)</p>
@@ -158,8 +158,8 @@ const loader = new T.TextureLoader();
 const art = (file, w, h, x, y, z) => { const t = loader.load(file); t.colorSpace = T.SRGBColorSpace; return mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .05, toneMapped: false }), x, y, z); };
 art('../../mall-world/art/axolotl.png', .22, .22, -.4, 1.625, -.5);
 art('../../mall-world/art/bao.png', .2, .2, -.16, 1.615, -.5);
-for (const [x, c, h] of [[.12, '#f0b9cf', .11], [.2, '#bcd6ff', .14], [.28, '#f7d9a8', .1], [.36, '#cfe3b0', .13]]) rbox(.06, h, .06, .01, std(c), x, 1.515 + h / 2, -.53);
-{ const pot = mesh(new T.CylinderGeometry(.045, .035, .08, 20), std('#cdb8ee'), .5, 1.555, -.52);
+for (const [x, c, h] of [[.02, '#f0b9cf', .11], [.1, '#bcd6ff', .14], [.18, '#f7d9a8', .1], [.26, '#cfe3b0', .13]]) rbox(.06, h, .06, .01, std(c), x, 1.515 + h / 2, -.53);
+{ const pot = mesh(new T.CylinderGeometry(.045, .035, .08, 20), std('#cdb8ee'), .565, 1.555, -.52);
   for (let i = 0; i < 7; i++) { const l = mesh(new T.SphereGeometry(.035, 12, 8), std('#9fd48a'), 0, .07 + Math.random() * .03, 0, pot); l.scale.set(.5, 1.3, .25); l.rotation.set((Math.random() - .5) * .9, i, (Math.random() - .5) * .9); } }
 
 // kaomoji neon on the wall (the signs from the classic lab)
@@ -194,7 +194,7 @@ lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = 
 const fill = new T.PointLight('#ff9fd3', .8, 2.5, 2); fill.position.set(.9, 1.3, .3); scene.add(fill);
 
 /* ---------- the lab cat (with her halo) on the back corner ---------- */
-const cat = new T.Group(); cat.position.set(-.72, benchTop, -.44); cat.rotation.y = .5; scene.add(cat);
+const cat = new T.Group(); cat.position.set(.9, benchTop, -.08); cat.rotation.y = -.6; scene.add(cat);
 { const fur = phys({ color: '#fbf7ff', emissive: '#4a3a66', emissiveIntensity: .5, roughness: .55, sheen: 1, sheenColor: new T.Color('#e8dcff'), sheenRoughness: .5 });
   const b = mesh(new T.SphereGeometry(.06, 24, 18), fur, 0, .055, 0, cat); b.scale.set(1, .95, .85);
   const hd = mesh(new T.SphereGeometry(.05, 24, 18), fur, 0, .14, .015, cat);
@@ -217,7 +217,7 @@ const tvScreenMat = new T.ShaderMaterial({ uniforms: { t: { value: 0 }, vid: { v
   void main(){vec2 p=v-.5;float r=length(p);vec3 c=.5+.5*cos(6.28*(r*2.-t*.15+vec3(0.,.33,.67)));c*=.55+.45*sin(atan(p.y,p.x)*6.+t);
    if(useVid>.5){vec2 q=vec2(.5+(v.x-.5)*.56,v.y);c=texture2D(vid,q).rgb;}
    c*=.85+.15*sin(v.y*300.+t*20.);c*=1.-.6*pow(r*1.35,3.);gl_FragColor=vec4(c,1.);}` });
-const tv = new T.Group(); tv.position.set(.68, benchTop, -.46); tv.rotation.y = -.35; scene.add(tv);
+const tv = new T.Group(); tv.position.set(.4, 1.515, -.54); tv.scale.setScalar(.75); scene.add(tv);
 { rbox(.26, .2, .2, .03, std('#cdb8ee', { roughness: .4 }), 0, .1, 0, tv);
   const scr = mesh(new T.PlaneGeometry(.18, .14), tvScreenMat, -.02, .105, .101, tv); scr.userData.tap = 'tv'; clickable.push(scr);
   for (const y of [.14, .09]) mesh(new T.CylinderGeometry(.012, .012, .01, 16), std('#fff5fb'), .1, y, .103, tv).rotation.x = Math.PI / 2;
@@ -250,8 +250,8 @@ const bottle = (x, z, liquid, bg, top, zh) => { const g = new T.Group(); g.posit
   const lb = mesh(new T.CylinderGeometry(.0415, .0435, .08, 28, 1, true, -1, 2), std('#ffffff', { map: label(top, zh, '(◕ᴗ◕)', bg) }), 0, .08, 0, g); lb.castShadow = false;
   mesh(new T.CylinderGeometry(.016, .03, .04, 20), std('#f6f2ee', { roughness: .4 }), 0, .18, 0, g);
   mesh(new T.CylinderGeometry(.005, .012, .03, 12), std('#ff7ab8'), 0, .215, 0, g); g.userData.spout = new T.Vector3(0, .23, 0); return g; };
-const bA = bottle(-.6, .02, '#ffb238', '#ffe7c2', 'PART A', '樹脂');
-const bB = bottle(-.48, .1, '#d9ccff', '#ece4ff', 'PART B', '硬化劑');
+const bA = bottle(-.51, .08, '#ffb238', '#ffe7c2', 'PART A', '樹脂');
+const bB = bottle(-.41, .08, '#d9ccff', '#ece4ff', 'PART B', '硬化劑');
 bA.children.forEach(o => { o.userData.tap = 'A'; clickable.push(o); }); bB.children.forEach(o => { o.userData.tap = 'B'; clickable.push(o); });
 const bRest = { A: bA.position.clone(), B: bB.position.clone() };
 
@@ -274,10 +274,10 @@ const stick = new T.Group(); cup.add(stick);
 rbox(.006, .16, .016, .002, std('#e8d2b0', { roughness: .8 }), .012, .09, 0, stick); stick.visible = false;
 
 /* ---------- mica jars (pick three) ---------- */
-const MICA = [['sakura', '#ff8fbf'], ['lilac', '#b495ff'], ['sky', '#7fd3ff'], ['matcha', '#a8db6a'], ['butter', '#ffd56e'], ['holo', '#f1ecff'], ['boba', '#6b4a3a'], ['midnight', '#2e2a7a']];
+const MICA = [['sakura', '#ff8fbf'], ['lilac', '#b495ff'], ['sky', '#7fd3ff'], ['matcha', '#a8db6a'], ['butter', '#ffd56e'], ['holo glitter', '#f1ecff'], ['boba', '#6b4a3a'], ['chameleon', '#2e2a7a']];
 const jars = [];
 MICA.forEach(([name, c], i) => { const g = new T.Group(); g.position.set(-.33 + i * .062, benchTop, -.36 - (i % 2) * .05); scene.add(g);
-  const powder = phys({ color: c, roughness: .35, sheen: 1, sheenColor: new T.Color('#ffffff'), iridescence: name === 'holo' ? 1 : .5, iridescenceIOR: 1.8, metalness: .25 });
+  const powder = phys({ color: c, roughness: .35, sheen: 1, sheenColor: new T.Color('#ffffff'), iridescence: name === 'holo glitter' || name === 'chameleon' ? 1 : .5, iridescenceIOR: 1.8, metalness: .25 });
   mesh(new T.CylinderGeometry(.022, .022, .035, 24), powder, 0, .018, 0, g);
   const glass = mesh(new T.CylinderGeometry(.025, .025, .05, 24, 1, true), phys({ color: '#fff', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, envMapIntensity: 3, side: T.DoubleSide, depthWrite: false }), 0, .025, 0, g); glass.castShadow = false;
   mesh(new T.CylinderGeometry(.026, .026, .012, 24), std(i % 2 ? '#f6c3de' : '#c9f5e3', { roughness: .4 }), 0, .056, 0, g);
@@ -285,7 +285,7 @@ MICA.forEach(([name, c], i) => { const g = new T.Group(); g.position.set(-.33 + 
 
 /* ---------- the silicone keycap mold (a real cavity) ---------- */
 const MOLD = { x: .1, z: -.12, s: .13, h: .055, cav: .064, depth: .038 };
-const mold = new T.Group(); mold.position.set(MOLD.x, benchTop, MOLD.z); scene.add(mold);
+const mold = new T.Group(); const moldHome = new T.Vector3(MOLD.x, benchTop + .007, MOLD.z); mold.position.copy(moldHome); scene.add(mold);
 const silicone = phys({ color: '#ff9fc6', roughness: .55, sheen: .8, sheenColor: new T.Color('#ffe0ee'), transmission: .2, thickness: .04, ior: 1.4 });
 const rr = (sh, s, r) => { const h = s / 2; sh.moveTo(-h + r, -h); sh.lineTo(h - r, -h); sh.quadraticCurveTo(h, -h, h, -h + r); sh.lineTo(h, h - r); sh.quadraticCurveTo(h, h, h - r, h);
   sh.lineTo(-h + r, h); sh.quadraticCurveTo(-h, h, -h, h - r); sh.lineTo(-h, -h + r); sh.quadraticCurveTo(-h, -h, -h + r, -h); return sh; };
@@ -326,18 +326,121 @@ function setStream(a, b, r0, t) {
   pos.needsUpdate = true; g.computeVertexNormals(); stream.geometry.dispose(); stream.geometry = g; stream.visible = true;
 }
 
-/* ---------- butane torch (pops bubbles) and the UV lamp (cures) ---------- */
-const torch = new T.Group(); torch.position.set(.42, benchTop, -.2); scene.add(torch);
-{ rbox(.03, .1, .03, .006, std('#ff7ab8', { roughness: .4 }), 0, .05, 0, torch); mesh(new T.CylinderGeometry(.006, .009, .05, 12), std('#c9c4d6', { metalness: .8, roughness: .3 }), 0, .12, 0, torch); }
-const flame = mesh(new T.ConeGeometry(.007, .05, 14, 1, true), new T.MeshBasicMaterial({ color: '#7fb6ff', transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }), 0, .17, 0, torch);
-flame.visible = false; const torchHome = torch.position.clone(); torch.children.forEach(o => { o.userData.tap = 'torch'; clickable.push(o); });
+/* ---------- the desk lamp over the mold ---------- */
 const uv = new T.Group(); uv.position.set(MOLD.x - .2, benchTop, MOLD.z - .14); scene.add(uv);
-{ mesh(new T.CylinderGeometry(.04, .045, .012, 24), std('#efe9f7'), 0, .006, 0, uv); const arm = mesh(new T.CylinderGeometry(.006, .006, .3, 10), std('#efe9f7'), 0, .15, 0, uv);
+{ mesh(new T.CylinderGeometry(.04, .045, .012, 24), std('#efe9f7'), 0, .006, 0, uv); mesh(new T.CylinderGeometry(.006, .006, .3, 10), std('#efe9f7'), 0, .15, 0, uv);
   const arm2 = mesh(new T.CylinderGeometry(.006, .006, .22, 10), std('#efe9f7'), .1, .3, .06, uv); arm2.rotation.set(.5, 0, -1.1); }
 const uvHead = new T.Group(); uvHead.position.set(.2, .29, .14); uv.add(uvHead);
 mesh(new T.SphereGeometry(.05, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), std('#cdb8ee', { roughness: .4 }), 0, 0, 0, uvHead);
-const uvBulb = mesh(new T.CircleGeometry(.045, 24), new T.MeshBasicMaterial({ color: '#2a1a4a', toneMapped: false }), 0, -.001, 0, uvHead); uvBulb.rotation.x = Math.PI / 2;
-const uvLight = new T.SpotLight('#9b6bff', 0, .8, .9, .6, 1.2); uvLight.position.set(MOLD.x, benchTop + .3, MOLD.z); uvLight.target.position.set(MOLD.x, benchTop, MOLD.z); scene.add(uvLight, uvLight.target);
+mesh(new T.CircleGeometry(.045, 24), new T.MeshBasicMaterial({ color: '#fff1d6', toneMapped: false }), 0, -.001, 0, uvHead).rotation.x = Math.PI / 2;
+
+/* ---------- KT's gear: her vac chamber and pump, a pressure pot, a heat pad, and Resiners-style warmer and mixer ---------- */
+const brass = std('#d6aa4c', { metalness: .9, roughness: .28 });
+const zinc = std('#a9adb3', { metalness: .75, roughness: .45 });
+const rubber = std('#18171c', { roughness: .75 });
+// galvanized steel: spangle crystals, a few drips of pigment from past pours (her pot has blue, teal and pink drips)
+const galv = (() => { const c = cv(1024, 512), g = c.getContext('2d'); g.fillStyle = '#b3b7bd'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 900; i++) { const x = Math.random() * 1024, y = Math.random() * 512, r = 6 + Math.random() * 26; g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '70,74,80'},${.05 + Math.random() * .09})`;
+    g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + Math.random() * .6; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); }
+  for (const [x, c] of [[180, '#3d8fd1'], [420, '#7fd3c4'], [610, '#2f6db3'], [820, '#ff8fbf'], [900, '#3d8fd1']]) { g.fillStyle = c; g.globalAlpha = .7; const w = 3 + Math.random() * 4;
+    g.fillRect(x, 30 + Math.random() * 40, w, 60 + Math.random() * 120); g.beginPath(); g.arc(x + w / 2, 160 + Math.random() * 60, w, 0, 7); g.fill(); } g.globalAlpha = 1;
+  const t = ctex(c); t.wrapS = T.RepeatWrapping; return t; })();
+const galvMat = std('#ffffff', { map: galv, metalness: .45, roughness: .38, envMapIntensity: 2.6, side: T.DoubleSide });
+
+// an analog gauge like hers: white face, black and red scales, black bezel
+function makeGauge(kind, parent, x, y, z, ry = 0, tilt = 0) {
+  const c = cv(256, 256), g = c.getContext('2d'); g.fillStyle = '#f6f6f1'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill();
+  const vac = kind === 'vac', ang = v => vac ? Math.PI / 4 - v * Math.PI * 1.5 : Math.PI * .75 + v * Math.PI * 1.5;
+  const scale = (n, step, r, col, lab) => { g.strokeStyle = col; g.fillStyle = col; for (let i = 0; i <= n; i++) { const a = ang(i / n), big = i % step === 0;
+      g.lineWidth = big ? 3 : 1.5; g.beginPath(); g.moveTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); g.lineTo(128 + Math.cos(a) * (r - (big ? 14 : 7)), 128 + Math.sin(a) * (r - (big ? 14 : 7))); g.stroke();
+      if (big) { g.font = '700 17px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lab(i), 128 + Math.cos(a) * (r - 30), 128 + Math.sin(a) * (r - 30)); } } };
+  if (vac) { scale(30, 5, 112, '#c8202b', i => Math.round(i / 30 * 100)); scale(30, 5, 76, '#151515', i => i); g.font = '700 14px Arial'; g.fillStyle = '#151515'; g.fillText('in Hg', 128, 170); g.fillStyle = '#c8202b'; g.fillText('kPa', 128, 192); g.fillStyle = '#151515'; g.font = '600 11px Arial'; g.fillText('VACUUM', 128, 92); }
+  else { scale(25, 5, 112, '#151515', i => i * 4); scale(25, 5, 76, '#c8202b', i => (i * 4 / 14.5).toFixed(0)); g.font = '700 14px Arial'; g.fillStyle = '#151515'; g.fillText('psi', 128, 170); g.fillStyle = '#c8202b'; g.fillText('bar', 128, 192); }
+  const grp = new T.Group(); grp.position.set(x, y, z); grp.rotation.set(tilt, ry, 0); parent.add(grp);
+  mesh(new T.CylinderGeometry(.03, .03, .018, 32), rubber, 0, 0, -.009, grp).rotation.x = Math.PI / 2;
+  mesh(new T.CircleGeometry(.026, 32), new T.MeshBasicMaterial({ map: ctex(c), toneMapped: false }), 0, 0, .0005, grp);
+  mesh(new T.CircleGeometry(.027, 32), phys({ color: '#fff', transparent: true, opacity: .12, roughness: 0, clearcoat: 1, envMapIntensity: 3 }), 0, 0, .002, grp);
+  const nd = new T.Group(); nd.position.z = .001; grp.add(nd); mesh(new T.BoxGeometry(.022, .0012, .0006), std('#111'), .009, 0, 0, nd); mesh(new T.CircleGeometry(.0025, 12), brass, 0, 0, .0004, nd);
+  mesh(new T.CylinderGeometry(.004, .004, .02, 10), brass, 0, -.035, -.006, grp);
+  let cur = 0; return { grp, set(v, dt = .1) { cur = lerp(cur, clamp(v), 1 - Math.exp(-dt * 8)); nd.rotation.z = -ang(cur) * 1 + 0; } };
+}
+const coilHose = (pts, r = .006) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 120, r, 10, false), phys({ color: '#f4f4f4', transparent: true, opacity: .55, roughness: .2, clearcoat: 1, envMapIntensity: 2 }));
+
+// her vacuum chamber: galvanized pot, four C-clamps, smoky acrylic lid on a black gasket, gauge, red-lever ball valve, wing bleed valve
+const VAC = { x: -.62, z: -.28, r: .12, h: .2 };
+const vac = new T.Group(); vac.position.set(VAC.x, benchTop, VAC.z); scene.add(vac);
+mesh(new T.CylinderGeometry(VAC.r, VAC.r * .97, VAC.h, 48, 1, true), galvMat, 0, VAC.h / 2, 0, vac);
+mesh(new T.CircleGeometry(VAC.r * .97, 48), std('#8e9297', { metalness: .7, roughness: .5 }), 0, .002, 0, vac).rotation.x = -Math.PI / 2;
+mesh(new T.TorusGeometry(VAC.r + .003, .004, 8, 48), zinc, 0, VAC.h - .004, 0, vac).rotation.x = Math.PI / 2;
+for (const a of [.8, 2.35, 3.95, 5.5]) { const cl = new T.Group(); cl.position.set(Math.cos(a) * (VAC.r + .012), VAC.h - .02, Math.sin(a) * (VAC.r + .012)); cl.rotation.y = -a; vac.add(cl);
+  const c = mesh(new T.TorusGeometry(.022, .0065, 10, 20, Math.PI * 1.15), zinc, .012, .01, 0, cl); c.rotation.set(0, Math.PI / 2, Math.PI / 2 - .3);
+  mesh(new T.CylinderGeometry(.004, .004, .05, 10), zinc, .03, -.025, 0, cl); const w = mesh(new T.BoxGeometry(.03, .006, .004), zinc, .03, -.05, 0, cl); w.rotation.y = .4; }
+const vacLid = new T.Group(); vacLid.position.y = VAC.h; vac.add(vacLid);
+mesh(new T.TorusGeometry(VAC.r + .004, .006, 10, 48), rubber, 0, .002, 0, vacLid).rotation.x = Math.PI / 2;
+const lidMat = phys({ color: '#4a4652', transparent: true, opacity: .3, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 3, depthWrite: false });
+mesh(new T.CylinderGeometry(VAC.r + .016, VAC.r + .016, .014, 48), lidMat, 0, .011, 0, vacLid).castShadow = false;
+for (const s of [-1, 1]) mesh(new T.BoxGeometry(.05, .014, .03), lidMat, s * (VAC.r + .03), .011, 0, vacLid).castShadow = false;
+const vacGauge = makeGauge('vac', vacLid, -.035, .055, .03, 0, -.15);
+mesh(new T.CylinderGeometry(.008, .008, .028, 12), brass, .07, .03, -.01, vacLid);
+const lever = mesh(new T.BoxGeometry(.03, .006, .01), std('#d2232f', { roughness: .4 }), .085, .04, -.01, vacLid); lever.rotation.z = -.3;
+mesh(new T.CylinderGeometry(.005, .007, .018, 10), brass, -.06, .024, .07, vacLid); const wing = mesh(new T.BoxGeometry(.022, .004, .004), zinc, -.06, .034, .07, vacLid);
+wing.userData.tap = 'bleed'; clickable.push(wing);
+// the red two-stage pump and the braided hose that coils up from the lid
+const pump = new T.Group(); pump.position.set(-.88, benchTop, -.5); pump.rotation.y = .3; scene.add(pump);
+rbox(.13, .1, .17, .01, std('#d1202c', { roughness: .45 }), 0, .05, 0, pump); for (let i = 0; i < 6; i++) box(.002, .07, .1, std('#222'), -.066 - i * .0, .05, 0, pump).position.x = -.066 + i * .012 - .03;
+mesh(new T.CylinderGeometry(.035, .035, .07, 20), std('#e8e8ea', { metalness: .6, roughness: .3 }), 0, .06, .1, pump).rotation.x = Math.PI / 2;
+{ const top = vacLid.localToWorld(new T.Vector3(.07, .05, -.01)); vac.updateMatrixWorld(); const v0 = vacLid.localToWorld(new T.Vector3(.07, .05, -.01));
+  const p = []; const c = new T.Vector3(v0.x + .03, v0.y + .14, v0.z - .05);
+  p.push(v0.clone(), new T.Vector3(v0.x, v0.y + .07, v0.z - .02)); for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2; p.push(new T.Vector3(c.x + Math.cos(a) * .045, c.y + Math.sin(a) * .04, c.z + i * .003)); }
+  p.push(new T.Vector3(-.8, benchTop + .2, -.5), new T.Vector3(-.86, benchTop + .1, -.52)); coilHose(p); }
+// foam that rises in the cup under vacuum (her photo: a white froth dome)
+const foamC = cv(256, 256), fg = foamC.getContext('2d'); fg.fillStyle = '#f4f4f6'; fg.fillRect(0, 0, 256, 256);
+for (let i = 0; i < 700; i++) { const r = 2 + Math.random() * 9; fg.strokeStyle = `rgba(160,165,180,${.25 + Math.random() * .3})`; fg.lineWidth = 1; fg.beginPath(); fg.arc(Math.random() * 256, Math.random() * 256, r, 0, 7); fg.stroke(); }
+const foamTex = ctex(foamC); foamTex.wrapS = foamTex.wrapT = T.RepeatWrapping;
+const foamMat = phys({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .28, map: foamTex, bumpMap: foamTex, bumpScale: .6, roughness: .55, sheen: .6, sheenColor: new T.Color('#e8f0ff'), transparent: true, opacity: .94 });
+const foam = new T.Group(); cup.add(foam); foam.visible = false;
+const foamCol = mesh(new T.CylinderGeometry(CUP.r * .95, CUP.r * .85, 1, 36), foamMat, 0, .5, 0, foam);
+const foamTop = mesh(new T.SphereGeometry(CUP.r * .95, 36, 12, 0, Math.PI * 2, 0, Math.PI / 2), foamMat, 0, 1, 0, foam);
+
+// the pressure pot: painted steel tank, domed lid on six bolts, psi gauge, safety valve, air line to the compressor
+const PP = { x: .64, z: -.3, r: .115, h: .2 };
+const pp = new T.Group(); pp.position.set(PP.x, benchTop, PP.z); scene.add(pp);
+const ppPaint = std('#b3bac2', { metalness: .5, roughness: .32, envMapIntensity: 2.4 });
+mesh(new T.CylinderGeometry(PP.r, PP.r, PP.h, 48, 1, true), ppPaint, 0, PP.h / 2, 0, pp).material.side = T.DoubleSide;
+mesh(new T.CircleGeometry(PP.r, 48), ppPaint, 0, .002, 0, pp).rotation.x = -Math.PI / 2;
+mesh(new T.TorusGeometry(PP.r + .006, .007, 8, 48), ppPaint, 0, PP.h - .006, 0, pp).rotation.x = Math.PI / 2;
+for (const s of [-1, 1]) mesh(new T.TorusGeometry(.025, .005, 8, 20, Math.PI), zinc, s * (PP.r + .01), PP.h * .7, 0, pp).rotation.set(0, Math.PI / 2, Math.PI / 2 * s);
+const ppLid = new T.Group(); ppLid.position.y = PP.h; pp.add(ppLid);
+mesh(new T.CylinderGeometry(PP.r + .016, PP.r + .016, .012, 48), ppPaint, 0, .006, 0, ppLid);
+const dome = mesh(new T.SphereGeometry(PP.r + .01, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), ppPaint, 0, .012, 0, ppLid); dome.scale.y = .32;
+for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3; mesh(new T.CylinderGeometry(.006, .006, .03, 8), zinc, Math.cos(a) * (PP.r + .01), -.004, Math.sin(a) * (PP.r + .01), ppLid);
+  mesh(new T.CylinderGeometry(.009, .009, .008, 6), zinc, Math.cos(a) * (PP.r + .01), .016, Math.sin(a) * (PP.r + .01), ppLid); }
+const ppGauge = makeGauge('psi', ppLid, -.03, .085, .03, 0, -.15);
+mesh(new T.CylinderGeometry(.006, .006, .03, 10), brass, .05, .045, .02, ppLid); const ring = mesh(new T.TorusGeometry(.008, .002, 6, 16), std('#d2232f'), .05, .062, .02, ppLid);
+mesh(new T.CylinderGeometry(.007, .007, .03, 10), brass, .045, .04, -.05, ppLid);
+{ pp.updateMatrixWorld(); const a = ppLid.localToWorld(new T.Vector3(.045, .055, -.05)); coilHose([a, new T.Vector3(a.x + .05, a.y + .06, a.z - .03), new T.Vector3(a.x + .18, a.y + .02, a.z - .05), new T.Vector3(1.0, benchTop - .02, a.z - .05), new T.Vector3(1.05, .3, a.z)], .005); }
+
+// a silicone heat pad under the mold (keeps the mold warm so resin fills every corner) with its little controller
+const heatPad = new T.Group(); heatPad.position.set(MOLD.x, benchTop, MOLD.z); scene.add(heatPad);
+const padMat = std('#5a5764', { roughness: .8, emissive: '#ff6a3d', emissiveIntensity: 0 });
+rbox(.19, .007, .19, .003, padMat, 0, .0035, 0, heatPad);
+const ctrlC = cv(256, 96), cg = ctrlC.getContext('2d'); const ctrlT = ctex(ctrlC);
+const drawCtrl = (temp, on) => { cg.fillStyle = '#10201a'; cg.fillRect(0, 0, 256, 96); cg.fillStyle = on ? '#7dffb8' : '#3c6b55'; cg.font = '700 52px "Courier New",monospace'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText(`${temp}°C`, 128, 50); ctrlT.needsUpdate = true; };
+drawCtrl(35, true);
+{ const b = rbox(.06, .02, .04, .006, std('#8fe0c4', { roughness: .45 }), .12, .01, .07, heatPad); const s = mesh(new T.PlaneGeometry(.04, .015), new T.MeshBasicMaterial({ map: ctrlT, toneMapped: false }), .12, .0205, .07, heatPad); s.rotation.x = -Math.PI / 2; }
+
+// Resiners-style smart resin warmer (mint, rounded): the A and B bottles sit in it at 35°C
+const warm = new T.Group(); warm.position.set(-.46, benchTop, .08); scene.add(warm);
+{ const mint = std('#9fe5c8', { roughness: .4 }); for (const [x, z, w, d] of [[0, -.066, .24, .012], [0, .066, .24, .012], [-.114, 0, .012, .14], [.114, 0, .012, .14]]) rbox(w, .07, d, .005, mint, x, .035, z, warm);
+  box(.23, .01, .13, mint, 0, .005, 0, warm); const pc = cv(256, 64), pg = pc.getContext('2d'); pg.fillStyle = '#e9fff6'; pg.fillRect(0, 0, 256, 64); pg.fillStyle = '#21122f'; pg.font = '700 34px "Zen Maru Gothic",sans-serif'; pg.textAlign = 'center'; pg.fillText('35°C  ♨', 128, 44);
+  mesh(new T.PlaneGeometry(.09, .022), new T.MeshBasicMaterial({ map: ctex(pc), toneMapped: false }), 0, .045, .0725, warm); }
+
+// Resiners-style dual-head resin mixer (mint)
+const mixer = new T.Group(); scene.add(mixer); const mixerHome = new T.Vector3(-.1, benchTop + .02, .16);
+{ const mint = std('#8fe0c4', { roughness: .35 }); mesh(new T.CapsuleGeometry(.017, .08, 6, 16), mint, 0, .1, 0, mixer); mesh(new T.CylinderGeometry(.006, .006, .004, 12), std('#ffffff'), 0, .125, .017, mixer).rotation.x = Math.PI / 2;
+  mixer.userData.heads = []; for (const s of [-1, 1]) { const h = new T.Group(); h.position.set(s * .008, .055, 0); mixer.add(h); mesh(new T.CylinderGeometry(.0018, .0018, .07, 8), zinc, 0, -.035, 0, h);
+    for (let k = 0; k < 2; k++) mesh(new T.BoxGeometry(.012, .008, .0012), zinc, 0, -.066, 0, h).rotation.y = k * Math.PI / 2; mixer.userData.heads.push(h); } }
+mixer.position.copy(mixerHome); mixer.rotation.z = Math.PI / 2;
 
 /* ---------- the finished keycap (built at demold) ---------- */
 function capGeometry(w = .058, h = .036) {
@@ -390,23 +493,28 @@ function controls(list) { const box = $('ctl'); box.textContent = ''; for (const
   box.append(b); } }
 
 function go(step) { S.step = step;
-  if (step === 'A') { setSteps(0); focusOn(new T.Vector3(-.16, .9, -.18)); say('Mix first. Hold to pour Part A into the cup, up to the A line.'); controls([{ label: 'Hold to pour Part A', hold: 'A', go: true }]); meter(S.volA / .5); }
-  if (step === 'B') { setSteps(0); say('Now Part B, up to the B line. Equal parts (◕ᴗ◕)'); controls([{ label: 'Hold to pour Part B', hold: 'B', go: true }]); meter(S.volB / .5); }
-  if (step === 'stir') { setSteps(0); focusOn(new T.Vector3(-.2, .82, .04), new T.Vector3(-.12, 1.02, .34)); stick.visible = true; say('Stir until the streaks disappear. Draw slow circles over the cup, or hold Stir.'); controls([{ label: 'Hold to stir', hold: 'stir', go: true }]); meter(S.mixed); }
-  if (step === 'color') { setSteps(1); stick.visible = false; focusOn(new T.Vector3(-.12, .8, -.2), new T.Vector3(-.05, 1.08, .34)); say('Pick three micas. They’ll marble as you pour ✧'); renderJars(); meter(null); }
-  if (step === 'pour') { setSteps(2); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Hold to pour. Go slow and let it level itself.'); controls([{ label: 'Hold to pour', hold: 'pour', go: true }]); meter(S.fill); }
-  if (step === 'bubbles') { setSteps(2); say('Bubbles! Hold the torch over the mold to pop them (ง •̀_•́)ง'); controls([{ label: 'Hold the torch', hold: 'torch', go: true }, { label: 'Skip', on: () => go('cure') }]); meter(null); }
-  if (step === 'cure') { setSteps(3); say('Under the UV lamp it goes. Fast-forwarding the cure…'); controls([{ label: 'Cure', go: true, on: startCure }]); }
-  if (step === 'demold') { setSteps(4); say('Cured. Flex the silicone to pop it out.'); controls([{ label: 'Demold', go: true, on: () => { S.demolding = true; controls([]); tick(300, .2, .2); } }]); }
-  if (step === 'reveal') { setSteps(4); say('ฅ^•ﻌ•^ฅ  Look at that. Name your colorway.'); controls([{ input: 'capName', placeholder: 'Name it' }, { label: 'Put it on the keyboard', go: true, on: toKeyboard }, { label: 'Turn it over', on: () => { S.flip = !S.flip; } }, { label: 'Pour again', on: reset }]); }
+  if (step === 'A') { setSteps(0); focusOn(new T.Vector3(-.3, .86, -.06)); say('Your resin’s been in the warmer at 35°C so it pours thin and lets go of air. Hold to pour Part A to the A line.'); controls([{ label: 'Hold to pour Part A', hold: 'A', go: true }]); meter(S.volA / .5); }
+  if (step === 'B') { setSteps(0); say('Now Part B to the B line. Equal parts by volume (◕ᴗ◕)'); controls([{ label: 'Hold to pour Part B', hold: 'B', go: true }]); meter(S.volB / .5); }
+  if (step === 'stir') { setSteps(0); focusOn(new T.Vector3(-.2, .82, .04), new T.Vector3(-.12, 1.02, .34)); say('Run the mixer slow until the streaks are gone. You can also draw circles over the cup.'); controls([{ label: 'Hold to run the mixer', hold: 'stir', go: true }]); meter(S.mixed); }
+  if (step === 'color') { setSteps(1); focusOn(new T.Vector3(-.12, .8, -.2), new T.Vector3(-.05, 1.08, .34)); say('Pick three: chameleon micas, holo glitter. They’ll marble as you pour ✧'); renderJars(); meter(null); }
+  if (step === 'degas') { setSteps(2); S.dg = 'load'; S.dgT = 0; S.warned = false; S.vac = 0; S.air = 1; S.foamH = 0; focusOn(new T.Vector3(VAC.x, .9, VAC.z), new T.Vector3(VAC.x + .16, 1.13, VAC.z + .42));
+    say('Into your vac chamber. Lid on, clamps down…'); controls([]); meter(null); }
+  if (step === 'pour') { setSteps(3); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Degassed. The mold’s been warming on the heat pad so it fills every corner. Hold to pour.'); controls([{ label: 'Hold to pour', hold: 'pour', go: true }]); meter(S.fill); }
+  if (step === 'pressure') { setSteps(4); S.pp = 'load'; S.ppT = 0; S.psi = 0; focusOn(new T.Vector3(PP.x, .92, PP.z), new T.Vector3(PP.x - .18, 1.14, PP.z + .44)); say('Straight into the pressure pot while it’s still liquid.'); controls([]); meter(null); }
+  if (step === 'demold') { setSteps(5); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Cured clear under pressure. Flex the silicone to pop it out.'); controls([{ label: 'Demold', go: true, on: () => { S.demolding = true; controls([]); tick(300, .2, .2); } }]); }
+  if (step === 'reveal') { setSteps(5); say('ฅ^•ﻌ•^ฅ  Not one bubble. Name your colorway.'); controls([{ input: 'capName', placeholder: 'Name it' }, { label: 'Put it on the keyboard', go: true, on: toKeyboard }, { label: 'Turn it over', on: () => { S.flip = !S.flip; } }, { label: 'Pour again', on: reset }]); }
 }
 function renderJars() { const list = MICA.map((_, i) => ({ jar: i, on: () => pickJar(i) }));
-  list.push({ label: S.picks.length < 3 ? `Pick ${3 - S.picks.length} more` : 'Pour →', go: true, disabled: S.picks.length < 3, on: () => go('pour') }); controls(list); }
+  list.push({ label: S.picks.length < 3 ? `Pick ${3 - S.picks.length} more` : 'Degas →', go: true, disabled: S.picks.length < 3, on: () => go('degas') }); controls(list); }
 function pickJar(i) { if (S.step !== 'color') return; const k = S.picks.indexOf(i); if (k >= 0) S.picks.splice(k, 1); else if (S.picks.length < 3) { S.picks.push(i); S.jarHop = { i, t: 0 }; tick(660 + i * 60, .12); }
   drawSwirl(); renderJars(); }
+function bleed() { if (S.step !== 'degas' || S.dg !== 'pump') return; S.vac = Math.max(0, S.vac - .3); hiss(.35); say('Psst. A little air in knocks the foam back down.'); }
+function hiss(d = .3) { const A = sound.ctx; if (!A || !sound.on) return; const n = A.createBufferSource(), len = A.sampleRate * d, b = A.createBuffer(1, len, A.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / len); n.buffer = b; const f = A.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; const g = A.createGain(); g.gain.value = .18; n.connect(f).connect(g).connect(A.destination); n.start(); }
 function onTap(what) {
   if (what === 'cat') { S.catHop = 0; tick(1200, .06, .08); setTimeout(() => tick(1500, .06, .08), 90); say(['ฅ^•ﻌ•^ฅ mrrp.', 'The lab cat approves of your pour.', 'Don’t let her sit in the mold.'][Math.floor(Math.random() * 3)]); return; }
   if (what === 'tv') { audio(); toggleTV(); return; }
+  if (what === 'bleed') { audio(); bleed(); return; }
   if (what?.startsWith('jar')) { pickJar(+what.slice(3)); return; }
 }
 
@@ -463,48 +571,78 @@ function update(dt, t) {
   // the liquid level in the cup
   const vol = clamp(S.volA + S.volB - S.poured), h = Math.max(.0005, vol * CUP.h * .78);
   liquid.scale.y = h; liquid.position.y = h / 2 + .001; liquid.visible = vol > .002 && Math.abs(cup.rotation.z) < .7;
-  if (S.step === 'stir' && S.holding === 'stir') stirBy(dt * 7);
-  stick.rotation.y = S.stirAngle * 1.3; stick.position.set(Math.cos(S.stirAngle) * .01, 0, Math.sin(S.stirAngle) * .01);
+  const mixing = S.step === 'stir' && S.holding === 'stir'; if (mixing) stirBy(dt * 7);
+  const mixT = S.step === 'stir' ? tmpV.set(cup.position.x + Math.cos(S.stirAngle * .4) * .008, cup.position.y + .05, cup.position.z + Math.sin(S.stirAngle * .4) * .008) : mixerHome;
+  mixer.position.lerp(mixT, 1 - Math.exp(-dt * 6)); mixer.rotation.z = lerp(mixer.rotation.z, S.step === 'stir' ? 0 : Math.PI / 2, 1 - Math.exp(-dt * 6));
+  mixer.userData.heads.forEach((h, i) => { if (mixing) h.rotation.y += dt * 40 * (i ? -1 : 1); }); if (S.step === 'stir') pourSound(mixing ? .4 : 0);
+  // degassing in her vac chamber: lid off, cup in, lid on; pull vacuum and the air comes out as a rising foam that breaks
+  S.dgT = (S.dgT || 0) + dt; let cupT = cupHome;
+  if (S.step === 'degas') {
+    if (S.dg === 'load') { cupT = tmpV2.set(VAC.x, benchTop + (S.dgT < .9 ? VAC.h + .13 : .012), VAC.z);
+      if (S.dgT > 2.2) { S.dg = 'pump'; say('Hold to pull vacuum. Watch the foam, and crack the bleed valve if it climbs too high.'); controls([{ label: 'Hold to pull vacuum', hold: 'pump', go: true }, { label: 'Crack the bleed valve', on: bleed }]); } }
+    else if (S.dg === 'pump' || S.dg === 'broke') { cupT = tmpV2.set(VAC.x, benchTop + .012, VAC.z); const pumping = S.dg === 'pump' && S.holding === 'pump';
+      if (pumping) S.vac = clamp(S.vac + dt * .32); pump.position.x = -.88 + (pumping ? (Math.random() - .5) * .002 : 0); pourSound(pumping ? .55 : 0);
+      const pull = clamp((S.vac - .35) / .65); if (pull > 0) S.air = Math.max(0, S.air - dt * pull * .16);
+      S.foamH = lerp(S.foamH, pull * Math.min(1, S.air * 1.6) * 1.75, 1 - Math.exp(-dt * 2.5));
+      if (S.dg === 'pump') { if (S.foamH > 1.45 && !S.warned) { S.warned = true; say('Whoa, it’s climbing! Crack the bleed valve before it spills.'); }
+        if (S.foamH > 1.68) { S.vac -= .25; hiss(.3); say('It almost spilled, so a little air went in. Keep going, slower.'); }
+        if (S.air < .06 && S.foamH < .15) { S.dg = 'broke'; S.holding = null; pourSound(0); tick(990, .2); say('It broke! The foam collapsed and the resin’s clear. Vent the chamber.');
+          controls([{ label: 'Vent', go: true, on: () => { S.dg = 'vent'; hiss(.9); controls([]); } }]); } } }
+    else if (S.dg === 'vent') { cupT = tmpV2.set(VAC.x, benchTop + .012, VAC.z); S.vac = Math.max(0, S.vac - dt * 1.2); if (S.vac === 0) { S.dg = 'out'; S.dgT = 0; } }
+    else if (S.dg === 'out') { cupT = S.dgT < .9 ? tmpV2.set(VAC.x, benchTop + VAC.h + .13, VAC.z) : cupHome; if (S.dgT > 2) go('pour'); } }
+  vacLid.userData.k = lerp(vacLid.userData.k || 0, S.step === 'degas' && ((S.dg === 'load' && S.dgT < 1.6) || (S.dg === 'out' && S.dgT < 1.5)) ? 1 : 0, 1 - Math.exp(-dt * 5));
+  vacLid.position.set(0, VAC.h + vacLid.userData.k * .16, -vacLid.userData.k * .05); vacLid.rotation.x = -vacLid.userData.k * .5; vacGauge.set((S.vac || 0) * .97, dt);
+  lever.rotation.y = S.step === 'degas' && S.dg === 'pump' ? 0 : 1.2;
+  // foam in the cup
+  { const lt = Math.max(.0005, clamp(S.volA + S.volB - S.poured) * CUP.h * .78), fh = (S.foamH || 0) * CUP.h * .7; foam.visible = fh > .001 && Math.abs(cup.rotation.z) < .5;
+    foam.position.y = lt * .7; foamCol.scale.y = Math.max(.0001, fh); foamCol.position.y = fh / 2; foamTop.position.y = fh; foamTop.scale.y = .45 + Math.sin(t * 7) * .04; foamTex.offset.y -= dt * .05; foamTex.offset.x += dt * .01; }
+  if (S.step === 'degas') { liqMat.roughness = lerp(.04, .38, S.air); }
   // jars hop when picked; picked jars glow a little
   jars.forEach((j, i) => { const picked = S.picks.includes(i); j.g.position.y = lerp(j.g.position.y, benchTop + (picked ? .012 : 0), 1 - Math.exp(-dt * 10)); });
   // pouring the cup into the mold
   const pouring = S.step === 'pour' && S.holding === 'pour';
-  const cupTarget = S.step === 'pour' ? tmpV.set(MOLD.x - .085, benchTop + .125, MOLD.z) : cupHome;
+  const cupTarget = S.step === 'pour' ? tmpV.set(MOLD.x - .085, benchTop + .125, MOLD.z) : (S.step === 'degas' ? cupT : cupHome);
   cup.position.lerp(cupTarget, 1 - Math.exp(-dt * 4));
   cup.rotation.z = lerp(cup.rotation.z, pouring ? -1.45 - S.poured * .5 : (S.step === 'pour' ? -.5 : 0), 1 - Math.exp(-dt * 4.5));
   if (S.step === 'pour') {
     const flowing = pouring && cup.rotation.z < -1.2 && S.poured < .99;
     if (flowing) { const rate = .16; S.poured = clamp(S.poured + dt * rate); S.fill = S.poured;
       S.impact.set(.5 + Math.sin(t * 1.3) * .2 + Math.sin(t * 3.1) * .04, .5 + Math.cos(t * .9) * .18 + Math.cos(t * 2.3) * .04);
-      const lip = cup.localToWorld(new T.Vector3(CUP.r, CUP.h, 0)), surfY = benchTop + floorY + S.fill * MOLD.depth * .97;
+      const lip = cup.localToWorld(new T.Vector3(CUP.r, CUP.h, 0)), surfY = mold.position.y + floorY + S.fill * MOLD.depth * .97;
       const land = tmpV2.set(MOLD.x + (S.impact.x - .5) * MOLD.cav, surfY, MOLD.z + (S.impact.y - .5) * MOLD.cav);
       setStream(lip, land, .0058, t); mound.visible = true; mound.position.copy(land); mound.scale.set(.006, .0025, .006);
       const c = S.picks.length ? MICA[S.picks[Math.floor(S.colorClock / .55) % S.picks.length]][1] : '#fff'; streamMat.color.set(c); streamMat.attenuationColor = new T.Color(c);
       pourSound(.9);
-      if (Math.random() < dt * 22 && bubbles.length < BUB) bubbles.push({ x: (S.impact.x - .5) * MOLD.cav * .9 + (Math.random() - .5) * .01, z: (S.impact.y - .5) * MOLD.cav * .9 + (Math.random() - .5) * .01, y: floorY + .002, r: .0011 + Math.random() * .0022, pop: 0, rise: .002 + Math.random() * .004 });
+      if (Math.random() < dt * 9 && bubbles.length < BUB) bubbles.push({ x: (S.impact.x - .5) * MOLD.cav * .9 + (Math.random() - .5) * .01, z: (S.impact.y - .5) * MOLD.cav * .9 + (Math.random() - .5) * .01, y: floorY + .002, r: .0011 + Math.random() * .0022, pop: 0, rise: .002 + Math.random() * .004 });
     } else { stream.visible = false; mound.visible = false; pourSound(0); }
     marble(dt, flowing); meter(S.fill);
-    if (S.poured >= .99 && !pouring) { stream.visible = mound.visible = false; go('bubbles'); }
-  } else if (S.step === 'bubbles' || S.step === 'cure') marble(dt, false);
+    if (S.poured >= .99 && !pouring) { stream.visible = mound.visible = false; go('pressure'); }
+  } else if (S.step === 'pressure' && S.pp === 'load') marble(dt, false);
   // the resin surface rises; once covered, a glossy body fills the cavity
   const surfY = floorY + .0005 + S.fill * MOLD.depth * .97; surf.position.y = surfY; body.visible = S.fill > .03;
   if (body.visible) { body.scale.y = surfY - floorY - .0008; body.position.y = floorY + body.scale.y / 2; }
-  // bubbles rise to the surface and wait to be popped
-  const torching = S.step === 'bubbles' && S.holding === 'torch';
-  torch.position.lerp(torching ? tmpV.set(MOLD.x + .02, benchTop + .1, MOLD.z + .02) : torchHome, 1 - Math.exp(-dt * 6));
-  torch.rotation.z = lerp(torch.rotation.z, torching ? 2.6 : 0, 1 - Math.exp(-dt * 6)); flame.visible = torching; flame.scale.setScalar(.9 + Math.random() * .25);
-  let left = 0;
-  bubbles.forEach((b, i) => { b.y = Math.min(surfY + b.r * .15, b.y + b.rise * dt * 3); if (torching && b.y >= surfY - b.r * .5 && Math.random() < dt * 4) b.pop = 1;
-    if (b.pop) b.r *= Math.pow(.02, dt * 3); if (b.r > .0002) left++;
-    dummy.position.set(b.x, b.y, b.z); dummy.scale.setScalar(Math.max(0, b.r)); dummy.updateMatrix(); bubbleMesh.setMatrixAt(i, dummy.matrix); });
+  // bubbles drift up; under pressure they're squeezed smaller and smaller until you can't see them
+  const squeeze = Math.pow(1 - clamp(S.psi || 0) * .97, 3);
+  bubbles.forEach((b, i) => { b.y = Math.min(surfY - b.r * .2, b.y + b.rise * dt * 1.5); dummy.position.set(b.x, b.y, b.z); dummy.scale.setScalar(b.r * squeeze); dummy.updateMatrix(); bubbleMesh.setMatrixAt(i, dummy.matrix); });
   bubbleMesh.count = bubbles.length; bubbleMesh.instanceMatrix.needsUpdate = true;
-  if (S.step === 'bubbles' && torching) { pourSound(.35); if (left === 0) { pourSound(0); tick(1100, .12); go('cure'); } } else if (S.step === 'bubbles') pourSound(0);
-  // the UV cure, sped up: the lamp swings over, the resin glazes and its colours deepen
-  if (S.curing) { S.cure = clamp(S.cure + dt / 3.4); const k = ease(S.cure);
-    uvHead.position.set(lerp(.2, .2, k), lerp(.29, .22, k), .14); uvLight.intensity = Math.sin(Math.min(1, S.cure * 1.1) * Math.PI) * 14 + (S.cure < 1 ? 2 : 0);
-    uvBulb.material.color.set(S.cure < 1 ? '#c59bff' : '#2a1a4a'); surfMat.roughness = lerp(.06, .015, k); surfMat.iridescence = lerp(.35, .75, k); surfMat.clearcoatRoughness = lerp(.04, .005, k);
-    bubbles.forEach(b => { b.pop = 1; });
-    if (S.cure >= 1) { S.curing = false; uvLight.intensity = 0; go('demold'); } }
+  // the pressure pot: lid off, mold in, lid on; air in to 50 psi; cure (time-lapse) on the heat pad; vent; open
+  S.ppT = (S.ppT || 0) + dt; let moldT = moldHome;
+  if (S.step === 'pressure') {
+    if (S.pp === 'load') { moldT = tmpV2.set(PP.x, benchTop + (S.ppT < 1 ? PP.h + .14 : .01), PP.z);
+      if (S.ppT > 2.4) { S.pp = 'air'; say('Lid’s clamped. Hold to bring it up to 50 psi.'); controls([{ label: 'Hold to pressurize', hold: 'air', go: true }]); } }
+    else if (S.pp === 'air' || S.pp === 'set' || S.pp === 'cure' || S.pp === 'done' || S.pp === 'vent') moldT = tmpV2.set(PP.x, benchTop + .01, PP.z);
+    if (S.pp === 'air') { const filling = S.holding === 'air'; if (filling) S.psi = clamp(S.psi + dt * .28, 0, .84); pourSound(filling ? .3 : 0); meter(S.psi / .84);
+      if (S.psi >= .83) { S.pp = 'set'; S.holding = null; pourSound(0); tick(880, .15); meter(null); say('50 psi. Every bubble is squeezed too small to see. Now leave it alone.');
+        controls([{ label: 'Let it cure', go: true, on: () => { S.pp = 'cure'; S.cure = 0; controls([]); } }]); } }
+    if (S.pp === 'cure') { S.cure = clamp(S.cure + dt / 4.2); const k = ease(S.cure); meter(S.cure); say(`Curing at 50 psi, heat pad at 35°C… ${Math.round(S.cure * 24)} h`);
+      surfMat.roughness = lerp(.06, .015, k); surfMat.iridescence = lerp(.35, .75, k); surfMat.clearcoatRoughness = lerp(.04, .005, k);
+      if (S.cure >= 1) { S.pp = 'done'; meter(null); say('24 hours. Vent it before you open the lid.'); controls([{ label: 'Vent and open', go: true, on: () => { S.pp = 'vent'; hiss(1.2); controls([]); } }]); } }
+    if (S.pp === 'vent') { S.psi = Math.max(0, S.psi - dt * .9); if (S.psi === 0) { S.pp = 'out'; S.ppT = 0; } }
+    if (S.pp === 'out') { moldT = S.ppT < 1 ? tmpV2.set(PP.x, benchTop + PP.h + .14, PP.z) : moldHome; if (S.ppT > 2.2) go('demold'); } }
+  if (!S.demolding && S.step !== 'reveal' && S.step !== 'done') mold.position.lerp(moldT, 1 - Math.exp(-dt * 4));
+  ppLid.userData.k = lerp(ppLid.userData.k || 0, S.step === 'pressure' && ((S.pp === 'load' && S.ppT < 1.8) || (S.pp === 'out' && S.ppT < 1.6)) ? 1 : 0, 1 - Math.exp(-dt * 5));
+  ppLid.position.set(0, PP.h + ppLid.userData.k * .17, -ppLid.userData.k * .06); ppLid.rotation.x = -ppLid.userData.k * .55; ppGauge.set((S.psi || 0) * .6, dt);
+  padMat.emissiveIntensity = lerp(padMat.emissiveIntensity, S.step === 'pressure' && S.pp === 'cure' ? .5 : .06, 1 - Math.exp(-dt * 3));
   // demolding: the silicone walls peel outward and the cap rises out, right side up
   if (S.demolding) { S.demold = clamp(S.demold + dt / 1.6); const k = ease(S.demold);
     // the silicone is squeezed, flexes and tips back as the cap pops free
@@ -525,11 +663,12 @@ function update(dt, t) {
   if (S.catHop != null) { S.catHop += dt; cat.position.y = benchTop + Math.max(0, Math.sin(S.catHop * 9)) * .02 * Math.max(0, 1 - S.catHop * 2); if (S.catHop > .6) S.catHop = null; }
   tvScreenMat.uniforms.t.value = t; winMat.uniforms.t.value = t;
 }
-function startCure() { S.curing = true; controls([]); focusOn(new T.Vector3(MOLD.x - .05, .86, MOLD.z), new T.Vector3(MOLD.x + .05, 1.05, MOLD.z + .32)); tick(220, .5, .15); }
 function toKeyboard() { const n = ($('capName')?.value || '').trim() || 'My pour'; S.toKb = { k: 0, from: cap.position.clone() }; say(`“${n}” is on the keyboard now, top left (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧`);
   focusOn(new T.Vector3(.45, .8, .02), new T.Vector3(.3, 1.05, .38)); controls([{ label: 'Pour again', go: true, on: reset }]);
   try { const Q = JSON.parse(localStorage.getItem('kwl-bench-caps') || '[]'); Q.unshift({ name: n, colors: S.picks.map(p => MICA[p][0]), at: Date.now() }); localStorage.setItem('kwl-bench-caps', JSON.stringify(Q.slice(0, 12))); } catch (_) {} }
-function reset() { Object.assign(S, { step: 'A', volA: 0, volB: 0, mixed: 0, picks: [], fill: 0, poured: 0, holding: null, cure: 0, demold: 0, colorClock: 0, curing: false, demolding: false, toKb: null, flip: false, stirAngle: 0 });
+function reset() { Object.assign(S, { step: 'A', volA: 0, volB: 0, mixed: 0, picks: [], fill: 0, poured: 0, holding: null, cure: 0, demold: 0, colorClock: 0, curing: false, demolding: false, toKb: null, flip: false, stirAngle: 0,
+    dg: null, dgT: 0, vac: 0, air: 1, foamH: 0, warned: false, pp: null, ppT: 0, psi: 0, lastImp: null });
+  mold.position.copy(moldHome);
   bubbles.length = 0; marbG.clearRect(0, 0, MARB, MARB); marbT.needsUpdate = true; surf.visible = true; bubbleMesh.visible = true; surfMat.roughness = .06; surfMat.iridescence = .35;
   moldBody.scale.set(1, 1, 1); moldBody.rotation.set(0, 0, 0); moldBody.position.set(0, 0, 0); if (cap) { scene.remove(cap); cap = null; } escKey.visible = true; cup.rotation.z = 0; stick.visible = false;
   S.swirlDir = Math.random() < .5 ? 1 : -1; drawSwirl(); go('A'); }
@@ -546,7 +685,7 @@ function frame() { const dt = Math.min(.05, clock.getDelta()) * SPEED; t += dt;
   cam.position.copy(look.eye); cam.position.y += breathe; cam.lookAt(look.focus);
   cam.rotateY(look.yaw); cam.rotateX(look.pitch);
   composer.render(); requestAnimationFrame(frame); }
-S.swirlDir = 1; drawSwirl(); go('A'); say('You’re at KT’s bench (っ˘ω˘ς) Mix first: hold to pour Part A.'); frame();
+S.swirlDir = 1; drawSwirl(); go('A'); say('You’re at KT’s bench (っ˘ω˘ς) Your resin’s warming at 35°C. Hold to pour Part A.'); frame();
 window.__bench = { S, go, look, cam };
 </script>
 <a class="kwl-home" href="../../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
