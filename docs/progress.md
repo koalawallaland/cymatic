@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-07 · Lab room: a new pink neon "✦ 3D BENCH ✦ · JUST RENOVATED" with a 改裝 RENO tape tag sits in the wall's center slot on wide screens (replacing the cat sign there) and stutters on like it was just wired, then buzzes now and then (steady when reduced motion is on). Phones get a matching neon "3D bench RENO" pill in the top nav. Both open `lab/bench/`.
 - 2026-12-07 · `lab/bench/`: temperatures in Fahrenheit (warmer and heat pad at 95°F) at KT's request.
 - 2026-12-07 · `lab/bench/` mold picker now credits the KeyKollectiv designs to KT & Joey.
 - 2026-12-07 · `lab/bench/`: gear now matches KT's real kit — square acrylic vac chamber with orange lid, tee gauge and red valves; Resiners-style warmer with A/B bottles; dual-head mixer stand. New mold picker at the Color step with KT's KeyKollectiv designs: Marble, Flubburt (rubber, from her Jan 2017 post), Paw sky/sakura, Seed face, Dragonfruit, Custard, Bean, Daisy (pressed flower in clear) and Egg (fried egg in clear, a cap she always wanted to make). Each recolors the silicone mold; embeds show in the cavity before the pour.
