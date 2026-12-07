@@ -404,7 +404,7 @@ const foamTop = mesh(new T.SphereGeometry(CUP.r * .95, 36, 12, 0, Math.PI * 2, 0
 
 // KT's pressure pot: a shiny galvanized pail with a base band (stamped ASME plate), pink lid and pink rim gasket,
 // drop-forged swing clamps on welded lugs (cotter pins, wing T-screws), stickers, psi gauge, air line to the compressor
-const PP = { x: .64, z: -.3, r: .112, h: .2 };
+const PP = { x: .4, z: -.4, r: .112, h: .2 };
 const pp = new T.Group(); pp.position.set(PP.x, benchTop, PP.z); scene.add(pp);
 const shiny = std('#f1f3f5', { metalness: .72, roughness: .2, envMapIntensity: 3.2, side: T.DoubleSide });
 const pinkLid = phys({ color: '#f2799e', roughness: .5, sheen: .5, sheenColor: new T.Color('#ffd1e0') });
@@ -527,7 +527,7 @@ function controls(list) { const box = $('ctl'); box.textContent = ''; for (const
   box.append(b); } }
 
 function go(step) { S.step = step;
-  if (step === 'A') { setSteps(0); focusOn(new T.Vector3(-.3, .86, -.06)); say('Your resin’s been in the warmer at 35°C so it pours thin and lets go of air. Hold to pour Part A to the A line.'); controls([{ label: 'Hold to pour Part A', hold: 'A', go: true }]); meter(S.volA / .5); }
+  if (step === 'A') { setSteps(0); focusOn(new T.Vector3(-.05, .88, -.2)); say('Your resin’s been in the warmer at 35°C so it pours thin and lets go of air. Hold to pour Part A to the A line.'); controls([{ label: 'Hold to pour Part A', hold: 'A', go: true }]); meter(S.volA / .5); }
   if (step === 'B') { setSteps(0); say('Now Part B to the B line. Equal parts by volume (◕ᴗ◕)'); controls([{ label: 'Hold to pour Part B', hold: 'B', go: true }]); meter(S.volB / .5); }
   if (step === 'stir') { setSteps(0); focusOn(new T.Vector3(-.2, .82, .04), new T.Vector3(-.12, 1.02, .34)); say('Run the mixer slow until the streaks are gone. You can also draw circles over the cup.'); controls([{ label: 'Hold to run the mixer', hold: 'stir', go: true }]); meter(S.mixed); }
   if (step === 'color') { setSteps(1); focusOn(new T.Vector3(-.12, .8, -.2), new T.Vector3(-.05, 1.08, .34)); say('Pick three: chameleon micas, holo glitter. They’ll marble as you pour ✧'); renderJars(); meter(null); }
