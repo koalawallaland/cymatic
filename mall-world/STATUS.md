@@ -1,5 +1,9 @@
 # Mall World: status and ownership
 
+## Lantern Lane · Eyes Above relay
+- One fictional neighborhood circuit, not a city grid unlock. After the condo has backup power and the scout is fitted, open Eyes Above at the west window. Steer the scout over the dark street, compare radio bands, scan the relay, and land on the balcony. The shared battery cannot serve both the empty sign and the homes; shed the sign to restore the residential circuit. One window lights in the balcony view and on the street. The result saves separately.
+- Separate, replayable `lantern-lane-preview.html` starts after the outage, ready for takeoff. It uses the same flight, load-balancing puzzle, and isometric balcony view without reading or changing saves. The public 8-bit teaser and full-build access gate retain their existing behavior.
+
 Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 

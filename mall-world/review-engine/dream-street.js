@@ -12,7 +12,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
 const shadeHex = (hex, k) => { const c = new T.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); };
 
-export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day', getDusk = () => false }) {
+export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day', getDusk = () => false, getLanternRestored = () => false }) {
   const shade = !mobile && !!renderer?.shadowMap.enabled, R = rng(7), root = new T.Group(); scene.add(root);
   const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
@@ -90,7 +90,8 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   }));
   const streak = (colour) => tex(canvas(16, 128, (g) => { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, colour); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = .9; g.fillRect(0, 0, 16, 128); }));
   const additive = (map, opacity = 1) => new T.MeshBasicMaterial({ map, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
-  let neonN = 0;
+  let neonN = 0, lanternWindow;
+  const lanternGlass = new T.MeshBasicMaterial({color:'#ffcb80',toneMapped:false});
   function addNeon(g, text, w, far) {
     const c = NEON[neonN++ % 3], face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), additive(glowTex(text, c)));
     face.position.set(w / 2, 3.33, .2); face.visible = false; g.add(face); neon.push(face);
@@ -98,7 +99,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   }
 
   // ---- One building. Local space: facade faces +z at z = 0, x runs 0..w. ----
-  function building({ x, w, floors, wall, trim = '#efe7da', sign, signBg = '#2b3a34', signFg = '#f1e6cf', awning, fireEscape, home, far }) {
+  function building({ x, w, floors, wall, trim = '#efe7da', sign, signBg = '#2b3a34', signFg = '#f1e6cf', awning, fireEscape, home, far, lantern }) {
     const g = new T.Group(), G = 3.8, F = 3.1, H = G + (floors - 1) * F + .7, tm = M({ color: trim }), dark = M({ color: shadeHex(trim, -.45) });
     slab(g, w, H, wall, w / 2, H / 2, 0); box(g, w, H, 7, M({ color: '#8d8377' }), w / 2, H / 2, -3.52);                   // facade + body
     const dirt = new T.Mesh(new T.PlaneGeometry(w, 1.4), grime); dirt.position.set(w / 2, .7, .012); g.add(dirt);                 // soot where wall meets sidewalk
@@ -106,7 +107,9 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     const n = Math.max(1, Math.floor((w - 1) / 2.3)), gap = w / n;
     for (let f = 1; f < floors; f++) for (let i = 0; i < n; i++) {                                                               // upper windows
       const cx = gap * (i + .5), cy = G + (f - 1) * F + 1.75;
-      box(g, 1.2, 1.7, .04, R() < .22 ? mats.glassLit : mats.glass, cx, cy, .02);
+      const glass=R()<.22?mats.glassLit:mats.glass;
+      if(lantern&&f===1&&i===1)lanternWindow=box(g,1.2,1.7,.04,mats.glass,cx,cy,.02);
+      else box(g,1.2,1.7,.04,glass,cx,cy,.02);
       for (const sx of [-1, 1]) box(g, .09, 1.88, .14, tm, cx + sx * .645, cy, .07); box(g, 1.38, .09, .14, tm, cx, cy + .9, .07); box(g, 1.2, .05, .1, tm, cx, cy, .06);
       box(g, 1.5, .09, .24, mats.stone, cx, cy - .9, .12); if (wall.startsWith('brick')) box(g, 1.5, .22, .08, mats.stone, cx, cy + 1.06, .04);
     }
@@ -147,7 +150,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     { x: X0, w: 11, floors: 4, wall: 'brickDark', sign: 'HARDWARE', signBg: '#23302a', fireEscape: true },
     { x: 858, w: 8, floors: 2, wall: 'stuccoWhite', sign: 'BOOKS', signBg: '#6a2f3a', awning: '#6a2f3a' },
     { x: 866, w: 10, floors: 3, wall: 'brickRed', sign: 'KEYS · LOCKS', signBg: '#2a2a2e', fireEscape: true },
-    { x: 876, w: 8, floors: 3, wall: 'stuccoCream', sign: 'DELI', signBg: '#31563a', awning: '#31563a' },
+    { x: 876, w: 8, floors: 3, wall: 'stuccoCream', sign: 'DELI', lantern:true, signBg: '#31563a', awning: '#31563a' },
     { x: 884, w: 9, floors: 2, wall: 'brickTan', sign: 'RECORDS', signBg: '#43305c' },
   ];
   const shops = [], houses = [];   // shops: the remembered and dusk street. houses: KT's real street (her footage, 3 Dec 2026)
@@ -299,10 +302,12 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     mats.glassLit.emissiveIntensity = on ? 1.1 : .55; for (const b of bulbs) { b.material.emissive.copy(on ? bulbDusk : bulbDay); b.material.emissiveIntensity = on ? 2.4 : 0; }
   }
   return {
+    get lanternLit(){return lanternWindow?.material===lanternGlass;},
     get dusk() { return !!wasDusk; }, get real() { return !!realShown; },
     playerCar,
     update(dt, time, amount, active, quiet) {
       const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;
+      if(lanternWindow)lanternWindow.material=getPhase()==='limbo'&&getLanternRestored()?lanternGlass:mats.glass;
       const real = getPhase() !== 'limbo' && !getDusk(); if (real !== realShown) showReal(real);   // the real street by day; the shop block is how it is remembered
       dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; lamp.intensity = 0; if (wasDusk) setDusk(false); return; }
       if (d !== wasDusk) setDusk(d);

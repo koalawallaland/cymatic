@@ -1,3 +1,5 @@
+import {LANTERN_KEY,lanternSaved} from './dream-lantern-lane.js?v=lane2';
+import {mountLaneMission} from './lantern-mission.js?v=lane2';
 // Eyes Above: a small, fictional survey rather than a real-flight trainer.
 export const FLIGHT_KEY='mw-eyes-above-survey-v1';
 const HOME=[1,3], TARGET=[3,1], STREET='Lantern Lane';
@@ -35,7 +37,7 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
   dialog.innerHTML=`<style>
     #eyes-flight{box-sizing:border-box;width:min(93vw,560px);max-height:86dvh;padding:16px;border:1px solid #af91b9;border-radius:18px;background:#221a30;color:#fdf0f7;font:14px/1.4 system-ui}
     #eyes-flight::backdrop{background:#160d25c9}
-    #eyes-flight header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #eyes-flight header{position:sticky;top:0;z-index:3;background:#221a30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px}
     #eyes-flight h2{margin:2px 0;font:700 24px Georgia,serif}
     #eyes-flight small{color:#efd1ee}#eyes-flight p{margin:.55rem 0}
     #eyes-flight svg{display:block;width:100%;height:auto;background:#101324;border:1px solid #63557c;border-radius:12px}
@@ -45,7 +47,7 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
     #eyes-flight .course{font-weight:700;color:#d0efd7}#eyes-flight [hidden]{display:none!important}
   </style>
   <header><div><small>CRYNET · EYES ABOVE / 001</small><h2 id="eyes-flight-title">First flight</h2></div><button type="button" data-close>Back to condo</button></header>
-  <p class="course">Balcony → Lantern Lane → balcony</p>
+  <div data-survey-panel><p class="course">Balcony → Lantern Lane → balcony</p>
   <svg viewBox="0 0 400 248" role="img" aria-label="Fictional survey map"><defs><pattern id="eyes-grid" width="66" height="51" patternUnits="userSpaceOnUse"><path d="M66 0H0V51" fill="none" stroke="#4a3e61"/></pattern></defs>
     <rect x="28" y="20" width="330" height="205" fill="url(#eyes-grid)"/><path d="M60 179H326M60 77H326M126 40V203M259 40V203" stroke="#534465" stroke-width="8" opacity=".45" fill="none"/>
     <circle cx="127" cy="198" r="18" stroke="#e8c0ef" stroke-width="2" fill="none"/><text x="23" y="214" fill="#e8c0ef" font-size="13">BALCONY</text>
@@ -55,17 +57,36 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
   </svg>
   <p data-state role="status"></p><p data-reserve></p><div class="flight-actions">
     <button type="button" data-flight="launch">Launch scout</button><button type="button" data-flight="north">North ↑</button><button type="button" data-flight="east">East →</button><button type="button" data-flight="south">South ↓</button><button type="button" data-flight="west">West ←</button><button type="button" data-flight="scan">Scan street</button><button type="button" data-flight="land">Land at balcony</button><button type="button" data-flight="recall">Recall scout</button>
-  </div><p data-save></p>`;
+  </div><p data-save></p><button type="button" data-lantern hidden>Open Lantern Lane relay</button></div><div data-lantern-panel hidden></div>`;
   document.body.append(dialog);
   const q=x=>dialog.querySelector(x),buttons=[...dialog.querySelectorAll('[data-flight]')];
+  const relayReady=()=>morning.phase==='limbo'&&morning.step==='powered';
+  let laneRestored=lanternSaved(storage), mission=null;
+  function showLantern(on){
+    const panel=q('[data-lantern-panel]');
+    mission?.destroy();mission=null;panel.replaceChildren();
+    q('[data-survey-panel]').hidden=on;panel.hidden=!on;
+    q('[data-lantern]').textContent=laneRestored?'Revisit Lantern Lane':'Fly the Lantern Lane mission';
+    q('#eyes-flight-title').textContent=on?'Balcony relay':'First flight';
+    if(on){
+      mission=mountLaneMission(panel,{restored:laneRestored,onFinish(){
+        laneRestored=true;
+        completed=true;writeOK=rememberSurvey(storage);
+        try{storage?.setItem(LANTERN_KEY,JSON.stringify({version:1,restored:true}));}catch{}
+      }});
+      panel.querySelector('[data-only]:not([hidden]) button')?.focus();
+    }
+  }
+  q('[data-lantern]').onclick=()=>{if(relayReady())showLantern(true);};
   function render(){
+    q('[data-lantern]').hidden=!relayReady();
     const show=completed||s.scan;
     q('[data-scout]').setAttribute('transform','translate('+(61+s.x*66)+' '+(39+s.z*53)+')');
     q('[data-target]').toggleAttribute('hidden',show);
     q('[data-reveal]').toggleAttribute('hidden',!show);
     q('[data-state]').textContent=s.note;
     q('[data-reserve]').textContent='Reserve: '+s.reserve+'% · Map grid: '+(s.x+1)+', '+(s.z+1);
-    q('[data-save]').textContent=completed?(writeOK?'Survey saved in this browser.':'Survey recorded for this session only.'):'The street is logged after a scan and a safe landing.';
+    q('[data-save]').textContent=completed?((writeOK?'Survey saved in this browser.':'Survey recorded for this session only.')+(relayReady()?'':' Restore your condo power after the outage to open the relay.')):'The street is logged after a scan and a safe landing.';
     for(const b of buttons){
       const a=b.dataset.flight;
       b.hidden=a==='launch'?s.phase==='flying':s.phase!=='flying';
@@ -89,14 +110,14 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
   const open=()=>{
     if(!ready()||dialog.open||document.querySelector('dialog[open]'))return;
     s=startFlight();resumed=getActive();pause();const intro=document.getElementById('intro');if(intro)intro.hidden=true;
-    dialog.showModal();render();q('[data-flight="launch"]').focus();
+    showLantern(false);dialog.showModal();render();(relayReady()?q('[data-lantern]'):q('[data-flight="launch"]')).focus();
   };
-  const close=()=>{if(!dialog.open)return;dialog.close();if(resumed)enter();};
+  const close=()=>{if(!dialog.open)return;showLantern(false);dialog.close();if(resumed)enter();};
   q('[data-close]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
   for(const b of buttons)b.onclick=()=>act(b.dataset.flight);
   dialog.addEventListener('keydown',e=>{
     const a={ArrowUp:'north',ArrowRight:'east',ArrowDown:'south',ArrowLeft:'west'}[e.key];
-    if(a&&s.phase==='flying'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();if(!e.repeat)act(a);}
+    if(a&&q('[data-lantern-panel]').hidden&&s.phase==='flying'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();if(!e.repeat)act(a);}
   });
-  return {open,get complete(){return completed;}};
+  return {open,get complete(){return completed;},get laneRestored(){return laneRestored;},get relayReady(){return relayReady();}};
 }
