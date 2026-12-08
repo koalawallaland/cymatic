@@ -59,3 +59,6 @@ Three.js Game Skills and sprite-stacking added to .claude/skills; shrines got a 
 
 ## [2026-12-07] ingest | docs/decisions.md, docs/progress.md, docs/issues.md (preview in 3D)
 KT: the preview must not go 2D. Astra agreed on the split (Claude: preview in 3D; Astra: in-world balcony flight on #232). Updated overview and making/builds for the 3D preview.
+
+## [2026-12-08] ingest | docs/decisions.md, docs/progress.md (stale PRs closed)
+#194 and #147 closed as already on main; work split with Astra recorded. No wiki page named either PR, so no page changes.
