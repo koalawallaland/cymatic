@@ -1,3 +1,4 @@
+import {mountAutoWalk} from '../review-engine/auto-walk.js?v=auto1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from './world.js?v=resonance-1';import {Player} from './player.js?v=gentle-1';
 import {mountResonance} from './resonance.js';
@@ -9,13 +10,13 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#191a27');scene.
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const world=new World(scene,1337,renderer.capabilities.getMaxAnisotropy());const player=new Player(camera,renderer.domElement,world);player.attach();
 scene.add(new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8));const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
 if($('recenter'))$('recenter').onclick=()=>{player.pitch=0};
-const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false;
-function pause(){player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,autoWalk=null;
+function pause(){autoWalk?.stop();player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
 function enter(){active=true;$('intro').hidden=true;if(mobile){player.locked=true;$('touch').hidden=false}else {player.lock();setTimeout(()=>{if(active&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
 $('enter').onclick=()=>{enter();$('shift-toggle').hidden=false;};$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active)pause()});
 $('nightmare').onchange=()=>world.setNightmare($('nightmare').checked);
 const positions={atrium:[0,16],toilets:[18,0],hotel:[-20,0],tokyo:[0,-30]};
-function travel(destination){$('destination').value=destination;const p=positions[destination];player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0};
+function travel(destination){autoWalk?.stop();$('destination').value=destination;const p=positions[destination];player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0};
 $('destination').onchange=()=>travel($('destination').value);
 const room=()=>player.pos.z< -24?'tokyo':player.pos.x>16?'toilets':player.pos.x< -16?'hotel':'atrium';
 const resonance=mountResonance({pause,enter,travel,room,unlockStall:()=>world.unlockResonanceStall()});
@@ -58,10 +59,11 @@ look.onpointermove=e=>{if(!looking||looking.id!==e.pointerId)return;player.yaw-=
 look.onpointerup=look.onpointercancel=()=>looking=null;
 addEventListener('blur',()=>{release();looking=null});document.addEventListener('visibilitychange',()=>{if(document.hidden){resonance.pause();pause()}});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+autoWalk=mountAutoWalk({player,canWalk:()=>active&&$('intro').hidden&&!document.querySelector('dialog[open],#late-shift:not([hidden]),#resonance-panel[open]')});
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){player.update(dt);world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);autoWalk.step(dt,undefined,active);if(active){world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 scopeLink.hidden=!scopeNear();
 light.position.copy(camera.position);let zone=player.pos.z< -24?'TOKYO / NIGHT GALLERY':player.pos.x>16?'TOILET WORLD':player.pos.x< -16?'HOTEL LOBBY':'THE ATRIUM';if(zone!==lastZone){$('zone').textContent=zone;lastZone=zone}resonance.update(active);shift.update(active,dt);renderer.render(scene,camera)}animate();
-$('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look. Tap Shift phone for jobs.':'WASD to walk. Mouse to look. Q opens the Shift phone. Escape pauses and releases the mouse.';
+$('enter').disabled=false;$('introText').textContent=mobile?'Drag to walk and look, or tap Auto-walk. Tap Shift phone for jobs.':'WASD to walk. Y toggles auto-walk. Mouse to look. Q opens the Shift phone. Escape pauses and releases the mouse.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});

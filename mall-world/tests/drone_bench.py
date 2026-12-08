@@ -61,11 +61,18 @@ async def main():
         await at(pg,864.3,-1.2,'Open Eyes Above · first flight')
         await use(pg)
         flight = pg.locator('#eyes-flight[open]')
-        await flight.get_by_role('button',name='Launch scout').click()
-        assert await flight.get_by_role('button',name='Scan street').is_disabled()
-        assert await flight.get_by_role('button',name='Land at balcony').is_enabled()
-        for action in ('north','east','north','east','scan','west','south','west','south','land'):
-            await flight.locator(f'[data-flight="{action}"]').click()
+        if os.getenv('AUTO_FLY'):
+            auto=flight.get_by_role('button',name='Auto-fly',exact=True)
+            await auto.click()
+            await flight.get_by_role('button',name='Stop auto-fly',exact=True).click()
+            await auto.click()
+            await flight.get_by_role('button',name='Fly again',exact=True).wait_for()
+        else:
+            await flight.get_by_role('button',name='Launch scout').click()
+            assert await flight.get_by_role('button',name='Scan street').is_disabled()
+            assert await flight.get_by_role('button',name='Land at balcony').is_enabled()
+            for action in ('north','east','north','east','scan','west','south','west','south','land'):
+                await flight.locator(f'[data-flight="{action}"]').click()
         assert 'Survey saved' in await flight.locator('[data-save]').inner_text()
         assert 'Lantern Lane' in await flight.locator('[data-state]').inner_text()
         await pg.reload()

@@ -1,5 +1,5 @@
 import {LANTERN_KEY,lanternSaved} from './dream-lantern-lane.js?v=lane2';
-import {mountLaneMission} from './lantern-mission.js?v=lane2';
+import {mountLaneMission} from './lantern-mission.js?v=autofly1';
 // Eyes Above: a small, fictional survey rather than a real-flight trainer.
 export const FLIGHT_KEY='mw-eyes-above-survey-v1';
 const HOME=[1,3], TARGET=[3,1], STREET='Lantern Lane';
@@ -25,6 +25,15 @@ export function changeFlight(s,action){
   const next={...s,x,z,reserve};
   return {...next,note:same(next,TARGET)&&!s.scan?'Marker reached. Scan the street.':same(next,HOME)?'Over the balcony. You can land.':s.scan?'Survey in hand. Return to the balcony.':'Move toward the survey marker.'};
 }
+// Only steps within the existing playable grid and consumes the same reserve.
+export function nextSurveyAutoAction(s){
+  if(s.phase==='ready'||s.phase==='logged')return 'launch';
+  if(s.phase!=='flying')return null;
+  const [x,z]=s.scan?HOME:TARGET;
+  if(s.x!==x)return s.x<x?'east':'west';
+  if(s.z!==z)return s.z<z?'south':'north';
+  return s.scan?'land':'scan';
+}
 export function readSurvey(storage){
   try {const x=JSON.parse(storage?.getItem(FLIGHT_KEY)||'null');return x?.version===1&&x.street===STREET;}catch{return false;}
 }
@@ -32,7 +41,7 @@ function rememberSurvey(storage){
   try {storage.setItem(FLIGHT_KEY,JSON.stringify({version:1,street:STREET}));return true;}catch{return false;}
 }
 export function mountFirstFlight({player,morning,pause,enter,getActive,ready,storage}){
-  let s=startFlight(), completed=readSurvey(storage), resumed=false, writeOK=completed;
+  let s=startFlight(), completed=readSurvey(storage), resumed=false, writeOK=completed, auto=0;
   const dialog=document.createElement('dialog');dialog.id='eyes-flight';dialog.setAttribute('aria-labelledby','eyes-flight-title');
   dialog.innerHTML=`<style>
     #eyes-flight{box-sizing:border-box;width:min(93vw,560px);max-height:86dvh;padding:16px;border:1px solid #af91b9;border-radius:18px;background:#221a30;color:#fdf0f7;font:14px/1.4 system-ui}
@@ -56,13 +65,35 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
     <g data-scout><circle r="10" fill="#c8f3db"/><circle r="15" fill="none" stroke="#c8f3db" stroke-opacity=".45"/></g>
   </svg>
   <p data-state role="status"></p><p data-reserve></p><div class="flight-actions">
-    <button type="button" data-flight="launch">Launch scout</button><button type="button" data-flight="north">North ↑</button><button type="button" data-flight="east">East →</button><button type="button" data-flight="south">South ↓</button><button type="button" data-flight="west">West ←</button><button type="button" data-flight="scan">Scan street</button><button type="button" data-flight="land">Land at balcony</button><button type="button" data-flight="recall">Recall scout</button>
+    <button type="button" data-flight="launch">Launch scout</button><button type="button" data-auto aria-pressed="false">Auto-fly</button><button type="button" data-flight="north">North ↑</button><button type="button" data-flight="east">East →</button><button type="button" data-flight="south">South ↓</button><button type="button" data-flight="west">West ←</button><button type="button" data-flight="scan">Scan street</button><button type="button" data-flight="land">Land at balcony</button><button type="button" data-flight="recall">Recall scout</button>
   </div><p data-save></p><button type="button" data-lantern hidden>Open Lantern Lane relay</button></div><div data-lantern-panel hidden></div>`;
   document.body.append(dialog);
   const q=x=>dialog.querySelector(x),buttons=[...dialog.querySelectorAll('[data-flight]')];
   const relayReady=()=>morning.phase==='limbo'&&morning.step==='powered';
   let laneRestored=lanternSaved(storage), mission=null;
+  const autoButton=q('[data-auto]');
+  function stopAuto(){
+    clearTimeout(auto);auto=0;autoButton.textContent='Auto-fly';autoButton.setAttribute('aria-pressed','false');
+  }
+  function startAuto(){
+    if(auto){stopAuto();return;}
+    if(!dialog.open||!q('[data-lantern-panel]').hidden)return;
+    autoButton.textContent='Stop auto-fly';autoButton.setAttribute('aria-pressed','true');
+    function advance(){
+      if(!dialog.open||document.hidden||!q('[data-lantern-panel]').hidden){stopAuto();return;}
+      const a=nextSurveyAutoAction(s);
+      if(!a){stopAuto();return;}
+      act(a,true);
+      if(s.phase==='logged'||(a!=='launch'&&s.phase==='ready')){stopAuto();return;}
+      auto=setTimeout(advance,a==='scan'?650:320);
+    }
+    auto=setTimeout(advance,0);
+  }
+  autoButton.onclick=startAuto;
+  window.addEventListener('blur',stopAuto);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto();});
   function showLantern(on){
+    stopAuto();
     const panel=q('[data-lantern-panel]');
     mission?.destroy();mission=null;panel.replaceChildren();
     q('[data-survey-panel]').hidden=on;panel.hidden=!on;
@@ -94,7 +125,8 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
       if(a==='launch')b.textContent=s.phase==='logged'?'Fly again':'Launch scout';
     }
   }
-  function act(a){
+  function act(a,automatic=false){
+    if(!automatic)stopAuto();
     if(a==='launch'&&s.phase==='logged')s=startFlight();
     const previous=s.phase;s=changeFlight(s,a);
     if(s.phase==='logged'&&previous!=='logged'){
@@ -103,7 +135,7 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
       [110,220,330].forEach((hz,i)=>sound.tone(hz,sound.now+.06+i*.18,.4,.025,'sine'));
     }
     render();
-    if(a==='launch')q('[data-flight="north"]').focus();
+    if(a==='launch'&&!automatic)q('[data-flight="north"]').focus();
     if((a==='scan'||a==='land'||a==='recall'||s.phase==='ready')&&document.activeElement?.matches('[disabled],[hidden]'))
       (buttons.find(b=>!b.hidden&&!b.disabled)||q('[data-close]')).focus();
   }

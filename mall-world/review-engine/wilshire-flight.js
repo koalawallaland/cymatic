@@ -23,7 +23,7 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
  const ring=(x,y,z,c)=>{const m=new T.Mesh(new T.RingGeometry(.67,.75,56),new T.MeshBasicMaterial({color:c,side:T.DoubleSide,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);rings.add(m);return m;};
  const pad=ring(hx,hy+.02,hz,'#f8d2a8'), marker=ring(sx,sy-.05,sz,'#ffbde8');
  const eye=new T.Mesh(new T.OctahedronGeometry(.22),new T.MeshBasicMaterial({color:'#ffe0f8',toneMapped:false}));eye.position.set(sx,sy+.45,sz);rings.add(eye);
- let model=null,loading=null,mode='closed',scanned=false,black=false,resume=false,rest=0,hint='',lastText='',coolDown=0;
+ let model=null,loading=null,mode='closed',scanned=false,black=false,resume=false,rest=0,hint='',lastText='',coolDown=0,auto=false,autoHold=0;
  const keys=new Set(),pressed=new Set();
  const pos=new T.Vector3(...SCOUT_HOME), desired=new T.Vector3(), look=new T.Vector3(), aim=new T.Vector3();
  const night=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,28 +43,41 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
  @media(max-height:510px){#wilshire-flight h2{display:none}#wilshire-flight .deck{padding:6px 8px;gap:4px}#wilshire-flight button{min-height:44px}}
  </style><div class="brief"><div class="kicker">CRYNET / EYES ABOVE</div><h2>Wilshire after closing</h2><p data-note role="status" aria-live="polite"></p><p data-track aria-live="off"></p></div>
  <div class="deck"><div class="row" aria-label="Steer the scout"><button data-move="up" aria-label="Forward">↑ Forward</button><button data-move="left" aria-label="Glide left">← Left</button><button data-move="down" aria-label="Back">↓ Back</button><button data-move="right" aria-label="Glide right">→ Right</button></div>
- <div class="row"><button class="anchor" data-flight="launch">Launch scout</button><button class="anchor" data-flight="scan">Scan</button><button class="anchor" data-flight="land">Land</button><button data-flight="exit">${preview?'Restart':'Back to condo'}</button></div></div>`;
+ <div class="row"><button class="anchor" data-flight="launch">Launch scout</button><button data-flight="auto" aria-pressed="false">Auto-fly</button><button class="anchor" data-flight="scan">Scan</button><button class="anchor" data-flight="land">Land</button><button data-flight="exit">${preview?'Restart':'Back to condo'}</button></div></div>`;
  document.body.append(panel);
  const q=(x)=>panel.querySelector(x), move=[...panel.querySelectorAll('[data-move]')], action=[...panel.querySelectorAll('[data-flight]')];
  const route=()=>scanned?SCOUT_HOME:SCOUT_SITE;
  const nearScan=()=>inRange(pos,SCOUT_SITE,2.25),nearHome=()=>inRange(pos,SCOUT_HOME,2.4);
  function paint(){
   const flying=mode==='air';
-  const message=hint||(mode==='loading'?'Waking up the scout…':mode==='ready'?'There’s still light on Wilshire. Put your scout in the air.':mode==='landing'?'Bringing the scout home.':mode==='done'?'Lantern Lane surveyed. Scout home.':(black?'The street just went dark. Follow the amber ring home.':nearScan()?'Over Lantern Lane. Scan the block.':'Fly toward the pink marker across Wilshire.'));
+  const message=(auto&&flying?scanned?(black?'Auto-fly · the street went dark. Returning to the balcony.':'Auto-fly · returning to the balcony.'):'Auto-fly · following the pink survey marker.':'')||hint||(mode==='loading'?'Waking up the scout…':mode==='ready'?'There’s still light on Wilshire. Put your scout in the air.':mode==='landing'?'Bringing the scout home.':mode==='done'?'Lantern Lane surveyed. Scout home.':(black?'The street just went dark. Follow the amber ring home.':nearScan()?'Over Lantern Lane. Scan the block.':'Fly toward the pink marker across Wilshire.'));
   if(message!==lastText){q('[data-note]').textContent=message;lastText=message;}
   const v=route(),dist=Math.round(Math.hypot(pos.x-v[0],pos.z-v[2]));
   const feed=flying?(scanned?'RETURN TO BALCONY':'LANTERN LANE')+' · '+dist+' m':'';
   if(q('[data-track]').textContent!==feed)q('[data-track]').textContent=feed;
   move.forEach(b=>{b.disabled=!flying;});
-  for(const b of action){const a=b.dataset.flight;b.disabled=a==='launch'?mode!=='ready':a==='scan'?(!flying||scanned||!nearScan()):a==='land'?(!flying||!scanned||!nearHome()):false;}
+  const toggle=q('[data-flight=auto]');
+  const autoLabel=auto?'Stop auto-fly':'Auto-fly';
+  if(toggle.textContent!==autoLabel){toggle.textContent=autoLabel;toggle.setAttribute('aria-pressed',String(auto));}
+  for(const b of action){const a=b.dataset.flight;b.disabled=a==='auto'?mode!=='ready'&&!flying:a==='launch'?mode!=='ready':a==='scan'?(!flying||scanned||!nearScan()):a==='land'?(!flying||!scanned||!nearHome()):false;}
   pad.visible=scanned||mode==='ready'||mode==='landing';marker.visible=eye.visible=flying&&!scanned;
  }
  function stop(){
-  mode='closed';keys.clear();pressed.clear();rings.visible=false;if(model)model.visible=false;
+  mode='closed';auto=false;keys.clear();pressed.clear();rings.visible=false;if(model)model.visible=false;
   panel.hidden=true;document.body.classList.remove('mw-flight');hint='';
   if(resume)enter();else document.getElementById('intro').hidden=false;
  }
- function act(a){
+ function cancelAuto(){if(auto){auto=false;paint();}autoHold=0;}
+ function toggleAuto(){
+  if(auto){cancelAuto();paint();return;}
+  if(mode!=='ready'&&mode!=='air')return;
+  keys.clear();pressed.clear();auto=true;autoHold=0;
+  if(mode==='ready')act('launch',true);
+  paint();
+ }
+ function act(a,automatic=false){
+  if(a==='auto'){toggleAuto();return;}
+  if(!automatic)cancelAuto();
   if(a==='exit'){if(preview)location.reload();else stop();return;}
   if(a==='launch'&&mode==='ready'){mode='air';hint='';}
   if(a==='scan'&&mode==='air'&&!scanned&&nearScan()){
@@ -73,12 +86,12 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
    if(preview)black=true;
    else hint='Survey recorded. Head back to the balcony to land.';
   }
-  if(a==='land'&&mode==='air'&&scanned&&nearHome()){mode='landing';rest=0;keys.clear();pressed.clear();hint='';}
+  if(a==='land'&&mode==='air'&&scanned&&nearHome()){mode='landing';cancelAuto();rest=0;keys.clear();pressed.clear();hint='';}
   paint();
  }
  action.forEach(b=>b.onclick=()=>act(b.dataset.flight));
  move.forEach(b=>{
-  const down=e=>{e.preventDefault();pressed.add(b.dataset.move);b.setPointerCapture?.(e.pointerId);};
+  const down=e=>{e.preventDefault();cancelAuto();pressed.add(b.dataset.move);b.setPointerCapture?.(e.pointerId);};
   const up=()=>pressed.delete(b.dataset.move);
   b.addEventListener('pointerdown',down);for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,up);
  });
@@ -89,17 +102,19 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
   if(e.code==='Tab')return;
   if(e.target.closest?.('#wilshire-flight button')&&['Space','Enter'].includes(e.code))return;
   e.stopImmediatePropagation();e.preventDefault();
-  if(k)keys.add(k);else if(!e.repeat&&e.code==='KeyE')act(mode==='ready'?'launch':scanned?'land':'scan');
-  else if(!e.repeat&&e.code==='Escape'&&!preview)stop();
+  if(k){cancelAuto();keys.add(k);}else if(!e.repeat&&e.code==='KeyE')act(mode==='ready'?'launch':scanned?'land':'scan');
+  else if(!e.repeat&&e.code==='Escape'){if(auto){cancelAuto();paint();}else if(!preview)stop();}
  },true);
  addEventListener('keyup',e=>{if(dirs[e.code])keys.delete(dirs[e.code]);},true);
- addEventListener('blur',()=>{keys.clear();pressed.clear();});
+ const clearControls=()=>{cancelAuto();keys.clear();pressed.clear();};
+ addEventListener('blur',clearControls);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearControls();});
  function open(){
   if(mode!=='closed')return;
   resume=getActive();pause();document.getElementById('intro').hidden=true;
   panel.hidden=false;document.body.classList.add('mw-flight');pos.set(...SCOUT_HOME);
   desired.set(hx-2.25,2.8,hz+3.4);look.set(hx+.65,.88,hz+.22);
-  mode=model?'ready':'loading';rings.visible=true;scanned=black=false;hint='';paint();
+  mode=model?'ready':'loading';rings.visible=true;scanned=black=false;cancelAuto();hint='';paint();
   if(model){model.visible=true;q('[data-flight=launch]').focus();return;}
   loading??=loadScout(T,.90).then(obj=>{model=obj;model.name='KT Meshy scout · Wilshire';scene.add(model);model.visible=false;return obj;}).catch(()=>{loading=null;return null;});
   loading.then(obj=>{
@@ -114,8 +129,22 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
    const held=k=>pressed.has(k)||keys.has(k);
    const padInput=[...navigator.getGamepads?.()||[]].find(Boolean);
    const axis=n=>Math.abs(n||0)>.23?n:0;
-   const a=Number(held('up'))-Number(held('down'))-axis(padInput?.axes[1]);
-   const b=Number(held('right'))-Number(held('left'))+axis(padInput?.axes[0]);
+   let a=Number(held('up'))-Number(held('down'))-axis(padInput?.axes[1]);
+   let b=Number(held('right'))-Number(held('left'))+axis(padInput?.axes[0]);
+   if(keys.size||pressed.size||a||b)cancelAuto();
+   if(auto){
+    autoHold=Math.max(0,autoHold-dt);
+    if(!autoHold&&pos.y>=4.2){
+     if(!scanned&&nearScan()){
+      act('scan',true);autoHold=.7;
+     }else if(scanned&&nearHome())act('land',true);
+     else{
+      const target=route(),dx=(target[0]-pos.x)/7.1,dz=(target[2]-pos.z)/6.4;
+      const norm=Math.max(.2,Math.hypot(dx,dz));
+      a=.72*dx/norm;b=.72*dz/norm;
+     }
+    }
+   }
    const length=Math.max(1,Math.hypot(a,b));
    const step=flightStep(pos,a/length,b/length,dt);pos.x=step.x;pos.z=step.z;
    if(padInput){const hit=padInput.buttons[0]?.pressed;if(hit&&!coolDown){act(scanned?'land':'scan');}coolDown=Number(!!hit);}
