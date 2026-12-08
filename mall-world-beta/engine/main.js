@@ -1,4 +1,4 @@
-import {mountAutoWalk} from '../../mall-world/review-engine/auto-walk.js?v=auto1';
+import {mountAutoWalk} from '../../mall-world/review-engine/auto-walk.js?v=guide1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from './world.js?v=resonance-1';import {Player} from './player.js?v=gentle-1';
 import {mountResonance} from './resonance.js';

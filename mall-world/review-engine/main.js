@@ -1,4 +1,5 @@
-import {mountAutoWalk} from './auto-walk.js?v=auto1';
+import {mountAutoWalk} from './auto-walk.js?v=guide1';
+import {nextSpot} from './auto-walk-route.js?v=guide1';
 import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
@@ -212,7 +213,7 @@ function updatePad(dt){
     else (visibleButton('use')||visibleButton('drone-prompt')||visibleButton('coast-drive'))?.click();
   }
 }
-autoWalk=mountAutoWalk({player,canWalk:()=>active&&$('intro').hidden&&!coast.driving&&!driverDoor.busy&&!depths.riding&&!depths.falling&&!morning.alertOpen&&!document.querySelector('dialog[open],#preview-end:not([hidden])')});
+autoWalk=mountAutoWalk({player,world,route:()=>nextSpot({x:player.pos.x,z:player.pos.z,home:atHome(),lobby:!!lobby.inside,phase:morning.phase,step:morning.step,walk:morning.walkStage,tasks:morning.tasks,seated:!!player.seat,alertOpen:morning.alertOpen,quiet:document.body.classList.contains('mw-quiet'),healed:bloom.healed,patch:(p=>p&&[p.x,p.z])(bloom.patches.find(p=>p.def.id==='street')),doorShown:depths.doorShown,depth:depths.where(),next:depths.next,arrived:depths.arrived}),canWalk:()=>active&&$('intro').hidden&&!coast.driving&&!driverDoor.busy&&!depths.riding&&!depths.falling&&!morning.alertOpen&&!document.querySelector('dialog[open],#preview-end:not([hidden])')});
 const clock=new THREE.Clock();let lastZone='';
 let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePad(dt);autoWalk.step(dt,avatar.pace,active&&!coast.driving&&!driverDoor.busy);if(active){if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
