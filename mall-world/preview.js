@@ -4,20 +4,18 @@
 //   2. The look is fixed to the full game's 3D (KT, 7 Dec: "not go 2d"). The Look switch, the P key and the
 //      "show all controls" button are taken away,
 //      along with the shortcuts that open things from later in the game.
-//   3. It ends. A few seconds after the morning is over (the game writes its first save at that moment), the picture
-//      fades to a "more soon" card.
+//   3. The flight calls end() after landing. World activity never ends the teaser early.
 // Words on the cards are Claude's placeholders for Astra.
 (function () {
   // ---- 1 and 2: an in-memory save, with the look already chosen ----
   var mem = new Map([['mw-mode', '3d'], ['mw-quiet', '1']]);
-  var ended = false, endTimer = 0, END_AFTER_MS = 7000;
+  var ended = false;
   var P = Storage.prototype;
   P.getItem = function (k) { k = String(k); return mem.has(k) ? mem.get(k) : null; };
   P.setItem = function (k, v) {
     k = String(k); v = String(v);
     if (k === 'mw-mode' || k === 'mw-quiet') return;                 // the look and the quiet frame are not the visitor's to change here
     mem.set(k, v);
-    if (k === 'mw-opening' && !endTimer && !ended) endTimer = setTimeout(end, END_AFTER_MS);   // the morning is over
   };
   P.removeItem = function (k) { mem.delete(String(k)); };
   P.clear = function () { mem.clear(); };
@@ -60,5 +58,5 @@
       (card.querySelector('.scout-preview-go') || card.querySelector('button')).focus();
     }, 1700);
   }
-  window.MallWorldPreview = { end: end, get ended() { return ended; }, get ending() { return !!endTimer; } };
+  window.MallWorldPreview = { end: end, get ended() { return ended; }, get ending() { return ended; } };
 })();
