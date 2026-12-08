@@ -1,8 +1,8 @@
 ---
 title: Everyday actions and the screen
 type: system
-updated: 2026-12-05
-sources: [STATUS.md, ONE-PATH.md]
+updated: 2026-12-08
+sources: [STATUS.md, ONE-PATH.md, decisions.md, progress.md, issues.md]
 ---
 
 # Everyday actions and the screen
@@ -14,6 +14,7 @@ The ordinary things you do in the morning, and what the screen shows while you d
 - **Jump:** Space, or a Jump button on phones; about 0.7 m, a hop, not a climb (STATUS, 3 Dec).
 - **Sit:** Use at the desk chair, sofa or bed; push the stick, jump, or Use again to stand. Sitting has the lowest claim on the Use button so it never hides another action (STATUS, 3 Dec).
 - **Walls:** the player can no longer be pushed through a wall; a random-walk test fails if one leaves the room (STATUS, 3 Dec). A kitchen spot that trapped players was fixed on 4 Dec (STATUS).
+- **Auto-walk:** Y, or the Auto-walk button. Where the game knows the next thing (the morning with Boba's walk, and the quiet path in limbo) it walks you there round the furniture and stops; you still press Use. Elsewhere it walks straight ahead while you look to steer. Moving yourself turns it off. **KT decided** it walks you there but never presses Use for you (decisions, 8 Dec; progress, 8 Dec). It doesn't know the drones-first beats yet (issues, 8 Dec).
 
 ## Chores with steps (KT asked for these on 3 Dec)
 

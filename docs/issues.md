@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-08 · Guided Auto-walk doesn't know the drones-first beats yet (salvage trays, workbench, first flight) or the full-controls limbo path; there it falls back to hold-forward. On a phone, standing up from a chair by pushing the stick turns Auto-walk off (Use → Stand up keeps it on). Arriving at the lobby lift leaves the camera facing a bright blank wall. Desktop size wasn't playtested (headless browser ran out of memory).
 - 2026-12-07 · The preview still links out to the separate `scout-preview.html` street scene until the in-world balcony flight (#232) lands; until then the scout flight feels like a different game.
 - 2026-12-07 · Home page Chess ("Play KT" / sync) never worked, so it is hidden on `home.html` (`<section id="chess" hidden>`); markup and script are kept so KT can fix it later. Remove `hidden` to bring it back.
 - 2026-12-07 · `npm test`: waitlist.test.mjs and wall.test.mjs fail on a fresh clone after `npm ci` (Cannot find package '@electric-sql/pglite'); not in package.json deps. 137/139 pass otherwise.
