@@ -85,7 +85,7 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 
 1. **Nobody has played it start to finish on a real phone or Mac.** This is the biggest gap. Needs KT, about 15 minutes, headphones on. Claude sends the link and a one-screen checklist; KT reports what felt wrong.
 2. **Sound by ear.** Tuning by beating and unison, the elevator silence, the lower-floor layers: all checked by state only.
-3. **Boba's walk** looks stiff. PR #147 (real Samoyed walk) has conflicts; Claude rebases it and re-runs the playthrough.
+3. **Boba's walk.** Already on main: #146 (Samoyed build) and #155 (speed-matched walk). PR #147 was the same work and is closed (KT, 8 Dec; Astra agreed). If it still looks stiff in play, that is a new fix on top of main.
 4. **Eyes Above drone.** Since #208 (6 Dec) the bench build carries through to a short survey flight from the balcony. #203 makes the build button show whenever you open the desk computer at the desk. It's a morning side quest, not part of the chapter's path.
 5. **Boss.** Chapter I has none by design (ONE-PATH: it ends on the payphone). The nearest thing in the repo is Server Hall 019-B (stall four racks with the instrument), which comes after Continue. The pitch leaves the villains open (how many, which zones, AI or the human behind it). If boss mechanics and assets exist elsewhere (Astra's projects, a doc, a chat), they need to land in `wiki/raw/` before Chapter II planning.
 6. **Placeholder words.** 48 `[ph]` lines remain in the engine; the ones on the Chapter I path are in `dream-bloom.js` and `dream-modes.js`. Astra rewrites or KT approves as-is.

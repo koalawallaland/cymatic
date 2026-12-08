@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-08 · Close #194 and #147 as already shipped (KT, after Astra's check). Work split for now: Astra keeps `drone.glb`, the bench and flight wiring (#232, #238); Claude checks Chapter I save and resume.
 - 2026-12-07 · The public preview plays in the full game's 3D look, never 2D (KT: "not go 2d… they feel like totally separate games now"). Astra agreed: keep the no-save sandbox, lock, spoiler cutoff and "More soon."; once the real flight lands, launch it from KT's condo balcony inside Wilshire, move "More soon." to after landing, and retire `scout-preview.html` (at most a clearly labelled no-3D fallback, never a 2D detour).
 - 2026-12-07 · KeyKollectiv caps (paws, window caps, Flubburt, daisy and the rest) were made by KT and Joey together: credit both wherever they appear.
 - 2026-12-07 · Chapter I is drones first (Astra's correction, KT: yes): morning → salvage → assembly → first flight → the Event → emergency power → second flight → the drone finds the way down → After Closing. Radio tuning, the HHKB and cymatics become optional side quests; nothing is deleted. Replaces the 6 Dec one-path order. The drone discovers the entrance and loses its connection during the descent (KT: yes). The Eyes Above broadcast comes back as an optional broadcast (KT: bring it back).
