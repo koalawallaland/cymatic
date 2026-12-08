@@ -1,3 +1,4 @@
+import {mountAutoWalk} from '../../mall-world/review-engine/auto-walk.js?v=auto1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
 import {buildDreamMap,destinations} from '@mall/dream-map';
@@ -43,8 +44,8 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#191a27');scene.
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const world=new World(scene,1337,renderer.capabilities.getMaxAnisotropy());const player=new Player(camera,renderer.domElement,world);player.attach();
 const hemi=new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8);scene.add(hemi);const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
 if($('recenter'))$('recenter').onclick=()=>{studioFramed=false;player.pitch=0};
-const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,studioFramed=false;
-function pause(){player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,autoWalk=null,studioFramed=false;
+function pause(){autoWalk?.stop();player.touchInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
 function enter(){active=true;$('intro').hidden=true;if(mobile){player.locked=true;$('touch').hidden=false}else {player.lock();setTimeout(()=>{if(active&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
 $('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active)pause()});
 
@@ -71,7 +72,7 @@ function frameCharacters(){
   player.vel.set(0,0,0);player.bobOffset=0;player.keys.clear();player.touchInput=null;
   player.fov=70;camera.fov=70;camera.updateProjectionMatrix();camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0);
 }
-function travel(destination){$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;}
+function travel(destination){autoWalk?.stop();$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;}
 $('destination').onchange=()=>travel($('destination').value);
 if($('characters'))$('characters').onclick=()=>travel('studio');
 document.addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&!e.target.matches?.('input,textarea,select'))travel('studio');if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))studioFramed=false;});
@@ -133,8 +134,9 @@ look.onpointerup=look.onpointercancel=()=>looking=null;
 addEventListener('blur',()=>{release();looking=null});document.addEventListener('visibilitychange',()=>{if(document.hidden){resonance.pause();dream.suspend();pause()}});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);port.resize();if(studioFramed)frameCharacters()});
 document.addEventListener('mousemove',e=>{if(player.locked&&(e.movementX||e.movementY))studioFramed=false});
+autoWalk=mountAutoWalk({player,canWalk:()=>active&&$('intro').hidden&&!coast.driving&&!driverDoor.busy&&!depths.riding&&!depths.falling&&!morning.alertOpen&&!document.querySelector('dialog[open],#preview-end:not([hidden])')});
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);autoWalk.step(dt,avatar.pace,active&&!coast.driving&&!driverDoor.busy);if(active){if(!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
   travel('premium');
   camera.position.copy(player.pos);
@@ -145,6 +147,6 @@ const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
 light.position.copy(camera.position);const here=room();const zone=$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
 dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);morning.update(dt,clock.elapsedTime,amount,active,quiet);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active);field.update(dt,clock.elapsedTime,active,atHome(),quiet);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);avatar.update(dt,active,quiet);modes.update(active);sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();port.render()}animate();
-$('enter').disabled=false;$('introText').textContent=mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
+$('enter').disabled=false;$('introText').textContent=mobile?'Drag to walk and look, or tap Auto-walk.':'WASD to walk. Y toggles auto-walk. Mouse to look. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});

@@ -35,10 +35,15 @@ export function flyLane(s,dx,dy,dt){
   const charge=s.charge-Math.hypot(x-s.x,y-s.y)*.059;
   return charge<5?{...startLane(),walk:'Reserve low. Scout recalled itself. Pick a shorter route.'}:{...s,x,y,charge};
 }
+// Follow the band the player selected; never tune or solve the relay board for them.
+export function laneAutoDestination(s){
+  if(s.phase!=='air')return null;
+  return s.found?{x:PAD[0],y:PAD[1]}:SIGNALS.find(t=>t.hz===s.hz)??null;
+}
 const strength=s=>Math.max(0,1-Math.hypot(s.x-SIGNALS.find(t=>t.hz===s.hz).x,s.y-SIGNALS.find(t=>t.hz===s.hz).y)/590);
 
 export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
-  let s=restored?{...startLane(),phase:'lit',sign:false,walk:'There’s still a lamp in the window. “We see you.”'}:startLane(), audio=null, raf=0, last=0, dirty=true, waypoint=null;
+  let s=restored?{...startLane(),phase:'lit',sign:false,walk:'There’s still a lamp in the window. “We see you.”'}:startLane(), audio=null, raf=0, last=0, dirty=true, waypoint=null, auto=false;
   const keys=new Set(), touches=new Map();
   host.classList.add('lane-stage');
   host.innerHTML=`<style>
@@ -64,12 +69,12 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
   </style>
   <div class="lane-code">Mall World · Eyes Above / 001</div><h2>Lantern Lane</h2>
   <div class="lane-viewport"><canvas width="900" height="560" role="img" aria-label="Isometric view of dark buildings on Lantern Lane"></canvas><span class="lane-overlay" data-camera>BALCONY / WILSHIRE</span></div>
-  <div class="lane-readings"><span>GRID · DOWN</span><span data-battery>SCOUT · 100%</span><span data-signal hidden></span></div>
+  <div class="lane-readings"><span>GRID · DOWN</span><span data-battery>SCOUT · 100%</span><span data-signal hidden></span><span data-auto-note hidden>AUTO-FLY</span></div>
   <p class="lane-status" role="status" data-copy></p>
-  <section data-only="ready"><div class="lane-buttons"><button class="lane-main" data-action="launch">Launch from the balcony</button><button data-action="listen">Hear scout recording</button></div><p class="lane-note">Tag the relay matching the recording, then fly the scout home. The recording has two middle notes.</p></section>
+  <section data-only="ready"><div class="lane-buttons"><button class="lane-main" data-action="launch">Launch from the balcony</button><button data-action="auto" aria-pressed="false">Auto-fly</button><button data-action="listen">Hear scout recording</button></div><p class="lane-note">Tag the relay matching the recording, then fly the scout home. The recording has two middle notes.</p></section>
   <section data-only="air" class="lane-console">
     <div class="lane-pad" aria-label="Steer the scout"><button data-move="n" aria-label="Fly north">↑</button><button data-move="w" aria-label="Fly west">←</button><button data-move="s" aria-label="Fly south">↓</button><button data-move="e" aria-label="Fly east">→</button></div>
-    <div><div class="lane-buttons lane-bands" aria-label="Radio bands"><button data-action="110">110 Hz</button><button data-action="220">220 Hz</button><button data-action="330">330 Hz</button></div><div class="lane-buttons"><button class="lane-main" data-action="scan">Scan</button><button data-action="land">Land</button><button data-action="recall">Recall</button></div><p class="lane-note">Tap the map to steer, or hold arrows / WASD. Space scans. L lands near the balcony.</p></div>
+    <div><div class="lane-buttons lane-bands" aria-label="Radio bands"><button data-action="110">110 Hz</button><button data-action="220">220 Hz</button><button data-action="330">330 Hz</button></div><div class="lane-buttons"><button class="lane-main" data-action="scan">Scan</button><button data-action="land">Land</button><button data-action="recall">Recall</button><button data-action="auto" aria-pressed="false">Auto-fly</button></div><p class="lane-note">Tap the map or hold arrows / WASD to steer. Auto-fly follows your selected band; choose a band and scan yourself.</p></div>
   </section>
   <section data-only="board"><h3>Lantern Lane · relay board</h3><div class="lane-load"><span>Shared solar reserve</span><strong>3 bars</strong><span>Homes · essential circuit</span><strong>2 bars</strong><span>Unused hotel sign</span><strong data-sign>3 bars</strong><span>Total load</span><strong data-draw>5 / 3</strong></div><div class="lane-buttons"><button data-action="sign" aria-pressed="true">Switch off hotel sign</button><button class="lane-main" data-action="send">Bring the lane online</button></div></section>
   <section data-only="lit"><h3>One window online</h3><p>Lantern Lane has limited backup. The main grid is still down.</p><button data-action="restart">Replay the outage</button></section>
@@ -138,7 +143,24 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
       notes.forEach((hz,i)=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+.035+i*.23;o.frequency.value=hz;o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.001,t);v.gain.exponentialRampToValueAtTime(.095,t+.035);v.gain.exponentialRampToValueAtTime(.001,t+.165);o.start(t);o.stop(t+.18);});
     }catch{}
   }
+  function paintAuto(){
+    q('[data-auto-note]').hidden=!auto;
+    for(const b of host.querySelectorAll('[data-action=auto]')){
+      const label=auto?'Stop auto-fly':'Auto-fly';
+      if(b.textContent!==label)b.textContent=label;
+      b.setAttribute('aria-pressed',String(auto));
+    }
+  }
+  function stopAuto(){if(auto){auto=false;waypoint=null;paintAuto();}}
+  function toggleAuto(){
+    if(auto){stopAuto();return;}
+    if(s.phase==='ready')act('launch');
+    if(s.phase!=='air')return;
+    auto=true;waypoint=null;keys.clear();touches.clear();paintAuto();
+    q('[data-only=air] [data-action=auto]').focus({preventScroll:true});
+  }
   function render(){
+    paintAuto();
     q('[data-copy]').textContent=s.walk;
     for(const chunk of chunks)chunk.hidden=chunk.dataset.only!==s.phase;
     q('[data-camera]').textContent={ready:'BALCONY / WILSHIRE',air:'EYES ABOVE / SCOUT CAM',board:'BALCONY / RELAY LINK',lit:'BALCONY / LANTERN LANE'}[s.phase];
@@ -153,12 +175,13 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
     draw();dirty=true;
   }
   function act(a){
+    if(a==='auto'){toggleAuto();return;}
     if(a==='listen'){play([220,220]);return;}
     if(!isNaN(Number(a))){a=Number(a);play([a]);}
     const prior=s.phase;s=laneInput(s,a);
     if(a==='scan'&&s.found)play([220,220]);
     if(prior!==s.phase&&s.phase==='lit'){play([110,220,330]);onFinish();}
-    if(prior!==s.phase){keys.clear();touches.clear();waypoint=null;}
+    if(prior!==s.phase){stopAuto();keys.clear();touches.clear();waypoint=null;}
     render();
     if(prior!==s.phase)q('[data-only="'+s.phase+'"] button')?.focus({preventScroll:true});
   }
@@ -167,36 +190,44 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
   function keyDown(e){
     if(s.phase!=='air'||e.altKey||e.metaKey||e.ctrlKey)return;
     const k=e.key.length===1?e.key.toLowerCase():e.key;
-    if(directions[k]){e.preventDefault();e.stopPropagation();keys.add(k);waypoint=null;}
+    if(directions[k]){e.preventDefault();e.stopPropagation();stopAuto();keys.add(k);waypoint=null;}
     if(k===' '||k==='l'){e.preventDefault();e.stopPropagation();if(!e.repeat)act(k===' '?'scan':'land');}
   }
-  const keyUp=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key), clear=()=>{keys.clear();touches.clear();};
+  const keyUp=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key), clear=()=>{stopAuto();keys.clear();touches.clear();};
   // Scope play controls to the mission. The containing game never acquires these keys.
   host.addEventListener('keydown',keyDown);
   host.addEventListener('keyup',keyUp);
   const leave=e=>{if(!host.contains(e.relatedTarget))clear();};
   host.addEventListener('focusout',leave);
   window.addEventListener('blur',clear);
+  const visibility=()=>{if(document.hidden)clear();};
+  document.addEventListener('visibilitychange',visibility);
   cn.onclick=e=>{
     if(s.phase!=='air')return;
+    stopAuto();
     const r=cn.getBoundingClientRect(), a=(e.clientX-r.left)*900/r.width-410, b=(e.clientY-r.top)*560/r.height-50, det=.63*.42+.70*.39;
     waypoint={x:Math.max(32,Math.min(602,(.42*a+.70*b)/det)),y:Math.max(35,Math.min(463,(.63*b-.39*a)/det))};
     dirty=true;
   };
   for(const b of host.querySelectorAll('[data-move]')){
     const end=e=>touches.delete(e.pointerId);
-    b.onpointerdown=e=>{e.preventDefault();b.focus({preventScroll:true});b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.move);waypoint=null;};
+    b.onpointerdown=e=>{e.preventDefault();stopAuto();b.focus({preventScroll:true});b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.move);waypoint=null;};
     b.onpointerup=b.onpointercancel=b.onlostpointercapture=end;
-    b.onclick=e=>{if(e.detail===0&&s.phase==='air'){const d=b.dataset.move;s=flyLane(s,+(d==='e')-+(d==='w'),+(d==='s')-+(d==='n'),.06);dirty=true;}};
+    b.onclick=e=>{if(e.detail===0&&s.phase==='air'){stopAuto();const d=b.dataset.move;s=flyLane(s,+(d==='e')-+(d==='w'),+(d==='s')-+(d==='n'),.06);dirty=true;}};
   }
   function tick(t){
     const dt=(t-(last||t))/1000;last=t;
     if(s.phase==='air'){
       const dirs=new Set([...keys].map(k=>directions[k]).concat([...touches.values()]));
       let dx=+dirs.has('e')-+dirs.has('w'),dy=+dirs.has('s')-+dirs.has('n');
-      if(!dirs.size&&waypoint){
-        dx=waypoint.x-s.x;dy=waypoint.y-s.y;const d=Math.hypot(dx,dy);
-        if(d<3){waypoint=null;dirty=true;dx=dy=0;}
+      const target=auto?laneAutoDestination(s):waypoint;
+      if(!dirs.size&&target){
+        dx=target.x-s.x;dy=target.y-s.y;const d=Math.hypot(dx,dy);
+        if(d<3){
+          if(!auto){waypoint=null;dirty=true;}
+          else if(s.found){act('land');}
+          dx=dy=0;
+        }
         else {const m=Math.max(d,Math.min(.06,dt)*145);dx/=m;dy/=m;}
       }
       const previous=s.phase,next=flyLane(s,dx,dy,dt);
@@ -212,5 +243,5 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
     raf=requestAnimationFrame(tick);
   }
   render();raf=requestAnimationFrame(tick);
-  return {destroy(){cancelAnimationFrame(raf);window.removeEventListener('blur',clear);host.removeEventListener('keydown',keyDown);host.removeEventListener('keyup',keyUp);host.removeEventListener('focusout',leave);audio?.close().catch(()=>{});}};
+  return {destroy(){cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',clear);host.removeEventListener('keydown',keyDown);host.removeEventListener('keyup',keyUp);host.removeEventListener('focusout',leave);audio?.close().catch(()=>{});}};
 }
