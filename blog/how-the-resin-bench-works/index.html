@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta property="og:site_name" content="koalawallaland"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Build Notes No. 01: what KT's 3D Resin Bench is built on, how it works, and how to build a scene like it from scratch, with a tiny working example you can copy.">
+<meta property="og:title" content="How the Resin Bench works · Cymatic Journal">
+<meta property="og:description" content="What it's built on, what's real and what's drawn, and how to make your own from one HTML file.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/">
+<title>How the Resin Bench works · Cymatic Journal</title>
+<link rel="canonical" href="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#f3eaf6;--muted:#c1b4ca;--accent:#ffc3e5;--lav:#cbbeff;--line:#5a4864;--paper:#211828;--lime:#ddedbd}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:1.075rem/1.66 system-ui,sans-serif;background:radial-gradient(ellipse at 80% 0,#36233c 0,transparent 48rem),#14101a}header,main,footer{max-width:48rem;margin:auto;padding:0 1.25rem}nav{display:flex;gap:1rem;flex-wrap:wrap;padding:1.15rem 0;border-bottom:1px solid var(--line)}a{color:var(--accent);text-underline-offset:.19em}a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--lime);outline-offset:4px}article{padding:2rem 0 3rem}.meta,.tag,figcaption{color:var(--muted);font: .8rem/1.55 ui-monospace,monospace;letter-spacing:.045em}.meta{color:var(--lav);text-transform:uppercase}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance}h1{font-size:clamp(2.6rem,9vw,5rem);margin:.25em 0 .17em}h2{font-size:clamp(1.4rem,5vw,2rem);margin:1.6em 0 .4em}.lede{font-size:clamp(1.1rem,3.5vw,1.4rem);line-height:1.45;max-width:33em;color:var(--muted);margin-top:0}figure{margin:2rem 0;border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--paper)}figure svg{display:block;width:100%;height:auto}figcaption{padding:.6rem 1rem;border-top:1px solid var(--line)}.split{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));padding:0;list-style:none}.split li,.note{border:1px solid var(--line);background:var(--paper);padding:1rem;border-radius:.8rem}.split b,.note b{color:var(--lime)}.note{margin:1.4rem 0}.note p:last-child{margin-bottom:0}li{margin-bottom:.45rem}footer{border-top:1px solid var(--line);padding-top:1rem;padding-bottom:1.5rem;font-size:.9rem;color:var(--muted)}
+#stage{display:block;width:100%;aspect-ratio:16/10;touch-action:manipulation;cursor:pointer}
+code{font:.9em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--lime)}
+pre{margin:0;padding:1rem;overflow-x:auto;font:.8rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);tab-size:2}
+pre code{font:inherit;color:inherit}
+details{border:1px solid var(--line);border-radius:1rem;background:var(--paper);margin:1.4rem 0;overflow:hidden}
+summary{padding:.8rem 1rem;cursor:pointer;color:var(--lime);font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line)}
+ol.path{padding-left:1.3rem}ol.path li{margin-bottom:.8rem}ol.path b{color:var(--lime)}
+.repos{padding:0;list-style:none}.repos li{border-top:1px solid var(--line);padding:.8rem 0;margin:0}.repos li:last-child{border-bottom:1px solid var(--line)}.repos a{font-weight:600}
+</style>
+</head>
+<body>
+<header><nav aria-label="Site"><a href="../../home.html">koalawallaland</a><a href="../">Journal</a><a href="../../works/">Experiments</a></nav></header>
+<main><article>
+<p class="meta">Build Notes No. 01 / How it&rsquo;s made / <time datetime="2026-12-09">Dec 9, 2026</time></p>
+<h1>How the Resin Bench works.</h1>
+<p class="lede">Someone asked what program the <a href="../../lab/bench/">3D Resin Bench</a> was made in. There isn&rsquo;t one. It&rsquo;s a web page. Here is what that means, and how you could build one too.</p>
+
+<p>Build Notes is a new corner of this journal for showing how the things on this site are made, in plain language, so you can make your own. This first one takes the bench apart.</p>
+
+<h2>01 / What it&rsquo;s built on</h2>
+<ul class="split">
+<li><b>The 3D engine:</b> <a href="https://threejs.org/">Three.js</a>, a free JavaScript library that draws 3D in the browser. The bench uses version 0.165.</li>
+<li><b>The file:</b> one HTML page of about 800 lines, plus small shared files for the keycap shapes and the community tray. No game engine, no app, no download.</li>
+<li><b>The hosting:</b> GitHub Pages, which is free. The page is a file in a public repository.</li>
+<li><b>The typing:</b> KT directed it and checked it against her real casting setup. Claude, an AI, wrote the code with her.</li>
+</ul>
+<p>So not Blender, not Unity, not Roblox. If your browser can open a website, it can run the bench.</p>
+
+<h2>02 / What&rsquo;s real and what&rsquo;s drawn</h2>
+<p>People ask if it uses photos. Almost nothing in it is a photo. The whole page loads three picture or video files:</p>
+<ul>
+<li><b>The clip on the TV.</b> The one piece of real footage, from KT&rsquo;s lab.</li>
+<li><b>The axolotl and the bao on the shelf.</b> Two drawings from Mall World, not photographs.</li>
+</ul>
+<p>Everything else is rebuilt from shapes and math every time you open the page. KT&rsquo;s photos were the <em>reference</em>: the square vacuum chamber with the orange lid, the pressure pot with its pink lid, the white dome of foam that climbs the cup when you pull vacuum. They told the code what to draw. None of them is pasted in.</p>
+
+<h2>03 / How it works, piece by piece</h2>
+<ol class="path">
+<li><b>A scene, a camera and a renderer.</b> Every Three.js page starts with these. The scene is the world. The camera is your eyes (here, sitting in KT&rsquo;s chair). The renderer turns the two into pixels.</li>
+<li><b>A room made of simple shapes.</b> The bench is a flat box. The pressure pot is a cylinder with a lid. The mold is a rounded square with a hollow cut out of it. Each one is placed with three numbers: left-right, up-down, near-far.</li>
+<li><b>Materials and light.</b> A shape has no look until it gets a material: a color, how shiny it is, how see-through. Resin reads as glossy because its material is smooth and clear-coated and the room has lamps to reflect. A soft glow pass makes the neon bloom.</li>
+<li><b>A loop.</b> One function runs about 60 times a second. Each time, it moves things a tiny bit and redraws. Every motion you see, from the stream of resin to the foam rising in the cup, is that loop.</li>
+<li><b>Taps.</b> When you tap, the page shoots an invisible ray from the camera through your finger and asks what it hit first. That&rsquo;s how it knows you tapped the TV and not the wall.</li>
+<li><b>Steps.</b> One variable remembers where you are. Each step decides where the camera looks, which buttons show, and what animates. Programmers call this a state machine. It is less scary than it sounds.</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 720 150" role="img" aria-labelledby="steps-title steps-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="steps-title">The six steps of a cast at the bench</title>
+<desc id="steps-desc">Six rounded boxes joined by arrows, in order: Mix, Color, Degas, Pour, Pressure, Reveal.</desc>
+<rect width="720" height="150" fill="#211828"/>
+<g fill="none" stroke="#cbbeff" stroke-width="2"><path d="M112 60h12M228 60h12M344 60h12M460 60h12M576 60h12"/></g>
+<g fill="#2c2035" stroke="#5a4864" stroke-width="1.5">
+<rect x="20" y="34" width="92" height="52" rx="12"/><rect x="136" y="34" width="92" height="52" rx="12"/><rect x="252" y="34" width="92" height="52" rx="12"/><rect x="368" y="34" width="92" height="52" rx="12"/><rect x="484" y="34" width="92" height="52" rx="12"/><rect x="600" y="34" width="100" height="52" rx="12"/></g>
+<g fill="#f3eaf6" font-family="system-ui,sans-serif" font-size="19" text-anchor="middle">
+<text x="66" y="66">Mix</text><text x="182" y="66">Color</text><text x="298" y="66">Degas</text><text x="414" y="66">Pour</text><text x="530" y="66">Pressure</text><text x="650" y="66">Reveal</text></g>
+<g fill="#c1b4ca" font-family="ui-monospace,monospace" font-size="12" text-anchor="middle">
+<text x="66" y="112">A + B</text><text x="182" y="112">3 micas</text><text x="298" y="112">vacuum</text><text x="414" y="112">hold</text><text x="530" y="112">50 psi</text><text x="650" y="112">demold</text></g>
+</svg>
+<figcaption>The bench&rsquo;s state machine. It follows KT&rsquo;s real process: vacuum chamber, pressure pot, heat pad, no UV.</figcaption>
+</figure>
+
+<h2>04 / The honest trick: the resin is a painting</h2>
+<p>Real liquid is one of the hardest things to simulate. The bench doesn&rsquo;t try. While you pour, the page paints swirls of your three colors onto a small hidden 2D canvas, the same kind of canvas a drawing app uses. That painting is then wrapped onto the cap like a sticker that happens to be the whole surface. It&rsquo;s why no two casts match.</p>
+<p>The bubbles are little spheres that drift up. Under pressure they shrink until you can&rsquo;t see them, which is also what a pressure pot does to real ones. The 24-hour cure is a time-lapse that takes a few seconds.</p>
+<aside class="note" aria-label="A rule worth stealing">
+<p><b>A rule worth stealing:</b> get the <em>order</em> and the <em>feel</em> right, and fake the physics. Nobody at the bench is checking the fluid equations. They are checking whether it feels like pouring.</p>
+</aside>
+
+<h2>05 / The smallest version, running right here</h2>
+<p>This is a complete Three.js program: one keycap-ish block, one lamp, a loop, and a tap. Tap the block to change its color. The colors are five of the bench&rsquo;s mica jars.</p>
+<figure>
+<canvas id="stage" tabindex="0" role="img" aria-label="A spinning block in a mica color. Tap it to change the color."></canvas>
+<figcaption id="stage-note">Live, not a video. About 50 lines of code drew this.</figcaption>
+</figure>
+<details>
+<summary>Show the whole file (copy it, save it as first-scene.html, open it)</summary>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;My first scene&lt;/title&gt;
+&lt;style&gt;
+  body { margin: 0; background: #14101a; }
+  #stage { display: block; width: 100vw; height: 100vh; }
+&lt;/style&gt;
+&lt;script type="importmap"&gt;{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas id="stage"&gt;&lt;/canvas&gt;
+&lt;script type="module"&gt;
+import * as THREE from 'three';
+
+// 1. The three things every scene needs: a renderer, a scene and a camera.
+const canvas = document.querySelector('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#211828');
+const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 100);
+camera.position.set(0, 1.2, 3);
+camera.lookAt(0, 0, 0);
+
+// 2. Light, or everything is black.
+scene.add(new THREE.HemisphereLight('#ffffff', '#40304a', 1.5));
+const lamp = new THREE.DirectionalLight('#ffffff', 2);
+lamp.position.set(2, 3, 2);
+scene.add(lamp);
+
+// 3. One object: a shape plus a material.
+const colors = ['#ff8fbf', '#b495ff', '#7fd3ff', '#a8db6a', '#ffd56e'];
+let pick = 0;
+const cap = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 0.7, 1),
+  new THREE.MeshStandardMaterial({ color: colors[pick], roughness: 0.25 })
+);
+scene.add(cap);
+
+// 4. Taps: shoot a ray from the camera through the finger and see what it hits.
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+canvas.addEventListener('pointerdown', (e) =&gt; {
+  const box = canvas.getBoundingClientRect();
+  pointer.x = ((e.clientX - box.left) / box.width) * 2 - 1;
+  pointer.y = -((e.clientY - box.top) / box.height) * 2 + 1;
+  ray.setFromCamera(pointer, camera);
+  if (ray.intersectObject(cap).length) {
+    pick = (pick + 1) % colors.length;
+    cap.material.color.set(colors[pick]);
+  }
+});
+
+// 5. The loop: runs about 60 times a second and nudges things each frame.
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastW = 0, lastH = 0;
+function frame(time) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w !== lastW || h !== lastH) {
+    lastW = w; lastH = h;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  cap.rotation.y = still ? 0.6 : time / 1000;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</details>
+<p>Everything on the bench is this, repeated and layered: more shapes, more materials, more things the loop nudges, more things a tap can hit.</p>
+
+<h2>06 / Building your own from scratch</h2>
+<ol class="path">
+<li><b>Learn enough web basics to make a button do something.</b> HTML for what&rsquo;s on the page, CSS for how it looks, JavaScript for what it does.</li>
+<li><b>Get the block above running on your own computer.</b> Change a number. Break it. Fix it. This is the real first lesson.</li>
+<li><b>Build one object you know well out of simple shapes.</b> A mug, a lamp, your own pressure pot. Boxes, cylinders and spheres go further than you&rsquo;d think.</li>
+<li><b>Give it materials and light it.</b> Try rough against shiny and one lamp against three.</li>
+<li><b>Make one thing move in the loop,</b> then make one thing respond to a tap.</li>
+<li><b>Add steps.</b> Start with two: before and after. Then grow it.</li>
+<li><b>Fake the hard part.</b> Decide what has to feel right and paint the rest.</li>
+<li><b>Put it online.</b> Push the file to a GitHub repository and turn on GitHub Pages.</li>
+</ol>
+<p>How long? If you&rsquo;re new to code, give the basics a few months before a room like this. If you already write JavaScript, a rough bench is a week or two and the polish takes the longest. With an AI writing alongside you it goes much faster, but you still need to know what you want and be able to tell when it&rsquo;s wrong. KT caught the first version curing resin under a UV lamp. She doesn&rsquo;t use UV. Knowing your own craft is the part nobody can type for you.</p>
+
+<h2>07 / Repositories worth reading</h2>
+<p>A repository is a project&rsquo;s folder of code, kept in public on GitHub. Reading other people&rsquo;s is how most people learn this.</p>
+<ul class="repos">
+<li><a href="https://github.com/mrdoob/three.js">mrdoob/three.js</a><br>The library itself. Go straight to the <code>examples</code> folder: hundreds of small, working scenes, each one file.</li>
+<li><a href="https://github.com/looeee/discoverthreejs-site">looeee/discoverthreejs-site</a><br>The source of <a href="https://discoverthreejs.com/">Discover three.js</a>, a free online book that starts from zero.</li>
+<li><a href="https://github.com/brunosimon/my-room-in-3d">brunosimon/my-room-in-3d</a> and <a href="https://github.com/brunosimon/folio-2019">brunosimon/folio-2019</a><br>Two complete, well-known projects by the teacher of the Three.js Journey course: a room, and a portfolio you drive a little car around.</li>
+<li><a href="https://github.com/patriciogonzalezvivo/thebookofshaders">patriciogonzalezvivo/thebookofshaders</a><br>For later, when you want glow, swirl and shimmer. A gentle guide to shaders, the tiny programs that color each pixel.</li>
+<li><a href="https://github.com/AxiomeCG/awesome-threejs">AxiomeCG/awesome-threejs</a><br>A curated list of courses, tools, textures and examples to wander through.</li>
+<li><a href="https://github.com/koalawallaland/cymatic/blob/main/lab/bench/index.html">koalawallaland/cymatic</a><br>This site. The bench is <code>lab/bench/index.html</code>, comments and all.</li>
+</ul>
+<p>The official <a href="https://threejs.org/manual/">Three.js manual</a> is the best free place to read alongside them.</p>
+
+<p><strong>Now go pour one:</strong> <a href="../../lab/bench/">sit down at the bench</a>, then come back and read step 03 again. It lands differently once you&rsquo;ve held the cup.</p>
+</article></main>
+<footer><a href="../">&larr; Back to the journal</a> · KeyKollectiv cap designs by KT &amp; Joey. Code written with Claude.</footer>
+<script type="module">
+import * as THREE from 'three';
+try {
+  // 1. The three things every scene needs: a renderer, a scene and a camera.
+  const canvas = document.querySelector('#stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#211828');
+  const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 100);
+  camera.position.set(0, 1.2, 3);
+  camera.lookAt(0, 0, 0);
+
+  // 2. Light, or everything is black.
+  scene.add(new THREE.HemisphereLight('#ffffff', '#40304a', 1.5));
+  const lamp = new THREE.DirectionalLight('#ffffff', 2);
+  lamp.position.set(2, 3, 2);
+  scene.add(lamp);
+
+  // 3. One object: a shape plus a material.
+  const colors = ['#ff8fbf', '#b495ff', '#7fd3ff', '#a8db6a', '#ffd56e'];
+  let pick = 0;
+  const cap = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.7, 1),
+    new THREE.MeshStandardMaterial({ color: colors[pick], roughness: 0.25 })
+  );
+  scene.add(cap);
+
+  // 4. Taps: shoot a ray from the camera through the finger and see what it hits.
+  const ray = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', (e) => {
+    const box = canvas.getBoundingClientRect();
+    pointer.x = ((e.clientX - box.left) / box.width) * 2 - 1;
+    pointer.y = -((e.clientY - box.top) / box.height) * 2 + 1;
+    ray.setFromCamera(pointer, camera);
+    if (ray.intersectObject(cap).length) {
+      pick = (pick + 1) % colors.length;
+      cap.material.color.set(colors[pick]);
+    }
+  });
+
+  // 5. The loop: runs about 60 times a second and nudges things each frame.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastW = 0, lastH = 0;
+  function frame(time) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w !== lastW || h !== lastH) {
+      lastW = w; lastH = h;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    cap.rotation.y = still ? 0.6 : time / 1000;
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+} catch (err) {
+  const note = document.querySelector('#stage-note');
+  if (note) note.textContent = 'This device could not start 3D here, so the cap is not drawn. The code below is still the whole program.';
+}
+</script>
+</body>
+</html>
