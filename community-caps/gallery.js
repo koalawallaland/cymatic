@@ -19,8 +19,11 @@ async function load(older=false){$('refresh').disabled=true;$('more').disabled=t
 async function mine(){if(!hasSession())return;try{const d=await action({action:'mine'},false);$('mine').replaceChildren(...(d.caps||[]).filter(validCast).map(c=>card(c,true)));$('mine-section').hidden=!(d.caps||[]).length}catch{}}
 const dlg=$('viewer');let viewer=null;
 async function view3d(c){$('viewer-title').textContent=castLabel(c)+' · '+designName(c.design);$('viewer-note').textContent='Loading the 3D view…';if(!dlg.open)dlg.showModal();
- try{viewer=viewer||await import('./viewer3d.js?v=tray1');viewer.show($('viewer-canvas'),c);$('viewer-note').textContent='Drag to turn it over. Arrow keys work too.';$('viewer-canvas').focus({preventScroll:true})}
+ try{viewer=viewer||await import('./viewer3d.js?v=stems1');viewer.show($('viewer-canvas'),c,stemKind());$('viewer-stem').textContent='Stem: '+viewer.STEMS[stemKind()];$('viewer-tools').hidden=false;$('viewer-note').textContent='Drag to turn it. Arrow keys work too.';$('viewer-canvas').focus({preventScroll:true})}
  catch{$('viewer-note').textContent='This device could not open the 3D view. The flat picture in the tray is the same cast.'}}
+const stemKind=()=>{try{return localStorage.getItem('kwl-stem')==='mx'?'mx':'topre'}catch{return 'topre'}};
+$('viewer-flip').onclick=()=>viewer?.flip();
+$('viewer-stem').onclick=()=>{if(!viewer)return;const k=stemKind()==='mx'?'topre':'mx';try{localStorage.setItem('kwl-stem',k)}catch{}viewer.setStem(k);$('viewer-stem').textContent='Stem: '+viewer.STEMS[k]};
 dlg.addEventListener('close',()=>viewer?.close());$('viewer-close').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 mountCounter({href:'#gallery',parent:$('head-right')});
 $('refresh').onclick=()=>load(false);$('more').onclick=()=>load(true);

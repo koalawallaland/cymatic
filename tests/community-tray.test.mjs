@@ -67,3 +67,12 @@ test('the pages wire it up: bench and classic lab save by themselves, the tray s
   // every mold the bench offers has a short id the tray accepts
   for(const id of [...cap3d.matchAll(/\{ id: '([a-z]+)'/g)].map(m=>m[1]))assert.equal(validDesign(id),true,id);
 });
+test('caps have a real underside: hollow, with a Topre or an MX cruciform stem, on the bench and in the tray',async()=>{
+  const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+  const [cap3d,bench,gallery,page]=await Promise.all(['community-caps/cap3d.js','lab/bench/index.html','community-caps/gallery.js','community-caps/index.html'].map(read));
+  assert.match(cap3d,/export const STEMS = \{ topre: 'Topre', mx: 'MX cruciform' \}/);assert.match(cap3d,/export function makeStem\(/);
+  assert.match(cap3d,/4\.1 \* MM/);   // the cruciform slot is drawn to the real 4.1 mm cross
+  assert.match(cap3d,/addUnderside\(c, d,/);
+  assert.match(bench,/id: 'stemBtn'/);assert.match(bench,/stem: stemKind\(\)/);
+  assert.match(page,/id="viewer-flip"/);assert.match(page,/id="viewer-stem"/);assert.match(gallery,/viewer\.setStem\(k\)/);
+});
