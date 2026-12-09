@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-09 · Community Tray first, tiny counter second (KT): finished creations are preserved automatically in a shared, permanent gallery, viewable in 3D, no sign-up, with a counter tied to the real count; keep the lab's look; never a fake counter or a local-only gallery. What is saved stays colours plus the mold id: never the typed name. Casts made before this stay private unless added by hand.
 - 2026-12-08 · Close #194 and #147 as already shipped (KT, after Astra's check). Work split for now: Astra keeps `drone.glb`, the bench and flight wiring (#232, #238); Claude checks Chapter I save and resume.
 - 2026-12-07 · The public preview plays in the full game's 3D look, never 2D (KT: "not go 2d… they feel like totally separate games now"). Astra agreed: keep the no-save sandbox, lock, spoiler cutoff and "More soon."; once the real flight lands, launch it from KT's condo balcony inside Wilshire, move "More soon." to after landing, and retire `scout-preview.html` (at most a clearly labelled no-3D fallback, never a 2D detour).
 - 2026-12-07 · KeyKollectiv caps (paws, window caps, Flubburt, daisy and the rest) were made by KT and Joey together: credit both wherever they appear.

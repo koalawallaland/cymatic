@@ -17,7 +17,7 @@
 @media(max-width:420px){.lab-nav a,.lab-nav button{font-size:12px;padding:7px 9px}.lab-dialog{padding:16px}.printer-art{height:190px}#prompt{font-size:15px}}
 </style>
 <title>Mini Resin Lab</title>
-<style id="lab-community-cap-style">.lab-community-link{display:block;text-align:center;font:600 12px/1.4 system-ui,sans-serif;padding:9px 10px;margin:6px auto 2px;border:1px solid #c091c5;border-radius:14px;color:#fce4ff;background:#322141;text-decoration:none;min-height:40px;max-width:420px}.lab-community-link:focus-visible{outline:2px solid white;outline-offset:2px}.lab-community-tip{font-size:11px;color:#e0bfef;margin:0;text-align:center}</style></head><body>
+<style id="lab-community-cap-style">@media(max-width:600px){.lab-community-link{margin-right:112px!important;margin-left:34px!important}}.lab-community-link{display:block;text-align:center;font:600 12px/1.4 system-ui,sans-serif;padding:9px 10px;margin:6px auto 2px;border:1px solid #c091c5;border-radius:14px;color:#fce4ff;background:#322141;text-decoration:none;min-height:40px;max-width:420px}.lab-community-link:focus-visible{outline:2px solid white;outline-offset:2px}.lab-community-tip{font-size:11px;color:#e0bfef;margin:0;text-align:center}</style></head><body>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -266,7 +266,7 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
       <div id="sets"></div>
       <p id="note"></p>
       <div id="board"><div id="keys"></div></div>
-      <div id="tray" aria-label="Keycap tray"></div><a href="../community-caps/#publish-section" class="lab-community-link">✧ Share a saved cast / browse the community tray ↗</a>
+      <div id="tray" aria-label="Keycap tray"></div><a href="../community-caps/" class="lab-community-link">✧ See every cast in the community tray, in 3D ↗</a>
     </div>
     <div id="tLab" class="row" hidden><button id="toRoom">Back to the keyboard</button><button id="start" class="go">Start a pour</button></div>
     <div id="tFill" class="row">
@@ -289,7 +289,7 @@ label.name{display:flex;flex-direction:column;gap:5px;font-size:13px}
     <div id="tReveal" hidden style="display:flex;flex-direction:column;gap:9px">
       <p id="loot"></p>
       <label class="name" id="nameBox" for="capName">Name your colorway<input id="capName" maxlength="32" autocomplete="off"></label>
-      <button id="toKb" class="go">Put it on the keyboard</button><p class="lab-community-tip">Your cast is saved privately. Visit the community tray after saving if you want to share it.</p>
+      <button id="toKb" class="go">Put it on the keyboard</button><p class="lab-community-tip">On the keyboard, it also joins the community tray: its colors only, never its name.</p>
       <div class="row"><button id="turn">Turn it over</button><button id="again">Pour again</button></div>
     </div>
   </footer>
@@ -1214,7 +1214,9 @@ $('toKb').onclick=()=>{const c=COLORS,pk=S.lastPicks||[0,1,2],nm=$('capName').va
       /* only a capture outside the render step can be empty; inside it, even a black cast is the real picture */
       if(!inFrame){const sc=$('sawC');g.drawImage(sc,sc.width*.21,sc.height*.21,sc.width*.58,sc.height*.58,0,0,192,192)}
       const img=t.toDataURL('image/jpeg',.88);KB.arts.unshift([nm,img]);made=true;
-      try{const Q=JSON.parse(localStorage.getItem('kwl-caps')||'[]');Q.unshift({id:'cast-'+Date.now().toString(36),name:nm,img,at:Date.now()});localStorage.setItem('kwl-caps',JSON.stringify(Q.slice(0,12)));saved=true}catch(_){}/* hands the cap to the home page board */}catch(_){ }
+      try{const Q=JSON.parse(localStorage.getItem('kwl-caps')||'[]');Q.unshift({id:'cast-'+Date.now().toString(36),name:nm,img,at:Date.now()});localStorage.setItem('kwl-caps',JSON.stringify(Q.slice(0,12)));saved=true}catch(_){}
+      /* every finished cast also goes to the shared tray: an 8x8 colour sample of this picture, nothing else */
+      import('../community-caps/api.js?v=tray1').then(m=>m.sampleCast(img).then(tx=>m.autoSave(tx))).catch(()=>{});/* hands the cap to the home page board */}catch(_){ }
     shojiGo(()=>{goRoom();renderSets();buildBoard();layoutRoom();
       /* the finished cap goes on a real key, and leaves the tray */
       const esc=[...document.querySelectorAll('#keys .cap')].find(c=>c.dataset.k==='Esc'),art=made&&KB.arts[0];
@@ -1415,6 +1417,7 @@ requestAnimationFrame(frame);
 })();
 </script>
 
+<script type="module">import {mountCounter} from "../community-caps/counter.js?v=tray1";mountCounter({href:"../community-caps/",corner:true});</script>
 <a href="../home.html" id="kwlHome" aria-label="Back to Koala Walla Land" style="position:fixed;z-index:9999;left:0;top:50%;transform:translateY(-50%);padding:14px 7px;border-radius:0 10px 10px 0;color:#fff;background:rgba(18,6,29,.72);border:1px solid rgba(255,255,255,.35);border-left:0;font:700 14px/1 system-ui,sans-serif;text-decoration:none">&larr;</a><script>if(location.hash==='#desk')addEventListener('load',function(){setTimeout(function(){var e=document.getElementById('enter');if(e)e.click()},400)});</script><style>@media(max-width:700px){#kwlHome,#back{top:auto!important;bottom:10px!important;left:0!important;transform:none!important;padding:6px 3px!important;opacity:.85}}</style>
 <dialog id="labTv" class="lab-dialog lab-tv" aria-labelledby="labTvTitle"><button type="button" class="dialog-close" data-tv-close aria-label="Close TV">×</button><h2 id="labTvTitle">Lab TV</h2>
 <div class="tv-tabs" id="labTvTabs" role="tablist" aria-label="TV channels"></div>
