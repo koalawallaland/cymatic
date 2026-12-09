@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-09 · Community Tray: a marble cast is stored as an 8x8 colour sample, so its 3D view shows the pour's colours and their placement, not every swirl line. Molds with art (Seed face, Egg, Daisy, paws…) rebuild exactly. The same visitor saving an identical cast twice keeps one entry.
 - 2026-12-07 · The preview still links out to the separate `scout-preview.html` street scene until the in-world balcony flight (#232) lands; until then the scout flight feels like a different game.
 - 2026-12-07 · Home page Chess ("Play KT" / sync) never worked, so it is hidden on `home.html` (`<section id="chess" hidden>`); markup and script are kept so KT can fix it later. Remove `hidden` to bring it back.
 - 2026-12-07 · `npm test`: waitlist.test.mjs and wall.test.mjs fail on a fresh clone after `npm ci` (Cannot find package '@electric-sql/pglite'); not in package.json deps. 137/139 pass otherwise.
