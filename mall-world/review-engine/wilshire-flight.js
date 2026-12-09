@@ -8,17 +8,21 @@ export const inRange=(p,point,r)=>Math.hypot(p.x-point[0],p.z-point[2])<=r;
 export function surveySaved(storage){try{const s=JSON.parse(storage.getItem(SCOUT_SAVE));return s?.version===1&&s.street==='Lantern Lane';}catch{return false;}}
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function flightStep(p,x,z,dt){return {x:clamp(p.x+x*dt*7.1,858,889),z:clamp(p.z+z*dt*6.4,6.55,16.65)};}
+// In the preview the scout lives on the balcony pad. In the full game it follows KT down the street (dream-scout-follow.js)
+// and open(start) sends it up from wherever it is hovering; it comes back to that same spot.
 export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,onEnd,storage}){
- const [hx,hy,hz]=SCOUT_HOME;const [sx,sy,sz]=SCOUT_SITE;
+ let home=SCOUT_HOME,[hx,hy,hz]=home;const [sx,sy,sz]=SCOUT_SITE;
  const shelf=new T.Group();shelf.name='KT condo · Eyes Above balcony';shelf.position.set(hx,0,hz);scene.add(shelf);
  const material=(c)=>new T.MeshStandardMaterial({color:c,roughness:.72});
  const concrete=material('#ac99a7'),rail=material('#504254'),warm=material('#dcc4a2');
  const box=(x,y,z,w,h,d,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);shelf.add(o);};
+ if(preview){
  box(0,.25,-.22,3.3,.38,2.65,concrete);
  box(0,.46,-.19,3.34,.12,2.65,warm);
  box(0,1.06,1.07,3.35,.075,.06,rail);
  for(const x of [-1.65,-1.1,-.55,0,.55,1.1,1.65])box(x,.77,1.07,.045,.64,.05,rail);
  for(const x of [-1.65,1.65]){box(x,1.06,-.20,.06,.075,2.55,rail);for(const z of [-1.43,-.8,-.2,.45])box(x,.77,z,.045,.64,.05,rail);}
+ }
  const rings=new T.Group();rings.name='Eyes Above beacons';rings.visible=false;scene.add(rings);
  const ring=(x,y,z,c)=>{const m=new T.Mesh(new T.RingGeometry(.67,.75,56),new T.MeshBasicMaterial({color:c,side:T.DoubleSide,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);rings.add(m);return m;};
  const pad=ring(hx,hy+.02,hz,'#f8d2a8'), marker=ring(sx,sy-.05,sz,'#ffbde8');
@@ -43,21 +47,21 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
  @media(max-height:510px){#wilshire-flight h2{display:none}#wilshire-flight .deck{padding:6px 8px;gap:4px}#wilshire-flight button{min-height:44px}}
  </style><div class="brief"><div class="kicker">CRYNET / EYES ABOVE</div><h2>Wilshire after closing</h2><p data-note role="status" aria-live="polite"></p><p data-track aria-live="off"></p></div>
  <div class="deck"><div class="row" aria-label="Steer the scout"><button data-move="up" aria-label="Forward">↑ Forward</button><button data-move="left" aria-label="Glide left">← Left</button><button data-move="down" aria-label="Back">↓ Back</button><button data-move="right" aria-label="Glide right">→ Right</button></div>
- <div class="row"><button class="anchor" data-flight="launch">Launch scout</button><button class="anchor" data-flight="scan">Scan</button><button class="anchor" data-flight="land">Land</button><button data-flight="exit">${preview?'Restart':'Back to condo'}</button></div></div>`;
+ <div class="row"><button class="anchor" data-flight="launch">Launch scout</button><button class="anchor" data-flight="scan">Scan</button><button class="anchor" data-flight="land">Land</button><button data-flight="exit">${preview?'Restart':'Call it back'}</button></div></div>`;
  document.body.append(panel);
  const q=(x)=>panel.querySelector(x), move=[...panel.querySelectorAll('[data-move]')], action=[...panel.querySelectorAll('[data-flight]')];
- const route=()=>scanned?SCOUT_HOME:SCOUT_SITE;
- const nearScan=()=>inRange(pos,SCOUT_SITE,2.25),nearHome=()=>inRange(pos,SCOUT_HOME,2.4);
+ const route=()=>scanned?home:SCOUT_SITE;
+ const nearScan=()=>inRange(pos,SCOUT_SITE,2.25),nearHome=()=>inRange(pos,home,2.4);
  function paint(){
   const flying=mode==='air';
-  const message=hint||(mode==='loading'?'Waking up the scout…':mode==='ready'?'There’s still light on Wilshire. Put your scout in the air.':mode==='landing'?'Bringing the scout home.':mode==='done'?'Lantern Lane surveyed. Scout home.':(black?'The street just went dark. Follow the amber ring home.':nearScan()?'Over Lantern Lane. Scan the block.':'Fly toward the pink marker across Wilshire.'));
+  const message=hint||(mode==='loading'?'Waking up the scout…':mode==='ready'?(preview?'There’s still light on Wilshire. Put your scout in the air.':'Your scout is beside you. Put it in the air.'):mode==='landing'?'Bringing the scout home.':mode==='done'?'Lantern Lane surveyed. Scout home.':(black?'The street just went dark. Follow the amber ring home.':scanned?'Survey recorded. Follow the amber ring back to you.':nearScan()?'Over Lantern Lane. Scan the block.':preview?'Fly toward the pink marker across Wilshire.':'Fly anywhere on the block. The pink marker is Lantern Lane.'));
   if(message!==lastText){q('[data-note]').textContent=message;lastText=message;}
   const v=route(),dist=Math.round(Math.hypot(pos.x-v[0],pos.z-v[2]));
-  const feed=flying?(scanned?'RETURN TO BALCONY':'LANTERN LANE')+' · '+dist+' m':'';
+  const feed=flying?(scanned?(preview?'RETURN TO BALCONY':'BACK TO KT'):'LANTERN LANE')+' · '+dist+' m':'';
   if(q('[data-track]').textContent!==feed)q('[data-track]').textContent=feed;
   move.forEach(b=>{b.disabled=!flying;});
-  for(const b of action){const a=b.dataset.flight;b.disabled=a==='launch'?mode!=='ready':a==='scan'?(!flying||scanned||!nearScan()):a==='land'?(!flying||!scanned||!nearHome()):false;}
-  pad.visible=scanned||mode==='ready'||mode==='landing';marker.visible=eye.visible=flying&&!scanned;
+  for(const b of action){const a=b.dataset.flight;b.disabled=a==='launch'?mode!=='ready':a==='scan'?(!flying||scanned||!nearScan()):a==='land'?(!flying||(preview&&!scanned)||!nearHome()):false;}
+  pad.visible=scanned||!preview||mode==='ready'||mode==='landing';marker.visible=eye.visible=flying&&!scanned;
  }
  function stop(){
   mode='closed';keys.clear();pressed.clear();rings.visible=false;if(model)model.visible=false;
@@ -71,9 +75,9 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
    scanned=true;
    // Only the spoiler-free dusk teaser loses local power here. The full chapter retains its canonical Event.
    if(preview)black=true;
-   else hint='Survey recorded. Head back to the balcony to land.';
+   else hint='';
   }
-  if(a==='land'&&mode==='air'&&scanned&&nearHome()){mode='landing';rest=0;keys.clear();pressed.clear();hint='';}
+  if(a==='land'&&mode==='air'&&(scanned||!preview)&&nearHome()){mode='landing';rest=0;keys.clear();pressed.clear();hint='';}
   paint();
  }
  action.forEach(b=>b.onclick=()=>act(b.dataset.flight));
@@ -94,18 +98,19 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
  },true);
  addEventListener('keyup',e=>{if(dirs[e.code])keys.delete(dirs[e.code]);},true);
  addEventListener('blur',()=>{keys.clear();pressed.clear();});
- function open(){
+ function open(start){
   if(mode!=='closed')return;
+  home=Array.isArray(start)&&start.length===3&&start.every(Number.isFinite)?start:SCOUT_HOME;[hx,hy,hz]=home;pad.position.set(hx,preview?hy+.02:.06,hz);
   resume=getActive();pause();document.getElementById('intro').hidden=true;
-  panel.hidden=false;document.body.classList.add('mw-flight');pos.set(...SCOUT_HOME);
+  panel.hidden=false;document.body.classList.add('mw-flight');pos.set(...home);
   desired.set(hx-2.25,2.8,hz+3.4);look.set(hx+.65,.88,hz+.22);
-  mode=model?'ready':'loading';rings.visible=true;scanned=black=false;hint='';paint();
-  if(model){model.visible=true;q('[data-flight=launch]').focus();return;}
+  mode=model?(preview?'ready':'air'):'loading';rings.visible=true;scanned=black=false;hint='';paint();
+  if(model){model.visible=true;if(preview)q('[data-flight=launch]').focus();return;}
   loading??=loadScout(T,.90).then(obj=>{model=obj;model.name='KT Meshy scout · Wilshire';scene.add(model);model.visible=false;return obj;}).catch(()=>{loading=null;return null;});
   loading.then(obj=>{
    if(mode!=='loading')return;
    if(!obj){hint='The 3D scout could not load. Restart to try again.';paint();return;}
-   obj.visible=true;mode='ready';paint();q('[data-flight=launch]').focus();
+   obj.visible=true;mode=preview?'ready':'air';paint();if(preview)q('[data-flight=launch]').focus();
   });
  }
  function update(dt,time){
@@ -122,10 +127,10 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
    pos.y+=((5.2-pos.y)*(1-Math.exp(-4.4*dt)));
    if(model){model.rotation.y=Math.PI*.5+Math.atan2(-b,Math.abs(a)+1.8)*.51;model.rotation.z=(night?0:-b*.14);}
   }else if(mode==='landing'){
-   rest+=dt;pos.lerp(aim.set(...SCOUT_HOME),1-Math.exp(-4.8*dt));
+   rest+=dt;pos.lerp(aim.set(...home),1-Math.exp(-4.8*dt));
    if(rest>1.35){
-    mode='done';pos.set(...SCOUT_HOME);
-    if(!preview)try{storage.setItem(SCOUT_SAVE,JSON.stringify({version:1,street:'Lantern Lane'}));}catch{}
+    mode='done';pos.set(...home);
+    if(!preview){if(scanned)try{storage.setItem(SCOUT_SAVE,JSON.stringify({version:1,street:'Lantern Lane'}));}catch{}stop();return;}
     else{panel.hidden=true;onEnd();}
    }
   }
@@ -137,5 +142,5 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
   look.lerp(aim.set(pos.x+(onPad?.65:3.6),pos.y+(onPad?.36:-.18),pos.z+(onPad?.22:0)),f);
   paint();
  }
- return {open,update,applyCamera(){if(mode==='closed')return;camera.position.copy(desired);camera.lookAt(look);},get active(){return mode!=='closed';},get lightPosition(){return pos;},get blackout(){return black;},get state(){return mode;}};
+ return {open,update,applyCamera(){if(mode==='closed')return;camera.position.copy(desired);camera.lookAt(look);},get active(){return mode!=='closed';},get lightPosition(){return pos;},get blackout(){return black;},get state(){return mode;},get surveyed(){return scanned;}};
 }

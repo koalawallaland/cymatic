@@ -179,7 +179,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   mugAction.onpointerdown=e=>{if(e.pointerType==='touch'){e.preventDefault();sip();}};
   mugAction.onclick=sip;
   addEventListener('keydown',e=>{if(e.repeat||dlg.open||document.querySelector('dialog[open]')||e.target.matches?.('input,textarea,select'))return;if(e.code==='KeyQ'){e.preventDefault();openQuests();return;}if(e.code==='KeyU'&&filled&&(!actions.hidden||!mugAction.hidden)){carrying=true;sip();}if(actions.hidden||!player.seat?.desk)return;if(e.code==='KeyR')living.scoot();if(e.code==='KeyO')open();if(e.code==='KeyH')putCup();});
-  return {get laneRestored(){return !!flight?.laneRestored;},get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,openQuests,
+  return {get droneBuilt(){return !!bench?.complete;},get laneRestored(){return !!flight?.laneRestored;},get archiveItems(){return archiveItems();},moveArchive,get storedDrone(){return stowed.length;},get carried(){return inventory().filter(i=>!stowed.includes(i));},get collected(){return inventory();},get hhkb(){return hhkb;},get carrying(){return carrying;},get sipping(){return sipping>0;},get pouring(){return pourFor>0;},open,openQuests,
     beforeAvatar(dt,active){
       const day=morning.phase==='day', home=Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
       const desk=canBuild()&&(day||!isPreview)&&active;actions.hidden=!desk;

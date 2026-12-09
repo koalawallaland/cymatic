@@ -62,3 +62,6 @@ KT: the preview must not go 2D. Astra agreed on the split (Claude: preview in 3D
 
 ## [2026-12-08] ingest | docs/decisions.md, docs/progress.md (stale PRs closed)
 #194 and #147 closed as already on main; work split with Astra recorded. No wiki page named either PR, so no page changes.
+
+## [2026-12-09] ingest | docs/decisions.md, docs/progress.md, docs/issues.md (scout follows KT)
+The built scout follows KT on Wilshire and launches from where it hovers; flight footage findings logged for Astra. Updated making/builds is not needed; ideas.md unchanged.
