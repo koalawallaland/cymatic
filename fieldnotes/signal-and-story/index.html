@@ -20,7 +20,19 @@ main{max-width:55rem;margin:auto;padding:clamp(1rem,4vw,3rem)}nav{display:flex;g
 <h2 id="listen-title">Mushrooms · Hainbach</h2>
 <p>From <i>Core Memory</i>. Put this on and listen once for the foreground, then again for what seems further away. Which part makes the space feel larger than it is?</p>
 <p><a href="https://hainbach.bandcamp.com/track/mushrooms">Listen on Hainbach’s Bandcamp</a></p>
-<details><summary>Mall World sound note</summary><p>For Lantern Lane, try an original cue with a stable low bed, an irregular soft tick, and enough silence to hear the difference when one window comes back on. The track is a reference for listening, not a sample or a game soundtrack license.</p></details></section>
+<details><summary>Mall World sound note</summary><p>For the Atrium approach to the Tokyo Observation Lounge, try a cue that begins at the first mint mushroom cluster. Let the trail brighten on a handful of clear pulses, then let it settle as the player reaches the lounge. The Lantern Lane blackout remains a separate sound cue. The track is a reference for listening, not a sample or a game soundtrack license.</p></details></section>
+<section id="plate" aria-labelledby="plate-title">
+<span class="tag">ATRIUM · SOUND CHECK</span><h2 id="plate-title">Mushroom trail listening plate</h2>
+<p>Try the original calibration tones, or choose a local audio file you’re allowed to play. For the actual <i>Mushrooms</i> test, choose your download in MP3 or WAV. Your file stays in this browser; there’s no microphone and nothing is uploaded.</p>
+<div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.8rem 0">
+<button type="button" style="padding:.65rem .85rem;background:#c8f1d7;color:#16242a;border:0;border-radius:.55rem;font:inherit;font-weight:650;cursor:pointer">Play calibration tones</button>
+<label>Choose audio file <input type="file" accept="audio/*,.flac,.mp3,.wav,.m4a" style="display:block;max-width:min(100%,16rem)"></label></div>
+<audio controls preload="none" style="width:100%;display:block"></audio>
+<p role="status" class="muted">No audio loaded. Calibration is three quiet tones, not Hainbach’s recording.</p>
+<canvas width="384" height="384" style="display:block;width:min(100%,24rem);height:auto;aspect-ratio:1;border-radius:.8rem;border:1px solid #59736b" aria-label="Audio-reactive, three-color virtual Chladni plate"></canvas>
+<p><output>Low 0% · Mid 0% · High 0%</output></p>
+<p class="muted">Mint = lows, lilac = mids, amber = highs. The bands animate three modeled standing-wave patterns. This is a visualization, not a measurement of a physical plate. Try putting one mushroom cluster on the first clear pulse and check the next one before marking more cues.</p>
+</section>
 <section id="evidence" aria-labelledby="evidence-title"><span class="tag">UNVERIFIED CLAIM</span>
 <h2 id="evidence-title">What the clip can actually tell us</h2>
 <p>A <a href="https://www.reddit.com/r/UFOB/comments/1yh0lsl/ufo_mystery_may_be_bigger_than_aliens_ross/">Reddit discussion</a> points to <a href="https://www.youtube.com/watch?v=vQ8cVlCVjpw&amp;t=2370s">around 39:30 in Ross Coulthart’s <i>Reality Check</i> talk</a> for an allegation about coercive experiments and claimed psychic abilities. The discussion is a lead. Neither the post nor a recorded talk independently establishes that the alleged experiments happened or that the claimed effects were real.</p>
@@ -28,4 +40,4 @@ main{max-width:55rem;margin:auto;padding:clamp(1rem,4vw,3rem)}nav{display:flex;g
 <details><summary>What would move this out of the “unverified” column?</summary><p>For the alleged abuse, look for independently sourced testimony and contemporaneous documents that can be checked. For the claimed ability, look for controlled results that others can reproduce. Those are two separate burdens of proof.</p></details>
 <details><summary>Mall World story note</summary><p>A fictional archive can let the player compare a rumor, a witness account, and a record while leaving room to say “I don’t know yet.” Keep the harm and the evidence accountable. Don’t give the player a procedure to try.</p></details></section>
 <p class="muted">Sound reference and editorial notes only. No third-party audio or screenshots are reproduced here.</p>
-</main></body></html>
+</main><script defer src="plate.js"></script></body></html>
