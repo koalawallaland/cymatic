@@ -9,7 +9,9 @@
 <meta property="og:url" content="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/">
 <title>How the Resin Bench works · Cymatic Journal</title>
 <link rel="canonical" href="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/">
+<link rel="alternate" hreflang="en" href="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/"><link rel="alternate" hreflang="zh-Hant" href="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/zh/">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<script>try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='zh')localStorage.setItem('kwl-lang',q);const s=q||localStorage.getItem('kwl-lang')||((navigator.languages||[navigator.language||'']).some(x=>/^zh/i.test(x||''))?'zh':'en');if(s==='zh')location.replace('zh/');}catch(_){}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}</script>
 <style>
 :root{color-scheme:dark;--ink:#f3eaf6;--muted:#c1b4ca;--accent:#ffc3e5;--lav:#cbbeff;--line:#5a4864;--paper:#211828;--lime:#ddedbd}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:1.075rem/1.66 system-ui,sans-serif;background:radial-gradient(ellipse at 80% 0,#36233c 0,transparent 48rem),#14101a}header,main,footer{max-width:48rem;margin:auto;padding:0 1.25rem}nav{display:flex;gap:1rem;flex-wrap:wrap;padding:1.15rem 0;border-bottom:1px solid var(--line)}a{color:var(--accent);text-underline-offset:.19em}a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--lime);outline-offset:4px}article{padding:2rem 0 3rem}.meta,.tag,figcaption{color:var(--muted);font: .8rem/1.55 ui-monospace,monospace;letter-spacing:.045em}.meta{color:var(--lav);text-transform:uppercase}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance}h1{font-size:clamp(2.6rem,9vw,5rem);margin:.25em 0 .17em}h2{font-size:clamp(1.4rem,5vw,2rem);margin:1.6em 0 .4em}.lede{font-size:clamp(1.1rem,3.5vw,1.4rem);line-height:1.45;max-width:33em;color:var(--muted);margin-top:0}figure{margin:2rem 0;border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--paper)}figure svg{display:block;width:100%;height:auto}figcaption{padding:.6rem 1rem;border-top:1px solid var(--line)}.split{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));padding:0;list-style:none}.split li,.note{border:1px solid var(--line);background:var(--paper);padding:1rem;border-radius:.8rem}.split b,.note b{color:var(--lime)}.note{margin:1.4rem 0}.note p:last-child{margin-bottom:0}li{margin-bottom:.45rem}footer{border-top:1px solid var(--line);padding-top:1rem;padding-bottom:1.5rem;font-size:.9rem;color:var(--muted)}
@@ -25,11 +27,11 @@ ol.path{padding-left:1.3rem}ol.path li{margin-bottom:.8rem}ol.path b{color:var(-
 </style>
 </head>
 <body>
-<header><nav aria-label="Site"><a href="../../home.html">koalawallaland</a><a href="../">Journal</a><a href="../../works/">Experiments</a></nav></header>
+<header><nav aria-label="Site"><a href="../../home.html">koalawallaland</a><a href="../">Journal</a><a href="../../works/">Experiments</a><a href="zh/?lang=zh" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></nav></header>
 <main><article>
 <p class="meta">Build Notes No. 01 / How it&rsquo;s made / <time datetime="2026-12-09">Dec 9, 2026</time></p>
 <h1>How the Resin Bench works.</h1>
-<p class="lede">Someone asked what program the <a href="../../lab/bench/">3D Resin Bench</a> was made in. There isn&rsquo;t one. It&rsquo;s a web page. Here is what that means, and how you could build one too.</p>
+<p class="lede">Someone asked what program the <a href="../../lab/bench/">3D Resin Bench</a> was made in. There isn&rsquo;t one. It&rsquo;s a web page. Here is what that means, and how you could build one too, by hand, for free.</p>
 
 <p>Build Notes is a new corner of this journal for showing how the things on this site are made, in plain language, so you can make your own. This first one takes the bench apart.</p>
 
@@ -38,7 +40,7 @@ ol.path{padding-left:1.3rem}ol.path li{margin-bottom:.8rem}ol.path b{color:var(-
 <li><b>The 3D engine:</b> <a href="https://threejs.org/">Three.js</a>, a free JavaScript library that draws 3D in the browser. The bench uses version 0.165.</li>
 <li><b>The file:</b> one HTML page of about 800 lines, plus small shared files for the keycap shapes and the community tray. No game engine, no app, no download.</li>
 <li><b>The hosting:</b> GitHub Pages, which is free. The page is a file in a public repository.</li>
-<li><b>The typing:</b> KT directed it and checked it against her real casting setup. Claude, an AI, wrote the code with her.</li>
+<li><b>The typing:</b> KT directed it and checked it against her real casting setup. Claude, an AI, typed the code with her. Nothing in it needs AI to write. It is ordinary JavaScript, and this note shows the by-hand way.</li>
 </ul>
 <p>So not Blender, not Unity, not Roblox. If your browser can open a website, it can run the bench.</p>
 
@@ -169,10 +171,20 @@ requestAnimationFrame(frame);
 </details>
 <p>Everything on the bench is this, repeated and layered: more shapes, more materials, more things the loop nudges, more things a tap can hit.</p>
 
-<h2>06 / Building your own from scratch</h2>
+<h2>06 / What you need (all of it free)</h2>
+<p>You should not have to pay for a subscription, a course or an AI to learn this. Here is the whole kit:</p>
+<ul class="split">
+<li><b>A computer and a browser.</b> Any laptop from the last several years. Chrome, Safari, Firefox and Edge all work.</li>
+<li><b>A text editor.</b> <a href="https://code.visualstudio.com/">Visual Studio Code</a> is free. The Notepad or TextEdit already on your computer also works.</li>
+<li><b>Three.js.</b> Free and open source. The example above loads it from a link, so there is nothing to install.</li>
+<li><b>Somewhere to put it.</b> A free GitHub account and <a href="https://pages.github.com/">GitHub Pages</a>. That is how this whole site is hosted.</li>
+</ul>
+<p>For the lessons themselves, <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development">MDN&rsquo;s Learn web development</a> teaches HTML, CSS and JavaScript from zero, and the <a href="https://threejs.org/manual/">Three.js manual</a> picks up from there. Both are free to read.</p>
+
+<h2>07 / Building your own, by hand</h2>
 <ol class="path">
 <li><b>Learn enough web basics to make a button do something.</b> HTML for what&rsquo;s on the page, CSS for how it looks, JavaScript for what it does.</li>
-<li><b>Get the block above running on your own computer.</b> Change a number. Break it. Fix it. This is the real first lesson.</li>
+<li><b>Get the block above running on your own computer.</b> Type it out instead of pasting it if you can. Change a number. Break it. Fix it. This is the real first lesson.</li>
 <li><b>Build one object you know well out of simple shapes.</b> A mug, a lamp, your own pressure pot. Boxes, cylinders and spheres go further than you&rsquo;d think.</li>
 <li><b>Give it materials and light it.</b> Try rough against shiny and one lamp against three.</li>
 <li><b>Make one thing move in the loop,</b> then make one thing respond to a tap.</li>
@@ -180,23 +192,23 @@ requestAnimationFrame(frame);
 <li><b>Fake the hard part.</b> Decide what has to feel right and paint the rest.</li>
 <li><b>Put it online.</b> Push the file to a GitHub repository and turn on GitHub Pages.</li>
 </ol>
-<p>How long? If you&rsquo;re new to code, give the basics a few months before a room like this. If you already write JavaScript, a rough bench is a week or two and the polish takes the longest. With an AI writing alongside you it goes much faster, but you still need to know what you want and be able to tell when it&rsquo;s wrong. KT caught the first version curing resin under a UV lamp. She doesn&rsquo;t use UV. Knowing your own craft is the part nobody can type for you.</p>
+<p>How long? If you&rsquo;re new to code, give the basics a few months before a room like this. If you already write JavaScript, a rough bench is a week or two, and the polish takes the longest. The part nobody can hand you is knowing the real thing well. The bench feels right because the person who directed it has poured a lot of resin.</p>
 
-<h2>07 / Repositories worth reading</h2>
-<p>A repository is a project&rsquo;s folder of code, kept in public on GitHub. Reading other people&rsquo;s is how most people learn this.</p>
+<h2>08 / Repositories worth reading</h2>
+<p>A repository is a project&rsquo;s folder of code, kept in public on GitHub. Reading other people&rsquo;s is how most people learn this, and it costs nothing.</p>
 <ul class="repos">
 <li><a href="https://github.com/mrdoob/three.js">mrdoob/three.js</a><br>The library itself. Go straight to the <code>examples</code> folder: hundreds of small, working scenes, each one file.</li>
 <li><a href="https://github.com/looeee/discoverthreejs-site">looeee/discoverthreejs-site</a><br>The source of <a href="https://discoverthreejs.com/">Discover three.js</a>, a free online book that starts from zero.</li>
-<li><a href="https://github.com/brunosimon/my-room-in-3d">brunosimon/my-room-in-3d</a> and <a href="https://github.com/brunosimon/folio-2019">brunosimon/folio-2019</a><br>Two complete, well-known projects by the teacher of the Three.js Journey course: a room, and a portfolio you drive a little car around.</li>
+<li><a href="https://github.com/brunosimon/my-room-in-3d">brunosimon/my-room-in-3d</a> and <a href="https://github.com/brunosimon/folio-2019">brunosimon/folio-2019</a><br>Two complete, well-known projects: a room, and a portfolio you drive a little car around. Their author also teaches a paid course, but both repositories are free to read.</li>
 <li><a href="https://github.com/patriciogonzalezvivo/thebookofshaders">patriciogonzalezvivo/thebookofshaders</a><br>For later, when you want glow, swirl and shimmer. A gentle guide to shaders, the tiny programs that color each pixel.</li>
 <li><a href="https://github.com/AxiomeCG/awesome-threejs">AxiomeCG/awesome-threejs</a><br>A curated list of courses, tools, textures and examples to wander through.</li>
 <li><a href="https://github.com/koalawallaland/cymatic/blob/main/lab/bench/index.html">koalawallaland/cymatic</a><br>This site. The bench is <code>lab/bench/index.html</code>, comments and all.</li>
 </ul>
-<p>The official <a href="https://threejs.org/manual/">Three.js manual</a> is the best free place to read alongside them.</p>
+<p>Keep the <a href="https://threejs.org/manual/">Three.js manual</a> open alongside them.</p>
 
 <p><strong>Now go pour one:</strong> <a href="../../lab/bench/">sit down at the bench</a>, then come back and read step 03 again. It lands differently once you&rsquo;ve held the cup.</p>
 </article></main>
-<footer><a href="../">&larr; Back to the journal</a> · KeyKollectiv cap designs by KT &amp; Joey. Code written with Claude.</footer>
+<footer><a href="../">&larr; Back to the journal</a> · KeyKollectiv cap designs by KT &amp; Joey. Code typed with Claude; no AI needed to follow along.</footer>
 <script type="module">
 import * as THREE from 'three';
 try {
@@ -257,7 +269,7 @@ try {
   requestAnimationFrame(frame);
 } catch (err) {
   const note = document.querySelector('#stage-note');
-  if (note) note.textContent = 'This device could not start 3D here, so the cap is not drawn. The code below is still the whole program.';
+  if (note) note.textContent = 'This device could not start 3D here, so the block is not drawn. The code below is still the whole program.';
 }
 </script>
 </body>
