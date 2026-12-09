@@ -72,8 +72,41 @@ export function flubGeometry() { const g = capGeometry(.06, .038), p = g.attribu
     p.setXYZ(i, x * n, y + .0025 * Math.sin(x * 120) * Math.cos(z * 110), z * n); }
   g.computeVertexNormals(); return g; }
 
+/* ---------- the underside: a real cap is hollow below, with a stem that grips the switch ---------- */
+// Cuts the flat bottom out of a cap so you can see inside it. The rounded lip stays.
+function openBottom(src) { const g = src.index ? src.toNonIndexed() : src, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; g.computeBoundingBox();
+  const floor = g.boundingBox.min.y, tall = g.boundingBox.max.y - floor, pos = [], nor = [], uv = [];
+  for (let i = 0; i < P.count; i += 3) { const down = (N.getY(i) + N.getY(i + 1) + N.getY(i + 2)) / 3 < -.85, low = Math.max(P.getY(i), P.getY(i + 1), P.getY(i + 2)) < floor + tall * .2;
+    if (down && low) continue;
+    for (let k = i; k < i + 3; k++) { pos.push(P.getX(k), P.getY(k), P.getZ(k)); nor.push(N.getX(k), N.getY(k), N.getZ(k)); uv.push(U.getX(k), U.getY(k)); } }
+  const out = new T.BufferGeometry(); out.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); out.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); return out; }
+// Sizes are the real parts scaled to this cap (an 18 mm cap is .058 wide here).
+const MM = .058 / 18;
+export const STEMS = { topre: 'Topre', mx: 'MX cruciform' };
+// 'mx': the round post with a + slot that pushes onto a Cherry MX cross. 'topre': the open tube with two wings that clips into a Topre slider.
+export function makeStem(kind, mat, H) { const g = new T.Group(), ring = (R, hole) => { const s = new T.Shape(); s.absarc(0, 0, R, 0, Math.PI * 2, false); s.holes.push(hole); return s; };
+  const ext = shape => { const m = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: H, bevelEnabled: false, curveSegments: 40 }), mat); m.rotation.x = Math.PI / 2; m.castShadow = true; g.add(m); return m; };
+  if (kind === 'mx') { const a = 4.1 * MM / 2, b = 1.35 * MM / 2, c = 1.17 * MM / 2, x = new T.Path();   // the + is 4.1 mm across, its arms 1.35 and 1.17 mm wide
+    [[-c, a], [c, a], [c, b], [a, b], [a, -b], [c, -b], [c, -a], [-c, -a], [-c, -b], [-a, -b], [-a, b], [-c, b]].forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath();
+    ext(ring(5.5 * MM / 2, x)); }
+  else { const hole = new T.Path(); hole.absarc(0, 0, 4.4 * MM / 2, 0, Math.PI * 2, true); ext(ring(5.7 * MM / 2, hole));
+    for (const side of [-1, 1]) { const w = new T.Mesh(new T.BoxGeometry(1.1 * MM, H * .55, 1.9 * MM), mat); w.position.set(side * (5.7 * MM / 2 + .45 * MM), -H * .275, 0); w.castShadow = true; g.add(w); } }
+  g.userData.stem = kind; return g; }
+// Opens the cap's underside and hangs a stem from its ceiling. cap.userData.setStem(kind) swaps the stem later.
+function addUnderside(cap, d, tint, stem) { const g0 = cap.geometry; g0.computeBoundingBox(); const y0 = g0.boundingBox.min.y, h = g0.boundingBox.max.y - y0, w = g0.boundingBox.max.x * 2;
+  cap.geometry = openBottom(g0); g0.dispose(); cap.material.side = T.DoubleSide;
+  const yc = y0 + h * .39, inner = w * lerp(1, .76, .39) * .97;   // the cavity's ceiling: solid resin above it, so embeds stay cast in
+  const shade = new T.Color(tint).multiplyScalar(.86), deep = new T.Color(tint).multiplyScalar(.42);
+  const mat = phys(d.clear ? { color: '#ffffff', roughness: .08, transmission: .75, thickness: .01, ior: 1.5, clearcoat: 1, attenuationColor: new T.Color('#ffe9f3'), attenuationDistance: .2 } : { color: shade, roughness: .3, clearcoat: .6, clearcoatRoughness: .2 });
+  const ceil = new T.Mesh(new T.PlaneGeometry(inner, inner), d.clear ? cap.material : mat); ceil.rotation.x = Math.PI / 2; ceil.position.y = yc; cap.add(ceil);
+  // the bottom of the stem's socket sits in shadow, so the + or the tube reads at a glance
+  const pit = new T.Mesh(new T.CircleGeometry(5.5 * MM / 2, 40), new T.MeshBasicMaterial({ color: d.clear ? '#b9a9c4' : deep, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); pit.rotation.x = Math.PI / 2; pit.position.y = yc - .0009; cap.add(pit);
+  const H = (yc - y0) * .9; let now = null;
+  cap.userData.setStem = kind => { if (now) { cap.remove(now); now.traverse(o => o.geometry?.dispose()); } now = makeStem(kind === 'mx' ? 'mx' : 'topre', mat, H); now.position.y = yc; cap.add(now); cap.userData.stem = now.userData.stem; };
+  cap.userData.setStem(stem); }
+
 // The finished cap for a design. `map` is the pour's own marbling (mica designs only); `tint` is its first colour.
-export function capMesh(d, { map = null, tint = '#fff' } = {}) { let mat;
+export function capMesh(d, { map = null, tint = '#fff', stem = 'topre' } = {}) { let mat;
   if (d.mica) mat = phys(d.rubber ? { color: '#fff', map, roughness: .42, clearcoat: .25, clearcoatRoughness: .3, sheen: .6, sheenColor: new T.Color('#ffffff'), transmission: .18, thickness: .04, ior: 1.45, attenuationColor: new T.Color(tint), attenuationDistance: .06, envMapIntensity: 2 }
       : { color: '#fff', map, envMapIntensity: 3, roughness: .02, clearcoat: 1, clearcoatRoughness: .01, transmission: .1, thickness: .04, ior: 1.52, iridescence: .7, iridescenceIOR: 1.4, attenuationColor: new T.Color(tint), attenuationDistance: .08 });
   else if (d.clear) mat = phys({ color: '#ffffff', transmission: 1, thickness: .012, roughness: .04, ior: 1.5, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2.5, attenuationColor: new T.Color('#ffe9f3'), attenuationDistance: .3, iridescence: .15 });
@@ -81,6 +114,7 @@ export function capMesh(d, { map = null, tint = '#fff' } = {}) { let mat;
   else mat = phys({ color: d.body, roughness: .08, clearcoat: 1, transmission: d.see, thickness: .04, ior: 1.5, attenuationColor: new T.Color(d.body), attenuationDistance: .05, envMapIntensity: 2.5 });
   const c = new T.Mesh(d.rubber ? flubGeometry() : capGeometry(), mat); c.castShadow = c.receiveShadow = true;
   if (d.paw) addPaw(c, d.accent); if (d.embed) { const e = makeEmbed(d.embed); e.position.y = .006; e.scale.setScalar(1.2); c.add(e); }
+  addUnderside(c, d, d.mica ? tint : d.clear ? '#ffffff' : d.body, stem);
   return c; }
 
 /* ---------- what the Community Tray keeps: an 8x8 colour sample of the cap's top (192 hex digits) and the design's id ---------- */
@@ -95,5 +129,5 @@ export function textureMap(texture, N = 256) { const small = cv(8, 8), s = small
   for (let i = 0; i < 64; i++) { s.fillStyle = '#' + texture.slice(i * 3, i * 3 + 3); s.fillRect(i % 8, Math.floor(i / 8), 1, 1); }
   const c = cv(N, N), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, -N / 16, -N / 16, N + N / 8, N + N / 8); return ctex(c); }
 // A saved cast as a 3D cap. Casts shared before designs were recorded are marble pours.
-export function castMesh(cast) { const d = designById(cast.design || 'marble');
-  return d.mica ? capMesh(d, { map: textureMap(cast.texture), tint: '#' + cast.texture.slice(0, 3) }) : capMesh(d); }
+export function castMesh(cast, stem = 'topre') { const d = designById(cast.design || 'marble');
+  return d.mica ? capMesh(d, { map: textureMap(cast.texture), tint: '#' + cast.texture.slice(0, 3), stem }) : capMesh(d, { stem }); }

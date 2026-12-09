@@ -86,7 +86,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { DESIGNS, makeEmbed, capMesh, castTexture } from '../../community-caps/cap3d.js?v=tray1';
+import { DESIGNS, STEMS, makeEmbed, capMesh, castTexture } from '../../community-caps/cap3d.js?v=stems1';
 import { autoSave } from '../../community-caps/api.js?v=tray1';
 import { mountCounter } from '../../community-caps/counter.js?v=tray1';
 
@@ -588,7 +588,7 @@ function go(step) { S.step = step;
   if (step === 'pour') { setSteps(3); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Degassed. The mold’s been warming on the heat pad so it fills every corner. Hold to pour.'); controls([{ label: 'Hold to pour', hold: 'pour', go: true }]); meter(S.fill); }
   if (step === 'pressure') { setSteps(4); S.pp = 'load'; S.ppT = 0; S.psi = 0; focusOn(new T.Vector3(PP.x, benchTop + .07, PP.z), new T.Vector3(PP.x - .16, 1.08, PP.z + .42)); say('Straight into the pressure pot while it’s still liquid.'); controls([]); meter(null); }
   if (step === 'demold') { setSteps(5); focusOn(new T.Vector3(MOLD.x, .8, MOLD.z), new T.Vector3(MOLD.x - .05, 1.02, MOLD.z + .3)); say('Cured clear under pressure. Flex the silicone to pop it out.'); controls([{ label: 'Demold', go: true, on: () => { S.demolding = true; controls([]); tick(300, .2, .2); } }]); }
-  if (step === 'reveal') { setSteps(5); say('ฅ^•ﻌ•^ฅ  Not one bubble. Name your colorway.'); keepInTray(); controls([{ input: 'capName', placeholder: 'Name it' }, { label: 'Put it on the keyboard', go: true, on: toKeyboard }, { label: 'Turn it over', on: () => { S.flip = !S.flip; } }, { label: 'Pour again', on: reset }]); }
+  if (step === 'reveal') { setSteps(5); say('ฅ^•ﻌ•^ฅ  Not one bubble. Name your colorway.'); keepInTray(); controls([{ input: 'capName', placeholder: 'Name it' }, { label: 'Put it on the keyboard', go: true, on: toKeyboard }, { label: 'Turn it over', on: () => { S.flip = !S.flip; } }, { label: 'Stem: ' + STEMS[stemKind()], id: 'stemBtn', on: swapStem }, { label: 'Pour again', on: reset }]); }
 }
 function renderDesigns() { focusOn(new T.Vector3(MOLD.x, benchTop + .03, MOLD.z), new T.Vector3(MOLD.x - .03, benchTop + .3, MOLD.z + .2)); say('Pick a mold: KeyKollectiv caps by KT & Joey ✧');
   controls(DESIGNS.map(d => ({ swatch: d.sw, label: d.name, pressed: S.design === d, on: () => pickDesign(d) }))); }
@@ -755,8 +755,11 @@ function update(dt, t) {
 }
 function buildCap() { const d = S.design, pc = pourCols(); let tex = null; S.snap = null;
   if (d.mica) { tex = new T.CanvasTexture(marbC); tex.colorSpace = T.SRGBColorSpace; const snap = cv(MARB, MARB), sg = snap.getContext('2d'); sg.fillStyle = pc[0] || '#f4eefc'; sg.fillRect(0, 0, MARB, MARB); sg.drawImage(marbC, 0, 0); tex.image = snap; tex.needsUpdate = true; S.snap = snap; }
-  const c = capMesh(d, { map: tex, tint: pc[0] || '#fff' }); c.position.set(MOLD.x, benchTop + .03, MOLD.z); scene.add(c);
+  const c = capMesh(d, { map: tex, tint: pc[0] || '#fff', stem: stemKind() }); c.position.set(MOLD.x, benchTop + .03, MOLD.z); scene.add(c);
   return c; }
+// The stem under the cap: Topre for the HHKB on this bench, or the MX cruciform. The choice is remembered on this device.
+function stemKind() { try { return localStorage.getItem('kwl-stem') === 'mx' ? 'mx' : 'topre'; } catch (_) { return 'topre'; } }
+function swapStem() { const k = stemKind() === 'mx' ? 'topre' : 'mx'; try { localStorage.setItem('kwl-stem', k); } catch (_) {} cap?.userData.setStem(k); const b = $('stemBtn'); if (b) b.textContent = 'Stem: ' + STEMS[cap?.userData.stem || k]; S.flip = true; tick(k === 'mx' ? 660 : 520, .08); }
 // Every finished cap goes to the Community Tray by itself: its colours and its mold, never the name typed here.
 function keepInTray() { const d = S.design, pour = S.pourId = (S.pourId || 0) + 1; let texture; try { texture = castTexture(d, S.snap); } catch (_) { return; }
   autoSave(texture, d.id).then(r => { S.trayResult = r; if (S.step !== 'reveal' || S.pourId !== pour) return;
