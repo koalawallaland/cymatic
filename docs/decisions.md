@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-09 · KT asked for a journal on the site that helps others learn how things here are made ("start a journal on my site to help others learn too"). It runs as "Build Notes" inside the existing Journal (`blog/`), plain-language, numbered; not a separate section unless she asks.
 - 2026-12-09 · The scout follows KT as she walks the Wilshire scene, and she sends it up from there (KT: "I want to be able to walk around with the drone in that scene"; chose "it follows me"). pixelcore is parked ("screw pixel core for now"); it is for other projects, not Mall World or the lab.
 - 2026-12-09 · Caps get cruciform and Topre stems (KT). Topre is the default on the bench.
 - 2026-12-09 · Community Tray first, tiny counter second (KT): finished creations are preserved automatically in a shared, permanent gallery, viewable in 3D, no sign-up, with a counter tied to the real count; keep the lab's look; never a fake counter or a local-only gallery. What is saved stays colours plus the mold id: never the typed name. Casts made before this stay private unless added by hand.
