@@ -12,7 +12,7 @@ Read `index.md` first, every time. It lists every page with one line on what it 
 
 ## Pages
 
-- Plain Markdown with standard relative links (`[Boba](world/boba.md)`, relative to the page you are writing), so the links work on GitHub and in Obsidian alike. Open the `mall-world/wiki` folder as an Obsidian vault to get the graph view.
+- Plain Markdown with standard relative links (`[Boba](world/boba.md)`, relative to the page you are writing), so the links work on GitHub and in Obsidian alike. Open the `mall-world/wiki` folder as an Obsidian vault to get the graph view. Only `.obsidian/graph.json` (the graph colors) is kept in the repo; other vault settings are ignored by `.gitignore`.
 - Front matter on every page:
   ```
   ---

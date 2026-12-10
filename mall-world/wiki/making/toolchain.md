@@ -1,7 +1,7 @@
 ---
 title: Toolchain, filming and tests
 type: process
-updated: 2026-12-05
+updated: 2026-12-10
 sources: [TOOLCHAIN.md, decisions.md, issues.md, STATUS.md]
 ---
 
@@ -31,3 +31,7 @@ All seven from thedudecommits' list are part of the toolchain (decisions, 5 Dec)
 - Headless playthroughs in `mall-world/tests/`: serve the repo root on port 8769 and run the scripts with `THREE_DIR` set (repo CLAUDE.md). `playthrough.py` plays the morning, the event, limbo and the powered chapter through Chamber 019 (tests README).
 - `preview.py` currently fails on main (issues, 5 Dec).
 - The biggest gap everywhere: real devices and real ears ([questions](../questions.md)).
+
+## Reading the wiki
+
+KT reads this wiki in the free Obsidian app on her laptop, with GitHub doing the syncing (decisions, 10 Dec). The graph colors are shared in `.obsidian/graph.json`: World pink, Systems cyan, Making it lilac, Sources amber. Her other Obsidian settings stay on her laptop and out of the repo (progress, 10 Dec).

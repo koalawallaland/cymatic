@@ -9,3 +9,7 @@ __pycache__/
 tools/vibevoice/.vendor/
 tools/vibevoice/.venv/
 tools/vibevoice/out/
+
+# Obsidian: KT reads mall-world/wiki as a vault; keep her local settings out, share only the graph colors
+mall-world/wiki/.obsidian/*
+!mall-world/wiki/.obsidian/graph.json

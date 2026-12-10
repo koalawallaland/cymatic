@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-10 · KT reads the wiki in the free Obsidian app on her laptop, with GitHub doing the syncing and publishing ("we have githubs for that"). Only the graph colors are shared in the repo; her other vault settings stay local.
 - 2026-12-09 · Build Notes teach the by-hand way with free tools only (KT: "show people how to do it without ai… you shouldn't need to pay $100 to have access to it"; "we want ppl without pioneer company AI to access it too"). Do not recommend tutorials or toolkits that depend on Opus or other paid frontier AI (e.g. the Meng To three.js + Opus video, agent skill packs) in Build Notes. Saying honestly that a page here was built with AI is fine.
 - 2026-12-09 · Traditional Chinese alongside English "always when possible" (KT), Taiwan usage, for new site pages and notes. KT also had the UV-lamp anecdote cut from Build Notes No. 01.
 - 2026-12-09 · KT asked for a journal on the site that helps others learn how things here are made ("start a journal on my site to help others learn too"). It runs as "Build Notes" inside the existing Journal (`blog/`), plain-language, numbered; not a separate section unless she asks.

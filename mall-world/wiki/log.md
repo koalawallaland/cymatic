@@ -65,3 +65,6 @@ KT: the preview must not go 2D. Astra agreed on the split (Claude: preview in 3D
 
 ## [2026-12-09] ingest | docs/decisions.md, docs/progress.md, docs/issues.md (scout follows KT)
 The built scout follows KT on Wilshire and launches from where it hovers; flight footage findings logged for Astra. Updated making/builds is not needed; ideas.md unchanged.
+
+## [2026-12-10] ingest | docs/decisions.md, docs/progress.md (wiki in Obsidian)
+KT reads the wiki in the free Obsidian app, synced through GitHub. Graph colors shared in `.obsidian/graph.json`. Updated making/toolchain and the schema note on Obsidian.
