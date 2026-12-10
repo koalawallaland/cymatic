@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Splat Test · koalawallaland</title>
+<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="description" content="A test page for 3D scans (Gaussian splats) on koalawallaland: orbit a lantern gate made in code, or open your own scan.">
+<meta property="og:site_name" content="koalawallaland">
+<meta property="og:title" content="Splat Test">
+<meta property="og:description" content="Orbit a lantern gate made of light points, or open your own 3D scan.">
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<!-- This page has its own newer three.js (the renderer needs 0.187+). Mall World and the rest of the site stay on 0.165. -->
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+"three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+"three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+"gaussian-splat-lite":"https://cdn.jsdelivr.net/npm/gaussian-splat-lite@1.11.1/dist/gaussian-splat-lite.module.min.js"}}</script>
+<style>
+/* VOICE a quiet test bench: one thing to look at, one thing to try
+   IDEA can a 3D scan run well on KT's phone and Coco's iPad? orbit it and see
+   PICTURE a lantern gate made of soft points of light on a dark hillside
+   COLOUR plum night, warm lantern gold, lilac and cyan inside the gate
+   TYPE Atkinson Hyperlegible; Zen Maru Gothic for 繁體 labels
+   LAYOUT full-bleed 3D, a slim top bar, two buttons under the thumb */
+:root{--void:#0d0616;--milk:#fff5fb;--gold:#ffd27a;--glass:rgba(20,10,38,.72);--line:rgba(255,245,251,.26);
+  --body:"Atkinson Hyperlegible",ui-rounded,system-ui,sans-serif;--zh:"Zen Maru Gothic","PingFang TC","Noto Sans TC",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--void);color:var(--milk);font-family:var(--body);overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+  padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.hud>*{pointer-events:auto}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;line-height:1.3;backdrop-filter:blur(8px)}
+.chip a{color:var(--milk)}
+h1{margin:0;font-size:17px;font-weight:700}
+h1 span,.zh{font-family:var(--zh);font-weight:700;opacity:.86}
+#stats{font-variant-numeric:tabular-nums}
+.foot{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button,.file{font:inherit;font-weight:700;color:var(--void);background:var(--gold);border:0;border-radius:14px;min-height:48px;padding:12px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.quiet{background:var(--glass);color:var(--milk);border:1px solid var(--line)}
+button:focus-visible,.file:focus-within{outline:3px solid #fff;outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#note{max-width:min(520px,100%);font-size:14px;line-height:1.45}
+#note:empty{display:none}
+.credit{font-size:12px;opacity:.8;max-width:min(560px,100%)}
+.credit a{color:var(--milk)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D view. Drag to orbit, pinch or scroll to zoom."></canvas>
+<div class="hud">
+  <div class="bar">
+    <div class="chip"><h1>Splat Test <span lang="zh-Hant">光點掃描測試</span></h1></div>
+    <div class="chip" id="stats" role="status" aria-live="off">Loading… <span class="zh" lang="zh-Hant">載入中</span></div>
+  </div>
+  <div class="foot">
+    <div class="chip" id="note" role="status" aria-live="polite"></div>
+    <div class="row">
+      <label class="file">Open a scan <span class="zh" lang="zh-Hant">開啟掃描檔</span><input id="file" type="file" accept=".ply,.spz,.sog"></label>
+      <button class="quiet" id="home" hidden>Lantern gate <span class="zh" lang="zh-Hant">燈籠門</span></button>
+    </div>
+    <div class="credit">Drag to orbit, pinch to zoom. <span class="zh" lang="zh-Hant">拖曳旋轉，雙指縮放。</span><br>
+      Renderer: <a href="https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite" rel="noopener">Gaussian Splat Lite</a> by William Liu (Apache-2.0). The lantern gate is made in code on this page, not a scan. Scans you open stay on your device.
+      · <a href="../">Back to the lab <span class="zh" lang="zh-Hant">回實驗室</span></a> · <a href="../../home.html">Back to the desk <span class="zh" lang="zh-Hant">回書桌</span></a></div>
+  </div>
+</div>
+<script type="module" src="./splat-test.js?v=1"></script>
+</body>
+</html>
