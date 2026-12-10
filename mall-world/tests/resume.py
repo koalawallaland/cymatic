@@ -39,6 +39,7 @@ async def main():
         await reload(pg, errs)
         after = await pg.evaluate(STATE)
         check('reload: same place', after['restored'] == 'saved' and abs(after['x'] - before['x']) < .3 and abs(after['z'] - before['z']) < .3, (before['x'], before['z'], after['x'], after['z']))
+        check('reload: the place picker agrees', await pg.evaluate("document.getElementById('destination').value") != 'atrium', await pg.evaluate("document.getElementById('destination').value"))
         check('reload: same facing', abs(after['yaw'] - before['yaw']) < .05, (before['yaw'], after['yaw']))
         for k in ('phase', 'step', 'got', 'objective', 'drones', 'bench'):
             check(f'reload: same {k}', after[k] == before[k], (before[k], after[k]))

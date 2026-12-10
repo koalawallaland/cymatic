@@ -68,7 +68,7 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 **Confusing** (fix in this order)
 1. ~~Beat 4: the LISTEN title card put the instrument away on your first note and never gave it back.~~ **Fixed 6 Dec** (`tests/listen_card.py`).
 2. Beat 8: the payphone ring is sound only; on a muted phone nothing tells you. Fix per Astra: handset animation and the caption *A telephone is ringing nearby.* (gate item 2).
-3. ~~Reloading mid-chapter starts you in the atrium while the objective points elsewhere, with nothing showing the way.~~ **Fixed 9 Dec** (`review-engine/dream-resume.js`, `tests/resume.py`).
+3. ~~Reloading mid-chapter starts you in the atrium while the objective points elsewhere, with nothing showing the way.~~ **Fixed 9 Dec** (`review-engine/dream-resume.js`, `tests/resume.py`). Still open from its playtest: after a reload far from home the objective card doesn't say home is far (fold into gate item 5); at 390 px the stat panel, mode card and deck panel overlap the objective (polish).
 4. In limbo, "Mission · Dew Engine 0/8", "◈ 0/3" and the "EYES ABOVE · 0/10" message compete with the one objective line, and the first two stay up on the lower floor, where nothing should tell you what to do.
 5. "Tag · KT" (stencil picker) is the only Use prompt in the elevator cab, exactly when the line says don't press anything; also at the front door and the payphone.
 6. The ▦▦▦ dialogue box from LISTEN sits mid-screen into the elevator ride. Check on a device; it hides itself after about 13 s.

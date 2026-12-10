@@ -151,6 +151,7 @@ const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // Reload puts KT back where she was standing (Chapter I release gate, item 1).
 const resume=mountResume({player,morning,travel,eye:EYE,teaser:isTeaser,busy:()=>coast.driving||!!wilshire?.active||refuge.inside||aquarium.inside||premium.contains(player.pos)||studioFramed||!!depths.falling||!!depths.riding});
+if(resume.restored==='saved'){const r=room();if([...$('destination').options].some(o=>o.value===r))$('destination').value=r;}   // the place picker agrees with where she came back
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
 if(new URLSearchParams(location.search).has('debug'))window.__t={resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
 let moving=null,looking=null;
