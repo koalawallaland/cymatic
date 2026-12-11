@@ -612,5 +612,28 @@ $('langBtn').onclick=()=>applyLang(LANG==='zh'?'en':'zh',true);
  window.__spookyReady=true;applyLang(q==='zh'||q==='en'?q:(saved||auto),false)}
 }
 </script>
+<style>
+#eli5{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;max-width:calc(100vw - 24px)}
+#eli5Toggle{display:block;margin-left:auto;background:linear-gradient(135deg,#fff4d7,#ffd5ec);border-color:#ed9bc8;box-shadow:0 4px 0 #e9a4ce,0 8px 24px #67416b30;max-width:100%;font-size:14px}
+#eli5Panel{width:min(390px,calc(100vw - 24px));max-height:min(68vh,540px);max-height:min(68dvh,540px);overflow:auto;overscroll-behavior:contain;background:#fffafd;border:2px solid #edb9d9;border-radius:26px;padding:18px;margin-bottom:12px;box-shadow:0 12px 40px #67416b40;font-size:16px;line-height:1.6}
+#eli5Panel[hidden]{display:none}#eli5Panel h2{font-size:22px}#eli5Panel h3{font-size:17px;margin-top:14px}#eli5Panel p{margin:.35em 0 .75em}#eli5Panel .eliClose{float:right;padding:4px 12px;min-height:44px}#eli5Panel a{font-weight:800}#eli5Panel .eliArt{display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px;background:#f4eaff;border-radius:18px;padding:8px;margin:12px 0}
+</style>
+<aside id="eli5" aria-label="Simple explanation">
+<section id="eli5Panel" hidden role="region" aria-labelledby="eli5Title">
+<button class="eliClose" id="eli5Close" type="button" aria-label="Close">×</button>
+<div id="eli5Copy"></div>
+</section>
+<button id="eli5Toggle" type="button" aria-expanded="false" aria-controls="eli5Panel">✦ Explain like I’m 5</button>
+</aside>
+<script>
+(()=>{
+const root=document.getElementById('eli5'),panel=document.getElementById('eli5Panel'),toggle=document.getElementById('eli5Toggle'),close=document.getElementById('eli5Close'),copy=document.getElementById('eli5Copy');
+const en='<h2 id="eli5Title">Tiny things, big discovery!</h2><div class="eliArt" aria-hidden="true">🔵 ↔ 🟤</div><h3>1. What are we talking about?</h3><p>Everything is made of tiny pieces called atoms. Scientists picked two even tinier things: an electron and the center of an atom. Each acts a little like a tiny compass.</p><h3>2. What is quantum entanglement?</h3><p>Imagine two special little arrows. When scientists check them in the same direction, the pair they made ideally gives opposite answers: one up, one down. Which one points up is random. The real connection is stranger than ordinary matching toys, and scientists can test it. It cannot send secret messages.</p><h3>3. Why is a warm room special?</h3><p>Warm things jiggle. That makes these tiny arrows lose their rhythm. The scientists used carefully timed flips to help keep their rhythm, without a super-cold freezer.</p><h3>4. Why should I care?</h3><p>One tiny arrow is good at noticing very weak magnetic signals. The other is better at remembering information. Working together, they could help scientists make tiny, sensitive measuring tools someday.</p><h3>5. What did they actually do?</h3><p>They showed this could work inside a very thin material called boron nitride, at normal room temperature. It is a lab experiment, not a finished gadget. Warm-room entanglement had been done in diamond before.</p><p><b>In one sentence:</b> Two tiny things can work together in a special quantum way, even in a normal room, and that may help us measure things we could barely notice before.</p><a href="#pair">Try the two-arrow game ↓</a>';
+const zh='<h2 id="eli5Title">小小的東西，大大的發現！</h2><div class="eliArt" aria-hidden="true">🔵 ↔ 🟤</div><h3>1. 我們在說什麼？</h3><p>身邊的東西都是由很小很小的原子組成的。科學家挑了兩個更小的東西：一個電子和一個原子的中心（原子核）。它們有點像迷你指南針。</p><h3>2. 什麼是量子糾纏？</h3><p>想像兩支很特別的小箭頭。科學家用同一個方向來測量時，理想情況下，一支朝上，另一支就朝下。但哪一支朝上，是隨機的。真正的量子連結比普通玩具的配對更奇妙，而且可以用實驗驗證。它不能用來偷偷傳訊息喔！</p><h3>3. 為什麼室溫很特別？</h3><p>東西越熱，裡面的小粒子就越容易亂動，讓小箭頭失去原本的節奏。科學家用抓準時間的翻轉動作，幫它們維持節奏，不用超低溫的冷凍設備。</p><h3>4. 這跟我們有什麼關係？</h3><p>一支小箭頭很會察覺微弱的磁場訊號，另一支比較會記住資訊。它們一起合作，未來可能幫助科學家做出更小、更靈敏的測量工具。</p><h3>5. 這次到底發現了什麼？</h3><p>科學家在一種叫做氮化硼的超薄材料裡，在一般室溫下做到了這件事。這還只是實驗室的成果，不是已經做好的商品。以前也有人在室溫下用鑽石做到量子糾纏。</p><p><b>一句話說完：</b>兩個超小的東西，就算在一般房間裡，也能用特別的量子方式合作，未來可能幫我們測到以前很難察覺的訊號。</p><a href="#pair">來玩兩支小箭頭的遊戲 ↓</a>';
+function sync(){const isZh=document.documentElement.lang.toLowerCase().startsWith('zh');root.setAttribute('aria-label',isZh?'超簡單科學解說':'Simple explanation');toggle.textContent=isZh?'✦ 五歲也能懂！':'✦ Explain like I’m 5';close.setAttribute('aria-label',isZh?'關閉':'Close');copy.innerHTML=isZh?zh:en;}
+function show(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open){panel.scrollTop=0;close.focus()}else toggle.focus()}
+toggle.addEventListener('click',()=>show(panel.hidden));close.addEventListener('click',()=>show(false));root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)show(false)});copy.addEventListener('click',e=>{if(e.target.closest('a')){panel.hidden=true;toggle.setAttribute('aria-expanded','false')}});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});sync();
+})();
+</script>
 </body>
 </html>
