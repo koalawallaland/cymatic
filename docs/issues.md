@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-11 · Cloud sessions can't reach web.archive.org or archive.org, so the 8 pending KeyKollectiv posts can only be fetched from KT's Mac (or once the host is allowed).
 - 2026-12-09 · Flight footage findings, for Astra: in the preview the "balcony" is a ground-level stoop with a street pole through its railing; the camera clips into the building at the pad; the scout is tiny on screen in the air; the blackout is subtle; the landing cuts to the end card fast. · The full game's 3D flight shares `wilshire-flight.js` with Astra's drafts (#232, #238), so those will need a rebase.
 - 2026-12-09 · The stem choice is not saved with a cast: the tray shows every cast with the viewer's own stem choice. Storing it needs one more field in the keycap table. · At the 3D bench the final pour takes about 20 seconds of holding, which may feel long.
 - 2026-12-09 · Community Tray: a marble cast is stored as an 8x8 colour sample, so its 3D view shows the pour's colours and their placement, not every swirl line. Molds with art (Seed face, Egg, Daisy, paws…) rebuild exactly. The same visitor saving an identical cast twice keeps one entry.
