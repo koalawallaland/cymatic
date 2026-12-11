@@ -1,7 +1,7 @@
 ---
 title: Drones, salvage and power
 type: system
-updated: 2026-12-05
+updated: 2026-12-09
 sources: [STATUS.md, CONTEXT.md, issues.md]
 ---
 
@@ -26,6 +26,6 @@ Building things from parts: the Eyes Above drone, restoring power, and the draft
 ## Draft missions (PR #95, old engine)
 
 - **Dew Engine:** rebuild a countertop atmospheric water generator from eight parts, each with a real-machine note (CONTEXT). The quest journal tracks limbo Dew Engine progress (STATUS, 4 Dec).
-- **Mycelium network:** 13 nodes that talk, heal and warn (CONTEXT).
+- **Mycelium network:** 13 nodes that talk, heal and warn (CONTEXT). Each node holds one note and glows its colour on the circle of fifths; root lines join notes a fifth apart, and red is kept for danger (progress, 9 Dec). **KT decided** the mushrooms match their note's colour and are grouped by it; playable sound is not built (decisions, 9 Dec).
 - **Drones:** a patrol drone, a window scare, and three befriendable companions (scout, hauler, jammer) that add pack space, skills and map relay (CONTEXT).
 - PR #95 is built on the old `engine/`: port it to `review-engine/`, do not merge it as is (STATUS).

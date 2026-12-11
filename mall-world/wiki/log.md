@@ -68,3 +68,5 @@ The built scout follows KT on Wilshire and launches from where it hovers; flight
 
 ## [2026-12-09] ingest | docs/progress.md, docs/issues.md (resume after reload)
 Chapter I release gate item 1 done headless: reload puts KT back where she stood with phase, objective and inventory intact. No wiki page covered saving, so no page changes.
+## [2026-12-09] ingest | docs/decisions.md, docs/progress.md (mushroom note colours)
+Mycelium nodes take their note's colour, grouped by fifths. Updated systems/drones-and-salvage. Playable mushroom sound is an open ask from KT, not built.

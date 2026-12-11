@@ -6,7 +6,7 @@ import { createPixelDream } from './pd-pixel.js?v=soft-memory1';
 import { mountPortraits } from './pd-portraits.js';
 import { mountDrones } from './pd-drones.js?v=refuge1';
 import { mountMission } from './pd-mission.js';
-import { mountMycelium } from './pd-mycelium.js';
+import { mountMycelium } from './pd-mycelium.js?v=notes1';
 import { KOALA, spriteCanvas } from './pd-sprites.js';
 import { createPost } from '@mall/post';
 
