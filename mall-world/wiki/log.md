@@ -66,5 +66,16 @@ KT: the preview must not go 2D. Astra agreed on the split (Claude: preview in 3D
 ## [2026-12-09] ingest | docs/decisions.md, docs/progress.md, docs/issues.md (scout follows KT)
 The built scout follows KT on Wilshire and launches from where it hovers; flight footage findings logged for Astra. Updated making/builds is not needed; ideas.md unchanged.
 
+## [2026-12-09] ingest | docs/progress.md, docs/issues.md (resume after reload)
+Chapter I release gate item 1 done headless: reload puts KT back where she stood with phase, objective and inventory intact. No wiki page covered saving, so no page changes.
+## [2026-12-09] ingest | docs/decisions.md, docs/progress.md (mushroom note colours)
+Mycelium nodes take their note's colour, grouped by fifths. Updated systems/drones-and-salvage. Playable mushroom sound is an open ask from KT, not built.
+
+## [2026-12-10] ingest | docs/decisions.md, docs/progress.md, mall-world/BUILD-OUT.md
+Freeze now runs in parallel with a driving-and-buildings build-out (KT, 10 Dec). Plan in BUILD-OUT.md; one story question blocks step 1.
+
 ## [2026-12-10] ingest | docs/decisions.md, docs/progress.md (wiki in Obsidian)
 KT reads the wiki in the free Obsidian app, synced through GitHub. Graph colors shared in `.obsidian/graph.json`. Updated making/toolchain and the schema note on Obsidian.
+
+## [2026-12-11] decision | question 13 answered
+KT: hack a neighbour's car to drive, so her own Model Y keeps powering her place. Updated questions.md (13), BUILD-OUT.md step 1; recorded in docs/decisions.md.

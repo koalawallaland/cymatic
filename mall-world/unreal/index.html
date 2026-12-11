@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Walk the After Closing architecture preview in Unreal Engine, from Wilshire to the glowing mushroom trail.">
+<meta property="og:title" content="After Closing · Mall World in Unreal">
+<meta property="og:description" content="Chapter One’s walkable architecture and a first look at the Mushroom Trail.">
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/mall-world/unreal/mushroom-trail.jpg">
+<title>After Closing · Mall World in Unreal</title>
+<style>
+:root{color-scheme:dark;--ink:#f8eaf2;--soft:#d3c5d5;--edge:#544358;--mint:#baf0d4;--pink:#edc4e2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#352240,transparent 55%) fixed,#17131d;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:68rem;margin:auto;padding:clamp(1.15rem,5vw,4rem)}nav{display:flex;flex-wrap:wrap;gap:1.25rem;margin-bottom:2.3rem}a{color:var(--pink);text-underline-offset:.2em}
+a:focus-visible{outline:2px solid var(--mint);outline-offset:5px}.tag{font:700 .74rem/1.4 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--mint)}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.05}h1{font-size:clamp(3rem,9vw,6rem);margin:.25rem 0 .7rem}h2{font-size:1.65rem;margin:0 0 .7rem}
+p{margin:.6rem 0 1.15rem}.lead{font-size:1.12rem;max-width:44rem;color:var(--soft)}
+.download{display:inline-block;padding:.7rem 1.05rem;border-radius:.55rem;background:var(--mint);color:#14261e;font-weight:750;text-decoration:none}
+.note,.fine,figcaption{color:var(--soft);font-size:.9rem}.note{margin:.55rem 0 1.6rem}
+figure{margin:0 0 2rem;border:1px solid var(--edge);border-radius:1rem;overflow:hidden;background:#231c2a}figure a{display:block}figure img{width:100%;height:auto;display:block}figcaption{padding:.75rem 1rem}
+.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}.details section{padding:1.15rem;border:1px solid var(--edge);border-radius:.75rem;background:#241d2b}.details section p:last-child{margin-bottom:0}
+footer{margin-top:1.4rem}
+</style>
+</head>
+<body><main>
+<nav aria-label="Cymatic Studio"><a href="../../home.html">← Cymatic desk</a><a href="../">Mall World browser game</a></nav>
+<header>
+<p class="tag">Mall World / Chapter One / Unreal 5.8</p>
+<h1>After Closing</h1>
+<p class="lead">Walk from the Wilshire balcony to the mall after hours. A pink scout crosses the skyline while you make your way down to the atrium. Look for the glowing mushrooms on your right.</p>
+<a class="download" href="Mall-World-Chapter-One-Unreal.zip" download>Download the Unreal project</a>
+<p class="note">ZIP · 579 KB · Desktop editor project with C++ source, not a browser demo or standalone app.</p>
+</header>
+<figure>
+<a href="mushroom-trail.jpg"><img src="mushroom-trail.jpg" alt="Mint and lilac mushrooms light a dark walkway into the Tokyo Observation Lounge."></a>
+<figcaption>The Mushroom Trail to the Tokyo Observation Lounge, captured in Unreal Engine. Select the image to view it full size.</figcaption>
+</figure>
+<div class="details">
+<section><h2>Open the level</h2><p>Unzip the download, open <code>MallWorldWilshire.uproject</code> in Unreal Engine 5.8, and build the editor module when prompted. On Mac, install full Xcode and the Metal toolchain first.</p><p>Press <strong>Play</strong>. Move with <strong>WASD</strong>, look with the mouse, and jump with <strong>Space</strong>.</p></section>
+<section><h2>What’s in this preview</h2><p>Walk through the condo, Lantern Lane, elevator descent, atrium, mushroom trail, lower concourse, looping exit, and book room.</p><p>The architecture is walkable. Story triggers, save/resume, and music-reactive lighting aren’t wired yet. No licensed music is included.</p></section>
+</div>
+<footer class="fine">Wilshire backdrop: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. The chapter layout is fictional.</footer>
+</main></body>
+</html>
