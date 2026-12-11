@@ -73,3 +73,6 @@ Mycelium nodes take their note's colour, grouped by fifths. Updated systems/dron
 
 ## [2026-12-10] ingest | docs/decisions.md, docs/progress.md, mall-world/BUILD-OUT.md
 Freeze now runs in parallel with a driving-and-buildings build-out (KT, 10 Dec). Plan in BUILD-OUT.md; one story question blocks step 1.
+
+## [2026-12-11] decision | question 13 answered
+KT: hack a neighbour's car to drive, so her own Model Y keeps powering her place. Updated questions.md (13), BUILD-OUT.md step 1; recorded in docs/decisions.md.

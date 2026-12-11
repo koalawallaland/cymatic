@@ -8,13 +8,15 @@ KT, 10 Dec 2026: "proceed building it out. driving, building, etc", on all three
 - **Splat page:** `lab/splat/`, an orbit-only lantern gate.
 
 ## Order of work (web game)
-1. **Drive KT's car on her own street.** Move the driving out of `dream-coast.js` into a shared `dream-drive.js` (same feel, same controls, covered by a new headless test and the existing coast behaviour), then make the street car drivable along the road. Blocked on the story question below.
+1. **Drive KT's car on her own street.** Move the driving out of `dream-coast.js` into a shared `dream-drive.js` (same feel, same controls, covered by a new headless test and the existing coast behaviour), then make the street car drivable along the road. The car driven is a hacked neighbour's car (KT, 11 Dec).
 2. **A real block to drive around.** Use the Wilshire-area footprints and road lines Astra pulled from OpenStreetMap (ODbL: credit "© OpenStreetMap contributors" in the game's credits) to lay out a few real blocks around KT's street as simple massing with the street's existing facade materials. Fictional home address stays fictional.
 3. **Somewhere to drive to.** Join the street to the Mission Beach coast so the drive between them is one trip, not a jump from the place picker.
 4. **Buildings you can enter.** One at a time, starting with the ones Chapter II needs.
 
-## Story question for KT (blocks step 1)
+## Story question for KT (answered 11 Dec)
 In Chapter I the parked car is what powers her place ("Wire the car to your place" happens at the car's spot). If the car can drive away, that step and the power it gives need a rule. Options: (a) the car drives only in the ordinary morning, before the Event; (b) it drives after the Event too, and driving off cuts the power until she parks and re-wires; (c) it drives only once Chapter I is finished.
+
+**KT's answer (11 Dec):** none of these. She hacks one of the neighbours' cars and drives that, so she doesn't lose her house battery. Her Model Y stays parked and wired. Step 1 now makes a neighbour's car (invented, no real make or badge) drivable on her street after a hack; how the hack plays is not decided yet.
 
 ## Unreal
 Astra owns it. Ask: a drivable car on the street below the balcony, using the same OSM roads; Claude reviews read-only as before. Needs KT's real walk of the current scene first.

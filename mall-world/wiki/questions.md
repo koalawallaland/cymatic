@@ -27,7 +27,7 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 11. Which Tripo login has the original Boba model (STATUS, 3 Dec)? And may the 8-bit Boba sprite be made under Tripo's free-plan terms?
 12. **Release Chapter I free on itch.io with a tip jar?** That's how the "free weird girl games" KT sent are shipped (Mori Hime, Shredoka, Bonnie's Bakery). See [visual references, 6 Dec](sources/visual-references-2026-12-06.md).
 
-13. **Can KT's car drive away from her place?** In Chapter I the parked Model Y powers her home ("Wire the car to your place"). Driving it on her street (BUILD-OUT step 1) needs a rule: (a) only in the ordinary morning, before the Event; (b) after the Event too, and driving off cuts the power until she parks and re-wires; (c) only after Chapter I is finished. Asked 10 Dec.
+13. *(Answered 11 Dec: none of a, b or c. KT hacks a neighbour's car and drives that, so her own Model Y stays parked and her place keeps its power; see decisions.)* **Can KT's car drive away from her place?**
 
 ## Gaps in this wiki
 
