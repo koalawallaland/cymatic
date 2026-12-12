@@ -52,7 +52,7 @@ The build order is Astra's: drone.glb into the bench → a real launch, flight a
 The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT approves the release). FEATURES.md and RELEASES.md point here. The RF pet, the Cherry Blossom archive and a citywide grid are not part of it and don't block it.
 
 1. [x] Save and reload restore location, story phase, objective and inventory together (9 Dec, headless: `tests/resume.py`; still to try on a real phone under item 7)
-2. [ ] Payphone: handset animation and the caption *A telephone is ringing nearby.*, also when muted; objective *Answer the telephone.*
+2. [x] Payphone: handset animation and the caption *A telephone is ringing nearby.*, also when muted; objective *Answer the telephone.* (12 Dec, headless: `tests/payphone.py`; how the rattle and ringer lamp read on a real screen is still to check under item 7)
 3. [ ] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath)
 4. [ ] Elevator cab: *Use elevator controls* instead of the tag prompt
 5. [ ] After Continue: the right objective for where Continue actually goes

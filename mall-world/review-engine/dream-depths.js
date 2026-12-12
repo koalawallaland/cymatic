@@ -12,7 +12,7 @@ export const DEPTHS_COPY = {
   arrive: 'Everything is the color of old honey. The stores are closed, but nothing has been put away. It smells like elementary school.',
   ride: "I've been going up for longer than the building is tall.",
   top: 'Oh. An exit.', out: ["I'm inside again.", 'Maybe this is what outside looks like now.', "The door works. The world doesn't."],
-  phone: ['Someone takes a breath on the other end. I wait for my name.', "There isn't a cord."],
+  phone: ['Someone takes a breath on the other end. I wait for my name.', "There isn't a cord."], ringing: 'A telephone is ringing nearby.',
   call: 'You can stop looking for the way out now.', entry: 'I thought I was trying to leave. I think I was being brought somewhere.',
   chapter: ['END OF CHAPTER I', 'AFTER CLOSING'], go: 'Continue', stay: 'Not yet',
   signs: ['CASSETTES', 'PHOTO · 1 HR', 'SOFT WARES', 'PRETZEL TIME?', 'SHOES SHOES', 'THE GLOBE ROOM'],
@@ -60,7 +60,8 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   for (const px of [-10, 10]) world.plant(LX + px, LZ);
   const lamps = [-14, 0, 14].map(dx => { const l = new T.PointLight(amber, 0, 22); l.position.set(LX + dx, 2.9, LZ); scene.add(l); add(new T.SphereGeometry(.28, 12, 8), mat('#fff0d8', { emissive: amber, emissiveIntensity: 1.6 }), LX + dx, 3.2, LZ); return l; });
   B(LX - 21.85, 1.15, LZ, .1, 2.3, 1.5, doorM); sign('▲', LX - 21.78, 2.6, LZ, Math.PI / 2, '#ff7a3a').scale.set(.25, .6, 1);                    // the elevator, from below
-  B(LX - 8, .9, LZ - 5.6, .5, 1.8, .4, mat('#3a4a6a'), true); add(new T.BoxGeometry(.12, .3, .1), dark, LX - 8, 1.2, LZ - 5.36);                     // a payphone
+  B(LX - 8, .9, LZ - 5.6, .5, 1.8, .4, mat('#3a4a6a'), true); const handset = add(new T.BoxGeometry(.12, .3, .1), mat('#d9d2c4', { roughness: .5 }), LX - 8, 1.2, LZ - 5.36);
+  const bellM = mat('#5a3a1a', { emissive: amber, emissiveIntensity: 0 }); add(new T.SphereGeometry(.07, 12, 8), bellM, LX - 8, 1.88, LZ - 5.36); const bellL = new T.PointLight(amber, 0, 7); bellL.position.set(LX - 8, 1.9, LZ - 4.9); scene.add(bellL);   // the ringer lamp: lit only while it rings                     // a payphone
   // the escalator at the far end: too steep, and its top keeps its distance
   const esc = new T.Group(); esc.position.set(LX + 17.5, 0, LZ); scene.add(esc); const stepM = mat('#5c5f66', { metalness: .6, roughness: .4 });
   const steps = Array.from({ length: 46 }, (_, i) => { const s = new T.Mesh(new T.BoxGeometry(.5, .08, 1.4), stepM); esc.add(s); return s; });
@@ -123,8 +124,8 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
     const show = (sel, ms) => endTimers.push(setTimeout(() => endEl.querySelector(sel).classList.add('on'), ms)); show('.entry', again ? 400 : 2600); show('.title', again ? 1200 : 8200); show('.pick', again ? 1600 : 11000); };
   const answer = () => { const s = sound(); if (s) { const t = s.ac.currentTime; tone(480, t, .09, .03, 'square'); } cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 60; morning.say('“' + DEPTHS_COPY.call + '”', 6);
     setTimeout(() => { tone(350, now(), .5, .02, 'sine'); }, 5200); setTimeout(() => chapterEnd(false), 6400); st.ended = true; save(); };
-  let ringT = 0;
-  const ring = dt => { ringT -= dt; if (ringT > 0) return; ringT = 4.2; const s = sound(); if (!s) return; const d = Math.hypot(player.pos.x - (LX - 8), player.pos.z - (LZ - 5.6)), v = Math.max(.012, .07 * (1 - d / 40)), t0 = s.ac.currentTime + .05;
+  let ringT = 0, rings = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const ring = dt => { ringT -= dt; if (ringT > 0) return; ringT = 4.2; if (rings < 2 || rings % 4 === 0) morning.say(DEPTHS_COPY.ringing, 4); rings++; const s = sound(); if (!s) return; const d = Math.hypot(player.pos.x - (LX - 8), player.pos.z - (LZ - 5.6)), v = Math.max(.012, .07 * (1 - d / 40)), t0 = s.ac.currentTime + .05;
     for (let k = 0; k < 2; k++) for (let i = 0; i < 16; i++) { const t = t0 + k * 1.1 + i * .045; tone(i % 2 ? 1320 : 1100, t, .05, v, 'sine'); } };
   morning.hooks.push(({ dist }) => { if (morning.phase !== 'limbo' || riding || falling) return null; const w = where();
     const up = !w && dist(AT[0], AT[1] - .8) < 1.8 ? 'atrium' : !w && homeDoor.visible && dist(HOME[0], HOME[1] + 1.1) < 1.7 ? 'street' : '';
@@ -135,15 +136,18 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
       if (dist(LX - 8, LZ - 4.9) < 1.4) { if (ringing()) return { label: 'Answer the phone', run: answer }; if (st.ended && !st.next) return { label: 'Pick up the phone', run: () => chapterEnd(true) };
         return { label: 'Pick up the phone', run: () => { st.phone = true; save(); breath(); setTimeout(() => morning.say(DEPTHS_COPY.phone[0], 5), 1500); setTimeout(() => morning.say(DEPTHS_COPY.phone[1], 5), 7000); } }; }
       if (dist(LX + 17, LZ) < 1.8) return { label: 'Ride the escalator', run: () => { riding = .001; pulse = [0, 0]; setTimeout(() => morning.say(DEPTHS_COPY.ride, 6), 4500); } }; }
-    if (w === 'top' && dist(TOP[0] + 3, TOP[1]) < 1.8) return { label: 'Push through the exit', run: () => { st.exits++; save(); cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 2.2; flash('#fff'); go(LX - 12, LZ + 3.4, -Math.PI / 2); morning.say(DEPTHS_COPY.out[Math.min(2, st.exits - 1)], 7); } };
+    if (w === 'top' && dist(TOP[0] + 3, TOP[1]) < 1.8) return { label: 'Push through the exit', run: () => { st.exits++; if (st.exits === 3) { ringT = 7.2; rings = 0; } save(); cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 2.2; flash('#fff'); go(LX - 12, LZ + 3.4, -Math.PI / 2); morning.say(DEPTHS_COPY.out[Math.min(2, st.exits - 1)], 7); } };
     return null; });
 
-  return { setMusicActive, state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, get ended() { return st.ended; }, get next() { return st.next; }, get ringing() { return ringing(); }, get doorShown() { return homeDoor.visible; }, get falling() { return falling; }, get riding() { return riding; }, get still() { return stillT; }, where, descend, get sound() { return A && { floor: A.floor.gain.value, cab: A.cab.gain.value, esc: A.esc.gain.value, note: noteI, held: heldAt, falling }; },
+  return { setMusicActive, state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, get ended() { return st.ended; }, get next() { return st.next; }, get ringing() { return ringing(); }, get handsetTilt() { return handset.rotation.z; }, get heard() { return rings > 0 && ringing(); }, get doorShown() { return homeDoor.visible; }, get falling() { return falling; }, get riding() { return riding; }, get still() { return stillT; }, where, descend, get sound() { return A && { floor: A.floor.gain.value, cab: A.cab.gain.value, esc: A.esc.gain.value, note: noteI, held: heldAt, falling }; },
     update(dt, time, quiet) { const w = where(), limbo = morning.phase === 'limbo';
       cabLight.visible = w === 'cab'; cabLight.intensity = falling ? 6 * Math.max(.15, 1 - falling / 3) : 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14;
       { const z = document.getElementById('zone'); if (z && w) { z.textContent = w === 'cab' ? 'ELEVATOR' : w === 'lower' ? 'LOWER LEVEL · NOT LISTED' : 'EXIT'; z.dataset.over = '1'; } else if (z && z.dataset.over === '1' && lastW) z.dataset.over = '0'; lastW = w; }
       homeDoor.visible = limbo && (st.arrived || (bloom?.healed ?? 0) >= 1);
       if (w === 'lower' && ringing() && !riding) ring(dt);
+      { const rattle = w === 'lower' && ringing() && rings > 0 && !riding && ringT > 2.0, amp = calm.matches ? .04 : .12;   // the handset shakes for the 2.2 s burst
+        if (rattle) { handset.rotation.z = Math.sin(time * 60) * amp; handset.position.y = 1.2 + Math.abs(Math.sin(time * 60)) * .015; } else { handset.rotation.z = 0; handset.position.y = 1.2; }
+        const lit = rattle && (calm.matches || Math.sin(time * 18) > -.2); bellM.emissiveIntensity = lit ? 2.4 : 0; bellL.intensity = lit ? 5 : 0; }
       // the elevator only goes down when you stop asking: stand still, press nothing. First everything goes silent, then it moves.
       if (w === 'cab' && limbo && !chose && !falling) { const speed = Math.hypot(player.vel.x, player.vel.z); stillT = speed < .3 ? stillT + dt : 0;
         if (stillT > 2 && !ducked) { ducked = true; morning.sound.duck(0, .5); }                         // silence falls

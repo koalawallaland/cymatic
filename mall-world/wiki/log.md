@@ -88,3 +88,6 @@ Reworded passages that quoted KT directly (her request); the facts are unchanged
 
 ## [2026-12-12] ingest | docs/decisions.md, docs/progress.md
 KT took the lock off: the full game is public again. The lock is switched off, not removed.
+
+## [2026-12-12] ingest | docs/progress.md, docs/issues.md, CHAPTER-ONE.md
+Release gate item 2 is done (headless). When the payphone rings after the third exit, the handset now rattles, an amber ringer lamp lights and the caption *A telephone is ringing nearby.* shows, also with no sound. The objective reads *Answer the telephone.* Logged new phone-layout issues from the playtest. Gate: 2/9.

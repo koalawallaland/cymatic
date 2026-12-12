@@ -21,12 +21,14 @@ export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2
   done: 'Teeth do not grant access. Keep listening.',
   lift: "There's a second lift outside my building. It wasn't there this morning.",
   listen: 'Something under the pavement is humming.',
+  answer: 'Answer the telephone.',
 };
 
 // null leaves the current quest objective alone; an empty string deliberately hides it.
-export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed }) {
+export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed, ringing }) {
   if (preview || phase !== 'limbo') return null;
   if (room === 'cab') return falling ? '' : 'Take your hands off the controls. Stand still for five seconds. Don’t press a floor button.';
+  if (room === 'lower' && ringing) return OBJECTIVES.answer;
   if (room || !quiet || next || arrived || step === 'contact') return null;
   if (healed) return 'Go back to your front door. Use the elevator beside it with the amber arrow.';
   return 'Outside your building, find the glowing patch by the kerb. Use it, then open the ♪ instrument and tune the ground.';
@@ -85,7 +87,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
     if (ph === 'day') return OBJECTIVES.day; if (ph === 'event') return OBJECTIVES.event;
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
-      arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed) });
+      arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard });
     if (descent != null) return descent;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
     if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;

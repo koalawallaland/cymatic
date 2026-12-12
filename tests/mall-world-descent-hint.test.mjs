@@ -22,6 +22,12 @@ test('both HUDs keep the hands-off hint in the cabin and go quiet during the des
   assert.equal(descentObjective(state({ room: 'lower' })), null);
 });
 
+test('a ringing payphone on the lower floor asks you to answer it', () => {
+  for (const quiet of [true, false]) assert.equal(descentObjective(state({ room: 'lower', ringing: true, quiet })), 'Answer the telephone.');
+  assert.equal(descentObjective(state({ room: 'lower', ringing: false })), null);
+  assert.equal(descentObjective(state({ preview: true, room: 'lower', ringing: true })), null);
+});
+
 test('descent cues do not change the short public preview or the morning', () => {
   assert.equal(descentObjective(state({ preview: true, room: 'cab' })), null);
   assert.equal(descentObjective(state({ phase: 'day' })), null);
