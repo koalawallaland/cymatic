@@ -85,3 +85,6 @@ KT asked for the build-out plan doc, the car question and her direct quotes in d
 
 ## [2026-12-12] ingest | mall-world/STATUS.md, ONE-PATH.md
 Reworded passages that quoted KT directly (her request); the facts are unchanged. story.md updated to match.
+
+## [2026-12-12] ingest | docs/decisions.md, docs/progress.md
+KT took the lock off: the full game is public again. The lock is switched off, not removed.

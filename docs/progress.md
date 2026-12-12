@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-12 · Mall World lock switched off at KT's request (`LOCKED = false` in `mall-world/lock.js`). The game, classic, beta and home pages open for everyone; `locked.html` and the teaser (`preview.html`) still exist. Also: Unreal preview pages now meet the site's page rules (#256).
 - 2026-12-11 · On KT's word: removed the build-out plan doc and the car question from the wiki, reworded decision entries so they no longer quote her directly, and closed the street-driving draft (#254) without merging.
 - 2026-12-10 · The wiki opens as an Obsidian vault with matching graph colors: `mall-world/wiki/.obsidian/graph.json` colors World pink, Systems cyan, Making it lilac and Sources amber, like the brain map. Every other Obsidian setting stays on KT's laptop (`.gitignore`).
 - 2026-12-10 · Merged on KT's word: #248 (mushroom note colours), #249 (reload puts KT back where she stood: release gate 1/9) and #251 (splat test page at `lab/splat/`).

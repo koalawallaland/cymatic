@@ -4,7 +4,9 @@
 // KT opens any locked page once with ?key=<her key> and that browser stays unlocked. ?lock puts the lock back on.
 // This is a soft lock: the site is public, so the files stay reachable by anyone who goes looking. It is a curtain, not a safe.
 // Local test servers (localhost, 127.0.0.1) are never locked, so the playthrough tests run as before.
+// KT, 12 Dec 2026: the lock is OFF. Every page opens for everyone. To put it back, set LOCKED to true; nothing else changes.
 (function () {
+  var LOCKED = false; if (!LOCKED) return;
   var STORE = 'mw-unlock', WANT = 4272263543;
   function hash(s) { var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
   var host = location.hostname;
