@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-12 · Who it's for: KT is building Mall World as a game her husband can get lost in. That weighs toward depth and replay: a world to roam, movement and combat that feel good for hours, and side systems worth coming back to. It stays alongside Chapter I's one quiet path, not in place of it.
 - 2026-12-12 · Zenless Zone Zero and GTA 6 join Satisfactory and Civilization as reference games for Craft Anything (KT). As before, they lend mechanics and feel only. No characters, creatures, names, places, logos, UI art, audio or code from either game. From Zenless Zone Zero, KT wants its movement and combat style: fast third-person movement, dodge-counters and stagger into chain finishers, built our own way. The GTA 6 picks are still open (see wiki ideas). Combat is a new system, so it is not part of Chapter I. When it gets built is still open.
 - 2026-12-12 · KT took the lock off Mall World: the full game is open to everyone again, not only the teaser. The lock code and the teaser page stay in place, switched off by one line in `mall-world/lock.js`, so it can be turned back on.
 - 2026-12-11 · Driving on KT's street: she hacks one of the neighbours' cars and drives that. Her own Model Y stays parked and keeps powering her place. The neighbour's car is invented (no real make or badge); how the hack plays is still open.
