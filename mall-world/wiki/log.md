@@ -71,11 +71,14 @@ Chapter I release gate item 1 done headless: reload puts KT back where she stood
 ## [2026-12-09] ingest | docs/decisions.md, docs/progress.md (mushroom note colours)
 Mycelium nodes take their note's colour, grouped by fifths. Updated systems/drones-and-salvage. Playable mushroom sound is an open ask from KT, not built.
 
-## [2026-12-10] ingest | docs/decisions.md, docs/progress.md, mall-world/BUILD-OUT.md
-Freeze now runs in parallel with a driving-and-buildings build-out (KT, 10 Dec). Plan in BUILD-OUT.md; one story question blocks step 1.
+## [2026-12-10] ingest | docs/decisions.md, docs/progress.md
+Freeze now runs in parallel with a driving-and-buildings build-out (KT, 10 Dec).
 
 ## [2026-12-10] ingest | docs/decisions.md, docs/progress.md (wiki in Obsidian)
 KT reads the wiki in the free Obsidian app, synced through GitHub. Graph colors shared in `.obsidian/graph.json`. Updated making/toolchain and the schema note on Obsidian.
 
 ## [2026-12-11] decision | question 13 answered
-KT: hack a neighbour's car to drive, so her own Model Y keeps powering her place. Updated questions.md (13), BUILD-OUT.md step 1; recorded in docs/decisions.md.
+KT: hack a neighbour's car to drive, so her own Model Y keeps powering her place. Recorded in docs/decisions.md.
+
+## [2026-12-11] lint | questions.md, log.md
+KT asked for the build-out plan doc, the car question and her direct quotes in decisions to come out of the repo. Removed; the decisions themselves stand.
