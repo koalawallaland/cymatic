@@ -38,6 +38,13 @@ Seeds and plant growing, rare and lost seeds, light alternatives, soil cleanup, 
 
 The surface shelter: carry one found thing up, place it, plant a seed, spend an evening on a hobby. Farming, decorating, hobbies, rhythm, power grids and a Civilization-style skill tree are optional too; the main story never needs them (STATUS). Satisfactory and Civilization are reference games for Craft Anything, as mechanics only (STATUS, 4 Dec).
 
+### Reference games for Craft Anything (KT, 12 Dec)
+
+Zenless Zone Zero and GTA 6 joined Satisfactory and Civilization (decisions, 12 Dec). They lend mechanics and feel only. Nothing recognisable comes across: no characters or mascots, no city or district names, no logos, UI art, music or code. Candidates for KT to pick from:
+
+- **From Zenless Zone Zero:** exploring a danger zone as a board of old TV screens, with each screen a tile you step across (a planning layer for salvage runs); a small shop as home base that you run between runs (KT's place, or the lower floor's closed stores); comic-panel scene breaks; a loud, layered city HUD.
+- **From GTA 6:** the phone as the hub for crafting and menus; an in-world social feed that reacts to what you do (the W4TCHERS' feed, inverted); a garage to modify the car you hacked from a neighbour (decisions, 11 Dec); a dense street where interiors open on the same block.
+
 ## Parked references
 
 - Tetragonula stingless-bee comb grows in spirals by the same rules as crystal and nacre growth (Cardoso et al., *J. R. Soc. Interface*, 2020). Candidate use: the shape healed ground grows in (ONE-PATH, KT, 2 Dec).

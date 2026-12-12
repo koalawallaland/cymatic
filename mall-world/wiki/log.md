@@ -88,3 +88,6 @@ Reworded passages that quoted KT directly (her request); the facts are unchanged
 
 ## [2026-12-12] ingest | docs/decisions.md, docs/progress.md
 KT took the lock off: the full game is public again. The lock is switched off, not removed.
+
+## [2026-12-12] decision | Craft Anything reference games
+KT added Zenless Zone Zero and GTA 6 to Craft Anything's reference games, alongside Satisfactory and Civilization. They lend mechanics only, and the candidate mechanics are listed in ideas.md for her to pick. Nothing is built until she chooses (feature freeze).
