@@ -38,6 +38,15 @@ Seeds and plant growing, rare and lost seeds, light alternatives, soil cleanup, 
 
 The surface shelter: carry one found thing up, place it, plant a seed, spend an evening on a hobby. Farming, decorating, hobbies, rhythm, power grids and a Civilization-style skill tree are optional too; the main story never needs them (STATUS). Satisfactory and Civilization are reference games for Craft Anything, as mechanics only (STATUS, 4 Dec).
 
+### Pillars: a game KT's husband can get lost in (KT, 12 Dec)
+
+What he loves in his favourite games, as KT described it. Every system after Chapter I gets measured against these:
+
+1. **Polished, thought through, interactive (GTA).** Whatever looks touchable responds. Doors open, machines react and objects behave. There are no dead props and no rough edges at the seams.
+2. **Exhilarating, fluid movement and combat (Zenless Zone Zero).** Moving feels good with no fight on. Dodges, counters and chains flow into each other without stalls or stiff animation.
+3. **Creatures you have to learn, never the same twice (Monster Hunter).** The same species varies from one encounter to the next: temperament, wear, what it reacts to, and where and when it turns up. You learn a kind of creature, not a script. Finding where one shows up is part of the hunt.
+4. **Parts become gear.** What you break off or carve from a hunt goes to the bench and becomes equipment, tying combat to Craft Anything and salvage.
+
 ### Reference games for Craft Anything (KT, 12 Dec)
 
 Zenless Zone Zero and GTA 6 joined Satisfactory and Civilization (decisions, 12 Dec). They lend mechanics and feel only. Nothing recognisable comes across: no characters or mascots, no city or district names, no logos, UI art, music or code. Candidates for KT to pick from (her Zenless Zone Zero pick is marked):

@@ -97,3 +97,6 @@ From Zenless Zone Zero, KT picked its movement and combat style over the other c
 
 ## [2026-12-12] decision | Who Mall World is for; combat in Chapter II
 KT is making Mall World a game her husband can get lost in. His games: Zenless Zone Zero, GTA, Satisfactory-style builders, Elden Ring, Dark Souls and Monster Hunter (KT's favourite). Combat in the Zenless Zone Zero style comes in Chapter II. Ideas page updated.
+
+## [2026-12-12] decision | Four pillars for after Chapter I
+KT described what her husband loves in GTA (polish and interactivity), Zenless Zone Zero (exhilarating combat, fluid movement) and Monster Hunter (creatures that vary and spawn differently each time), plus turning parts into gear. Added them as pillars at the top of the Craft Anything section in ideas.md.
