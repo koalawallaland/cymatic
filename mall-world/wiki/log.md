@@ -91,3 +91,6 @@ KT took the lock off: the full game is public again. The lock is switched off, n
 
 ## [2026-12-12] decision | Craft Anything reference games
 KT added Zenless Zone Zero and GTA 6 to Craft Anything's reference games, alongside Satisfactory and Civilization. They lend mechanics only, and the candidate mechanics are listed in ideas.md for her to pick. Nothing is built until she chooses (feature freeze).
+
+## [2026-12-12] decision | Zenless Zone Zero: movement and combat
+From Zenless Zone Zero, KT picked its movement and combat style over the other candidates. Updated ideas.md with the mechanics to borrow, what stays out, and the open questions (who you fight, ally swaps, how it fits Chapter I having no fight).

@@ -40,9 +40,9 @@ The surface shelter: carry one found thing up, place it, plant a seed, spend an 
 
 ### Reference games for Craft Anything (KT, 12 Dec)
 
-Zenless Zone Zero and GTA 6 joined Satisfactory and Civilization (decisions, 12 Dec). They lend mechanics and feel only. Nothing recognisable comes across: no characters or mascots, no city or district names, no logos, UI art, music or code. Candidates for KT to pick from:
+Zenless Zone Zero and GTA 6 joined Satisfactory and Civilization (decisions, 12 Dec). They lend mechanics and feel only. Nothing recognisable comes across: no characters or mascots, no city or district names, no logos, UI art, music or code. Candidates for KT to pick from (her Zenless Zone Zero pick is marked):
 
-- **From Zenless Zone Zero:** exploring a danger zone as a board of old TV screens, with each screen a tile you step across (a planning layer for salvage runs); a small shop as home base that you run between runs (KT's place, or the lower floor's closed stores); comic-panel scene breaks; a loud, layered city HUD.
+- **From Zenless Zone Zero, KT's pick (12 Dec): its movement and combat style.** These are the mechanics only, built our own way. Fast third-person movement, with a dash-dodge that leads into a sprint. A flash cue just before an enemy hits: dodge on the flash and time slows for a counter. Light-attack chains and a heavy special that spends an energy bar. Hits fill a stagger meter, and a staggered enemy opens a short chain finisher. A big move charges from a meter. Not borrowed: the characters, Bangboo, the agents' names, the move names, the effects art or the sound. Open questions: who KT fights (the W4TCHERS' machines, not people?), whether swapping in allies is part of it, and how combat fits a game whose first chapter has no fight by design (ONE-PATH).
 - **From GTA 6:** the phone as the hub for crafting and menus; an in-world social feed that reacts to what you do (the W4TCHERS' feed, inverted); a garage to modify the car you hacked from a neighbour (decisions, 11 Dec); a dense street where interiors open on the same block.
 
 ## Parked references
