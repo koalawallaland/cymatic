@@ -11,7 +11,7 @@ The order things happen in: the one path that comes first, then everything plann
 
 ## Why one path (2 Dec)
 
-KT played the beta: "It looks cool but it doesn't really feel like a game." Too many systems, each thin; a crowded screen; almost no sound; mostly placeholder words. Decision, agreed by KT, Claude and Astra: **cut, don't add** (ONE-PATH). Astra: "We've been building an encyclopedia of mechanics rather than an experience." (ONE-PATH)
+KT played the beta: it looks good but doesn't feel like a game yet. Too many systems, each thin; a crowded screen; almost no sound; mostly placeholder words. Decision, agreed by KT, Claude and Astra: **cut, don't add** (ONE-PATH). Astra: "We've been building an encyclopedia of mechanics rather than an experience." (ONE-PATH)
 
 ## The path
 

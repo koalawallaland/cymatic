@@ -27,8 +27,6 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 11. Which Tripo login has the original Boba model (STATUS, 3 Dec)? And may the 8-bit Boba sprite be made under Tripo's free-plan terms?
 12. **Release Chapter I free on itch.io with a tip jar?** That's how the "free weird girl games" KT sent are shipped (Mori Hime, Shredoka, Bonnie's Bakery). See [visual references, 6 Dec](sources/visual-references-2026-12-06.md).
 
-13. *(Answered 11 Dec: none of a, b or c. KT hacks a neighbour's car and drives that, so her own Model Y stays parked and her place keeps its power; see decisions.)* **Can KT's car drive away from her place?**
-
 ## Gaps in this wiki
 
 13. The canon docs `after-closing-watchers.md` and `after-closing-sources.md`, and the reference doc `mall-world-reference-kt-walk-footage-2026-12-03.md` and the Astra consult of 3 Dec, live in the Claude Mall World Project, which this wiki can't read. Paste or export them into `raw/` and they'll be ingested.

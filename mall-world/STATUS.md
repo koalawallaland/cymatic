@@ -112,7 +112,7 @@ KT sent a post about awe (trees that talk, whales that sing, the moon moving the
 
 ## Boba walks smoothly · 2026-12-04 (Claude, at KT's request)
 
-KT, on her phone: "His walking is very choppy but otherwise he looks good".
+KT, on her phone: Boba looks good, but his walking is very choppy.
 
 - **Engine:** `review-engine/` in live `mall-world/`; `preview.html` regenerated. Beta copy not touched (carry `dream-morning.js` and `dream-boba.js` across when it next syncs).
 - **Cause:** `moveTo` in `dream-morning.js` jumped Boba to full speed, stopped him dead 15 cm from his target, and set off again the moment KT moved: stop-start every few frames. On the street he also flipped between "waiting" and "going" at one 3.2 m threshold.
@@ -137,7 +137,7 @@ KT, on her phone: "His walking is very choppy but otherwise he looks good".
 
 ## KT's place, from her photos · 2026-12-03 (Claude, at KT's request)
 
-KT: "I want the place to look more like mine. Sapien bookcase with manga, proper bedding etc". Built from the nine photos in `~/Documents/claude-handoff/home-refs` on her Mac.
+KT asked for the place to look more like her real one: the Sapien bookcase with manga, proper bedding and so on. Built from the nine photos in `~/Documents/claude-handoff/home-refs` on her Mac.
 
 - **Engine:** `review-engine/` in live `mall-world/`; `preview.html` regenerated. Beta not touched.
 - **Bed corner** (`dream-condo.js`): black wall, low black bed, duvet in a big-flower print in her black, cream and beige, black pillows with two flower pillows, a dotted throw at the foot, a white shelf at the head with two mushroom lamps (battery: they stay lit when the power goes). Bed seat lowered to match (`dream-living.js`).
@@ -156,7 +156,7 @@ KT: "I want the place to look more like mine. Sapien bookcase with manga, proper
 
 ## Jump, sit, and chores you actually do · 2026-12-03 (Claude, at KT's request)
 
-KT after playing the preview: "when I went to go to my desk i clipped through the wall. we need a jump and sit function. the whole vibe feels great, but you need to be able to actually make coffee, sit at the desk etc".
+KT after playing the preview: the vibe is right, but she clipped through a wall on the way to her desk, and it needs jumping, sitting, and really making coffee and sitting at the desk.
 
 - **Engine:** `review-engine/` in live `mall-world/` only. `preview.html` regenerated. **The beta copy is not updated** (other sessions are building there); carry these files across when the beta next syncs: `player.js`, `dream-avatar.js`, `dream-living.js` (new), `dream-morning.js`, `main.js`.
 - **The wall:** `player.js` pushed you to the far edge of whatever you overlapped, in the direction you were moving. Sliding along the desk could put you at the far end of it, outside the east wall. Now a push only ever backs you up along the step you just took, and movement is taken in small steps. `tests/mall-world-living.test.mjs` runs random walks around KT's room and fails if one leaves it.
@@ -171,7 +171,7 @@ KT after playing the preview: "when I went to go to my desk i clipped through th
 
 ## Locked, with an 8-bit preview · 2026-12-03 (KT's decision; built by Claude)
 
-KT: "I want the current versions on the site locked for now and a preview 8bit version only." She chose: hidden from visitors, and a short teaser.
+KT asked for the current versions on the site to be locked for now, with only an 8-bit preview. She chose: hidden from visitors, and a short teaser.
 
 - **Locked pages:** `mall-world/index.html`, `mall-world/classic.html`, `mall-world-beta/index.html`, `mall-world-beta/classic.html`, `mall-world-home/index.html`. Each loads `mall-world/lock.js` first. A visitor is sent to `mall-world/locked.html`, which offers the preview.
 - **KT's way in:** open any locked page once with `?key=<her key>`; that browser stays unlocked. `?lock` puts the lock back. The key is not in this repo (only its hash is). Ask KT for it. Do not write it in a file, a PR or a commit.
@@ -187,7 +187,7 @@ KT: "I want the current versions on the site locked for now and a preview 8bit v
 
 Full record: `ONE-PATH.md` in this folder. It overrides anything below that disagrees with it.
 
-- KT played the beta: "It looks cool but it doesn't really feel like a game." Decision, agreed by KT, Claude and Astra: **cut, don't add.** No new systems until the one path plays well.
+- KT played the beta: it looks good but doesn't feel like a game yet. Decision, agreed by KT, Claude and Astra: **cut, don't add.** No new systems until the one path plays well.
 - The path: morning, the event, limbo, hold one patch of ground with the instrument, the elevator that loops, stand still and it descends, the lower floor, the escalator, the exit that puts you back inside, a Book page.
 - After the path, not before: the workshop, the tooth, Chamber 019, the cyberdeck, HALCYON-9 and SEER.
 - **Working build: the web beta**, `mall-world-beta/` on main, live at koalawallaland.github.io/cymatic/mall-world-beta/. Its source is draft PR #130 (`feat/mall-world-one-path`, on top of the game-feel branch and PR #122). PR #128 is redundant.
@@ -328,13 +328,13 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - Not done (Astra's plan): 8-bit eight-direction sprite from the turnaround (waiting on KT's check of Tripo's free-plan terms) and close interactions with the Furby Hub rig.
 - Playthrough 88/88. `tests/wall.test.mjs` needs `@electric-sql/pglite` installed; unrelated to this branch.
 
-## Meshy props · 2026-12-05 (Claude; KT: "continue in meshy — go ham", style: streamer-overload × cyberpunk × magical girl × sunset crime city)
+## Meshy props · 2026-12-05 (Claude, at KT's request to keep going in Meshy; style: streamer-overload × cyberpunk × magical girl × sunset crime city)
 - Nine original props, concept-imaged in Meshy (Nano Banana Pro), turned to 3D, then each textured as a low-poly mesh (3–19k faces) and cut to 1024 px WebP textures (5.2 MB total) in `models/props/`.
 - In the game (`review-engine/dream-props.js`): the three sidewalk salvage trays now use the Meshy trays (the pickup ring stays); Wilshire gets a vending machine and the launch pad by the condo, the crescent-heart hanging sign on the storefront, and a payphone and the relay mast across the street. The scout drone appears on the desk once the bench's fit check has passed.
 - Not done yet: the drone does not fly; the launch pad is on the sidewalk (the condo has no balcony yet). Not checked on a phone.
 
 ## Beverly Hills street details · 2026-12-05 (Claude; KT's street photos)
-- Silver hydrants (KT: "Beverly Hills has silver fire hydrants") on both sidewalks, eight in all, built in code, with the kerb painted red beside each one.
+- Silver hydrants (KT's note: the real ones are silver) on both sidewalks, eight in all, built in code, with the kerb painted red beside each one.
 - From KT's photos, as Meshy models: the green city cart by the hedge, and the worn plush giraffe slumped against it. The city crest and phone number are replaced by an original "Public Works" shield.
 - Fix: street props now stand on the sidewalk surface (16 cm up), not sunk to road level.
 - Next: the small tie-dye plush kitten sitting on top of a hydrant (also from KT's photo); its Meshy model hasn't downloaded yet.
