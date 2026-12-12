@@ -94,3 +94,6 @@ KT added Zenless Zone Zero and GTA 6 to Craft Anything's reference games, alongs
 
 ## [2026-12-12] decision | Zenless Zone Zero: movement and combat
 From Zenless Zone Zero, KT picked its movement and combat style over the other candidates. Updated ideas.md with the mechanics to borrow, what stays out, and the open questions (who you fight, ally swaps, how it fits Chapter I having no fight).
+
+## [2026-12-12] decision | Who Mall World is for; combat in Chapter II
+KT is making Mall World a game her husband can get lost in. His games: Zenless Zone Zero, GTA, Satisfactory-style builders, Elden Ring, Dark Souls and Monster Hunter (KT's favourite). Combat in the Zenless Zone Zero style comes in Chapter II. Ideas page updated.
