@@ -193,8 +193,8 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   const tireM = mat('#121216', { roughness: .9 }), rimM = mat('#8d8f99', { metalness: .85, roughness: .3 });
   for (const [x, z] of [[-.88, -1.445], [.88, -1.445], [-.88, 1.445], [.88, 1.445]]) {
     const arch = add(new T.CylinderGeometry(.46, .46, .12, 24), trimM, x * 1.02, .42, z); arch.rotation.z = Math.PI / 2;
-    const steer = new T.Group(); steer.position.set(x, .37, z); car.add(steer); if (z < 0) steerers.push(steer);
-    const spin = new T.Group(); steer.add(spin); wheels.push(spin);
+    const steer = new T.Group(); steer.position.set(x, .37, z); car.add(steer); steer.name = z < 0 ? 'wheel-steer' : 'wheel-fixed'; if (z < 0) steerers.push(steer);
+    const spin = new T.Group(); spin.name = 'wheel-spin'; steer.add(spin); wheels.push(spin);
     add(new T.CylinderGeometry(.37, .37, .27, 24), tireM, 0, 0, 0, spin).rotation.z = Math.PI / 2;
     add(new T.CylinderGeometry(.25, .25, .285, 20), rimM, 0, 0, 0, spin).rotation.z = Math.PI / 2;
     for (let k = 0; k < 5; k++) { const sp5 = add(new T.BoxGeometry(.02, .46, .07), tireM, Math.sign(x) * .145, 0, 0, spin); sp5.rotation.x = k / 5 * Math.PI; }

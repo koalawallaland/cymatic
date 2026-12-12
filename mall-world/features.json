@@ -5,6 +5,7 @@
     {"id":"boba-walk","act":"I","name":"Walking Boba","modules":["dream-boba","dream-lobby"],"check":"!!__t.lobby && 'walkStage' in __t.morning","test":"drone_bench.py"},
     {"id":"desk-computer","act":"I","name":"Desk computer: quest log, inbox, news, projects, music, HHKB build, Eyes Above","modules":["dream-morning-experience"],"check":"!!__t.experience && !!document.getElementById('desk-computer')","test":"quest_log.py"},
     {"id":"street","act":"I","name":"KT's street and neighbourhood","modules":["dream-street","dream-props"],"check":"!!__t.street","test":"quest_log.py"},
+    {"id":"street-drive","act":"I","name":"KT's own Model Y drives along her street; driving off cuts the power until it is wired again","modules":["dream-street-drive","dream-drive"],"check":"!!__t.streetDrive && typeof __t.streetDrive.enter === 'function' && !!__t.street.playerCarSolid","test":"mall-world/tests/street_drive.py"},
     {"id":"music","act":"I","name":"Exclusive morning music","modules":["dream-music"],"check":"!!__t.music","test":"-"},
     {"id":"event","act":"II","name":"The event: quake, explosion, emergency alert, into limbo","modules":["dream-morning","dream-sequences"],"check":"'phase' in __t.morning && !!document.getElementById('seq')","test":"playthrough.py"},
     {"id":"eyes-above-salvage","act":"III","name":"Eyes Above: sidewalk salvage trays","modules":["drone-bench","dream-morning-experience"],"check":"!!__t.experience","test":"drone_bench.py"},

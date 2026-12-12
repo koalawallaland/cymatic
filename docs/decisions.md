@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-11 · KT picked rule 2 for her car: it drives before the Event and after it, and after the Event driving off cuts the power to her place until she parks by her door and wires it again.
 - 2026-12-11 · Driving on KT's street: she hacks one of the neighbours' cars and drives that (KT: "Hack one of the neighbors cars so I don't lose my house battery"). Her own Model Y stays parked and keeps powering her place. Answers question 13; unblocks BUILD-OUT step 1. The neighbour's car is invented (no real make or badge); how the hack plays is still open.
 - 2026-12-10 · KT reads the wiki in the free Obsidian app on her laptop, with GitHub doing the syncing and publishing ("we have githubs for that"). Only the graph colors are shared in the repo; her other vault settings stay local.
 - 2026-12-10 · KT: "merge and proceed building it out. driving, building, etc", and "all" when asked which build (Unreal Wilshire, the web game, the splat page) and whether to keep the release gate first or lift the freeze. So the 6 Dec feature freeze now runs **in parallel**: Chapter I's release gate keeps closing, and driving and buildings are built alongside it on their own branches, without changing Chapter I's one path. Unreal Wilshire stays Astra's build (Claude reviews); the splat page grows on the site.

@@ -265,14 +265,14 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   }
 
   // ---- Cars: KT's Model Y at the kerb outside her door, two neighbours ----
-  let playerCar = null;
+  let playerCar = null, playerCarSolid = null;
   if (carModel) {
     const park = (x, z, ry, colour, mine) => {
       const c = carModel.clone(true); const lights = []; c.traverse(o => { if (o.isLight) lights.push(o); }); for (const l of lights) l.parent.remove(l); modelSlot(c, 'model-y', { fit: 'length', yaw: Math.PI });
       if (mine) playerCar = c;
       if (mine) { const m = carPaint.clone(); m.envMap = env; m.envMapIntensity = .22; m.color.set('#24262c'); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }   // daylight needs less reflection to stay charcoal
       if (colour) { const m = new T.MeshStandardMaterial({ color: colour, roughness: .35, metalness: .55, envMap: env, envMapIntensity: .8, side: T.DoubleSide }); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }
-      c.position.set(x, 0, z); c.rotation.set(0, ry, 0); c.traverse(o => { if (o.isMesh) o.castShadow = shade; }); root.add(c); world.colliders.push({ minX: x - 2.4, maxX: x + 2.4, minZ: z - 1.05, maxZ: z + 1.05 });
+      c.position.set(x, 0, z); c.rotation.set(0, ry, 0); c.traverse(o => { if (o.isMesh) o.castShadow = shade; }); root.add(c); const solid = { minX: x - 2.4, maxX: x + 2.4, minZ: z - 1.05, maxZ: z + 1.05 }; world.colliders.push(solid); if (mine) playerCarSolid = solid;
     };
     park(STREET.carSpot[0], STREET.carSpot[1], Math.PI / 2, null, true); park(858, ZC1 + 1.2, Math.PI / 2, '#d8d4cc'); park(884, ZC2 - 1.2, -Math.PI / 2, '#7a2a2a');
   }
@@ -305,7 +305,8 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   return {
     get lanternLit(){return lanternWindow?.material===lanternGlass;},
     get dusk() { return !!wasDusk; }, get real() { return !!realShown; },
-    playerCar,
+    playerCar, playerCarSolid,
+    road: { minX: X0 + 1.5, maxX: X1 - 1.5, minZ: ZC1 + 1.15, maxZ: ZC2 - 1.15 },   // where a car may go: the roadway of this one block (its ends are walled, for walkers too)
     update(dt, time, amount, active, quiet) {
       const p = getViewPosition(), blackout = getBlackout();
       const here = p.x > X0 - 1 && p.x < X1 + 1 && p.z > ZN - .1 && p.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;

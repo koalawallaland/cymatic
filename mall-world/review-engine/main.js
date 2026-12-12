@@ -45,6 +45,7 @@ Object.assign(destinations,coastDestinations);
 import {mountWilshireFlight} from './wilshire-flight.js?v=follow1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
+import {mountStreetDrive} from './dream-street-drive.js?v=1';
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 const $=id=>document.getElementById(id);let renderer;
@@ -103,15 +104,18 @@ const room=()=>{
   return player.pos.z< -24?'tokyo':player.pos.x>16?'toilets':player.pos.x< -16?'hotel':'atrium';
 };
 const atlas=mountAtlas({places:[...$('destination').options].map(o=>[o.value,o.text]),travel,room,pause,enter,getAmount:()=>dreamAmount});
-const morning=mountMorning({scene,world,player,camera,mobile,travel,pause,enter,positions,getHz:k=>atlas.stations.find(s=>s.key===k)?.hz??0,isDriving:()=>coast.driving,street:STREET});
+let streetDrive={driving:false,update(){}};   // set once the street and its car exist (below)
+const morning=mountMorning({scene,world,player,camera,mobile,travel,pause,enter,positions,getHz:k=>atlas.stations.find(s=>s.key===k)?.hz??0,isDriving:()=>coast.driving||streetDrive.driving,street:STREET});
 const isTeaser=!!$('preview-end');
 const wilshire=mountWilshireFlight({scene,camera,preview:isTeaser,pause,enter,getActive:()=>active,onEnd:()=>window.MallWorldPreview?.end(),storage:globalThis.localStorage});
 const forceDusk=new URLSearchParams(location.search).has('dusk');   // dusk: the real street once the ground is held (3 Dec 2026); ?dusk previews it
 const street=mountStreet({scene,world,player,mobile,renderer,carModel:coast.carModel,carPaint:coast.carPaint,getPhase:()=>morning.phase,getLanternRestored:()=>experience.laneRestored,getViewPosition:()=>wilshire?.active?wilshire.lightPosition:player.pos,getBlackout:()=>!!wilshire?.blackout,getDusk:()=>{if((isTeaser&&wilshire?.active)||forceDusk)return true;try{return morning.phase==='limbo'&&bloom.healed>=1}catch{return false}}});
 const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
-const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
+const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving||streetDrive.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
 const living=mountLiving({scene,player,morning,mobile});
 const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
+// KT's own car drives along her street; driving off cuts the power to her place until it is wired again.
+streetDrive=mountStreetDrive({car:street.playerCar,solid:street.playerCarSolid,spot:STREET.carSpot,player,camera,world,morning,street,road:street.road});morning.car=streetDrive;
 const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive:()=>active});
 // Once the scout is built it follows KT along Wilshire, and she can send it up from wherever she is standing.
 const scoutFollow=isTeaser?null:mountScoutFollow({scene,camera,player,morning,wilshire,ready:()=>experience.droneBuilt});
@@ -138,7 +142,7 @@ const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,en
 const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests});
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths});
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
-aquarium=mountAquarium({scene,world,player,morning,pause,enter,getActive:()=>active,blocked:()=>refuge.inside||coast.driving||!!depths.where()||depths.riding||depths.falling,onArrival:()=>{studioFramed=false;}});
+aquarium=mountAquarium({scene,world,player,morning,pause,enter,getActive:()=>active,blocked:()=>refuge.inside||coast.driving||streetDrive.driving||!!depths.where()||depths.riding||depths.falling,onArrival:()=>{studioFramed=false;}});
 const chip=mountChip({morning,modes,player});
 music=musicDirector({playlist:morning.setPlaylistActive,chip:chip.setMusicActive,radio:dream.setMusicActive,depth:depths.setMusicActive,sanctuary:refuge.setMusicActive});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.silence()});
@@ -150,10 +154,10 @@ const sequences=mountSequences({port,modes,morning,dentition,player,mobile});
 const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning.step,slipping:field.slipping,lucid:field.lucid,sight:field.state.sight,bpm:field.state.bpm,res:field.state.resonance,workshopDoor:workshop.door,built:workshop.built,hail:hail.cut,healed:bloom.healed,crystals:crystals.items.length,key:dentition.key,door019:dentition.door,heard:dentition.heard,lower:depths.arrived,exits:depths.exits,ended:depths.ended,place:$('zone')?.textContent||''})});
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // Reload puts KT back where she was standing (Chapter I release gate, item 1).
-const resume=mountResume({player,morning,travel,eye:EYE,teaser:isTeaser,busy:()=>coast.driving||!!wilshire?.active||refuge.inside||aquarium.inside||premium.contains(player.pos)||studioFramed||!!depths.falling||!!depths.riding});
+const resume=mountResume({player,morning,travel,eye:EYE,teaser:isTeaser,busy:()=>coast.driving||streetDrive.driving||!!wilshire?.active||refuge.inside||aquarium.inside||premium.contains(player.pos)||studioFramed||!!depths.falling||!!depths.riding});
 if(resume.restored==='saved'){const r=room();if([...$('destination').options].some(o=>o.value===r))$('destination').value=r;}   // the place picker agrees with where she came back
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
+if(new URLSearchParams(location.search).has('debug'))window.__t={streetDrive,street,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -218,7 +222,7 @@ function updatePad(dt){
   }
 }
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePad(dt);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePad(dt);if(active){if(!coast.driving && !streetDrive.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
   travel('premium');
   camera.position.copy(player.pos);
@@ -228,7 +232,7 @@ const reduced=$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: red
 const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
 light.position.copy(camera.position);const here=room();const zone=here==='concourse'?concourse.label:here==='aquarium'?'GINZA / LANTERN TIDE':here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=!refuge.inside&&!aquarium.inside&&$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);streetDrive.update(dt,active);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
 $('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 
