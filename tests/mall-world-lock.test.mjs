@@ -40,3 +40,8 @@ test('the lock does not carry the key in plain text', () => {
   assert.match(lock, /WANT = \d+/);
   assert.ok(!/key\s*===?\s*['"]/.test(lock), 'compare a hash, never the key itself');
 });
+
+test('the lock is off: KT opened the full game to everyone on 12 Dec 2026', () => {
+  // Flip LOCKED to true in lock.js (and this test) to close the pages again.
+  assert.match(read('mall-world/lock.js'), /var LOCKED = false; if \(!LOCKED\) return;/);
+});
