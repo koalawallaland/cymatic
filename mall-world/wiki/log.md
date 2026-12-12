@@ -82,3 +82,6 @@ KT: hack a neighbour's car to drive, so her own Model Y keeps powering her place
 
 ## [2026-12-11] lint | questions.md, log.md
 KT asked for the build-out plan doc, the car question and her direct quotes in decisions to come out of the repo. Removed; the decisions themselves stand.
+
+## [2026-12-12] ingest | mall-world/STATUS.md, ONE-PATH.md
+Reworded passages that quoted KT directly (her request); the facts are unchanged. story.md updated to match.

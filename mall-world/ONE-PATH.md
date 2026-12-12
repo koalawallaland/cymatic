@@ -1,7 +1,7 @@
 # Mall World — the one path (2 Dec 2026, evening)
 
 ## Why
-KT played the beta: "It looks cool but it doesn't really feel like a game." Claude's read, which KT and Astra both agreed with: too many systems, each thin; a crowded screen; almost no sound; mostly placeholder words. Decision: **cut, don't add.** Astra: "We've been building an encyclopedia of mechanics rather than an experience. Let the player inhabit the world before asking them to understand it."
+KT played the beta: it looks good but doesn't feel like a game yet. Claude's read, which KT and Astra both agreed with: too many systems, each thin; a crowded screen; almost no sound; mostly placeholder words. Decision: **cut, don't add.** Astra: "We've been building an encyclopedia of mechanics rather than an experience. Let the player inhabit the world before asking them to understand it."
 
 ## The path
 Morning → the event → limbo → hold one patch of ground with the instrument → the elevator that loops → stand still and it descends → the lower floor → the escalator → the exit that puts you back inside → a Book page. The workshop, the tooth, Chamber 019 and the cyberdeck come **after** this path.
