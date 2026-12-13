@@ -93,10 +93,10 @@ model-viewer{width:100%;height:min(62vh,560px);background:radial-gradient(#fff,#
 </style>
 <section id="ar" class="view">
 <div class="pick" id="pick"></div>
-<model-viewer id="mv" camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" alt="A Coco Bean in 3D">
+<model-viewer id="mv" camera-controls touch-action="pan-y" autoplay shadow-intensity="1" camera-orbit="0deg 55deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" alt="A Coco Bean in 3D">
 <button slot="ar-button" class="big" id="arbtn">See it in my room</button>
 </model-viewer>
-<p class="note">On an iPad or iPhone, "See it in my room" opens Apple's AR viewer and sets the bean on your real floor. On Android it uses Google's AR viewer.</p>
+<p class="note">Tap "See it in my room" and set the beans on your floor. They walk around on their own, and every so often one has an accident. In AR the messes fade away by themselves after a few seconds. Back in Bean World you get to clean them up. On an iPad or iPhone this opens Apple's AR viewer; on Android it opens Google's.</p>
 </section>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -297,8 +297,10 @@ function sched(){const sp=60/bpm/4;while(next<ac.currentTime+.1){const s=step%16
 // ---------- AR Room ----------
 const mv=$('#mv');
 customElements.whenDefined('model-viewer').then(()=>{customElements.get('model-viewer').meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js'});
-$('#pick').innerHTML=BEANS.map((b,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${b.name}</button>`).join('');
-const setAR=i=>{mv.src=glb(BEANS[i].id);document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
+const AR=[{id:'all',name:'All four'},...BEANS];
+const arFile=(id,ext)=>{const k=`${id}_walk.${ext}`;return MODELS[k]?'/_blob/'+MODELS[k]:`assets/${k}`};
+$('#pick').innerHTML=AR.map((b,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${b.name}</button>`).join('');
+const setAR=i=>{const id=AR[i].id;mv.src=arFile(id,'glb');mv.setAttribute('ios-src',arFile(id,'usdz'));document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>setAR(+b.dataset.i));setAR(0);
 </script>
 </body>
