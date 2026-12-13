@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coco Beans</title>
+<meta name="claude:search" content="Coco Beans is a playful 3D world of plush cat collectibles. Visitors spin around a pastel meadow where the cats wander, tap them to make them hop and squeak, mix a beat by tapping cats on and off, and place a cat in their room with AR. Candy-pink and lilac toybox look, like a virtual pet garden.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fde7f1,#2a1636);--card:light-dark(#fff,#3b2150);--ink:light-dark(#3a1f4d,#fbeaff);--pink:#ff5fa8;--mint:#58d6b8;--lilac:light-dark(#c9b6ff,#7d5bd6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px clamp(14px,3vw,28px)}
+h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.05;color:var(--pink);font-weight:700}
+nav{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:99px}
+nav button{min-height:44px;padding:0 18px;border-radius:99px;background:none;font-weight:600}
+nav button[aria-selected=true]{background:var(--pink);color:#fff}
+.view{display:none}.view.on{display:block}
+</style>
+<header><h1>Coco Beans</h1>
+<nav role="tablist"><button role="tab" data-v="world" aria-selected="true">Bean World</button><button role="tab" data-v="beat" aria-selected="false">Beat Hub</button><button role="tab" data-v="ar" aria-selected="false">AR Room</button></nav></header>
+
+<style>
+#world{position:relative}
+#stage{display:block;width:100%;height:min(72vh,680px);touch-action:none;background:linear-gradient(#ffd6ec,#d9ccff)}
+.hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
+.hud>*{pointer-events:auto}
+.pill{background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0002}
+.big{min-height:48px;padding:0 22px;border-radius:99px;background:var(--pink);color:#fff;font-weight:700;box-shadow:0 4px 14px #ff5fa866}
+#bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#3a1f4d;padding:6px 14px;border-radius:16px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:600;pointer-events:none}
+</style>
+<section id="world" class="view on">
+<canvas id="stage" aria-label="3D meadow with plush cats"></canvas>
+<div id="load">Waking up the beans… <span id="pct"></span></div>
+<div id="bubble"></div>
+<div class="hud"><span class="pill">Drag to spin · tap a bean</span><span class="pill" id="hearts">♥ 0</span><button class="big" id="feed">Feed the beans</button></div>
+</section>
+
+<style>
+#beat{padding:8px clamp(14px,3vw,28px) 32px}
+#beat p{margin:0 0 14px}
+.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:900px}
+.pad{background:var(--card);border-radius:22px;padding:12px;text-align:center;font-weight:600;box-shadow:0 4px 14px #0001;transition:transform .15s}
+.pad img{width:100%;aspect-ratio:240/270;object-fit:cover;border-radius:16px;filter:grayscale(1) opacity(.55);transition:filter .2s}
+.pad span{display:block;font-size:14px;opacity:.75;font-weight:500}
+.pad[aria-pressed=true]{outline:4px solid var(--pink);animation:bop .43s infinite alternate ease-in-out}
+.pad[aria-pressed=true] img{filter:none}
+@keyframes bop{to{transform:translateY(-6px) scale(1.03)}}
+.tempo{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.tempo input{width:200px;accent-color:var(--pink)}
+</style>
+<section id="beat" class="view">
+<p>Tap a bean to add its sound to the beat. Tap again to stop it.</p>
+<div class="pads" id="pads"></div>
+<div class="tempo"><label for="bpm">Speed</label><input id="bpm" type="range" min="80" max="150" value="110"><span id="bpmv">110</span><button class="big" id="stopall">Stop all</button></div>
+</section>
+
+<style>
+#ar{padding:8px clamp(14px,3vw,28px) 32px}
+model-viewer{width:100%;height:min(62vh,560px);background:radial-gradient(#fff,#e9dcff);border-radius:24px;--poster-color:transparent}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pick button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);font-weight:600}
+.pick button[aria-pressed=true]{background:var(--mint);color:#173a33}
+#arbtn{position:absolute;bottom:16px;left:50%;transform:translateX(-50%)}
+.note{font-size:14px;opacity:.8;max-width:60ch}
+</style>
+<section id="ar" class="view">
+<div class="pick" id="pick"></div>
+<model-viewer id="mv" camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" alt="A Coco Bean in 3D">
+<button slot="ar-button" class="big" id="arbtn">See it in my room</button>
+</model-viewer>
+<p class="note">On an iPad or iPhone, "See it in my room" opens Apple's AR viewer and sets the bean on your real floor. On Android it uses Google's AR viewer.</p>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script type="module">
+// Rename your beans here!
+// Preview copy: models load from the artifact's stored files. On GitHub Pages, MODELS is empty and they load from assets/.
+const MODELS={};
+const glb=id=>MODELS[id]?'/_blob/'+MODELS[id]:`assets/${id}.glb`;
+const BEANS=[
+ {id:'miso',name:'Miso',sound:'kick',says:['mrrp!','hi Coco!','pet me!']},
+ {id:'sherbet',name:'Sherbet',sound:'bass',says:['sweet!','boop!','yum yum']},
+ {id:'gray_cat',name:'Emerald',sound:'hats',says:['purrr','sparkle!','meow?']},
+ {id:'cotton_candy',name:'Cotton Candy',sound:'melody',says:['la la la!','fluffy!','hehe']}
+];
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=s=>document.querySelector(s);
+// tabs
+const tabs=[...document.querySelectorAll('nav button')];
+function show(v){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));if(v==='world')resize()}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+// audio
+let ac;const A=()=>{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function squeak(p=1){const c=A(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(700*p,t);o.frequency.exponentialRampToValueAtTime(1400*p,t+.08);o.frequency.exponentialRampToValueAtTime(900*p,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.25)}
+
+// ---------- Bean World ----------
+const cv=$('#stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputColorSpace=THREE.SRGBColorSpace;R.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;scene.fog=new THREE.Fog(0xe7d6ff,14,30);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100);cam.position.set(0,4.2,9.5);
+const ctl=new OrbitControls(cam,cv);ctl.target.set(0,.6,0);ctl.enableDamping=true;ctl.maxPolarAngle=1.42;ctl.minDistance=4;ctl.maxDistance=16;ctl.enablePan=false;
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});scene.add(sun,new THREE.HemisphereLight(0xffe6f4,0xb8f0d8,.8));
+const ground=new THREE.Mesh(new THREE.CircleGeometry(7,64),new THREE.MeshStandardMaterial({color:0x7fd9a4,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// flowers and candy dots
+const fc=[0xff7eb6,0xffd36e,0xb99bff,0x7fd8ff,0xffffff];
+for(let i=0;i<70;i++){const a=Math.random()*6.28,r=1.5+Math.random()*5.2,f=new THREE.Mesh(new THREE.SphereGeometry(.07+Math.random()*.06,10,8),new THREE.MeshStandardMaterial({color:fc[i%5]}));f.position.set(Math.cos(a)*r,.06,Math.sin(a)*r);scene.add(f)}
+for(let i=0;i<8;i++){const a=i/8*6.28+.3,m=new THREE.Mesh(new THREE.SphereGeometry(.9,24,16),new THREE.MeshStandardMaterial({color:[0xffc4e1,0xd6c8ff,0xc6f2e0][i%3],roughness:.9}));m.scale.y=.6;m.position.set(Math.cos(a)*7.4,.2,Math.sin(a)*7.4);scene.add(m)}
+
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const cats=[];let loaded=0;const prog={};
+const updPct=()=>{const v=Object.values(prog);$('#pct').textContent=v.length?Math.round(v.reduce((a,b)=>a+b,0)/BEANS.length*100)+'%':''};
+BEANS.forEach((b,i)=>loader.load(glb(b.id),g=>{
+ const o=g.scene,box=new THREE.Box3().setFromObject(o),sz=box.getSize(new THREE.Vector3()),s=1.3/sz.y;
+ o.scale.setScalar(s);const c=box.getCenter(new THREE.Vector3());o.position.set(-c.x*s,-box.min.y*s,-c.z*s);
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.cat=i}});
+ const root=new THREE.Group(),bob=new THREE.Group();bob.add(o);root.add(bob);const a=i/BEANS.length*6.28;root.position.set(Math.cos(a)*2.4,0,Math.sin(a)*2.4);scene.add(root);
+ cats[i]={...b,root,bob,target:root.position.clone(),wait:Math.random()*2,hop:0};
+ if(++loaded===BEANS.length)$('#load').style.display='none';
+},e=>{if(e.total){prog[i]=e.loaded/e.total;updPct()}},()=>{$('#load').textContent='A bean got lost loading. Refresh to try again.'}));
+
+// tap
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);const h=ray.intersectObjects(cats.filter(Boolean).map(c=>c.root),true)[0];if(h)tap(h.object.userData.cat)});
+let bubT;function tap(i){const c=cats[i];if(!c)return;c.hop=1;c.wait=1.5;c.target.copy(c.root.position);squeak(1+i*.12);say(c,c.says[Math.floor(Math.random()*c.says.length)])}
+let talker;function say(c,t){talker=c;const b=$('#bubble');b.textContent=`${c.name}: ${t}`;b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,1800)}
+let hearts=0;$('#feed').onclick=()=>{hearts+=cats.filter(Boolean).length;$('#hearts').textContent='♥ '+hearts;cats.forEach((c,i)=>{if(c)setTimeout(()=>{c.hop=1;squeak(1.2+i*.1)},i*140)})};
+
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(cv);
+const clock=new THREE.Clock(),v=new THREE.Vector3();
+R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ for(const c of cats){if(!c)continue;const p=c.root.position;
+  if(c.wait>0){c.wait-=dt;if(c.wait<=0){const a=Math.random()*6.28,r=Math.random()*4.6;c.target.set(Math.cos(a)*r,0,Math.sin(a)*r)}}
+  v.subVectors(c.target,p);const d=v.length(),walking=c.wait<=0&&d>.05;
+  if(walking){v.normalize();p.addScaledVector(v,Math.min(d,dt*.7));const want=Math.atan2(v.x,v.z);let df=want-c.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));c.root.rotation.y+=df*Math.min(1,dt*4)}
+  else if(c.wait<=0){c.wait=1+Math.random()*3}
+  else{const want=Math.atan2(cam.position.x-p.x,cam.position.z-p.z);let df=want-c.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));c.root.rotation.y+=df*Math.min(1,dt*2)}
+  c.bob.rotation.z=walking?Math.sin(t*9)*.09:0;
+  let y=walking?Math.abs(Math.sin(t*9))*.06:0,sq=1+Math.sin(t*2+c.root.id)*.015;
+  if(c.hop>0){c.hop-=dt*1.6;const k=Math.max(c.hop,0);y+=Math.sin((1-k)*Math.PI)*.7;sq*=1+Math.sin((1-k)*Math.PI*2)*.08}
+  c.bob.position.y=y;c.bob.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq))}
+ if(talker){v.copy(talker.root.position);v.y+=1.65+talker.bob.position.y;v.project(cam);const b=$('#bubble');b.style.left=(v.x+1)/2*cv.clientWidth+'px';b.style.top=(1-v.y)/2*cv.clientHeight+'px'}
+ ctl.update();R.render(scene,cam)});
+
+// ---------- Beat Hub ----------
+$('#pads').innerHTML=BEANS.map((b,i)=>`<button class="pad" data-i="${i}" aria-pressed="false"><img src="assets/${b.id}.jpg" alt="">${b.name}<span>${b.sound}</span></button>`).join('');
+const on=new Set();let bpm=110,step=0,next=0,timer;
+document.querySelectorAll('.pad').forEach(p=>p.onclick=()=>{const i=+p.dataset.i;on.has(i)?on.delete(i):on.add(i);p.setAttribute('aria-pressed',on.has(i));if(on.size&&!timer){A();step=0;next=ac.currentTime+.05;timer=setInterval(sched,25)}if(!on.size)stop()});
+function stop(){clearInterval(timer);timer=null;on.clear();document.querySelectorAll('.pad').forEach(p=>p.setAttribute('aria-pressed',false))}
+$('#stopall').onclick=stop;$('#bpm').oninput=e=>{bpm=+e.target.value;$('#bpmv').textContent=bpm};
+const MEL=[72,0,76,79,0,76,74,0,72,0,79,81,79,0,76,74],BASS=[48,0,0,48,0,0,55,0,53,0,0,53,0,55,0,0];
+const hz=n=>440*2**((n-69)/12);
+function env(o,g,t,a,d,peak){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+function sched(){const sp=60/bpm/4;while(next<ac.currentTime+.1){const s=step%16,t=next;
+ if(on.has(0)&&s%4===0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);env(o,g,t,.005,.3,.9)}
+ if(on.has(1)&&BASS[s]){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz(BASS[s]-12);const f=ac.createBiquadFilter();f.frequency.value=500;o.connect(f);env(f,g,t,.01,sp*2.5,.22);o.start(t);o.stop(t+sp*2.6)}
+ if(on.has(2)&&s%2===0){const n=ac.createBufferSource(),b=ac.createBuffer(1,2205,44100),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;n.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ac.createGain();n.connect(f);env(f,g,t,.002,s%4===2?.12:.04,.35);n.start(t);n.stop(t+.15)}
+ if(on.has(3)&&MEL[s]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(MEL[s]);env(o,g,t,.01,sp*1.8,.2)}
+ next+=sp;step++}}
+
+// ---------- AR Room ----------
+const mv=$('#mv');
+customElements.whenDefined('model-viewer').then(()=>{customElements.get('model-viewer').meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js'});
+$('#pick').innerHTML=BEANS.map((b,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${b.name}</button>`).join('');
+const setAR=i=>{mv.src=glb(BEANS[i].id);document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>setAR(+b.dataset.i));setAR(0);
+</script>
+</body>
+</html>

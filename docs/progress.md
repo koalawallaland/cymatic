@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-12 · Coco Beans is live at `coco-beans/`: Coco's plush-cat world with four Meshy models (Miso, Sherbet, Emerald, Cotton Candy, each shrunk to under 0.8 MB), Bean World, a Beat Hub and an AR Room (model-viewer; Quick Look on iPad). Lives here until her own BeanieBaos/CocoBeans repo can take pushes.
 - 2026-12-12 · Mall World lock switched off at KT's request (`LOCKED = false` in `mall-world/lock.js`). The game, classic, beta and home pages open for everyone; `locked.html` and the teaser (`preview.html`) still exist. Also: Unreal preview pages now meet the site's page rules (#256).
 - 2026-12-11 · On KT's word: removed the build-out plan doc and the car question from the wiki, reworded decision entries so they no longer quote her directly, and closed the street-driving draft (#254) without merging.
 - 2026-12-10 · The wiki opens as an Obsidian vault with matching graph colors: `mall-world/wiki/.obsidian/graph.json` colors World pink, Systems cyan, Making it lilac and Sources amber, like the brain map. Every other Obsidian setting stays on KT's laptop (`.gitignore`).

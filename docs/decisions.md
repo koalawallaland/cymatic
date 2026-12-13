@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-12 · KT had Coco Beans pushed live on her site so Coco can use it now; it can move to Coco's own repo later.
 - 2026-12-12 · KT took the lock off Mall World: the full game is open to everyone again, not only the teaser. The lock code and the teaser page stay in place, switched off by one line in `mall-world/lock.js`, so it can be turned back on.
 - 2026-12-11 · Driving on KT's street: she hacks one of the neighbours' cars and drives that. Her own Model Y stays parked and keeps powering her place. The neighbour's car is invented (no real make or badge); how the hack plays is still open.
 - 2026-12-10 · KT reads the wiki in the free Obsidian app on her laptop, with GitHub doing the syncing and publishing. Only the graph colors are shared in the repo; her other vault settings stay local.
