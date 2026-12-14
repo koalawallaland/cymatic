@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {mountDroneBench} from './drone-bench.js?v=first-flight1';
+import {mountDroneBench} from './drone-bench.js?v=guide1';
 import {mountFirstFlight} from './dream-first-flight.js?v=lane2';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
@@ -52,6 +52,8 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     prop(g,['tray-mech','box-elec','tray-optics'][i],{length:.66,y:-.02,yaw:Math.PI}).then(h=>{if(h)for(const c of g.children)if(c!==halo&&c!==h)c.visible=false;});
     return {g,halo};
   });
+  const deskRing=make(new T.TorusGeometry(.22,.03,10,32),'#dcff87',872.7,1.05,3.23,scene,true);deskRing.visible=false;
+  const windowRing=make(new T.TorusGeometry(.3,.04,10,32),'#dcff87',864.3,1.35,-1.2,scene,true);windowRing.visible=false;
   mountStreetProps(scene);mountHydrants(scene);
   // The finished drone waits on the desk once the bench's fit check has passed.
   let deskDrone=null;
@@ -74,6 +76,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     #desk-terminal::backdrop{background:#151221c9;backdrop-filter:blur(5px)}
     #desk-terminal header{display:flex;justify-content:space-between;align-items:center;gap:10px}
     #desk-terminal.drone-workbench-active{width:min(96vw,1050px)}
+    #desk-terminal .eyes-glow{outline:2px solid #d8ed87;outline-offset:2px;animation:eyes-glow 1.4s ease-in-out infinite}@keyframes eyes-glow{50%{box-shadow:0 0 0 5px #d8ed8755}}@media (prefers-reduced-motion:reduce){#desk-terminal .eyes-glow{animation:none}}
     #desk-terminal h2{font-size:19px;margin:0;color:#e8c5e4}#desk-terminal small{color:#b5a6c9}
     #desk-terminal nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #54495f;padding:12px 0}
     #desk-terminal button{border:1px solid #8d789c;color:#f8eeed;background:#3b314b;border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
@@ -97,13 +100,15 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const flight=isPreview?null:mountFirstFlight({player,morning,pause,enter,getActive,ready:flightReady,storage:globalThis.localStorage});
   const flightStatus=()=>flight?.laneRestored?'Lantern Lane · one window lit. The main grid is still down.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. Stand up and go to the west window for the balcony survey.':null;
   if(flight)morning.hooks.push(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.relayReady?'Open Eyes Above · Lantern Lane':flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
-  let announcedBench=false;
+  let announcedBench=false, announcedFlight=false;
   for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>show(id);nav.append(b);}
   const canBuild=()=>!!player.seat?.desk&&['day','limbo'].includes(morning.phase);
+  const benchWaiting=()=>!!bench&&!bench.complete&&inventory().some(part=>!stowed.includes(part));
   function show(id){
     if((isPreview&&id==='quests')||(questMode&&!['quests','drone','hhkb'].includes(id)))return;
     bench?.unmount();dlg.classList.remove('drone-workbench-active');
     tab=id; for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));
+    nav.querySelector('[data-tab=drone]').classList.toggle('eyes-glow',benchWaiting()&&id!=='drone');
     if(['pc','news','sculpts'].includes(id))morning.completeDesk(id);
     if(id==='quests'){
       const day=morning.phase==='day', limbo=morning.phase==='limbo';
@@ -124,6 +129,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       q('quest-controls').onclick=()=>{const menu=q('quiet-menu');if(menu&&document.body.classList.contains('mw-quiet'))menu.click();close();};
     }
     if(id==='pc')content.innerHTML='<article><small>INBOX · THIS MORNING</small><h3>Studio render finished</h3><p>The overnight render is ready for review.</p></article><article><h3>Project check-in</h3><p>Review the sculpt notes, then get breakfast.</p></article><button data-go="sculpts">Open projects</button>';
+    if(id==='pc'&&!questMode&&benchWaiting())content.insertAdjacentHTML('afterbegin','<article class="eyes-nudge"><small>MISSION 001 · EYES ABOVE</small><h3>Salvage on the desk</h3><p>Build the scout drone from the parts you recovered.</p><button data-go="drone" class="eyes-glow">Open Eyes Above</button></article>');
     if(id==='news')content.innerHTML='<article><small>LOCAL BRIEFING · FICTIONAL IN-GAME NEWS</small><h3>Small offshore seismic swarm</h3><p>No shaking reported. Scheduled utility maintenance continues downtown.</p></article><article><h3>Marine layer lingers</h3><p>Cool sidewalks this morning.</p></article>';
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}
     if(id==='music'){content.innerHTML='<article><small>FM 89.9 / MORNING PLAYLIST</small><h3>Soft focus</h3><p>One soundtrack at a time. The playlist resumes when you return to the room.</p><button id="desk-music">'+(morning.playlistRequested?'Stop playlist':'Start playlist')+'</button></article><article><small>CRYNET / LOCAL BROADCAST</small><h3>Eyes Above</h3><p>A short signal capture from Wilshire, then the shelter radio. Optional.</p><a href="./broadcast/" data-crynet-broadcast>Watch broadcast</a></article>';q('desk-music').onclick=()=>{if(!morning.done.includes('speaker'))morning.completeDesk('speaker');else morning.setPlaylist(!morning.playlistRequested);show('music');};}
@@ -140,6 +146,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
           const host=document.createElement('div');host.id='crynet-drone-workbench';content.replaceChildren(back,host);
           bench.mount(host);
         };
+        launch.classList.toggle('eyes-glow',!bench.complete);
         heading.after(launch);
       }else if(inventory().some(part=>!stowed.includes(part))){
         const tip=document.createElement('p');tip.textContent='Open your desk computer at the condo to build: sit at the desk, then tap the computer.';heading.after(tip);
@@ -164,7 +171,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     launch(id,false);
   }
   function openQuests(){launch('quests',true);}
-  function close(){if(!dlg.open)return;bench?.unmount();dlg.classList.remove('drone-workbench-active');dlg.close();if(resumeOnClose)enter();else q('intro').hidden=false;}
+  function close(){if(!dlg.open)return;bench?.unmount();dlg.classList.remove('drone-workbench-active');dlg.close();if(bench?.complete&&flight&&!flight.complete&&!announcedFlight){announcedFlight=true;morning.say('Drone built. Stand up and follow the lime ring to the west window to fly it.',8);}if(resumeOnClose)enter();else q('intro').hidden=false;}
   q('desk-close').onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
   if(!isPreview){const journalButton=document.createElement('button');journalButton.type='button';journalButton.id='pause-quests';journalButton.textContent='Quest log';journalButton.onclick=openQuests;q('enter').after(journalButton);}
   morning.deskOpen=open;
@@ -193,6 +200,10 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       const onStreet=player.pos.x>864&&player.pos.x<886&&player.pos.z>5.4&&player.pos.z<11;
       walkHud.hidden=!(salvage&&active&&onStreet&&collected.size<SALVAGE.length);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
       caches.forEach(({g,halo},i)=>{g.visible=salvage&&!collected.has(i);if(g.visible)halo.rotation.z+=dt;});
+      deskRing.visible=benchWaiting()&&['day','limbo'].includes(morning.phase)&&!morning.walkStage&&!player.seat;
+      windowRing.visible=!!flight&&flightReady()&&!flight.complete;
+      // Upright rings that face the camera and breathe, so they read as markers from any side.
+      for(const r of [deskRing,windowRing])if(r.visible){r.lookAt(camera.position);r.scale.setScalar(1+.12*Math.sin(performance.now()/260));}
       if(deskDrone)deskDrone.visible=!!bench?.complete;
       if(!day&&carrying)putCup();
       // The brew timer belongs to morning.stepWait; walking away only cancels
