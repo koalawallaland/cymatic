@@ -88,3 +88,6 @@ Reworded passages that quoted KT directly (her request); the facts are unchanged
 
 ## [2026-12-12] ingest | docs/decisions.md, docs/progress.md
 KT took the lock off: the full game is public again. The lock is switched off, not removed.
+
+## [2026-12-14] ingest | docs/progress.md, docs/issues.md, CHAPTER-ONE.md
+Drone build walkthrough: a Next line on the bench, a glowing control, an open assembly card, a desk Inbox nudge and lime rings at the desk and the west window. KT asked for it after she couldn't tell what to do. Playtest leftovers went into issues.
