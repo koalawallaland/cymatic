@@ -5,83 +5,113 @@
 <link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="A stained-glass relic on a junction box, sealed by the W4TCHERS. Match each pane's Chladni sand by ear to wake the angel."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="A stained-glass relic on a junction box, sealed by the W4TCHERS. Match each pane's Chladni sand by ear to wake the angel."><meta property="og:title" content="Angel Machine · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/angel-machine.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Angel Machine · Mall World</title>
+<meta name="claude:search" content="A 3D music puzzle shrine from the game Mall World: a stained-glass reliquary welded onto a galvanized junction box, on a chrome dais beside a fountain under a lilac night sky. Each of eight pixel-glass panes is a step in a loop; tap to change its note until its Chladni sand lines match, and the winged halo-eye wakes. Y3K chrome and holographic look, angelcore and hyperpop beats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=DotGothic16&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=DotGothic16&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"}}</script>
 <style>
 /* VOICE: angelcore relic found in Mall World after closing; soft, holy, a little haunted, the W4TCHERS as the joke.
-   IDEA: a stained-glass reliquary welded onto a galvanized junction box: the machine is the instrument.
-   PICTURE: the machine in 3D (three.js, bloom): eight pixel-glass panes that ring as Chladni plates, a winged halo-eye that wakes.
-   COLOUR and TYPE: night lilac ground, pearl and chrome, sakura pink accent. Michroma titles, DotGothic16 pixel labels.
-   LAYOUT: nav, title, the machine big with its note strip, console beside or below, how it works last. */
-:root{color-scheme:dark;--bg:#17122b;--deep:#0e0a1c;--ink:#f6f1ff;--dim:#bfb2e0;--lilac:#b9a6ff;--pink:#ff8fc8;--gold:#ffe9a8;--line:#3b2f63}
+   IDEA: a stained-glass reliquary welded onto a galvanized junction box, raised on a chrome dais: the machine is the instrument.
+   PICTURE: the machine in 3D (three.js, bloom): eight pixel-glass panes that ring as Chladni plates, a winged halo-eye that wakes, a fountain that comes back on.
+   COLOUR and TYPE: lilac night, pearl and iridescent chrome, sakura pink accent, mint when awake. Michroma chrome titles, DotGothic16 pixel labels.
+   LAYOUT: nav pills, title lockup, the machine big with its glass note keys, a glass console beside or below, how it works last. */
+:root{color-scheme:dark;--bg:#0a0716;--deep:#110c22;--ink:#f7f2ff;--dim:#c3b7e4;--lilac:#c2b0ff;--pink:#ff8fc8;--mint:#8affd6;--gold:#ffe9a8;
+  --holo:conic-gradient(from 200deg,#ff9ad5,#a9e9ff,#c9b6ff,#8affd6,#ffe7a8,#ff9ad5);
+  --chrome:linear-gradient(180deg,#fff 0%,#f1ecff 36%,#8d85b5 50%,#fdfcff 60%,#cdbfff 100%)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(90% 60% at 50% 0%,#2b2050,var(--bg) 70%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:radial-gradient(80% 46% at 50% -8%,#3a2a6e 0%,#14082200 70%),var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2{font-family:Michroma,system-ui,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
-.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px,env(safe-area-inset-left))}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px,env(safe-area-inset-left))}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 a{color:var(--pink)}
 .px{font-family:DotGothic16,system-ui,sans-serif}
+.chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{position:relative;background:linear-gradient(160deg,#ffffff14,#ffffff03 45%),#110c22c4;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-radius:18px;box-shadow:0 12px 40px #0009,inset 0 1px 0 #ffffff22}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--holo);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.5;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
-<nav class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:max(14px,env(safe-area-inset-top));font-size:14px"><a href="./">← Mall World</a><a href="moon-relay.html">Other shrine: the Moon Block Relay</a></nav>
 
 <style>
-.top{padding-block:14px 6px}
-.top h1{font-size:clamp(22px,3.6vw,36px)}
-.top p{margin:6px 0 0;color:var(--dim);max-width:64ch}
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding-top:max(14px,env(safe-area-inset-top));font-size:14px}
+.nav a{text-decoration:none;color:var(--dim);border:1px solid #ffffff1f;border-radius:999px;padding:7px 14px;background:#ffffff08}
+.nav a:hover{color:var(--ink);border-color:#ff8fc880}
+.top{display:flex;align-items:center;gap:14px;padding-block:16px 6px}
+.top svg{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 12px #c2b0ff88)}
+.top h1{font-size:clamp(24px,3.6vw,40px);letter-spacing:.01em}
+.top p{margin:6px 0 0;color:var(--dim);font-size:15px;max-width:64ch}
 </style>
+<nav class="wrap nav"><a href="./">← Mall World</a><a href="moon-relay.html">Other shrine: the Moon Block Relay</a></nav>
 <header class="wrap top">
-  <h1>The Angel Machine</h1>
-  <p>Found behind the fountain in Wing B, sealed by the W4TCHERS. What sleeps inside is one of the Wakeful. Each pane is a ringing plate: match the sand, wake the angel, and the power comes back.</p>
+  <svg viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".5" stop-color="#c9b6ff"/><stop offset="1" stop-color="#8affd6"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9d95c4"/><stop offset="1" stop-color="#f3eeff"/></linearGradient></defs>
+    <ellipse cx="27" cy="10" rx="13" ry="4" fill="none" stroke="url(#hg)" stroke-width="2.4"/>
+    <path d="M27 30c-6-9-15-12-24-10 4 3 7 5 9 7-4 0-7 1-9 3 5 1 9 1 12 0-3 2-4 5-4 7 6-1 11-3 16-7zM27 30c6-9 15-12 24-10-4 3-7 5-9 7 4 0 7 1 9 3-5 1-9 1-12 0 3 2 4 5 4 7-6-1-11-3-16-7z" fill="url(#cg)"/>
+    <circle cx="27" cy="31" r="6" fill="url(#hg)"/><circle cx="27" cy="31" r="2.4" fill="#0a0716"/></svg>
+  <div>
+    <h1 class="chrome">The Angel Machine</h1>
+    <p>Found behind the fountain in Wing B, sealed by the W4TCHERS. What sleeps inside is one of the Wakeful. Each pane is a ringing plate: match the sand, wake the angel, and the power comes back.</p>
+  </div>
 </header>
 
 <style>
-.stagewrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:16px 10px}
-.stage{position:relative;height:clamp(420px,70vh,640px);border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#0c0818;touch-action:none;cursor:grab}
+.stagewrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,2.6vw,32px);align-items:start;padding-block:16px 10px}
+.stage{position:relative;height:clamp(440px,70vh,680px);border-radius:26px;overflow:hidden;background:#0a0716;touch-action:none;cursor:grab;box-shadow:0 0 0 1px #ffffff1a,0 30px 80px #000c,0 0 120px #c2b0ff22}
+.stage::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--holo);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.45;pointer-events:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none;padding:20px;text-align:center}
-.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--dim);pointer-events:none;text-shadow:0 1px 6px #000}
-.keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
-.key{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#1e1838;cursor:pointer;display:grid;place-items:center;font-size:15px;position:relative;padding:0}
-.key.on{border-color:#fff;box-shadow:0 0 14px #fff6}
-.key.ok{background:linear-gradient(#3a2f12,#2a1830);border-color:var(--gold);color:var(--gold)}
-.key small{position:absolute;top:3px;left:6px;font-size:12px;color:var(--dim)}
-@media(max-width:560px){.keys{grid-template-columns:repeat(4,minmax(0,1fr))}.key{min-height:52px}}
-@media(max-width:820px){.stagewrap{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(380px,62vh,560px)}}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:max-content;max-width:92%;text-align:center;font-size:14px;color:var(--ink);pointer-events:none;padding:8px 16px;border-radius:999px}
+.keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}
+.key{border-radius:14px;border:0;background:#ffffff0a;cursor:pointer;display:grid;grid-template-rows:auto auto;padding:5px 5px 6px;gap:5px;position:relative;box-shadow:inset 0 0 0 1px #ffffff1c,0 6px 18px #0007;transition:transform .12s,box-shadow .2s}
+.key:hover{transform:translateY(-2px)}
+.key canvas{width:100%;aspect-ratio:36/50;max-height:76px;object-fit:cover;image-rendering:pixelated;border-radius:9px;display:block}
+.key .lbl{display:flex;justify-content:space-between;align-items:baseline;padding-inline:3px;font-size:15px}
+.key .lbl small{font-size:12px;color:var(--dim)}
+.key.on{box-shadow:inset 0 0 0 2px #fff,0 0 22px #ffffff66}
+.key.ok{box-shadow:inset 0 0 0 1.5px var(--gold),0 0 18px #ffe9a855;background:linear-gradient(#ffe9a81c,#ffffff05)}
+.key.ok .lbl b{color:var(--gold)}
+@media(max-width:560px){.keys{grid-template-columns:repeat(4,minmax(0,1fr))}.key canvas{max-height:64px}}
+@media(max-width:860px){.stagewrap{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(400px,62vh,580px)}}
 </style>
 <main class="wrap stagewrap">
   <div>
     <div class="stage" id="stage" aria-label="The Angel Machine. Tap a glass pane to change its note.">
       <div class="load" id="load">Warming the glass…</div>
-      <div class="hint px" id="hint">Tap a pane to change its note · drag to turn the machine</div>
+      <div class="hint px glass" id="hint">Tap a pane to change its note · drag to turn the machine</div>
     </div>
     <div class="keys px" id="keys" aria-label="Pane notes"></div>
   </div>
 
 <style>
-.console{display:grid;gap:14px}
-.status{background:#1e1838cc;border:1px solid var(--line);border-radius:16px;padding:16px}
-.status h2{font-size:18px}
-.msg{margin:10px 0 0;min-height:3em}
+.console{display:grid;gap:14px;padding:18px}
+.status h2{font-size:19px}
+.msg{margin:10px 0 0;min-height:3.2em}
 .msg.tx{color:var(--gold)}
+.meter{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px}
+.meter i{height:6px;border-radius:6px;background:#ffffff1a;transition:background .3s,box-shadow .3s}
+.meter i.ok{background:linear-gradient(90deg,var(--pink),var(--gold));box-shadow:0 0 8px #ffe9a888}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#241c44;padding:0 16px;cursor:pointer;font-weight:600}
-.btn.main{background:var(--pink);color:#2a0d22;border-color:#ffc2e0}
-.btn[aria-pressed=true]{background:var(--lilac);color:#1a1033}
-.tempo{display:grid;gap:4px;flex:1 1 220px;font-size:14px;color:var(--dim)}
-.tempo input{width:100%;accent-color:var(--pink);height:30px}
-.small{font-size:14px;color:var(--dim);margin:0}
+.btn{min-height:48px;border-radius:999px;border:0;padding:0 18px;cursor:pointer;font-weight:700;background:linear-gradient(180deg,#ffffff1c,#ffffff08);box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff22}
+.btn:hover{filter:brightness(1.12)}
+.btn.main{background:linear-gradient(180deg,#ffc2e2,#ff8fc8 50%,#d0559a);color:#3a0a26;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px #9a2a6a,0 0 0 1px #ffc2e080,0 10px 28px #ff8fc855}
+.btn[aria-pressed=true]:not(.main){background:linear-gradient(180deg,#e4daff,#b9a6ff 55%,#7d68d6);color:#1a1033;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #d8ccff80}
+.tempo{display:grid;gap:2px;flex:1 1 220px;font-size:14px;color:var(--dim)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--pink),var(--lilac),var(--mint))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-9px;background:radial-gradient(circle at 35% 30%,#fff,#e1d8ff 55%,#8d85b5);box-shadow:0 0 14px #ff8fc8,0 2px 6px #0008}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--pink),var(--lilac),var(--mint))}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e1d8ff 55%,#8d85b5);box-shadow:0 0 14px #ff8fc8}
+.count{font-size:14px;color:var(--dim);margin:0;display:flex;align-items:center;gap:8px}
+.count b{font-size:22px;color:var(--ink);font-weight:400}
 </style>
-  <div class="console">
+  <div class="console glass">
     <div class="status" aria-live="polite">
-      <h2 id="title">Relic 1 · asleep</h2>
+      <h2 id="title" class="chrome">Relic 1 · asleep</h2>
       <p class="msg" id="msg">Faint sand sits on every pane. Tap a pane to change its note until its glowing lines land on the sand.</p>
+      <div class="meter" id="meter" aria-hidden="true"></div>
     </div>
     <div class="row">
       <button class="btn main" id="play" aria-pressed="false">Play loop</button>
@@ -92,20 +122,21 @@ a{color:var(--pink)}
       <label class="tempo"><span id="bpmL">Tempo 84 · angelcore</span><input id="bpm" type="range" min="70" max="170" value="84"></label>
       <button class="btn" id="next">New relic</button>
     </div>
-    <p class="small px" id="count">Angels woken: 0</p>
+    <p class="count px" id="count">Angels woken <b>0</b></p>
   </div>
 </main>
 
 <style>
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px);padding-block:30px 48px;border-top:1px solid var(--line);margin-top:26px}
-.how h2{font-size:15px;margin-bottom:8px;color:var(--lilac)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,24px);padding-block:26px 56px}
+.how>div{padding:20px}
+.how h2{font-size:15px;margin-bottom:10px}
 .how p{margin:0;color:var(--dim)}
 @media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="wrap how">
-  <div><h2>Why the sand</h2><p>Ring a flat plate at one of its resonant frequencies and sand on it slides off the shaking parts and piles up on the still lines. Those are Chladni figures. Higher modes draw more lines, so higher notes here draw busier panes.</p></div>
-  <div><h2>How to wake it</h2><p>Each pane is one step of an eight-step loop. Tap a pane, or its key under the machine, to cycle its note. When a pane's lines sit on its sand, it resonates. Get all eight and the halo-eye opens. Stuck? Listen to the sand and match by ear.</p></div>
-  <div><h2>What's simplified</h2><p>The figures come from the square-plate formula, cos(nπx)cos(mπy) − cos(mπx)cos(nπy). Pairing each pentatonic note with one mode is a game rule, not physics: a real plate's notes depend on its size and metal.</p></div>
+  <div class="glass"><h2 class="chrome">Why the sand</h2><p>Ring a flat plate at one of its resonant frequencies and sand on it slides off the shaking parts and piles up on the still lines. Those are Chladni figures. Higher modes draw more lines, so higher notes here draw busier panes.</p></div>
+  <div class="glass"><h2 class="chrome">How to wake it</h2><p>Each pane is one step of an eight-step loop. Tap a pane, or its key under the machine, to cycle its note. When a pane's lines sit on its sand, it resonates. Get all eight and the halo-eye opens. Stuck? Listen to the sand and match by ear.</p></div>
+  <div class="glass"><h2 class="chrome">What's simplified</h2><p>The figures come from the square-plate formula, cos(nπx)cos(mπy) − cos(mπx)cos(nπy). Pairing each pentatonic note with one mode is a game rule, not physics: a real plate's notes depend on its size and metal.</p></div>
 </section>
 
 <script type="module">
@@ -119,11 +150,12 @@ const rnd=n=>Math.floor(Math.random()*n);
 let target=[],seq=Array(8).fill(-1),sand=[],step=-1,playing=false,timer=null,awake=false,drums=true,bpm=84,woken=0,relic=1;
 try{woken=+localStorage.getItem('angel-machine-woken')||0}catch(e){}
 
-/* pane pictures: one small pixel canvas per pane, used as the glass texture */
+/* pane pictures: one small pixel canvas per pane, used as the glass texture and on its key */
 const paneCanvas=Array.from({length:8},()=>{const c=document.createElement('canvas');c.width=RW;c.height=RH;return c});
 const keysEl=$('#keys');
-keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><small>${i+1}</small><span>·</span></button>`).join('');
-const keys=[...keysEl.children];
+keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><canvas width="${RW}" height="${RH}"></canvas><span class="lbl"><small>${i+1}</small><b>·</b></span></button>`).join('');
+const keys=[...keysEl.children],keyCtx=keys.map(k=>k.querySelector('canvas').getContext('2d'));
+$('#meter').innerHTML='<i></i>'.repeat(8);const meter=[...$('#meter').children];
 let onPaneDrawn=()=>{};
 
 function drawPane(i){
@@ -132,12 +164,13 @@ function drawPane(i){
     d[p]=r*shade;d[p+1]=g*shade;d[p+2]=b*shade;d[p+3]=255;
     if(M&&M[k]){if(hit){d[p]=255;d[p+1]=236;d[p+2]=170}else{d[p]=255;d[p+1]=255;d[p+2]=255}}}
   if(!(hit&&awake))for(const k of sand[i]||[]){if(M&&M[k]&&hit)continue;const p=k*4;d[p]=Math.min(255,d[p]+110);d[p+1]=Math.min(255,d[p+1]+95);d[p+2]=Math.min(255,d[p+2]+70)}
-  c.putImageData(img,0,0);
-  keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].lastChild.textContent=s>=0?NOTES[s].n:'·';
+  c.putImageData(img,0,0);keyCtx[i].drawImage(paneCanvas[i],0,0);
+  keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].querySelector('b').textContent=s>=0?NOTES[s].n:'·';meter[i].classList.toggle('ok',hit);
   keys[i].setAttribute('aria-label',`Pane ${i+1}: ${s>=0?NOTES[s].n:'silent'}${hit?', resonating':''}`);
   onPaneDrawn(i,lit,hit);
 }
-function render(){for(let i=0;i<8;i++)drawPane(i);$('#count').textContent=`Angels woken: ${woken}`;
+function setCount(){$('#count b').textContent=woken}
+function render(){for(let i=0;i<8;i++)drawPane(i);setCount();
   if(!awake&&seq.every((s,i)=>s===target[i]))wake()}
 function newRelic(){target=Array.from({length:8},()=>rnd(6));seq=Array(8).fill(-1);
   sand=target.map(t=>{const pts=[];masks[t].forEach((v,k)=>{if(v&&Math.random()<.5)pts.push(k)});return pts});
@@ -146,13 +179,13 @@ function newRelic(){target=Array.from({length:8},()=>rnd(6));seq=Array(8).fill(-
 const TX=['Power returns to the East Atrium. The escalators remember which way is up.','Fountain pumps online. The water is humming the loop you just played.','The W4TCHERS lost visual on Wing B for 4.44 seconds. That was you.','The food court neon flickers on in a pattern only GATE kids can read.','Through the glass, an old engineer’s voice: every plate has a song, so find its quiet lines.','A signal opens under the Dark Overpass. Bring a cyberdeck.'];
 let onAwake=()=>{};
 function wake(){setAwake(true);woken++;try{localStorage.setItem('angel-machine-woken',woken)}catch(e){}
-  $('#title').textContent=`Relic ${relic} · awake`;say(TX[(woken-1)%TX.length],true);$('#count').textContent=`Angels woken: ${woken}`;
+  $('#title').textContent=`Relic ${relic} · awake`;say(TX[(woken-1)%TX.length],true);setCount();
   audio();chime();if(!playing)togglePlay();render()}
 function setAwake(v){awake=v;onAwake(v)}
 function say(t,tx){const m=$('#msg');m.textContent=t;m.classList.toggle('tx',tx)}
 function cycle(i){audio();seq[i]=seq[i]>=5?-1:seq[i]+1;if(seq[i]>=0&&ac)tone(NOTES[seq[i]].f,ac.currentTime+.01,.7);
   if(awake&&seq[i]!==target[i]){setAwake(false);$('#title').textContent=`Relic ${relic} · stirring`;say('The halo dims. Put the pane back on its sand to keep it awake.',false)}
-  render()}
+  flash(i);render()}
 keysEl.addEventListener('click',e=>{const k=e.target.closest('.key');if(k)cycle(+k.dataset.i)});
 
 /* audio */
@@ -183,78 +216,124 @@ if(new URLSearchParams(location.search).has('solve')){seq=[...target];render()} 
 /* ---------- the machine in 3D ---------- */
 try{
   const T=await import('three');
-  const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
-  buildMachine(T,RoomEnvironment);
+  const {RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
+  buildMachine(T,RoundedBoxGeometry);
   $('#load').remove();
 }catch(e){console.error(e);$('#load').textContent='The machine needs WebGL and a network connection to load. The keys under it still play.'}
 
-function buildMachine(T,RoomEnvironment){
+/* ---------- shared Y3K kit: holo environment, night sky, sonar floor, sparkles ---------- */
+function canvasTex(T,w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+function holoEnv(T,renderer,panels){const s=new T.Scene();s.add(new T.Mesh(new T.SphereGeometry(10,32,16),new T.MeshBasicMaterial({color:0x0a0618,side:T.BackSide})));
+  for(const [c,i,x,y,z,w,h] of panels){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)}
+  const pm=new T.PMREMGenerator(renderer),t=pm.fromScene(s,.03).texture;pm.dispose();return t}
+function nightSky(T,top,mid,hor,glow){
+  const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T.Color(top)},mid:{value:new T.Color(mid)},hor:{value:new T.Color(hor)},glow:{value:new T.Color(glow)}},
+    vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vp;uniform vec3 top,mid,hor,glow;void main(){float y=vp.y;vec3 c=mix(hor,mid,smoothstep(-.02,.2,y));c=mix(c,top,smoothstep(.2,.7,y));c+=glow*exp(-abs(y-.02)*18.)*.7;c=mix(c,top*.5,smoothstep(0.,-.25,y));gl_FragColor=vec4(c,1.);}'});
+  return new T.Mesh(new T.SphereGeometry(45,48,24),m)}
+function starField(T,n,starTex){const p=new Float32Array(n*3),c=new Float32Array(n*3),pal=[[1,1,1],[1,.8,.95],[.8,.9,1],[.75,1,.9]];
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,e=.08+Math.random()*1.2,r=40;p.set([Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r],i*3);c.set(pal[i%4],i*3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+  return new T.Points(g,new T.PointsMaterial({size:.55,map:starTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}))}
+function starSprite(T){return canvasTex(T,64,64,(g,w,h)=>{const cx=w/2;const gr=g.createRadialGradient(cx,cx,0,cx,cx,cx);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='#fff';g.beginPath();for(let k=0;k<8;k++){const a=k/8*Math.PI*2,r=k%2?3:cx;g.lineTo(cx+Math.cos(a)*r,cx+Math.sin(a)*r)}g.fill()})}
+function sonarFloor(T,scene,col){
+  const floor=new T.Mesh(new T.CircleGeometry(40,96),new T.MeshStandardMaterial({color:0x0b0616,metalness:.85,roughness:.3}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const grid=canvasTex(T,1024,1024,(g,w,h)=>{const c=w/2;g.strokeStyle=col;g.lineWidth=2;for(let r=40;r<c;r+=40){g.globalAlpha=.55*(1-r/c);g.beginPath();g.arc(c,c,r,0,7);g.stroke()}
+    g.lineWidth=1.5;for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const gr=g.createLinearGradient(c,c,c+Math.cos(a)*c,c+Math.sin(a)*c);gr.addColorStop(0,col);gr.addColorStop(1,'transparent');g.strokeStyle=gr;g.globalAlpha=.35;g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*c,c+Math.sin(a)*c);g.stroke()}});
+  const gm=new T.Mesh(new T.PlaneGeometry(26,26),new T.MeshBasicMaterial({map:grid,transparent:true,opacity:.32,depthWrite:false,blending:T.AdditiveBlending}));gm.rotation.x=-Math.PI/2;gm.position.y=.004;scene.add(gm);
+  const sweepT=canvasTex(T,512,512,(g,w,h)=>{const c=w/2;if(!g.createConicGradient)return;const gr=g.createConicGradient(0,c,c);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.72,'rgba(0,0,0,0)');gr.addColorStop(.995,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(c,c,c,0,7);g.fill()});
+  const sweep=new T.Mesh(new T.PlaneGeometry(26,26),new T.MeshBasicMaterial({map:sweepT,transparent:true,opacity:.12,depthWrite:false,blending:T.AdditiveBlending}));sweep.rotation.x=-Math.PI/2;sweep.position.y=.006;scene.add(sweep);
+  return sweep}
+function sparkles(T,scene,n,box,starTex,size){const p=new Float32Array(n*3),c=new Float32Array(n*3),pal=[[1,.75,.92],[.8,.72,1],[.6,1,.88],[1,.95,.8]];
+  for(let i=0;i<n;i++){p.set([(Math.random()-.5)*box[0],Math.random()*box[1],(Math.random()-.5)*box[2]+box[3]],i*3);c.set(pal[i%4],i*3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+  const pts=new T.Points(g,new T.PointsMaterial({size,map:starTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending}));scene.add(pts);return pts}
+async function addPost(T,renderer,scene,camera,opts){
+  const Pp=await import('postprocessing');const mobile=matchMedia('(max-width:700px)').matches;
+  renderer.toneMapping=T.NoToneMapping;
+  const c=new Pp.EffectComposer(renderer,{multisampling:0,frameBufferType:T.HalfFloatType});c.addPass(new Pp.RenderPass(scene,camera));
+  const bloom=new Pp.BloomEffect({intensity:opts.bloom*(mobile?.85:1),luminanceThreshold:opts.threshold,luminanceSmoothing:.25,mipmapBlur:true,radius:.75,resolutionScale:mobile?.4:.5});
+  const tm=new Pp.ToneMappingEffect({mode:Pp.ToneMappingMode.ACES_FILMIC});
+  const noise=new Pp.NoiseEffect({premultiply:true});noise.blendMode.opacity.value=.22;
+  c.addPass(new Pp.EffectPass(camera,bloom,tm,new Pp.VignetteEffect({offset:.28,darkness:.55}),noise));
+  if(!mobile)c.addPass(new Pp.EffectPass(camera,new Pp.ChromaticAberrationEffect({offset:new T.Vector2(.0007,.0005),radialModulation:true,modulationOffset:.35})));
+  return c}
+
+function buildMachine(T,RoundedBoxGeometry){
   const stage=$('#stage');
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-  renderer.shadowMap.enabled=true;renderer.info.autoReset=false;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.info.autoReset=false;
   const diag=()=>{const i=renderer.info;window.__THREE_GAME_DIAGNOSTICS__={renderer:{calls:i.render.calls,triangles:i.render.triangles,geometries:i.memory.geometries,textures:i.memory.textures}}};
-renderer.shadowMap.type=T.PCFSoftShadowMap;
   stage.prepend(renderer.domElement);
-  const scene=new T.Scene();scene.background=new T.Color(0x0e0920);scene.fog=new T.Fog(0x0e0920,7,18);
-  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
-  const camera=new T.PerspectiveCamera(34,1,.1,60);const look=new T.Vector3(0,1.72,0);
-  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+  const scene=new T.Scene();scene.fog=new T.Fog(0x2a1a4a,8,24);
+  scene.environment=holoEnv(T,renderer,[[0xff8fc8,3,-5,2.5,2,4,6],[0x8affd6,2.2,5,2,-1,3,5],[0xc2b0ff,2.4,0,6,-3,9,2],[0xffffff,4,0,8,4,6,1.5],[0xffe9a8,1.6,3,1,5,3,2],[0x9fd8ff,1.6,-3,0,-5,4,2]]);scene.environmentIntensity=.9;
+  scene.add(nightSky(T,0x05030e,0x1c1240,0x4a2a6e,0x5a3a8a));
+  const starTex=starSprite(T);scene.add(starField(T,RM?120:300,starTex));
+  const camera=new T.PerspectiveCamera(34,1,.1,90);const look=new T.Vector3(0,1.62,-.2);
+  const tex=(w,h,draw)=>canvasTex(T,w,h,draw);
+  const sweep=sonarFloor(T,scene,'rgba(255,170,220,.9)');
 
-  /* floor and the far concourse */
-  const floor=new T.Mesh(new T.CircleGeometry(14,64),new T.MeshStandardMaterial({color:0x1a1430,roughness:.15,metalness:.35}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-  const bokehN=70,bp=new Float32Array(bokehN*3),bc=new Float32Array(bokehN*3),pal=[[1,.56,.78],[.73,.65,1],[.55,.94,1],[1,.91,.66]];
-  for(let i=0;i<bokehN;i++){const a=Math.random()*Math.PI*1.2+Math.PI*.9,r=7+Math.random()*6;bp.set([Math.cos(a)*r,.6+Math.random()*4,Math.sin(a)*r-2],i*3);bc.set(pal[i%4],i*3)}
-  const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(bp,3));bg.setAttribute('color',new T.BufferAttribute(bc,3));
-  const disc=tex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.6,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
-  scene.add(new T.Points(bg,new T.PointsMaterial({size:.55,map:disc,vertexColors:true,transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})));
+  /* far bokeh: the Wing B atrium lights after closing */
+  sparkles(T,scene,RM?20:70,[26,5.5,4,-11],starTex,.42);
+  /* materials */
+  const chromeIri=new T.MeshPhysicalMaterial({color:0xf4f0ff,metalness:1,roughness:.12,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[180,620]});
+  const pearl=new T.MeshPhysicalMaterial({color:0xf3eefa,roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.1,sheen:.6,sheenColor:new T.Color(0xffc2e6),iridescence:.5});
 
-  /* the Wing B fountain behind it, dry and faintly lit */
-  const basin=new T.Mesh(new T.TorusGeometry(2.1,.12,16,96),new T.MeshStandardMaterial({color:0xd9d3e6,roughness:.45,metalness:.2}));basin.rotation.x=Math.PI/2;basin.position.set(1.3,.12,-2.6);basin.receiveShadow=true;scene.add(basin);
-  const pool=new T.Mesh(new T.CircleGeometry(2.05,64),new T.MeshStandardMaterial({color:0x0b2230,emissive:0x2fd6c8,emissiveIntensity:.18,roughness:.05,metalness:.2}));pool.rotation.x=-Math.PI/2;pool.position.set(1.3,.1,-2.6);scene.add(pool);
-  const stone=new T.MeshStandardMaterial({color:0xd9d3e6,roughness:.45,metalness:.2});const spout=new T.Mesh(new T.CylinderGeometry(.07,.12,.7,24),stone);spout.position.set(1.3,.45,-2.6);scene.add(spout);const bowl=new T.Mesh(new T.SphereGeometry(.42,32,12,0,Math.PI*2,Math.PI/2,Math.PI/2),stone);bowl.position.set(1.3,.98,-2.6);scene.add(bowl);
-  const poolLight=new T.PointLight(0x3fe6d6,3,5,2);poolLight.position.set(1.3,.6,-2.6);scene.add(poolLight);
-  const sky=tex(16,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0e0920');gr.addColorStop(.55,'#2a1748');gr.addColorStop(.78,'#5a2a6a');gr.addColorStop(.86,'#3a1f55');gr.addColorStop(1,'#1a1238');g.fillStyle=gr;g.fillRect(0,0,w,h)});
-  const backdrop=new T.Mesh(new T.PlaneGeometry(40,14),new T.MeshBasicMaterial({map:sky,fog:false}));backdrop.position.set(0,5,-9);scene.add(backdrop);
-  const machine=new T.Group();scene.add(machine);
+  /* the Wing B fountain, turned in pearl, dry until the angel wakes */
+  const fountain=new T.Group();fountain.position.set(1.9,0,-3.0);scene.add(fountain);
+  const V=(a)=>a.map(([x,y])=>new T.Vector2(x,y));
+  const basin=new T.Mesh(new T.LatheGeometry(V([[0,0],[2.0,0],[2.12,.06],[2.18,.34],[2.06,.4],[1.98,.16],[0,.16]]),128),pearl);basin.receiveShadow=true;fountain.add(basin);
+  const col=new T.Mesh(new T.LatheGeometry(V([[0,.16],[.2,.16],[.13,.3],[.1,.95],[.14,1.02],[0,1.02]]),48),pearl);fountain.add(col);
+  const bowl=new T.Mesh(new T.LatheGeometry(V([[0,.98],[.1,.98],[.52,1.16],[.6,1.24],[.53,1.25],[.09,1.06],[0,1.06]]),64),pearl);bowl.castShadow=true;fountain.add(bowl);
+  const water=new T.Mesh(new T.CircleGeometry(1.98,96),new T.MeshStandardMaterial({color:0x07202a,roughness:.04,metalness:.4,emissive:0x2fd6c8,emissiveIntensity:.12}));water.rotation.x=-Math.PI/2;water.position.y=.3;fountain.add(water);
+  const jet=new T.Mesh(new T.CylinderGeometry(.03,.05,.9,16,1,true),new T.MeshBasicMaterial({color:new T.Color(.6,2.4,2.2),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));jet.position.y=1.65;fountain.add(jet);
+  const poolLight=new T.PointLight(0x3fe6d6,2,6,2);poolLight.position.set(0,.8,0);fountain.add(poolLight);
 
-  let chromeMat=null;const chromeLip=()=>chromeMat||(chromeMat=new T.MeshStandardMaterial({color:0xe9eef4,metalness:1,roughness:.18}));
+  /* the chrome dais */
+  const dais=new T.Mesh(new T.LatheGeometry(V([[0,0],[1.5,0],[1.53,.04],[1.44,.14],[0,.14]]),128),chromeIri);dais.receiveShadow=true;scene.add(dais);
+  const daisRing=new T.Mesh(new T.TorusGeometry(1.5,.018,8,180),new T.MeshBasicMaterial({color:new T.Color(2.4,.9,2)}));daisRing.rotation.x=Math.PI/2;daisRing.position.y=.05;scene.add(daisRing);
+  const machine=new T.Group();machine.position.y=.14;scene.add(machine);
+
   /* galvanized junction box */
-  const spangle=tex(512,512,(g,w,h)=>{g.fillStyle='#9aa3ad';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const x=Math.random()*w,y=Math.random()*h,r=4+Math.random()*12,l=150+Math.random()*50|0;g.fillStyle=`rgb(${l},${l+4},${l+10})`;g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.28+Math.random()*.6;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}});
-  const steel=new T.MeshStandardMaterial({map:spangle,metalness:.85,roughness:.5});
+  const spangle=tex(512,512,(g,w,h)=>{g.fillStyle='#a9b1bb';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const x=Math.random()*w,y=Math.random()*h,r=4+Math.random()*12,l=165+Math.random()*55|0;g.fillStyle=`rgb(${l},${l+4},${l+10})`;g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.28+Math.random()*.6;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}});
+  const steel=new T.MeshPhysicalMaterial({map:spangle,metalness:.9,roughness:.38,clearcoat:.4});
   const BW=1.5,BH=1.1,BD=.95;
-  const box=new T.Mesh(new T.BoxGeometry(BW,BH,BD),steel);box.position.y=BH/2;box.castShadow=box.receiveShadow=true;machine.add(box);
-  const dark=new T.MeshStandardMaterial({color:0x1c1f26,metalness:.6,roughness:.5});
-  const lip=new T.Mesh(new T.BoxGeometry(BW+.06,.04,BD+.06),chromeLip());lip.position.y=BH+.02;machine.add(lip);
-  for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const bolt=new T.Mesh(new T.CylinderGeometry(.03,.03,.025,12),chromeLip());bolt.rotation.x=Math.PI/2;bolt.position.set(x*(BW/2-.08),BH/2+y*(BH/2-.08),BD/2+.012);machine.add(bolt)}
-  for(let i=0;i<6;i++){const k=new T.Mesh(new T.CylinderGeometry(.045,.045,.02,20),dark);k.rotation.x=Math.PI/2;k.position.set(-BW/2+.2+i*(BW-.4)/5,BH-.14,BD/2+.005);machine.add(k)}
-  const plateTex=tex(640,96,(g,w,h)=>{g.fillStyle='#1a1430';g.fillRect(0,0,w,h);g.strokeStyle='#c9d0d8';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#e8ecf2';g.font='27px DotGothic16, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('W4TCHERS SEAL 444 · DO NOT POWER',w/2,h/2+2)});
-  const plateMat=new T.MeshStandardMaterial({map:plateTex,metalness:.2,roughness:.6,emissive:0xff8fc8,emissiveIntensity:0});const plate=new T.Mesh(new T.PlaneGeometry(1.1,.2),plateMat);plate.position.set(0,BH*.48,BD/2+.006);machine.add(plate);
-  const lampMat=new T.MeshBasicMaterial({color:0x5a1630,toneMapped:false});const lamp=new T.Mesh(new T.SphereGeometry(.05,20,12),lampMat);lamp.position.set(BW/2-.16,.16,BD/2+.02);machine.add(lamp);
-  const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-BW/2+.15,.15,BD/2-.1),new T.Vector3(-BW/2-.15,.05,BD/2+.2),new T.Vector3(-BW/2-.6,.02,BD/2+.55),new T.Vector3(-BW/2-1.3,.02,BD/2+.4)]),40,.025,8),new T.MeshStandardMaterial({color:0x3a3350,roughness:.7}));cord.castShadow=true;machine.add(cord);
-  const plug=new T.Mesh(new T.BoxGeometry(.12,.07,.09),chromeLip());plug.position.set(-BW/2-1.36,.04,BD/2+.4);machine.add(plug);
+  const box=new T.Mesh(new RoundedBoxGeometry(BW,BH,BD,5,.06),steel);box.position.y=BH/2;box.castShadow=box.receiveShadow=true;machine.add(box);
+  const dark=new T.MeshPhysicalMaterial({color:0x1c1f26,metalness:.7,roughness:.3,clearcoat:1});
+  const lip=new T.Mesh(new RoundedBoxGeometry(BW+.08,.06,BD+.08,3,.025),chromeIri);lip.position.y=BH+.02;machine.add(lip);
+  for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const bolt=new T.Mesh(new T.CylinderGeometry(.032,.032,.025,16),chromeIri);bolt.rotation.x=Math.PI/2;bolt.position.set(x*(BW/2-.09),BH/2+y*(BH/2-.09),BD/2+.012);machine.add(bolt)}
+  const knobLeds=[];
+  for(let i=0;i<6;i++){const x=-BW/2+.22+i*(BW-.44)/5;const k=new T.Mesh(new T.CylinderGeometry(.05,.05,.03,24),dark);k.rotation.x=Math.PI/2;k.position.set(x,BH-.15,BD/2+.01);machine.add(k);
+    const r=new T.Mesh(new T.TorusGeometry(.062,.008,6,32),new T.MeshBasicMaterial({color:new T.Color(1.2,.3,.6)}));r.position.set(x,BH-.15,BD/2+.022);machine.add(r);knobLeds.push(r)}
+  const plateTex=tex(640,96,(g,w,h)=>{g.fillStyle='#16102c';g.fillRect(0,0,w,h);g.strokeStyle='#d9def0';g.lineWidth=3;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#eef0fa';g.font='27px DotGothic16, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('W4TCHERS SEAL 444 · DO NOT POWER',w/2,h/2+2)});
+  const plateMat=new T.MeshStandardMaterial({map:plateTex,metalness:.2,roughness:.5,emissive:0xff8fc8,emissiveIntensity:0});const plate=new T.Mesh(new T.PlaneGeometry(1.1,.2),plateMat);plate.position.set(0,BH*.46,BD/2+.007);machine.add(plate);
+  const lampMat=new T.MeshBasicMaterial({color:0x5a1630});const lamp=new T.Mesh(new T.SphereGeometry(.05,20,12),lampMat);lamp.position.set(BW/2-.17,.17,BD/2+.02);machine.add(lamp);
+  const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-BW/2+.15,.15,BD/2-.1),new T.Vector3(-BW/2-.15,.0,BD/2+.2),new T.Vector3(-BW/2-.6,-.1,BD/2+.55),new T.Vector3(-BW/2-1.4,-.12,BD/2+.45)]),48,.026,10),new T.MeshPhysicalMaterial({color:0xff8fc8,roughness:.3,clearcoat:1}));cord.castShadow=true;machine.add(cord);
+  const plug=new T.Mesh(new RoundedBoxGeometry(.14,.08,.1,2,.02),chromeIri);plug.position.set(-BW/2-1.46,-.1,BD/2+.45);machine.add(plug);
 
   /* the stained-glass reliquary */
-  const chrome=new T.MeshStandardMaterial({color:0xe9eef4,metalness:1,roughness:.18});
-  const PW=.3,PH=.42,G=.045,cols=4,rows=2,GW=cols*PW+(cols+1)*G,GH=rows*PH+(rows+1)*G,baseY=BH+.04;
-  const back=new T.Mesh(new T.BoxGeometry(GW,GH,.16),new T.MeshStandardMaterial({color:0x140f24,roughness:.6}));back.position.set(0,baseY+GH/2,0);machine.add(back);
+  const PW=.3,PH=.42,G=.045,cols=4,rows=2,GW=cols*PW+(cols+1)*G,GH=rows*PH+(rows+1)*G,baseY=BH+.05;
+  const back=new T.Mesh(new RoundedBoxGeometry(GW,GH,.16,3,.03),new T.MeshPhysicalMaterial({color:0x140f24,roughness:.4,clearcoat:.6}));back.position.set(0,baseY+GH/2,0);machine.add(back);
   const paneMeshes=[],paneLights=[],paneTex=paneCanvas.map(c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;return t});
   for(let i=0;i<8;i++){const c=i%cols,r=1-Math.floor(i/cols);
-    const m=new T.Mesh(new T.PlaneGeometry(PW,PH),new T.MeshStandardMaterial({map:paneTex[i],emissive:0xffffff,emissiveMap:paneTex[i],emissiveIntensity:.55,roughness:.15,metalness:0}));
+    const m=new T.Mesh(new T.PlaneGeometry(PW,PH),new T.MeshPhysicalMaterial({map:paneTex[i],emissive:0xffffff,emissiveMap:paneTex[i],emissiveIntensity:.55,roughness:.1,clearcoat:1,clearcoatRoughness:.03}));
     m.position.set(-GW/2+G+PW/2+c*(PW+G),baseY+G+PH/2+r*(PH+G),.085);m.userData.i=i;machine.add(m);paneMeshes.push(m);
     const l=new T.PointLight(new T.Color(...HUES[i].map(v=>v/255)),0,2.2,2);l.position.set(m.position.x,m.position.y,.5);machine.add(l);paneLights.push(l)}
-  const bar=(w,h,x,y)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,.05),chrome);b.position.set(x,y,.095);b.castShadow=true;machine.add(b)};
+  const bar=(w,h,x,y)=>{const b=new T.Mesh(new RoundedBoxGeometry(w,h,.06,2,.012),chromeIri);b.position.set(x,y,.095);b.castShadow=true;machine.add(b)};
   for(let c=0;c<=cols;c++)bar(G,GH,-GW/2+G/2+c*(PW+G),baseY+GH/2);
   for(let r=0;r<=rows;r++)bar(GW,G,0,baseY+G/2+r*(PH+G));
 
   /* arched crown with the winged eye */
   const crownH=.62,crownY=baseY+GH;
   const arch=new T.Shape();arch.moveTo(-GW/2,0);arch.lineTo(-GW/2,crownH*.35);arch.absarc(0,crownH*.35,GW/2,Math.PI,0,true);arch.lineTo(GW/2,0);arch.lineTo(-GW/2,0);
-  const archFrame=new T.Mesh(new T.ExtrudeGeometry(arch,{depth:.16,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:3,curveSegments:40}),chrome);archFrame.position.set(0,crownY,-.08);archFrame.castShadow=true;machine.add(archFrame);
+  const archFrame=new T.Mesh(new T.ExtrudeGeometry(arch,{depth:.16,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:5,curveSegments:48}),chromeIri);archFrame.position.set(0,crownY,-.08);archFrame.castShadow=true;machine.add(archFrame);
   const eyeCanvas=document.createElement('canvas');eyeCanvas.width=512;eyeCanvas.height=420;const eyeTex=new T.CanvasTexture(eyeCanvas);eyeTex.colorSpace=T.SRGBColorSpace;
   function drawEye(open){const g=eyeCanvas.getContext('2d'),w=512,h=420;g.clearRect(0,0,w,h);
-    const gr=g.createRadialGradient(w/2,h*.85,10,w/2,h*.8,w*.7);gr.addColorStop(0,open?'#5a4590':'#3a2d6b');gr.addColorStop(1,'#120c24');g.fillStyle=gr;g.fillRect(0,0,w,h);
-    g.fillStyle='#f6f1ff';g.globalAlpha=.92;
+    const gr=g.createRadialGradient(w/2,h*.85,10,w/2,h*.8,w*.7);gr.addColorStop(0,open?'#6a52a8':'#3a2d6b');gr.addColorStop(1,'#120c24');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.globalAlpha=.5;for(let i=0;i<60;i++){g.fillStyle=i%3?'#ffd6ef':'#b9f7ff';g.fillRect(Math.random()*w,Math.random()*h*.7,2,2)}g.globalAlpha=1;
+    g.fillStyle='#f6f1ff';g.globalAlpha=.94;
     const wing=(s)=>{g.save();g.translate(w/2,h*.62);g.scale(s,1);g.beginPath();g.moveTo(-70,0);g.bezierCurveTo(-130,-60,-190,-70,-240,-55);g.bezierCurveTo(-205,-40,-185,-25,-175,-12);g.bezierCurveTo(-205,-12,-225,0,-235,12);g.bezierCurveTo(-200,14,-175,22,-160,36);g.bezierCurveTo(-180,42,-190,52,-195,62);g.bezierCurveTo(-140,62,-100,40,-70,10);g.closePath();g.fill();g.restore()};
     wing(1);wing(-1);g.globalAlpha=1;
     if(open){g.fillStyle='#f6f1ff';g.beginPath();g.moveTo(w/2-90,h*.62);g.quadraticCurveTo(w/2,h*.62-90,w/2+90,h*.62);g.quadraticCurveTo(w/2,h*.62+78,w/2-90,h*.62);g.fill();
@@ -266,33 +345,36 @@ renderer.shadowMap.type=T.PCFSoftShadowMap;
   drawEye(false);
   const eyeShape=new T.Shape();const ew=GW-.06,eh=crownH-.03;eyeShape.moveTo(-ew/2,0);eyeShape.lineTo(-ew/2,eh*.35);eyeShape.absarc(0,eh*.35,ew/2,Math.PI,0,true);eyeShape.lineTo(ew/2,0);eyeShape.closePath();
   const eg=new T.ShapeGeometry(eyeShape,40);const pos=eg.attributes.position,uv=eg.attributes.uv;for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)+ew/2)/ew,pos.getY(i)/(eh*.35+ew/2));
-  const eyeMesh=new T.Mesh(eg,new T.MeshStandardMaterial({map:eyeTex,emissive:0xffffff,emissiveMap:eyeTex,emissiveIntensity:.5,roughness:.3}));eyeMesh.position.set(0,crownY+.015,.115);machine.add(eyeMesh);
+  const eyeMesh=new T.Mesh(eg,new T.MeshPhysicalMaterial({map:eyeTex,emissive:0xffffff,emissiveMap:eyeTex,emissiveIntensity:.5,roughness:.1,clearcoat:1}));eyeMesh.position.set(0,crownY+.015,.115);machine.add(eyeMesh);
 
-  /* halo */
-  const haloMat=new T.MeshStandardMaterial({color:0xffe9a8,emissive:0xffd77a,emissiveIntensity:.25,metalness:.9,roughness:.25});
-  const halo=new T.Mesh(new T.TorusGeometry(.26,.028,16,72),haloMat);halo.rotation.x=Math.PI/2.25;const haloY=crownY+crownH*.35+GW/2+.18;halo.position.set(0,haloY,0);machine.add(halo);
+  /* halo: a gold ring inside a slower holo ring */
+  const haloMat=new T.MeshPhysicalMaterial({color:0xffe9a8,emissive:0xffd77a,emissiveIntensity:.3,metalness:1,roughness:.18,iridescence:.4});
+  const haloY=crownY+crownH*.35+GW/2+.2;
+  const halo=new T.Mesh(new T.TorusGeometry(.27,.03,20,96),haloMat);halo.rotation.x=Math.PI/2.25;halo.position.set(0,haloY,0);machine.add(halo);
+  const halo2Mat=new T.MeshBasicMaterial({color:new T.Color(1.4,1,2),transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false});
+  const halo2=new T.Mesh(new T.TorusGeometry(.42,.008,8,128),halo2Mat);halo2.rotation.x=Math.PI/2.4;halo2.position.set(0,haloY,0);machine.add(halo2);
   const haloLight=new T.PointLight(0xffd88a,0,3,2);haloLight.position.set(0,haloY,.2);machine.add(haloLight);
 
   /* light */
-  scene.add(new T.HemisphereLight(0x8a7ad8,0x120c20,.6));
-  const key=new T.SpotLight(0xf1e8ff,26,12,.5,.6,1.6);key.position.set(2.2,5,3.4);key.target.position.set(0,1.3,0);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;scene.add(key,key.target);
-  const rim=new T.PointLight(0xff8fc8,8,8,2);rim.position.set(-2.4,2.6,-1.6);scene.add(rim);
-  const rim2=new T.PointLight(0x8fe9ff,6,8,2);rim2.position.set(2.4,2.2,-1.8);scene.add(rim2);
+  scene.add(new T.HemisphereLight(0x9a88e8,0x120c20,.6));
+  const key=new T.SpotLight(0xf6eeff,40,14,.5,.6,1.5);key.position.set(2.4,5.4,3.6);key.target.position.set(0,1.3,0);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;key.shadow.normalBias=.02;scene.add(key,key.target);
+  const rim=new T.PointLight(0xff8fc8,10,8,2);rim.position.set(-2.4,2.6,-1.6);scene.add(rim);
+  const rim2=new T.PointLight(0x8fe9ff,7,8,2);rim2.position.set(2.4,2.2,-1.8);scene.add(rim2);
+  const motes=sparkles(T,scene,RM?0:160,[8,5,6,-1],starTex,.06);
 
   /* hooks from the game logic */
   const flashUntil=new Array(8).fill(0);
-  onPaneDrawn=(i,lit,hit)=>{paneTex[i].needsUpdate=true;const m=paneMeshes[i].material;m.emissiveIntensity=lit?1.15:hit?(awake?.75:.7):.45;paneLights[i].intensity=lit?3:hit&&awake?2.5:0};
+  onPaneDrawn=(i,lit,hit)=>{paneTex[i].needsUpdate=true;const m=paneMeshes[i].material;m.emissiveIntensity=lit?1.1:hit?(awake?.62:.6):.42;paneLights[i].intensity=lit?2.2:hit&&awake?1:0;const n=seq.filter((s,j)=>s===target[j]).length;knobLeds.forEach((r,k)=>r.material.color.setRGB(...(k<Math.round(n*6/8)?[1.6,1.4,.6]:[1.2,.3,.6])))};
   for(let i=0;i<8;i++)onPaneDrawn(i,false,seq[i]===target[i]);
   flash=i=>{flashUntil[i]=performance.now()+260};
-  onAwake=v=>{drawEye(v);lampMat.color.set(v?0x9dffc9:0x5a1630);haloMat.emissiveIntensity=v?3.5:.25;plateMat.emissiveIntensity=v?.35:0;haloLight.intensity=v?6:0;eyeMesh.material.emissiveIntensity=v?1.1:.5};
+  onAwake=v=>{drawEye(v);lampMat.color.set(v?0x9dffc9:0x5a1630);if(v)lampMat.color.multiplyScalar(2);haloMat.emissiveIntensity=v?2.2:.3;halo2Mat.opacity=v?1:.55;plateMat.emissiveIntensity=v?.35:0;haloLight.intensity=v?3.5:0;eyeMesh.material.emissiveIntensity=v?.85:.5;
+    water.material.emissiveIntensity=v?.7:.12;jet.material.opacity=v?.55:0;poolLight.intensity=v?6:2;daisRing.material.color.setRGB(...(v?[.8,2.6,2.2]:[2.4,.9,2]))};
   onAwake(awake);
 
-  /* bloom */
   let composer=null;
-  import('postprocessing').then(Pp=>{const c=new Pp.EffectComposer(renderer,{multisampling:0});c.addPass(new Pp.RenderPass(scene,camera));const mobile=matchMedia('(max-width:700px)').matches;
-    c.addPass(new Pp.EffectPass(camera,new Pp.BloomEffect({intensity:mobile?1.1:1.35,luminanceThreshold:.55,luminanceSmoothing:.22,mipmapBlur:true,resolutionScale:mobile?.4:.5}),new Pp.VignetteEffect({offset:.3,darkness:.45})));composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
+  addPost(T,renderer,scene,camera,{bloom:1.25,threshold:.76}).then(c=>{composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
   function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=a;
-    if(a<.8){camera.fov=40;camera.position.set(0,1.95,6.3)}else{camera.fov=30;camera.position.set(0,1.95,6.6)}camera.updateProjectionMatrix();camera.lookAt(look)}
+    if(a<.8){camera.fov=44;camera.position.set(0,2.15,7.6)}else{camera.fov=34;camera.position.set(.3,2.2,8.3)}camera.updateProjectionMatrix();camera.lookAt(look)}
   new ResizeObserver(resize).observe(stage);resize();
 
   /* tap a pane, drag to turn */
@@ -300,13 +382,15 @@ renderer.shadowMap.type=T.PCFSoftShadowMap;
   stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,s:spinTarget,moved:false};stage.setPointerCapture(e.pointerId)});
   stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>(coarse?10:6))drag.moved=true;spinTarget=Math.max(-.7,Math.min(.7,drag.s+dx/240))});
   stage.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;const r=stage.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
-    const hit=ray.intersectObjects(paneMeshes)[0];if(hit){cycle(hit.object.userData.i);flash(hit.object.userData.i);$('#hint')?.remove()}});
+    const hit=ray.intersectObjects(paneMeshes)[0];if(hit){cycle(hit.object.userData.i);$('#hint')?.remove()}});
   stage.addEventListener('pointercancel',()=>drag=null);
 
   let last=performance.now();
   function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
     spin+=(spinTarget-spin)*(RM?1:.08);machine.rotation.y=spin+(RM?0:Math.sin(now/4200)*.05);
-    halo.position.y=haloY+(RM?0:Math.sin(now/900)*.025);if(!RM)halo.rotation.z+=dt*(awake?.8:.15);
+    halo.position.y=halo2.position.y=haloY+(RM?0:Math.sin(now/900)*.025);
+    if(!RM){halo.rotation.z+=dt*(awake?.8:.15);halo2.rotation.z-=dt*(awake?.5:.08);sweep.rotation.z=-now/2800;motes.rotation.y+=dt*.02;motes.material.opacity=.7+Math.sin(now/600)*.2;
+      if(awake){jet.scale.y=1+Math.sin(now/120)*.04;water.material.emissiveIntensity=.6+Math.sin(now/400)*.12}}
     for(let i=0;i<8;i++){const f=flashUntil[i]>now;paneMeshes[i].scale.setScalar(f&&!RM?1.06:1)}
     renderer.info.reset();if(composer)composer.render(dt);else renderer.render(scene,camera);diag()}
   requestAnimationFrame(frame);
