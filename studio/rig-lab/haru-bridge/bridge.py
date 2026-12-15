@@ -81,7 +81,8 @@ async def ws_handshake(reader, writer, allowed_origins):
     writer.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                   f"Sec-WebSocket-Accept: {accept}\r\n\r\n").encode())
     await writer.drain()
-    ip = h.get("cf-connecting-ip") or h.get("x-forwarded-for", "").split(",")[0].strip() or writer.get_extra_info("peername", ("?",))[0]
+    # The tunnel appends the real address last; earlier entries come from the visitor and can be faked.
+    ip = h.get("x-forwarded-for", "").split(",")[-1].strip() or writer.get_extra_info("peername", ("?",))[0]
     return {"ip": ip, "ua": h.get("user-agent", "")[:200], "origin": origin}
 
 
