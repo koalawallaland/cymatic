@@ -1,6 +1,7 @@
 import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './face-solver.js?v=live4';
 import {createTracker} from './face-engine.js?v=live4';
 import {createDetailedKTRig,downloadDetailedKT} from './kt-detailed-rig.js?v=ktface1';
+import {createWingedKTRig} from './kt-winged-rig.js?v=winged2';
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
 const setStatus=(id,msg,bad=false)=>{const el=$(id);if(el.textContent!==msg)el.textContent=msg;el.classList.toggle('bad',bad)};
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -10,6 +11,7 @@ const sampleContext=sampleCanvas.getContext('2d',{willReadFrequently:true,alpha:
 let lastInputAt=0,inputCount=0,lastFrameNumber=-1,lastSignature=null,recoverAt=0,recoveryCount=0,frameError='',rendererWidth=0,rendererHeight=0;
 let renderReady=false;
 let T,renderer,scene,camera,rig,rigKind='kt',rigToken=0,loadPromise=null,zoom=1,show='host';
+let localWingedBuffer=null;
 let pose=neutralPose(),target=neutralPose(),rehearsal='neutral',lastRender=0,renderCount=0,applied=0,healthTime=0;
 let session=0,stream=null,capturing=false,loading=false,tracker=null,worker=null,workerPending=false,backend='',frameHandle=null,lastVideoTime=-1,lastInference=0,lastFaceAt=0,lastResultAt=0,baseline=null,calibrating=false,samples=[],results=0,errors=0,lastStamp=0,startedAt=0,workerWatch=null,initCancel=null;
 let sourceStream=null,sourceToken=0;
@@ -52,17 +54,20 @@ function rigFailure(e){renderReady=false;$('fallback').hidden=false;$('fallbackT
 async function openRig(kind){
   const token=++rigToken;setStatus('rigStatus','Loading '+kind.toUpperCase()+'…');$('retryRig').hidden=true;try{
     const {createKTRig,createKoalaRig}=await prepareRenderer();if(token!==rigToken)return;
-    const next=kind==='kt'?await createDetailedKTRig():kind==='ktClassic'?createKTRig():createKoalaRig();
+    const next=kind==='winged'?await createWingedKTRig(localWingedBuffer):kind==='kt'?await createDetailedKTRig():kind==='ktClassic'?createKTRig():createKoalaRig();
     if(token!==rigToken){disposeRig(next);return;}next.root.updateMatrixWorld(true);
     disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
     $('retryRig').onclick=()=>openRig(rigKind);renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
-    $('stageTitle').textContent=(kind==='kt'?'KT · detailed model':kind==='ktClassic'?'KT · classic':'Koala')+' · Live stage';
-    for(const id of ['kt','ktClassic','koala'])$(id).setAttribute('aria-pressed',String(kind===id));
+    $('stageTitle').textContent=(kind==='winged'?'KT · Winged Innocence':kind==='kt'?'KT · detailed model':kind==='ktClassic'?'KT · classic':'Koala')+' · Live stage';
+    for(const id of ['kt','ktClassic','koala','winged'])$(id).setAttribute('aria-pressed',String(kind===id));
     $('downloadKT').hidden=kind!=='kt';
-    setStatus('rigStatus',kind==='kt'?'KT · game mesh + 9 facial morph targets':kind==='ktClassic'?'KT · procedural rig':'Koala · procedural rig');
+    setStatus('rigStatus',kind==='winged'?'Winged Innocence · local portrait rig':kind==='kt'?'KT · game mesh + 9 facial morph targets':kind==='ktClassic'?'KT · procedural rig':'Koala · procedural rig');
     if(capturing)displayState(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING',!!baseline&&performance.now()-lastFaceAt<500);else if(!loading&&$('topState').textContent!=='CAMERA ERROR')displayState('CAMERA OFF');
   }catch(e){if(token===rigToken){rigFailure(e);$('retryRig').onclick=()=>openRig(kind);}}
 }
+$('winged').onclick=()=>{if(localWingedBuffer)openRig('winged');else $('wingedFile').click()};
+$('wingedFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>64*1024*1024){setStatus('rigStatus','Choose the optimized Winged Innocence rig under 64 MB.',true);return;}try{localWingedBuffer=await f.arrayBuffer();await openRig('winged');}catch(err){setStatus('rigStatus',String(err.message||err),true);}finally{e.target.value='';}};
+$('chooseWinged').onclick=()=>$('wingedFile').click();
 $('kt').onclick=()=>openRig('kt');$('ktClassic').onclick=()=>openRig('ktClassic');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
 $('avatarCanvas').addEventListener('webglcontextlost',e=>{e.preventDefault();rigFailure(Error('WebGL context lost'));});
 $('avatarCanvas').addEventListener('webglcontextrestored',()=>openRig(rigKind));
@@ -245,7 +250,7 @@ function tick(t){
   if(!capturing&&!loading){target=rehearsalPose(t);if(analyser&&rehearsal==='neutral')target.jaw=micJaw();}
   filterPose(pose,target,dt,+$('smooth').value/100);
   if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
-    try{rig.update(pose);renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
+    try{rig.update(pose,{idle:!capturing&&!loading&&rehearsal==='neutral'&&!analyser});renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
     catch(e){rigFailure(e);disposeRig(rig);rig=null}
   }
   if(t-healthTime>850){
@@ -253,7 +258,7 @@ function tick(t){
     $('health').textContent=(renderReady?'3D ✓ ':'3D unavailable · ')+(capturing?backend+' · '+Math.round(results/elapsed)+' tracking fps · '+inputCount+' camera frames · '+applied+' applied':'Camera off · '+Math.round(renderCount/elapsed)+' render fps');
     if(stream){const tr=stream.getVideoTracks()[0];$('cameraDetail').textContent=(video.videoWidth?video.videoWidth+' × '+video.videoHeight:'Waiting for video')+' · '+inputCount+' frames · '+(tr?.muted?'muted':video.paused?'paused':'playing')+(frameError?' · '+frameError.slice(0,100):'');}
     results=0;renderCount=0;
-    for(const row of $('meters').children){const k=row.dataset.key,supported=!rig?.supported||rig.supported.has(k),v=renderReady&&supported?clamp((rig?.supported&&k==='brow'?Math.max(0,pose[k]):Math.abs(pose[k]))/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=supported?Math.round(v*100):'N/A'}
+    for(const row of $('meters').children){const k=row.dataset.key,supported=!rig?.supported||rig.supported.has(k),v=renderReady&&supported?clamp((rigKind==='kt'&&k==='brow'?Math.max(0,pose[k]):Math.abs(pose[k]))/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=supported?Math.round(v*100):'N/A'}
   }
 }
 requestAnimationFrame(tick);openRig('kt');
