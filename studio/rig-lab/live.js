@@ -1,5 +1,6 @@
 import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './face-solver.js?v=live4';
 import {createTracker} from './face-engine.js?v=live4';
+import {createDetailedKTRig,downloadDetailedKT} from './kt-detailed-rig.js?v=ktface1';
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
 const setStatus=(id,msg,bad=false)=>{const el=$(id);if(el.textContent!==msg)el.textContent=msg;el.classList.toggle('bad',bad)};
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -14,7 +15,7 @@ let session=0,stream=null,capturing=false,loading=false,tracker=null,worker=null
 let sourceStream=null,sourceToken=0;
 const metrics=[['blinkL','Left eyelid'],['blinkR','Right eyelid'],['jaw','Mouth'],['smile','Smile'],['brow','Brows'],['yaw','Head turn'],['pitch','Head pitch'],['roll','Head tilt'],['gazeX','Eye gaze']];
 for(const [key,label] of metrics){let row=document.createElement('div');row.className='meter';row.innerHTML='<span>'+label+'</span><div class="track"><i></i></div><output>0</output>';row.dataset.key=key;$('meters').append(row);}
-function displayState(label,live=false,bad=false){$('topState').textContent=label;$('topState').classList.toggle('live',live);$('topState').classList.toggle('bad',bad);$('nameplate').textContent=(rigKind==='kt'?'KT ♡':'KOALA ♡')+' · '+label}
+function displayState(label,live=false,bad=false){$('topState').textContent=label;$('topState').classList.toggle('live',live);$('topState').classList.toggle('bad',bad);$('nameplate').textContent=(rigKind!=='koala'?'KT ♡':'KOALA ♡')+' · '+label}
 function resize(){
   if(!renderer||!camera)return;
   const el=$('avatarWrap'),bounds=el.getBoundingClientRect(),w=Math.max(1,Math.round(bounds.width)),h=Math.max(1,Math.round(bounds.height));
@@ -23,9 +24,9 @@ function resize(){
   frameRig();
 }
 function frameRig(){if(!camera||!rig)return;
-  const head=rig.root.getObjectByName(rigKind==='kt'?'KT-head':'koala-head'),y=head?.position.y??1.48;
-  const focus=rigKind==='kt'?y-.105:y-.035;
-  const distance=(rigKind==='kt'?1.92:1.65)*Math.max(1,1.15/camera.aspect)/zoom;
+  const head=rig.root.getObjectByName(rigKind!=='koala'?'KT-head':'koala-head'),y=head?.position.y??1.48;
+  const focus=rig.frame?.focus??(rigKind!=='koala'?y-.105:y-.035);
+  const distance=(rig.frame?.distance??(rigKind!=='koala'?1.92:1.65))*Math.max(1,1.15/camera.aspect)/zoom;
   camera.position.set(0,focus+.015,distance);camera.lookAt(0,focus,.02);
 }
 async function prepareRenderer(){
@@ -45,27 +46,29 @@ async function prepareRenderer(){
 }
 function disposeRig(old){
   if(!old)return;scene.remove(old.root);
-  const g=new Set(),m=new Set(),textures=new Set();old.root.traverse(o=>{if(o.geometry)g.add(o.geometry);if(o.material)for(const x of [o.material].flat()){m.add(x);for(const k of ['map','bumpMap','normalMap'])if(x[k])textures.add(x[k]);}});g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());textures.forEach(x=>x.dispose());old.skeleton?.dispose();
+  const g=new Set(),m=new Set(),textures=new Set(),skeletons=new Set();old.root.traverse(o=>{if(o.geometry)g.add(o.geometry);if(o.skeleton)skeletons.add(o.skeleton);if(o.material)for(const x of [o.material].flat()){m.add(x);for(const k of ['map','bumpMap','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap'])if(x[k])textures.add(x[k]);}});g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());textures.forEach(x=>x.dispose());if(old.skeleton)skeletons.add(old.skeleton);skeletons.forEach(x=>x.dispose());
 }
 function rigFailure(e){renderReady=false;$('fallback').hidden=false;$('fallbackTitle').textContent='3D avatar unavailable';$('fallbackText').textContent='The picture is only a reference. Retry 3D or open this page in Safari / Chrome with WebGL enabled.';$('retryRig').hidden=false;setStatus('rigStatus','Renderer error: '+String(e.message||e).slice(0,160),true);$('avatarCanvas').style.visibility='hidden';}
 async function openRig(kind){
   const token=++rigToken;setStatus('rigStatus','Loading '+kind.toUpperCase()+'…');$('retryRig').hidden=true;try{
     const {createKTRig,createKoalaRig}=await prepareRenderer();if(token!==rigToken)return;
-    const next=kind==='kt'?createKTRig():createKoalaRig();next.root.updateMatrixWorld(true);
+    const next=kind==='kt'?await createDetailedKTRig():kind==='ktClassic'?createKTRig():createKoalaRig();
+    if(token!==rigToken){disposeRig(next);return;}next.root.updateMatrixWorld(true);
     disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
-    renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
-    $('stageTitle').textContent=(kind==='kt'?'KT':'Koala')+' · Live stage';
-    $('kt').setAttribute('aria-pressed',String(kind==='kt'));$('koala').setAttribute('aria-pressed',String(kind==='koala'));
-    setStatus('rigStatus',(kind==='kt'?'KT':'Koala')+' · actual Mall World 3D rig');
+    $('retryRig').onclick=()=>openRig(rigKind);renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
+    $('stageTitle').textContent=(kind==='kt'?'KT · detailed model':kind==='ktClassic'?'KT · classic':'Koala')+' · Live stage';
+    for(const id of ['kt','ktClassic','koala'])$(id).setAttribute('aria-pressed',String(kind===id));
+    $('downloadKT').hidden=kind!=='kt';
+    setStatus('rigStatus',kind==='kt'?'KT · game mesh + 9 facial morph targets':kind==='ktClassic'?'KT · procedural rig':'Koala · procedural rig');
     if(capturing)displayState(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING',!!baseline&&performance.now()-lastFaceAt<500);else if(!loading&&$('topState').textContent!=='CAMERA ERROR')displayState('CAMERA OFF');
-  }catch(e){if(token===rigToken)rigFailure(e)}
+  }catch(e){if(token===rigToken){rigFailure(e);$('retryRig').onclick=()=>openRig(kind);}}
 }
-$('kt').onclick=()=>openRig('kt');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
+$('kt').onclick=()=>openRig('kt');$('ktClassic').onclick=()=>openRig('ktClassic');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
 $('avatarCanvas').addEventListener('webglcontextlost',e=>{e.preventDefault();rigFailure(Error('WebGL context lost'));});
 $('avatarCanvas').addEventListener('webglcontextrestored',()=>openRig(rigKind));
 new ResizeObserver(resize).observe($('avatarWrap'));window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
 $('zoom').oninput=()=>{zoom=+$('zoom').value/100;$('zoomVal').textContent=$('zoom').value+'%';frameRig()};$('smooth').oninput=()=>$('smoothVal').textContent=$('smooth').value+'%';
-function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);if(rehearsal==='wink'){p.blinkL=.99;p.smile=.5}else if(rehearsal==='talk'){p.jaw=.2+Math.abs(Math.sin(t/140))*.75;p.pucker=.25*Math.max(0,w)}else if(rehearsal==='turn'){p.yaw=w*.49;p.pitch=Math.cos(t/940)*.25;p.roll=w*.22;p.gazeX=w*.75}else if(rehearsal==='smile'){p.smile=p.mouthL=p.mouthR=.95;p.brow=p.browL=p.browR=.6;p.jaw=.15}return p}
+function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);if(rehearsal==='wink'){p.blinkL=.99;p.smile=p.mouthL=p.mouthR=.5}else if(rehearsal==='talk'){p.jaw=.2+Math.abs(Math.sin(t/140))*.75;p.pucker=.25*Math.max(0,w)}else if(rehearsal==='turn'){p.yaw=w*.49;p.pitch=Math.cos(t/940)*.25;p.roll=w*.22;p.gazeX=w*.75}else if(rehearsal==='smile'){p.smile=p.mouthL=p.mouthR=.95;p.brow=p.browL=p.browR=.6;p.jaw=.15}return p}
 $('poses').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(capturing||loading)return;rehearsal=b.dataset.pose;$('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));displayState(rehearsal==='neutral'?'STANDBY':'RIG TEST')});
 function setButtons(on){$('start').disabled=on;$('stageStart').hidden=on;$('stop').disabled=!on;$('camera').disabled=on;$('calibrate').disabled=!capturing;$('poses').querySelectorAll('button').forEach(x=>x.disabled=on)}
 function closeTracker(){clearTimeout(workerWatch);workerWatch=null;initCancel?.();initCancel=null;worker?.terminate();worker=null;workerPending=false;try{tracker?.close()}catch{}tracker=null}
@@ -96,7 +99,7 @@ function acceptFace(face,timestamp){
   lastFaceAt=lastResultAt;
   if(!baseline){samples.push(face);if(samples.length<9){if(!calibrating)recenter();return}baseline=makeBaseline(samples);calibrating=false;samples=[];}
   target=retarget(face,baseline);
-  if(renderReady){displayState('LIVE FACE',true);setStatus('trackStatus','Live · your expressions drive '+(rigKind==='kt'?'KT':'Koala')+'.')}
+  if(renderReady){displayState('LIVE FACE',true);setStatus('trackStatus','Live · your expressions drive '+(rigKind!=='koala'?'KT':'Koala')+'.')}
   else{displayState('TRACKER ONLY',false,true);setStatus('trackStatus','Face detected, but 3D rig is unavailable. Retry 3D.',true);}
 }
 function startWorker(token){
@@ -204,6 +207,27 @@ async function startFace(){
 }
 $('start').onclick=startFace;$('stageStart').onclick=startFace;$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
 navigator.mediaDevices?.addEventListener?.('devicechange',refreshDevices);refreshDevices();
+let micStream=null,micContext=null,analyser=null,micSamples=null,micToken=0;
+function stopMic(){++micToken;micStream?.getTracks().forEach(t=>t.stop());micStream=null;analyser=null;micSamples=null;
+  micContext?.close().catch(()=>{});micContext=null;$('micStatus').textContent='Mic off · no audio recorded or transmitted.';$('micLip').textContent='Enable mic lip sync';$('micLip').setAttribute('aria-pressed','false');}
+$('micLip').onclick=async()=>{
+  if(micStream||micContext){stopMic();return;}
+  const token=++micToken;try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx||!navigator.mediaDevices?.getUserMedia)throw Error('Microphone unavailable');
+    const ctx=new Ctx();micContext=ctx;await ctx.resume();
+    const got=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    if(token!==micToken){got.getTracks().forEach(t=>t.stop());return;}
+    micStream=got;analyser=ctx.createAnalyser();analyser.fftSize=1024;micSamples=new Float32Array(analyser.fftSize);ctx.createMediaStreamSource(got).connect(analyser);
+    $('micLip').textContent='Stop mic lip sync';$('micLip').setAttribute('aria-pressed','true');$('micStatus').textContent='Mic on · local volume-driven jaw (camera off only).';
+    got.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(token===micToken){stopMic();$('micStatus').textContent='Mic disconnected.';}}));
+  }catch(e){if(token===micToken){stopMic();$('micStatus').textContent='Mic unavailable: '+String(e.message||e).slice(0,90);}}
+};
+window.addEventListener('pagehide',stopMic);
+function micJaw(){if(!analyser||!micSamples)return 0;analyser.getFloatTimeDomainData(micSamples);
+  let sum=0;for(const x of micSamples)sum+=x*x;
+  return clamp((Math.sqrt(sum/micSamples.length)-.012)*12);
+}
+$('downloadKT').onclick=()=>downloadDetailedKT().catch(e=>setStatus('rigStatus',String(e.message||e),true));
 function tick(t){
   requestAnimationFrame(tick);const dt=Math.min(.1,(t-(lastRender||t-16))/1000);lastRender=t;
   if(capturing){
@@ -218,7 +242,7 @@ function tick(t){
       displayState('ENGINE WAIT',false,true);setStatus('trackStatus','Camera frames received; waiting for face inference.',true);
     }
   }
-  if(!capturing&&!loading)target=rehearsalPose(t);
+  if(!capturing&&!loading){target=rehearsalPose(t);if(analyser&&rehearsal==='neutral')target.jaw=micJaw();}
   filterPose(pose,target,dt,+$('smooth').value/100);
   if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
     try{rig.update(pose);renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
@@ -229,7 +253,7 @@ function tick(t){
     $('health').textContent=(renderReady?'3D ✓ ':'3D unavailable · ')+(capturing?backend+' · '+Math.round(results/elapsed)+' tracking fps · '+inputCount+' camera frames · '+applied+' applied':'Camera off · '+Math.round(renderCount/elapsed)+' render fps');
     if(stream){const tr=stream.getVideoTracks()[0];$('cameraDetail').textContent=(video.videoWidth?video.videoWidth+' × '+video.videoHeight:'Waiting for video')+' · '+inputCount+' frames · '+(tr?.muted?'muted':video.paused?'paused':'playing')+(frameError?' · '+frameError.slice(0,100):'');}
     results=0;renderCount=0;
-    for(const row of $('meters').children){const k=row.dataset.key,v=renderReady?clamp(Math.abs(pose[k])/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=Math.round(v*100)}
+    for(const row of $('meters').children){const k=row.dataset.key,supported=!rig?.supported||rig.supported.has(k),v=renderReady&&supported?clamp((rig?.supported&&k==='brow'?Math.max(0,pose[k]):Math.abs(pose[k]))/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=supported?Math.round(v*100):'N/A'}
   }
 }
 requestAnimationFrame(tick);openRig('kt');
