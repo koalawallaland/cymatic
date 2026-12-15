@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0e13">
+<meta name="description" content="An interactive phase-oscillator laboratory for studying collective rhythms, coupling, and emergent synchronization.">
+<title>Relational Field · Cymatic Studio</title>
+<link rel="icon" href="../../../favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0e13;--pane:#14171f;--edge:#2a303d;--ink:#f0f3f8;--muted:#a7b1c2;--accent:#ddff85;--cyan:#9ddce9;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% -15%,#242d3a 0,transparent 46%),var(--bg);color:var(--ink);font:14px/1.5 var(--font)}a{color:var(--cyan);text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}h1,h2,h3,p{margin:0}header,main,footer{width:min(1320px,calc(100% - 56px));margin:0 auto}.nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:22px 0;border-bottom:1px solid var(--edge)}.nav a{color:var(--muted);text-decoration:none;font-size:13px}.nav a:hover{color:var(--ink)}.nav .brand{font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.navlinks{display:flex;flex-wrap:wrap;gap:20px}.intro{display:grid;grid-template-columns:1fr minmax(260px,410px);gap:28px;align-items:end;padding:38px 0 25px}.eyebrow,.mini-label{font:11px/1.4 var(--mono);letter-spacing:.095em;text-transform:uppercase;color:var(--muted)}.eyebrow{color:var(--accent);margin-bottom:9px}h1{font-size:clamp(41px,6vw,78px);line-height:.99;letter-spacing:-.065em;font-weight:550}.intro p{font-size:15px;color:var(--muted);max-width:49ch}.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:12px}.panel{border:1px solid var(--edge);border-radius:13px;background:var(--pane);overflow:hidden;min-width:0}.view{background:#080a0e;display:flex;flex-direction:column}.view-top,.view-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:13px 18px}.view-top{border-bottom:1px solid #ffffff0d}.view-bottom{border-top:1px solid #ffffff0d;color:var(--muted);font-size:12px}.view-top h2{font-size:13px;font-weight:600;color:var(--ink)}.view-area{position:relative;flex:1;min-height:390px;height:clamp(390px,43vw,620px)}canvas{display:block;width:100%;height:100%}#orbital{position:absolute;inset:0}.status{display:flex;gap:8px;align-items:center;font:11px var(--mono);color:var(--muted)}.status i{width:7px;height:7px;background:var(--accent);border-radius:50%}.status.paused i{background:#a7b1c2}.legend{display:flex;gap:13px;flex-wrap:wrap}.legend span{white-space:nowrap}.legend b{color:var(--ink);font-weight:500}.controls{padding:20px;display:flex;flex-direction:column;gap:17px}.controls h2{font-size:17px;font-weight:600;letter-spacing:-.025em}.control{display:grid;gap:8px}.control-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.control label,.control legend{font-size:13px;font-weight:600}.control output{font:12px var(--mono);font-variant-numeric:tabular-nums;color:var(--accent)}input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--accent);cursor:pointer}button{font:inherit;cursor:pointer;border:1px solid #3b4556;color:var(--ink);background:#1c222d;border-radius:7px;padding:9px 10px;min-height:40px}button:hover{border-color:#97acbb}button.primary{background:var(--accent);color:#1b2413;border-color:var(--accent);font-weight:700}button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:#222a22}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.presets button{font-size:12px;padding:6px 3px;line-height:1.25}.transport{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}fieldset{padding:0;border:0;min-width:0;margin:0}fieldset legend{margin-bottom:8px}small,.hint{color:var(--muted);font-size:12px}.switch-line{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px}.switch-line input{accent-color:var(--accent);width:17px;height:17px}.controls hr{width:100%;border:0;border-top:1px solid var(--edge);margin:0}.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.metric{padding:15px 17px}.metric output{display:block;font-size:clamp(25px,3vw,38px);letter-spacing:-.04em;font-weight:550;line-height:1.19;font-variant-numeric:tabular-nums;margin:4px 0}.metric.coherent output{color:var(--accent)}.metric .sub{font-size:11px;color:var(--muted)}.analysis{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:12px}.analysis .panel{padding:17px 19px 14px}.analysis h2{font-size:16px;font-weight:600;letter-spacing:-.02em}.analysis p{font-size:12px;color:var(--muted);margin-top:5px}.phase-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.7fr);align-items:center;gap:9px}.phase-stage{height:232px;min-width:0}.phase-info{font-size:12px;color:var(--muted);display:grid;gap:12px}.phase-info strong{display:block;color:var(--ink);font-size:13px}.phase-info .accent{color:var(--accent)}.history-stage{height:232px;margin-top:8px}.details{margin:12px 0 30px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.details .panel{padding:19px}.details h2{font-size:18px;letter-spacing:-.025em;font-weight:600;margin-bottom:8px}.details p{color:var(--muted);margin:8px 0}.eq{font:clamp(12px,1.6vw,15px)/1.7 var(--mono);color:var(--cyan);background:#0d1017;border:1px solid var(--edge);border-radius:7px;padding:11px 12px;overflow-wrap:anywhere}.details a{font-size:13px}.source-credit{font-size:12px}footer{padding:20px 0 40px;color:var(--muted);font-size:12px;border-top:1px solid var(--edge)}@media(max-width:900px){.main-grid{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:17px}.controls h2,.controls hr,.controls .transport,.controls .control.presets-control{grid-column:1/-1}.view-area{height:clamp(350px,57vw,560px);min-height:0}.intro{grid-template-columns:1fr 1fr;gap:18px}.phase-layout{grid-template-columns:1fr}.phase-info{grid-template-columns:1fr 1fr}.phase-stage{height:194px}}@media(max-width:600px){header,main,footer{width:calc(100% - 28px)}.nav{padding:15px 0}.navlinks{gap:12px}.navlinks a{font-size:12px}.intro{grid-template-columns:1fr;padding:27px 0 20px;gap:11px}.intro p{font-size:14px}.view-area{height:85vw;max-height:410px;min-height:280px}.view-top,.view-bottom{padding:11px}.controls{padding:16px;gap:15px;grid-template-columns:1fr 1fr}.controls .control.presets-control{grid-column:1/-1}.control-head label{font-size:12px}.readouts{grid-template-columns:1fr 1fr;gap:7px}.metric{padding:12px}.analysis,.details{grid-template-columns:1fr}.phase-layout{grid-template-columns:1fr 1fr}.phase-info{grid-template-columns:1fr}.phase-stage{height:180px}.history-stage{height:190px}.analysis .panel,.details .panel{padding:15px}.navlinks{width:100%}.legend{gap:6px 12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<nav class="nav" aria-label="Site"><a class="brand" href="../../../home.html">Cymatic Studio</a><div class="navlinks"><a href="../">Geometry Lab</a><a href="../../">Field Notes</a><a href="../../#n020-numbers-as-shadows">Source Journal</a></div></nav>
+<div class="intro"><div><p class="eyebrow">Generative geometry lab / coupled systems</p><h1>Relational<br>Field</h1></div><p>Explore how separately moving parts develop a collective rhythm. Change the rules of interaction and watch a population of oscillators organize, drift, or disperse.</p></div>
+</header>
+<main>
+<div class="main-grid">
+<section class="panel view" aria-labelledby="orb-title">
+<div class="view-top"><h2 id="orb-title">Orbital phase projection</h2><span id="status" class="status"><i></i><span id="status-label">Running</span></span></div>
+<div class="view-area"><canvas id="orbital" role="img" aria-label="Computed three-dimensional curves with moving oscillator markers. Each marker's position is determined by its phase. The phase portrait and numerical data below provide the underlying state."></canvas></div>
+<div class="view-bottom"><div class="legend"><span><b>◇</b> Oscillator</span><span><b>—</b> Phase path</span><span><b>✳</b> Recent motion</span></div><span>3D parameterization · orthographic camera</span></div>
+</section>
+<aside class="panel controls" aria-labelledby="controls-title">
+<h2 id="controls-title">System controls</h2>
+<fieldset class="control presets-control"><legend>Experiment presets</legend><div class="presets"><button data-preset="drift">Free drift</button><button data-preset="lock">Synchronize</button><button data-preset="repel">Repel</button></div></fieldset>
+<div class="control"><div class="control-head"><label for="coupling">Coupling K</label><output id="coupling-out" for="coupling">+1.00</output></div><input id="coupling" type="range" min="-3" max="4" step=".1" value="1"><p class="hint">Negative repels; positive attracts.</p></div>
+<div class="control"><div class="control-head"><label for="spread">Frequency spread</label><output id="spread-out" for="spread">0.90</output></div><input id="spread" type="range" min="0" max="2" step=".05" value=".9"><p class="hint">Half-range of natural frequencies.</p></div>
+<div class="control"><div class="control-head"><label for="count">Oscillators</label><output id="count-out" for="count">9</output></div><input id="count" type="range" min="3" max="16" step="1" value="9"><p class="hint">Changing count resets the system.</p></div>
+<div class="control"><div class="control-head"><label for="camera">Camera azimuth</label><output id="camera-out" for="camera">24°</output></div><input id="camera" type="range" min="0" max="360" step="1" value="24"></div>
+<label class="switch-line" for="trails">Show motion trails<input id="trails" type="checkbox" checked></label>
+<hr>
+<div class="transport"><button id="play" class="primary" type="button">Pause</button><button id="step" title="Advance one quarter of a simulated second" type="button">Step +</button><button id="reset" title="Reset time and all initial phases" type="button">Reset</button></div>
+<p class="hint" style="grid-column:1/-1">Reset repeats the same initial state; presets reset with their own settings. Every other adjustment is live.</p>
+</aside>
+</div>
+<section class="readouts" aria-label="Computed system statistics">
+<div class="panel metric coherent"><div class="mini-label">Phase coherence · R</div><output id="metric-r">0.00</output><div class="sub">0 = balanced · 1 = aligned</div></div>
+<div class="panel metric"><div class="mini-label">Velocity spread · σ</div><output id="metric-v">0.00</output><div class="sub">rad per sim. second</div></div>
+<div class="panel metric"><div class="mini-label">Simulation time</div><output id="metric-t">0.0</output><div class="sub">model seconds</div></div>
+<div class="panel metric"><div class="mini-label">Population · N</div><output id="metric-n">9</output><div class="sub">all-to-all interaction</div></div>
+</section>
+<div class="analysis">
+<section class="panel" aria-labelledby="phase-title"><h2 id="phase-title">Phase portrait</h2><p>The actual phases on a unit circle, independent of the orbital drawing.</p><div class="phase-layout"><div class="phase-stage"><canvas id="phase" role="img" aria-label="Unit circle of oscillator phases; green vector indicates mean complex phase and length R."></canvas></div><div class="phase-info"><div><strong><span class="accent">Green vector</span></strong>Mean phase direction; its length is R.</div><div><strong id="regime">Dispersed phases</strong><span id="regime-description">No common phase cluster.</span></div></div></div></section>
+<section class="panel" aria-labelledby="history-title"><h2 id="history-title">Coherence over time</h2><p>Measured order parameter R · most recent 30 model seconds</p><div class="history-stage"><canvas id="history" role="img" aria-label="Line chart of the measured coherence R over the most recent 30 model seconds."></canvas></div></section>
+</div>
+<div class="details">
+<section class="panel"><h2>The rule beneath the geometry</h2><div class="eq" aria-label="Theta i dot equals omega i plus K divided by N times the sum of sine of theta j minus theta i.">θ̇ᵢ = ωᵢ + (K/N) Σⱼ sin(θⱼ − θᵢ)<br>R = |(1/N) Σⱼ eⁱᶿʲ|</div><p>The Kuramoto model describes phase oscillators coupled through their relative phases. Each has its own intrinsic frequency, ωᵢ. The only interaction here is the sinusoidal term shared by the entire population.</p><p>Try setting coupling to zero, then raising it to +3.5. Compare the phase portrait and velocity spread. High R means phases cluster; small velocity spread means their instantaneous rates are similar. These are different measurements.</p><a href="https://doi.org/10.1103/RevModPhys.77.137" target="_blank" rel="noopener">Mathematical background · Acebrón et al. (2005)</a></section>
+<section class="panel"><h2>What the field represents</h2><p>Each luminous marker is a phase oscillator. Its location is a computed point on an original, inclined three-dimensional parametric path. This is a visual encoding: the marker paths are not physical orbits, and the connecting rules are not gravitational.</p><p>The unit circle is the direct representation of the model. The orbital scene renders those same phases in a different geometry. No external field, higher spatial dimension, or model of cognition is assumed.</p><p class="source-credit">Numerics: fixed-step fourth-order Runge–Kutta, Δt = 0.01 model seconds; uniformly spaced intrinsic frequencies on [1 − spread, 1 + spread] rad/s. Initial phases are reproducible. Camera and trails do not affect state.</p><a href="../">Return to the hypercube and standing-wave instruments</a></section>
+</div>
+</main>
+<footer>Cymatic Studio · Field Notes Research Lab · <a href="../../#n020-numbers-as-shadows">Numbers as Shadows</a></footer>
+<script>
+'use strict';
+// Model functions are independent of the renderer.
+const TAU=2*Math.PI, DT=.01, MAX_HISTORY=302;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function order(phases){
+  let x=0,y=0; for(const p of phases){x+=Math.cos(p);y+=Math.sin(p)}
+  x/=phases.length;y/=phases.length;return {x,y,r:Math.min(1,Math.hypot(x,y)),psi:Math.atan2(y,x)};
+}
+function derivative(phases,omega,K){
+  const {x,y}=order(phases);
+  return phases.map((p,i)=>omega[i]+K*(y*Math.cos(p)-x*Math.sin(p)));
+}
+function rk4(p,w,k,h){
+  const a=derivative(p,w,k), b=derivative(p.map((x,i)=>x+.5*h*a[i]),w,k);
+  const c=derivative(p.map((x,i)=>x+.5*h*b[i]),w,k),d=derivative(p.map((x,i)=>x+h*c[i]),w,k);
+  return p.map((x,i)=>x+h*(a[i]+2*b[i]+2*c[i]+d[i])/6);
+}
+function frequencies(n,s){return Array.from({length:n},(_,i)=>1+s*(2*i/(n-1)-1))}
+function initialPhases(n){return Array.from({length:n},(_,i)=>TAU*((i*.618033988749895+.13)%1)+.28*Math.sin(i*1.7))}
+function velocitySpread(p,w,k){const v=derivative(p,w,k),m=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/v.length)}
+// Each orbit has its own fixed 3D embedding and phase coordinate.
+function pathPoint(i,n,t){
+  const a=i*2.399963229728653, tilt=.48+1.05*(.5+.5*Math.sin(i*1.72+.8));
+  const radius=.74+.26*(.5+.5*Math.cos(i*2.13)), minor=.43+.16*Math.sin(i*2.9+.2);
+  const u=radius*Math.cos(t),v=minor*Math.sin(t)*(i%4===1?Math.cos(t)*1.65:1);
+  const z=.14*Math.sin(2*t+i*.64);
+  const x=u, y=v*Math.cos(tilt)-z*Math.sin(tilt),zz=v*Math.sin(tilt)+z*Math.cos(tilt);
+  return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),zz];
+}
+function project(p,camera){
+  const a=camera*Math.PI/180,b=.64; const [x,y,z]=p;
+  const xx=x*Math.cos(a)-y*Math.sin(a),yy=x*Math.sin(a)+y*Math.cos(a);
+  return [xx,yy*Math.cos(b)-z*Math.sin(b),yy*Math.sin(b)+z*Math.cos(b)];
+}
+// Browser UI and canvas. Canvas scaling remains separate from integration.
+const $=id=>document.getElementById(id);
+const color=['#e0e7ec','#b6cbdc','#d0bfe7','#a7d3df','#dce7e0','#c5c9d7','#e9e1ce','#b0c3d5'];
+const state={n:9,k:1,spread:.9,camera:24,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,trail:true,p:[],w:[],t:0,history:[],trails:[],tick:0};
+let lastFrame=0,acc=0,lastPaint=0;
+function reset(){
+  state.p=initialPhases(state.n);state.w=frequencies(state.n,state.spread);state.t=0;state.tick=0;
+  state.history=[{t:0,r:order(state.p).r}];state.trails=state.p.map(p=>[p]);acc=0;lastFrame=0;
+  draw();
+}
+function advance(k){
+  for(let j=0;j<k;j++){
+    state.p=rk4(state.p,state.w,state.k,DT);state.tick++;state.t=state.tick*DT;
+    if(state.tick%10===0){state.history.push({t:state.t,r:order(state.p).r});while(state.history.length>MAX_HISTORY||state.history[0].t<state.t-30)state.history.shift()}
+    if(state.tick%5===0){state.p.forEach((p,i)=>{state.trails[i].push(p);if(state.trails[i].length>36)state.trails[i].shift()})}
+  }
+}
+function fit(canvas){
+  const bounds=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(1,bounds.width),h=Math.max(1,bounds.height),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
+  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  return {c,w,h};
+}
+function seg(c,x1,y1,x2,y2,col,width=1){c.strokeStyle=col;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+function circle(c,x,y,r,col,fill=false,width=1){c.beginPath();c.arc(x,y,r,0,TAU);if(fill){c.fillStyle=col;c.fill()}else{c.strokeStyle=col;c.lineWidth=width;c.stroke()}}
+function polyhedron(c,x,y,r,i,t){
+  // Rotating icosahedron-like wireframe based on normalized icosahedron vertices.
+  const phi=(1+Math.sqrt(5))/2;const verts=[];
+  for(const u of [-1,1])for(const v of [-phi,phi])verts.push([0,u,v],[u,v,0],[v,0,u]);
+  const norm=Math.sqrt(1+phi*phi);const a=t*.7+i*1.2,b=.5+i*.1;
+  const proj=verts.map(([u,v,w])=>{const xx=u*Math.cos(a)-w*Math.sin(a),zz=u*Math.sin(a)+w*Math.cos(a);return [x+xx*r/norm,y+(v*Math.cos(b)-zz*Math.sin(b))*r/norm,(v*Math.sin(b)+zz*Math.cos(b))/norm]});
+  const edges=[];for(let j=0;j<verts.length;j++)for(let k=j+1;k<verts.length;k++)if(Math.abs(Math.hypot(...verts[j].map((u,l)=>u-verts[k][l]))-2)<.01)edges.push([j,k]);
+  edges.sort((e,f)=>(proj[e[0]][2]+proj[e[1]][2])-(proj[f[0]][2]+proj[f[1]][2]));
+  c.globalAlpha=.12;circle(c,x,y,r*1.8,color[i%color.length],true);c.globalAlpha=1;
+  for(const [j,k] of edges){const p=proj[j],q=proj[k];c.globalAlpha=(p[2]+q[2]>0)?.86:.27;seg(c,p[0],p[1],q[0],q[1],color[i%color.length],.8)}
+  c.globalAlpha=1;circle(c,x,y,1.8,'#f2f5f9',true);
+}
+function orbital(){
+  const {c,w,h}=fit($('orbital')),cx=w/2,cy=h/2,scale=Math.min(w*.425,h*.43);
+  const grad=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.62);grad.addColorStop(0,'#17212b');grad.addColorStop(.42,'#0b1017');grad.addColorStop(1,'#080a0e');c.fillStyle=grad;c.fillRect(0,0,w,h);
+  // Subtle calibrated grid, not randomly generated decoration.
+  c.lineWidth=.7;
+  for(let k=1;k<=4;k++)circle(c,cx,cy,scale*.25*k,'#ffffff0c',false,.7);
+  seg(c,cx-scale*1.08,cy,cx+scale*1.08,cy,'#ffffff0b',.8);seg(c,cx,cy-scale*1.08,cx,cy+scale*1.08,'#ffffff0b',.8);
+  const screen=p=>{const q=project(p,state.camera);return [cx+q[0]*scale,cy-q[1]*scale,q[2]]};
+  for(let i=0;i<state.n;i++){
+    const path=[];for(let j=0;j<=150;j++)path.push(screen(pathPoint(i,state.n,TAU*j/150)));
+    for(let j=1;j<path.length;j++){const p=path[j-1],q=path[j],z=clamp((p[2]+q[2])*.25+.5,0,1);c.globalAlpha=.16+z*.38;seg(c,p[0],p[1],q[0],q[1],color[i%color.length],i%4===1?1.1:.83)}
+  }
+  c.globalAlpha=1;
+  if(state.trail)for(let i=0;i<state.n;i++){
+    const trail=state.trails[i];let prev=screen(pathPoint(i,state.n,trail[0]));
+    for(let j=1;j<trail.length;j++){const q=screen(pathPoint(i,state.n,trail[j])),a=j/trail.length;c.globalAlpha=a*.73;seg(c,prev[0],prev[1],q[0],q[1],color[i%color.length],.45+2*a);prev=q}
+  }
+  c.globalAlpha=1;
+  const markers=state.p.map((p,i)=>({i,p,xyz:screen(pathPoint(i,state.n,p))})).sort((a,b)=>a.xyz[2]-b.xyz[2]);
+  for(const marker of markers){
+    const {i,p,xyz:[x,y,z]}=marker;
+    const r=clamp(scale*.038,5,13)*(1+z*.23)*(i%3===0?1.45:1);
+    if(i===0){const g=c.createRadialGradient(x,y,0,x,y,r*3.1);g.addColorStop(0,'#e8f5fd8a');g.addColorStop(.38,'#dbeffa28');g.addColorStop(1,'#e3f4ff00');c.fillStyle=g;c.fillRect(x-r*3.1,y-r*3.1,r*6.2,r*6.2);circle(c,x,y,r*.66,'#f3f9ff',true)}
+    else polyhedron(c,x,y,r,i,p);
+  }
+  // Center origin, with no animated flashing.
+  circle(c,cx,cy,2,'#e0e8f455',true);
+  c.font='10px monospace';c.fillStyle='#8492a7';c.textAlign='left';c.fillText('0,0,0',cx+8,cy+13);c.textAlign='right';c.fillText('θ → x,y,z',w-14,h-16);
+}
+function phasePortrait(){
+  const {c,w,h}=fit($('phase')),cx=w/2,cy=h/2,r=Math.min(w,h)*.40,o=order(state.p);
+  circle(c,cx,cy,r,'#586273',false,1.2);circle(c,cx,cy,r*.5,'#ffffff1c');
+  seg(c,cx-r-5,cy,cx+r+5,cy,'#ffffff27');seg(c,cx,cy-r-5,cx,cy+r+5,'#ffffff27');
+  c.font='10px monospace';c.fillStyle='#a7b1c2';c.textAlign='center';c.fillText('π/2',cx,cy-r-9);c.fillText('3π/2',cx,cy+r+13);
+  c.textAlign='left';c.fillText('0',cx+r+5,cy+3);c.textAlign='right';c.fillText('π',cx-r-5,cy+3);
+  state.p.forEach((p,i)=>{const x=cx+r*Math.cos(p),y=cy-r*Math.sin(p);circle(c,x,y,4.2,color[i%color.length],true)});
+  const ex=cx+r*o.x,ey=cy-r*o.y;seg(c,cx,cy,ex,ey,'#ddff85',2.5);circle(c,ex,ey,3.6,'#ddff85',true);circle(c,cx,cy,2,'#ddff85',true);
+}
+function historyPlot(){
+  const {c,w,h}=fit($('history')),left=34,right=12,top=14,bottom=28,pw=Math.max(1,w-left-right),ph=Math.max(1,h-top-bottom);
+  const minT=Math.max(0,state.t-30),maxT=Math.max(30,state.t),x=t=>left+pw*(t-minT)/(maxT-minT),y=r=>top+ph*(1-r);
+  c.font='10px monospace';c.fillStyle='#a7b1c2';c.textAlign='right';
+  for(const v of [0,.25,.5,.75,1]){seg(c,left,y(v),left+pw,y(v),'#ffffff18');c.fillText(v.toFixed(2),left-6,y(v)+3)}
+  c.textAlign='center';for(let i=0;i<=4;i++){const t=minT+(maxT-minT)*i/4;c.fillText(t.toFixed(0)+'s',x(t),h-8)}
+  const pts=state.history.filter(p=>p.t>=minT);if(!pts.length)return;
+  const o=order(state.p),last={t:state.t,r:o.r};if(last.t>pts[pts.length-1].t)pts.push(last);
+  if(pts.length>1){c.beginPath();c.moveTo(x(pts[0].t),y(0));for(const p of pts)c.lineTo(x(p.t),y(p.r));c.lineTo(x(pts[pts.length-1].t),y(0));c.closePath();const g=c.createLinearGradient(0,top,0,top+ph);g.addColorStop(0,'#ddff852a');g.addColorStop(1,'#ddff8500');c.fillStyle=g;c.fill();c.beginPath();pts.forEach((p,i)=>i?c.lineTo(x(p.t),y(p.r)):c.moveTo(x(p.t),y(p.r)));c.strokeStyle='#ddff85';c.lineWidth=1.8;c.stroke()}
+  circle(c,x(last.t),y(last.r),3.5,'#ddff85',true);
+}
+function updateMetrics(){
+  const o=order(state.p),v=velocitySpread(state.p,state.w,state.k);
+  $('metric-r').value=o.r.toFixed(3);$('metric-v').value=v.toFixed(3);$('metric-t').value=state.t.toFixed(1);$('metric-n').value=state.n;
+  let name='Dispersed phases',desc='Low collective phase alignment.';
+  if(o.r>=.8){name='Clustered phases';desc='Strong collective phase alignment.'}
+  else if(o.r>=.4){name='Partial alignment';desc='A collective direction is visible.'}
+  $('regime').textContent=name;$('regime-description').textContent=desc;
+}
+function draw(){orbital();phasePortrait();historyPlot();updateMetrics()}
+function updateControls(){
+  for(const [id,val] of [['coupling',state.k],['spread',state.spread],['count',state.n],['camera',state.camera]])$(id).value=val;
+  $('coupling-out').value=(state.k>0?'+':'')+state.k.toFixed(2);$('spread-out').value=state.spread.toFixed(2);$('count-out').value=state.n;$('camera-out').value=state.camera+'°';
+  $('play').textContent=state.playing?'Pause':'Play';$('status-label').textContent=state.playing?'Running':'Paused';$('status').classList.toggle('paused',!state.playing);
+  $('trails').checked=state.trail;
+  const patterns={drift:[0,1.2],lock:[3.5,.65],repel:[-2.5,.25]};
+  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(state.k===patterns[b.dataset.preset][0]&&state.spread===patterns[b.dataset.preset][1])));
+}
+function setPlaying(value){state.playing=value;lastFrame=0;acc=0;updateControls();draw()}
+for(const [id,key] of [['coupling','k'],['spread','spread'],['count','n'],['camera','camera']])$(id).addEventListener('input',e=>{
+  state[key]=Number(e.target.value);if(key==='spread')state.w=frequencies(state.n,state.spread);if(key==='n')reset();updateControls();draw()
+});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+  const values={drift:[0,1.2],lock:[3.5,.65],repel:[-2.5,.25]}[b.dataset.preset];state.k=values[0];state.spread=values[1];reset();updateControls()
+}));
+$('play').addEventListener('click',()=>setPlaying(!state.playing));
+$('step').addEventListener('click',()=>{setPlaying(false);advance(25);draw()});
+$('reset').addEventListener('click',()=>{reset();updateControls()});
+$('trails').addEventListener('change',e=>{state.trail=e.target.checked;draw()});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>draw());['orbital','phase','history'].forEach(id=>ro.observe($(id)))}else window.addEventListener('resize',draw);
+document.addEventListener('visibilitychange',()=>{lastFrame=0;acc=0});
+function frame(now){
+  if(state.playing&&!document.hidden){if(lastFrame){acc+=Math.min((now-lastFrame)/1000,.1);const n=Math.floor(acc/DT);if(n){advance(n);acc-=n*DT}}lastFrame=now;if(now-lastPaint>=33){draw();lastPaint=now}}
+  else{lastFrame=0}
+  requestAnimationFrame(frame);
+}
+reset();updateControls();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
