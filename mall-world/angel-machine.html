@@ -89,6 +89,10 @@ a{color:var(--pink)}
 .key.on{box-shadow:inset 0 0 0 2px #fff,0 0 22px #ffffff66}
 .key.ok{box-shadow:inset 0 0 0 1.5px var(--gold),0 0 18px #ffe9a855;background:linear-gradient(#ffe9a81c,#ffffff05)}
 .key.ok .lbl b{color:var(--gold)}
+.seq{margin:12px 0 0;padding:10px 12px 8px;border-radius:16px}
+.seq figcaption{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);margin-bottom:4px}
+.seq figcaption b{color:var(--ink);font-weight:600}
+.seq svg{width:100%;height:110px;display:block;overflow:visible}
 .coach{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;background:linear-gradient(160deg,#ffffff18,#ffffff06 45%),#0d0819ee;margin-top:12px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;border-radius:16px}
 .coach .cstep{grid-column:1/-1;font-size:13px;color:var(--pink)}
 .coach p{margin:0;font-size:16px;line-height:1.45}
@@ -118,6 +122,7 @@ a{color:var(--pink)}
     </div>
     </div>
     <div class="coach glass" id="coach" aria-live="polite"><span class="cstep px" id="cStep"></span><p id="cText"></p><div class="crow"><button type="button" class="btn main" id="cNext" hidden>Next</button><button type="button" class="lnk" id="cSkip">Hide tips</button></div></div>
+    <figure class="seq glass" aria-label="Your sequence"><figcaption><b>Your sequence</b><span>plays pane 1 → 8, then loops</span></figcaption><svg id="seqSvg" viewBox="0 0 800 110" aria-hidden="true"></svg></figure>
     <div class="keys px" id="keys" aria-label="Pane notes"></div>
   </div>
 
@@ -190,7 +195,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </style>
 <section class="wrap how">
   <div class="glass"><h2 class="chrome">Why the sand</h2><p>Ring a flat plate at one of its resonant frequencies and sand on it slides off the shaking parts and piles up on the still lines. Those are Chladni figures. Higher modes draw more lines, so higher notes here draw busier panes.</p></div>
-  <div class="glass"><h2 class="chrome">How to play</h2><p>Each pane is one step of an eight-step loop. Tap a pane, or its key under the machine, to cycle its note; its lines glow white. Tune each one until its lines sit on its sand, then ring the glass: true panes turn gold, wrong ones buzz red. Each ring costs 3 attention and listening costs 2; reach the limit and the relic reseals. One ring and no listening earns three stars, and every relic woken opens the next.</p></div>
+  <div class="glass"><h2 class="chrome">How to play</h2><p>The machine is an eight-step sequencer: it always plays pane 1 to 8 (top row left to right, then the bottom row) and loops. The order is fixed; you choose each step’s note. Tap a pane, or its key under the machine, to cycle its note; its lines glow white. Tune each one until its lines sit on its sand, then ring the glass: true panes turn gold, wrong ones buzz red. Each ring costs 3 attention and listening costs 2; reach the limit and the relic reseals. One ring and no listening earns three stars, and every relic woken opens the next.</p></div>
   <div class="glass"><h2 class="chrome">What's simplified</h2><p>The figures come from the square-plate formula, cos(nπx)cos(mπy) − cos(mπx)cos(nπy). Pairing each pentatonic note with one mode is a game rule, not physics: a real plate's notes depend on its size and metal.</p></div>
 </section>
 
@@ -236,7 +241,17 @@ const keysEl=$('#keys');
 keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><canvas width="72" height="100"></canvas><span class="lbl"><small>${i+1}</small><b>·</b></span></button>`).join('');
 const keys=[...keysEl.children],keyCtx=keys.map(k=>k.querySelector('canvas').getContext('2d'));
 $('#meter').innerHTML='<i></i>'.repeat(8);const meter=[...$('#meter').children];
-let onPaneDrawn=()=>{},sel=0;
+let onPaneDrawn=()=>{},sel=0,seqDirty=true;
+/* the sequence strip: the eight steps left to right, each note drawn at its pitch, the playhead on the step that's sounding */
+function drawSeq(){if(!seqDirty)return;seqDirty=false;const svg=$('#seqSvg'),W=Math.max(240,svg.clientWidth||800),H=110,cw=W/8,y=n=>H-34-(n/5)*(H-62);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let h='';
+  for(let i=0;i<8;i++){const x=i*cw;if(i===step)h+=`<rect x="${x+3}" y="0" width="${cw-6}" height="${H}" rx="12" fill="#ff8fc833" stroke="#ff8fc8"/>`;
+    h+=`<text x="${x+cw/2}" y="${H-1}" text-anchor="middle" font-size="15" fill="#c3b7e4" font-family="DotGothic16,sans-serif">${i+1}</text>`}
+  const pts=seq.map((n,i)=>n>=0?[i*cw+cw/2,y(n),n,i]:null).filter(Boolean);
+  if(pts.length>1)h+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#c2b0ff" stroke-width="3" stroke-linejoin="round" opacity=".6"/>`;
+  for(const [x,yy,n,i] of pts){const ok=locked[i]||rev[i]==='ok'||(awake&&n===target[i]);h+=`<circle cx="${x}" cy="${yy}" r="${i===step?10:8}" fill="${ok?'#ffe9a8':rev[i]==='bad'?'#ff5a7a':'#fff'}"/><text x="${x}" y="${yy-17}" text-anchor="middle" font-size="16" fill="#f7f2ff" font-family="DotGothic16,sans-serif">${NOTES[n].n}</text>`}
+  for(let i=0;i<8;i++)if(seq[i]<0)h+=`<text x="${i*cw+cw/2}" y="${H/2}" text-anchor="middle" font-size="18" fill="#ffffff55">·</text>`;
+  $('#seqSvg').innerHTML=h}
+addEventListener('resize',()=>{seqDirty=true;drawSeq()});
 
 function drawPane(i){
   const G=glass[i],c=paneCanvas[i].getContext('2d'),img=c.createImageData(GWp,GHp),d=img.data,lit=i===step,s=seq[i],hit=locked[i]||rev[i]==='ok'||(awake&&s===target[i]),bad=rev[i]==='bad',L=s>=0?hiLines[s]:null,M=s>=0?masks[s]:null;
@@ -249,7 +264,7 @@ function drawPane(i){
   if(!(hit&&awake))for(const [x,y,k] of grains[i]||[]){if(M&&M[k]&&hit)continue;const p=y*GWp+x;if(G.edge[p]<1.7)continue;for(const q of [p,p+1,p+GWp,p+GWp+1]){const o=q*4;d[o]=d[o]*.15+255*.85;d[o+1]=d[o+1]*.15+226*.85;d[o+2]=d[o+2]*.15+170*.85}}
   c.putImageData(img,0,0);keyCtx[i].drawImage(paneCanvas[i],0,0,72,100);
   keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].classList.toggle('lock',!!locked[i]);keys[i].classList.toggle('tick',tutOn()&&!locked[i]&&s===target[i]);keys[i].classList.toggle('bad',bad);keys[i].querySelector('b').textContent=s>=0?NOTES[s].n:'·';meter[i].classList.toggle('ok',hit);
-  keys[i].setAttribute('aria-label',`Pane ${i+1}: ${s>=0?NOTES[s].n:'silent'}${hit?', resonating':''}`);
+  keys[i].setAttribute('aria-label',`Step ${i+1}: ${s>=0?NOTES[s].n:'silent'}${hit?', resonating':''}`);seqDirty=true;queueMicrotask(drawSeq);
   if(i===sel){$('#loupe').getContext('2d').drawImage(paneCanvas[i],0,0);$('#loupeL').textContent=`Pane ${i+1}${locked[i]?' · sealed':s>=0?' · '+NOTES[s].n:' · silent'}`}
   onPaneDrawn(i,lit,hit);
 }
@@ -338,12 +353,12 @@ function guide(){
   const act=[...Array(8).keys()].filter(i=>!locked[i]),set=act.filter(i=>seq[i]>=0),bad=act.filter(i=>rev[i]==='bad'),cardA=$('#card').hidden?null:$('#cardA');
   if(state==='caught')return coach('Sealed','The W4TCHERS noticed. Try again: it’s the same panes and the same sand, so you’re closer than you think. This time, ring only when every pane looks right.',[],{label:'Try again',fn:startTry});
   if(state==='won'&&cardA){if(tutOn()){tutDone=true;try{localStorage.setItem('angel-tut-done','1')}catch(e){}}
-    return coach('Awake',level===1?'You woke the angel! From relic 2 on there are no ticks: you judge each pane’s lines against its sand yourself, and every ring counts.':`Relic ${level} is awake. Go on to the next, or replay this one for more stars.`,[],{label:level<8?'Next relic':'Play relic 8 again',fn:()=>newRelic(Math.min(8,level+1))})}
+    return coach('Awake',level===1?'You woke the angel! Listen: it’s playing your sequence now, pane 1 to 8 and around again. Watch the highlight move along “Your sequence”. From relic 2 on there are no ticks: you judge each pane’s lines against its sand yourself, and every ring counts.':`Relic ${level} is awake. Go on to the next, or replay this one for more stars.`,[],{label:level<8?'Next relic':'Play relic 8 again',fn:()=>newRelic(Math.min(8,level+1))})}
   if(awake)return coach('Awake','The angel is awake. Tap a relic number above the buttons to play another.',[]);
   if(tutOn()){
     if(tutPane<0||locked[tutPane])tutPane=act[0];
     const k=keys[tutPane],t=target[tutPane],sq=seq[tutPane],n=act.length,done=act.filter(i=>seq[i]===target[i]).length;
-    if(tut===0)return coach('Step 1 of 6','This is the Angel Machine. It wakes up when every glass pane sings its own note. I’ll walk you through it, one step at a time.',[],true);
+    if(tut===0)return coach('Step 1 of 6','The Angel Machine is a music box with 8 steps. Each glass pane is one step: it always plays pane 1, then 2, 3, 4 along the top row, then 5 to 8 along the bottom, then loops. You don’t choose the order. You choose the note for each step, and the angel wakes when every step has the right one.',[$('.seq')],true);
     if(tut===1){sel=tutPane;drawPane(tutPane);return coach('Step 2 of 6',`Look at pane ${tutPane+1} (glowing below). The tiny golden dots on it are sand: they show the shape this pane wants. The close-up beside the relic title shows it bigger. Panes marked “sealed” already sing, so skip those.`,[k,$('.loupe')],true)}
     if(tut===2){if(sq>=0)tut=3;else return coach('Step 3 of 6',`Tap pane ${tutPane+1} to give it a note. White lines will appear on the glass.`,[k])}
     if(tut===3){if(sq===t){tut=4}else return coach('Step 4 of 6',sq<0?'It went silent again: the notes go round in a loop. Tap once more.':`Those white lines don’t sit on the sand yet. Tap pane ${tutPane+1} again to try the next note. When the lines land right on the dots, you’ve got it.`,[k,$('.loupe')])}
