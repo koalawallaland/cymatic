@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="A stained-glass relic on a junction box, sealed by the W4TCHERS. Match each pane's Chladni sand by ear to wake the angel."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="A stained-glass relic on a junction box, sealed by the W4TCHERS. Match each pane's Chladni sand by ear to wake the angel."><meta property="og:title" content="Angel Machine · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/angel-machine.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Angel Machine · Mall World</title>
-<meta name="claude:search" content="A 3D music puzzle shrine from the game Mall World: a stained-glass reliquary welded onto a galvanized junction box, on a chrome dais beside a fountain under a lilac night sky. Each of eight pixel-glass panes is a step in a loop; tap to change its note until its Chladni sand lines match, and the winged halo-eye wakes. Y3K chrome and holographic look, angelcore and hyperpop beats.">
+<meta name="claude:search" content="A 3D music puzzle shrine from the game Mall World: a stained-glass reliquary welded onto a galvanized junction box, on a chrome dais beside a fountain under a lilac night sky. Each of eight leaded stained-glass panes is a step in a loop; tap to change its note until its Chladni sand lines match, and the winged halo-eye wakes. Y3K chrome and holographic look, angelcore and hyperpop beats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=DotGothic16&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
@@ -67,7 +67,7 @@ a{color:var(--pink)}
 .keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}
 .key{border-radius:14px;border:0;background:#ffffff0a;cursor:pointer;display:grid;grid-template-rows:auto auto;padding:5px 5px 6px;gap:5px;position:relative;box-shadow:inset 0 0 0 1px #ffffff1c,0 6px 18px #0007;transition:transform .12s,box-shadow .2s}
 .key:hover{transform:translateY(-2px)}
-.key canvas{width:100%;aspect-ratio:36/50;max-height:76px;object-fit:cover;image-rendering:pixelated;border-radius:9px;display:block}
+.key canvas{width:100%;aspect-ratio:36/50;max-height:76px;object-fit:cover;border-radius:9px;display:block;box-shadow:inset 0 0 0 2px #2a2630}
 .key .lbl{display:flex;justify-content:space-between;align-items:baseline;padding-inline:3px;font-size:15px}
 .key .lbl small{font-size:12px;color:var(--dim)}
 .key.on{box-shadow:inset 0 0 0 2px #fff,0 0 22px #ffffff66}
@@ -150,21 +150,49 @@ const rnd=n=>Math.floor(Math.random()*n);
 let target=[],seq=Array(8).fill(-1),sand=[],step=-1,playing=false,timer=null,awake=false,drums=true,bpm=84,woken=0,relic=1;
 try{woken=+localStorage.getItem('angel-machine-woken')||0}catch(e){}
 
-/* pane pictures: one small pixel canvas per pane, used as the glass texture and on its key */
-const paneCanvas=Array.from({length:8},()=>{const c=document.createElement('canvas');c.width=RW;c.height=RH;return c});
+/* stained glass: each pane is hand-cut pieces (Voronoi cells) in leaded cames. Streaky cathedral glass with seeds,
+   darker where the glass meets the lead. The Chladni lines are light singing through the glass. */
+const GWp=180,GHp=250,SC=GWp/RW,PH=[262,330,162,212,30,280,318,48];
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hsl(h,s,l){h=(((h%360)+360)%360)/30;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
+function leaded(W,H,n,R,colorOf,border){
+  const S=[];const gx=Math.round(Math.sqrt(n*W/H)),gy=Math.ceil(n/gx);
+  for(let j=0;j<gy;j++)for(let k=0;k<gx;k++)S.push([(k+.15+R()*.7)*W/gx,(j+.15+R()*.7)*H/gy]);
+  const col=S.map((_,k)=>colorOf(R,k)),base=new Float32Array(W*H*3),edge=new Float32Array(W*H),ph=S.map(()=>R()*6.28);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d1=1e12,d2=1e12,a=0,b=0;
+    for(let k=0;k<S.length;k++){const dx=x+.5-S[k][0],dy=y+.5-S[k][1],d=dx*dx+dy*dy;if(d<d1){d2=d1;b=a;d1=d;a=k}else if(d<d2){d2=d;b=k}}
+    let e=(d2-d1)/(2*Math.hypot(S[b][0]-S[a][0],S[b][1]-S[a][1]));
+    e=Math.min(e,x+.5-border,y+.5-border,W-x-.5-border,H-y-.5-border);
+    const p=y*W+x,c=col[a],t=ph[a];
+    const streak=1+.11*Math.sin(x*.09*Math.cos(t)+y*.09*Math.sin(t)+Math.sin((x*Math.sin(t)-y*Math.cos(t))*.05+t)*2.4)+.05*Math.sin(y*.31+x*.07+t*3)+(R()-.5)*.07;
+    const dk=.5+.5*Math.min(1,Math.max(0,e-1.7)/10);
+    base[p*3]=c[0]*streak*dk;base[p*3+1]=c[1]*streak*dk;base[p*3+2]=c[2]*streak*dk;edge[p]=e}
+  for(let k=0;k<W*H/700;k++){const p=Math.floor(R()*W*H);if(edge[p]>3){base[p*3]+=.35;base[p*3+1]+=.35;base[p*3+2]+=.35}}
+  return{base,edge}}
+const glass=PH.map((h0,i)=>leaded(GWp,GHp,15,rng(i*977+13),(R,k)=>{const r=R();
+  if(r<.62)return hsl(h0+(R()-.5)*34,.5+R()*.35,.4+R()*.2);
+  if(r<.86)return hsl(PH[(i+3)%8]+(R()-.5)*24,.45+R()*.35,.38+R()*.18);
+  if(r<.93)return hsl(42+R()*12,.8,.56);
+  return hsl(h0,.28,.8)},4));
+const hiLines=NOTES.map(({m:[a,b]})=>{const A=new Float32Array(GWp*GHp),P=Math.PI;for(let y=0;y<GHp;y++)for(let x=0;x<GWp;x++){const u=(x+.5)/GWp,v=(y+.5)/GHp,f=Math.cos(a*P*u)*Math.cos(b*P*v)-Math.cos(b*P*u)*Math.cos(a*P*v),gu=-a*P*Math.sin(a*P*u)*Math.cos(b*P*v)+b*P*Math.sin(b*P*u)*Math.cos(a*P*v),gv=-b*P*Math.cos(a*P*u)*Math.sin(b*P*v)+a*P*Math.cos(b*P*u)*Math.sin(a*P*v),w=1-Math.abs(f)/(Math.hypot(gu,gv)+1e-6)/.011;A[y*GWp+x]=w>0?w*w*(3-2*w):0}return A});
+let grains=[];
+const paneCanvas=Array.from({length:8},()=>{const c=document.createElement('canvas');c.width=GWp;c.height=GHp;return c});
 const keysEl=$('#keys');
-keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><canvas width="${RW}" height="${RH}"></canvas><span class="lbl"><small>${i+1}</small><b>·</b></span></button>`).join('');
+keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><canvas width="72" height="100"></canvas><span class="lbl"><small>${i+1}</small><b>·</b></span></button>`).join('');
 const keys=[...keysEl.children],keyCtx=keys.map(k=>k.querySelector('canvas').getContext('2d'));
 $('#meter').innerHTML='<i></i>'.repeat(8);const meter=[...$('#meter').children];
 let onPaneDrawn=()=>{};
 
 function drawPane(i){
-  const c=paneCanvas[i].getContext('2d'),img=c.createImageData(RW,RH),d=img.data,[r,g,b]=HUES[i],lit=i===step,s=seq[i],hit=s===target[i],M=s>=0?masks[s]:null;
-  for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const k=y*RW+x,p=k*4,shade=.28+.12*Math.sin(x*.5+y*.3+i)+(lit?.25:0)+(awake?.1:0);
-    d[p]=r*shade;d[p+1]=g*shade;d[p+2]=b*shade;d[p+3]=255;
-    if(M&&M[k]){if(hit){d[p]=255;d[p+1]=236;d[p+2]=170}else{d[p]=255;d[p+1]=255;d[p+2]=255}}}
-  if(!(hit&&awake))for(const k of sand[i]||[]){if(M&&M[k]&&hit)continue;const p=k*4;d[p]=Math.min(255,d[p]+110);d[p+1]=Math.min(255,d[p+1]+95);d[p+2]=Math.min(255,d[p+2]+70)}
-  c.putImageData(img,0,0);keyCtx[i].drawImage(paneCanvas[i],0,0);
+  const G=glass[i],c=paneCanvas[i].getContext('2d'),img=c.createImageData(GWp,GHp),d=img.data,lit=i===step,s=seq[i],hit=s===target[i],L=s>=0?hiLines[s]:null,M=s>=0?masks[s]:null;
+  const sh=(lit?1.18:awake?.98:.8)*255,[lr,lg,lb]=hit?[255,224,140]:[255,250,255],lw=hit?.95:.78;
+  for(let p=0;p<GWp*GHp;p++){const o=p*4,e=G.edge[p];
+    if(e<1.7){const v=e<.6?96:e<1.1?62:40;d[o]=v;d[o+1]=v-6;d[o+2]=v+10;d[o+3]=255;continue}
+    let r=G.base[p*3]*sh,g=G.base[p*3+1]*sh,b=G.base[p*3+2]*sh;
+    if(L&&L[p]){const w=L[p]*lw;r+=(lr-r)*w;g+=(lg-g)*w;b+=(lb-b)*w}
+    d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
+  if(!(hit&&awake))for(const [x,y,k] of grains[i]||[]){if(M&&M[k]&&hit)continue;const p=y*GWp+x;if(G.edge[p]<1.7)continue;for(const q of [p,p+1]){const o=q*4;d[o]=d[o]*.25+255*.75;d[o+1]=d[o+1]*.25+238*.75;d[o+2]=d[o+2]*.25+205*.75}}
+  c.putImageData(img,0,0);keyCtx[i].drawImage(paneCanvas[i],0,0,72,100);
   keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].querySelector('b').textContent=s>=0?NOTES[s].n:'·';meter[i].classList.toggle('ok',hit);
   keys[i].setAttribute('aria-label',`Pane ${i+1}: ${s>=0?NOTES[s].n:'silent'}${hit?', resonating':''}`);
   onPaneDrawn(i,lit,hit);
@@ -174,6 +202,7 @@ function render(){for(let i=0;i<8;i++)drawPane(i);setCount();
   if(!awake&&seq.every((s,i)=>s===target[i]))wake()}
 function newRelic(){target=Array.from({length:8},()=>rnd(6));seq=Array(8).fill(-1);
   sand=target.map(t=>{const pts=[];masks[t].forEach((v,k)=>{if(v&&Math.random()<.5)pts.push(k)});return pts});
+  grains=sand.map(pts=>pts.flatMap(k=>{const x=k%RW,y=k/RW|0;return Array.from({length:3},()=>[Math.min(GWp-2,(x+Math.random())*SC|0),Math.min(GHp-1,(y+Math.random())*SC|0),k])}));
   setAwake(false);$('#title').textContent=`Relic ${relic} · asleep`;
   say('Faint sand sits on every pane. Tap a pane to change its note until its glowing lines land on the sand.',false);render()}
 const TX=['Power returns to the East Atrium. The escalators remember which way is up.','Fountain pumps online. The water is humming the loop you just played.','The W4TCHERS lost visual on Wing B for 4.44 seconds. That was you.','The food court neon flickers on in a pattern only GATE kids can read.','Through the glass, an old engineer’s voice: every plate has a song, so find its quiet lines.','A signal opens under the Dark Overpass. Bring a cyberdeck.'];
@@ -316,31 +345,51 @@ function buildMachine(T,RoundedBoxGeometry){
   /* the stained-glass reliquary */
   const PW=.3,PH=.42,G=.045,cols=4,rows=2,GW=cols*PW+(cols+1)*G,GH=rows*PH+(rows+1)*G,baseY=BH+.05;
   const back=new T.Mesh(new RoundedBoxGeometry(GW,GH,.16,3,.03),new T.MeshPhysicalMaterial({color:0x140f24,roughness:.4,clearcoat:.6}));back.position.set(0,baseY+GH/2,0);machine.add(back);
-  const paneMeshes=[],paneLights=[],paneTex=paneCanvas.map(c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;return t});
+  const paneMeshes=[],paneLights=[],paneTex=paneCanvas.map(c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t});
+  /* hammered-glass surface: a height field turned into a normal map, so the panes catch the room unevenly like real glass */
+  const glassNormal=(()=>{const N=256,hgt=new Float32Array(N*N),R=rng(77);const bl=Array.from({length:90},()=>[R()*N,R()*N,6+R()*22,R()-.5]);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=.15*Math.sin(x*.07+Math.sin(y*.05)*2)+.1*Math.sin(y*.11+x*.02);for(const [bx,by,br,bs] of bl){let dx=Math.abs(x-bx),dy=Math.abs(y-by);dx=Math.min(dx,N-dx);dy=Math.min(dy,N-dy);const q=(dx*dx+dy*dy)/(br*br);if(q<1)v+=bs*(1-q)*(1-q)}hgt[y*N+x]=v}const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),img=g.createImageData(N,N),d=img.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const H=(i,j)=>hgt[((j+N)%N)*N+((i+N)%N)],nx=(H(x-1,y)-H(x+1,y))*2.2,ny=(H(x,y-1)-H(x,y+1))*2.2,l=Math.hypot(nx,ny,1),o=(y*N+x)*4;d[o]=(nx/l*.5+.5)*255;d[o+1]=(ny/l*.5+.5)*255;d[o+2]=(1/l*.5+.5)*255;d[o+3]=255}g.putImageData(img,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t})();
   for(let i=0;i<8;i++){const c=i%cols,r=1-Math.floor(i/cols);
-    const m=new T.Mesh(new T.PlaneGeometry(PW,PH),new T.MeshPhysicalMaterial({map:paneTex[i],emissive:0xffffff,emissiveMap:paneTex[i],emissiveIntensity:.55,roughness:.1,clearcoat:1,clearcoatRoughness:.03}));
+    const m=new T.Mesh(new T.PlaneGeometry(PW,PH),new T.MeshPhysicalMaterial({map:paneTex[i],emissive:0xffffff,emissiveMap:paneTex[i],emissiveIntensity:.55,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.02,normalMap:glassNormal,normalScale:new T.Vector2(.55,.55),clearcoatNormalMap:glassNormal,clearcoatNormalScale:new T.Vector2(.8,.8)}));
     m.position.set(-GW/2+G+PW/2+c*(PW+G),baseY+G+PH/2+r*(PH+G),.085);m.userData.i=i;machine.add(m);paneMeshes.push(m);
     const l=new T.PointLight(new T.Color(...HUES[i].map(v=>v/255)),0,2.2,2);l.position.set(m.position.x,m.position.y,.5);machine.add(l);paneLights.push(l)}
-  const bar=(w,h,x,y)=>{const b=new T.Mesh(new RoundedBoxGeometry(w,h,.06,2,.012),chromeIri);b.position.set(x,y,.095);b.castShadow=true;machine.add(b)};
+  const leadMat=new T.MeshPhysicalMaterial({color:0x3a3542,metalness:.85,roughness:.42,clearcoat:.35});
+  const bar=(w,h,x,y)=>{const b=new T.Mesh(new RoundedBoxGeometry(w,h,.06,2,.016),leadMat);b.position.set(x,y,.095);b.castShadow=true;machine.add(b)};
   for(let c=0;c<=cols;c++)bar(G,GH,-GW/2+G/2+c*(PW+G),baseY+GH/2);
   for(let r=0;r<=rows;r++)bar(GW,G,0,baseY+G/2+r*(PH+G));
 
+  /* coloured light thrown through the glass onto the dais and floor */
+  const poolC=document.createElement('canvas');poolC.width=22;poolC.height=20;
+  const poolTex=new T.CanvasTexture(poolC);poolTex.colorSpace=T.SRGBColorSpace;
+  const poolMat=new T.MeshBasicMaterial({map:poolTex,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending});
+  const lightPool=new T.Mesh(new T.PlaneGeometry(2.3,2.6),poolMat);lightPool.rotation.x=-Math.PI/2;lightPool.position.set(0,.006,1.95);machine.add(lightPool);
+  function updatePool(){const g=poolC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,22,20);
+    for(let i=0;i<8;i++){const c=i%4,r=Math.floor(i/4);g.drawImage(paneCanvas[i],3+c*4,4+r*5.5,4,5.5)}
+    g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(11,8,1,11,9,12);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,22,20);poolTex.needsUpdate=true}
   /* arched crown with the winged eye */
   const crownH=.62,crownY=baseY+GH;
   const arch=new T.Shape();arch.moveTo(-GW/2,0);arch.lineTo(-GW/2,crownH*.35);arch.absarc(0,crownH*.35,GW/2,Math.PI,0,true);arch.lineTo(GW/2,0);arch.lineTo(-GW/2,0);
   const archFrame=new T.Mesh(new T.ExtrudeGeometry(arch,{depth:.16,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:5,curveSegments:48}),chromeIri);archFrame.position.set(0,crownY,-.08);archFrame.castShadow=true;machine.add(archFrame);
   const eyeCanvas=document.createElement('canvas');eyeCanvas.width=512;eyeCanvas.height=420;const eyeTex=new T.CanvasTexture(eyeCanvas);eyeTex.colorSpace=T.SRGBColorSpace;
-  function drawEye(open){const g=eyeCanvas.getContext('2d'),w=512,h=420;g.clearRect(0,0,w,h);
-    const gr=g.createRadialGradient(w/2,h*.85,10,w/2,h*.8,w*.7);gr.addColorStop(0,open?'#6a52a8':'#3a2d6b');gr.addColorStop(1,'#120c24');g.fillStyle=gr;g.fillRect(0,0,w,h);
-    g.globalAlpha=.5;for(let i=0;i<60;i++){g.fillStyle=i%3?'#ffd6ef':'#b9f7ff';g.fillRect(Math.random()*w,Math.random()*h*.7,2,2)}g.globalAlpha=1;
-    g.fillStyle='#f6f1ff';g.globalAlpha=.94;
-    const wing=(s)=>{g.save();g.translate(w/2,h*.62);g.scale(s,1);g.beginPath();g.moveTo(-70,0);g.bezierCurveTo(-130,-60,-190,-70,-240,-55);g.bezierCurveTo(-205,-40,-185,-25,-175,-12);g.bezierCurveTo(-205,-12,-225,0,-235,12);g.bezierCurveTo(-200,14,-175,22,-160,36);g.bezierCurveTo(-180,42,-190,52,-195,62);g.bezierCurveTo(-140,62,-100,40,-70,10);g.closePath();g.fill();g.restore()};
-    wing(1);wing(-1);g.globalAlpha=1;
-    if(open){g.fillStyle='#f6f1ff';g.beginPath();g.moveTo(w/2-90,h*.62);g.quadraticCurveTo(w/2,h*.62-90,w/2+90,h*.62);g.quadraticCurveTo(w/2,h*.62+78,w/2-90,h*.62);g.fill();
-      const ir=g.createRadialGradient(w/2-12,h*.6-14,4,w/2,h*.62,44);ir.addColorStop(0,'#ffd1ec');ir.addColorStop(.45,'#b9a6ff');ir.addColorStop(1,'#2c1f63');g.fillStyle=ir;g.beginPath();g.arc(w/2,h*.62,42,0,7);g.fill();
-      g.fillStyle='#140f27';g.beginPath();g.arc(w/2,h*.62,17,0,7);g.fill();g.fillStyle='#fff';g.beginPath();const sx=w/2+18,sy=h*.62-20;for(let k=0;k<8;k++){const a=k/8*6.28,r=k%2?4:12;g.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}g.fill()}
-    else{g.strokeStyle='#f6f1ff';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(w/2-88,h*.62);g.quadraticCurveTo(w/2,h*.62+52,w/2+88,h*.62);g.stroke()}
-    g.fillStyle='#ff8fc8';for(const dx of [-34,0,34]){g.beginPath();g.arc(w/2+dx,h*.88+(dx?0:6),6,0,7);g.fill()}
+  const eyeBg=document.createElement('canvas');eyeBg.width=512;eyeBg.height=420;
+  {const L=leaded(512,420,26,rng(4242),(R,k)=>{const r=R();return r<.55?hsl(250+(R()-.5)*40,.55,.3+R()*.14):r<.8?hsl(222+(R()-.5)*20,.6,.28+R()*.12):r<.92?hsl(320+(R()-.5)*20,.5,.45):hsl(44,.8,.55)},0);
+    const g=eyeBg.getContext('2d'),img=g.createImageData(512,420),d=img.data;
+    for(let p=0;p<512*420;p++){const o=p*4,e=L.edge[p];if(e<3.2){const v=e<1.1?96:e<2?60:40;d[o]=v;d[o+1]=v-6;d[o+2]=v+10}else{d[o]=L.base[p*3]*255;d[o+1]=L.base[p*3+1]*255;d[o+2]=L.base[p*3+2]*255}d[o+3]=255}
+    g.putImageData(img,0,0)}
+  function drawEye(open){const g=eyeCanvas.getContext('2d'),w=512,h=420,cy=h*.62;g.drawImage(eyeBg,0,0);
+    if(open){g.fillStyle='rgba(255,220,250,.16)';g.fillRect(0,0,w,h)}
+    const lead=(lw=8)=>{g.strokeStyle='#2b2733';g.lineWidth=lw;g.lineJoin='round';g.lineCap='round';g.stroke()};
+    const opal=(x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#fffaff');gr.addColorStop(.5,'#ecdfff');gr.addColorStop(1,'#d7f6ff');return gr};
+    const wing=(sx)=>{g.save();g.translate(w/2,cy);g.scale(sx,1);
+      g.beginPath();g.moveTo(-70,0);g.bezierCurveTo(-130,-60,-190,-70,-240,-55);g.bezierCurveTo(-205,-40,-185,-25,-175,-12);g.bezierCurveTo(-205,-12,-225,0,-235,12);g.bezierCurveTo(-200,14,-175,22,-160,36);g.bezierCurveTo(-180,42,-190,52,-195,62);g.bezierCurveTo(-140,62,-100,40,-70,10);g.closePath();
+      g.fillStyle=opal(-240,-60,-70,60);g.fill();lead(9);
+      g.beginPath();g.moveTo(-82,2);g.quadraticCurveTo(-140,-28,-178,-14);g.moveTo(-90,10);g.quadraticCurveTo(-140,14,-162,34);g.moveTo(-120,-34);g.lineTo(-150,-8);lead(6);g.restore()};
+    wing(1);wing(-1);
+    if(open){g.beginPath();g.moveTo(w/2-90,cy);g.quadraticCurveTo(w/2,cy-90,w/2+90,cy);g.quadraticCurveTo(w/2,cy+78,w/2-90,cy);g.closePath();g.fillStyle=opal(w/2-90,cy-40,w/2+90,cy+40);g.fill();lead(9);
+      const ir=g.createRadialGradient(w/2-12,cy-14,4,w/2,cy,44);ir.addColorStop(0,'#ffd1ec');ir.addColorStop(.45,'#b9a6ff');ir.addColorStop(1,'#3a2a8a');g.fillStyle=ir;g.beginPath();g.arc(w/2,cy,42,0,7);g.fill();lead(7);
+      g.fillStyle='#1a1430';g.beginPath();g.arc(w/2,cy,16,0,7);g.fill();lead(4);
+      g.fillStyle='#fff';g.beginPath();const sx=w/2+18,sy=cy-20;for(let k=0;k<8;k++){const a=k/8*6.28,r=k%2?4:12;g.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}g.fill()}
+    else{g.beginPath();g.moveTo(w/2-88,cy);g.quadraticCurveTo(w/2,cy+52,w/2+88,cy);g.strokeStyle='#2b2733';g.lineWidth=16;g.lineCap='round';g.stroke();g.strokeStyle='#f6f1ff';g.lineWidth=7;g.stroke()}
+    for(const dx of [-34,0,34]){g.beginPath();g.arc(w/2+dx,h*.88+(dx?0:6),9,0,7);g.fillStyle='#ff8fc8';g.fill();lead(4)}
     eyeTex.needsUpdate=true}
   drawEye(false);
   const eyeShape=new T.Shape();const ew=GW-.06,eh=crownH-.03;eyeShape.moveTo(-ew/2,0);eyeShape.lineTo(-ew/2,eh*.35);eyeShape.absarc(0,eh*.35,ew/2,Math.PI,0,true);eyeShape.lineTo(ew/2,0);eyeShape.closePath();
@@ -364,10 +413,11 @@ function buildMachine(T,RoundedBoxGeometry){
 
   /* hooks from the game logic */
   const flashUntil=new Array(8).fill(0);
-  onPaneDrawn=(i,lit,hit)=>{paneTex[i].needsUpdate=true;const m=paneMeshes[i].material;m.emissiveIntensity=lit?1.1:hit?(awake?.62:.6):.42;paneLights[i].intensity=lit?2.2:hit&&awake?1:0;const n=seq.filter((s,j)=>s===target[j]).length;knobLeds.forEach((r,k)=>r.material.color.setRGB(...(k<Math.round(n*6/8)?[1.6,1.4,.6]:[1.2,.3,.6])))};
+  let poolDirty=true;
+  onPaneDrawn=(i,lit,hit)=>{paneTex[i].needsUpdate=true;poolDirty=true;const m=paneMeshes[i].material;m.emissiveIntensity=lit?1.1:hit?(awake?.62:.6):.42;paneLights[i].intensity=lit?2.2:hit&&awake?1:0;const n=seq.filter((s,j)=>s===target[j]).length;knobLeds.forEach((r,k)=>r.material.color.setRGB(...(k<Math.round(n*6/8)?[1.6,1.4,.6]:[1.2,.3,.6])))};
   for(let i=0;i<8;i++)onPaneDrawn(i,false,seq[i]===target[i]);
   flash=i=>{flashUntil[i]=performance.now()+260};
-  onAwake=v=>{drawEye(v);lampMat.color.set(v?0x9dffc9:0x5a1630);if(v)lampMat.color.multiplyScalar(2);haloMat.emissiveIntensity=v?2.2:.3;halo2Mat.opacity=v?1:.55;plateMat.emissiveIntensity=v?.35:0;haloLight.intensity=v?3.5:0;eyeMesh.material.emissiveIntensity=v?.85:.5;
+  onAwake=v=>{drawEye(v);lampMat.color.set(v?0x9dffc9:0x5a1630);if(v)lampMat.color.multiplyScalar(2);haloMat.emissiveIntensity=v?2.2:.3;halo2Mat.opacity=v?1:.55;plateMat.emissiveIntensity=v?.35:0;poolMat.opacity=v?.5:.22;haloLight.intensity=v?3.5:0;eyeMesh.material.emissiveIntensity=v?.85:.5;
     water.material.emissiveIntensity=v?.7:.12;jet.material.opacity=v?.55:0;poolLight.intensity=v?6:2;daisRing.material.color.setRGB(...(v?[.8,2.6,2.2]:[2.4,.9,2]))};
   onAwake(awake);
 
@@ -391,6 +441,7 @@ function buildMachine(T,RoundedBoxGeometry){
     halo.position.y=halo2.position.y=haloY+(RM?0:Math.sin(now/900)*.025);
     if(!RM){halo.rotation.z+=dt*(awake?.8:.15);halo2.rotation.z-=dt*(awake?.5:.08);sweep.rotation.z=-now/2800;motes.rotation.y+=dt*.02;motes.material.opacity=.7+Math.sin(now/600)*.2;
       if(awake){jet.scale.y=1+Math.sin(now/120)*.04;water.material.emissiveIntensity=.6+Math.sin(now/400)*.12}}
+    if(poolDirty){poolDirty=false;updatePool()}
     for(let i=0;i<8;i++){const f=flashUntil[i]>now;paneMeshes[i].scale.setScalar(f&&!RM?1.06:1)}
     renderer.info.reset();if(composer)composer.render(dt);else renderer.render(scene,camera);diag()}
   requestAnimationFrame(frame);
