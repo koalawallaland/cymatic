@@ -81,20 +81,49 @@ a{color:var(--mint)}
 .verdict.pop .zh{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.55);opacity:0;filter:blur(6px)}}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none}
+.stagebox{position:relative}
+.inc{display:flex;gap:4px;justify-content:flex-end;margin-top:5px}
+.inc i{width:4px;height:18px;border-radius:2px;background:#ffffff1f;position:relative}
+.inc i.on{background:linear-gradient(#ffd9a0,#c9773a)}
+.inc i.on::before{content:"";position:absolute;left:-2px;top:-6px;width:8px;height:8px;border-radius:50%;background:radial-gradient(#fff6c8,#ff8a3c 55%,transparent 70%);animation:ember 1.4s ease-in-out infinite alternate}
+@keyframes ember{to{opacity:.55;transform:scale(.8)}}
+#incBox{margin-top:6px}
+.charge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:12px 16px 10px;border-radius:16px;text-align:center;font-size:13px;color:var(--dim);pointer-events:none;width:min(80%,300px)}
+.cb{position:relative;height:14px;border-radius:14px;background:linear-gradient(90deg,#ffffff14,#ffffff2a);margin-bottom:7px;overflow:hidden}
+.cb .zone{position:absolute;left:64%;width:20%;top:0;bottom:0;background:linear-gradient(90deg,#ffd77a,#ffeab0,#ffd77a);box-shadow:0 0 14px #ffd77a}
+.cb .needle{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff,0 0 20px #ff2e55;left:0}
+.result{position:absolute;left:50%;bottom:clamp(12px,3%,24px);transform:translateX(-50%);width:min(94%,460px);padding:20px 22px 16px;text-align:center;z-index:5;animation:rise .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{from{opacity:0;transform:translate(-50%,20px) scale(.92)}}
+.result .kick{margin:0;color:var(--dim);font-size:14px}
+.result h3{font-family:Michroma,system-ui,sans-serif;font-weight:400;font-size:clamp(20px,2.8vw,28px);margin:6px 0 8px}
+.result .cp{margin:0 0 8px;text-align:left}
+.result .part{margin:0 0 14px;color:var(--amber);font-weight:700}
+.result .part:empty{display:none}
+.result .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:48px;border-radius:999px;border:0;padding:0 20px;cursor:pointer;font-weight:700;background:linear-gradient(180deg,#ffffff1c,#ffffff08);box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff22}
+.btn.main{background:linear-gradient(180deg,#ff7d95,#ff2e55 48%,#b00c33);color:#fff;box-shadow:inset 0 1px 0 #ffd3dc,0 0 0 1px #ff9aae66,0 10px 30px #ff2e5566}
+.result.lose h3{background:linear-gradient(180deg,#fff,#ffd0a0 50%,#ff8a3c);-webkit-background-clip:text;background-clip:text}
 @media(max-width:600px){.hud{left:10px;right:10px;top:10px}.chip{padding:7px 10px}.chip b{font-size:13px}.verdict{bottom:10px;padding:10px 18px 12px}}
 </style>
 <main class="wrap">
-  <div class="stage" id="stage" tabindex="0" role="button" aria-label="The altar. Flick up, tap, or press Enter to throw the moon blocks.">
+  <div class="stagebox">
+  <div class="stage" id="stage" tabindex="0" role="button" aria-label="The altar. Hold, then release to throw the moon blocks. Enter or Space works too.">
     <div class="load" id="load">Lighting the lanterns…</div>
     <div class="hud">
       <div class="chip glass" id="fc"><span>Feed forecast</span><b>Standing by</b><span id="rec">Record 0 / 0</span></div>
-      <div class="chip glass" style="text-align:right"><span>Holy throws</span><div class="pips" id="pips"><i></i><i></i><i></i></div></div>
+      <div class="chip glass" style="text-align:right"><span>Holy throws</span><div class="pips" id="pips"><i></i><i></i><i></i></div><div id="incBox"><span>Incense</span><div class="inc" id="inc"></div></div></div>
     </div>
     <div class="verdict glass" id="vd" aria-live="polite">
       <div class="zh">擲筊</div>
       <div class="en">Ask, then throw.</div>
-      <div class="sub">Flick up on the altar, tap, or press Space.</div>
+      <div class="sub">Hold on the altar, release in the gold.</div>
     </div>
+    <div class="charge glass" id="charge" hidden><div class="cb"><i class="zone"></i><i class="needle" id="needle"></i></div><span>Release in the gold for a steady throw</span></div>
+  </div>
+  <div class="result glass" id="card" hidden aria-live="assertive">
+    <p class="kick" id="cardK"></p><h3 class="chrome" id="cardH"></h3><p class="cp" id="cardP"></p><p class="part" id="cardPart"></p>
+    <div class="row"><button type="button" class="btn main" id="cardA"></button><button type="button" class="btn" id="cardB"></button></div>
+  </div>
   </div>
 
 <style>
@@ -111,18 +140,18 @@ a{color:var(--mint)}
 </style>
 <form class="ask glass" id="ask">
   <label>Your question<input id="q" maxlength="140" autocomplete="off" placeholder="Should I restore power to the food court first?"></label>
-  <label>Channel
+  <label>Who to reach
     <select id="ch">
-      <option>The Mall itself</option>
-      <option>Nikola Tesla · power</option>
-      <option>Hedy Lamarr · signals</option>
-      <option>Ada Lovelace · engines</option>
-      <option>Grace Hopper · code</option>
-      <option>Your ancestors</option>
+      <option value="mall">The Mall itself</option>
+      <option value="tesla">Nikola Tesla · power</option>
+      <option value="lamarr">Hedy Lamarr · signals</option>
+      <option value="lovelace">Ada Lovelace · engines</option>
+      <option value="hopper">Grace Hopper · code</option>
+      <option value="free">Your ancestors · just ask</option>
     </select>
   </label>
   <button type="button" id="snd" aria-pressed="true">Sound on</button>
-  <button type="submit" id="go">Throw the blocks</button>
+  <button type="submit" id="go">Quick throw</button>
 </form>
 </main>
 
@@ -149,6 +178,25 @@ a{color:var(--mint)}
 #clr{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;padding:8px 0 0;font-size:14px;min-height:44px}
 @media(max-width:760px){.low{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.txs{padding-top:22px}
+.txs>h2{font-size:18px;margin-bottom:4px}
+.txs>p{margin:0 0 14px;color:var(--dim)}
+.txg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tx{padding:16px;display:grid;gap:6px;align-content:start}
+.tx b{font-family:Michroma,system-ui,sans-serif;font-weight:400;font-size:14px}
+.tx .pt{color:var(--amber);font-size:14px;font-weight:700}
+.tx p{margin:0;font-size:14px;color:var(--dim)}
+.tx.off{opacity:.6}
+.tx.off b::after{content:" · not reached"}
+@media(max-width:1000px){.txg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.txg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap txs">
+  <h2 class="chrome">Transmissions received <span id="txN"></span></h2>
+  <p>Reach someone with three holy throws before your six sticks of incense burn out. Each one sends a real piece of what they made, and a part for your cyberdeck. A laughing throw keeps the line; a no drops it to zero. A steady throw burns no incense.</p>
+  <div class="txg" id="txg"></div>
+</section>
 <section class="wrap low">
   <div class="card glass">
     <h2 class="chrome">Tonight's relay log</h2>
@@ -158,7 +206,7 @@ a{color:var(--mint)}
   <div class="card glass">
     <h2 class="chrome">How the blocks read</h2>
     <ul class="read">
-      <li><span class="pair"><i class="m flat"></i><i class="m round"></i></span><span><b>聖筊</b>One flat, one round: yes. Three in a row on the same question confirms it.</span></li>
+      <li><span class="pair"><i class="m flat"></i><i class="m round"></i></span><span><b>聖筊</b>One flat, one round: yes. Three in a row confirms it and opens the line.</span></li>
       <li><span class="pair"><i class="m flat"></i><i class="m flat"></i></span><span><b>笑筊</b>Both flat: they're laughing. Ask plainer, or you already know.</span></li>
       <li><span class="pair"><i class="m round"></i><i class="m round"></i></span><span><b>陰筊</b>Both round: no. Not this way.</span></li>
     </ul>
@@ -173,6 +221,33 @@ const stage=$('#stage');
 const NAMES={sheng:'聖筊',xiao:'笑筊',yin:'陰筊'};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let busy=false,pending=null,streak=0,lastQ=null,hits=0,total=0,sound=true;
+/* the séance game: reach each engineer with three holy throws before six sticks of incense burn out */
+const CONTACTS={
+  mall:{name:'The Mall itself',part:'Service-tunnel map, Wing B',tx:'The floor plan breathes through the dead speakers: under Wing B a service tunnel runs from the fountain pump room to the Dark Overpass. It was never on the public directory.'},
+  tesla:{name:'Nikola Tesla',part:'Induction coil',tx:'US Patent 381,968 (1888), his AC induction motor. Two currents out of step make a magnetic field that turns, and the rotor follows it with no brushes touching. Wind a coil like that and the dead escalators can turn again.'},
+  lamarr:{name:'Hedy Lamarr',part:'Frequency-hopping card',tx:'US Patent 2,292,387 (1942), with composer George Antheil: a radio link that hops among 88 frequencies in step, kept in sync by matching paper rolls, so it can’t be jammed. The W4TCHERS can’t follow a signal that never stays put.'},
+  lovelace:{name:'Ada Lovelace',part:'Note G',tx:'Note G (1843), from her notes on Babbage’s Analytical Engine: a step-by-step method for the engine to work out Bernoulli numbers, often called the first published computer program. Every cyberdeck still runs on her idea that a machine can follow a plan.'},
+  hopper:{name:'Grace Hopper',part:'A-0 compiler tape',tx:'A-0 (1952), one of the first compilers: you write in symbols and the machine writes its own code. In 1947 her Harvard Mark II team taped a moth into the logbook as the “first actual case of bug being found.”'}};
+const ORDER=['mall','tesla','lamarr','lovelace','hopper'],INC=6;
+let got={};try{got=JSON.parse(localStorage.getItem('moon-relay-contacts')||'{}')||{}}catch(e){got={}}
+const saveGot=()=>{try{localStorage.setItem('moon-relay-contacts',JSON.stringify(got))}catch(e){}};
+let incense=INC,seance=null,forced=null;
+const chId=()=>$('#ch').value,cname=id=>CONTACTS[id]?.name||'Your ancestors';
+function renderInc(){$('#inc').innerHTML=Array.from({length:INC},(_,i)=>`<i class="${i<incense?'on':''}"></i>`).join('');$('#incBox').hidden=chId()==='free'}
+function renderTx(){$('#txN').textContent=`${ORDER.filter(k=>got[k]).length} / 5`;
+  $('#txg').innerHTML=ORDER.map(k=>{const c=CONTACTS[k];return got[k]?`<div class="tx glass"><b>${c.name}</b><span class="pt">${c.part}</span><p>${c.tx}</p></div>`:`<div class="tx glass off"><b>${c.name}</b><p>Three holy throws before the incense burns out.</p></div>`}).join('')}
+function showCard(kind,id){const c=$('#card'),C=CONTACTS[id];c.hidden=false;c.classList.toggle('lose',kind==='lose');
+  if(kind==='win'){const nxt=ORDER.find(k=>!got[k]);
+    $('#cardK').textContent=`Line open · ${incense} incense left`;$('#cardH').textContent=`${C.name} answers`;$('#cardP').textContent=C.tx;$('#cardPart').textContent=`Part received: ${C.part}`;
+    $('#cardA').textContent=nxt?`Reach ${CONTACTS[nxt].name}`:'All five reached';$('#cardA').dataset.next=nxt||'';$('#cardB').textContent='Close'}
+  else{$('#cardK').textContent=`The line to ${cname(id)} closes`;$('#cardH').textContent='The incense is out';$('#cardP').textContent='Throw again to light six new sticks. Hold on the altar and let go when the needle is in the gold: a steady throw burns nothing.';$('#cardPart').textContent='';
+    $('#cardA').textContent='Light new incense';$('#cardA').dataset.next=id;$('#cardB').textContent='Close'}
+  $('#cardA').focus({preventScroll:true})}
+const hideCard=()=>{$('#card').hidden=true};
+$('#cardA').onclick=()=>{const n=$('#cardA').dataset.next;if(n){$('#ch').value=n;seance=null;incense=INC;streak=0;renderInc();document.querySelectorAll('#pips i').forEach(p=>p.classList.remove('on'));setVerdict('擲筊',`Reach ${cname(n)}.`,'Hold on the altar, release in the gold.',false)}hideCard();stage.focus({preventScroll:true})};
+$('#cardB').onclick=hideCard;
+$('#ch').onchange=()=>{seance=null;incense=INC;streak=0;renderInc();document.querySelectorAll('#pips i').forEach(p=>p.classList.remove('on'));hideCard();
+  setVerdict('擲筊',chId()==='free'?'Ask your ancestors anything.':`Reach ${cname(chId())}.`,chId()==='free'?'No incense needed. Three in a row confirms.':(got[chId()]?'Already reached. Reach them again for the record.':'Three holy throws before six sticks burn out.'),false)};
 
 /* ---------- audio ---------- */
 let ac=null;
@@ -185,27 +260,39 @@ function ping(){if(!ac||!sound)return;const t=ac.currentTime;[[1760,0,.2],[2637,
 function setVerdict(zh,en,sub,pop){const v=$('#vd');v.classList.remove('pop');v.querySelector('.zh').textContent=zh||' ';v.querySelector('.en').textContent=en;v.querySelector('.sub').textContent=sub||' ';if(pop){void v.offsetWidth;v.classList.add('pop')}}
 function forecast(){const r=Math.random(),k=r<.4?'sheng':r<.7?'yin':'xiao';return{k,conf:(97+Math.random()*2.9).toFixed(1)}}
 function startRound(){
-  const q=$('#q').value.trim(),ch=$('#ch').value;
-  if(q!==lastQ||streak>=3){streak=0;lastQ=q}
+  const q=$('#q').value.trim(),ch=$('#ch').value;hideCard();
+  if(ch==='free'){if(q!==lastQ||streak>=3){streak=0;lastQ=q}}
+  else if(seance!==ch){seance=ch;incense=INC;streak=0;renderInc()}
   const fc=forecast();
   $('#fc').innerHTML='<span>Feed forecast</span><b></b><span>Watching the throw…</span>';
   $('#fc b').textContent=`${NAMES[fc.k]} · ${fc.conf}% sure`;
-  pending={q,ch,fc,faces:[null,null]};
+  pending={q,ch,fc,faces:[null,null],steady:false};
 }
 function resolve(){
-  const{faces,q,ch,fc}=pending;pending=null;busy=false;$('#go').disabled=false;
-  const n=faces[0]+faces[1],res=n===1?'sheng':n===2?'xiao':'yin';
-  streak=res==='sheng'?streak+1:0;total++;const hit=fc.k===res;if(hit)hits++;
+  const{q,ch,fc,steady}=pending;let{faces}=pending;if(forced){faces=forced;forced=null}pending=null;busy=false;$('#go').disabled=false;
+  const n=faces[0]+faces[1],res=n===1?'sheng':n===2?'xiao':'yin',free=ch==='free';
+  if(free)streak=res==='sheng'?streak+1:0;else{streak=res==='sheng'?streak+1:res==='xiao'?streak:0;if(!steady)incense=Math.max(0,incense-1);renderInc()}
+  total++;const hit=fc.k===res;if(hit)hits++;
   ping();world3d?.celebrate(res);
   document.querySelectorAll('#pips i').forEach((p,i)=>p.classList.toggle('on',i<streak));
   $('#fc').innerHTML='<span>Feed forecast</span><b></b><span id="rec"></span>';
   $('#fc b').innerHTML=hit?'<span class="ok">Matched, by luck</span>':'<span class="no">Prediction failed</span>';
   $('#rec').textContent=`Record ${hits} / ${total}`;
-  const copy={sheng:['Yes. The line is open.',streak>=3?'Three in a row. The answer stands.':`Holy throw ${streak} of 3. Throw again to confirm.`],
+  const left=free?'':` ${incense} incense left.`,st=steady?' Steady hands: no incense burned.':'';
+  const copy=free?{sheng:['Yes. The line is open.',streak>=3?'Three in a row. The answer stands.':`Holy throw ${streak} of 3. Throw again to confirm.`],
     xiao:['They’re laughing.','Ask it plainer, or you already know.'],
-    yin:['No.','Not this way. Rethink it, then ask again.']}[res];
+    yin:['No.','Not this way. Rethink it, then ask again.']}[res]
+   :{sheng:[streak>=3?`${cname(ch)} answers.`:`Holy throw ${streak} of 3.`,(streak>=3?'The line is open.':`${cname(ch)} is listening.`)+st+(streak>=3?'':left)],
+    xiao:['They’re laughing.','The line holds at '+streak+'. Throw again.'+st+left],
+    yin:['No.','The line drops back to zero.'+st+left]}[res];
   setVerdict(NAMES[res],copy[0],copy[1],true);
-  log.unshift({t:Date.now(),q:q||'(silent question)',ch,res,c:res==='sheng'&&streak>=3,air:airpod.linked});log.length=Math.min(log.length,30);save();renderLog();
+  if(!free){
+    if(streak>=3){const first=!got[ch];got[ch]=Math.max(got[ch]||0,incense+1);saveGot();renderTx();world3d?.celebrate('sheng');world3d?.celebrate('sheng');
+      if(ac&&sound){const t=ac.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,j)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+j*.12);g.gain.linearRampToValueAtTime(.12,t+j*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+j*.12+1.4);o.connect(g).connect(ac.destination);o.start(t+j*.12);o.stop(t+j*.12+1.5)})}
+      showCard('win',ch);seance=null}
+    else if(incense<=0){if(ac&&sound){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(110,t+.8);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.95)}
+      showCard('lose',ch);seance=null}}
+  log.unshift({t:Date.now(),q:q||'(silent question)',ch:cname(ch),res,c:streak>=3,air:airpod.linked});log.length=Math.min(log.length,30);save();renderLog();
   if(airpod.linked)airpod.next=0;
 }
 let log=[];try{log=JSON.parse(localStorage.getItem('crynet-moonblocks')||'[]')}catch(e){log=[]}
@@ -222,7 +309,7 @@ $('#snd').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'Sound on':
 /* ---------- AirPod bridge (driven by the Moon Relay iOS app) ---------- */
 const airpod={linked:false,next:0,att:null,holding:false};
 function setLink(on,msg){airpod.linked=on;const l=$('#link');l.classList.toggle('on',on);l.querySelector('span').textContent=msg||(on?'AirPod linked':'No AirPod: blocks fall by real physics');
-  $('#go').textContent=on?'Start a question':'Throw the blocks';
+  $('#go').textContent=on?'Start a question':'Quick throw';
   if(on&&!busy)setVerdict('擲筊','Throw your AirPod.','Block 1 of 2. It lands as your AirPod lands.',false)}
 window.MoonRelay={
   linked(on,msg){setLink(!!on,msg)},
@@ -242,21 +329,28 @@ if(new URLSearchParams(location.search).has('airpod'))setLink(true,'Waiting for 
 
 /* ---------- input ---------- */
 let world3d=null;
-function throwBlocks(power=.6,dir=0){
+function throwBlocks(power=.6,dir=0,steady=false){
   audio();
   if(airpod.linked){if(!busy){busy=true;startRound();setVerdict('擲筊','Throw your AirPod.','Block 1 of 2. It lands as your AirPod lands.',false)}return}
   if(busy||!world3d)return;busy=true;$('#go').disabled=true;
-  startRound();setVerdict('','The blocks are in the air.','',false);
+  startRound();pending.steady=steady;setVerdict('',steady?'Steady hands.':'The blocks are in the air.',steady?'A clean throw burns no incense.':'',false);
   world3d.throwBoth(power,dir,faces=>{pending.faces=faces;resolve()});
 }
 $('#ask').addEventListener('submit',e=>{e.preventDefault();throwBlocks(.5+Math.random()*.4,0)});
-let down=null;
-stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointerup',e=>{if(!down)return;const dy=down.y-e.clientY,dx=e.clientX-down.x,dt=Math.max(16,performance.now()-down.t);down=null;
-  throwBlocks(dy>20?Math.min(1,dy/dt/1.6):.5,Math.max(-1,Math.min(1,dx/Math.max(1,stage.clientWidth))))});
-stage.addEventListener('pointercancel',()=>down=null);
-stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();throwBlocks(.6,0)}});
-addEventListener('keydown',e=>{const t=document.activeElement.tagName;if(e.code==='Space'&&!['INPUT','SELECT','BUTTON'].includes(t)){e.preventDefault();throwBlocks(.6,0)}});
+/* hold to swing the needle, let go in the gold for a steady throw */
+let charging=null,down=null;
+const chargeVal=()=>{const t=(performance.now()-charging.t0)/1050%2;return t<1?t:2-t};
+function chargeLoop(){if(!charging)return;$('#needle').style.left=(chargeVal()*100)+'%';requestAnimationFrame(chargeLoop)}
+function startCharge(){if(charging||busy||airpod.linked||!world3d)return false;audio();charging={t0:performance.now()};$('#charge').hidden=false;requestAnimationFrame(chargeLoop);return true}
+function release(dir=0){if(!charging)return;const v=chargeVal();charging=null;$('#charge').hidden=true;throwBlocks(.35+v*.65,dir,v>=.64&&v<=.84)}
+stage.addEventListener('pointerdown',e=>{if(airpod.linked){throwBlocks();return}if(startCharge()){down={x:e.clientX};stage.setPointerCapture(e.pointerId)}});
+stage.addEventListener('pointerup',e=>{const dx=down?e.clientX-down.x:0;down=null;release(Math.max(-1,Math.min(1,dx/Math.max(1,stage.clientWidth))))});
+stage.addEventListener('pointercancel',()=>{down=null;charging=null;$('#charge').hidden=true});
+const holdKey=e=>(e.key==='Enter'||e.key===' ')&&!['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName);
+addEventListener('keydown',e=>{if(!holdKey(e))return;e.preventDefault();if(!e.repeat)startCharge()});
+addEventListener('keyup',e=>{if(!holdKey(e))return;e.preventDefault();release(0)});
+renderInc();renderTx();
+if(new URLSearchParams(location.search).has('test')){window.__moon=()=>({incense,streak,seance,busy,got:{...got},card:!$('#card').hidden});window.__moonForce=f=>{forced=f};window.__moonRelease=v=>{charging={t0:performance.now()-v*1050};release(0)}}   // test hooks for the headless playtest
 
 try{
   const T=await import('three');

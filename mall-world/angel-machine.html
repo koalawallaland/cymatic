@@ -64,6 +64,22 @@ a{color:var(--pink)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none;padding:20px;text-align:center}
 .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:max-content;max-width:92%;text-align:center;font-size:14px;color:var(--ink);pointer-events:none;padding:8px 16px;border-radius:999px}
+.stagebox{position:relative}
+.stage.alarm::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 90px 20px #ff2e55;animation:alarm 1.2s ease-out forwards}
+@keyframes alarm{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.result{position:absolute;left:50%;bottom:clamp(12px,3%,24px);transform:translateX(-50%);width:min(92%,420px);padding:22px 22px 18px;text-align:center;z-index:5;animation:rise .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{from{opacity:0;transform:translate(-50%,20px) scale(.92)}}
+.result .kick{margin:0;color:var(--dim);font-size:14px}
+.result h3{font-family:Michroma,system-ui,sans-serif;font-weight:400;font-size:clamp(22px,3vw,30px);margin:6px 0 4px}
+.result .stars{font-size:36px;letter-spacing:6px;margin:4px 0;color:var(--gold);text-shadow:0 0 18px #ffe9a8aa}
+.result .stars i{font-style:normal;color:#ffffff2a;text-shadow:none}
+.result .cp{margin:6px 0 14px;color:var(--ink)}
+.result .row{justify-content:center}
+.result.lose h3{background:linear-gradient(180deg,#fff,#ffb3c4 50%,#ff5a7a);-webkit-background-clip:text;background-clip:text}
+.key.lock{opacity:.55;cursor:not-allowed}
+.key.lock .lbl small::after{content:" · sealed"}
+.key.pop{animation:kp .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes kp{40%{transform:scale(1.12)}}
 .keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}
 .key{border-radius:14px;border:0;background:#ffffff0a;cursor:pointer;display:grid;grid-template-rows:auto auto;padding:5px 5px 6px;gap:5px;position:relative;box-shadow:inset 0 0 0 1px #ffffff1c,0 6px 18px #0007;transition:transform .12s,box-shadow .2s}
 .key:hover{transform:translateY(-2px)}
@@ -73,14 +89,24 @@ a{color:var(--pink)}
 .key.on{box-shadow:inset 0 0 0 2px #fff,0 0 22px #ffffff66}
 .key.ok{box-shadow:inset 0 0 0 1.5px var(--gold),0 0 18px #ffe9a855;background:linear-gradient(#ffe9a81c,#ffffff05)}
 .key.ok .lbl b{color:var(--gold)}
+.key.bad{box-shadow:inset 0 0 0 1.5px #ff5a7a,0 0 16px #ff2e5555}.key.bad .lbl b{color:#ff8ea4}
 @media(max-width:560px){.keys{grid-template-columns:repeat(4,minmax(0,1fr))}.key canvas{max-height:64px}}
 @media(max-width:860px){.stagewrap{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(400px,62vh,580px)}}
 </style>
 <main class="wrap stagewrap">
   <div>
+    <div class="stagebox">
     <div class="stage" id="stage" aria-label="The Angel Machine. Tap a glass pane to change its note.">
       <div class="load" id="load">Warming the glass…</div>
       <div class="hint px glass" id="hint">Tap a pane to change its note · drag to turn the machine</div>
+    </div>
+    <div class="result glass" id="card" hidden aria-live="assertive">
+      <p class="px kick" id="cardK"></p>
+      <h3 class="chrome" id="cardH"></h3>
+      <p class="stars" id="cardS" aria-hidden="true"></p>
+      <p class="cp" id="cardP"></p>
+      <div class="row"><button class="btn main" id="cardA"></button><button class="btn" id="cardB"></button></div>
+    </div>
     </div>
     <div class="keys px" id="keys" aria-label="Pane notes"></div>
   </div>
@@ -104,25 +130,43 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-9px;background:radial-gradient(circle at 35% 30%,#fff,#e1d8ff 55%,#8d85b5);box-shadow:0 0 14px #ff8fc8,0 2px 6px #0008}
 input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--pink),var(--lilac),var(--mint))}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e1d8ff 55%,#8d85b5);box-shadow:0 0 14px #ff8fc8}
+.loupe{float:right;width:min(30%,112px);margin:0 0 8px 14px;text-align:center}
+.loupe canvas{width:100%;aspect-ratio:36/50;border-radius:12px;display:block;box-shadow:0 0 0 2px #2a2630,0 0 0 3px #ffffff22,0 8px 24px #0008}
+.loupe figcaption{font-size:13px;color:var(--dim);margin-top:4px}
+.attn{clear:both;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--dim)}
+.attn .bar{height:8px;border-radius:8px;background:#ffffff14;overflow:hidden}
+.attn .bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#c2b0ff,#ff8fc8);transition:width .25s,background .25s}
+.attn.hot .bar i{background:linear-gradient(90deg,#ff8fc8,#ff2e55);box-shadow:0 0 12px #ff2e55;animation:hot .8s ease-in-out infinite alternate}
+.attn.hot{color:#ffb3c4}
+@keyframes hot{to{filter:brightness(1.5)}}
+.map{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.relic{min-height:54px;border-radius:12px;border:0;background:#ffffff0c;box-shadow:inset 0 0 0 1px #ffffff1f;display:grid;place-items:center;align-content:center;gap:1px;font:15px DotGothic16,system-ui,sans-serif;cursor:pointer;padding:4px 0}
+.relic small{font-size:11px;letter-spacing:1px;color:var(--gold);min-height:1.2em}
+.relic.cur{box-shadow:inset 0 0 0 2px var(--pink),0 0 16px #ff8fc855;background:#ff8fc81a}
+.relic:disabled{opacity:.35;cursor:not-allowed}
 .count{font-size:14px;color:var(--dim);margin:0;display:flex;align-items:center;gap:8px}
 .count b{font-size:22px;color:var(--ink);font-weight:400}
 </style>
   <div class="console glass">
     <div class="status" aria-live="polite">
+      <figure class="loupe"><canvas id="loupe" width="180" height="250"></canvas><figcaption class="px" id="loupeL">Pane 1</figcaption></figure>
       <h2 id="title" class="chrome">Relic 1 · asleep</h2>
       <p class="msg" id="msg">Faint sand sits on every pane. Tap a pane to change its note until its glowing lines land on the sand.</p>
       <div class="meter" id="meter" aria-hidden="true"></div>
+      <div class="attn" id="attn"><span>W4TCHERS attention</span><div class="bar"><i id="attnI"></i></div><span id="attnT" class="px">0 / 0</span></div>
     </div>
+    <div class="map" id="map" aria-label="Relics"></div>
     <div class="row">
-      <button class="btn main" id="play" aria-pressed="false">Play loop</button>
+      <button class="btn main" id="ring">Ring the glass</button>
+      <button class="btn" id="play" aria-pressed="false">Play loop</button>
       <button class="btn" id="hear">Listen to the sand</button>
       <button class="btn" id="drums" aria-pressed="true">Drums on</button>
     </div>
     <div class="row">
       <label class="tempo"><span id="bpmL">Tempo 84 · angelcore</span><input id="bpm" type="range" min="70" max="170" value="84"></label>
-      <button class="btn" id="next">New relic</button>
+      <button class="btn" id="next">New pattern</button>
     </div>
-    <p class="count px" id="count">Angels woken <b>0</b></p>
+    <p class="count px" id="count">Angels woken <b>0</b> · stars <b id="starsT">0</b>/24</p>
   </div>
 </main>
 
@@ -135,7 +179,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </style>
 <section class="wrap how">
   <div class="glass"><h2 class="chrome">Why the sand</h2><p>Ring a flat plate at one of its resonant frequencies and sand on it slides off the shaking parts and piles up on the still lines. Those are Chladni figures. Higher modes draw more lines, so higher notes here draw busier panes.</p></div>
-  <div class="glass"><h2 class="chrome">How to wake it</h2><p>Each pane is one step of an eight-step loop. Tap a pane, or its key under the machine, to cycle its note. When a pane's lines sit on its sand, it resonates. Get all eight and the halo-eye opens. Stuck? Listen to the sand and match by ear.</p></div>
+  <div class="glass"><h2 class="chrome">How to play</h2><p>Each pane is one step of an eight-step loop. Tap a pane, or its key under the machine, to cycle its note; its lines glow white. Tune each one until its lines sit on its sand, then ring the glass: true panes turn gold, wrong ones buzz red. Each ring costs 3 attention and listening costs 2; reach the limit and the relic reseals. One ring and no listening earns three stars, and every relic woken opens the next.</p></div>
   <div class="glass"><h2 class="chrome">What's simplified</h2><p>The figures come from the square-plate formula, cos(nπx)cos(mπy) − cos(mπx)cos(nπy). Pairing each pentatonic note with one mode is a game rule, not physics: a real plate's notes depend on its size and metal.</p></div>
 </section>
 
@@ -174,47 +218,99 @@ const glass=PH.map((h0,i)=>leaded(GWp,GHp,15,rng(i*977+13),(R,k)=>{const r=R();
   if(r<.86)return hsl(PH[(i+3)%8]+(R()-.5)*24,.45+R()*.35,.38+R()*.18);
   if(r<.93)return hsl(42+R()*12,.8,.56);
   return hsl(h0,.28,.8)},4));
-const hiLines=NOTES.map(({m:[a,b]})=>{const A=new Float32Array(GWp*GHp),P=Math.PI;for(let y=0;y<GHp;y++)for(let x=0;x<GWp;x++){const u=(x+.5)/GWp,v=(y+.5)/GHp,f=Math.cos(a*P*u)*Math.cos(b*P*v)-Math.cos(b*P*u)*Math.cos(a*P*v),gu=-a*P*Math.sin(a*P*u)*Math.cos(b*P*v)+b*P*Math.sin(b*P*u)*Math.cos(a*P*v),gv=-b*P*Math.cos(a*P*u)*Math.sin(b*P*v)+a*P*Math.cos(b*P*u)*Math.sin(a*P*v),w=1-Math.abs(f)/(Math.hypot(gu,gv)+1e-6)/.011;A[y*GWp+x]=w>0?w*w*(3-2*w):0}return A});
+const hiLines=NOTES.map(({m:[a,b]})=>{const A=new Float32Array(GWp*GHp),P=Math.PI;for(let y=0;y<GHp;y++)for(let x=0;x<GWp;x++){const u=(x+.5)/GWp,v=(y+.5)/GHp,f=Math.cos(a*P*u)*Math.cos(b*P*v)-Math.cos(b*P*u)*Math.cos(a*P*v),gu=-a*P*Math.sin(a*P*u)*Math.cos(b*P*v)+b*P*Math.sin(b*P*u)*Math.cos(a*P*v),gv=-b*P*Math.cos(a*P*u)*Math.sin(b*P*v)+a*P*Math.cos(b*P*u)*Math.sin(a*P*v),w=1-Math.abs(f)/(Math.hypot(gu,gv)+1e-6)/.019;A[y*GWp+x]=w>0?w*w*(3-2*w):0}return A});
 let grains=[];
 const paneCanvas=Array.from({length:8},()=>{const c=document.createElement('canvas');c.width=GWp;c.height=GHp;return c});
 const keysEl=$('#keys');
 keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><canvas width="72" height="100"></canvas><span class="lbl"><small>${i+1}</small><b>·</b></span></button>`).join('');
 const keys=[...keysEl.children],keyCtx=keys.map(k=>k.querySelector('canvas').getContext('2d'));
 $('#meter').innerHTML='<i></i>'.repeat(8);const meter=[...$('#meter').children];
-let onPaneDrawn=()=>{};
+let onPaneDrawn=()=>{},sel=0;
 
 function drawPane(i){
-  const G=glass[i],c=paneCanvas[i].getContext('2d'),img=c.createImageData(GWp,GHp),d=img.data,lit=i===step,s=seq[i],hit=s===target[i],L=s>=0?hiLines[s]:null,M=s>=0?masks[s]:null;
-  const sh=(lit?1.18:awake?.98:.8)*255,[lr,lg,lb]=hit?[255,224,140]:[255,250,255],lw=hit?.95:.78;
+  const G=glass[i],c=paneCanvas[i].getContext('2d'),img=c.createImageData(GWp,GHp),d=img.data,lit=i===step,s=seq[i],hit=locked[i]||rev[i]==='ok'||(awake&&s===target[i]),bad=rev[i]==='bad',L=s>=0?hiLines[s]:null,M=s>=0?masks[s]:null;
+  const sh=(lit?1.18:awake?.98:s>=0&&!hit?.5:.8)*255,[lr,lg,lb]=hit?[255,224,140]:bad?[255,90,120]:[255,250,255],lw=hit?.95:.78;
   for(let p=0;p<GWp*GHp;p++){const o=p*4,e=G.edge[p];
     if(e<1.7){const v=e<.6?96:e<1.1?62:40;d[o]=v;d[o+1]=v-6;d[o+2]=v+10;d[o+3]=255;continue}
     let r=G.base[p*3]*sh,g=G.base[p*3+1]*sh,b=G.base[p*3+2]*sh;
-    if(L&&L[p]){const w=L[p]*lw;r+=(lr-r)*w;g+=(lg-g)*w;b+=(lb-b)*w}
+    if(L&&L[p]){const w=Math.min(1,L[p]*lw*1.15);r+=(lr-r)*w;g+=(lg-g)*w;b+=(lb-b)*w}
     d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
-  if(!(hit&&awake))for(const [x,y,k] of grains[i]||[]){if(M&&M[k]&&hit)continue;const p=y*GWp+x;if(G.edge[p]<1.7)continue;for(const q of [p,p+1]){const o=q*4;d[o]=d[o]*.25+255*.75;d[o+1]=d[o+1]*.25+238*.75;d[o+2]=d[o+2]*.25+205*.75}}
+  if(!(hit&&awake))for(const [x,y,k] of grains[i]||[]){if(M&&M[k]&&hit)continue;const p=y*GWp+x;if(G.edge[p]<1.7)continue;for(const q of [p,p+1,p+GWp,p+GWp+1]){const o=q*4;d[o]=d[o]*.15+255*.85;d[o+1]=d[o+1]*.15+226*.85;d[o+2]=d[o+2]*.15+170*.85}}
   c.putImageData(img,0,0);keyCtx[i].drawImage(paneCanvas[i],0,0,72,100);
-  keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].querySelector('b').textContent=s>=0?NOTES[s].n:'·';meter[i].classList.toggle('ok',hit);
+  keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].classList.toggle('lock',!!locked[i]);keys[i].classList.toggle('bad',bad);keys[i].querySelector('b').textContent=s>=0?NOTES[s].n:'·';meter[i].classList.toggle('ok',hit);
   keys[i].setAttribute('aria-label',`Pane ${i+1}: ${s>=0?NOTES[s].n:'silent'}${hit?', resonating':''}`);
+  if(i===sel){$('#loupe').getContext('2d').drawImage(paneCanvas[i],0,0);$('#loupeL').textContent=`Pane ${i+1}${locked[i]?' · sealed':s>=0?' · '+NOTES[s].n:' · silent'}`}
   onPaneDrawn(i,lit,hit);
 }
-function setCount(){$('#count b').textContent=woken}
-function render(){for(let i=0;i<8;i++)drawPane(i);setCount();
-  if(!awake&&seq.every((s,i)=>s===target[i]))wake()}
-function newRelic(){target=Array.from({length:8},()=>rnd(6));seq=Array(8).fill(-1);
-  sand=target.map(t=>{const pts=[];masks[t].forEach((v,k)=>{if(v&&Math.random()<.5)pts.push(k)});return pts});
-  grains=sand.map(pts=>pts.flatMap(k=>{const x=k%RW,y=k/RW|0;return Array.from({length:3},()=>[Math.min(GWp-2,(x+Math.random())*SC|0),Math.min(GHp-1,(y+Math.random())*SC|0),k])}));
-  setAwake(false);$('#title').textContent=`Relic ${relic} · asleep`;
-  say('Faint sand sits on every pane. Tap a pane to change its note until its glowing lines land on the sand.',false);render()}
-const TX=['Power returns to the East Atrium. The escalators remember which way is up.','Fountain pumps online. The water is humming the loop you just played.','The W4TCHERS lost visual on Wing B for 4.44 seconds. That was you.','The food court neon flickers on in a pattern only GATE kids can read.','Through the glass, an old engineer’s voice: every plate has a song, so find its quiet lines.','A signal opens under the Dark Overpass. Bring a cyberdeck.'];
+/* game: eight relics, each harder; every tap and every listen draws the W4TCHERS' attention */
+const LV=[[4,3],[5,3],[6,4],[7,4],[8,5],[8,5],[8,6],[8,6]];   // [panes to tune, notes in play]
+let level=1,nNotes=3,locked=Array(8).fill(false),taps=0,listens=0,rings=0,par=0,budget=1,state='play',rev=Array(8).fill(null);
+let best=Array(8).fill(0);try{const p=JSON.parse(localStorage.getItem('angel-machine-progress')||'{}');if(Array.isArray(p.best))best=Array.from({length:8},(_,i)=>Math.max(0,Math.min(3,+p.best[i]||0)))}catch(e){}
+const saveP=()=>{try{localStorage.setItem('angel-machine-progress',JSON.stringify({best}))}catch(e){}};
+const unlocked=L=>L===1||best[L-2]>0;
+const attention=()=>rings*3+listens*2;   // a ring is loud (3), listening is quieter (2); tuning a pane is silent
+let onMatch=()=>{},onCaught=()=>{},onAttention=()=>{};
+function setCount(){$('#count b').textContent=woken;$('#starsT').textContent=best.reduce((a,b)=>a+b,0)}
+function render(){for(let i=0;i<8;i++)drawPane(i);setCount()}
+function renderMap(){$('#map').innerHTML=LV.map((_,j)=>{const L=j+1,st=best[j];return `<button type="button" class="relic${L===level?' cur':''}" data-l="${L}" ${unlocked(L)?'':'disabled'} aria-label="Relic ${L}${st?`, ${st} of 3 stars`:''}${unlocked(L)?'':', locked'}">${L}<small>${'★'.repeat(st)}</small></button>`}).join('')}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.relic');if(b&&!b.disabled)newRelic(+b.dataset.l)});
+function updateAttn(){const v=attention(),p=Math.min(1,v/budget);$('#attnI').style.width=(p*100)+'%';$('#attnT').textContent=`${v} / ${budget}`;$('#attn').classList.toggle('hot',p>=.7&&state==='play');onAttention(state==='play'?p:0)}
+function newRelic(L=level){level=L;const [a,n]=LV[L-1];nNotes=n;
+  const order=[...Array(8).keys()].sort(()=>Math.random()-.5),act=new Set(order.slice(0,a));
+  locked=Array.from({length:8},(_,i)=>!act.has(i));
+  target=Array.from({length:8},()=>rnd(n));
+  sand=target.map(t=>{const pts=[];masks[t].forEach((v,k)=>{if(v&&Math.random()<.6)pts.push(k)});return pts});
+  grains=sand.map(pts=>pts.flatMap(k=>{const x=k%RW,y=k/RW|0;return Array.from({length:2},()=>[Math.min(GWp-2,(x+Math.random())*SC|0),Math.min(GHp-1,(y+Math.random())*SC|0),k])}));
+  par=3;budget=a>6?15:12;startTry();
+  say(L===1?'Tap a pane to change its note. Its lines glow white: tune it until the lines sit on the faint sand. Tuning is silent. When you think every pane is right, ring the glass. Every ring draws the W4TCHERS’ attention.':`Relic ${L}: ${a} panes to tune, ${n} notes in play. Sealed panes already sing. One ring, if you read the sand right.`,false);
+  renderMap()}
+function startTry(){sel=locked.findIndex(x=>!x);seq=target.map((t,i)=>locked[i]?t:-1);taps=0;listens=0;rings=0;rev=Array(8).fill(null);state='play';hideCard();
+  setAwake(false);$('#title').textContent=`Relic ${level} · asleep`;render();updateAttn()}
+const TX=['Power returns to the East Atrium. The escalators remember which way is up.','Fountain pumps online. The water is humming the loop you just played.','The W4TCHERS lost visual on Wing B for 4.44 seconds. That was you.','The food court neon flickers on in a pattern only GATE kids can read.','Through the glass, an old engineer’s voice: every plate has a song, so find its quiet lines.','A signal opens under the Dark Overpass. Bring a cyberdeck.','The Wakeful remember you now. One of them hums back.','Wing B is awake. Every pane in the reliquary sings at once, and the W4TCHERS’ cameras fog over.'];
 let onAwake=()=>{};
-function wake(){setAwake(true);woken++;try{localStorage.setItem('angel-machine-woken',woken)}catch(e){}
-  $('#title').textContent=`Relic ${relic} · awake`;say(TX[(woken-1)%TX.length],true);setCount();
+function wake(){setAwake(true);
+  if(state==='play'){state='won';woken++;try{localStorage.setItem('angel-machine-woken',woken)}catch(e){}
+    const at=attention(),stars=at<=3?3:at<=6?2:1;
+    if(stars>best[level-1]){best[level-1]=stars;saveP()}
+    showCard('win',stars);renderMap()}
+  $('#title').textContent=`Relic ${level} · awake`;say(TX[level-1],true);setCount();updateAttn();
   audio();chime();if(!playing)togglePlay();render()}
+function caught(){state='caught';if(playing)togglePlay();updateAttn();onCaught();
+  if(ac){const t=ac.currentTime;[784,622,466,370].forEach((f,j)=>tone(f,t+j*.11,.6,.11))}
+  const st=$('#stage');st.classList.remove('alarm');void st.offsetWidth;st.classList.add('alarm');
+  $('#title').textContent=`Relic ${level} · sealed`;say('The W4TCHERS noticed. The glass goes dark and the relic reseals.',false);showCard('lose')}
+function showCard(kind,stars=0){const c=$('#card');c.hidden=false;c.classList.toggle('lose',kind==='lose');$('#hint')?.remove();
+  if(kind==='win'){const over=attention()-par;
+    $('#cardK').textContent=`Relic ${level} of 8 · awake`;$('#cardH').textContent=stars===3?'Perfect wake':stars===2?'The angel stirs awake':'Awake, barely';
+    $('#cardS').innerHTML='★'.repeat(stars)+'<i>'+'★'.repeat(3-stars)+'</i>';
+    $('#cardP').textContent=`${rings} ring${rings>1?'s':''}${listens?` and ${listens} listen${listens>1?'s':''}`:''}: ${attention()} attention. ${stars<3?'Three stars means one ring and no listening: read the sand first.':'One ring. The W4TCHERS never saw you.'}`;
+    $('#cardA').textContent=level<8?'Next relic':'Play relic 8 again';$('#cardB').textContent='Replay this relic'}
+  else{$('#cardK').textContent=`Relic ${level} · sealed`;$('#cardH').textContent='The W4TCHERS saw you';$('#cardS').innerHTML='';
+    $('#cardP').textContent=`You drew ${attention()} attention; the limit was ${budget}. Same panes, same sand. A ring costs 3, listening costs 2.`;
+    $('#cardA').textContent='Try again';$('#cardB').textContent='New pattern'}
+  $('#cardA').focus({preventScroll:true})}
+function hideCard(){$('#card').hidden=true}
 function setAwake(v){awake=v;onAwake(v)}
+$('#cardA').onclick=()=>{if(state==='caught')startTry();else newRelic(Math.min(8,level+1))};
+$('#cardB').onclick=()=>{if(state==='caught')newRelic(level);else{hideCard();newRelic(level)}};
 function say(t,tx){const m=$('#msg');m.textContent=t;m.classList.toggle('tx',tx)}
-function cycle(i){audio();seq[i]=seq[i]>=5?-1:seq[i]+1;if(seq[i]>=0&&ac)tone(NOTES[seq[i]].f,ac.currentTime+.01,.7);
-  if(awake&&seq[i]!==target[i]){setAwake(false);$('#title').textContent=`Relic ${relic} · stirring`;say('The halo dims. Put the pane back on its sand to keep it awake.',false)}
-  flash(i);render()}
+function cycle(i){audio();sel=i;
+  if(locked[i]){say('That pane is sealed in lead. It already sings.',false);flash(i);return}
+  if(state==='caught')return;
+  seq[i]=seq[i]>=nNotes-1?-1:seq[i]+1;if(seq[i]>=0&&ac)tone(NOTES[seq[i]].f,ac.currentTime+.01,.5,.08);
+  taps++;rev[i]=null;
+  if(awake&&seq[i]!==target[i]){setAwake(false);$('#title').textContent=`Relic ${level} · stirring`;say('The halo dims. Put the pane back on its sand to keep it awake.',false)}
+  flash(i);drawPane(i)}
+function ring(){audio();if(state==='caught'||awake)return;
+  rings++;const act=[...Array(8).keys()].filter(i=>!locked[i]);let ok=0;
+  act.forEach((i,j)=>{const good=seq[i]===target[i];rev[i]=good?'ok':'bad';if(good)ok++;
+    setTimeout(()=>{if(ac){if(seq[i]>=0)tone(NOTES[seq[i]].f*(good?1:1.03),ac.currentTime+.01,good?.9:.35,good?.12:.08);if(!good)tone(NOTES[seq[i]>=0?seq[i]:0].f*.5,ac.currentTime+.02,.25,.06)}
+      if(good){onMatch(i);keys[i].classList.remove('pop');void keys[i].offsetWidth;keys[i].classList.add('pop')}flash(i);drawPane(i)},j*90)});
+  setTimeout(()=>{updateAttn();
+    if(ok===act.length){wake();return}
+    if(attention()>=budget){caught();return}
+    say(`${ok} of ${act.length} panes ring true. The W4TCHERS heard the bell.`,false)},act.length*90+60)}
+$('#ring').onclick=ring;
 keysEl.addEventListener('click',e=>{const k=e.target.closest('.key');if(k)cycle(+k.dataset.i)});
 
 /* audio */
@@ -233,14 +329,15 @@ function tick(){step=(step+1)%8;const t=ac?ac.currentTime+.02:0;
 function togglePlay(){audio();playing=!playing;const b=$('#play');b.textContent=playing?'Stop loop':'Play loop';b.setAttribute('aria-pressed',playing);
   if(playing){step=-1;tick()}else{clearTimeout(timer);const old=step;step=-1;if(old>=0)drawPane(old)}}
 $('#play').onclick=togglePlay;
-$('#hear').onclick=()=>{audio();if(!ac)return;const t=ac.currentTime+.05,d=stepDur();target.forEach((k,i)=>{tone(NOTES[k].f,t+i*d,.8,.14);setTimeout(()=>{keys[i].classList.add('on');flash(i);setTimeout(()=>keys[i].classList.toggle('on',i===step),d*900)},(i*d+.05)*1000)})};
+$('#hear').onclick=()=>{audio();if(!ac)return;if(state==='play'){listens++;updateAttn();if(attention()>=budget){caught();return}say('The W4TCHERS heard that: listening costs 2 attention.',false)}const t=ac.currentTime+.05,d=stepDur();target.forEach((k,i)=>{tone(NOTES[k].f,t+i*d,.8,.14);setTimeout(()=>{keys[i].classList.add('on');flash(i);setTimeout(()=>keys[i].classList.toggle('on',i===step),d*900)},(i*d+.05)*1000)})};
 $('#drums').onclick=e=>{drums=!drums;e.currentTarget.textContent=drums?'Drums on':'Drums off';e.currentTarget.setAttribute('aria-pressed',drums)};
 $('#bpm').oninput=e=>{bpm=+e.target.value;$('#bpmL').textContent=`Tempo ${bpm} · ${bpm<100?'angelcore':bpm<140?'dream pop':'hyperpop'}`};
-$('#next').onclick=()=>{relic++;newRelic()};
+$('#next').onclick=()=>newRelic(level);
 let flash=()=>{};
 
-newRelic();
-if(new URLSearchParams(location.search).has('solve')){seq=[...target];render()}   // test hook: starts with the relic solved
+{let L=1;while(L<8&&best[L-1]>0)L++;newRelic(L)}
+if(new URLSearchParams(location.search).has('solve')){seq=[...target];ring()}
+if(new URLSearchParams(location.search).has('test'))window.__angel=()=>({target:[...target],locked:[...locked],seq:[...seq],state,budget,par,level,best:[...best],rings,att:attention()});   // test hook for the headless playtest   // test hook: starts with the relic solved
 
 /* ---------- the machine in 3D ---------- */
 try{
@@ -420,6 +517,16 @@ function buildMachine(T,RoundedBoxGeometry){
   onAwake=v=>{drawEye(v);lampMat.color.set(v?0x9dffc9:0x5a1630);if(v)lampMat.color.multiplyScalar(2);haloMat.emissiveIntensity=v?2.2:.3;halo2Mat.opacity=v?1:.55;plateMat.emissiveIntensity=v?.35:0;poolMat.opacity=v?.5:.22;haloLight.intensity=v?3.5:0;eyeMesh.material.emissiveIntensity=v?.85:.5;
     water.material.emissiveIntensity=v?.7:.12;jet.material.opacity=v?.55:0;poolLight.intensity=v?6:2;daisRing.material.color.setRGB(...(v?[.8,2.6,2.2]:[2.4,.9,2]))};
   onAwake(awake);
+  /* game feedback in the scene: star bursts on a match, the W4TCHERS' red search light, a shake when caught */
+  const bursts=[];const tmpW=new T.Vector3();
+  function burst(pos,col,n=22,up=1){if(RM)return;const P=new Float32Array(n*3),v=[];for(let k=0;k<n;k++){P.set([pos.x,pos.y,pos.z],k*3);const a=Math.random()*6.28,u=.3+Math.random()*.9;v.push([Math.cos(a)*u*.7,(.4+Math.random()*1.2)*up,Math.sin(a)*u*.5+.4])}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));const pts=new T.Points(g,new T.PointsMaterial({size:.07,map:starTex,color:new T.Color(col).multiplyScalar(2.2),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));scene.add(pts);bursts.push({pts,v,t0:performance.now()})}
+  onMatch=i=>{paneMeshes[i].getWorldPosition(tmpW);burst(tmpW,0xffe9a8)};
+  const watch=new T.SpotLight(0xff2e55,0,12,.32,.55,1.4);watch.position.set(-3.2,4.6,2.6);watch.target.position.set(0,1.9,0);scene.add(watch,watch.target);
+  let attnP=0,shakeUntil=0;
+  onAttention=p=>{attnP=p};
+  onCaught=()=>{shakeUntil=performance.now()+450;attnP=0;paneMeshes.forEach(m=>{m.getWorldPosition(tmpW);burst(tmpW,0xff2e55,8,-.4)})};
+  const wakeBase=onAwake;onAwake=v=>{wakeBase(v);if(v){halo.getWorldPosition(tmpW);burst(tmpW,0xffe9a8,60,1.4)}};
 
   let composer=null;
   addPost(T,renderer,scene,camera,{bloom:1.25,threshold:.76}).then(c=>{composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
@@ -442,6 +549,10 @@ function buildMachine(T,RoundedBoxGeometry){
     if(!RM){halo.rotation.z+=dt*(awake?.8:.15);halo2.rotation.z-=dt*(awake?.5:.08);sweep.rotation.z=-now/2800;motes.rotation.y+=dt*.02;motes.material.opacity=.7+Math.sin(now/600)*.2;
       if(awake){jet.scale.y=1+Math.sin(now/120)*.04;water.material.emissiveIntensity=.6+Math.sin(now/400)*.12}}
     if(poolDirty){poolDirty=false;updatePool()}
+    watch.intensity+=((attnP*attnP)*90-watch.intensity)*.08;if(!RM){watch.position.x=-3.2+Math.sin(now/1300)*1.4;watch.target.position.x=Math.sin(now/900)*.5}
+    const sh=shakeUntil>now&&!RM?(shakeUntil-now)/450:0;machine.position.x=sh?(Math.random()-.5)*.08*sh:0;
+    for(let i=bursts.length-1;i>=0;i--){const B=bursts[i],k=(now-B.t0)/1100;if(k>1){scene.remove(B.pts);B.pts.geometry.dispose();B.pts.material.dispose();bursts.splice(i,1);continue}
+      const a=B.pts.geometry.attributes.position;for(let j=0;j<B.v.length;j++){const v=B.v[j];v[1]-=dt*2.4;a.setXYZ(j,a.getX(j)+v[0]*dt,a.getY(j)+v[1]*dt,a.getZ(j)+v[2]*dt)}a.needsUpdate=true;B.pts.material.opacity=1-k*k}
     for(let i=0;i<8;i++){const f=flashUntil[i]>now;paneMeshes[i].scale.setScalar(f&&!RM?1.06:1)}
     renderer.info.reset();if(composer)composer.render(dt);else renderer.render(scene,camera);diag()}
   requestAnimationFrame(frame);

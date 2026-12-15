@@ -96,3 +96,6 @@ Drone build walkthrough: a Next line on the bench, a glowing control, an open as
 
 ## [2026-12-14] ingest | docs/progress.md
 The two shrines (Moon Block Relay, Angel Machine) got one shared Y3K look after KT said they looked unfinished. Gameplay unchanged; nothing in the world pages changes.
+
+## [2026-12-15] ingest | docs/progress.md
+Both shrines became games: Angel Machine has eight relics with a W4TCHERS attention limit and stars; Moon Block Relay has séances to reach five contacts, each sending a real invention fact and a cyberdeck part. Contacting dead engineers for their patents is in CONTEXT's core ideas; this is its first playable form.
