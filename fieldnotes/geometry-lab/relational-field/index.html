@@ -23,7 +23,7 @@
 <section class="panel view" aria-labelledby="orb-title">
 <div class="view-top"><h2 id="orb-title">Orbital phase projection</h2><span id="status" class="status"><i></i><span id="status-label">Running</span></span></div>
 <div class="view-area"><canvas id="orbital" role="img" aria-label="Computed three-dimensional curves with moving oscillator markers. Each marker's position is determined by its phase. The phase portrait and numerical data below provide the underlying state."></canvas></div>
-<div class="view-bottom"><div class="legend"><span><b>◇</b> Oscillator</span><span><b>—</b> Phase path</span><span><b>✳</b> Recent motion</span></div><span>3D parameterization · orthographic camera</span></div>
+<div class="view-bottom"><div class="legend"><span><b>◇</b> Oscillator</span><span><b>—</b> Phase path</span><span><b>✳</b> Recent motion</span></div><span>3D parameterization · affine projection</span></div>
 </section>
 <aside class="panel controls" aria-labelledby="controls-title">
 <h2 id="controls-title">System controls</h2>
@@ -50,7 +50,7 @@
 </div>
 <div class="details">
 <section class="panel"><h2>The rule beneath the geometry</h2><div class="eq" aria-label="Theta i dot equals omega i plus K divided by N times the sum of sine of theta j minus theta i.">θ̇ᵢ = ωᵢ + (K/N) Σⱼ sin(θⱼ − θᵢ)<br>R = |(1/N) Σⱼ eⁱᶿʲ|</div><p>The Kuramoto model describes phase oscillators coupled through their relative phases. Each has its own intrinsic frequency, ωᵢ. The only interaction here is the sinusoidal term shared by the entire population.</p><p>Try setting coupling to zero, then raising it to +3.5. Compare the phase portrait and velocity spread. High R means phases cluster; small velocity spread means their instantaneous rates are similar. These are different measurements.</p><a href="https://doi.org/10.1103/RevModPhys.77.137" target="_blank" rel="noopener">Mathematical background · Acebrón et al. (2005)</a></section>
-<section class="panel"><h2>What the field represents</h2><p>Each luminous marker is a phase oscillator. Its location is a computed point on an original, inclined three-dimensional parametric path. This is a visual encoding: the marker paths are not physical orbits, and the connecting rules are not gravitational.</p><p>The unit circle is the direct representation of the model. The orbital scene renders those same phases in a different geometry. No external field, higher spatial dimension, or model of cognition is assumed.</p><p class="source-credit">Numerics: fixed-step fourth-order Runge–Kutta, Δt = 0.01 model seconds; uniformly spaced intrinsic frequencies on [1 − spread, 1 + spread] rad/s. Initial phases are reproducible. Camera and trails do not affect state.</p><a href="../">Return to the hypercube and standing-wave instruments</a></section>
+<section class="panel"><h2>What the field represents</h2><p>Each luminous marker is a phase oscillator. Its location is a computed point on an original, inclined three-dimensional parametric path. The projected drawing is stretched horizontally for legibility. This is a visual encoding: the marker paths are not physical orbits, and the connecting rules are not gravitational.</p><p>The unit circle is the direct representation of the model. The orbital scene renders those same phases in a different geometry. No external field, higher spatial dimension, or model of cognition is assumed.</p><p class="source-credit">Numerics: fixed-step fourth-order Runge–Kutta, Δt = 0.01 model seconds; uniformly spaced intrinsic frequencies on [1 − spread, 1 + spread] rad/s. Initial phases are reproducible. Camera and trails do not affect state.</p><a href="../">Return to the hypercube and standing-wave instruments</a></section>
 </div>
 </main>
 <footer>Cymatic Studio · Field Notes Research Lab · <a href="../../#n020-numbers-as-shadows">Numbers as Shadows</a></footer>
@@ -123,21 +123,21 @@ function polyhedron(c,x,y,r,i,t){
   const proj=verts.map(([u,v,w])=>{const xx=u*Math.cos(a)-w*Math.sin(a),zz=u*Math.sin(a)+w*Math.cos(a);return [x+xx*r/norm,y+(v*Math.cos(b)-zz*Math.sin(b))*r/norm,(v*Math.sin(b)+zz*Math.cos(b))/norm]});
   const edges=[];for(let j=0;j<verts.length;j++)for(let k=j+1;k<verts.length;k++)if(Math.abs(Math.hypot(...verts[j].map((u,l)=>u-verts[k][l]))-2)<.01)edges.push([j,k]);
   edges.sort((e,f)=>(proj[e[0]][2]+proj[e[1]][2])-(proj[f[0]][2]+proj[f[1]][2]));
-  c.globalAlpha=.12;circle(c,x,y,r*1.8,color[i%color.length],true);c.globalAlpha=1;
+  const glow=c.createRadialGradient(x,y,0,x,y,r*2.2);glow.addColorStop(0,color[i%color.length]+'30');glow.addColorStop(1,color[i%color.length]+'00');c.fillStyle=glow;c.fillRect(x-r*2.2,y-r*2.2,r*4.4,r*4.4);
   for(const [j,k] of edges){const p=proj[j],q=proj[k];c.globalAlpha=(p[2]+q[2]>0)?.86:.27;seg(c,p[0],p[1],q[0],q[1],color[i%color.length],.8)}
   c.globalAlpha=1;circle(c,x,y,1.8,'#f2f5f9',true);
 }
 function orbital(){
-  const {c,w,h}=fit($('orbital')),cx=w/2,cy=h/2,scale=Math.min(w*.425,h*.43);
+  const {c,w,h}=fit($('orbital')),cx=w/2,cy=h/2,scaleX=Math.min(w*.455,h*.68),scaleY=Math.min(w*.42,h*.46),scale=Math.min(scaleX,scaleY);
   const grad=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.62);grad.addColorStop(0,'#17212b');grad.addColorStop(.42,'#0b1017');grad.addColorStop(1,'#080a0e');c.fillStyle=grad;c.fillRect(0,0,w,h);
   // Subtle calibrated grid, not randomly generated decoration.
   c.lineWidth=.7;
-  for(let k=1;k<=4;k++)circle(c,cx,cy,scale*.25*k,'#ffffff0c',false,.7);
-  seg(c,cx-scale*1.08,cy,cx+scale*1.08,cy,'#ffffff0b',.8);seg(c,cx,cy-scale*1.08,cx,cy+scale*1.08,'#ffffff0b',.8);
-  const screen=p=>{const q=project(p,state.camera);return [cx+q[0]*scale,cy-q[1]*scale,q[2]]};
+  for(let k=1;k<=4;k++){c.beginPath();c.ellipse(cx,cy,scaleX*.25*k,scaleY*.25*k,0,0,TAU);c.strokeStyle='#ffffff0b';c.stroke()}
+  seg(c,cx-scaleX*1.05,cy,cx+scaleX*1.05,cy,'#ffffff0b',.8);seg(c,cx,cy-scaleY*1.05,cx,cy+scaleY*1.05,'#ffffff0b',.8);
+  const screen=p=>{const q=project(p,state.camera);return [cx+q[0]*scaleX,cy-q[1]*scaleY,q[2]]};
   for(let i=0;i<state.n;i++){
     const path=[];for(let j=0;j<=150;j++)path.push(screen(pathPoint(i,state.n,TAU*j/150)));
-    for(let j=1;j<path.length;j++){const p=path[j-1],q=path[j],z=clamp((p[2]+q[2])*.25+.5,0,1);c.globalAlpha=.16+z*.38;seg(c,p[0],p[1],q[0],q[1],color[i%color.length],i%4===1?1.1:.83)}
+    for(let j=1;j<path.length;j++){const p=path[j-1],q=path[j],z=clamp((p[2]+q[2])*.25+.5,0,1);c.globalAlpha=.32+z*.48;seg(c,p[0],p[1],q[0],q[1],color[i%color.length],i%4===1?1.3:1.0)}
   }
   c.globalAlpha=1;
   if(state.trail)for(let i=0;i<state.n;i++){
@@ -148,7 +148,7 @@ function orbital(){
   const markers=state.p.map((p,i)=>({i,p,xyz:screen(pathPoint(i,state.n,p))})).sort((a,b)=>a.xyz[2]-b.xyz[2]);
   for(const marker of markers){
     const {i,p,xyz:[x,y,z]}=marker;
-    const r=clamp(scale*.038,5,13)*(1+z*.23)*(i%3===0?1.45:1);
+    const r=clamp(scale*.049,6,15)*(1+z*.23)*(i%3===0?1.45:1);
     if(i===0){const g=c.createRadialGradient(x,y,0,x,y,r*3.1);g.addColorStop(0,'#e8f5fd8a');g.addColorStop(.38,'#dbeffa28');g.addColorStop(1,'#e3f4ff00');c.fillStyle=g;c.fillRect(x-r*3.1,y-r*3.1,r*6.2,r*6.2);circle(c,x,y,r*.66,'#f3f9ff',true)}
     else polyhedron(c,x,y,r,i,p);
   }
