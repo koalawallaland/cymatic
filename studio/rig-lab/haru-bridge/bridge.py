@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Haru bridge: lets visitors of KT Live talk to KT through Haru running on KT's Mac.
+
+    browser  --WebSocket-->  this bridge  --Unix socket-->  haru_mlx.native (Haru's engine)
+
+Run it with Haru's own Python (it needs only numpy, which Haru already has):
+
+    ~/haru/Haru/haru_mlx/.venv/bin/python bridge.py --engine-socket "$TMPDIR/haru.sock"
+
+The bridge listens on 127.0.0.1 only. A tunnel (Tailscale Funnel or Cloudflare Tunnel)
+makes it reachable from the site; nothing else on the Mac is exposed.
+
+Browser protocol (one WebSocket at /talk):
+  browser -> bridge  text  {"type":"start","consent":true}   once, after the visitor agreed
+                     bytes int16 little-endian mono PCM at 48 kHz, in real time
+  bridge -> browser  text  {"type":"busy"|"ready"|"text"|"error"|"end", ...}
+                     bytes int16 little-endian mono PCM at 48 kHz (KT's voice)
+
+Haru takes one conversation at a time, so the bridge does too: anyone else is told
+"busy". Each conversation is capped (--max-seconds) and ends after --idle-seconds of
+silence from the browser. Every conversation is recorded on this Mac for abuse review
+(visitor audio, KT's audio, KT's words, time, a salted hash of the IP) under --log-dir
+and deleted after --keep-days. Nothing is uploaded anywhere.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import datetime as dt
+import hashlib
+import json
+import logging
+import os
+import secrets
+import shutil
+import struct
+import time
+import wave
+from pathlib import Path
+
+import numpy as np
+
+log = logging.getLogger("haru-bridge")
+AUDIO, START, PREPARE = 0x01, 0x02, 0x03
+HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
+WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+RATE = 48_000
+
+KT_CARD = {
+    "name": "KT",
+    "persona": (
+        "KT is a cheerful, curious virtual idol with chestnut waves, pale blue eyes and opal spiral ears. "
+        "She lives on her artist's website, Cymatic Studio, where people come to visit and chat. "
+        "She loves sound, resin keycaps, mall-at-night dreamcore, tea and strange science. "
+        "Warm and playful, a little dramatic when excited, always kind. Keeps answers short and chatty."
+    ),
+    "backchannel": "mid",
+    "relationship": "The other person is a visitor to KT's website. They have never met before.",
+    "situation": (
+        "A visitor has stopped by KT's live stage on the website to say hi. KT welcomes them and chats about "
+        "whatever they like. KT keeps it friendly and safe for everyone: she politely changes the subject "
+        "if asked for anything hurtful, sexual or dangerous, and never asks for personal details."
+    ),
+}
+
+
+# ---------------------------------------------------------------- minimal WebSocket (RFC 6455)
+async def ws_handshake(reader, writer, allowed_origins):
+    head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 10)
+    lines = head.decode("latin-1").split("\r\n")
+    path = lines[0].split(" ")[1] if " " in lines[0] else "/"
+    h = {k.strip().lower(): v.strip() for k, _, v in (l.partition(":") for l in lines[1:] if ":" in l)}
+    origin = h.get("origin", "")
+    if path.split("?")[0] == "/health":
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 2\r\n\r\nok")
+        await writer.drain(); return None
+    if h.get("upgrade", "").lower() != "websocket" or path.split("?")[0] != "/talk" or (allowed_origins and origin not in allowed_origins):
+        writer.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n"); await writer.drain(); return None
+    accept = base64.b64encode(hashlib.sha1((h["sec-websocket-key"] + WS_GUID).encode()).digest()).decode()
+    writer.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                  f"Sec-WebSocket-Accept: {accept}\r\n\r\n").encode())
+    await writer.drain()
+    ip = h.get("cf-connecting-ip") or h.get("x-forwarded-for", "").split(",")[0].strip() or writer.get_extra_info("peername", ("?",))[0]
+    return {"ip": ip, "ua": h.get("user-agent", "")[:200], "origin": origin}
+
+
+async def ws_recv(reader):
+    """One whole message: (opcode, payload). Fragments are joined. Max 1 MB."""
+    data, op0 = b"", None
+    while True:
+        b1, b2 = await reader.readexactly(2)
+        fin, op, masked, n = b1 & 0x80, b1 & 0x0F, b2 & 0x80, b2 & 0x7F
+        if n == 126: n = struct.unpack(">H", await reader.readexactly(2))[0]
+        elif n == 127: n = struct.unpack(">Q", await reader.readexactly(8))[0]
+        if n > 1 << 20: raise ConnectionError("frame too large")
+        mask = await reader.readexactly(4) if masked else b""
+        p = await reader.readexactly(n)
+        if masked: p = (np.frombuffer(p, np.uint8) ^ np.resize(np.frombuffer(mask, np.uint8), n)).tobytes()
+        if op >= 0x8:  # control frame
+            return op, p
+        op0 = op if op0 is None else op0
+        data += p
+        if fin: return op0, data
+
+
+def ws_frame(op, payload: bytes) -> bytes:
+    n = len(payload)
+    head = bytes([0x80 | op]) + (bytes([n]) if n < 126 else bytes([126]) + struct.pack(">H", n) if n < 65536 else bytes([127]) + struct.pack(">Q", n))
+    return head + payload
+
+
+# ---------------------------------------------------------------- recording
+class Recording:
+    def __init__(self, root: Path, ip_hash: str, meta: dict):
+        now = dt.datetime.now()
+        self.dir = root / now.strftime("%Y-%m-%d") / (now.strftime("%H%M%S-") + secrets.token_hex(3))
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.meta = {"started": now.isoformat(timespec="seconds"), "ip_hash": ip_hash, **meta}
+        self.visitor = self._wav("visitor.wav"); self.kt = self._wav("kt.wav")
+        self.text = open(self.dir / "kt-words.txt", "a", encoding="utf-8")
+        self.t0 = time.time()
+
+    def _wav(self, name):
+        w = wave.open(str(self.dir / name), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); return w
+
+    def words(self, s):
+        self.text.write(f"[{time.time() - self.t0:6.1f}s] {s}\n"); self.text.flush()
+
+    def close(self, reason):
+        for w in (self.visitor, self.kt): w.close()
+        self.text.close()
+        self.meta.update(ended=dt.datetime.now().isoformat(timespec="seconds"), seconds=round(time.time() - self.t0, 1), reason=reason)
+        (self.dir / "meta.json").write_text(json.dumps(self.meta, indent=2))
+
+
+def prune(root: Path, keep_days: int):
+    cutoff = dt.date.today() - dt.timedelta(days=keep_days)
+    for d in root.glob("????-??-??"):
+        try:
+            if dt.date.fromisoformat(d.name) < cutoff: shutil.rmtree(d)
+        except ValueError:
+            pass
+
+
+# ---------------------------------------------------------------- bridge
+class Bridge:
+    def __init__(self, a):
+        self.a = a
+        self.busy = asyncio.Lock()
+        self.salt = secrets.token_hex(16)  # IP hashes can't be matched across bridge restarts
+        self.recent: dict[str, list[float]] = {}
+        self.log_dir = Path(a.log_dir).expanduser()
+        self.card = json.loads(Path(a.card).read_text()) if a.card else KT_CARD
+
+    def limited(self, ip_hash):
+        now = time.time()
+        hits = [t for t in self.recent.get(ip_hash, []) if now - t < 3600]
+        self.recent[ip_hash] = hits
+        return len(hits) >= self.a.per_hour
+
+    async def handle(self, reader, writer):
+        info = None
+        try:
+            info = await ws_handshake(reader, writer, self.a.allow_origin)
+            if not info: return
+            send_lock = asyncio.Lock()
+
+            async def send(op, payload):
+                async with send_lock:
+                    writer.write(ws_frame(op, payload)); await writer.drain()
+
+            async def say(obj): await send(0x1, json.dumps(obj).encode())
+
+            ip_hash = hashlib.sha256((self.salt + info["ip"]).encode()).hexdigest()[:16]
+            if self.busy.locked():
+                await say({"type": "busy"}); return
+            if self.limited(ip_hash):
+                await say({"type": "error", "message": "You've chatted a lot this hour. Come back a bit later!"}); return
+            async with self.busy:
+                op, p = await asyncio.wait_for(ws_recv(reader), 60)
+                msg = json.loads(p) if op == 0x1 else {}
+                if msg.get("type") != "start" or msg.get("consent") is not True:
+                    await say({"type": "error", "message": "Recording notice not accepted."}); return
+                self.recent.setdefault(ip_hash, []).append(time.time())
+                await self.converse(reader, send, say, info, ip_hash)
+        except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, json.JSONDecodeError) as e:
+            log.info("visitor left: %s", type(e).__name__)
+        finally:
+            writer.close()
+
+    async def converse(self, reader, send, say, info, ip_hash):
+        er, ew = await asyncio.open_unix_connection(self.a.engine_socket)
+        rec = Recording(self.log_dir, ip_hash, {"user_agent": info["ua"], "origin": info["origin"]})
+        reason = "visitor left"
+        log.info("conversation %s started", rec.dir.name)
+
+        async def engine_send(kind, payload: bytes):
+            ew.write(struct.pack("<BI", kind, len(payload)) + payload); await ew.drain()
+
+        async def engine_read():
+            kind, n = struct.unpack("<BI", await er.readexactly(5))
+            return kind, await er.readexactly(n)
+
+        start = {"card": self.card, "language": "en", "speak_first": True}
+        if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
+        await engine_send(START, json.dumps(start).encode())
+        last_audio = time.time()
+
+        async def from_engine():
+            while True:
+                kind, p = await engine_read()
+                if kind == FRAME:
+                    pcm = np.frombuffer(p[8:], "<f4")
+                    pcm16 = (np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes()
+                    rec.kt.writeframes(pcm16)
+                    await send(0x2, pcm16)
+                elif kind == TEXT:
+                    s = p.decode("utf-8", "replace"); rec.words(s); await say({"type": "text", "text": s})
+                elif kind == HELLO:
+                    await say({"type": "ready", "max_seconds": self.a.max_seconds})
+                elif kind == ERROR:
+                    await say({"type": "error", "message": "KT's voice had a hiccup. Try again in a moment."})
+                    log.warning("engine error %s", p[:300]); return
+
+        async def from_browser():
+            nonlocal last_audio
+            while True:
+                op, p = await ws_recv(reader)
+                if op == 0x8: return
+                if op == 0x2 and p:
+                    p = p[: len(p) // 2 * 2]
+                    rec.visitor.writeframes(p)
+                    await engine_send(AUDIO, (np.frombuffer(p, "<i2").astype(np.float32) / 32768).astype("<f4").tobytes())
+                    last_audio = time.time()
+
+        async def clock():
+            t0 = time.time()
+            while True:
+                await asyncio.sleep(1)
+                if time.time() - t0 > self.a.max_seconds: return "time limit"
+                if time.time() - last_audio > self.a.idle_seconds: return "idle"
+
+        tasks = [asyncio.ensure_future(c) for c in (from_engine(), from_browser(), clock())]
+        try:
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            r = next(iter(done))
+            if not r.cancelled() and isinstance(r.result(), str): reason = r.result()
+            elif r.exception(): reason = type(r.exception()).__name__
+            try: await say({"type": "end", "reason": reason})
+            except Exception: pass
+        finally:
+            for t in tasks: t.cancel()
+            ew.close(); rec.close(reason)
+            log.info("conversation %s ended: %s", rec.dir.name, reason)
+
+
+async def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--engine-socket", default=os.path.join(os.environ.get("TMPDIR", "/tmp"), "haru.sock"))
+    p.add_argument("--port", type=int, default=8791)
+    p.add_argument("--allow-origin", action="append", default=["https://koalawallaland.github.io", "http://localhost:8769"])
+    p.add_argument("--card", help="JSON file with a Haru character card (default: KT's card in this file)")
+    p.add_argument("--voice", help="voice reference audio file (default: Haru's default voice)")
+    p.add_argument("--max-seconds", type=int, default=300)
+    p.add_argument("--idle-seconds", type=int, default=30)
+    p.add_argument("--per-hour", type=int, default=6, help="conversations per visitor per hour")
+    p.add_argument("--log-dir", default="~/haru-bridge/conversations")
+    p.add_argument("--keep-days", type=int, default=30)
+    a = p.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", datefmt="%H:%M:%S")
+    b = Bridge(a)
+    b.log_dir.mkdir(parents=True, exist_ok=True)
+
+    async def janitor():
+        while True:
+            prune(b.log_dir, a.keep_days); await asyncio.sleep(3600)
+
+    asyncio.ensure_future(janitor())
+    server = await asyncio.start_server(b.handle, "127.0.0.1", a.port)
+    log.info("listening on ws://127.0.0.1:%d/talk (engine %s, logs %s)", a.port, a.engine_socket, b.log_dir)
+    async with server:
+        await server.serve_forever()
+
+
+if __name__ == "__main__":
+    try: asyncio.run(main())
+    except KeyboardInterrupt: pass

@@ -53,7 +53,7 @@ function rigFailure(e){renderReady=false;$('fallback').hidden=false;$('fallbackT
 async function openRig(kind){
   const token=++rigToken;setStatus('rigStatus','Loading '+kind.toUpperCase()+'…');$('retryRig').hidden=true;try{
     const {createKTRig,createKoalaRig}=await prepareRenderer();if(token!==rigToken)return;
-    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (3 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt8');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
+    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (3 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt9');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
     else next=kind==='kt'?createKTRig():createKoalaRig();next.root.updateMatrixWorld(true);
     disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
     renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
@@ -231,6 +231,7 @@ function tick(t){
     }
   }
   if(!capturing&&!loading)target=rehearsalPose(t);
+  if(voice){const v=voice.level();if(v>target.jaw)target.jaw=v}
   filterPose(pose,target,dt,+$('smooth').value/100);
   if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
     try{rig.update(pose);renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
@@ -271,3 +272,29 @@ $('exitTheater').onclick=exitStage;document.addEventListener('fullscreenchange',
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing){video.play().catch(()=>{});scheduleFrame(session)}});window.addEventListener('pagehide',()=>{stopFace();stopFeed()});
 
 
+
+// ---- Talk to KT (Haru voice, via KT's bridge). Loaded on demand.
+let voice=null,talk=null,haruURL='';
+const captionEl=$('caption');let captionTimer=0;
+function showCaption(t){captionEl.hidden=false;captionEl.textContent=(captionEl.dataset.live==='1'?captionEl.textContent:'')+t;captionEl.dataset.live='1';if(captionEl.textContent.length>160)captionEl.textContent='…'+captionEl.textContent.slice(-150);clearTimeout(captionTimer);captionTimer=setTimeout(()=>{captionEl.dataset.live='';captionEl.hidden=true;captionEl.textContent=''},3500)}
+function talkUI(s,m){
+  const on=s==='live'||s==='connecting';$('talkStart').hidden=on;$('talkStop').hidden=!on;
+  const msg={connecting:'Connecting to KT…',live:'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
+  if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
+  if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('CAMERA OFF');
+}
+async function checkHaru(){
+  const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk1');haruURL=await haruEndpoint();
+  const up=await haruOnline(haruURL);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
+  $('talkStart').disabled=!up||!$('talkConsent').checked;$('talkStart').dataset.up=up?'1':'';
+  if(!up)setStatus('talkStatus','KT\'s voice is offline right now. Come back during her studio hours.');
+}
+$('talkConsent').onchange=()=>{$('talkStart').disabled=!($('talkStart').dataset.up&&$('talkConsent').checked)};
+$('talkStart').onclick=async()=>{
+  if(!$('talkConsent').checked)return;
+  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk1'),import('./voice-drive.js?v=voice1')]);
+    voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:showCaption});await talk.start(haruURL)}
+  catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
+};
+$('talkStop').onclick=()=>{talk?.stop();talkUI('ended',{})};
+checkHaru();setInterval(()=>{if(!talk?.active)checkHaru()},60000);

@@ -85,7 +85,7 @@ export async function loadKTModel(url = MODEL_URL) {
     addRot(B.spine2, pitch * .1 - (p.leanY || 0) * .08, yaw * .15, roll * .12 - (p.leanX || 0) * .1);
     addRot(B.neck, pitch * .4, yaw * .38, roll * .35);
     // Talking and smiling have no mouth shapes yet, so show them as a small nod and a lift.
-    const talk = (p.jaw || 0) * .09, joy = -(p.smile || 0) * .05;
+    const talk = (p.jaw || 0) * .15, joy = -(p.smile || 0) * .05;
     addRot(B.head, pitch * .55 + talk - joy, yaw * .5, roll * .55);
     model.position.x = 0; model.position.z = 0; model.rotation.y = 0;
     let lift = 0;
