@@ -152,6 +152,7 @@ class Bridge:
         self.recent: dict[str, list[float]] = {}
         self.log_dir = Path(a.log_dir).expanduser()
         self.card = json.loads(Path(a.card).read_text()) if a.card else KT_CARD
+        self.warm = None
 
     def limited(self, ip_hash):
         now = time.time()
@@ -189,8 +190,38 @@ class Bridge:
         finally:
             writer.close()
 
+    def start_request(self):
+        start = {"card": self.card, "language": "en", "speak_first": True}
+        if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
+        return start
+
+    async def prepare(self):
+        """Open the engine connection ahead of time and have Haru read KT's card and voice
+        (PREPARE), so a visitor's START answers in about a second instead of several."""
+        for attempt in range(1000):
+            try:
+                er, ew = await asyncio.open_unix_connection(self.a.engine_socket)
+                payload = json.dumps(self.start_request()).encode()
+                ew.write(struct.pack("<BI", PREPARE, len(payload)) + payload); await ew.drain()
+                while True:
+                    kind, n = struct.unpack("<BI", await er.readexactly(5)); body = await er.readexactly(n)
+                    if kind == READY:
+                        if json.loads(body).get("ok", True):
+                            log.info("KT is prepared and waiting for a visitor"); return er, ew
+                        raise RuntimeError(body[:200])
+            except Exception as e:
+                log.warning("prepare failed (%s); retrying", e)
+                await asyncio.sleep(min(60, 2 + attempt * 2))
+
+    async def engine_connection(self):
+        w, self.warm = self.warm, None
+        if w is not None and w.done() and w.result() and not w.result()[1].is_closing():
+            return w.result()
+        if w is not None and not w.done(): w.cancel()
+        return await asyncio.open_unix_connection(self.a.engine_socket)
+
     async def converse(self, reader, send, say, info, ip_hash):
-        er, ew = await asyncio.open_unix_connection(self.a.engine_socket)
+        er, ew = await self.engine_connection()
         rec = Recording(self.log_dir, ip_hash, {"user_agent": info["ua"], "origin": info["origin"]})
         reason = "visitor left"
         log.info("conversation %s started", rec.dir.name)
@@ -202,9 +233,7 @@ class Bridge:
             kind, n = struct.unpack("<BI", await er.readexactly(5))
             return kind, await er.readexactly(n)
 
-        start = {"card": self.card, "language": "en", "speak_first": True}
-        if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
-        await engine_send(START, json.dumps(start).encode())
+        await engine_send(START, json.dumps(self.start_request()).encode())
         last_audio = time.time()
 
         async def from_engine():
@@ -252,6 +281,7 @@ class Bridge:
         finally:
             for t in tasks: t.cancel()
             ew.close(); rec.close(reason)
+            self.warm = asyncio.ensure_future(self.prepare())
             log.info("conversation %s ended: %s", rec.dir.name, reason)
 
 
@@ -277,6 +307,7 @@ async def main():
             prune(b.log_dir, a.keep_days); await asyncio.sleep(3600)
 
     asyncio.ensure_future(janitor())
+    b.warm = asyncio.ensure_future(b.prepare())
     server = await asyncio.start_server(b.handle, "127.0.0.1", a.port)
     log.info("listening on ws://127.0.0.1:%d/talk (engine %s, logs %s)", a.port, a.engine_socket, b.log_dir)
     async with server:
