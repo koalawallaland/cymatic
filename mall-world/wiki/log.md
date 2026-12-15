@@ -93,3 +93,12 @@ KT took the lock off: the full game is public again. The lock is switched off, n
 Release gate item 2 is done (headless). When the payphone rings after the third exit, the handset now rattles, an amber ringer lamp lights and the caption *A telephone is ringing nearby.* shows, also with no sound. The objective reads *Answer the telephone.* Logged new phone-layout issues from the playtest. Gate: 2/9.
 ## [2026-12-14] ingest | docs/progress.md, docs/issues.md, CHAPTER-ONE.md
 Drone build walkthrough: a Next line on the bench, a glowing control, an open assembly card, a desk Inbox nudge and lime rings at the desk and the west window. KT asked for it after she couldn't tell what to do. Playtest leftovers went into issues.
+
+## [2026-12-14] ingest | docs/progress.md
+The two shrines (Moon Block Relay, Angel Machine) got one shared Y3K look after KT said they looked unfinished. Gameplay unchanged; nothing in the world pages changes.
+
+## [2026-12-15] ingest | docs/progress.md
+Both shrines became games: Angel Machine has eight relics with a W4TCHERS attention limit and stars; Moon Block Relay has séances to reach five contacts, each sending a real invention fact and a cyberdeck part. Contacting dead engineers for their patents is in CONTEXT's core ideas; this is its first playable form.
+
+## [2026-12-15] ingest | docs/decisions.md, docs/progress.md
+KT made the Angel Machine the first boss: Seal 444, three phases, eight locks, a milestone that unlocks Chapter II. It stays a standalone page under the Chapter I freeze; the unlock is saved for the main game. Added the Chapter II title question to questions.md.
