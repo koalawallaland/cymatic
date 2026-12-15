@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-14 · KT confirmed ownership of all ten Jiufen photographs and videos and requested their use on the tea-qi page. Editorial choice: original coastal tea-table photograph as cover, night-to-morning visual archive, opt-in silent playback to preserve privacy and avoid autoplay.
 - 2026-12-14 · KT requested a full tea-qi research page on Koalawallaland using the existing body of work. Editorial choice: keep the cultural, chemical and human evidence distinct; do not present the reported September reference or a psychedelic mechanism as confirmed.
 - 2026-12-12 · KT had Coco Beans pushed live on her site so Coco can use it now; it can move to Coco's own repo later.
 - 2026-12-12 · KT took the lock off Mall World: the full game is open to everyone again, not only the teaser. The lock code and the teaser page stay in place, switched off by one line in `mall-world/lock.js`, so it can be turned back on.
