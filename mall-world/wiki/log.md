@@ -99,3 +99,6 @@ The two shrines (Moon Block Relay, Angel Machine) got one shared Y3K look after 
 
 ## [2026-12-15] ingest | docs/progress.md
 Both shrines became games: Angel Machine has eight relics with a W4TCHERS attention limit and stars; Moon Block Relay has séances to reach five contacts, each sending a real invention fact and a cyberdeck part. Contacting dead engineers for their patents is in CONTEXT's core ideas; this is its first playable form.
+
+## [2026-12-15] ingest | docs/decisions.md, docs/progress.md
+KT made the Angel Machine the first boss: Seal 444, three phases, eight locks, a milestone that unlocks Chapter II. It stays a standalone page under the Chapter I freeze; the unlock is saved for the main game. Added the Chapter II title question to questions.md.

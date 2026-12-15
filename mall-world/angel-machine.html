@@ -53,7 +53,7 @@ a{color:var(--pink)}
     <circle cx="27" cy="31" r="6" fill="url(#hg)"/><circle cx="27" cy="31" r="2.4" fill="#0a0716"/></svg>
   <div>
     <h1 class="chrome">The Angel Machine</h1>
-    <p>Found behind the fountain in Wing B, sealed by the W4TCHERS. What sleeps inside is one of the Wakeful. Each pane is a ringing plate: match the sand, wake the angel, and the power comes back.</p>
+    <p><b class="bosstag">Boss</b> Behind the Wing B fountain, the W4TCHERS locked one of the Wakeful inside a junction box. Break Seal 444’s eight locks by tuning its glass.</p>
   </div>
 </header>
 
@@ -76,8 +76,8 @@ a{color:var(--pink)}
 .result .cp{margin:6px 0 14px;color:var(--ink)}
 .result .row{justify-content:center}
 .result.lose h3{background:linear-gradient(180deg,#fff,#ffb3c4 50%,#ff5a7a);-webkit-background-clip:text;background-clip:text}
-.key.lock{opacity:.55;cursor:not-allowed}
-.key.lock .lbl small::after{content:" · sealed"}
+.key.lock{opacity:.72;cursor:not-allowed}
+.key.lock .lbl small::after{content:" · sings"}
 .key.pop{animation:kp .4s cubic-bezier(.2,1.8,.4,1)}
 @keyframes kp{40%{transform:scale(1.12)}}
 .keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -93,6 +93,63 @@ a{color:var(--pink)}
 .seq figcaption{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);margin-bottom:4px}
 .seq figcaption b{color:var(--ink);font-weight:600}
 .seq svg{width:100%;height:110px;display:block;overflow:visible}
+.bosstag{display:inline-block;font:700 12px Inter Tight,sans-serif;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#ff6b88,#d8144a);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+.bhud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;z-index:4}
+.boss{padding:8px 12px 10px;border-radius:14px;min-width:0;flex:0 1 300px}
+.bn{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--dim);margin-bottom:6px}
+.bn b{color:#ffb3c4;font:700 13px Michroma,system-ui,sans-serif;letter-spacing:.02em}
+.locks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.locks i{height:10px;border-radius:3px;background:linear-gradient(180deg,#ff5a7a,#b0103a);box-shadow:0 0 8px #ff2e5599}
+.locks i.cur{animation:lockp 1s ease-in-out infinite alternate}
+.locks i.gone{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffe9a866}
+.locks i.crack{animation:crack .9s ease-out forwards}
+@keyframes lockp{to{filter:brightness(1.6)}}
+@keyframes crack{0%{transform:scale(1.5);background:#fff;box-shadow:0 0 18px #fff}100%{transform:scale(1);background:#ffffff14;box-shadow:inset 0 0 0 1px #ffe9a866}}
+.attn{display:grid;grid-template-columns:auto 90px auto;gap:8px;align-items:center;padding:8px 12px;border-radius:14px;font-size:12px;color:var(--dim)}
+.attn .eye{width:16px;height:10px;border-radius:50%;background:radial-gradient(circle,#ff2e55 0 3px,#fff 3.5px 100%);box-shadow:0 0 8px #ff2e5588}
+.attn .bar{height:7px;border-radius:8px;background:#ffffff1a;overflow:hidden}
+.attn .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c2b0ff,#ff8fc8);transition:width .3s}
+.attn.hot .bar i{background:linear-gradient(90deg,#ff8fc8,#ff2e55);box-shadow:0 0 10px #ff2e55}
+.attn.hot{color:#ffb3c4}
+.banner{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;z-index:6;pointer-events:none;background:radial-gradient(60% 40% at 50% 50%,#2a061acc,transparent);animation:ban 2.6s ease forwards;border-radius:26px}
+.banner[hidden]{display:none}
+.banner small{font:13px DotGothic16,sans-serif;color:#ffb3c4;letter-spacing:.1em}
+.banner b{font:400 clamp(24px,4vw,40px)/1.1 Michroma,system-ui,sans-serif;color:#fff;text-shadow:0 0 22px #ff2e55}
+.banner span{color:var(--ink);font-size:15px;max-width:30ch;margin:0 auto}
+@keyframes ban{0%{opacity:0;transform:scale(1.15)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
+.intro,.finale{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);padding:22px;text-align:center;z-index:7;border-radius:20px}
+.intro[hidden],.finale[hidden]{display:none}
+.intro .kick,.finale .kick{margin:0;color:#ffb3c4;font-size:13px;letter-spacing:.06em}
+.intro h3,.finale h3{font:400 clamp(26px,4vw,38px)/1.1 Michroma,system-ui,sans-serif;margin:8px 0 10px}
+.intro p,.finale p{margin:0 0 14px}
+.finale{width:min(94%,500px);background:radial-gradient(120% 80% at 50% 0%,#ffe9a833,transparent 60%),#120c24ee;box-shadow:0 0 0 1px #ffe9a888,0 0 80px #ffe9a855}
+.finale .stars{font-size:30px;letter-spacing:5px;color:var(--gold);margin:0 0 10px}
+.chap{display:grid;gap:2px;margin:0 0 16px;padding:12px;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffe9a866}
+.chap small{color:var(--gold);font-size:12px;letter-spacing:.1em}
+.chap b{font:400 20px Michroma,system-ui,sans-serif;color:#fff}
+.chap span{font-size:13px;color:var(--dim)}
+.finale .row{justify-content:center}
+.finale a.btn{display:inline-grid;place-items:center;text-decoration:none;color:var(--ink)}
+.flash{position:absolute;inset:0;background:#fff;z-index:5;pointer-events:none;animation:flash 1.4s ease-out forwards;border-radius:inherit}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.cost{font:600 12px Inter Tight,sans-serif;opacity:.8;margin-left:4px;padding:1px 6px;border-radius:8px;background:#0000002a}
+.cost::before{content:"attention "}
+.mbox{margin-top:4px}.mbox summary{cursor:pointer;color:var(--dim);font-size:14px;min-height:44px;display:flex;align-items:center}
+.mbox .row{margin-top:8px}
+.links{gap:4px}
+.howd{padding-block:20px 56px}.howd>summary{cursor:pointer;color:var(--dim);font-size:15px;min-height:44px;display:flex;align-items:center}
+.howd .how{padding-block:10px 0}
+.key.bad{animation:badp .9s ease-in-out 3}
+@keyframes badp{50%{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #ff5a7a,0 0 22px #ff2e55}}
+.coach .loupe{grid-column:1;grid-row:1/4;float:none;width:64px;margin:0;align-self:start}
+.coach .cstep{grid-column:2!important;grid-row:1}.coach p{grid-column:2;grid-row:2}.coach .crow{grid-column:3;grid-row:1/3}
+.lnk{white-space:nowrap}
+@media(min-width:861px){.coach{position:static!important}}
+@media(max-width:560px){.coach .crow{grid-column:2;grid-row:3}.coach .loupe{width:52px}}
+.coach .loupe figcaption{font-size:11px}
+.coach{grid-template-columns:auto minmax(0,1fr) auto!important}
+@media(max-width:560px){.coach{grid-template-columns:auto minmax(0,1fr)!important}.coach .crow{grid-column:2}.bhud{left:8px;right:8px;top:8px}.boss{flex-basis:200px;padding:6px 9px 8px}.attn{grid-template-columns:auto 54px auto;padding:6px 9px}.stage{height:clamp(300px,46vh,420px)!important}.cost::before{content:""}}
+@media(max-width:560px){.intro,.finale,.result{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:88vh;overflow:auto;z-index:60;width:min(94vw,440px);box-shadow:0 0 0 100vmax #05030bcc,0 20px 60px #000;animation:none}.finale{box-shadow:0 0 0 100vmax #05030bcc,0 0 80px #ffe9a855}}
 .coach{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;background:linear-gradient(160deg,#ffffff18,#ffffff06 45%),#0d0819ee;margin-top:12px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;border-radius:16px}
 .coach .cstep{grid-column:1/-1;font-size:13px;color:var(--pink)}
 .coach p{margin:0;font-size:16px;line-height:1.45}
@@ -113,6 +170,25 @@ a{color:var(--pink)}
     <div class="stage" id="stage" aria-label="The Angel Machine. Tap a glass pane to change its note.">
       <div class="load" id="load">Warming the glass…</div>
     </div>
+    <div class="bhud" aria-hidden="true">
+      <div class="boss glass"><span class="bn"><b>SEAL 444</b> <span id="phaseL">Phase 1 of 3</span></span><div class="locks" id="locks"></div></div>
+      <div class="attn glass" id="attn"><span class="eye"></span><div class="bar"><i id="attnI"></i></div><span id="attnT" class="px">0 / 12</span></div>
+    </div>
+    <div class="banner" id="banner" hidden><small id="bannerK"></small><b id="bannerH"></b><span id="bannerP"></span></div>
+    <div class="intro glass" id="intro" hidden>
+      <p class="kick px">Boss encounter · Wing B</p>
+      <h3 class="chrome">Seal 444</h3>
+      <p>The W4TCHERS locked an angel inside this junction box. Eight locks hold it. Tune the glass to break them, one at a time, and don’t let them hear you.</p>
+      <button type="button" class="btn main" id="introGo">Break the seal</button>
+    </div>
+    <div class="finale" id="finale" hidden>
+      <p class="kick px">Milestone · first boss defeated</p>
+      <h3 class="chrome">Seal 444 is broken</h3>
+      <p class="stars" id="finS"></p>
+      <p>The angel is free, and it remembers you. Wing B’s power is back on, and the W4TCHERS’ cameras fog over.</p>
+      <div class="chap"><small>Unlocked</small><b>Chapter II · The Wakeful</b><span>Opens in Mall World after Chapter I. Your unlock is saved on this device.</span></div>
+      <div class="row"><button type="button" class="btn main" id="finSong">Play the Wakeful’s song</button><a class="btn" href="./">Back to Mall World</a></div>
+    </div>
     <div class="result glass" id="card" hidden aria-live="assertive">
       <p class="px kick" id="cardK"></p>
       <h3 class="chrome" id="cardH"></h3>
@@ -121,7 +197,7 @@ a{color:var(--pink)}
       <div class="row"><button class="btn main" id="cardA"></button><button class="btn" id="cardB"></button></div>
     </div>
     </div>
-    <div class="coach glass" id="coach" aria-live="polite"><span class="cstep px" id="cStep"></span><p id="cText"></p><div class="crow"><button type="button" class="btn main" id="cNext" hidden>Next</button><button type="button" class="lnk" id="cSkip">Hide tips</button></div></div>
+    <div class="coach glass" id="coach" aria-live="polite"><figure class="loupe"><canvas id="loupe" width="180" height="250"></canvas><figcaption class="px" id="loupeL">Pane 1</figcaption></figure><span class="cstep px" id="cStep"></span><p id="cText"></p><div class="crow"><button type="button" class="btn main" id="cNext" hidden>Next</button><button type="button" class="lnk" id="cSkip">Hide tips</button></div></div>
     <figure class="seq glass" aria-label="Your sequence"><figcaption><b>Your sequence</b><span>plays pane 1 → 8, then loops</span></figcaption><svg id="seqSvg" viewBox="0 0 800 110" aria-hidden="true"></svg></figure>
     <div class="keys px" id="keys" aria-label="Pane notes"></div>
   </div>
@@ -156,7 +232,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 @keyframes hot{to{filter:brightness(1.5)}}
 .map{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .relic{min-height:54px;border-radius:12px;border:0;background:#ffffff0c;box-shadow:inset 0 0 0 1px #ffffff1f;display:grid;place-items:center;align-content:center;gap:1px;font:15px DotGothic16,system-ui,sans-serif;cursor:pointer;padding:4px 0}
-.relic small{font-size:11px;letter-spacing:1px;color:var(--gold);min-height:1.2em}
+.relic small{font-size:12px;letter-spacing:1px;color:var(--gold);min-height:1.2em}
 .relic.cur{box-shadow:inset 0 0 0 2px var(--pink),0 0 16px #ff8fc855;background:#ff8fc81a}
 .relic:disabled{opacity:.35;cursor:not-allowed}
 .count{font-size:14px;color:var(--dim);margin:0;display:flex;align-items:center;gap:8px}
@@ -164,24 +240,22 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </style>
   <div class="console glass">
     <div class="status" aria-live="polite">
-      <figure class="loupe"><canvas id="loupe" width="180" height="250"></canvas><figcaption class="px" id="loupeL">Pane 1</figcaption></figure>
-      <h2 id="title" class="chrome">Relic 1 · asleep</h2>
-      <p class="msg" id="msg">Faint sand sits on every pane. Tap a pane to change its note until its glowing lines land on the sand.</p>
-      <div class="meter" id="meter" aria-hidden="true"></div>
-      <div class="attn" id="attn"><span>W4TCHERS attention</span><div class="bar"><i id="attnI"></i></div><span id="attnT" class="px">0 / 0</span></div>
+      <h2 id="title" class="chrome">Lock 1 · sealed</h2>
+      <p class="msg" id="msg"></p>
     </div>
-    <div class="map" id="map" aria-label="Relics"></div>
+    <div class="map" id="map" aria-label="The eight locks"></div>
     <div class="row">
-      <button class="btn main" id="ring">Ring the glass</button>
-      <button class="btn" id="play" aria-pressed="false">Play loop</button>
-      <button class="btn" id="hear">Listen to the sand</button>
-      <button class="btn" id="drums" aria-pressed="true">Drums on</button>
+      <button class="btn main" id="ring">Ring the glass <span class="cost">+3</span></button>
+      <button class="btn" id="hear">Listen to the sand <span class="cost">+2</span></button>
     </div>
-    <div class="row">
-      <label class="tempo"><span id="bpmL">Tempo 84 · angelcore</span><input id="bpm" type="range" min="70" max="170" value="84"></label>
-      <button class="btn" id="next">New pattern</button>
-    </div>
-    <button type="button" class="lnk" id="tipsBtn" hidden>Show tips again</button>
+    <details class="mbox"><summary>Music box: loop, drums, tempo</summary>
+      <div class="row">
+        <button class="btn" id="play" aria-pressed="false">Play loop</button>
+        <button class="btn" id="drums" aria-pressed="true">Drums on</button>
+        <label class="tempo"><span id="bpmL">Tempo 84 · angelcore</span><input id="bpm" type="range" min="70" max="170" value="84"></label>
+      </div>
+    </details>
+    <div class="row links"><button type="button" class="lnk" id="next">New pattern</button><button type="button" class="lnk" id="tipsBtn" hidden>Show tips again</button><button type="button" class="lnk" id="freeBtn" hidden>The Wakeful’s song</button></div>
     <p class="count px" id="count">Angels woken <b>0</b> · stars <b id="starsT">0</b>/24</p>
   </div>
 </main>
@@ -193,11 +267,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .how p{margin:0;color:var(--dim)}
 @media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="wrap how">
+<details class="wrap howd"><summary>How it works, and why the sand</summary>
+<section class="how">
   <div class="glass"><h2 class="chrome">Why the sand</h2><p>Ring a flat plate at one of its resonant frequencies and sand on it slides off the shaking parts and piles up on the still lines. Those are Chladni figures. Higher modes draw more lines, so higher notes here draw busier panes.</p></div>
   <div class="glass"><h2 class="chrome">How to play</h2><p>The machine is an eight-step sequencer: it always plays pane 1 to 8 (top row left to right, then the bottom row) and loops. The order is fixed; you choose each step’s note. Tap a pane, or its key under the machine, to cycle its note; its lines glow white. Tune each one until its lines sit on its sand, then ring the glass: true panes turn gold, wrong ones buzz red. Each ring costs 3 attention and listening costs 2; reach the limit and the relic reseals. One ring and no listening earns three stars, and every relic woken opens the next.</p></div>
   <div class="glass"><h2 class="chrome">What's simplified</h2><p>The figures come from the square-plate formula, cos(nπx)cos(mπy) − cos(mπx)cos(nπy). Pairing each pentatonic note with one mode is a game rule, not physics: a real plate's notes depend on its size and metal.</p></div>
 </section>
+</details>
 
 <script type="module">
 const $=s=>document.querySelector(s);
@@ -240,7 +316,7 @@ const paneCanvas=Array.from({length:8},()=>{const c=document.createElement('canv
 const keysEl=$('#keys');
 keysEl.innerHTML=Array.from({length:8},(_,i)=>`<button type="button" class="key" data-i="${i}"><canvas width="72" height="100"></canvas><span class="lbl"><small>${i+1}</small><b>·</b></span></button>`).join('');
 const keys=[...keysEl.children],keyCtx=keys.map(k=>k.querySelector('canvas').getContext('2d'));
-$('#meter').innerHTML='<i></i>'.repeat(8);const meter=[...$('#meter').children];
+
 let onPaneDrawn=()=>{},sel=0,seqDirty=true;
 /* the sequence strip: the eight steps left to right, each note drawn at its pitch, the playhead on the step that's sounding */
 function drawSeq(){if(!seqDirty)return;seqDirty=false;const svg=$('#seqSvg'),W=Math.max(240,svg.clientWidth||800),H=110,cw=W/8,y=n=>H-34-(n/5)*(H-62);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let h='';
@@ -254,7 +330,7 @@ function drawSeq(){if(!seqDirty)return;seqDirty=false;const svg=$('#seqSvg'),W=M
 addEventListener('resize',()=>{seqDirty=true;drawSeq()});
 
 function drawPane(i){
-  const G=glass[i],c=paneCanvas[i].getContext('2d'),img=c.createImageData(GWp,GHp),d=img.data,lit=i===step,s=seq[i],hit=locked[i]||rev[i]==='ok'||(awake&&s===target[i]),bad=rev[i]==='bad',L=s>=0?hiLines[s]:null,M=s>=0?masks[s]:null;
+  const G=glass[i],c=paneCanvas[i].getContext('2d'),img=c.createImageData(GWp,GHp),d=img.data,lit=i===step,s=seq[i],hit=(locked[i]||rev[i]==='ok'||(awake&&s===target[i]))&&(state!=='free'||s>=0),bad=rev[i]==='bad',L=s>=0?hiLines[s]:null,M=s>=0?masks[s]:null;
   const sh=(lit?1.18:awake?.98:s>=0&&!hit?.5:.8)*255,[lr,lg,lb]=hit?[255,224,140]:bad?[255,90,120]:[255,250,255],lw=hit?.95:.78;
   for(let p=0;p<GWp*GHp;p++){const o=p*4,e=G.edge[p];
     if(e<1.7){const v=e<.6?96:e<1.1?62:40;d[o]=v;d[o+1]=v-6;d[o+2]=v+10;d[o+3]=255;continue}
@@ -263,7 +339,7 @@ function drawPane(i){
     d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
   if(!(hit&&awake))for(const [x,y,k] of grains[i]||[]){if(M&&M[k]&&hit)continue;const p=y*GWp+x;if(G.edge[p]<1.7)continue;for(const q of [p,p+1,p+GWp,p+GWp+1]){const o=q*4;d[o]=d[o]*.15+255*.85;d[o+1]=d[o+1]*.15+226*.85;d[o+2]=d[o+2]*.15+170*.85}}
   c.putImageData(img,0,0);keyCtx[i].drawImage(paneCanvas[i],0,0,72,100);
-  keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].classList.toggle('lock',!!locked[i]);keys[i].classList.toggle('tick',tutOn()&&!locked[i]&&s===target[i]);keys[i].classList.toggle('bad',bad);keys[i].querySelector('b').textContent=s>=0?NOTES[s].n:'·';meter[i].classList.toggle('ok',hit);
+  keys[i].classList.toggle('on',lit);keys[i].classList.toggle('ok',hit);keys[i].classList.toggle('lock',!!locked[i]);keys[i].classList.toggle('tick',tutOn()&&!locked[i]&&s===target[i]);keys[i].classList.toggle('bad',bad);keys[i].querySelector('b').textContent=s>=0?NOTES[s].n:'·';
   keys[i].setAttribute('aria-label',`Step ${i+1}: ${s>=0?NOTES[s].n:'silent'}${hit?', resonating':''}`);seqDirty=true;queueMicrotask(drawSeq);
   if(i===sel){$('#loupe').getContext('2d').drawImage(paneCanvas[i],0,0);$('#loupeL').textContent=`Pane ${i+1}${locked[i]?' · sealed':s>=0?' · '+NOTES[s].n:' · silent'}`}
   onPaneDrawn(i,lit,hit);
@@ -274,60 +350,85 @@ let level=1,nNotes=3,locked=Array(8).fill(false),taps=0,listens=0,rings=0,par=0,
 let best=Array(8).fill(0);try{const p=JSON.parse(localStorage.getItem('angel-machine-progress')||'{}');if(Array.isArray(p.best))best=Array.from({length:8},(_,i)=>Math.max(0,Math.min(3,+p.best[i]||0)))}catch(e){}
 const saveP=()=>{try{localStorage.setItem('angel-machine-progress',JSON.stringify({best}))}catch(e){}};
 const unlocked=L=>L===1||best[L-2]>0;
-const attention=()=>rings*3+listens*2;   // a ring is loud (3), listening is quieter (2); tuning a pane is silent
+const attention=()=>rings*3+listens*2;
+const phaseOf=L=>L<=3?1:L<=6?2:3,PHASES=['','The locks','The Feed wakes up','The final seal'];
+let defeated=false;try{defeated=JSON.parse(localStorage.getItem('mallworld-progress')||'{}').angelBoss==='defeated'}catch(e){}
+let onShatter=()=>{},onPhase=()=>{},onFinale=()=>{};   // a ring is loud (3), listening is quieter (2); tuning a pane is silent
 let onMatch=()=>{},onCaught=()=>{},onAttention=()=>{};
-function setCount(){$('#count b').textContent=woken;$('#starsT').textContent=best.reduce((a,b)=>a+b,0)}
+function setCount(){$('#count b').textContent=woken;$('#starsT').textContent=best.reduce((a,b)=>a+b,0);renderLocks();$('#freeBtn').hidden=!defeated}
+function renderLocks(crackAt=-1){const el=$('#locks');el.innerHTML=Array.from({length:8},(_,i)=>`<i class="${best[i]>0&&i!==crackAt?'gone':i===crackAt?'crack':i===level-1&&state!=='free'?'cur':''}"></i>`).join('');
+  $('#phaseL').textContent=defeated?'broken':`Phase ${phaseOf(level)} of 3`}
 function render(){for(let i=0;i<8;i++)drawPane(i);setCount();guide()}
-function renderMap(){$('#map').innerHTML=LV.map((_,j)=>{const L=j+1,st=best[j];return `<button type="button" class="relic${L===level?' cur':''}" data-l="${L}" ${unlocked(L)?'':'disabled'} aria-label="Relic ${L}${st?`, ${st} of 3 stars`:''}${unlocked(L)?'':', locked'}">${L}<small>${'★'.repeat(st)}</small></button>`}).join('')}
+function renderMap(){$('#map').innerHTML=LV.map((_,j)=>{const L=j+1,st=best[j];return `<button type="button" class="relic${L===level&&state!=='free'?' cur':''}" data-l="${L}" ${unlocked(L)?'':'disabled'} aria-label="Lock ${L}${st?`, broken, ${st} of 3 stars`:''}${unlocked(L)?'':', not reached yet'}">${L}<small>${'★'.repeat(st)}</small></button>`}).join('')}
 $('#map').addEventListener('click',e=>{const b=e.target.closest('.relic');if(b&&!b.disabled)newRelic(+b.dataset.l)});
 function updateAttn(){const v=attention(),p=Math.min(1,v/budget);$('#attnI').style.width=(p*100)+'%';$('#attnT').textContent=`${v} / ${budget}`;$('#attn').classList.toggle('hot',p>=.7&&state==='play');onAttention(state==='play'?p:0)}
-function newRelic(L=level){level=L;const [a,n]=LV[L-1];nNotes=n;
+function newRelic(L=level){const fresh=!best[L-1];level=L;const [a,n]=LV[L-1];nNotes=n;
+  if(fresh&&(L===4||L===7))setTimeout(()=>banner(phaseOf(L)),150);
   const order=[...Array(8).keys()].sort(()=>Math.random()-.5),act=new Set(order.slice(0,a));
   locked=Array.from({length:8},(_,i)=>!act.has(i));
   target=Array.from({length:8},()=>rnd(n));
   sand=target.map(t=>{const pts=[];masks[t].forEach((v,k)=>{if(v&&Math.random()<.6)pts.push(k)});return pts});
   grains=sand.map(pts=>pts.flatMap(k=>{const x=k%RW,y=k/RW|0;return Array.from({length:2},()=>[Math.min(GWp-2,(x+Math.random())*SC|0),Math.min(GHp-1,(y+Math.random())*SC|0),k])}));
-  par=3;budget=a>6?15:12;startTry();
-  say(L===1?'Tap a pane to change its note. Its lines glow white: tune it until the lines sit on the faint sand. Tuning is silent. When you think every pane is right, ring the glass. Every ring draws the W4TCHERS’ attention.':`Relic ${L}: ${a} panes to tune, ${n} notes in play. Sealed panes already sing. One ring, if you read the sand right.`,false);
+  par=3;budget=phaseOf(L)===1?12:9;startTry();onPhase(defeated?0:phaseOf(L));
+  say(`Phase ${phaseOf(L)} · ${PHASES[phaseOf(L)]}. ${a} panes to tune, ${n} notes in play, attention limit ${budget}.`,false);
   renderMap()}
-function startTry(){sel=locked.findIndex(x=>!x);tutPane=-1;if(tut>2)tut=2;seq=target.map((t,i)=>locked[i]?t:-1);taps=0;listens=0;rings=0;rev=Array(8).fill(null);state='play';hideCard();
-  setAwake(false);$('#title').textContent=`Relic ${level} · asleep`;render();updateAttn()}
+function startTry(keep=false){sel=locked.findIndex(x=>!x);tutPane=-1;if(tut>2)tut=2;if(!keep||state==='free')seq=target.map((t,i)=>locked[i]?t:-1);taps=0;listens=0;rings=0;rev=Array(8).fill(null);state='play';hideCard();$('#finale').hidden=true;$('#ring').hidden=$('#hear').hidden=false;
+  setAwake(false);$('#title').textContent=`Lock ${level} · sealed`;render();updateAttn();renderMap()}
 const TX=['Power returns to the East Atrium. The escalators remember which way is up.','Fountain pumps online. The water is humming the loop you just played.','The W4TCHERS lost visual on Wing B for 4.44 seconds. That was you.','The food court neon flickers on in a pattern only GATE kids can read.','Through the glass, an old engineer’s voice: every plate has a song, so find its quiet lines.','A signal opens under the Dark Overpass. Bring a cyberdeck.','The Wakeful remember you now. One of them hums back.','Wing B is awake. Every pane in the reliquary sings at once, and the W4TCHERS’ cameras fog over.'];
 let onAwake=()=>{};
+let lastNewBest=false;
 function wake(){setAwake(true);
   if(state==='play'){state='won';woken++;try{localStorage.setItem('angel-machine-woken',woken)}catch(e){}
-    const at=attention(),stars=at<=3?3:at<=6?2:1;
+    const at=attention(),stars=at<=3?3:at<=6?2:1,firstBreak=!best[level-1];lastNewBest=stars>best[level-1]&&!firstBreak;
     if(stars>best[level-1]){best[level-1]=stars;saveP()}
-    showCard('win',stars);renderMap()}
-  $('#title').textContent=`Relic ${level} · awake`;say(TX[level-1],true);setCount();updateAttn();
+    if(firstBreak){setTimeout(()=>renderLocks(level-1),0);onShatter(level-1);if(ac){const t=ac.currentTime;[1568,2093,2637].forEach((f,j)=>tone(f,t+.2+j*.07,.5,.06))}}
+    if(level===8&&!defeated){defeated=true;try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.angelBoss='defeated';pr.chapter=Math.max(2,pr.chapter||1);pr.unlockedAt=pr.unlockedAt||new Date().toISOString();localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
+      setTimeout(finale,900)}
+    else showCard('win',stars);renderMap()}
+  $('#title').textContent=`Lock ${level} · broken`;say(TX[level-1],true);setCount();updateAttn();
   audio();chime();if(!playing)togglePlay();render()}
-function caught(){state='caught';if(playing)togglePlay();updateAttn();onCaught();
+function banner(ph){const b=$('#banner');$('#bannerK').textContent=`Phase ${ph} of 3`;$('#bannerH').textContent=PHASES[ph];
+  $('#bannerP').textContent=ph===1?'Eight locks. Tune the glass; ring only when you’re sure.':ph===2?'A W4TCHERS drone joins the hunt. Your attention limit drops to 9: three rings.':'All eight panes, all six notes. One clean ring breaks it.';
+  b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';setTimeout(()=>b.hidden=true,2700);
+  if(ac){const t=ac.currentTime;[196,185,174.6].forEach((f,j)=>tone(f,t+j*.18,1.2,.1))}
+  if(ph>1){const st=$('#stage');st.classList.remove('alarm');void st.offsetWidth;st.classList.add('alarm')}}
+function finale(){hideCard();const tot=best.reduce((a,b)=>a+b,0);$('#finS').textContent=`★ ${tot} / 24`;
+  const f=document.createElement('div');f.className='flash';$('#stage').append(f);setTimeout(()=>f.remove(),1500);
+  onFinale();$('#finale').hidden=false;renderLocks();
+  if(ac){const t=ac.currentTime;[[523.25,659.25,783.99],[587.33,739.99,880],[659.25,830.6,987.8],[1046.5,1318.5,1568]].forEach((ch,j)=>ch.forEach(f=>tone(f,t+j*.42,2.4,.07)))}
+  $('#finSong').focus({preventScroll:true});guide()}
+function freePlay(){state='free';hideCard();$('#finale').hidden=true;$('#intro').hidden=true;nNotes=6;locked=Array(8).fill(false);target=[...seq];sand=Array(8).fill([]);grains=Array(8).fill([]);rev=Array(8).fill(null);
+  $('#ring').hidden=$('#hear').hidden=true;setAwake(true);$('#title').textContent='The Wakeful’s song';say('Free play: the angel is your instrument. Tap any pane to choose its note; it loops pane 1 to 8.',true);
+  if(!playing)togglePlay();onPhase(0);render();renderMap();updateAttn()}
+$('#finSong').onclick=freePlay;$('#freeBtn').onclick=freePlay;
+$('#introGo').onclick=()=>{$('#intro').hidden=true;try{sessionStorage.setItem('angel-intro','1')}catch(e){}audio();if(ac){const t=ac.currentTime;[98,147,196].forEach((f,j)=>tone(f,t+j*.2,1.6,.12))}banner(1);guide()};
+function caught(){state='caught';onPhase(phaseOf(level));if(playing)togglePlay();updateAttn();onCaught();
   if(ac){const t=ac.currentTime;[784,622,466,370].forEach((f,j)=>tone(f,t+j*.11,.6,.11))}
   const st=$('#stage');st.classList.remove('alarm');void st.offsetWidth;st.classList.add('alarm');
-  $('#title').textContent=`Relic ${level} · sealed`;say('The W4TCHERS noticed. The glass goes dark and the relic reseals.',false);showCard('lose')}
+  $('#title').textContent=`Lock ${level} · holding`;say('The W4TCHERS noticed. The lock holds, for now.',false);showCard('lose')}
 function showCard(kind,stars=0){const c=$('#card');c.hidden=false;c.classList.toggle('lose',kind==='lose');$('#hint')?.remove();
   if(kind==='win'){const over=attention()-par;
-    $('#cardK').textContent=`Relic ${level} of 8 · awake`;$('#cardH').textContent=stars===3?'Perfect wake':stars===2?'The angel stirs awake':'Awake, barely';
+    const broken=best.filter(Boolean).length;$('#cardK').textContent=`Lock ${level} broken · ${broken} of 8${lastNewBest?' · new best':''}`;$('#cardH').textContent=stars===3?'Perfect break':stars===2?'The lock gives way':'Broken, barely';
     $('#cardS').innerHTML='★'.repeat(stars)+'<i>'+'★'.repeat(3-stars)+'</i>';
     $('#cardP').textContent=`${rings} ring${rings>1?'s':''}${listens?` and ${listens} listen${listens>1?'s':''}`:''}: ${attention()} attention. ${stars<3?'Three stars means one ring and no listening: read the sand first.':'One ring. The W4TCHERS never saw you.'}`;
-    $('#cardA').textContent=level<8?'Next relic':'Play relic 8 again';$('#cardB').textContent='Replay this relic'}
-  else{$('#cardK').textContent=`Relic ${level} · sealed`;$('#cardH').textContent='The W4TCHERS saw you';$('#cardS').innerHTML='';
-    $('#cardP').textContent=`You drew ${attention()} attention; the limit was ${budget}. Same panes, same sand. A ring costs 3, listening costs 2.`;
+    $('#cardA').textContent=level<8?`Next lock (${level+1} of 8)`:'Play lock 8 again';$('#cardB').textContent='Rest here'}
+  else{$('#cardK').textContent=`Lock ${level} · still holding`;$('#cardH').textContent='The W4TCHERS heard you';$('#cardS').innerHTML='';
+    $('#cardP').textContent=`Attention hit ${budget}. Your notes stay where you put them, and your stars and broken locks are safe. Fix the panes that rang red, then ring once.`;
     $('#cardA').textContent='Try again';$('#cardB').textContent='New pattern'}
   $('#cardA').focus({preventScroll:true});guide()}
 function hideCard(){$('#card').hidden=true}
 function setAwake(v){awake=v;onAwake(v)}
-$('#cardA').onclick=()=>{if(state==='caught')startTry();else newRelic(Math.min(8,level+1))};
-$('#cardB').onclick=()=>{if(state==='caught')newRelic(level);else{hideCard();newRelic(level)}};
+$('#cardA').onclick=()=>{if(state==='caught')startTry(true);else newRelic(Math.min(8,level+1))};
+$('#cardB').onclick=()=>{if(state==='caught')newRelic(level);else{hideCard();guide()}};
 function say(t,tx){const m=$('#msg');m.textContent=t;m.classList.toggle('tx',tx)}
 function cycle(i){audio();sel=i;
-  if(locked[i]){say('That pane is sealed in lead. It already sings.',false);flash(i);return}
+  if(locked[i]){say('That pane already sings. Leave it as it is.',false);flash(i);drawPane(i);return}
   if(state==='caught')return;
-  seq[i]=seq[i]>=nNotes-1?-1:seq[i]+1;if(seq[i]>=0&&ac)tone(NOTES[seq[i]].f,ac.currentTime+.01,.5,.08);
+  seq[i]=seq[i]>=nNotes-1?-1:seq[i]+1;if(state==='free')target[i]=seq[i];if(seq[i]>=0&&ac)tone(NOTES[seq[i]].f,ac.currentTime+.01,.5,.08);
   taps++;rev[i]=null;
-  if(awake&&seq[i]!==target[i]){setAwake(false);$('#title').textContent=`Relic ${level} · stirring`;say('The halo dims. Put the pane back on its sand to keep it awake.',false)}
+  if(awake&&state!=='free'&&seq[i]!==target[i]){setAwake(false);$('#title').textContent=`Relic ${level} · stirring`;say('The halo dims. Put the pane back on its sand to keep it awake.',false)}
   flash(i);drawPane(i);guide()}
-function ring(){audio();if(state==='caught'||awake)return;
+function ring(){audio();if(state==='caught'||state==='free'||awake)return;
   rings++;const act=[...Array(8).keys()].filter(i=>!locked[i]);let ok=0;
   act.forEach((i,j)=>{const good=seq[i]===target[i];rev[i]=good?'ok':'bad';if(good)ok++;
     setTimeout(()=>{if(ac){if(seq[i]>=0)tone(NOTES[seq[i]].f*(good?1:1.03),ac.currentTime+.01,good?.9:.35,good?.12:.08);if(!good)tone(NOTES[seq[i]>=0?seq[i]:0].f*.5,ac.currentTime+.02,.25,.06)}
@@ -335,13 +436,13 @@ function ring(){audio();if(state==='caught'||awake)return;
   setTimeout(()=>{updateAttn();
     if(ok===act.length){wake();return}
     if(attention()>=budget){caught();return}
-    say(`${ok} of ${act.length} panes ring true. The W4TCHERS heard the bell.`,false);guide()},act.length*90+60)}
+    const badN=act.filter(i=>rev[i]==='bad').map(i=>i+1);say(`${ok} of ${act.length} rang true. Off: pane${badN.length>1?'s':''} ${badN.join(', ')}. Attention +3.`,false);guide()},act.length*90+60)}
 $('#ring').onclick=ring;
 
 /* the guide: relic 1 walks you through every step; after that a live tip says what to do next */
 let tips=true,tutDone=false,tut=0,tutPane=-1;
 try{tips=localStorage.getItem('angel-tips')!=='off';tutDone=localStorage.getItem('angel-tut-done')==='1'}catch(e){}
-const tutOn=()=>tips&&!tutDone&&level===1;
+const tutOn=()=>tips&&!tutDone&&level===1&&state!=='free';
 let cAct=null,lastTarget=null;
 function coach(step,text,targets=[],act=null){$('#coach').hidden=false;$('#cStep').textContent=step;$('#cText').textContent=text;
   if(act===true)act={label:'Next',fn:()=>{tut++;guide()}};cAct=act;$('#cNext').hidden=!act;if(act)$('#cNext').textContent=act.label;
@@ -351,24 +452,27 @@ function guide(){
   if(!tips){$('#coach').hidden=true;document.querySelectorAll('.guide').forEach(e=>e.classList.remove('guide'));$('#tipsBtn').hidden=false;return}
   $('#tipsBtn').hidden=true;
   const act=[...Array(8).keys()].filter(i=>!locked[i]),set=act.filter(i=>seq[i]>=0),bad=act.filter(i=>rev[i]==='bad'),cardA=$('#card').hidden?null:$('#cardA');
-  if(state==='caught')return coach('Sealed','The W4TCHERS noticed. Try again: it’s the same panes and the same sand, so you’re closer than you think. This time, ring only when every pane looks right.',[],{label:'Try again',fn:startTry});
+  if(!$('#intro').hidden)return coach('Boss','Seal 444 holds an angel. Break its eight locks.',[],{label:'Break the seal',fn:()=>$('#introGo').click()});
+  if(!$('#finale').hidden)return coach('Milestone','Seal 444 is broken. Chapter II is unlocked.',[],{label:'Play the Wakeful’s song',fn:freePlay});
+  if(state==='free')return coach('Free play','Tap any pane to pick its note. It loops 1 to 8.',[]);
+  if(state==='caught')return coach('Still holding','Your notes stay put. Fix the red panes, then ring once.',[],{label:'Try again',fn:()=>startTry(true)});
   if(state==='won'&&cardA){if(tutOn()){tutDone=true;try{localStorage.setItem('angel-tut-done','1')}catch(e){}}
-    return coach('Awake',level===1?'You woke the angel! Listen: it’s playing your sequence now, pane 1 to 8 and around again. Watch the highlight move along “Your sequence”. From relic 2 on there are no ticks: you judge each pane’s lines against its sand yourself, and every ring counts.':`Relic ${level} is awake. Go on to the next, or replay this one for more stars.`,[],{label:level<8?'Next relic':'Play relic 8 again',fn:()=>newRelic(Math.min(8,level+1))})}
-  if(awake)return coach('Awake','The angel is awake. Tap a relic number above the buttons to play another.',[]);
+    return coach('Lock broken',level===1?'Lock 1 is broken. It’s playing your 8 notes now. Next, no more ticks.':`${best.filter(Boolean).length} of 8 locks broken. Next one, or rest here: it’s saved.`,[],{label:level<8?'Next lock':'Play lock 8 again',fn:()=>newRelic(Math.min(8,level+1))})}
+  if(awake)return coach('Broken','This lock is broken. Pick another lock number to play.',[$('#map')]);
   if(tutOn()){
     if(tutPane<0||locked[tutPane])tutPane=act[0];
     const k=keys[tutPane],t=target[tutPane],sq=seq[tutPane],n=act.length,done=act.filter(i=>seq[i]===target[i]).length;
-    if(tut===0)return coach('Step 1 of 6','The Angel Machine is a music box with 8 steps. Each glass pane is one step: it always plays pane 1, then 2, 3, 4 along the top row, then 5 to 8 along the bottom, then loops. You don’t choose the order. You choose the note for each step, and the angel wakes when every step has the right one.',[$('.seq')],true);
-    if(tut===1){sel=tutPane;drawPane(tutPane);return coach('Step 2 of 6',`Look at pane ${tutPane+1} (glowing below). The tiny golden dots on it are sand: they show the shape this pane wants. The close-up beside the relic title shows it bigger. Panes marked “sealed” already sing, so skip those.`,[k,$('.loupe')],true)}
-    if(tut===2){if(sq>=0)tut=3;else return coach('Step 3 of 6',`Tap pane ${tutPane+1} to give it a note. White lines will appear on the glass.`,[k])}
-    if(tut===3){if(sq===t){tut=4}else return coach('Step 4 of 6',sq<0?'It went silent again: the notes go round in a loop. Tap once more.':`Those white lines don’t sit on the sand yet. Tap pane ${tutPane+1} again to try the next note. When the lines land right on the dots, you’ve got it.`,[k,$('.loupe')])}
-    if(tut===4){if(done<n){const nxt=act.find(i=>seq[i]!==target[i]);return coach('Step 5 of 6',`${done===1?'That’s it! The lines sit on the sand, so it gets a tick.':''} Now do the same for the other glowing panes: tap each one until its lines land on its sand. ${done} of ${n} done.`,act.filter(i=>seq[i]!==target[i]).map(i=>keys[i]).concat(nxt!==undefined?[]:[]))}tut=5}
-    if(tut>=5)return coach('Step 6 of 6',bad.length?`Panes in red didn’t ring true. Tap them to change their note, then ring again.`:'Every pane looks right. Now ring the glass to test them all at once. Each ring adds 3 to the W4TCHERS meter, so ring only when you’re sure.',bad.length?bad.map(i=>keys[i]):[],bad.length?null:{label:'Ring the glass',fn:ring});
+    if(tut===0)return coach('Step 1 of 5','8 panes play in order, 1 to 8, as a song. You pick each one’s note.',[$('.seq')],true);
+    if(tut===1){sel=tutPane;drawPane(tutPane);return coach('Step 2 of 5',`See the gold dots on pane ${tutPane+1}? That’s sand. It shows the note it wants.`,[k],true)}
+    if(tut===2){if(sq>=0)tut=3;else return coach('Step 3 of 5',`Tap pane ${tutPane+1}. White lines appear.`,[k])}
+    if(tut===3){if(sq===t){tut=4}else return coach('Step 4 of 5',sq<0?'Silent again: notes loop. Tap once more.':'Lines not on the dots yet. Tap again.',[k])}
+    if(tut===4){if(done<n)return coach('Step 4 of 5',`${done===1?'Yes, lines on the dots! ':''}Now the other glowing panes. ${done} of ${n}.`,act.filter(i=>seq[i]!==target[i]).map(i=>keys[i]));tut=5}
+    if(tut>=5)return coach('Step 5 of 5',bad.length?'Red panes are off. Tap them, then ring again.':'All set. Ring the glass to break the lock.',bad.length?bad.map(i=>keys[i]):[],bad.length?null:{label:'Ring the glass',fn:ring});
   }
   const hot=attention()+3>=budget;
-  if(bad.length)return coach('Next step',`${act.length-bad.length} of ${act.length} rang true. Fix the red panes: tap each until its lines sit on its sand, then ring again.${hot?' Careful: one more wrong ring and the relic seals.':''}`,bad.map(i=>keys[i]));
-  if(set.length<act.length){const left=act.filter(i=>seq[i]<0);return coach('Next step',`${set.length} of ${act.length} panes have a note. Tap pane ${left[0]+1} next, and keep tapping until its lines land on its sand. Use the close-up to compare.`,left.slice(0,1).map(i=>keys[i]))}
-  return coach('Next step',`Every pane has a note. ${rings?'Check the panes you just changed':'Check each one'} against its sand in the close-up, then ring the glass.${hot?' Careful: the W4TCHERS are close.':''}`,[],{label:'Ring the glass',fn:ring});
+  if(bad.length)return coach(bad.length<=2?'Nearly there':'Next step',`${bad.length<=2?`${bad.length} pane${bad.length>1?'s':''} from breaking it. `:''}Fix pane${bad.length>1?'s':''} ${bad.map(i=>i+1).join(', ')}, then ring.${hot?' One more miss and it holds.':''}`,bad.map(i=>keys[i]));
+  if(set.length<act.length){const left=act.filter(i=>seq[i]<0);return coach('Next step',`Tap pane ${left[0]+1} until its lines sit on its dots. ${set.length} of ${act.length} set.`,left.slice(0,1).map(i=>keys[i]))}
+  return coach('Next step',`All panes set. ${rings?'Check the ones you changed, then ring.':'Check each against its dots, then ring.'}${hot?' Careful: one more miss and it holds.':''}`,[],{label:'Ring the glass',fn:ring});
 }
 $('#cNext').onclick=()=>cAct?.fn();
 $('#cSkip').onclick=()=>{tips=false;try{localStorage.setItem('angel-tips','off')}catch(e){}guide()};
@@ -397,7 +501,7 @@ $('#bpm').oninput=e=>{bpm=+e.target.value;$('#bpmL').textContent=`Tempo ${bpm} �
 $('#next').onclick=()=>newRelic(level);
 let flash=()=>{};
 
-{let L=1;while(L<8&&best[L-1]>0)L++;newRelic(L)}
+{let L=1;while(L<8&&best[L-1]>0)L++;newRelic(L);let seenIntro=false;try{seenIntro=sessionStorage.getItem('angel-intro')==='1'}catch(e){}if(!defeated&&!seenIntro&&!new URLSearchParams(location.search).has('solve')){$('#intro').hidden=false;guide()}}
 if(new URLSearchParams(location.search).has('solve')){seq=[...target];ring()}
 if(new URLSearchParams(location.search).has('test'))window.__angel=()=>({target:[...target],locked:[...locked],seq:[...seq],state,budget,par,level,best:[...best],rings,att:attention()});   // test hook for the headless playtest   // test hook: starts with the relic solved
 
@@ -588,6 +692,25 @@ function buildMachine(T,RoundedBoxGeometry){
   let attnP=0,shakeUntil=0;
   onAttention=p=>{attnP=p};
   onCaught=()=>{shakeUntil=performance.now()+450;attnP=0;paneMeshes.forEach(m=>{m.getWorldPosition(tmpW);burst(tmpW,0xff2e55,8,-.4)})};
+  /* Seal 444: eight red arcs circle the reliquary, one per lock; a broken lock's arc shatters */
+  const sealG=new T.Group();sealG.position.y=baseY+GH*.55;sealG.rotation.x=Math.PI/2;machine.add(sealG);
+  const arcs=Array.from({length:8},(_,k)=>{const m=new T.Mesh(new T.TorusGeometry(1.15,.024,8,48,Math.PI/4*.78),new T.MeshBasicMaterial({color:new T.Color(3.2,.25,.55),transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false}));m.rotation.z=k*Math.PI/4;sealG.add(m);return m});
+  const sealG2=sealG.clone();sealG2.position.y=baseY+GH*.18;machine.add(sealG2);
+  const syncSeal=()=>{arcs.forEach((m,k)=>{const on=!best[k]&&!defeated&&state!=='free';m.visible=on;sealG2.children[k].visible=on})};
+  const arcPos=(k,out)=>{arcs[k].updateWorldMatrix(true,false);return out.set(Math.cos(k*Math.PI/4+.3)*1.15,Math.sin(k*Math.PI/4+.3)*1.15,0).applyMatrix4(sealG.matrixWorld)};
+  onShatter=k=>{if(!arcs[k].visible)return;arcPos(k,tmpW);burst(tmpW,0xff2e55,26,.8);burst(tmpW.clone(),0xffe9a8,14,1.2);arcs[k].visible=false;sealG2.children[k].visible=false};
+  /* a W4TCHERS drone joins from phase 2 */
+  const wd=new T.Group();wd.visible=false;scene.add(wd);
+  wd.add(new T.Mesh(new T.SphereGeometry(.14,32,16),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.18,clearcoat:1,iridescence:.6})));
+  const wl=new T.Mesh(new T.SphereGeometry(.07,24,12),new T.MeshPhysicalMaterial({color:0x050508,roughness:.04,clearcoat:1}));wl.position.z=.095;wd.add(wl);
+  const wr=new T.Mesh(new T.TorusGeometry(.07,.01,8,32),new T.MeshBasicMaterial({color:new T.Color(4,.3,.5)}));wr.position.z=.12;wd.add(wr);
+  for(const sx of [-1,1]){const fin=new T.Mesh(new T.BoxGeometry(.18,.015,.08),chromeIri);fin.position.set(sx*.2,.01,-.01);fin.rotation.z=sx*.25;wd.add(fin)}
+  const wcL=2.8,wcG=new T.ConeGeometry(.45,wcL,32,1,true);wcG.translate(0,-wcL/2,0);wcG.rotateX(-Math.PI/2);
+  const wcone=new T.Mesh(wcG,new T.MeshBasicMaterial({color:0xff2e55,transparent:true,opacity:.05,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));wcone.position.z=.12;wd.add(wcone);
+  let flareUntil=0;
+  onPhase=p=>{wd.visible=p>=2;syncSeal()};
+  onFinale=()=>{arcs.forEach((m,k)=>{if(best[k]||true){arcPos(k,tmpW);burst(tmpW,0xffe9a8,18,1.3)}m.visible=false;sealG2.children[k].visible=false});wd.visible=false;flareUntil=performance.now()+2600;halo.getWorldPosition(tmpW);burst(tmpW,0xffffff,80,1.8)};
+  onPhase(defeated||state==='free'?0:phaseOf(level));
   const wakeBase=onAwake;onAwake=v=>{wakeBase(v);if(v){halo.getWorldPosition(tmpW);burst(tmpW,0xffe9a8,60,1.4)}};
 
   let composer=null;
@@ -611,7 +734,10 @@ function buildMachine(T,RoundedBoxGeometry){
     if(!RM){halo.rotation.z+=dt*(awake?.8:.15);halo2.rotation.z-=dt*(awake?.5:.08);sweep.rotation.z=-now/2800;motes.rotation.y+=dt*.02;motes.material.opacity=.7+Math.sin(now/600)*.2;
       if(awake){jet.scale.y=1+Math.sin(now/120)*.04;water.material.emissiveIntensity=.6+Math.sin(now/400)*.12}}
     if(poolDirty){poolDirty=false;updatePool()}
-    watch.intensity+=((attnP*attnP)*90-watch.intensity)*.08;if(!RM){watch.position.x=-3.2+Math.sin(now/1300)*1.4;watch.target.position.x=Math.sin(now/900)*.5}
+    watch.intensity+=((attnP*attnP)*90-watch.intensity)*.08;
+    if(!RM){sealG.rotation.z+=dt*.35;sealG2.rotation.z-=dt*.25}
+    if(wd.visible){const a=now/2600;wd.position.set(Math.cos(a)*2.3,2.75+Math.sin(now/700)*.08,Math.sin(a)*1.5+.4);wd.lookAt(0,1.9,0);wcone.material.opacity=.04+attnP*.1}
+    if(flareUntil>now){const k=(flareUntil-now)/2600;haloMat.emissiveIntensity=2.2+k*6}if(!RM){watch.position.x=-3.2+Math.sin(now/1300)*1.4;watch.target.position.x=Math.sin(now/900)*.5}
     const sh=shakeUntil>now&&!RM?(shakeUntil-now)/450:0;machine.position.x=sh?(Math.random()-.5)*.08*sh:0;
     for(let i=bursts.length-1;i>=0;i--){const B=bursts[i],k=(now-B.t0)/1100;if(k>1){scene.remove(B.pts);B.pts.geometry.dispose();B.pts.material.dispose();bursts.splice(i,1);continue}
       const a=B.pts.geometry.attributes.position;for(let j=0;j<B.v.length;j++){const v=B.v[j];v[1]-=dt*2.4;a.setXYZ(j,a.getX(j)+v[0]*dt,a.getY(j)+v[1]*dt,a.getZ(j)+v[2]*dt)}a.needsUpdate=true;B.pts.material.opacity=1-k*k}
