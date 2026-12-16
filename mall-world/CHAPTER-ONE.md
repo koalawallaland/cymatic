@@ -53,9 +53,9 @@ The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT appro
 
 1. [x] Save and reload restore location, story phase, objective and inventory together (9 Dec, headless: `tests/resume.py`; still to try on a real phone under item 7)
 2. [x] Payphone: handset animation and the caption *A telephone is ringing nearby.*, also when muted; objective *Answer the telephone.* (12 Dec, headless: `tests/payphone.py`; how the rattle and ringer lamp read on a real screen is still to check under item 7)
-3. [ ] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath)
-4. [ ] Elevator cab: *Use elevator controls* instead of the tag prompt
-5. [ ] After Continue: the right objective for where Continue actually goes
+3. [x] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath) (16 Dec, headless: `tests/gate345.py`; ☰ and the quest log still show them, and they return after Continue, once you leave the lower floor)
+4. [x] Elevator cab: *Use elevator controls* instead of the tag prompt (16 Dec, headless: `tests/gate345.py`; tags are also off at the front door and the payphone)
+5. [x] After Continue: the right objective for where Continue actually goes (16 Dec, headless: `tests/gate345.py`; it leaves you on the lower floor, so *Find a familiar place.*, Astra's line; far from home, the objective now says so and names the map)
 6. [ ] The polish items below
 7. [ ] Unscripted play on a phone and a Mac, a controller test, and the full regression suite (`npm test`, `tests/features.py`, `tests/playthrough.py`)
 8. [ ] The dev build checked
