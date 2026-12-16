@@ -56,7 +56,7 @@ The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT appro
 3. [x] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath) (16 Dec, headless: `tests/gate345.py`; ☰ and the quest log still show them, and they return after Continue, once you leave the lower floor)
 4. [x] Elevator cab: *Use elevator controls* instead of the tag prompt (16 Dec, headless: `tests/gate345.py`; tags are also off at the front door and the payphone)
 5. [x] After Continue: the right objective for where Continue actually goes (16 Dec, headless: `tests/gate345.py`; it leaves you on the lower floor, so *Find a familiar place.*, Astra's line; far from home, the objective now says so and names the map)
-6. [ ] The polish items below
+6. [ ] The polish items below (in progress 16 Dec, Claude: draft PR from `claude/chapter-one-polish`)
 7. [ ] Unscripted play on a phone and a Mac, a controller test, and the full regression suite (`npm test`, `tests/features.py`, `tests/playthrough.py`)
 8. [ ] The dev build checked
 9. [ ] Release candidate shown to KT with known issues and test results; KT approves; tag `mall-world-v0.1`
