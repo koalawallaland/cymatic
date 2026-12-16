@@ -24,7 +24,7 @@ export async function haruOnline(url) {
   } catch { return false; }
 }
 
-export function createHaruTalk({ voice, onState, onText }) {
+export function createHaruTalk({ voice, onState, onText, onDraws }) {
   let ws = null, mic = null, node = null, src = null;
   const state = (s, extra) => onState?.(s, extra);
   function cleanup() {
@@ -54,6 +54,7 @@ export function createHaruTalk({ voice, onState, onText }) {
       const m = JSON.parse(e.data);
       if (m.type === 'ready') { live = true; state('live', m); }
       else if (m.type === 'text') onText?.(m.text);
+      else if (m.type === 'draws') onDraws?.(m);
       else if (m.type === 'busy') state('busy');
       else if (m.type === 'error') state('error', m);
       else if (m.type === 'end') state('ended', m);

@@ -13,7 +13,7 @@ makes it reachable from the site; nothing else on the Mac is exposed.
 Browser protocol (one WebSocket at /talk):
   browser -> bridge  text  {"type":"start","consent":true}   once, after the visitor agreed
                      bytes int16 little-endian mono PCM at 48 kHz, in real time
-  bridge -> browser  text  {"type":"busy"|"ready"|"text"|"error"|"end", ...}
+  bridge -> browser  text  {"type":"busy"|"ready"|"draws"|"text"|"error"|"end", ...}
                      bytes int16 little-endian mono PCM at 48 kHz (KT's voice)
 
 Haru takes one conversation at a time, so the bridge does too: anyone else is told
@@ -67,9 +67,83 @@ KT_CARD = {
         "A visitor has stepped onto KT's live stage. She opens with a bright hello and a big question to get "
         "them thinking, then talks about whatever they like, pushing back when she disagrees. She keeps it "
         "safe for everyone: she changes the subject if asked for anything hateful, sexual or dangerous, and "
-        "never asks for personal details."
+        "never asks for personal details like the visitor's name, age or where they live."
     ),
 }
+
+
+# ---------------------------------------------------------------- KT's oracle: real draws for each visit
+# Haru can't roll dice or read the web, so the bridge does it before each conversation and
+# tells KT the results in her card. Every visitor gets their own fresh draw.
+MAJORS = ["The Fool", "The Magician", "The High Priestess", "The Empress", "The Emperor", "The Hierophant",
+          "The Lovers", "The Chariot", "Strength", "The Hermit", "Wheel of Fortune", "Justice", "The Hanged Man",
+          "Death", "Temperance", "The Devil", "The Tower", "The Star", "The Moon", "The Sun", "Judgement", "The World"]
+RANKS = ["Ace", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Page", "Knight", "Queen", "King"]
+TAROT = MAJORS + [f"{r} of {s}" for s in ("Wands", "Cups", "Swords", "Pentacles") for r in RANKS]
+HEXAGRAMS = ["The Creative", "The Receptive", "Difficulty at the Beginning", "Youthful Folly", "Waiting", "Conflict",
+             "The Army", "Holding Together", "Small Taming", "Treading", "Peace", "Standstill", "Fellowship",
+             "Great Possession", "Modesty", "Enthusiasm", "Following", "Work on What Has Been Spoiled", "Approach",
+             "Contemplation", "Biting Through", "Grace", "Splitting Apart", "Return", "Innocence", "Great Taming",
+             "Nourishment", "Great Exceeding", "The Abysmal Water", "The Clinging Fire", "Influence", "Duration",
+             "Retreat", "Great Power", "Progress", "Darkening of the Light", "The Family", "Opposition",
+             "Obstruction", "Deliverance", "Decrease", "Increase", "Breakthrough", "Coming to Meet",
+             "Gathering Together", "Pushing Upward", "Oppression", "The Well", "Revolution", "The Cauldron",
+             "The Arousing Thunder", "Keeping Still", "Development", "The Marrying Maiden", "Abundance",
+             "The Wanderer", "The Gentle Wind", "The Joyous Lake", "Dispersion", "Limitation", "Inner Truth",
+             "Small Exceeding", "After Completion", "Before Completion"]
+# Trigrams as (bottom, middle, top) lines, 1 = yang; King Wen number by [lower][upper].
+TRIGRAMS = {(1, 1, 1): 0, (1, 0, 0): 1, (0, 1, 0): 2, (0, 0, 1): 3, (0, 0, 0): 4, (0, 1, 1): 5, (1, 0, 1): 6, (1, 1, 0): 7}
+KING_WEN = [[1, 34, 5, 26, 11, 9, 14, 43], [25, 51, 3, 27, 24, 42, 21, 17], [6, 40, 29, 4, 7, 59, 64, 47],
+            [33, 62, 39, 52, 15, 53, 56, 31], [12, 16, 8, 23, 2, 20, 35, 45], [44, 32, 48, 18, 46, 57, 50, 28],
+            [13, 55, 63, 22, 36, 37, 30, 49], [10, 54, 60, 41, 19, 61, 38, 58]]
+NEWS_FEEDS = ["https://www.sciencedaily.com/rss/top/science.xml", "https://www.nasa.gov/news-release/feed/",
+              "https://feeds.npr.org/1001/rss.xml"]
+
+
+def hexagram(lines):
+    n = KING_WEN[TRIGRAMS[tuple(lines[:3])]][TRIGRAMS[tuple(lines[3:])]]
+    return n, HEXAGRAMS[n - 1]
+
+
+def draw_tarot(k=3):
+    deck = list(TAROT); out = []
+    for _ in range(k):
+        out.append(deck.pop(secrets.randbelow(len(deck))) + (" (reversed)" if secrets.randbelow(2) else ""))
+    return out
+
+
+def cast_iching():
+    """Three-coin method: heads 3, tails 2 per coin; 6 and 9 are changing lines."""
+    sums = [sum(3 if secrets.randbelow(2) else 2 for _ in range(3)) for _ in range(6)]
+    now = [1 if v in (7, 9) else 0 for v in sums]
+    later = [1 - b if v in (6, 9) else b for b, v in zip(now, sums)]
+    changing = [i + 1 for i, v in enumerate(sums) if v in (6, 9)]
+    n, name = hexagram(now)
+    text = f"hexagram {n}, {name}"
+    if changing:
+        m, name2 = hexagram(later)
+        text += f", with changing line{'s' if len(changing) > 1 else ''} {', '.join(map(str, changing))}, becoming hexagram {m}, {name2}"
+    return text
+
+
+_news = {"at": 0.0, "items": []}
+
+
+def headlines(n=4):
+    """A few current science and news headlines (cached 30 min; empty if offline)."""
+    import html, re, urllib.request
+    if time.time() - _news["at"] < 1800: return _news["items"]
+    items = []
+    for url in NEWS_FEEDS:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "kt-haru-bridge"})
+            xml = urllib.request.urlopen(req, timeout=5).read(400_000).decode("utf-8", "replace")
+            titles = re.findall(r"<item>.*?<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", xml, re.S)
+            items += [html.unescape(re.sub(r"<[^>]+>|\s+", " ", t)).strip() for t in titles[:2]]
+        except Exception as e:
+            log.info("headlines from %s skipped: %s", url, type(e).__name__)
+    _news.update(at=time.time(), items=[t for t in items if t][:n])
+    return _news["items"]
 
 
 # ---------------------------------------------------------------- minimal WebSocket (RFC 6455)
@@ -161,6 +235,8 @@ class Bridge:
         self.log_dir = Path(a.log_dir).expanduser()
         self.card = json.loads(Path(a.card).read_text()) if a.card else KT_CARD
         self.warm = None
+        self.request = None  # the request KT was prepared with (holds this visit's draws)
+        self.draws = None
 
     def limited(self, ip_hash):
         now = time.time()
@@ -198,8 +274,22 @@ class Bridge:
         finally:
             writer.close()
 
-    def start_request(self):
-        start = {"card": self.card, "language": "en", "speak_first": True}
+    def new_request(self, news=()):
+        """KT's card plus a fresh tarot pull, I Ching cast and today's headlines for the next visitor."""
+        card = dict(self.card)
+        self.draws = {"type": "draws", "tarot": draw_tarot(), "iching": cast_iching(), "news": list(news)}
+        d = self.draws
+        extra = (f" Before this visit KT really shuffled her tarot deck and drew three cards: past, {d['tarot'][0]}; "
+                 f"present, {d['tarot'][1]}; future, {d['tarot'][2]}. She also tossed three coins six times for the "
+                 f"I Ching and got {d['iching']}. If the visitor asks for a tarot pull or an I Ching reading, she gives "
+                 f"exactly these and interprets them for their question.")
+        if d["news"]:
+            extra += (" Headlines KT read today: " + "; ".join(d["news"]) + ". If asked for news or a science check-in, "
+                      "she talks about one of these; she can also give a short science or physics lesson.")
+        else:
+            extra += " If asked for a science or physics lesson, she gives a short, vivid one."
+        card["situation"] = card.get("situation", "") + extra
+        start = {"card": card, "language": "en", "speak_first": True}
         if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
         return start
 
@@ -209,8 +299,10 @@ class Bridge:
         for attempt in range(1000):
             er = ew = None
             try:
+                news = await asyncio.get_running_loop().run_in_executor(None, headlines)
+                self.request = self.new_request(news)
                 er, ew = await asyncio.open_unix_connection(self.a.engine_socket)
-                payload = json.dumps(self.start_request()).encode()
+                payload = json.dumps(self.request).encode()
                 ew.write(struct.pack("<BI", PREPARE, len(payload)) + payload); await ew.drain()
                 while True:
                     kind, n = struct.unpack("<BI", await er.readexactly(5)); body = await er.readexactly(n)
@@ -273,7 +365,9 @@ class Bridge:
             return kind, await er.readexactly(n)
 
         live = asyncio.Event()  # set when Haru says hello; visitor audio before that is dropped
-        await engine_send(START, json.dumps(self.start_request()).encode())
+        req, self.request = self.request or self.new_request(_news["items"]), None
+        draws = self.draws
+        await engine_send(START, json.dumps(req).encode())
         last_audio = time.time()
 
         async def from_engine():
@@ -289,6 +383,7 @@ class Bridge:
                 elif kind == HELLO:
                     live.set()
                     await say({"type": "ready", "max_seconds": self.a.max_seconds})
+                    await say(draws); rec.words(f"[draws] {json.dumps(draws)}\n")
                 elif kind == ERROR:
                     await say({"type": "error", "message": "KT's voice had a hiccup. Try again in a moment."})
                     log.warning("engine error %s", p[:300]); return
