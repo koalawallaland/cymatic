@@ -1,7 +1,7 @@
 ---
 title: Places
 type: place
-updated: 2026-12-06
+updated: 2026-12-16
 sources: [STATUS.md, ONE-PATH.md, CONTEXT.md]
 ---
 
@@ -20,6 +20,8 @@ Every place in the web game, in the order you meet them, then the ones off the p
 - **The escalator and the exit.** "I've been going up for longer than the building is tall." The exit puts you back inside: "The door works. The world doesn't." (ONE-PATH, **Astra's words**)
 
 ## Off the path
+
+- **Mushroom Trail → Tokyo Observation Lounge** ([draft #306](https://github.com/koalawallaland/cymatic/pull/306)). In the web review build, open the Shared Dream Map, select Tokyo, and choose the trail. Three caps light up and play distinct notes along the path. The lounge is accessible even if a note was missed. Returning to the mall preserves position. This is KT’s addition, not a shared-map claim or a literal reconstruction of Tokyo.
 
 - **Mall atrium and wings**, including the Night Gallery, Sunset Terminal and Dream Lobby (Roblox; CONTEXT). Live wind blows in the web atrium (STATUS).
 - **Toilet World**, and **Mall World Premium™**, a privacy-draining "free trial" wing you walk into through a neon frame (STATUS, Premium handoff). See [villains](villains.md).
