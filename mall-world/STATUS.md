@@ -7,6 +7,10 @@
 Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Release gate item 6, polish · 2026-12-16 (Claude, KT's go-ahead)
+- Subtitles, shortcut letters, camera, neon, title cards, morning objective, payphone, glowing patch and duvet. The duvet is now a night-blooming flower print with crescents (`bedding` in `dream-condo.js`), replacing the round-petalled print below.
+- Test: `tests/polish.py`. Details in `CHAPTER-ONE.md` and `docs/progress.md`.
+
 ## Release gate items 3, 4 and 5 · 2026-12-16 (Claude, KT's go-ahead)
 - `body.mw-chapter` (set in `dream-modes.js`, rule in `chapterOne()`) folds the side-quest counters in the quiet frame until Continue has led you off the lower floor. `depths.storySpot()` keeps the stencil prompt away from the lift, the front door and the payphone; cameras can still be tagged.
 - Test: `tests/gate345.py`. Details in `CHAPTER-ONE.md`.

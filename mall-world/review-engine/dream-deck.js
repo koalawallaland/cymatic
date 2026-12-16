@@ -26,7 +26,7 @@ export function mountDeck({ morning, field, modes, objective, mobile, pause, ent
   const out = dlg.querySelector('#deck-out'), inp = dlg.querySelector('#deck-in'), bar = dlg.querySelector('#deck-int i'), barN = dlg.querySelector('#deck-int-n'), batN = dlg.querySelector('#deck-bat');
   const btn = document.createElement('button'); btn.id = 'deck-btn'; btn.textContent = mobile ? '▣' : '▣ · T'; btn.hidden = true; btn.setAttribute('aria-label', 'Cyberdeck');
   (document.getElementById('keys-btn') ?? document.getElementById('view-mode') ?? document.getElementById('characters'))?.after(btn);
-  if (mobile) btn.style.cssText = 'position:fixed;right:12px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 90px);z-index:4;min-width:44px;min-height:40px';
+  if (mobile) btn.style.cssText = 'position:fixed;right:92px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 82px);z-index:4;min-width:44px;min-height:40px';
 
   let anchorAt = -99, verified = new Set(), lastSense = 0;
   const S = () => window.MallWorldState ?? {};

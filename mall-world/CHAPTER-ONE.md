@@ -56,7 +56,7 @@ The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT appro
 3. [x] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath) (16 Dec, headless: `tests/gate345.py`; ☰ and the quest log still show them, and they return after Continue, once you leave the lower floor)
 4. [x] Elevator cab: *Use elevator controls* instead of the tag prompt (16 Dec, headless: `tests/gate345.py`; tags are also off at the front door and the payphone)
 5. [x] After Continue: the right objective for where Continue actually goes (16 Dec, headless: `tests/gate345.py`; it leaves you on the lower floor, so *Find a familiar place.*, Astra's line; far from home, the objective now says so and names the map)
-6. [ ] The polish items below (in progress 16 Dec, Claude: draft PR from `claude/chapter-one-polish`)
+6. [x] The polish items below (16 Dec, headless: `tests/polish.py` plus before/after screenshots; still to see on a real phone under item 7)
 7. [ ] Unscripted play on a phone and a Mac, a controller test, and the full regression suite (`npm test`, `tests/features.py`, `tests/playthrough.py`)
 8. [ ] The dev build checked
 9. [ ] Release candidate shown to KT with known issues and test results; KT approves; tag `mall-world-v0.1`
@@ -74,7 +74,7 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 6. The ▦▦▦ dialogue box from LISTEN sits mid-screen into the elevator ride. Check on a device; it hides itself after about 13 s.
 7. After Continue on the chapter card there is no objective at all.
 
-**Polish**
+**Polish** (all done 16 Dec)
 - Phone: subtitles run under the Jump button; keyboard shortcut letters show on touch ("Use computer · O"); the camera fills with KT's hair in the cab and at the kerb.
 - Neon signs at dusk double letters ("LAUNDRRY"); "Oh. An exit." is white on a near-white floor; title-card subtitle overlaps "TAP / ANY KEY TO SKIP".
 - The morning objective doesn't move on after Boba and coffee; the desktop alert says "tap to dismiss".

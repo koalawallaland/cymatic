@@ -77,20 +77,26 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
   add(new T.CylinderGeometry(.11, .09, .07, 14), mat('#bcd6ff'), CX - 6.5, .035, 2.75); add(new T.CylinderGeometry(.095, .095, .01, 14), mat('#7fb4e8', { roughness: .2 }), CX - 6.5, .068, 2.75);
 
   // ---- KT's place, from her photos (3 Dec 2026): "I want the place to look more like mine" ----
-  // A black wall behind a low bed, big-flower bedding in black, cream and beige, black pillows, a dotted throw,
+  // A black wall behind a low bed, night-flower bedding in black, cream and beige, black pillows, a dotted throw,
   // two white mushroom lamps on a shelf at the head, a slim book tower of manga by the bed, her pink and lilac pots.
   // The flower print is drawn here, an original of Claude's in her colours. It is one canvas (`bedding`), so it can be replaced.
   const ink = '#16141a', cream2 = '#efe7d8', beige = '#cdbfae';
   const canvasTex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
-  const bloom = (g, x, y, r, petal, centre) => {                 // five round petals and a ringed centre
-    g.fillStyle = petal; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2; g.beginPath(); g.ellipse(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .52, r * .46, a, 0, Math.PI * 2); g.fill(); }
-    g.fillStyle = centre; g.beginPath(); g.arc(x, y, r * .3, 0, Math.PI * 2); g.fill(); g.fillStyle = petal; g.beginPath(); g.arc(x, y, r * .14, 0, Math.PI * 2); g.fill();
+  // Night-blooming cereus: two whorls of long pointed petals, a burst of stamens, thin crescents and stems on black.
+  const bloom = (g, x, y, r, turn) => {
+    g.save(); g.translate(x, y); g.rotate(turn);
+    const whorl = (n, len, wide, colour, off) => { g.fillStyle = colour; g.strokeStyle = ink; g.lineWidth = r * .018; for (let i = 0; i < n; i++) { g.save(); g.rotate(off + i * Math.PI * 2 / n); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(wide, -len * .45, 0, -len); g.quadraticCurveTo(-wide, -len * .45, 0, 0); g.fill(); g.stroke(); g.restore(); } };
+    whorl(14, r, r * .13, beige, 0); whorl(11, r * .74, r * .17, cream2, .2);
+    g.strokeStyle = ink; g.lineWidth = r * .014; for (let i = 0; i < 22; i++) { const q = i * 2.4, l = r * (.16 + (i % 4) * .035); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(q) * l, Math.sin(q) * l); g.stroke(); g.fillStyle = ink; g.beginPath(); g.arc(Math.cos(q) * l, Math.sin(q) * l, r * .016, 0, 7); g.fill(); }
+    g.restore();
   };
   const bedding = (g, w, h) => {
-    g.fillStyle = cream2; g.fillRect(0, 0, w, h);
-    const F = [[.18, .2, .3, ink], [.72, .12, .22, beige], [.55, .55, .36, ink], [.08, .78, .26, beige], [.9, .7, .2, ink], [.32, .98, .2, ink], [.98, .32, .16, beige]];
-    for (const [x, y, r, c] of F) for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) bloom(g, x * w + ox, y * h + oy, r * w, c, c === ink ? beige : cream2);   // drawn three times each way so the print tiles
+    g.fillStyle = ink; g.fillRect(0, 0, w, h);
+    const tiled = draw => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { g.save(); g.translate(ox, oy); draw(); g.restore(); } };   // drawn three times each way so the print tiles
+    tiled(() => { g.strokeStyle = beige; g.lineWidth = w * .006; for (const [x, y, u, v] of [[.27, .28, .5, .62], [.76, .7, .62, 1.02], [.76, .7, 1.04, .42]]) { g.beginPath(); g.moveTo(x * w, y * h); g.quadraticCurveTo(x * w, v * h, u * w, v * h); g.stroke(); } });
+    tiled(() => { for (const [x, y, r, q] of [[.62, .2, .07, .4], [.14, .72, .08, 2.5], [.45, .88, .05, 4.2], [.94, .16, .045, 1.2]]) { g.fillStyle = cream2; g.beginPath(); g.arc(x * w, y * h, r * w, q, q + Math.PI); g.quadraticCurveTo(x * w + Math.sin(q) * -r * w * .55, y * h + Math.cos(q) * r * w * .55, x * w + Math.cos(q) * r * w, y * h + Math.sin(q) * r * w); g.fill(); } });
+    tiled(() => { bloom(g, .27 * w, .28 * h, .25 * w, .1); bloom(g, .76 * w, .7 * h, .29 * w, .5); bloom(g, .4 * w, .62 * h, .12 * w, .9); });
   };
   const dots = (g, w, h) => { g.fillStyle = '#f7f4ef'; g.fillRect(0, 0, w, h); g.fillStyle = ink; for (let i = 0; i < 90; i++) { const x = (i * 37 % 97) / 97 * w, y = (i * 61 % 89) / 89 * h; g.save(); g.translate(x, y); g.rotate(.5 + (i % 5) * .15); g.beginPath(); g.ellipse(0, 0, w * .018, w * .007, 0, 0, Math.PI * 2); g.fill(); g.restore(); } };
   const print = canvasTex(512, 512, bedding, 1.3, 1.6), printSmall = canvasTex(512, 512, bedding, .7, .5);

@@ -4,6 +4,7 @@
 //   · anchors and anomalies: the blanket and the boba stay ordinary; the matcha bottle and the laptop do not
 //   · the laptop cartoon: "Oh no" one second before the earthquake, 110/220/330 in its music, still looping on a dead battery
 // Measured Schumann readings never feed Insanity. Nothing here explains the connections; the player works them out.
+import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
 
 // Words. Everything marked [ph] is Claude's placeholder for Astra to rewrite; the keys are what the code uses.
@@ -63,7 +64,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
   const hud = document.getElementById('dream-hud'), stats = document.createElement('div'); stats.id = 'field-stats';
   const pulseEl = document.createElement('span'); pulseEl.id = 'field-pulse'; pulseEl.setAttribute('aria-label', 'heart rate');
   const grey = document.createElement('div'); grey.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#0000 18%,#d9d4e6cc 62%,#f4f0ffee 100%);transition:opacity .4s'; document.body.append(grey);
-  const lucidBtn = document.createElement('button'); lucidBtn.textContent = 'stay lucid · L'; lucidBtn.hidden = true; lucidBtn.style.cssText = 'position:fixed;z-index:7;left:50%;top:38%;transform:translateX(-50%);padding:9px 16px;border-radius:99px;border:2px solid #ffb7dd;background:#fff8fdee;color:#8a5fd0;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.08em;box-shadow:0 0 24px #ffd3ec'; document.body.append(lucidBtn);
+  const lucidBtn = document.createElement('button'); lucidBtn.textContent = keyLabel('stay lucid · L'); lucidBtn.hidden = true; lucidBtn.style.cssText = 'position:fixed;z-index:7;left:50%;top:38%;transform:translateX(-50%);padding:9px 16px;border-radius:99px;border:2px solid #ffb7dd;background:#fff8fdee;color:#8a5fd0;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.08em;box-shadow:0 0 24px #ffd3ec'; document.body.append(lucidBtn);
   let bpm = 48, still = 0, surge = 0, exert = 0, needRest = false, sightT = 0, greyAmt = 0, sight = false, greySaid = false, lucid = false;
   const bars = {}; for (const [k, label, c] of [['resonance', 'RES', '#9fe3ff'], ['tension', 'TEN', '#ff9d6b'], ['anchor', 'ANC', '#ffd3e6']]) { const l = document.createElement('span'); l.textContent = label; const i = document.createElement('i'), b = document.createElement('b'); b.style.background = c; i.append(b); i.setAttribute('role', 'meter'); i.setAttribute('aria-label', k); stats.append(l, i); bars[k] = b; }
   hud?.querySelector('meter')?.after(stats); stats.after(pulseEl);
