@@ -29,7 +29,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=polish1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=polish2';
 import {mountTags} from './dream-tags.js?v=polish1';
 import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
@@ -55,9 +55,25 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const
 const hemi=new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8);scene.add(hemi);const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
 if($('recenter'))$('recenter').onclick=()=>{studioFramed=false;player.pitch=0};
 const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,studioFramed=false,music=null,refuge=null,aquarium=null,padMode=false;
-function pause(){music?.silence();player.touchInput=null;player.padInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
-function enter(){active=true;$('intro').hidden=true;if(mobile||padMode){player.locked=true;$('touch').hidden=!mobile}else {player.lock();setTimeout(()=>{if(active&&!padMode&&!document.pointerLockElement){pause();$('introText').textContent='Mouse capture was unavailable. Tap Enter again, or use a touch device.'}},700)}}
-$('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(!mobile&&!document.pointerLockElement&&active){if(padMode)player.locked=true;else pause();}});
+let lockTimer;
+function setDragLook(enabled){
+  player.dragLook=enabled;
+  player.dom.style.cursor=enabled?'grab':'';
+  if(enabled){
+    player.locked=true;
+    $('introText').textContent='WASD to walk. Drag to look. Escape to pause.';
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&active&&player.dragLook&&!document.querySelector('dialog[open]')) pause();
+});
+function pause(){clearTimeout(lockTimer);setDragLook(false);music?.silence();player.touchInput=null;player.padInput=null;active=false;player.locked=false;player.keys.clear();$('intro').hidden=false;$('touch').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
+function enter(){active=true;$('intro').hidden=true;if(mobile||padMode){player.locked=true;$('touch').hidden=!mobile}else {clearTimeout(lockTimer);
+  player.lock();
+  lockTimer=setTimeout(()=>{
+    if(active&&!padMode&&!document.pointerLockElement) setDragLook(true);
+  },700)}}
+$('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){clearTimeout(lockTimer);setDragLook(false);if(!active)document.exitPointerLock();return;}if(!mobile&&active){if(padMode)player.locked=true;else pause();}});
 
 const positions={atrium:[0,16],studio:[-2.25,17],toilets:[18,0],premium:PREMIUM_ENTRY,hotel:[-20,0],tokyo:[0,-30]};
 for(const [key,[label,x,z]] of Object.entries(destinations)){

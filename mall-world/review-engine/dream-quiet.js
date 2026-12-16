@@ -24,7 +24,7 @@ export function mountQuiet({ morning, depths, mobile, openQuests }) {
   #quiet-bar #quest-button{width:auto;padding:0 12px;border-radius:18px;color:#f0e6fa;border-color:#c8b6dd;background:#2c243ddd;font:600 12px system-ui}
   #quiet-bar button:hover,#quiet-bar button:focus-visible{color:#fff;border-color:#fff9}#quiet-bar button[hidden]{display:none}
   @media not (pointer:coarse){body.mw-quiet #quiet-bar button:not(#quest-button){opacity:.45;transition:opacity .2s}body.mw-quiet #quiet-bar:hover button,body.mw-quiet #quiet-bar:focus-within button{opacity:1}}
-  @media (pointer:coarse){body.mw-quiet #objective{font-size:12.5px;border-radius:14px;max-width:min(300px,78vw);top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}`;
+  @media (pointer:coarse), (max-width:1040px){body.mw-quiet #objective{font-size:12.5px;border-radius:14px;max-width:min(300px,78vw);top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}`;
   document.head.append(css);
   const bar = document.createElement('div'); bar.id = 'quiet-bar';
   const mk = (text, label, run) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', e => { e.stopPropagation(); run(); b.blur(); }); bar.append(b); return b; };

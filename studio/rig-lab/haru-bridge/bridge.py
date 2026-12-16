@@ -47,7 +47,7 @@ AUDIO, START, PREPARE = 0x01, 0x02, 0x03
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
-BRIDGE_VERSION = "2026-12-16b"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
+BRIDGE_VERSION = "2026-12-16c"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -63,7 +63,7 @@ KT_CARD = {
         "myths and the hero's journey in everyday life. Curious, opinionated and funny; happy to debate. "
         "Keeps answers short and chatty."
     ),
-    "backchannel": "mid",
+    "backchannel": "high",  # more "mm-hm" and "yeah" while listening; feels more alive
     "relationship": "The other person is a visitor to KT's website. They have never met before.",
     "situation": (
         "A visitor has stepped onto KT's live stage. She opens with a bright hello and a big question to get "
@@ -292,7 +292,8 @@ class Bridge:
         else:
             extra += " If asked for a science or physics lesson, she gives a short, vivid one."
         card["situation"] = card.get("situation", "") + extra
-        start = {"card": card, "language": "en", "speak_first": True}
+        if self.a.backchannel: card["backchannel"] = self.a.backchannel
+        start = {"card": card, "language": "en", "speak_first": True, "guidance_scale": self.a.guidance}
         if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
         return start
 
@@ -487,6 +488,8 @@ async def main():
     p.add_argument("--idle-seconds", type=int, default=30)
     p.add_argument("--per-hour", type=int, default=6, help="conversations per visitor per hour")
     p.add_argument("--log-dir", default="~/haru-bridge/conversations")
+    p.add_argument("--guidance", type=float, default=1.5, help="Haru's voice guidance, 1.0 (looser, more varied) to 2.0 (closer to the voice clip)")
+    p.add_argument("--backchannel", choices=["low", "mid", "high"], help="override the card's backchannel level")
     p.add_argument("--tts", default="say", help="text-to-speech command for Library mode (macOS say)")
     p.add_argument("--tts-voice", default="", help="voice for typed messages, e.g. Samantha (default: the Mac's voice)")
     p.add_argument("--keep-days", type=int, default=30)
