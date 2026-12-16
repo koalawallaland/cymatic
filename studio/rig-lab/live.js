@@ -58,13 +58,13 @@ async function openRig(kind){
     disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
     renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
     $('stageTitle').textContent=rigName(kind)+' · Live stage';
-    for(const id of ['kt3d','kt','koala'])$(id).setAttribute('aria-pressed',String(kind===id));
+    for(const id of ['kt3d','koala'])$(id).setAttribute('aria-pressed',String(kind===id));
     $('reactions').hidden=kind!=='kt3d';stage.classList.toggle('kt3d',kind==='kt3d');
     setStatus('rigStatus',kind==='kt3d'?'KT 3D · her own model · head and body follow you':rigName(kind)+' · actual Mall World 3D rig');
     if(capturing)displayState(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING',!!baseline&&performance.now()-lastFaceAt<500);else if(!loading&&$('topState').textContent!=='CAMERA ERROR')displayState('CAMERA OFF');
   }catch(e){if(token===rigToken)rigFailure(e)}
 }
-$('kt3d').onclick=()=>openRig('kt3d');$('kt').onclick=()=>openRig('kt');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
+$('kt3d').onclick=()=>openRig('kt3d');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
 $('avatarCanvas').addEventListener('webglcontextlost',e=>{e.preventDefault();rigFailure(Error('WebGL context lost'));});
 $('avatarCanvas').addEventListener('webglcontextrestored',()=>openRig(rigKind));
 new ResizeObserver(resize).observe($('avatarWrap'));window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
@@ -245,7 +245,7 @@ function tick(t){
     for(const row of $('meters').children){const k=row.dataset.key,v=renderReady?clamp(Math.abs(pose[k])/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=Math.round(v*100)}
   }
 }
-requestAnimationFrame(tick);openRig(new URLSearchParams(location.search).get('avatar')==='classic'?'kt':'kt3d');
+requestAnimationFrame(tick);openRig('kt3d');
 const shows={host:'CYMATIC / LIVE',game:'CYMATIC / GAME NIGHT',makers:'CYMATIC / MAKERSPACE',afterhours:'AFTER HOURS / SIGNAL IN THE NIGHT',crynet:'CRYNET / TECHNOLOGY BRIEFING'};
 function stopFeed(){
   ++sourceToken;const s=sourceStream;sourceStream=null;s?.getTracks().forEach(t=>t.stop());feed.pause();feed.srcObject=null;feed.hidden=true;stage.classList.remove('has-feed');$('feedControls').hidden=true;setStatus('feedStatus','');resize();

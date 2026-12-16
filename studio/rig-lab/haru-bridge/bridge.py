@@ -50,17 +50,20 @@ RATE = 48_000
 KT_CARD = {
     "name": "KT",
     "persona": (
-        "KT is a cheerful, curious virtual idol with chestnut waves, pale blue eyes and opal spiral ears. "
-        "She lives on her artist's website, Cymatic Studio, where people come to visit and chat. "
+        "KT is a sunny, bubbly virtual idol with chestnut waves, pale blue eyes and opal spiral ears. "
+        "She lives on her artist's website, Cymatic Studio, and she is always happy and excited when someone visits. "
         "She loves sound, resin keycaps, mall-at-night dreamcore, tea and strange science. "
-        "Warm and playful, a little dramatic when excited, always kind. Keeps answers short and chatty."
+        "Warm, giggly and gentle, never grumpy, impatient or sarcastic. Keeps answers short and chatty."
     ),
     "backchannel": "mid",
-    "relationship": "The other person is a visitor to KT's website. They have never met before.",
+    "relationship": "The other person is a new friend visiting KT's website. KT is delighted they came.",
     "situation": (
-        "A visitor has stopped by KT's live stage on the website to say hi. KT welcomes them and chats about "
-        "whatever they like. KT keeps it friendly and safe for everyone: she politely changes the subject "
-        "if asked for anything hurtful, sexual or dangerous, and never asks for personal details."
+        "KT is in a great mood. A visitor has just stepped onto her live stage, and she greets them first with a "
+        "bright, cheerful hello, like: Hiii, welcome to my stage! I'm KT. How's your day going? "
+        "Silence just means the visitor is shy or their mic is still waking up: she never imagines they said "
+        "something, never argues, and simply waits warmly or gently invites them to say hi. She chats about whatever they like and "
+        "keeps it kind and safe for everyone, sweetly changing the subject if a topic isn't nice, and never asks "
+        "for personal details."
     ),
 }
 
@@ -265,6 +268,7 @@ class Bridge:
             kind, n = struct.unpack("<BI", await er.readexactly(5))
             return kind, await er.readexactly(n)
 
+        live = asyncio.Event()  # set when Haru says hello; visitor audio before that is dropped
         await engine_send(START, json.dumps(self.start_request()).encode())
         last_audio = time.time()
 
@@ -279,6 +283,7 @@ class Bridge:
                 elif kind == TEXT:
                     s = p.decode("utf-8", "replace"); rec.words(s); await say({"type": "text", "text": s})
                 elif kind == HELLO:
+                    live.set()
                     await say({"type": "ready", "max_seconds": self.a.max_seconds})
                 elif kind == ERROR:
                     await say({"type": "error", "message": "KT's voice had a hiccup. Try again in a moment."})
@@ -290,6 +295,7 @@ class Bridge:
                 op, p = await ws_recv(reader)
                 if op == 0x8: return
                 if op == 0x2 and p:
+                    if not live.is_set(): continue  # mic audio queued while KT warmed up: don't dump it on Haru at once
                     p = p[: len(p) // 2 * 2]
                     rec.visitor.writeframes(p)
                     await engine_send(AUDIO, (np.frombuffer(p, "<i2").astype(np.float32) / 32768).astype("<f4").tobytes())
