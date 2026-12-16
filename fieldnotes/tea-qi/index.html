@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://koalawallaland.github.io/cymatic/fieldnotes/tea-qi/">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
-<link rel="stylesheet" href="tea-qi.css">
+<link rel="stylesheet" href="tea-qi.css?v=20261215-depth">
 <meta property="og:site_name" content="koalawallaland">
 <meta property="og:title" content="茶氣 · Tea, Time &amp; Perception">
 <meta property="og:description" content="An annotated investigation into aged tea, bodily perception and the limits of the evidence. English / 繁體中文.">
@@ -37,7 +37,7 @@
 <p class="small" lang="zh-Hant">從陳年生普洱、臺灣品茗文化，到神經化學與身體感知的研究筆記。</p>
 <a class="primary" href="#taiwan"><span lang="en">Follow the Taiwan thread</span><span lang="zh-Hant">從臺灣的研究開始</span> <span aria-hidden="true">↘</span></a>
 </div>
-<figure class="cover original-cover"><img src="tea-table.webp" alt="Teapot and two cups on a wooden table overlooking coastal hills and the sea" width="1125" height="1500"><figcaption><span lang="en">Jiufen · original photograph by KT / koalawallaland.</span><span lang="zh-Hant">九份 · KT / koalawallaland 原創攝影。</span></figcaption><a class="cover-link" href="#jiufen"><span lang="en">View the Jiufen archive</span><span lang="zh-Hant">查看九份影像紀錄</span> ↘</a></figure>
+<figure class="cover original-cover"><div class="cover-depth-frame"><img src="tea-table.webp" alt="Teapot and two cups on a wooden table overlooking coastal hills and the sea" width="1125" height="1500"></div><div id="cover-depth-controls" class="depth-controls" hidden><button type="button" class="depth-toggle" aria-pressed="false"><span lang="en">Enable movement</span><span lang="zh-Hant">啟用動態</span></button><span class="depth-hint" id="cover-depth-hint"><span lang="en">Move your pointer or drag to look around. Arrow keys work too.</span><span lang="zh-Hant">移動滑鼠或拖曳來環顧，也可使用方向鍵。</span></span></div><figcaption><span lang="en">Jiufen · original photograph by KT / koalawallaland.</span><span lang="zh-Hant">九份 · KT / koalawallaland 原創攝影。</span></figcaption><a class="cover-link" href="#jiufen"><span lang="en">View the Jiufen archive</span><span lang="zh-Hant">查看九份影像紀錄</span> ↘</a></figure>
 </section>
 <section class="abstract grid2" aria-label="Research status">
 <div><p class="meta"><span lang="en">The lead</span><span lang="zh-Hant">研究緣起</span></p><h2 lang="en">An experience worth testing.</h2><h2 lang="zh-Hant">值得驗證的一種體驗。</h2><p lang="en">A Moychay discussion of old sheng and a September research reference prompted this inquiry. Some drinkers describe unusual absorption, warmth or altered sensory experience. That is a first-person observation, not chemical proof of a psychedelic.</p><p lang="zh-Hant">Moychay 的老生茶討論與其中提到的九月研究，引發了這次追查。有些茶人描述專注、暖意或感官變化。這些是第一人稱經驗，不等同於茶具有迷幻藥物的化學證據。</p></div>
@@ -50,7 +50,7 @@
 <p class="measure" lang="zh-Hant">臺灣的私人影像紀錄：燈籠照亮的街道、儀式細節、水紋，以及靜謐的海景茶席。這些是地方記憶，而非研究中茶樣的實照。點選影像探索。</p>
 <div class="memory-viewer">
 <figure class="memory-stage" id="memory-stage">
-<div class="memory-screen"><img id="memory-image" src="jiufen/lantern-teahouse.webp" alt="Layers of red lanterns, bright windows and a crowd assembled below the hillside buildings." width="1500" height="1125"><video id="memory-video" controls playsinline muted preload="none" hidden aria-label="Jiufen personal footage"></video></div>
+<div class="memory-screen"><img id="memory-image" src="jiufen/lantern-teahouse.webp" alt="Layers of red lanterns, bright windows and a crowd assembled below the hillside buildings." width="1500" height="1125"><video id="memory-video" controls playsinline muted preload="none" hidden aria-label="Jiufen personal footage"></video></div><div id="memory-depth-controls" class="depth-controls" hidden><button type="button" class="depth-toggle" aria-pressed="false"><span lang="en">Enable movement</span><span lang="zh-Hant">啟用動態</span></button><span class="depth-hint" id="memory-depth-hint"><span lang="en">Move your pointer or drag to look around. Arrow keys work too.</span><span lang="zh-Hant">移動滑鼠或拖曳來環顧，也可使用方向鍵。</span></span></div>
 <figcaption class="memory-caption"><div><h3><span id="memory-title-en" lang="en">Teahouse at night</span><span id="memory-title-zh" lang="zh-Hant">夜裡的茶樓</span></h3><p id="memory-desc-en" lang="en">Layers of red lanterns, bright windows and a crowd assembled below the hillside buildings.</p><p id="memory-desc-zh" lang="zh-Hant">山城茶樓的紅燈籠、明亮窗戶與下方的人潮。</p></div><div class="memory-arrows"><button type="button" id="memory-prev" aria-label="Previous image or video" disabled>←</button><button type="button" id="memory-next" aria-label="Next image or video" disabled>→</button></div></figcaption>
 </figure>
 <div class="memory-rail"><div class="memory-rail-title"><span lang="en">Photographs &amp; films</span><span lang="zh-Hant">照片與短片</span><span>10</span></div><div class="memory-grid"><a class="memory-thumb" href="jiufen/lantern-street.mp4" data-kind="video" data-poster="jiufen/lantern-street.webp" data-title-en="Lantern street" data-title-zh="紅燈籠街景" data-desc-en="A vertical glimpse of the signs and glowing lanterns above a night street." data-desc-zh="夜街招牌與燈籠的直幅影像。">
@@ -169,5 +169,6 @@
 </main>
 <script defer src="tea-qi.js"></script>
 <script defer src="jiufen-gallery.js"></script>
+<script defer src="jiufen-depth.js?v=20261215"></script>
 </body>
 </html>

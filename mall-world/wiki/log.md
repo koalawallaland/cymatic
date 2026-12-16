@@ -102,3 +102,6 @@ Both shrines became games: Angel Machine has eight relics with a W4TCHERS attent
 
 ## [2026-12-15] ingest | docs/decisions.md, docs/progress.md
 KT made the Angel Machine the first boss: Seal 444, three phases, eight locks, a milestone that unlocks Chapter II. It stays a standalone page under the Chapter I freeze; the unlock is saved for the main game. Added the Chapter II title question to questions.md.
+
+## [2026-12-15] ingest | docs/decisions.md, docs/progress.md, docs/issues.md
+Field Note 021 gains depth-aware movement on KT’s original Jiufen photos; repo-docs source summary updated. Site-only work, no change to Chapter I or world pages.
