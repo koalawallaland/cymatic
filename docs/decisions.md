@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-16 · KT said yes to a rule that every chat checks for and claims work before building, after two chats built gate items 3 to 5 at the same time (#286 was kept).
 - 2026-12-16 · KT: stop asking before merging. Claude squash-merges its own PRs once tests pass and the change is checked, then says it's live. Spending, downloads to her Mac and the rules in CLAUDE.md still need her yes.
 - 2026-12-15 · KT asked for the Jiufen photos in Field Note 021 to move as if standing in them. Keep the original photographs intact; the implementation uses approximate depth rather than fabricated footage.
 - 2026-12-15 · KT wants visitors to talk to KT through her own Haru, running on her Mac mini behind a tunnel (not a hosted voice service), one visitor at a time. Conversations are saved to deter abuse; visitors must agree to a recording notice first. Claude's defaults: recordings stay on the Mac only, 30 days, IPs stored as salted hashes.
