@@ -7,6 +7,7 @@ KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploy
 - The rest of the team is in `.claude/agents/` (see its README): `producer` keeps `mall-world/CHAPTER-ONE.md`, `playtester` plays Chapter I headless and screenshots every beat, `art-reviewer` and `ux-reviewer` judge the screenshots. Run the playtester after every Chapter I change.
 - Before starting, read `docs/progress.md` (where things stand), `docs/decisions.md` (what KT has decided — don't relitigate) and `docs/issues.md` (known problems). Update them when you finish: one dated line each, newest first.
 - Branch off `main`, PR, squash-merge. Commit trailer and PR footer as the session asks. Never push straight to `main`.
+- **KT's standing OK (2026-12-16): merge your own PRs without asking.** Once `npm test` passes and the change is checked, squash-merge it and tell KT it's live. This doesn't cover anything that spends money, downloads to her Mac, or breaks the rules below; those still need her yes.
 
 ## Rules that bite
 - **Never** write the Mall World unlock key into the repo, a commit or a PR. Only its hash lives in `mall-world/lock.js`.
