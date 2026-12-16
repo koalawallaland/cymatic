@@ -277,6 +277,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing
 let voice=null,talk=null,haruURL='';
 const captionEl=$('caption');let captionTimer=0;
 function showCaption(t){captionEl.hidden=false;captionEl.textContent=(captionEl.dataset.live==='1'?captionEl.textContent:'')+t;captionEl.dataset.live='1';if(captionEl.textContent.length>160)captionEl.textContent='…'+captionEl.textContent.slice(-150);clearTimeout(captionTimer);captionTimer=setTimeout(()=>{captionEl.dataset.live='';captionEl.hidden=true;captionEl.textContent=''},3500)}
+function showDraws(d){const el=$('talkDraws');el.hidden=false;el.textContent='KT\'s draw for you · Tarot: '+d.tarot.join(' / ')+' · I Ching: '+d.iching+' · Ask her for a reading, a science lesson or the news.'}
 function talkUI(s,m){
   const on=s==='live'||s==='connecting';$('talkStart').hidden=on;$('talkStop').hidden=!on;
   const msg={connecting:'Connecting to KT…',live:'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
@@ -284,7 +285,7 @@ function talkUI(s,m){
   if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('CAMERA OFF');
 }
 async function checkHaru(){
-  const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk1');haruURL=await haruEndpoint();
+  const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk2');haruURL=await haruEndpoint();
   const up=await haruOnline(haruURL);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
   $('talkStart').disabled=!up||!$('talkConsent').checked;$('talkStart').dataset.up=up?'1':'';
   if(!up)setStatus('talkStatus','KT\'s voice is offline right now. Come back during her studio hours.');
@@ -292,8 +293,8 @@ async function checkHaru(){
 $('talkConsent').onchange=()=>{$('talkStart').disabled=!($('talkStart').dataset.up&&$('talkConsent').checked)};
 $('talkStart').onclick=async()=>{
   if(!$('talkConsent').checked)return;
-  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk1'),import('./voice-drive.js?v=voice1')]);
-    voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:showCaption});await talk.start(haruURL)}
+  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk2'),import('./voice-drive.js?v=voice1')]);
+    voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:showCaption,onDraws:showDraws});await talk.start(haruURL)}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
 $('talkStop').onclick=()=>{talk?.stop();talkUI('ended',{})};
