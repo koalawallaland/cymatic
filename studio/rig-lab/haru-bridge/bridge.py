@@ -81,7 +81,8 @@ async def ws_handshake(reader, writer, allowed_origins):
     writer.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                   f"Sec-WebSocket-Accept: {accept}\r\n\r\n").encode())
     await writer.drain()
-    ip = h.get("cf-connecting-ip") or h.get("x-forwarded-for", "").split(",")[0].strip() or writer.get_extra_info("peername", ("?",))[0]
+    # The tunnel appends the real address last; earlier entries come from the visitor and can be faked.
+    ip = h.get("x-forwarded-for", "").split(",")[-1].strip() or writer.get_extra_info("peername", ("?",))[0]
     return {"ip": ip, "ua": h.get("user-agent", "")[:200], "origin": origin}
 
 
@@ -199,6 +200,7 @@ class Bridge:
         """Open the engine connection ahead of time and have Haru read KT's card and voice
         (PREPARE), so a visitor's START answers in about a second instead of several."""
         for attempt in range(1000):
+            er = ew = None
             try:
                 er, ew = await asyncio.open_unix_connection(self.a.engine_socket)
                 payload = json.dumps(self.start_request()).encode()
@@ -209,22 +211,52 @@ class Bridge:
                         if json.loads(body).get("ok", True):
                             log.info("KT is prepared and waiting for a visitor"); return er, ew
                         raise RuntimeError(body[:200])
-            except Exception as e:
+            except BaseException as e:
+                # The engine takes one client at a time: never leave a half-made connection open,
+                # including when a visitor's arrival cancels this warm-up.
+                if ew is not None: ew.close()
+                if not isinstance(e, Exception): raise
                 log.warning("prepare failed (%s); retrying", e)
                 await asyncio.sleep(min(60, 2 + attempt * 2))
 
     async def engine_connection(self):
+        """The prepared engine connection, waiting for a warm-up that is still running
+        rather than cancelling it (cancelling made the engine refuse the visitor)."""
         w, self.warm = self.warm, None
-        if w is not None and w.done() and w.result() and not w.result()[1].is_closing():
-            return w.result()
-        if w is not None and not w.done(): w.cancel()
+        if w is not None:
+            try:
+                got = await asyncio.wait_for(w, self.a.warm_wait)  # cancels w if it takes too long
+            except (asyncio.TimeoutError, Exception) as e:
+                log.warning("warm-up not ready (%s); connecting directly", type(e).__name__); got = None
+            if got and not got[1].is_closing(): return got
+            if got: got[1].close()
         return await asyncio.open_unix_connection(self.a.engine_socket)
 
     async def converse(self, reader, send, say, info, ip_hash):
-        er, ew = await self.engine_connection()
+        try:
+            er, ew = await self.engine_connection()
+        except OSError as e:
+            log.warning("engine unreachable: %s", e)
+            await say({"type": "error", "message": "KT is waking up. Try again in a moment."})
+            self.warm = asyncio.ensure_future(self.prepare())
+            return
         rec = Recording(self.log_dir, ip_hash, {"user_agent": info["ua"], "origin": info["origin"]})
         reason = "visitor left"
         log.info("conversation %s started", rec.dir.name)
+        rec.reason = None
+        try:
+            await self._talk(reader, send, say, er, ew, rec)
+            reason = rec.reason or reason
+        except BaseException as e:
+            reason = rec.reason or type(e).__name__
+            raise
+        finally:
+            ew.close(); rec.close(reason)
+            self.warm = asyncio.ensure_future(self.prepare())
+            log.info("conversation %s ended: %s", rec.dir.name, reason)
+
+    async def _talk(self, reader, send, say, er, ew, rec):
+        rec.reason = "visitor left"  # replaced by how the conversation actually ended
 
         async def engine_send(kind, payload: bytes):
             ew.write(struct.pack("<BI", kind, len(payload)) + payload); await ew.drain()
@@ -274,15 +306,12 @@ class Bridge:
         try:
             done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
             r = next(iter(done))
-            if not r.cancelled() and isinstance(r.result(), str): reason = r.result()
-            elif r.exception(): reason = type(r.exception()).__name__
-            try: await say({"type": "end", "reason": reason})
+            if not r.cancelled() and isinstance(r.result(), str): rec.reason = r.result()
+            elif r.exception(): rec.reason = type(r.exception()).__name__
+            try: await say({"type": "end", "reason": rec.reason})
             except Exception: pass
         finally:
             for t in tasks: t.cancel()
-            ew.close(); rec.close(reason)
-            self.warm = asyncio.ensure_future(self.prepare())
-            log.info("conversation %s ended: %s", rec.dir.name, reason)
 
 
 async def main():
@@ -293,6 +322,7 @@ async def main():
     p.add_argument("--card", help="JSON file with a Haru character card (default: KT's card in this file)")
     p.add_argument("--voice", help="voice reference audio file (default: Haru's default voice)")
     p.add_argument("--max-seconds", type=int, default=300)
+    p.add_argument("--warm-wait", type=float, default=20, help="seconds a visitor waits for KT's warm-up to finish")
     p.add_argument("--idle-seconds", type=int, default=30)
     p.add_argument("--per-hour", type=int, default=6, help="conversations per visitor per hour")
     p.add_argument("--log-dir", default="~/haru-bridge/conversations")
