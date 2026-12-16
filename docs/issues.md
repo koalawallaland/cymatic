@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-16 · KT Live: the Mac runs its own copy at `~/haru-bridge/bridge.py`, started by `KT Voice ON.command` on the Desktop, so a merged bridge change does nothing until that copy is replaced (check `/health` for the version). KT 3D has no face shapes, so while she talks she only nods. The saved-chat review page only appears on the Mac once that copy (and review.py beside it) is replaced.
 - 2026-12-16 · Mall World on phone with every control open (☰): the stat panel, objective, signal card and toast overlap at 390 px. Part of gate item 6 (polish). The "Home is a long way from here" line is Claude's placeholder for Astra.
 - 2026-12-16 · Shrine fonts: `mall-world/fonts/` holds only the subsets whose characters are in the two pages today. New Chinese or Japanese text may need a rebuild (`mall-world/fonts/README.md`) or it falls back to a system font. Browsers too old for import-map integrity simply skip the check.
 - 2026-12-15 · Jiufen living photos use a single photographed viewpoint and inferred depth; no real disoccluded scene exists, so motion stays small. Real-device visual validation is still needed, with original stills available when motion is paused or WebGL is unavailable.

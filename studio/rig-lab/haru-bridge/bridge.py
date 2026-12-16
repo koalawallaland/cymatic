@@ -47,6 +47,7 @@ AUDIO, START, PREPARE = 0x01, 0x02, 0x03
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
+BRIDGE_VERSION = "2026-12-16c"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -62,7 +63,7 @@ KT_CARD = {
         "myths and the hero's journey in everyday life. Curious, opinionated and funny; happy to debate. "
         "Keeps answers short and chatty."
     ),
-    "backchannel": "mid",
+    "backchannel": "high",  # more "mm-hm" and "yeah" while listening; feels more alive
     "relationship": "The other person is a visitor to KT's website. They have never met before.",
     "situation": (
         "A visitor has stepped onto KT's live stage. She opens with a bright hello and a big question to get "
@@ -155,7 +156,8 @@ async def ws_handshake(reader, writer, allowed_origins):
     h = {k.strip().lower(): v.strip() for k, _, v in (l.partition(":") for l in lines[1:] if ":" in l)}
     origin = h.get("origin", "")
     if path.split("?")[0] == "/health":
-        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 2\r\n\r\nok")
+        body = f"ok {BRIDGE_VERSION}".encode()  # the version shows whether the Mac runs the latest bridge.py
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
         await writer.drain(); return None
     if h.get("upgrade", "").lower() != "websocket" or path.split("?")[0] != "/talk" or (allowed_origins and origin not in allowed_origins):
         writer.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n"); await writer.drain(); return None
@@ -290,9 +292,22 @@ class Bridge:
         else:
             extra += " If asked for a science or physics lesson, she gives a short, vivid one."
         card["situation"] = card.get("situation", "") + extra
-        start = {"card": card, "language": "en", "speak_first": True}
+        if self.a.backchannel: card["backchannel"] = self.a.backchannel
+        start = {"card": card, "language": "en", "speak_first": True, "guidance_scale": self.a.guidance}
         if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
         return start
+
+    def refresh_review(self):
+        """Rebuild the saved-chat review page (review.py, if it sits next to this file). Never fatal."""
+        def run():
+            try:
+                import importlib.util
+                spec = importlib.util.spec_from_file_location("kt_review", Path(__file__).with_name("review.py"))
+                if spec and Path(spec.origin).exists():
+                    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); mod.build(self.log_dir)
+            except Exception as e:
+                log.info("review page not rebuilt: %s", type(e).__name__)
+        asyncio.get_running_loop().run_in_executor(None, run)
 
     async def tts(self, text):
         """Turn typed text into 48 kHz int16 speech with the Mac's built-in `say` (no network)."""
@@ -371,6 +386,7 @@ class Bridge:
             raise
         finally:
             ew.close(); rec.close(reason)
+            self.refresh_review()
             self.warm = asyncio.ensure_future(self.prepare())
             log.info("conversation %s ended: %s", rec.dir.name, reason)
 
@@ -472,6 +488,8 @@ async def main():
     p.add_argument("--idle-seconds", type=int, default=30)
     p.add_argument("--per-hour", type=int, default=6, help="conversations per visitor per hour")
     p.add_argument("--log-dir", default="~/haru-bridge/conversations")
+    p.add_argument("--guidance", type=float, default=1.5, help="Haru's voice guidance, 1.0 (looser, more varied) to 2.0 (closer to the voice clip)")
+    p.add_argument("--backchannel", choices=["low", "mid", "high"], help="override the card's backchannel level")
     p.add_argument("--tts", default="say", help="text-to-speech command for Library mode (macOS say)")
     p.add_argument("--tts-voice", default="", help="voice for typed messages, e.g. Samantha (default: the Mac's voice)")
     p.add_argument("--keep-days", type=int, default=30)

@@ -111,3 +111,9 @@ Release gate items 3, 4 and 5 done (gate 5/9). Added Liz Howard's learning games
 
 ## [2026-12-16] ingest | shrines hardened (Liz the Developer's guides)
 Ingested docs/progress.md and docs/issues.md: Angel Machine and Moon Relay self-host fonts in `mall-world/fonts/` and pin CDN modules with import-map integrity. No change to canon or open questions.
+
+## [2026-12-16] ingest | desk monitor and KT Live promote the Angel Machine
+Ingested docs/progress.md and STATUS.md: the desk's left monitor previews the Angel Machine and links to it; KT Live shows a pop-up and a panel with the trailer. Mushroom trail to join the feed later (KT: it needs more work).
+
+## [2026-12-16] ingest | Mushroom Trail look pass
+Ingested docs/progress.md: the Unreal Mushroom Trail browser walk got real mushroom shapes, mycelium, lanterns, spores and bloom. Layout and sound unchanged.
