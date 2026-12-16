@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-16 · KT: use awesome-gpt-6.3-astra from now on. Before building a new game feature, 3D scene or shader, look for comparable cases with the `gpt-6-3-astra-cases` skill. It is a reference: original art only still applies.
 - 2026-12-15 · KT asked for the Jiufen photos in Field Note 021 to move as if standing in them. Keep the original photographs intact; the implementation uses approximate depth rather than fabricated footage.
 - 2026-12-15 · KT wants visitors to talk to KT through her own Haru, running on her Mac mini behind a tunnel (not a hosted voice service), one visitor at a time. Conversations are saved to deter abuse; visitors must agree to a recording notice first. Claude's defaults: recordings stay on the Mac only, 30 days, IPs stored as salted hashes.
 - 2026-12-15 · The Angel Machine is Mall World's first boss encounter (Seal 444), a milestone that unlocks Chapter II (KT). Under the Chapter I freeze it stays on its standalone page and saves the unlock in localStorage (`mallworld-progress`); wiring it into the 3D path after Chapter I's Continue waits until Chapter I ships. Supersedes CHAPTER-ONE's note that boss mechanics must come from elsewhere before Chapter II planning. **Claude's choice** (pending KT): Chapter II's working title is *The Wakeful*.
