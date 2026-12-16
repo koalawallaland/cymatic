@@ -277,6 +277,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing
 let voice=null,talk=null,haruURL='';
 const captionEl=$('caption');let captionTimer=0;
 function showCaption(t){captionEl.hidden=false;captionEl.textContent=(captionEl.dataset.live==='1'?captionEl.textContent:'')+t;captionEl.dataset.live='1';if(captionEl.textContent.length>160)captionEl.textContent='…'+captionEl.textContent.slice(-150);clearTimeout(captionTimer);captionTimer=setTimeout(()=>{captionEl.dataset.live='';captionEl.hidden=true;captionEl.textContent=''},3500)}
+import('./learn.js?v=learn1').then(({createLearn})=>createLearn($('learnView'),{onCorrect:()=>doReact('hop'),onComplete:()=>doReact('twirl')})).catch(e=>console.warn('lessons unavailable',e));
 let oracle=null;
 async function getOracle(){if(!oracle){const {createOracle}=await import('./oracle.js?v=oracle1');oracle=createOracle($('oracleView'),{onDraw:k=>doReact(k==='tarot'?'twirl':'hop')})}return oracle}
 $('pullTarot').onclick=async()=>(await getOracle()).tarot();
