@@ -277,7 +277,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing
 let voice=null,talk=null,haruURL='';
 const captionEl=$('caption');let captionTimer=0;
 function showCaption(t){captionEl.hidden=false;captionEl.textContent=(captionEl.dataset.live==='1'?captionEl.textContent:'')+t;captionEl.dataset.live='1';if(captionEl.textContent.length>160)captionEl.textContent='…'+captionEl.textContent.slice(-150);clearTimeout(captionTimer);captionTimer=setTimeout(()=>{captionEl.dataset.live='';captionEl.hidden=true;captionEl.textContent=''},3500)}
-function showDraws(d){const el=$('talkDraws');el.hidden=false;el.textContent='KT\'s draw for you · Tarot: '+d.tarot.join(' / ')+' · I Ching: '+d.iching+' · Ask her for a reading, a science lesson or the news.'}
+let oracle=null;
+async function getOracle(){if(!oracle){const {createOracle}=await import('./oracle.js?v=oracle1');oracle=createOracle($('oracleView'),{onDraw:k=>doReact(k==='tarot'?'twirl':'hop')})}return oracle}
+$('pullTarot').onclick=async()=>(await getOracle()).tarot();
+$('castIching').onclick=async()=>(await getOracle()).iching();
+function showDraws(d){getOracle().then(o=>o.setKTDraw(d));const el=$('talkDraws');el.hidden=false;el.textContent='KT\'s draw for you · Tarot: '+d.tarot.join(' / ')+' · I Ching: '+d.iching+' · Ask her for a reading, a science lesson or the news, or tap Pull tarot / Cast I Ching to see it.'}
 function talkUI(s,m){
   const on=s==='live'||s==='connecting';$('talkStart').hidden=on;$('talkStop').hidden=!on;
   const msg={connecting:'Connecting to KT…',live:'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
