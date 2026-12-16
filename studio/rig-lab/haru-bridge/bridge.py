@@ -12,7 +12,8 @@ makes it reachable from the site; nothing else on the Mac is exposed.
 
 Browser protocol (one WebSocket at /talk):
   browser -> bridge  text  {"type":"start","consent":true}   once, after the visitor agreed
-                     bytes int16 little-endian mono PCM at 48 kHz, in real time
+                     bytes int16 little-endian mono PCM at 48 kHz, in real time (silence in Library mode)
+                     text  {"type":"say","text":"..."}  Library mode: typed words, spoken to Haru by the Mac
   bridge -> browser  text  {"type":"busy"|"ready"|"draws"|"text"|"error"|"end", ...}
                      bytes int16 little-endian mono PCM at 48 kHz (KT's voice)
 
@@ -293,6 +294,25 @@ class Bridge:
         if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
         return start
 
+    async def tts(self, text):
+        """Turn typed text into 48 kHz int16 speech with the Mac's built-in `say` (no network)."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            src, out = Path(d, "in.txt"), Path(d, "out.wav")
+            src.write_text(text)
+            cmd = [self.a.tts, "-f", str(src), "-o", str(out), "--file-format=WAVE", "--data-format=LEI16@48000"]
+            if self.a.tts_voice: cmd[1:1] = ["-v", self.a.tts_voice]
+            try:
+                proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+                _, err = await asyncio.wait_for(proc.communicate(), 20)
+                with wave.open(str(out), "rb") as w:
+                    pcm = np.frombuffer(w.readframes(w.getnframes()), "<i2")
+                    if w.getnchannels() > 1: pcm = pcm[:: w.getnchannels()]
+                return np.concatenate([pcm, np.zeros(48000 // 2, "<i2")])  # half a second of quiet after, so Haru knows it's her turn
+            except Exception as e:
+                log.warning("typed message not spoken (%s)", type(e).__name__)
+                return np.zeros(0, "<i2")
+
     async def prepare(self):
         """Open the engine connection ahead of time and have Haru read KT's card and voice
         (PREPARE), so a visitor's START answers in about a second instead of several."""
@@ -388,14 +408,35 @@ class Bridge:
                     await say({"type": "error", "message": "KT's voice had a hiccup. Try again in a moment."})
                     log.warning("engine error %s", p[:300]); return
 
+        typed = {"pcm": np.zeros(0, "<i2"), "lock": asyncio.Lock(), "times": []}
+
+        async def say_typed(text):
+            """Library mode: speak the visitor's typed words to Haru with the Mac's own voice."""
+            async with typed["lock"]:
+                pcm = await self.tts(text)
+                if pcm.size: typed["pcm"] = np.concatenate([typed["pcm"], pcm])
+
         async def from_browser():
             nonlocal last_audio
             while True:
                 op, p = await ws_recv(reader)
                 if op == 0x8: return
+                if op == 0x1 and live.is_set():
+                    try: m = json.loads(p)
+                    except ValueError: continue
+                    text = " ".join(str(m.get("text", "")).split())[:280] if m.get("type") == "say" else ""
+                    now = time.time(); typed["times"] = [t for t in typed["times"] if now - t < 60]
+                    if text and len(typed["times"]) < 12:
+                        typed["times"].append(now); rec.words(f"[visitor typed] {text}")
+                        asyncio.ensure_future(say_typed(text))
+                    continue
                 if op == 0x2 and p:
                     if not live.is_set(): continue  # mic audio queued while KT warmed up: don't dump it on Haru at once
                     p = p[: len(p) // 2 * 2]
+                    if typed["pcm"].size:  # mix the spoken typed words into this chunk of the visitor's audio
+                        mic = np.frombuffer(p, "<i2").astype(np.int32); k = min(mic.size, typed["pcm"].size)
+                        mic[:k] += typed["pcm"][:k]; typed["pcm"] = typed["pcm"][k:]
+                        p = np.clip(mic, -32768, 32767).astype("<i2").tobytes()
                     rec.visitor.writeframes(p)
                     await engine_send(AUDIO, (np.frombuffer(p, "<i2").astype(np.float32) / 32768).astype("<f4").tobytes())
                     last_audio = time.time()
@@ -431,6 +472,8 @@ async def main():
     p.add_argument("--idle-seconds", type=int, default=30)
     p.add_argument("--per-hour", type=int, default=6, help="conversations per visitor per hour")
     p.add_argument("--log-dir", default="~/haru-bridge/conversations")
+    p.add_argument("--tts", default="say", help="text-to-speech command for Library mode (macOS say)")
+    p.add_argument("--tts-voice", default="", help="voice for typed messages, e.g. Samantha (default: the Mac's voice)")
     p.add_argument("--keep-days", type=int, default=30)
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", datefmt="%H:%M:%S")

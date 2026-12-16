@@ -25,26 +25,41 @@ export async function haruOnline(url) {
 }
 
 export function createHaruTalk({ voice, onState, onText, onDraws }) {
-  let ws = null, mic = null, node = null, src = null;
+  let ws = null, mic = null, node = null, src = null, quiet = 0;
   const state = (s, extra) => onState?.(s, extra);
   function cleanup() {
+    clearInterval(quiet); quiet = 0;
     try { node?.disconnect(); src?.disconnect(); } catch {}
     mic?.getTracks().forEach(t => t.stop()); mic = node = src = null;
     voice.stop();
   }
-  async function start(url) {
+  // library: Library mode. No microphone; the page streams silence and the visitor types instead.
+  async function start(url, { library = false } = {}) {
     if (ws) return;
     state('connecting');
     const ctx = voice.context; await ctx.resume();
-    mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     if (ctx.sampleRate !== 48000) console.warn('AudioContext is', ctx.sampleRate, 'Hz; KT expects 48 kHz');
-    if (!ctx._ktMic) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))); ctx._ktMic = true; }
-    src = ctx.createMediaStreamSource(mic); node = new AudioWorkletNode(ctx, 'kt-mic');
-    const sink = ctx.createGain(); sink.gain.value = 0; src.connect(node).connect(sink).connect(ctx.destination);
+    if (!library) {
+      mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (!ctx._ktMic) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))); ctx._ktMic = true; }
+      src = ctx.createMediaStreamSource(mic); node = new AudioWorkletNode(ctx, 'kt-mic');
+      const sink = ctx.createGain(); sink.gain.value = 0; src.connect(node).connect(sink).connect(ctx.destination);
+    }
     ws = new WebSocket(url); ws.binaryType = 'arraybuffer';
     let live = false;
     ws.onopen = () => ws.send(JSON.stringify({ type: 'start', consent: true }));
-    node.port.onmessage = e => { if (live && ws?.readyState === 1) ws.send(e.data); };
+    if (node) node.port.onmessage = e => { if (live && ws?.readyState === 1) ws.send(e.data); };
+    else {
+      // Haru keeps time by the visitor's audio, so keep sending quiet 40 ms chunks in real time.
+      const zero = new Int16Array(1920).buffer; let t0 = 0, sent = 0;
+      quiet = setInterval(() => {
+        if (!live || ws?.readyState !== 1) return;
+        if (!t0) t0 = performance.now();
+        const due = Math.floor((performance.now() - t0) / 40);
+        for (let k = Math.max(sent, due - 10); k < due; k++) ws.send(zero);  // catch up, but never in a big burst
+        sent = due;
+      }, 20);
+    }
     ws.onmessage = e => {
       if (typeof e.data !== 'string') {
         const i = new Int16Array(e.data), f = new Float32Array(i.length);
@@ -62,6 +77,11 @@ export function createHaruTalk({ voice, onState, onText, onDraws }) {
     ws.onclose = () => { ws = null; cleanup(); state('closed'); };
     ws.onerror = () => state('error', { message: "Couldn't reach KT right now." });
   }
+  function say(text) {
+    const t = String(text || '').trim().slice(0, 280);
+    if (!t || ws?.readyState !== 1) return false;
+    ws.send(JSON.stringify({ type: 'say', text: t })); return true;
+  }
   function stop() { try { ws?.close(); } catch {} ws = null; cleanup(); }
-  return { start, stop, get active() { return !!ws; } };
+  return { start, stop, say, get active() { return !!ws; } };
 }
