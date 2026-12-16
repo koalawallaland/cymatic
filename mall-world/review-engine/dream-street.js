@@ -83,7 +83,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   // ---- Dusk (3 Dec 2026): the real street at its most beautiful, once the ground has been held. Neon tubes over the
   // shop signs in three chosen colours, a glow on the wet ground under each, cool white lamps, one big sign over the street.
   // Our own art and names; the idea of a sunset-and-neon city is the only thing borrowed. ----
-  const NEON = ['#ff4fa3', '#3ff0e0', '#ff8a5c'], neon = [], wet = [];
+  const NEON = ['#ff4fa3', '#3ff0e0', '#ff8a5c'], neon = [], wet = [], painted = [];
   const glowTex = (text, colour, w = 512, h = 96, font = 54) => tex(canvas(w, h, (g) => {
     g.font = `600 ${font}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const t = text.split('').join(' ');
     for (const [blur, a] of [[22, .9], [10, 1], [0, 1]]) { g.shadowColor = colour; g.shadowBlur = blur; g.globalAlpha = a; g.fillStyle = blur ? colour : '#fff6fb'; g.fillText(t, w / 2, h / 2 + 2, w - 40); }
@@ -124,7 +124,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
       for (let mx = .6; mx <= w - .59; mx += sw / Math.max(2, Math.round(sw / 1.5))) box(g, .08, 2.4, .12, frame, mx, 1.73, .08);
       box(g, sw, .09, .12, frame, w / 2, 2.92, .08); box(g, sw, .09, .12, frame, w / 2, .58, .08); box(g, .95, 2.3, .06, M({ color: '#0b0d10', roughness: .2, metalness: .6 }), doorX, 1.15, .06);
       const board = box(g, w - .8, .72, .1, M({ color: signBg }), w / 2, 3.33, .07), face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), new T.MeshStandardMaterial({ map: signTex(sign, signBg, signFg), roughness: .7 }));
-      face.position.set(w / 2, 3.33, .125); g.add(face); board.castShadow = shade; addNeon(g, sign, w, far);
+      face.position.set(w / 2, 3.33, .125); g.add(face); painted.push(face); board.castShadow = shade; addNeon(g, sign, w, far);
       if (awning) { const a = new T.Mesh(new T.BoxGeometry(w - 1.4, .05, 1.25), new T.MeshStandardMaterial({ map: stripes(awning, '#f4eee2'), roughness: .9 })); a.material.map.repeat.set((w - 1.4) / 1.2, 1); a.position.set(w / 2, 2.78, .6); a.rotation.x = .42; g.add(a); for (const sx of [-1, 1]) box(g, .03, .03, 1.1, mats.iron, w / 2 + sx * (w - 1.5) / 2, 2.62, .55); }
     }
     if (fireEscape && floors > 2) {
@@ -298,7 +298,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
 
   function setDusk(on) {
     if (renderer) { if (on) { dusk.exposure = renderer.toneMappingExposure; renderer.toneMappingExposure = dusk.exposure * .68; } else if (dusk.exposure) { renderer.toneMappingExposure = dusk.exposure; dusk.exposure = 0; } }   // the lit world darkens; neon is not tone-mapped, so it stays bright
-    wasDusk = on; for (const o of neon) o.visible = on; for (const o of wet) o.visible = on; mark.visible = markPool.visible = on;
+    wasDusk = on; for (const o of neon) o.visible = on; for (const o of painted) o.visible = !on; for (const o of wet) o.visible = on; mark.visible = markPool.visible = on;
     mats.road.roughness = on ? .32 : dusk.road.r; mats.road.metalness = on ? .15 : dusk.road.m; mats.walk.roughness = on ? .55 : .9;   // wet
     mats.glassLit.color.copy(litGlassColor);mats.glassLit.emissiveIntensity = on ? 1.1 : .55; for (const b of bulbs) { b.material.emissive.copy(on ? bulbDusk : bulbDay); b.material.emissiveIntensity = on ? 2.4 : 0; }
   }
@@ -316,6 +316,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
       if (d) {
         mark.visible=markPool.visible=!blackout;
         for(const o of neon)o.visible=!blackout;
+        for(const o of painted)o.visible=blackout;
         for(const o of wet)o.visible=!blackout;
         for(const b of bulbs)b.material.emissiveIntensity=blackout?0:2.4;
         mats.glassLit.color.copy(blackout?closedGlassColor:litGlassColor);

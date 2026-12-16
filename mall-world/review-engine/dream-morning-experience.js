@@ -1,3 +1,4 @@
+import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
 import {mountDroneBench} from './drone-bench.js?v=guide1';
 import {mountFirstFlight} from './dream-first-flight.js?v=lane2';
@@ -88,7 +89,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const el=(tag,id)=>{const e=document.createElement(tag);e.id=id;document.body.append(e);return e;};
   const actions=el('div','desk-actions'), walkHud=el('div','walk-salvage'), mugAction=el('button','mug-action'), dlg=el('dialog','desk-terminal');
   actions.hidden=walkHud.hidden=mugAction.hidden=true;
-  actions.innerHTML='<button id="desk-scoot">Scoot chair in · R</button><button id="desk-computer">Use computer · O</button><button id="desk-cup">Put mug down · H</button><button id="desk-sip">Sip coffee · U</button>';
+  actions.innerHTML=keyLabel('<button id="desk-scoot">Scoot chair in · R</button><button id="desk-computer">Use computer · O</button><button id="desk-cup">Put mug down · H</button><button id="desk-sip">Sip coffee · U</button>');
   dlg.innerHTML='<header><div><small>KOALAWALLALAND / WORKSTATION</small><h2 id="desk-title">Morning desktop</h2></div><button id="desk-close">Back to room</button></header><nav aria-label="Desktop apps"></nav><section id="desk-content" aria-live="polite"></section>';
   dlg.setAttribute('aria-labelledby','desk-title');
   const tabs=[['quests','Quest log'],['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
@@ -190,12 +191,12 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     beforeAvatar(dt,active){
       const day=morning.phase==='day', home=Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
       const desk=canBuild()&&(day||!isPreview)&&active;actions.hidden=!desk;
-      q('desk-computer').textContent=day?'Use computer · O':'Open drone workbench · O';
+      q('desk-computer').textContent=keyLabel(day?'Use computer · O':'Open drone workbench · O');
       if(bench&&!announcedBench&&day&&home&&active&&!morning.walkStage&&morning.done.includes('door')&&inventory().length&&!bench.complete){
         announcedBench=true;morning.say('Back with the salvage. Sit at the condo desk and open Eyes Above to unpack the boxes.',8);
       }
-      q('desk-scoot').textContent=living.scooted?'Scoot chair out · R':'Scoot chair in · R';q('desk-cup').hidden=q('desk-sip').hidden=!filled;
-      q('desk-cup').textContent=carrying?'Put mug down · H':'Pick up mug · H';mugAction.hidden=!(carrying&&day&&active&&!desk);
+      q('desk-scoot').textContent=keyLabel(living.scooted?'Scoot chair out · R':'Scoot chair in · R');q('desk-cup').hidden=q('desk-sip').hidden=!filled;
+      q('desk-cup').textContent=keyLabel(carrying?'Put mug down · H':'Pick up mug · H');mugAction.hidden=!(carrying&&day&&active&&!desk);
       const salvage=salvageAvailable(morning);
       const onStreet=player.pos.x>864&&player.pos.x<886&&player.pos.z>5.4&&player.pos.z<11;
       walkHud.hidden=!(salvage&&active&&onStreet&&collected.size<SALVAGE.length);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';

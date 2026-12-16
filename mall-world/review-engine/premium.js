@@ -1,3 +1,4 @@
+import { keyLabel } from './key-label.js?v=1';
 import * as THREE from 'three';
 
 export const PREMIUM_LABEL = 'Mall World Premium™';
@@ -108,7 +109,7 @@ export function mountPremium({world, player, travel}) {
   hud.id = 'premium-hud';
   hud.hidden = true;
   hud.setAttribute('aria-label', PREMIUM_LABEL);
-  hud.innerHTML = '<p role="status"></p><div><button type="button" hidden>Flush · E</button><button type="button">Exit Premium</button></div>';
+  hud.innerHTML = '<p role="status"></p><div><button type="button" hidden' + keyLabel('>Flush · E</button>') + '<button type="button">Exit Premium</button></div>';
   document.body.append(hud);
   const notice = hud.querySelector('p');
   const [flushButton, exitButton] = hud.querySelectorAll('button');

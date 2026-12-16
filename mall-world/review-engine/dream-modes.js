@@ -25,6 +25,15 @@ export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2
   familiar: 'Find a familiar place.',
 };
 
+// The morning after Astra's first line: what is left, in the order the place offers it. [ph] for Astra.
+export function dayObjective(done = []) {
+  if (!done.includes('door') || !done.includes('kettle')) return done.includes('door') ? 'Coffee. Then everything else.' : OBJECTIVES.day;
+  const desk = [['pc', 'email'], ['speaker', 'a playlist'], ['news', 'the news'], ['sculpts', 'your sculpts']].filter(([id]) => !done.includes(id)).map(([, name]) => name);
+  if (desk.length) return 'At your desk: ' + desk.join(', ') + '.';
+  if (!done.includes('stove')) return 'Breakfast. Egg in a hole.';
+  return done.includes('eat') ? '' : 'Eat at your desk.';
+}
+
 // null leaves the current quest objective alone; an empty string deliberately hides it.
 // `far` is true when the player is a long way from KT's street (a reload in the atrium, say), where both lines below point.
 export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed, ringing, far = false, touch = false }) {
@@ -93,7 +102,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
   const objective = () => {
     const ph = morning.phase, st = morning.step;
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
-    if (ph === 'day') return OBJECTIVES.day; if (ph === 'event') return OBJECTIVES.event;
+    if (ph === 'day') return dayObjective(morning.done); if (ph === 'event') return OBJECTIVES.event;
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
       arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
       far: !!player && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile });
@@ -140,6 +149,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
       if (port.pixel) { port.pixel.amount = amt; port.pixel.enabled = amt > 0; document.body.classList.toggle('pixel-dream', amt > 0); }
       const cl = document.body.classList;
       cl.toggle('mw-chapter', !!depths && chapterOne({ phase: ph, quiet: quietPath(), next: depths.next, room: depths.where(), preview: !!window.MallWorldPreview, away: cl.contains('mw-refuge') || cl.contains('mw-aquarium') }));
+      if (depths?.heard && $('vn')) $('vn').hidden = true;   // a leftover dialogue box never covers the ringing telephone
       const text = objective(); if (objText.textContent !== text) objText.textContent = text; card.hidden = !text;
       const m = setting === 'cycle' ? (pixelOn ? 'CYCLE · 8-BIT' : 'CYCLE · 3D') : LABEL[setting].toUpperCase(); if (objMode.textContent !== m) objMode.textContent = m;
       const use = $('use'); reticle.classList.toggle('live', !!use && !use.hidden);

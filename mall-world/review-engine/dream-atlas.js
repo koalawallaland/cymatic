@@ -1,6 +1,7 @@
 // dream-atlas.js — the map is a Chladni plate. Every place has a pitch and a sand figure;
 // tune the tone until the sand settles into a place's figure, then go there.
 // Sound and picture always agree, so the map works muted (by eye) or unsighted (by ear + labels).
+import { keyLabel } from './key-label.js?v=1';
 
 const MODES = [];
 for (let n = 2; n <= 8; n++) for (let m = 1; m < n; m++) MODES.push([m, n]);
@@ -157,6 +158,6 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && e.target !== tune) { e.preventDefault(); setHz(hz + (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
   });
   addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !document.querySelector('dialog[open]') && document.getElementById('intro').hidden) open(); });
-  const btn = document.createElement('button'); btn.id = 'atlas-open'; btn.textContent = 'Map · M'; btn.onclick = open; document.querySelector('#hud').append(btn);
+  const btn = document.createElement('button'); btn.id = 'atlas-open'; btn.textContent = keyLabel('Map · M'); btn.onclick = open; document.querySelector('#hud').append(btn);
   return { open, close, get state() { return { amount, heard, near: near.label, q, phantom: !phantom.button.hidden }; }, get stations() { return stations.map(s => ({ key: s.key, hz: s.hz, mode: s.mode })); }, get isOpen() { return dlg.open; }, get opened() { return opened; } };
 }

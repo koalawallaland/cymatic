@@ -60,8 +60,16 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   for (const px of [-10, 10]) world.plant(LX + px, LZ);
   const lamps = [-14, 0, 14].map(dx => { const l = new T.PointLight(amber, 0, 22); l.position.set(LX + dx, 2.9, LZ); scene.add(l); add(new T.SphereGeometry(.28, 12, 8), mat('#fff0d8', { emissive: amber, emissiveIntensity: 1.6 }), LX + dx, 3.2, LZ); return l; });
   B(LX - 21.85, 1.15, LZ, .1, 2.3, 1.5, doorM); sign('▲', LX - 21.78, 2.6, LZ, Math.PI / 2, '#ff7a3a').scale.set(.25, .6, 1);                    // the elevator, from below
-  B(LX - 8, .9, LZ - 5.6, .5, 1.8, .4, mat('#3a4a6a'), true); const handset = add(new T.BoxGeometry(.12, .3, .1), mat('#d9d2c4', { roughness: .5 }), LX - 8, 1.2, LZ - 5.36);
-  const bellM = mat('#5a3a1a', { emissive: amber, emissiveIntensity: 0 }); add(new T.SphereGeometry(.07, 12, 8), bellM, LX - 8, 1.88, LZ - 5.36); const bellL = new T.PointLight(amber, 0, 7); bellL.position.set(LX - 8, 1.9, LZ - 4.9); scene.add(bellL);   // the ringer lamp: lit only while it rings                     // a payphone
+  // a 1990s wall payphone: steel face, keypad, coin slot, a lit sign, side panels. It has no cord (the script says so).
+  const px = LX - 8, pz = LZ - 5.6, shellM = mat('#2c3a58', { roughness: .5 }), steel = mat('#aab0b8', { metalness: .75, roughness: .35 }), keyM = mat('#e9e4d8', { roughness: .5 });
+  B(px, .45, pz, .34, .9, .3, shellM); B(px, 1.3, pz, .62, .86, .36, shellM, true); for (const s of [-1, 1]) B(px + s * .42, 1.42, pz + .12, .05, 1.2, .62, shellM); B(px, .82, pz + .14, .84, .05, .58, steel);   // post, body, side panels, shelf
+  B(px + .06, 1.32, pz + .19, .44, .7, .02, steel); B(px + .14, 1.56, pz + .205, .2, .07, .01, dark); B(px + .2, 1.45, pz + .21, .05, .012, .012, dark); B(px + .14, 1.07, pz + .205, .12, .09, .012, dark);          // face plate, display, coin slot, coin return
+  for (let i = 0; i < 12; i++) B(px + .07 + (i % 3) * .07, 1.38 - Math.floor(i / 3) * .062, pz + .21, .048, .042, .02, keyM);
+  for (const y of [1.33, 1.08]) B(px - .17, y - .01, pz + .2, .13, .05, .05, dark);                                                                                                          // the cradle
+  B(px, 2.1, pz + .1, .89, .2, .56, shellM); sign('TELEPHONE', px, 2.1, pz + .39, 0, '#ffd9a0').scale.set(.34, .28, 1);
+  const handM = mat('#17151c', { roughness: .35 }), handset = add(new T.BoxGeometry(.055, .3, .05), handM, px - .17, 1.2, LZ - 5.33);
+  for (const s of [-1, 1]) { const cup = new T.Mesh(new T.CylinderGeometry(.05, .058, .07, 16), handM); cup.rotation.x = Math.PI / 2; cup.position.set(0, s * .14, -.012); handset.add(cup); }
+  const bellM = mat('#5a3a1a', { emissive: amber, emissiveIntensity: 0 }); add(new T.SphereGeometry(.06, 14, 10), bellM, px, 1.88, LZ - 5.36); const bellL = new T.PointLight(amber, 0, 7); bellL.position.set(LX - 8, 1.9, LZ - 4.9); scene.add(bellL);   // the ringer lamp: lit only while it rings                     // a payphone
   // the escalator at the far end: too steep, and its top keeps its distance
   const esc = new T.Group(); esc.position.set(LX + 17.5, 0, LZ); scene.add(esc); const stepM = mat('#5c5f66', { metalness: .6, roughness: .4 });
   const steps = Array.from({ length: 46 }, (_, i) => { const s = new T.Mesh(new T.BoxGeometry(.5, .08, 1.4), stepM); esc.add(s); return s; });
@@ -120,9 +128,10 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   let endTimers = [];
   const closeEnd = next => { for (const t of endTimers) clearTimeout(t); endTimers = []; if (next) st.next = true; save(); musicStop = 0; endEl.classList.remove('on'); setTimeout(() => { endEl.hidden = true; for (const q of endEl.querySelectorAll('p')) q.classList.remove('on'); }, 900); morning.sound.duck(1, 2); player.frozen = false; enter(); };
   endEl.querySelector('.go').onclick = () => closeEnd(true); endEl.querySelector('.stay').onclick = () => closeEnd(false);
-  const chapterEnd = again => { st.ended = true; save(); player.frozen = true; pause(); const intro = document.getElementById('intro'); if (intro) intro.hidden = true; endEl.hidden = false; requestAnimationFrame(() => endEl.classList.add('on')); morning.sound.duck(0, 1.2); cutMusic();
+  const chapterEnd = again => { calling = false; st.ended = true; save(); player.frozen = true; pause(); const intro = document.getElementById('intro'); if (intro) intro.hidden = true; endEl.hidden = false; requestAnimationFrame(() => endEl.classList.add('on')); morning.sound.duck(0, 1.2); cutMusic();
     const show = (sel, ms) => endTimers.push(setTimeout(() => endEl.querySelector(sel).classList.add('on'), ms)); show('.entry', again ? 400 : 2600); show('.title', again ? 1200 : 8200); show('.pick', again ? 1600 : 11000); };
-  const answer = () => { const s = sound(); if (s) { const t = s.ac.currentTime; tone(480, t, .09, .03, 'square'); } cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 60; morning.say('“' + DEPTHS_COPY.call + '”', 6);
+  let calling = false;   // between answering and the chapter card the phone offers nothing
+  const answer = () => { calling = true; const s = sound(); if (s) { const t = s.ac.currentTime; tone(480, t, .09, .03, 'square'); } cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 60; morning.say('“' + DEPTHS_COPY.call + '”', 6);
     setTimeout(() => { tone(350, now(), .5, .02, 'sine'); }, 5200); setTimeout(() => chapterEnd(false), 6400); st.ended = true; save(); };
   let ringT = 0, rings = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const ring = dt => { ringT -= dt; if (ringT > 0) return; ringT = 4.2; if (rings < 2 || rings % 4 === 0) morning.say(DEPTHS_COPY.ringing, 4); rings++; const s = sound(); if (!s) return; const d = Math.hypot(player.pos.x - (LX - 8), player.pos.z - (LZ - 5.6)), v = Math.max(.012, .07 * (1 - d / 40)), t0 = s.ac.currentTime + .05;
@@ -133,7 +142,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
     if (w === 'cab' && dist(CAB[0] + 1, CAB[1] - .7) < 1.1) return { label: 'Use elevator controls', run: () => { chose = true; stillT = 0; st.loops++; save(); const n = ['3', '2', '1', '1', '1', '1 ', 'l'][Math.min(6, st.loops)]; showFloor(n);
       setTimeout(() => { chose = false; if (where() !== 'cab') return; ding(); morning.say(DEPTHS_COPY.loop[Math.min(2, st.loops - 1)], 6); if (cabFrom === 'lower') go(LX - 20, LZ, -Math.PI / 2); else surface(); }, 2300); } };
     if (w === 'lower') { if (dist(LX - 21, LZ) < 1.7) return { label: 'Call the elevator', run: () => { ding(); flash('#fff0d8'); surface(); } };
-      if (dist(LX - 8, LZ - 4.9) < 1.4) { if (ringing()) return { label: 'Answer the phone', run: answer }; if (st.ended && !st.next) return { label: 'Pick up the phone', run: () => chapterEnd(true) };
+      if (dist(LX - 8, LZ - 4.9) < 1.4) { if (calling) return null; if (ringing()) return { label: 'Answer the phone', run: answer }; if (st.ended && !st.next) return { label: 'Pick up the phone', run: () => chapterEnd(true) };
         return { label: 'Pick up the phone', run: () => { st.phone = true; save(); breath(); setTimeout(() => morning.say(DEPTHS_COPY.phone[0], 5), 1500); setTimeout(() => morning.say(DEPTHS_COPY.phone[1], 5), 7000); } }; }
       if (dist(LX + 17, LZ) < 1.8) return { label: 'Ride the escalator', run: () => { riding = .001; pulse = [0, 0]; setTimeout(() => morning.say(DEPTHS_COPY.ride, 6), 4500); } }; }
     if (w === 'top' && dist(TOP[0] + 3, TOP[1]) < 1.8) return { label: 'Push through the exit', run: () => { st.exits++; if (st.exits === 3) { ringT = 7.2; rings = 0; } save(); cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 2.2; flash('#fff'); go(LX - 12, LZ + 3.4, -Math.PI / 2); morning.say(DEPTHS_COPY.out[Math.min(2, st.exits - 1)], 7); } };
