@@ -43,3 +43,22 @@
 @media(max-width:800px){.original-cover img{height:clamp(300px,76vw,520px)}.memory-viewer{grid-template-columns:1fr}.memory-credit{text-align:left}.memory-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.memory-screen{aspect-ratio:4/3}.memory-caption{min-height:104px}}
 @media(max-width:480px){.memory-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.memory-rail{padding:9px}.memory-credit{font-size:.75rem}.memory-caption{padding:12px;min-height:100px}.memory-caption h3{font-size:1.15rem}.memory-caption p{font-size:.79rem}.thumb-name{font-size:.71rem;padding:5px;min-height:35px}.media-type{font-size:.56rem;padding:3px 4px}.original-cover img{height:100vw;max-height:455px}.memory-screen{aspect-ratio:1}}
 @media print{.memory-rail,.memory-arrows,.cover-link,.memory-screen video{display:none}.memory-stage{border:1px solid #aaa}.memory-screen{display:block;background:white;aspect-ratio:auto}.memory-screen img{max-height:400px}.memory-caption h3,.memory-caption p,.memory-credit{color:#111}.memory-chapter{background:white}}
+
+/* Living photographs: depth rendering overlays the unmodified, accessible still. */
+.cover-depth-frame,.memory-screen{position:relative;overflow:hidden}
+.cover-depth-frame{isolation:isolate}
+/* Absolute media fills the stage without letting a portrait image size a grid row. */
+.memory-screen img,.memory-screen video{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.depth-canvas{position:absolute;display:block;z-index:1;pointer-events:none;max-width:none;max-height:none}
+.depth-canvas[hidden],.depth-controls[hidden]{display:none!important}
+.depth-interactive{cursor:grab;touch-action:pan-y pinch-zoom}
+.depth-interactive:active{cursor:grabbing}
+.depth-interactive:focus-visible{outline:2px solid var(--jade);outline-offset:-3px}
+.depth-controls{display:flex;align-items:center;gap:10px;padding:9px 0 3px}
+.memory-stage .depth-controls{padding:9px 12px;border-bottom:1px solid #66524c}
+.depth-toggle{flex:none;min-height:36px;max-width:100%;padding:6px 9px;font:650 .73rem/1.4 var(--body);color:var(--jade);border:1px solid #637c70;border-radius:3px;background:#24332e}
+.depth-toggle[aria-pressed=true]{background:#263e33}
+.depth-toggle:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+.depth-hint{color:var(--muted);font-size:.72rem;line-height:1.4}
+@media(max-width:480px){.depth-toggle{min-height:44px}.depth-controls{gap:8px}.depth-hint{font-size:.68rem}}
+@media print{.depth-controls,.depth-canvas{display:none!important}}
