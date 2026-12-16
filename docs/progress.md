@@ -1,5 +1,7 @@
 # Progress (newest first)
 
+- 2026-12-16 · Chapter One review: the illustrated Shared Dream Map’s Tokyo landmark opens the existing 3D Mushroom Trail in place. Steady footlights guide the walk into the Observation Lounge; return unloads trail audio and puts KT back at the same spot. The Chapter I story route and public standalone trail are unchanged.
+
 - 2026-12-16 · Draft-only: Beverly Hills Hotel Sunset arrival from independent OSM approach and building data, installed as a separate existing-game Atlas destination. Original Blender canopy, signage, porch and camera path; no surveyed interior or Google imagery.
 - 2026-12-16 · KT 3D face, second pass after KT said it could be much better. She now has cel (toon) shading instead of glossy PBR, with a soft three-tone ramp and the albedo toned down. Her face normals are smoothed to an ellipsoid fitted to the face oval, so the lumpy scan stops casting creases. She has a thin ink outline, which is off across the front of the face so it doesn't poke through the lips. The smile is bigger, with the eyes smiling too and the mouth slightly open. The lid lash line is bolder and the lids close fully. Model `?v=kt6`, `kt-model.js?v=kt11` (`loadKTModel(url, {toon:false})` gives the old look).
 - 2026-12-16 · `AGENTS.md` added so Pico (KT's Codex on her Mac mini) gets the house rules and the claim-before-building routine Claude uses. `pets/kt/` holds KT as a Codex pet (her KT Live 3D model rendered into the 8×9 Codex pet atlas: idle, walking, waving, jumping, failed, waiting, working with a glowing orb, thinking).

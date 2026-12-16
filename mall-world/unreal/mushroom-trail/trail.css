@@ -12,3 +12,6 @@
 #arrival .x{position:absolute;top:8px;right:8px;min-height:32px;width:32px;padding:0;border-radius:99px}
 .sheet{background:#211729c9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @media(pointer:coarse),(max-width:650px){nav{flex-wrap:nowrap;gap:4px}nav button{font-size:10px;padding:4px 6px;white-space:nowrap}.identity a{white-space:nowrap;font-size:11px}.identity small{display:none}.sheet h1{font-size:clamp(2.3rem,11vw,3.4rem)}#arrival{bottom:max(150px,calc(env(safe-area-inset-bottom) + 140px))}}
+
+.in-mall .identity{display:none}.in-mall header{justify-content:flex-end}
+.in-mall #arrival .next{border:0;font:inherit;font-weight:700;cursor:pointer}

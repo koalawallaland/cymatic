@@ -236,7 +236,7 @@ function updatePad(dt){
   }
 }
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePad(dt);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if($('mushroom-passage')?.open)return;updatePad(dt);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,avatar.pace);if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
   travel('premium');
   camera.position.copy(player.pos);

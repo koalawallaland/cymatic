@@ -6,6 +6,16 @@ import {UnrealBloomPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/exampl
 import {OutputPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/OutputPass.js';
 
 const el=id=>document.getElementById(id), app=el('app'), world=el('world');
+const inMall=window.parent!==window&&new URLSearchParams(location.search).get('passage')==='1';
+const returnToMall=()=>window.parent.postMessage('mw-trail-return',location.origin);
+if(inMall){
+ app.classList.add('in-mall');
+ document.querySelector('.identity small').textContent='CHAPTER ONE · TOKYO PASSAGE';
+ document.querySelector('.identity a').hidden=true;
+ document.querySelector('.sheet .desk').hidden=true;
+ addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();returnToMall();}});
+}
+const spawnZ=inMall?-10.8:-9.1;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), pi=Math.PI;
 let renderer;
@@ -189,15 +199,31 @@ for(const [i,c] of cues.entries()){
  c.glyph.position.copy(c.obj.position);c.glyph.position.x-=Math.sign(c.obj.position.x)*.32;c.glyph.position.y+=c.obj.scale.y*.52+.29;
  c.glyph.scale.setScalar(.78);scene.add(c.glyph);
 }
+// Steady in-world footlights lead to the three existing caps, then the lounge.
+if(inMall){
+ const foot=new T.CircleGeometry(1,16);
+ const lamps=[0xb2ffd5,0xd8bcff,0xffcd88].map(color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.65,toneMapped:false}));
+ for(let i=0;i<20;i++){
+  const m=new T.Mesh(foot,lamps[i<7?0:i<13?1:2]);
+  m.rotation.x=-pi/2;m.scale.set(i%4===0?.07:.043,.045,1);
+  m.position.set((i%2?1:-1)*(.5+.13*Math.sin(i)),.025,-12.2-i*1.01);
+  scene.add(m);
+ }
+}
 // --- Arrival: reaching the lounge opens a small card with where to go next.
 const arrival=document.createElement('aside');arrival.id='arrival';arrival.hidden=true;arrival.setAttribute('aria-live','polite');
 arrival.innerHTML='<p class="kicker">TOKYO / OBSERVATION LOUNGE</p><h2>You reached the lounge.</h2><p class="heard-line"></p><div class="row"><button type="button" data-again>Walk it again</button><a class="next" href="../../angel-machine.html">Next: the Angel Machine ▸</a></div><button type="button" class="x" aria-label="Close" data-close>×</button>';
+if(inMall){
+ const next=arrival.querySelector('.next'), exit=document.createElement('button');
+ exit.type='button';exit.className='next';exit.textContent='Return to Mall';exit.onclick=returnToMall;
+ next.replaceWith(exit);
+}
 app.append(arrival);let arrived=false,arrivalWait=0;
-function arrive(){if(arrived)return;arrived=true;const n=cues.filter(c=>c.heard).length;arrival.querySelector('.heard-line').textContent=n===3?'You heard all three notes: mint, lilac and amber. Behind the Wing B fountain, a sealed machine is listening for the same songs.':`You heard ${n} of 3 notes. Walk back through the trail slowly to hear the rest.`;arrival.hidden=false;}
+function arrive(){if(arrived)return;arrived=true;const n=cues.filter(c=>c.heard).length;arrival.querySelector('.heard-line').textContent=n===3?'You heard all three notes: mint, lilac and amber. '+(inMall?'The trail is quiet here. Stay for tea or return to the mall.':'Behind the Wing B fountain, a sealed machine is listening for the same songs.'):`You heard ${n} of 3 notes. Walk back through the trail slowly to hear the rest.`;arrival.hidden=false;}
 arrival.querySelector('[data-close]').onclick=()=>{arrival.hidden=true;};
 arrival.querySelector('[data-again]').onclick=()=>{reset();};
 let ctx,master,started=false,muted=false,auto=false,trail=false,time=0,mode="synth",popTask;
-let x=0,z=-9.1,yaw=0,pitch=-.045,tick=performance.now(),walkPhase=0;
+let x=0,z=spawnZ,yaw=0,pitch=-.045,tick=performance.now(),walkPhase=0;
 const keys=new Set(), touchKeys=new Set(), held=(...a)=>a.some(x=>keys.has(x)||touchKeys.has(x));
 const status=el('status');
 const clear=()=>{keys.clear();touchKeys.clear();};
@@ -207,7 +233,7 @@ new ResizeObserver(size).observe(world);size();
 function stopCue(c){if(c.voice&&ctx){c.voice.g.gain.cancelScheduledValues(ctx.currentTime);c.voice.g.gain.setTargetAtTime(0,ctx.currentTime,.023);try{c.voice.src.stop(ctx.currentTime+.12)}catch{}c.voice=null;}c.at=-100;}
 function setAuto(v){auto=v;el('auto').setAttribute('aria-pressed',v);el('auto').textContent=v?'Stop auto-walk':'Auto-walk';}
 function reset(){
- setAuto(false);clear();x=0;z=-9.1;yaw=0;pitch=-.045;trail=false;walkPhase=0;
+ setAuto(false);clear();x=0;z=spawnZ;yaw=0;pitch=-.045;trail=false;walkPhase=0;
  arrived=false;arrivalWait=0;arrival.hidden=true;app.dataset.cueCount='0';
  cues.forEach((c,i)=>{stopCue(c);c.fired=false;c.heard=false;el('meter').children[i].classList.remove('heard');});
  app.dataset.cues='0';

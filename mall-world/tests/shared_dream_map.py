@@ -34,6 +34,8 @@ async def run():
             assert 'Toilet World' in await dlg.inner_text()
             assert 'KT’S ADDITION' in await dlg.inner_text()
             assert await page.locator('#shared-map-go').is_disabled(), 'cannot travel before entering'
+            await action('[data-landmark=tokyo]')
+            assert await page.locator('#shared-map-trail').is_disabled()
             assert await dlg.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
             if mobile and FULL_SHOT: await page.screenshot(path=FULL_SHOT)
             if mobile: await action('#shared-map-close')
@@ -65,8 +67,33 @@ async def run():
             else: await page.keyboard.press('y')
             assert await page.locator('[data-landmark=toilets]').get_attribute('aria-current')=='location'
             await action('[data-landmark=tokyo]')
-            assert (await page.locator('#shared-map-trail').get_attribute('href'))=='unreal/mushroom-trail/'
-            assert (await page.locator('#shared-map-trail').get_attribute('target'))=='_blank'
+            before=await position()
+            await action('#shared-map-trail')
+            passage=page.locator('#mushroom-passage')
+            await passage.wait_for(state='visible')
+            route=passage.frame_locator('iframe')
+            start=route.locator('#start')
+            await (start.tap(timeout=90000) if mobile else start.click(timeout=90000))
+            control=route.locator('#auto')
+            if mobile:
+                await control.tap()
+            else:
+                await control.focus()
+                await page.keyboard.press('Space')
+            print(('touch' if mobile else 'keyboard')+': playing the 3D trail without a new tab',flush=True)
+            await route.locator('#app[data-cues="3"][data-zone="lounge"] #arrival:not([hidden])').wait_for(timeout=140000)
+            assert 'all three notes' in await route.locator('.heard-line').inner_text()
+            if mobile and LOUNGE_SHOT: await page.screenshot(path=LOUNGE_SHOT)
+            assert len(c.pages)==1, 'trail must stay in the current tab'
+            exit_button=route.get_by_role('button',name='Return to Mall')
+            await (exit_button.tap() if mobile else exit_button.press('Enter'))
+            await passage.wait_for(state='hidden')
+            await page.locator('#intro').wait_for(state='hidden')
+            assert await passage.locator('iframe').count()==0, 'renderer and audio are unloaded'
+            assert before==await position(), 'trail exit must preserve main-game position'
+            if mobile: await action('#shared-map-hud')
+            else: await page.keyboard.press('y')
+            await dlg.wait_for(state='visible')
             await action('[data-landmark=hotel]')
             await action('#shared-map-hotel')
             await page.wait_for_function("document.querySelector('#zone').textContent.includes('Beverly Hills Hotel')",timeout=60000)
@@ -77,5 +104,6 @@ async def run():
         await browser.close()
 
 FULL_SHOT=os.getenv('MAP_SCREENSHOT')
+LOUNGE_SHOT=os.getenv('LOUNGE_SCREENSHOT')
 if __name__=='__main__': asyncio.run(run())
 
