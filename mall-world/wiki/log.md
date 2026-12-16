@@ -120,3 +120,6 @@ Ingested docs/progress.md: the Unreal Mushroom Trail browser walk got real mushr
 
 ## [2026-12-16] ingest | desk monitor shows the Mushroom Trail and the Angel Machine
 Ingested docs/progress.md and STATUS.md: the left monitor loop now walks the trail, then shows the first boss; the link follows the clip.
+
+## [2026-12-16] ingest | Mushroom Trail arrival card
+Ingested docs/progress.md: the trail now ends with a lounge card pointing on to the Angel Machine. The card's line about a sealed machine behind the Wing B fountain reuses the trailer's caption; KT to confirm.
