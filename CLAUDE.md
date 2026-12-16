@@ -6,6 +6,8 @@ KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploy
 - The main session plans, reviews, commits and opens PRs. Scoped build steps go to the `builder` subagent (`.claude/agents/builder.md`, model: haiku) with exact files, the change, and how to check it.
 - The rest of the team is in `.claude/agents/` (see its README): `producer` keeps `mall-world/CHAPTER-ONE.md`, `playtester` plays Chapter I headless and screenshots every beat, `art-reviewer` and `ux-reviewer` judge the screenshots. Run the playtester after every Chapter I change.
 - Before starting, read `docs/progress.md` (where things stand), `docs/decisions.md` (what KT has decided — don't relitigate) and `docs/issues.md` (known problems). Update them when you finish: one dated line each, newest first.
+- **Check and claim before building** (several chats work on this repo at once). Right before you start, list the open PRs (`gh api 'repos/koalawallaland/cymatic/pulls?state=open&per_page=100'`) and recent branches. If one already covers the job, build on it or tell KT; don't make a second. Otherwise push your branch with a first commit and open a draft PR naming the job, then build. Check again before you mark it ready.
+- **Merging** (KT, 16 Dec): when KT is working with you, you may merge small fixes for something broken without asking, once the tests pass on top of current `main`. Features, look, story, removals and anything major still wait for KT's yes. Runs told to be read-only stay read-only.
 - Branch off `main`, PR, squash-merge. Commit trailer and PR footer as the session asks. Never push straight to `main`.
 
 ## Rules that bite
