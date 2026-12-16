@@ -365,3 +365,4 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - transformers.js (`dream-ai.js`): "+ Your photo" in the stencil picker cuts a stencil from your own photo, on your device.
 - Film mode (`film-time.js` + `tools/film.py`): `?film` freezes time until a script steps it, so recorded footage walks properly.
 - Vite dev server (`npm run dev`). Full notes in `TOOLCHAIN.md`.
+- 2026-12-16 · The desk's left monitor (home.html) now plays an Angel Machine preview (`desk/desk-angel-feed.mp4`, cut from the trailer) and opens `mall-world/angel-machine.html`. The old `desk/mall-world-feed.*` files stay for when the mushroom trail is ready to join the feed.
