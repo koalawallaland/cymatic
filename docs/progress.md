@@ -1,7 +1,5 @@
 # Progress (newest first)
 
-- 2026-12-16 · Mall World now supports drag to look when pointer lock fails. Narrow screens place the objective below Quests, and the journal reads only the objective text.
-
 - 2026-12-16 · Desk playlist: Hainbach's "Mushrooms" (Core Memory, 2022; YouTube c19i8bs3nbs, Bandcamp link) is now record 1 so the landing starts gently; REALITY moves to 2. Record buttons renumbered (22 records).
 - 2026-12-16 · KT's hot pink marker eyes are pinned to the desk bulletin board (`desk/pins/kt-eyes.webp`): her drawing with the linework redrawn clean over her own marks, her Sloomoo name tag kept from the photo. Sharp, between the ink eyes and the blurry snapshots, and come first when the board opens. The ink eyes are narrower (67% to 43%) to make room.
 - 2026-12-16 · Desk left monitor now previews the Angel Machine (Mall World's first boss): an 11 s loop cut from the trailer (`desk/desk-angel-feed.*`, 400 KB, Low Power still included); tapping it opens `mall-world/angel-machine.html`. The mushroom trail will join the feed once KT finishes that scene. KT Live (Haru rig) gets a pop-up (once a week after it's closed; KT waves at it) and a "Now in Mall World" panel with a preview loop and the full trailer (`studio/rig-lab/angel-promo.js`, media in `mall-world/media/`). Checked headless at 390 and 1280.
