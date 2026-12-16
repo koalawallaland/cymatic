@@ -6,7 +6,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt5', import.meta.url).href;
+export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt6', import.meta.url).href;
 export const REACTIONS = ['wave', 'hop', 'twirl', 'walk', 'run'];
 
 const q = new T.Quaternion(), pq = new T.Quaternion(), e = new T.Euler();
@@ -31,8 +31,10 @@ export function makeFace(model) {
     const idle = blinkK > 0 ? Math.sin(Math.PI * (1 - (blinkK -= dt) / .16)) : 0;
     const smileL = p.mouthL ?? p.smile ?? 0, smileR = p.mouthR ?? p.smile ?? 0;
     set('eyeBlinkLeft', Math.max(p.blinkL || 0, idle)); set('eyeBlinkRight', Math.max(p.blinkR || 0, idle));
-    // A real smile squints a little.
-    set('eyeSquintLeft', smileL * .45); set('eyeSquintRight', smileR * .45);
+    // Anime smile: the eyes smile too (lashes come down, cheeks lift).
+    set('eyeBlinkLeft', smileL * .2); set('eyeBlinkRight', smileR * .2);
+    const grin = Math.min(smileL, smileR);
+    set('aa', grin * .28); set('mouthStretchLeft', grin * .25); set('mouthStretchRight', grin * .25);
     set('cheekSquintLeft', smileL * .6); set('cheekSquintRight', smileR * .6);
     set('mouthSmileLeft', smileL); set('mouthSmileRight', smileR);
     const gx = p.gazeX || 0, gy = p.gazeY || 0;
@@ -71,16 +73,61 @@ export function makeFace(model) {
   return { names, update, meshes };
 }
 
-export async function loadKTModel(url = MODEL_URL) {
+
+// Three tones with soft edges, sampled by light: shadow, half, lit.
+let ramp = null;
+function celRamp() {
+  if (ramp) return ramp;
+  const n = 64, d = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const x = i / (n - 1), s1 = ease((x - .26) / .08), s2 = ease((x - .58) / .1);
+    const v = Math.round(255 * (.74 + .16 * s1 + .10 * s2));
+    d.set([v, v, v, 255], i * 4);
+  }
+  ramp = new T.DataTexture(d, n, 1); ramp.minFilter = ramp.magFilter = T.LinearFilter; ramp.needsUpdate = true;
+  return ramp;
+}
+function outlineMaterial() {
+  const m = new T.MeshBasicMaterial({ color: 0x4a2a2e, side: T.BackSide });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <morphtarget_vertex>',
+      // No line across the front of the face (it pokes through the moving lips); keep the jaw line.
+      '#include <morphtarget_vertex>\n  vec3 on = normalize(objectNormal);\n' +
+      '  float face = step(.02, position.z) * step(1.5, position.y) * step(position.y, 1.84) * (1. - smoothstep(.07, .11, abs(position.x))) * smoothstep(.3, .6, on.z);\n' +
+      '  transformed += on * 0.0011 * (1. - face);');
+  };
+  return m;
+}
+
+export async function loadKTModel(url = MODEL_URL, opts = {}) {
   const gltf = await new GLTFLoader().loadAsync(url);
   const model = gltf.scene;
+  const toon = opts.toon !== false;
+  const outlines = [];
   model.traverse(o => {
-    if (o.isMesh) {
-      o.frustumCulled = false;
-      const m = o.material;
-      if (m) { m.side = T.FrontSide; if (m.map) m.map.anisotropy = 4; m.roughness = Math.max(.55, m.roughness ?? 1); m.metalness = 0; }
-    }
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    const m = o.material;
+    if (!m) return;
+    if (m.map) m.map.anisotropy = 4;
+    if (!toon) { m.side = T.FrontSide; m.roughness = Math.max(.55, m.roughness ?? 1); m.metalness = 0; return; }
+    // Anime (cel) shading like a VTuber model: flat colour, one soft shadow step, no gloss.
+    const parts = m.name === 'M_KT_FaceParts';
+    o.material = new T.MeshToonMaterial({
+      name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide,
+      alphaTest: parts ? .5 : 0, color: new T.Color(.6, .6, .6)
+    });
+    m.dispose();
+    if (o.isSkinnedMesh && !parts) outlines.push(o);
   });
+  // Ink line: an inverted hull pushed out along the normal, drawn back faces only.
+  for (const o of outlines) {
+    const line = new T.SkinnedMesh(o.geometry, outlineMaterial());
+    line.name = o.name + '_outline'; line.frustumCulled = false;
+    line.bind(o.skeleton, o.bindMatrix);
+    if (o.morphTargetInfluences) { line.morphTargetInfluences = o.morphTargetInfluences; line.morphTargetDictionary = o.morphTargetDictionary; }
+    o.parent.add(line);
+  }
   const root = new T.Group(); root.name = 'KT-3D'; root.add(model);
   const bone = n => model.getObjectByName(n);
   const B = {

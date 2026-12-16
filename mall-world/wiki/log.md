@@ -127,3 +127,6 @@ Ingested docs/progress.md and issues.md: KT Live's 3D KT now has ARKit face shap
 
 ## [2026-12-16] ingest | Mushroom Trail arrival card
 Ingested docs/progress.md: the trail now ends with a lounge card pointing on to the Angel Machine. The card's line about a sealed machine behind the Wing B fountain reuses the trailer's caption; KT to confirm.
+
+## [2026-12-16] ingest | KT 3D face second pass
+Ingested docs/progress.md: cel shading, outline and stronger expressions for KT Live's 3D KT. Not Mall World; no wiki pages changed.
