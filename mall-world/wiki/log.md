@@ -105,3 +105,6 @@ KT made the Angel Machine the first boss: Seal 444, three phases, eight locks, a
 
 ## [2026-12-15] ingest | docs/decisions.md, docs/progress.md, docs/issues.md
 Field Note 021 gains depth-aware movement on KT’s original Jiufen photos; repo-docs source summary updated. Site-only work, no change to Chapter I or world pages.
+
+## [2026-12-16] ingest | docs/decisions.md, docs/progress.md, docs/repos.md
+KT made awesome-gpt-6.3-astra a standing reference; Epic's Unreal MCP recorded as available but not set up. Updated making/toolchain.md.

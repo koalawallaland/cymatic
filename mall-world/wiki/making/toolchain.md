@@ -1,8 +1,8 @@
 ---
 title: Toolchain, filming and tests
 type: process
-updated: 2026-12-10
-sources: [TOOLCHAIN.md, decisions.md, issues.md, STATUS.md]
+updated: 2026-12-16
+sources: [TOOLCHAIN.md, repos.md, decisions.md, issues.md, STATUS.md]
 ---
 
 # Toolchain, filming and tests
@@ -20,6 +20,11 @@ All seven from thedudecommits' list are part of the toolchain (decisions, 5 Dec)
 - **meshoptimizer**: shrinking Meshy and Tripo models before they go in `models/props/`.
 - **Vite**: a dev server only; the site keeps no build step.
 - **Playwright**: headless playtests and filming.
+
+## References and Unreal
+
+- **awesome-gpt-6.3-astra**: KT decided on 16 Dec to use it from now on. It is checked for comparable work before a new feature, scene or shader is built, through the `gpt-6-3-astra-cases` skill. Ideas only (decisions, 16 Dec).
+- **Epic's Unreal MCP**: lets Claude drive the Unreal editor on the same computer. Needs Unreal 5.8 or newer; not set up yet (repos).
 
 ## Filming
 
