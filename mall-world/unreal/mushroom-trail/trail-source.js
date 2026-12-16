@@ -163,6 +163,22 @@ const spores=(()=>{
 const ringGeo=new T.RingGeometry(.86,1,56);
 for(const c of cues){const r=new T.Mesh(ringGeo,new T.MeshBasicMaterial({color:c.obj.material.emissive,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));r.rotation.x=-pi/2;r.position.set(c.obj.position.x,.03,c.obj.position.z);scene.add(r);c.ring=r;}
 decal(new T.Vector3(0,.02,-36),new T.Color('#ff9a5a'),11,.16);
+{ // a small tea set on the lounge's tea table
+ const glaze=new T.MeshStandardMaterial({color:'#e9dccb',roughness:.35,emissive:'#3a2a20',emissiveIntensity:.25}), top=.585;
+ const pot=new T.Mesh(new T.SphereGeometry(.11,20,14),glaze);pot.scale.set(1,.82,1);pot.position.set(0,top+.09,-39);scene.add(pot);
+ const lid=new T.Mesh(new T.SphereGeometry(.03,10,8),glaze);lid.position.set(0,top+.185,-39);scene.add(lid);
+ const spout=new T.Mesh(new T.CylinderGeometry(.012,.022,.13,8),glaze);spout.position.set(.12,top+.1,-39);spout.rotation.z=-1;scene.add(spout);
+ const cupG=new T.CylinderGeometry(.045,.035,.06,14);
+ for(const [dx,dz] of [[-.3,.22],[.28,.26]]){const c=new T.Mesh(cupG,glaze);c.position.set(dx,top+.03,-39+dz);scene.add(c);}
+ const steam=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:'#ffe2c4',opacity:.12,transparent:true,depthWrite:false}));steam.position.set(0,top+.42,-39);steam.scale.set(.25,.5,1);scene.add(steam);
+}
+// --- Arrival: reaching the lounge opens a small card with where to go next.
+const arrival=document.createElement('aside');arrival.id='arrival';arrival.hidden=true;arrival.setAttribute('aria-live','polite');
+arrival.innerHTML='<p class="kicker">TOKYO / OBSERVATION LOUNGE</p><h2>You reached the lounge.</h2><p class="heard-line"></p><div class="row"><button type="button" data-again>Walk it again</button><a class="next" href="../../angel-machine.html">Next: the Angel Machine ▸</a></div><button type="button" class="x" aria-label="Close" data-close>×</button>';
+app.append(arrival);let arrived=false;
+function arrive(){if(arrived)return;arrived=true;const n=cues.filter(c=>c.heard).length;arrival.querySelector('.heard-line').textContent=n===3?'You heard all three notes: mint, lilac and amber. Behind the Wing B fountain, a sealed machine is listening for the same songs.':`You heard ${n} of 3 notes. Walk back through the trail slowly to hear the rest.`;arrival.hidden=false;}
+arrival.querySelector('[data-close]').onclick=()=>{arrival.hidden=true;};
+arrival.querySelector('[data-again]').onclick=()=>{arrival.hidden=true;arrived=false;app.dataset.cueCount='0';reset();};
 let ctx,master,started=false,muted=false,auto=false,trail=false,time=0,mode="synth",popTask;
 let x=0,z=-9.1,yaw=0,pitch=-.045,tick=performance.now(),walkPhase=0;
 const keys=new Set(), touchKeys=new Set(), held=(...a)=>a.some(x=>keys.has(x)||touchKeys.has(x));
@@ -288,6 +304,7 @@ function frame(now){
    move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*step,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*step);
   }
   const yy=-z;const inTrail=yy>13&&yy<29&&Math.abs(x)<3.8,zone=yy>=29?'lounge':inTrail?'trail':'atrium';
+  if(zone==='lounge'&&yy>31.5&&!arrived&&!arrival.dataset.wait){arrival.dataset.wait='1';setTimeout(()=>{delete arrival.dataset.wait;arrive();},auto?1200:500);}
   if(zone!==app.dataset.zone){app.dataset.zone=zone;el('zone').textContent=zone==='lounge'?'Tokyo Observation Lounge':zone==='trail'?'Mushroom Trail':'Atrium';}
   if(!inTrail&&trail){for(const c of cues){stopCue(c);c.fired=false;}}
   trail=inTrail;
