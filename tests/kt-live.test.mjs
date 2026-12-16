@@ -1,0 +1,71 @@
+// KT Live (studio/rig-lab): lessons, daily set, oracle tables, and that the page and the Haru bridge agree.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {LESSONS} from '../studio/rig-lab/lessons.js';
+import {todaysSet, pastPick} from '../studio/rig-lab/learn.js';
+import {DECK, hexagramFromLines, linesFromHexagram, parseIching} from '../studio/rig-lab/oracle.js';
+
+const bridge = readFileSync(new URL('../studio/rig-lab/haru-bridge/bridge.py', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../studio/rig-lab/index.html', import.meta.url), 'utf8');
+const pyList = name => JSON.parse(bridge.match(new RegExp(`^${name} = (\\[[\\s\\S]*?\\])\\n`, 'm'))[1]);
+
+test('every lesson is complete and its answer points at a real choice', () => {
+  const ids = new Set();
+  for (const l of LESSONS) {
+    for (const k of ['id', 'topic', 'title', 'hook', 'idea', 'fact', 'q', 'why', 'tryit']) assert.ok(String(l[k] || '').trim(), `${l.id} needs ${k}`);
+    assert.ok(Array.isArray(l.choices) && l.choices.length >= 2, `${l.id} choices`);
+    assert.ok(Number.isInteger(l.answer) && l.answer >= 0 && l.answer < l.choices.length, `${l.id} answer`);
+    assert.ok(!ids.has(l.id), `duplicate id ${l.id}`); ids.add(l.id);
+  }
+});
+
+test("today's three are three different lessons and stay put once stored", () => {
+  const p = {sets: {}, first: {}, last: {}};
+  const a = todaysSet('2026-12-16', p);
+  assert.equal(a.length, 3); assert.equal(new Set(a).size, 3);
+  p.sets['2026-12-16'] = a;
+  assert.deepEqual(todaysSet('2026-12-16', p), a);
+  // After every lesson is learned, days are filled with reviews, still three distinct.
+  const done = {sets: {}, first: Object.fromEntries(LESSONS.map(l => [l.id, '2026-01-01'])), last: {}};
+  const r = todaysSet('2026-12-20', done);
+  assert.equal(r.length, 3); assert.equal(new Set(r).size, 3);
+  assert.ok(pastPick('2026-12-20', done) === null || !r.includes(pastPick('2026-12-20', done)));
+});
+
+test('the I Ching table covers all 64 hexagrams both ways', () => {
+  const seen = new Set();
+  for (let n = 0; n < 64; n++) {
+    const lines = [0, 1, 2, 3, 4, 5].map(i => (n >> i) & 1), h = hexagramFromLines(lines);
+    assert.ok(h >= 1 && h <= 64); seen.add(h);
+    assert.deepEqual(linesFromHexagram(h), lines);
+  }
+  assert.equal(seen.size, 64);
+  assert.deepEqual(parseIching('hexagram 7, The Army, with changing lines 1, 6, becoming hexagram 41, Decrease'),
+    {number: 7, name: 'The Army', changing: [1, 6], becoming: 41});
+});
+
+test('the page and the Haru bridge use the same tarot deck and I Ching tables', () => {
+  const majors = pyList('MAJORS'), ranks = pyList('RANKS');
+  const pyDeck = [...majors, ...['Wands', 'Cups', 'Swords', 'Pentacles'].flatMap(s => ranks.map(r => `${r} of ${s}`))];
+  assert.deepEqual(DECK.map(c => c.name), pyDeck);
+  const hexNames = pyList('HEXAGRAMS');
+  assert.equal(hexNames.length, 64);
+  for (let n = 1; n <= 64; n++) assert.equal(parseIching(`hexagram ${n}, x`).name, hexNames[n - 1]);
+  const kw = JSON.parse(bridge.match(/^KING_WEN = (\[[\s\S]*?\]\])\n/m)[1]);
+  const tri = {'(1, 1, 1)': 0, '(1, 0, 0)': 1, '(0, 1, 0)': 2, '(0, 0, 1)': 3, '(0, 0, 0)': 4, '(0, 1, 1)': 5, '(1, 0, 1)': 6, '(1, 1, 0)': 7};
+  for (const [lo, l] of Object.entries(tri)) for (const [up, u] of Object.entries(tri)) {
+    const lines = [...lo.match(/\d/g), ...up.match(/\d/g)].map(Number);
+    assert.equal(hexagramFromLines(lines), kw[l][u]);
+  }
+});
+
+test('KT keeps visitors safe: no personal questions, recording notice before talking', () => {
+  assert.match(bridge, /never asks for personal details/);
+  assert.match(bridge, /msg\.get\("consent"\) is not True/);
+  assert.match(html, /id="talkConsent"/);
+  assert.match(html, /kept for 30 days/);
+  assert.match(bridge, /"--keep-days", type=int, default=30/);
+  // A [hidden] form must really hide (a display rule on .typeform once overrode it).
+  assert.match(html, /\.typeform\[hidden\]\{display:none\}/);
+});

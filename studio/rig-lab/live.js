@@ -294,8 +294,10 @@ async function checkHaru(){
   const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk3');haruURL=await haruEndpoint();
   const up=await haruOnline(haruURL);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
   $('talkStart').disabled=!up||!$('talkConsent').checked;$('talkStart').dataset.up=up?'1':'';
-  if(!up)setStatus('talkStatus','KT\'s voice is offline right now. Come back during her studio hours.');
+  const offMsg='KT\'s voice is offline right now. You can still pull tarot, cast the I Ching or do today\'s lessons.';
+  if(!up)setStatus('talkStatus',offMsg);else if($('talkStatus').textContent===offMsg)setStatus('talkStatus','');
 }
+$('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart').textContent=lib?'Type to KT ⌨':'Talk to KT 🎙';if(talk?.active&&lib){$('typeForm').hidden=false;$('typeText').focus()}};
 $('talkConsent').onchange=()=>{$('talkStart').disabled=!($('talkStart').dataset.up&&$('talkConsent').checked)};
 $('talkStart').onclick=async()=>{
   if(!$('talkConsent').checked)return;
