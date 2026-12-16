@@ -27,12 +27,13 @@ export const SEQUENCES = {
 export function mountSequences({ port, modes, morning, dentition, player, mobile }) {
   const css = document.createElement('style');
   css.textContent = `#seq{position:fixed;inset:0;z-index:9;pointer-events:auto;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .35s}#seq[hidden]{display:none}#seq.on{opacity:1}
+  #seq::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#05030ad9,#05030a66 75%)}body:has(#seq.on) #said{visibility:hidden}
   #seq i{position:absolute;left:0;right:0;height:13vh;background:#05030a}#seq i:first-child{top:0}#seq i:last-child{bottom:0}
-  #seq div{position:relative;text-align:center;font:700 clamp(20px,5vw,40px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#f4ecfb;text-shadow:3px 0 #ff2d6f,-3px 0 #36e0ff,0 0 24px #b9a6d6;image-rendering:pixelated}
-  #seq small{display:block;margin-top:10px;font:12px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#eba9d0;text-shadow:none}#seq em{position:absolute;bottom:15vh;font:11px ui-monospace,monospace;letter-spacing:.14em;color:#f4ecfb88;font-style:normal}`;
+  #seq div{position:relative;max-width:100vw;padding:0 22px;text-align:center;font:700 clamp(20px,5vw,40px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#f4ecfb;text-shadow:3px 0 #ff2d6f,-3px 0 #36e0ff,0 0 24px #b9a6d6;image-rendering:pixelated}
+  #seq small{display:block;margin-top:10px;font:12px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#eba9d0;text-shadow:none;text-wrap:balance}#seq em{position:absolute;z-index:1;bottom:5.5vh;font:11px ui-monospace,monospace;letter-spacing:.14em;color:#f4ecfb88;font-style:normal}`;
   document.head.append(css);
   const el = document.createElement('div'); el.id = 'seq'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Sequence');
-  el.innerHTML = '<i></i><div><span id="seq-t"></span><small id="seq-s"></small></div><em>TAP / ANY KEY TO SKIP</em><i></i>'; document.body.append(el);
+  el.innerHTML = '<i></i><div><span id="seq-t"></span><small id="seq-s"></small></div><em>' + (mobile ? 'TAP TO SKIP' : 'ANY KEY TO SKIP') + '</em><i></i>'; document.body.append(el);
   let done = new Set(), playing = null, timers = []; try { done = new Set(JSON.parse(localStorage.getItem('mw-seq') || '[]')); } catch {}
   const queue = [];
   const clear = () => { timers.forEach(clearTimeout); timers = []; };

@@ -122,6 +122,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   #said.denpa{font:13px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em}#said.denpa span{background:#1b2be0;color:#fff;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:1px 0 #ff2d6f,-1px 0 #36e0ff}
   #sig b{font-weight:600}#sig .off{color:#7d7f73}#sig .warn{color:#ff9d6b}#sig ul{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px dashed #5d6b1c}#sig li.done{opacity:.45;text-decoration:line-through}
   #said{position:fixed;z-index:4;left:50%;bottom:max(118px,calc(env(safe-area-inset-bottom) + 96px));transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:15px/1.5 Georgia,serif;color:#fff6ee;text-shadow:0 1px 6px #000c;pointer-events:none;transition:opacity .6s}
+  #said span{background:#17121fa6;padding:2px 8px;border-radius:7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  @media (pointer:coarse) and (orientation:portrait){#said{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 172px)}}/* above the Jump button */
   #use{position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui}
   #alert{position:fixed;z-index:8;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,380px);background:#2b2b2fee;color:#fff;border-radius:18px;padding:14px 16px;font:14px/1.45 system-ui;box-shadow:0 12px 40px #000a;border:0;text-align:left}
   #alert b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}#alert small{display:block;margin-top:8px;opacity:.6}
@@ -313,7 +315,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         }
         if (t > 7 && t - dt <= 7) sig.wifi = 0;
         if (t > 8 && sig.cell > 0) sig.cell = Math.max(0, 4 - Math.floor((t - 8) / .9));
-        if (t > 9 && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · tap to dismiss</small>'; alertEl.hidden = false; }
+        if (t > 9 && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · ' + (mobile ? 'tap' : 'press E') + ' to dismiss</small>'; alertEl.hidden = false; }
         if (t > 13 && !alertOpen) {
           phase = 'limbo'; save();
           // Insanity is Astra's: announce the transition and let dream-loop decide what to do with it (it asked for a one-time rise to 12).

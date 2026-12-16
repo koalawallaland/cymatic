@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { descentObjective, chapterOne } from '../mall-world/review-engine/dream-modes.js';
+import { descentObjective, chapterOne, dayObjective } from '../mall-world/review-engine/dream-modes.js';
 
 const state = (overrides = {}) => ({
   phase: 'limbo', preview: false, room: '', falling: 0,
@@ -52,4 +52,14 @@ test('side-quest counters fold away only while Chapter I is being played in the 
   assert.equal(chapterOne({ phase: 'limbo', quiet: true, next: false }), true);
   assert.equal(chapterOne({ phase: 'limbo', quiet: true, next: true, room: 'lower' }), true);
   for (const o of [{ phase: 'day' }, { quiet: false }, { next: true }, { preview: true }, { away: true }]) assert.equal(chapterOne({ phase: 'limbo', quiet: true, next: false, ...o }), false);
+});
+
+test('the morning objective moves on as chores are done', () => {
+  assert.match(dayObjective([]), /^Boba first/);
+  assert.match(dayObjective(['door']), /^Coffee/);
+  assert.equal(dayObjective(['door', 'kettle', 'pc', 'sculpts']), 'At your desk: a playlist, the news.');
+  const desk = ['door', 'kettle', 'pc', 'speaker', 'news', 'sculpts'];
+  assert.match(dayObjective(desk), /^Breakfast/);
+  assert.equal(dayObjective([...desk, 'stove']), 'Eat at your desk.');
+  assert.equal(dayObjective([...desk, 'stove', 'eat']), '');
 });

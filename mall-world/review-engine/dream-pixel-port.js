@@ -2,6 +2,7 @@
 // written for the old engine/ folder (pd-drones, pd-mission, pd-mycelium, pd-pixel, pd-portraits, pd-sprites), unchanged
 // apart from two key bindings. This file gives them what the old page gave them: the elements they look up by id,
 // a visual-novel dialogue box behind speak(who, lines), and the two toggles (Pixel dream look, Drones).
+import { keyLabel } from './key-label.js?v=1';
 import { createPixelDream } from './pd-pixel.js?v=soft-memory1';
 import { mountPortraits } from './pd-portraits.js';
 import { mountDrones } from './pd-drones.js?v=refuge1';
@@ -39,7 +40,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   const holder = document.createElement('div');
   holder.innerHTML = `<section id="vn" aria-label="Dialogue" hidden><span id="vn-name"></span><div id="vn-box"><div id="vn-face" aria-hidden="true"></div><div id="vn-line"><span id="vn-text" aria-hidden="true"></span><span id="vn-more" aria-hidden="true">▼</span><span id="vn-sr" role="status" style="position:absolute;left:-9999px"></span></div></div></section>
     <div id="pd-dock"><button id="mission" type="button" aria-expanded="false"><b id="mission-title">Mission · Dew Engine</b><span id="mission-sub"></span><i class="bar"><i id="mission-bar"></i></i><ul id="mission-list" hidden></ul></button>
-      <div id="vn-pack" role="img" aria-label="Pack">◈ <span id="pack-n">0/3</span></div><button id="dock-cam" type="button" aria-label="Drone camera" aria-pressed="false" hidden>CAM · X</button><button id="dock-jam" type="button" aria-label="Signal jammer" hidden>JAM · G</button></div>
+      <div id="vn-pack" role="img" aria-label="Pack">◈ <span id="pack-n">0/3</span></div><button id="dock-cam" type="button" aria-label="Drone camera" aria-pressed="false" hidden>${keyLabel('CAM · X')}</button><button id="dock-jam" type="button" aria-label="Signal jammer" hidden>${keyLabel('JAM · G')}</button></div>
     <button id="drone-prompt" type="button" hidden></button><div id="drone-toast" role="status" aria-live="polite" hidden></div><div id="cam-tag" hidden></div><div id="alert-vig" aria-hidden="true"></div>`;
   document.body.append(...holder.children);
   if (!$('flash')) { const f = document.createElement('div'); f.id = 'flash'; f.style.cssText = 'position:fixed;inset:0;z-index:7;pointer-events:none;background:#fff;opacity:0'; document.body.append(f); }

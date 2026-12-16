@@ -118,6 +118,8 @@ Ingested docs/progress.md and STATUS.md: the desk's left monitor previews the An
 ## [2026-12-16] ingest | Mushroom Trail look pass
 Ingested docs/progress.md: the Unreal Mushroom Trail browser walk got real mushroom shapes, mycelium, lanterns, spores and bloom. Layout and sound unchanged.
 
+## [2026-12-16] ingest | CHAPTER-ONE.md, STATUS.md, docs/progress.md, docs/issues.md
+Release gate item 6 (polish) done (gate 6/9). Updated the condo's bedding in world/places.md.
 ## [2026-12-16] ingest | desk monitor shows the Mushroom Trail and the Angel Machine
 Ingested docs/progress.md and STATUS.md: the left monitor loop now walks the trail, then shows the first boss; the link follows the clip.
 ## [2026-12-16] ingest | KT 3D face shapes

@@ -1,6 +1,7 @@
 // dream-keys.js — instruments as keys. A pocket instrument whose six pads are whole multiples of the 7.83 Hz
 // fundamental (the same family as 110 / 220 / 330), and tone locks: things in the world that open when the right
 // notes are played near them, in order. K opens the instrument; 1–6 play the pads while it is open.
+import { keyLabel } from './key-label.js?v=1';
 export const PADS = [[14, 110], [21, 164], [28, 219], [35, 274], [42, 329], [56, 438]].map(([n]) => ({ n, hz: Math.round(7.83 * n * 100) / 100 }));
 
 export function mountKeys({ morning, player, mobile }) {
@@ -10,9 +11,9 @@ export function mountKeys({ morning, player, mobile }) {
   #keys button b{font-size:15px}#keys button.on{background:linear-gradient(160deg,#fff,#fff3a8 40%,var(--k,#ffc2e0));transform:scale(1.12);filter:drop-shadow(0 0 8px #fff)}#keys small{position:absolute;left:10px;top:-18px;font:10px ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 3px #000}
   @media (pointer:coarse){body.keys-open #pd-dock{display:none}#keys{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 300px);gap:4px;padding:6px}#keys button{width:42px;height:52px}}`;
   document.head.append(css);
-  const btn = document.createElement('button'); btn.id = 'keys-btn'; btn.textContent = '♪ · K'; btn.setAttribute('aria-label', 'Pocket instrument'); btn.setAttribute('aria-expanded', 'false');
+  const btn = document.createElement('button'); btn.id = 'keys-btn'; btn.textContent = keyLabel('♪ · K'); btn.setAttribute('aria-label', 'Pocket instrument'); btn.setAttribute('aria-expanded', 'false');
   (document.getElementById('view-mode') ?? document.getElementById('characters'))?.after(btn);
-  if (mobile) { btn.textContent = '♪'; btn.style.cssText = 'position:fixed;right:12px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 140px);z-index:4;min-width:44px;min-height:40px'; }   // beside the thumb, off the top bar
+  if (mobile) { btn.textContent = '♪'; btn.style.cssText = 'position:fixed;right:92px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 126px);z-index:4;min-width:44px;min-height:40px'; }   // beside the thumb, off the top bar
   const panel = document.createElement('div'); panel.id = 'keys'; panel.hidden = true; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Pocket instrument: six notes, each a multiple of 7.83 hertz');
   const hint = document.createElement('small'); panel.append(hint); document.body.append(panel);
   const played = [], locks = [];
