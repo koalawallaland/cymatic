@@ -1,7 +1,7 @@
 // KT Live daily lessons: three bite-size cards a day in a snap carousel, then one Major Arcana card per finished day.
 // No dependencies. Progress lives in localStorage ('kt-learn-v1'). A day's three ids are stored once first made, so a reload shows the same three.
 // No streaks: the only counts are lessons learned and days visited.
-import {LESSONS} from './lessons.js?v=lessons1';
+import {LESSONS} from './lessons.js?v=lessons2';
 
 const KEY = 'kt-learn-v1';
 export const MAJOR_ORDER = ["The Fool", "The Magician", "The High Priestess", "The Empress", "The Emperor", "The Hierophant", "The Lovers", "The Chariot", "Strength", "The Hermit", "Wheel of Fortune", "Justice", "The Hanged Man", "Death", "Temperance", "The Devil", "The Tower", "The Star", "The Moon", "The Sun", "Judgement", "The World"];

@@ -69,3 +69,25 @@ test('KT keeps visitors safe: no personal questions, recording notice before tal
   // A [hidden] form must really hide (a display rule on .typeform once overrode it).
   assert.match(html, /\.typeform\[hidden\]\{display:none\}/);
 });
+
+test('there are enough lessons to fill the 22-day deck with new ones', () => {
+  assert.ok(LESSONS.length >= 22, `only ${LESSONS.length} lessons`);
+});
+
+test('the saved-chat review page lists chats, highlights personal details and hides the oracle draw', async () => {
+  const {mkdtempSync, mkdirSync, writeFileSync} = await import('node:fs');
+  const {spawnSync} = await import('node:child_process');
+  const {tmpdir} = await import('node:os');
+  const dir = mkdtempSync(tmpdir() + '/kt-review-'), chat = dir + '/2026-12-16/093000-abc123';
+  mkdirSync(chat, {recursive: true});
+  writeFileSync(chat + '/meta.json', JSON.stringify({started: '2026-12-16T09:30:00', seconds: 61, reason: 'idle'}));
+  writeFileSync(chat + '/kt-words.txt', '[   1.0s] Hello!\n[   2.0s] [draws] {"tarot":[]}\n[   9.0s] [visitor typed] mail me at a@b.co <b>\n');
+  const r = spawnSync('python3', [new URL('../studio/rig-lab/haru-bridge/review.py', import.meta.url).pathname, '--log-dir', dir], {encoding: 'utf8'});
+  if (r.error?.code === 'ENOENT') return; // no python on this machine
+  assert.equal(r.status, 0, r.stderr);
+  const page = readFileSync(dir + '/index.html', 'utf8');
+  assert.match(page, /1 chat from the last 30 days, 1 with something that looks like a personal detail/);
+  assert.match(page, /<mark>a@b\.co<\/mark>/);
+  assert.match(page, /&lt;b&gt;/);          // visitor text is escaped
+  assert.doesNotMatch(page, /\[draws\]/);
+});

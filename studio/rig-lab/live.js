@@ -61,7 +61,7 @@ async function openRig(kind){
     for(const id of ['kt3d','koala'])$(id).setAttribute('aria-pressed',String(kind===id));
     $('reactions').hidden=kind!=='kt3d';stage.classList.toggle('kt3d',kind==='kt3d');
     setStatus('rigStatus',kind==='kt3d'?'KT 3D · her own model · head and body follow you':rigName(kind)+' · actual Mall World 3D rig');
-    if(capturing)displayState(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING',!!baseline&&performance.now()-lastFaceAt<500);else if(!loading&&$('topState').textContent!=='CAMERA ERROR')displayState('CAMERA OFF');
+    if(capturing)displayState(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING',!!baseline&&performance.now()-lastFaceAt<500);else if(!loading&&$('topState').textContent!=='CAMERA ERROR')displayState('ON STAGE');
   }catch(e){if(token===rigToken)rigFailure(e)}
 }
 $('kt3d').onclick=()=>openRig('kt3d');$('koala').onclick=()=>openRig('koala');$('retryRig').onclick=()=>openRig(rigKind);
@@ -89,7 +89,7 @@ function stopFace(msg='Camera off. Tap Start face tracking.',bad=false){
   lastInputAt=0;inputCount=0;lastFrameNumber=-1;lastSignature=null;recoverAt=0;recoveryCount=0;frameError='';applied=0;
   target=neutralPose();pose=neutralPose();baseline=null;samples=[];calibrating=false;lastFaceAt=lastResultAt=0;lastVideoTime=-1;lastInference=0;results=0;backend='';errors=0;rehearsal='neutral';
   $('poses').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pose==='neutral')));
-  setButtons(false);displayState(bad?'CAMERA ERROR':'CAMERA OFF',false,bad);setStatus('trackStatus',msg,bad);
+  setButtons(false);displayState(bad?'CAMERA ERROR':'ON STAGE',false,bad);setStatus('trackStatus',msg,bad);
 }
 async function refreshDevices(){
   try{
@@ -214,7 +214,9 @@ async function startFace(){
     if(token!==session)return;loading=false;capturing=true;startedAt=performance.now();recoverAt=startedAt;recenter();setButtons(true);scheduleFrame(token);
   }catch(e){if(token===session)stopFace('Unable to start: '+(e.name==='NotAllowedError'?'camera permission denied. Allow camera access in browser settings.':String(e.message||e).slice(0,140)),true)}
 }
-$('start').onclick=startFace;$('stageStart').onclick=startFace;$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
+$('start').onclick=startFace;
+// The stage chip leads visitors to Talk to KT; face tracking lives under Studio tools.
+$('stageStart').onclick=()=>{if(document.fullscreenElement||stage.classList.contains('theater'))exitStage();$('talk').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});($('talkConsent').checked?$('talkStart'):$('talkConsent')).focus({preventScroll:true})};$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
 navigator.mediaDevices?.addEventListener?.('devicechange',refreshDevices);refreshDevices();
 function tick(t){
   requestAnimationFrame(tick);const dt=Math.min(.1,(t-(lastRender||t-16))/1000);lastRender=t;
@@ -277,7 +279,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing
 let voice=null,talk=null,haruURL='';
 const captionEl=$('caption');let captionTimer=0;
 function showCaption(t){captionEl.hidden=false;captionEl.textContent=(captionEl.dataset.live==='1'?captionEl.textContent:'')+t;captionEl.dataset.live='1';if(captionEl.textContent.length>160)captionEl.textContent='…'+captionEl.textContent.slice(-150);clearTimeout(captionTimer);captionTimer=setTimeout(()=>{captionEl.dataset.live='';captionEl.hidden=true;captionEl.textContent=''},3500)}
-import('./learn.js?v=learn1').then(({createLearn})=>createLearn($('learnView'),{onCorrect:()=>doReact('hop'),onComplete:()=>doReact('twirl')})).catch(e=>console.warn('lessons unavailable',e));
+import('./learn.js?v=learn2').then(({createLearn})=>createLearn($('learnView'),{onCorrect:()=>doReact('hop'),onComplete:()=>doReact('twirl')})).catch(e=>console.warn('lessons unavailable',e));
 let oracle=null;
 async function getOracle(){if(!oracle){const {createOracle}=await import('./oracle.js?v=oracle1');oracle=createOracle($('oracleView'),{onDraw:k=>doReact(k==='tarot'?'twirl':'hop')})}return oracle}
 $('pullTarot').onclick=async()=>(await getOracle()).tarot();
@@ -288,7 +290,7 @@ function talkUI(s,m){
   const on=s==='live'||s==='connecting';$('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;
   const msg={connecting:'Connecting to KT…',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
   if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
-  if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('CAMERA OFF');
+  if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('ON STAGE');
 }
 async function checkHaru(){
   const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk3');haruURL=await haruEndpoint();

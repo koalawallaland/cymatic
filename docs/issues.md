@@ -1,6 +1,6 @@
 # Known issues (newest first)
 
-- 2026-12-16 · KT Live: the Mac runs its own copy at `~/haru-bridge/bridge.py`, started by `KT Voice ON.command` on the Desktop, so a merged bridge change does nothing until that copy is replaced (check `/health` for the version). KT 3D has no face shapes, so while she talks she only nods. Learn with KT has 15 lessons, so new lessons run out on day 5 while the deck takes 22 days. Saved chats are raw WAV and text folders with no review view.
+- 2026-12-16 · KT Live: the Mac runs its own copy at `~/haru-bridge/bridge.py`, started by `KT Voice ON.command` on the Desktop, so a merged bridge change does nothing until that copy is replaced (check `/health` for the version). KT 3D has no face shapes, so while she talks she only nods. The review page and Studio tools fold need the Mac's bridge copy replaced before the review page appears there.
 
 - 2026-12-16 · Shrine fonts: `mall-world/fonts/` holds only the subsets whose characters are in the two pages today. New Chinese or Japanese text may need a rebuild (`mall-world/fonts/README.md`) or it falls back to a system font. Browsers too old for import-map integrity simply skip the check.
 - 2026-12-15 · Jiufen living photos use a single photographed viewpoint and inferred depth; no real disoccluded scene exists, so motion stays small. Real-device visual validation is still needed, with original stills available when motion is paused or WebGL is unavailable.
