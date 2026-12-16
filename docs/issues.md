@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-16 · Shrine fonts: `mall-world/fonts/` holds only the subsets whose characters are in the two pages today. New Chinese or Japanese text may need a rebuild (`mall-world/fonts/README.md`) or it falls back to a system font. Browsers too old for import-map integrity simply skip the check.
 - 2026-12-15 · Jiufen living photos use a single photographed viewpoint and inferred depth; no real disoccluded scene exists, so motion stays small. Real-device visual validation is still needed, with original stills available when motion is paused or WebGL is unavailable.
 - 2026-12-14 · EIKONAL is an educational computational model, not a physical cloak design or calibrated optical instrument. Headless Chromium desktop and mobile layout/interaction checks pass, and all 173 repository tests pass after installing the declared dependencies. Physical-device and laboratory validation remain pending.
 - 2026-12-14 · Tea-qi Field Note: exact September source cited in the initial Moychay discussion remains unconfirmed; the studies do not establish psychedelic activity or a direct aged-sheng human mechanism. Live desktop rendering and interaction verification completed after deployment; physical mobile-device testing remains outstanding.

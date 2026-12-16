@@ -105,3 +105,6 @@ KT made the Angel Machine the first boss: Seal 444, three phases, eight locks, a
 
 ## [2026-12-15] ingest | docs/decisions.md, docs/progress.md, docs/issues.md
 Field Note 021 gains depth-aware movement on KT’s original Jiufen photos; repo-docs source summary updated. Site-only work, no change to Chapter I or world pages.
+
+## [2026-12-16] ingest | shrines hardened (Liz the Developer's guides)
+Ingested docs/progress.md and docs/issues.md: Angel Machine and Moon Relay self-host fonts in `mall-world/fonts/` and pin CDN modules with import-map integrity. No change to canon or open questions.
