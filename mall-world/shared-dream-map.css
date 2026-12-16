@@ -1,0 +1,69 @@
+.shared-map-open{display:inline-flex;gap:.45em;align-items:center;justify-content:center;border:1px solid #a8e8c7!important;color:#eafff5!important;background:#1d3535!important}
+.shared-map-open svg,#shared-dream-map .sdm-plan svg:not(.sdm-lines){width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#shared-map-entry{display:flex;width:min(100%,26rem);min-height:46px;margin:.65rem auto .75rem;font-weight:650}
+#shared-dream-map{width:min(calc(100% - 20px),730px);max-height:92dvh;box-sizing:border-box;margin:auto;padding:clamp(12px,3vw,24px);overflow:auto;background:#111824;color:#f3edf8;border:1px solid #769c97;border-radius:18px;box-shadow:0 18px 75px #0a0c19}
+#shared-dream-map::backdrop{background:#080916cf}
+#shared-dream-map header{display:flex;align-items:start;justify-content:space-between;gap:12px}
+#shared-dream-map h2{font:clamp(26px,5.8vw,43px)/1.05 Georgia,serif;margin:0}
+#shared-dream-map .sdm-kicker{font:11px/1.4 monospace;letter-spacing:.13em;color:#b3e7d0;margin:0 0 6px}
+#shared-dream-map .sdm-intro,#shared-dream-map .sdm-note{font-size:14px;line-height:1.5;margin:8px 0}
+#shared-dream-map .sdm-locator{font:600 12px/1.4 monospace;color:#b6f1d5;margin:10px 0}
+#shared-dream-map .sdm-legend{display:flex;flex-wrap:wrap;gap:5px 14px;color:#d5e3ef;font:11px/1.5 monospace;margin:6px 0}
+#shared-dream-map .sdm-plan{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:'hotel tokyo airport' 'pools atrium plaza' 'reports toilets garage';gap:10px;padding:12px;min-height:240px;border:1px solid #526e77;border-radius:13px;background:radial-gradient(#bacbde30 1px,transparent 1px) center/12px 12px,#101e2a}
+#shared-dream-map .sdm-lines{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+#shared-dream-map .sdm-lines path{fill:none;stroke:#8dd4b9;stroke-width:2;vector-effect:non-scaling-stroke;opacity:.72}
+#shared-dream-map .sdm-lines .sdm-dashed{stroke:#c0a9d2;stroke-dasharray:4 5}
+#shared-dream-map .sdm-plan button{display:grid;place-items:center;text-align:center;align-content:center;gap:3px;color:#f5f4ff;background:#1c2c36;border:1px solid #729b9a;border-radius:10px;line-height:1.1;margin:0;padding:6px 4px;min-height:60px;font-size:13px;min-width:0}
+#shared-dream-map .sdm-plan button[data-landmark=hotel]{grid-area:hotel}
+#shared-dream-map .sdm-plan button[data-landmark=airport]{grid-area:airport}
+#shared-dream-map .sdm-plan button[data-landmark=pools]{grid-area:pools}
+#shared-dream-map .sdm-plan button[data-landmark=atrium]{grid-area:atrium;background:#314650;border-width:2px}
+#shared-dream-map .sdm-plan button[data-landmark=plaza]{grid-area:plaza}
+#shared-dream-map .sdm-plan button[data-landmark=garage]{grid-area:garage}
+#shared-dream-map .sdm-plan button[data-landmark=tokyo]{grid-area:tokyo;border-color:#b998d3;color:#f1d8ff;background:#342d43}
+#shared-dream-map .sdm-plan button[data-landmark=toilets]{grid-area:toilets}
+#shared-dream-map .sdm-plan button[data-landmark=reports]{grid-area:reports;border-style:dashed;color:#e4d6ed}
+#shared-dream-map .sdm-plan button[aria-pressed=true]{border-color:#c5f5da;box-shadow:0 0 0 2px #b9f4d35c}
+#shared-dream-map .sdm-current .sdm-here{font-size:10px;font-weight:700;color:#b6f1d5}
+#shared-dream-map .sdm-plan small{font:9px/1.15 monospace;color:#d6e2ed;letter-spacing:.02em}
+#shared-dream-map .sdm-detail{margin-top:12px;padding:9px 0 0;border-top:1px solid #53777b}
+#shared-dream-map h3{margin:0;font-size:17px}
+#shared-dream-map .sdm-feedback{font-size:12px;margin:4px 0;color:#b6f1d5}
+#shared-dream-map footer{font-size:11px;line-height:1.5;color:#cdd9e7;margin-top:8px}
+#shared-dream-map footer a{color:#baf2da}
+#shared-dream-map button:focus-visible,.shared-map-open:focus-visible{outline:2px solid #e8fdbd;outline-offset:2px}
+#shared-dream-map [hidden]{display:none!important}
+@media(max-width:520px){
+ #hud #shared-map-hud{grid-column:span 2;font-size:11px}
+ body:has(#shared-map-hud) #dream-hud{top:calc(max(8px,env(safe-area-inset-top)) + 128px)}
+ #shared-dream-map .sdm-plan{gap:5px;padding:7px;min-height:212px}
+ #shared-dream-map .sdm-plan button{font-size:10px;min-height:61px}
+ #shared-dream-map .sdm-plan small{font-size:7px}
+ #shared-dream-map .sdm-current .sdm-here{font-size:8px}
+}
+
+#hud.fold #shared-map-hud{display:inline-flex!important}
+
+/* Original street-directory treatment: ink, ivory, and one acid route color. */
+.shared-map-open{border:2px solid #151713!important;border-radius:6px!important;color:#17170e!important;background:#e4f367!important;font-weight:850;box-shadow:2px 3px #a8a84b}
+#shared-dream-map{color:#f0edda;background:#181a1c;border:2px solid #d8d3b9;border-radius:10px}
+#shared-dream-map h2{font:950 clamp(27px,6.2vw,45px)/.93 Arial,system-ui,sans-serif;letter-spacing:-.06em;text-transform:uppercase}
+#shared-dream-map .sdm-kicker{display:table;padding:3px 7px;background:#e4f367;color:#1b1d14;font-weight:800;letter-spacing:.12em}
+#shared-dream-map .sdm-locator,#shared-dream-map .sdm-current .sdm-here{color:#e4f367}
+#shared-dream-map .sdm-plan{background:radial-gradient(#d9d0a729 1px,transparent 1px) center/12px 12px,#242521;border-color:#696958;border-radius:7px}
+#shared-dream-map .sdm-lines path{stroke:#e4f367}
+#shared-dream-map .sdm-lines .sdm-dashed{stroke:#c9c1a7}
+#shared-dream-map .sdm-plan button{border-radius:5px;border:1px solid #8e8a70;background:#ededdb;color:#23251c;box-shadow:2px 2px #121411}
+#shared-dream-map .sdm-plan button[data-landmark=atrium]{border:2px solid #e4f367;background:#353a2a;color:#fcf7dc}
+#shared-dream-map .sdm-plan button[data-landmark=reports]{background:#302f29;color:#eee4c8}
+#shared-dream-map .sdm-plan button[data-landmark=tokyo]{background:#d8d1ac;border-style:dashed;border-color:#37382a;color:#292b20}
+#shared-dream-map .sdm-plan small{color:inherit;opacity:.8;font-weight:700}
+#shared-dream-map .sdm-plan button[aria-pressed=true]{outline:2px solid #e4f367;outline-offset:1px}
+#shared-dream-map .sdm-current .sdm-here{color:#1f2315;background:#e4f367;padding:2px 4px;border-radius:2px}
+#shared-dream-map #shared-map-go{border-radius:5px;background:#e4f367;color:#1b1d14;font-weight:800}
+#shared-dream-map #shared-map-go:disabled{opacity:.55}
+#shared-dream-map footer a{color:#ebf3b6}
+@media (prefers-reduced-motion:no-preference){
+ #shared-dream-map[open]{animation:sdm-arrive .15s ease-out}
+ @keyframes sdm-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
