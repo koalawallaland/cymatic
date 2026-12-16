@@ -2,6 +2,7 @@ import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
 import {buildDreamMap,destinations} from '@mall/dream-map';
+import { BHH, containsBHH } from './dream-bhh.js?v=arrival1';
 import {mountDreamLoop} from '@mall/dream-loop';
 import {mountResonance} from '@mall/resonance';
 import {mountCoast,coastDestinations} from '@mall/dream-coast';
@@ -98,7 +99,7 @@ function frameCharacters(){
   player.vel.set(0,0,0);player.bobOffset=0;player.keys.clear();player.touchInput=null;
   player.fov=70;camera.fov=70;camera.updateProjectionMatrix();camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0);
 }
-function travel(destination){if(aquarium?.inside){$('destination').value=aquarium.returnDestination??'tokyo';return;}if(refuge?.inside){$('destination').value=refuge.returnDestination??'condo';return;}$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;}
+function travel(destination){if(aquarium?.inside){$('destination').value=aquarium.returnDestination??'tokyo';return;}if(refuge?.inside){$('destination').value=refuge.returnDestination??'condo';return;}$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=destination===BHH.key?BHH.yaw:0;if(destination===BHH.key)dreamMap.loadBeverlyHillsHotel();}
 $('destination').onchange=()=>travel($('destination').value);
 if($('characters'))$('characters').onclick=()=>travel('studio');
 document.addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&!document.querySelector('dialog[open]')&&!e.target.matches?.('input,textarea,select'))travel('studio');if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))studioFramed=false;});
@@ -110,6 +111,7 @@ const room=()=>{
   if(refuge?.inside)return 'zeptoverse';
   if(aquarium?.inside)return 'aquarium';
   if(premium.contains(player.pos))return 'premium';
+  if(containsBHH(player.pos))return BHH.key;
   if(player.pos.x>90){
     return Object.keys(destinations).find(key=>{
       const [x,z]=positions[key];
