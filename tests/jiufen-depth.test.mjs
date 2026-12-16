@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../fieldnotes/tea-qi/index.html', import.meta.url), 'utf8');
+const css = fs.readFileSync(new URL('../fieldnotes/tea-qi/tea-qi.css', import.meta.url), 'utf8');
 const script = fs.readFileSync(new URL('../fieldnotes/tea-qi/jiufen-depth.js', import.meta.url), 'utf8');
 
 test('depth frames retain real photographs, bilingual controls and the separate film player', () => {
@@ -14,6 +15,7 @@ test('depth frames retain real photographs, bilingual controls and the separate 
     assert.match(html, new RegExp('id="'+id+'-depth-hint"'));
   }
   assert.match(html, /jiufen-depth\.js\?v=/);
+  assert.match(css, /\.memory-screen img,\.memory-screen video\{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain\}/);
   for (const name of ['tea-table.webp', 'lantern-teahouse.webp', 'hill-at-night.webp']) assert.ok(script.includes(name));
 });
 
