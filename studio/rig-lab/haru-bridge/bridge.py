@@ -47,6 +47,7 @@ AUDIO, START, PREPARE = 0x01, 0x02, 0x03
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
+BRIDGE_VERSION = "2026-12-16b"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -155,7 +156,8 @@ async def ws_handshake(reader, writer, allowed_origins):
     h = {k.strip().lower(): v.strip() for k, _, v in (l.partition(":") for l in lines[1:] if ":" in l)}
     origin = h.get("origin", "")
     if path.split("?")[0] == "/health":
-        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 2\r\n\r\nok")
+        body = f"ok {BRIDGE_VERSION}".encode()  # the version shows whether the Mac runs the latest bridge.py
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
         await writer.drain(); return None
     if h.get("upgrade", "").lower() != "websocket" or path.split("?")[0] != "/talk" or (allowed_origins and origin not in allowed_origins):
         writer.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n"); await writer.drain(); return None
@@ -294,6 +296,18 @@ class Bridge:
         if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
         return start
 
+    def refresh_review(self):
+        """Rebuild the saved-chat review page (review.py, if it sits next to this file). Never fatal."""
+        def run():
+            try:
+                import importlib.util
+                spec = importlib.util.spec_from_file_location("kt_review", Path(__file__).with_name("review.py"))
+                if spec and Path(spec.origin).exists():
+                    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); mod.build(self.log_dir)
+            except Exception as e:
+                log.info("review page not rebuilt: %s", type(e).__name__)
+        asyncio.get_running_loop().run_in_executor(None, run)
+
     async def tts(self, text):
         """Turn typed text into 48 kHz int16 speech with the Mac's built-in `say` (no network)."""
         import tempfile
@@ -371,6 +385,7 @@ class Bridge:
             raise
         finally:
             ew.close(); rec.close(reason)
+            self.refresh_review()
             self.warm = asyncio.ensure_future(self.prepare())
             log.info("conversation %s ended: %s", rec.dir.name, reason)
 
