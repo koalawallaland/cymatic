@@ -1,5 +1,5 @@
 .shared-map-open{display:inline-flex;gap:.45em;align-items:center;justify-content:center;border:1px solid #a8e8c7!important;color:#eafff5!important;background:#1d3535!important}
-.shared-map-open svg,#shared-dream-map .sdm-plan svg:not(.sdm-lines){width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shared-map-open svg,#shared-dream-map .sdm-plan button svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #shared-map-entry{display:flex;width:min(100%,26rem);min-height:46px;margin:.65rem auto .75rem;font-weight:650}
 #shared-dream-map{width:min(calc(100% - 20px),730px);max-height:92dvh;box-sizing:border-box;margin:auto;padding:clamp(12px,3vw,24px);overflow:auto;background:#111824;color:#f3edf8;border:1px solid #769c97;border-radius:18px;box-shadow:0 18px 75px #0a0c19}
 #shared-dream-map::backdrop{background:#080916cf}
@@ -72,3 +72,49 @@
 #shared-map-trail{display:inline-flex;align-items:center;min-height:40px;padding:4px 8px;border:1px solid #a09e70;border-radius:5px;color:#ecf2c5;font-size:12px}
 #shared-map-hud kbd{background:#161811;color:#e4f367;font-size:.9em;line-height:1;padding:3px 4px;border-radius:3px;}
 @media(pointer:coarse){#shared-map-hud kbd{display:none}}
+
+/* Illustrated paper floorplan. Positions are drawn, not survey coordinates. */
+#shared-dream-map .sdm-plan{display:block;aspect-ratio:640/500;min-height:0;overflow:hidden;padding:0;background:#f3efdf;border:1px solid #b8ae93;border-radius:5px;isolation:isolate}
+#shared-dream-map .sdm-floorplan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sdm-floorplan .sdm-construction{stroke:#494549;stroke-width:1.7;fill:none}
+.sdm-floorplan .sdm-datum,.sdm-floorplan .sdm-plan-marks{stroke:#7e7364;stroke-width:1;fill:none;opacity:.7}
+.sdm-floorplan .sdm-routes{fill:none;stroke:#4d5446;stroke-width:3;stroke-linejoin:round}
+.sdm-floorplan .sdm-routes .sdm-unbuilt{stroke:#8b756b;stroke-dasharray:5 6;stroke-width:2}
+#shared-dream-map .sdm-plan button[data-landmark]{
+ position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+ width:24%;min-height:0;max-height:none;min-width:0;margin:0;padding:3px 2px;
+ color:#242321;background:transparent;border:1px solid transparent;box-shadow:none;border-radius:3px;
+ gap:3px;align-content:center;z-index:1;
+}
+#shared-dream-map .sdm-plan button[data-landmark=hotel]{--x:18%;--y:17%}
+#shared-dream-map .sdm-plan button[data-landmark=tokyo]{--x:50%;--y:17%}
+#shared-dream-map .sdm-plan button[data-landmark=airport]{--x:83%;--y:17%}
+#shared-dream-map .sdm-plan button[data-landmark=pools]{--x:17%;--y:49%}
+#shared-dream-map .sdm-plan button[data-landmark=atrium]{--x:50%;--y:49%;width:29%}
+#shared-dream-map .sdm-plan button[data-landmark=plaza]{--x:83%;--y:49%}
+#shared-dream-map .sdm-plan button[data-landmark=reports]{--x:17%;--y:84%}
+#shared-dream-map .sdm-plan button[data-landmark=toilets]{--x:50%;--y:83%}
+#shared-dream-map .sdm-plan button[data-landmark=garage]{--x:83%;--y:83%}
+#shared-dream-map .sdm-plan button[data-landmark] .sdm-icon{width:clamp(26px,9vw,63px);height:auto;stroke-width:1.5;display:block;overflow:visible}
+#shared-dream-map .sdm-plan button[data-landmark=atrium] .sdm-icon{width:clamp(45px,13vw,92px);stroke-width:1.18;color:#35255b}
+#shared-dream-map .sdm-plan button[data-landmark=tokyo] .sdm-icon{color:#574480}
+#shared-dream-map .sdm-plan button[data-landmark=pools] .sdm-icon{color:#23584a}
+#shared-dream-map .sdm-plan button[data-landmark=garage] .sdm-icon{color:#684014}
+#shared-dream-map .sdm-plan button[data-landmark] .sdm-name{font-weight:850;font-size:clamp(10px,2.4vw,13px);line-height:1.06;display:inline-block;padding:2px 4px;background:#f3efdf;border-bottom:1px solid #6d6454}
+#shared-dream-map .sdm-plan button[data-landmark=atrium] .sdm-name{font-size:clamp(12px,2.9vw,17px);background:#e4f367;font-weight:950;border:1px solid #514b38}
+#shared-dream-map .sdm-plan button[data-landmark=reports] .sdm-name{color:#6d5650;border-bottom-style:dashed}
+#shared-dream-map .sdm-plan button[data-landmark][aria-pressed=true]{border-color:#4c354d;outline:1px dashed #715b82;outline-offset:2px;background:#ece2fa71}
+#shared-dream-map .sdm-plan button[data-landmark]:focus-visible{outline:3px solid #51347b;outline-offset:2px}
+#shared-dream-map .sdm-plan .sdm-here{position:absolute;top:100%;left:50%;width:max-content;max-width:130%;transform:translate(-50%,-8%);font:800 9px/1.1 monospace;padding:4px 5px;background:#24271f;color:#e6f87c;box-shadow:1px 2px #b69a46}
+#shared-dream-map .sdm-plan .sdm-here::before{content:'◆ ';color:#e6f87c}
+#shared-dream-map .sdm-plan button[data-landmark=reports] .sdm-icon{opacity:.65}
+#shared-dream-map .sdm-index{font-size:12px;margin:8px 0;color:#e5dfcf}
+#shared-dream-map .sdm-index summary{cursor:pointer;text-decoration:underline}
+#shared-dream-map .sdm-index-items{display:flex;flex-wrap:wrap;gap:5px}
+#shared-dream-map .sdm-index-items button{font-size:11px;min-height:36px;padding:3px 7px}
+@media(max-width:520px){
+ #shared-dream-map .sdm-plan{aspect-ratio:1/1;min-height:326px}
+ #shared-dream-map .sdm-plan .sdm-here{font-size:8px}
+}
+
+#shared-dream-map .sdm-plan button[data-landmark] small{font-size:clamp(7px,1.4vw,9px);letter-spacing:.02em;color:#42354c;background:#f3efdf;padding:1px 3px}
