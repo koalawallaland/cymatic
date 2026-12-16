@@ -370,3 +370,4 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - Film mode (`film-time.js` + `tools/film.py`): `?film` freezes time until a script steps it, so recorded footage walks properly.
 - Vite dev server (`npm run dev`). Full notes in `TOOLCHAIN.md`.
 - 2026-12-16 · The desk's left monitor (home.html) now plays an Angel Machine preview (`desk/desk-angel-feed.mp4`, cut from the trailer) and opens `mall-world/angel-machine.html`. The old `desk/mall-world-feed.*` files stay for when the mushroom trail is ready to join the feed.
+- 2026-12-16 · The desk's left monitor now loops the Mushroom Trail walk, then the Angel Machine (`desk/desk-game-feed.mp4`); its link follows the clip on screen.
