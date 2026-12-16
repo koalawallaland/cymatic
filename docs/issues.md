@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-15 · Jiufen living photos use a single photographed viewpoint and inferred depth; no real disoccluded scene exists, so motion stays small. Real-device visual validation is still needed, with original stills available when motion is paused or WebGL is unavailable.
 - 2026-12-14 · EIKONAL is an educational computational model, not a physical cloak design or calibrated optical instrument. Headless Chromium desktop and mobile layout/interaction checks pass, and all 173 repository tests pass after installing the declared dependencies. Physical-device and laboratory validation remain pending.
 - 2026-12-14 · Tea-qi Field Note: exact September source cited in the initial Moychay discussion remains unconfirmed; the studies do not establish psychedelic activity or a direct aged-sheng human mechanism. Live desktop rendering and interaction verification completed after deployment; physical mobile-device testing remains outstanding.
 - 2026-12-14 · Drone walkthrough playtest: on phone the sticky Next bar sits over the top of the 3D bench while you scroll; nothing points to the west-window ring if you face away from it; the "Drone built…" line runs under the Jump button on phone (same subtitle/Jump overlap as the payphone); the driver card says "tap the driver on the mat" when the mat is scrolled away.
