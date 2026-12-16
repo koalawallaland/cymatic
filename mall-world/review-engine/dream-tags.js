@@ -37,7 +37,7 @@ export const CAM_GIRL_LINE = 'In a surveillance state, we are all cam girls.';
 const under = (o, root) => { for (let n = o; n; n = n.parent) if (n === root) return true; return false; };
 const shown = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
 
-export function mountTags({ scene, camera, player, morning, avatar = null, getActive = () => true }) {
+export function mountTags({ scene, camera, player, morning, avatar = null, getActive = () => true, storySpot = () => false }) {
   let saved = { tags: [], blind: [] };
   try { const raw = JSON.parse(localStorage.getItem(STORE) || 'null'); if (raw) saved = { tags: Array.isArray(raw.tags) ? raw.tags.filter(t => Array.isArray(t.p) && Array.isArray(t.n)).slice(-MAX_TAGS) : [], blind: Array.isArray(raw.blind) ? raw.blind.filter(i => Number.isInteger(i) && i >= 0 && i < W4TCHER_CAMS.length) : [], blindPaint: raw.blindPaint && typeof raw.blindPaint === 'object' ? raw.blindPaint : {} }; } catch {}
   const blind = new Set(saved.blind), tags = [];
@@ -190,6 +190,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   morning.hooks.push(({ active, dt }) => {
     if (!active || !getActive() || player.seat || player.frozen) { aim = null; kit.hidden = true; return null; }
     const now = performance.now(); if (now - aimAt > 160) { aimAt = now; aim = look(); }
+    if (aim && !aim.cam && storySpot()) aim = null;   // walls by the lift, the front door and the payphone don't offer a tag; cameras still do
     kit.hidden = !aim || !!aim.cam;
     if (!aim) return null;
     const target = aim;

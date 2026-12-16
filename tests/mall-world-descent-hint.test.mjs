@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { descentObjective } from '../mall-world/review-engine/dream-modes.js';
+import { descentObjective, chapterOne } from '../mall-world/review-engine/dream-modes.js';
 
 const state = (overrides = {}) => ({
   phase: 'limbo', preview: false, room: '', falling: 0,
@@ -32,4 +32,24 @@ test('descent cues do not change the short public preview or the morning', () =>
   assert.equal(descentObjective(state({ preview: true, room: 'cab' })), null);
   assert.equal(descentObjective(state({ phase: 'day' })), null);
   assert.equal(descentObjective(state({ phase: 'event' })), null);
+});
+
+test('after Continue, the lower floor asks for a familiar place; upstairs the later quests take over', () => {
+  for (const room of ['lower', 'top']) for (const quiet of [true, false]) assert.equal(descentObjective(state({ room, next: true, arrived: true, quiet })), 'Find a familiar place.');
+  assert.equal(descentObjective(state({ room: 'lower', arrived: true })), null);
+  assert.equal(descentObjective(state({ room: '', next: true, arrived: true })), null);
+});
+
+test('far from home, the objective says so and names the map', () => {
+  for (const healed of [0, 1]) {
+    assert.match(descentObjective(state({ far: true, healed })), /long way.*Press M.*My place/);
+    assert.match(descentObjective(state({ far: true, healed, touch: true })), /long way.*Tap ☰, then Map.*My place/);
+  }
+  assert.match(descentObjective(state({ far: true, room: 'cab' })), /Stand still/);
+});
+
+test('side-quest counters fold away only while Chapter I is being played in the quiet frame', () => {
+  assert.equal(chapterOne({ phase: 'limbo', quiet: true, next: false }), true);
+  assert.equal(chapterOne({ phase: 'limbo', quiet: true, next: true, room: 'lower' }), true);
+  for (const o of [{ phase: 'day' }, { quiet: false }, { next: true }, { preview: true }, { away: true }]) assert.equal(chapterOne({ phase: 'limbo', quiet: true, next: false, ...o }), false);
 });

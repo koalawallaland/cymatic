@@ -7,6 +7,10 @@
 Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## Release gate items 3, 4 and 5 · 2026-12-16 (Claude, KT's go-ahead)
+- `body.mw-chapter` (set in `dream-modes.js`, rule in `chapterOne()`) folds the side-quest counters in the quiet frame until Continue has led you off the lower floor. `depths.storySpot()` keeps the stencil prompt away from the lift, the front door and the payphone; cameras can still be tagged.
+- Test: `tests/gate345.py`. Details in `CHAPTER-ONE.md`.
+
 ## Playtest 1 and the LISTEN fix · 2026-12-06 (Claude)
 - The playtester agent played Chapter I at phone and desktop sizes: no blockers; findings are in `CHAPTER-ONE.md`.
 - Fixed the worst one: the LISTEN title card put the pocket instrument away on your first note at the patch and never gave it back. Title cards now return it when they end (`dream-sequences.js`, `dream-keys.js`; keys `listen2`). Test: `tests/listen_card.py`. `playthrough.py` can now be imported by other tests.

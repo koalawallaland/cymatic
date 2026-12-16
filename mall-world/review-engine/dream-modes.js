@@ -22,20 +22,28 @@ export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2
   lift: "There's a second lift outside my building. It wasn't there this morning.",
   listen: 'Something under the pavement is humming.',
   answer: 'Answer the telephone.',
+  familiar: 'Find a familiar place.',
 };
 
 // null leaves the current quest objective alone; an empty string deliberately hides it.
-export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed, ringing }) {
+// `far` is true when the player is a long way from KT's street (a reload in the atrium, say), where both lines below point.
+export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed, ringing, far = false, touch = false }) {
   if (preview || phase !== 'limbo') return null;
   if (room === 'cab') return falling ? '' : 'Take your hands off the controls. Stand still for five seconds. Don’t press a floor button.';
   if (room === 'lower' && ringing) return OBJECTIVES.answer;
+  if (room && room !== 'cab' && next) return OBJECTIVES.familiar;   // Continue leaves you on the lower floor (Astra's line, 6 Dec)
   if (room || !quiet || next || arrived || step === 'contact') return null;
+  if (far) return `Home is a long way from here. ${touch ? 'Tap ☰, then Map,' : 'Press M for the map'} and choose Koalawallaland · My place.`;   // [ph]
   if (healed) return 'Go back to your front door. Use the elevator beside it with the amber arrow.';
   return 'Outside your building, find the glowing patch by the kerb. Use it, then open the ♪ instrument and tune the ground.';
 }
 
+// Chapter I is still being played: side-quest counters stay folded away so the one objective has the screen (release gate item 3).
+// Nothing is removed: the quest log (Q) and ☰ still show them, and they come back once Continue has led you up off the lower floor.
+export const chapterOne = ({ phase, quiet, next, room = '', preview = false, away = false }) => phase === 'limbo' && !!quiet && (!next || !!room) && !preview && !away;
+
 const quietPath = () => document.body.classList.contains('mw-quiet');
-export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null }) {
+export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
   css.textContent = `#objective{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);width:min(400px,44vw);text-align:center;padding:8px 11px;border-radius:8px;background:#14101cd9;border:1px solid #d9bfe6aa;color:#f4ecfb;font:13px/1.4 Georgia,serif;pointer-events:none}
@@ -87,7 +95,8 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
     if (ph === 'day') return OBJECTIVES.day; if (ph === 'event') return OBJECTIVES.event;
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
-      arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard });
+      arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
+      far: !!player && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile });
     if (descent != null) return descent;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
     if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;
@@ -129,6 +138,8 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
       if(document.body.classList.contains('mw-refuge')&&setting==='cycle'){want=false;amt=0;}
       apply(want);
       if (port.pixel) { port.pixel.amount = amt; port.pixel.enabled = amt > 0; document.body.classList.toggle('pixel-dream', amt > 0); }
+      const cl = document.body.classList;
+      cl.toggle('mw-chapter', !!depths && chapterOne({ phase: ph, quiet: quietPath(), next: depths.next, room: depths.where(), preview: !!window.MallWorldPreview, away: cl.contains('mw-refuge') || cl.contains('mw-aquarium') }));
       const text = objective(); if (objText.textContent !== text) objText.textContent = text; card.hidden = !text;
       const m = setting === 'cycle' ? (pixelOn ? 'CYCLE · 8-BIT' : 'CYCLE · 3D') : LABEL[setting].toUpperCase(); if (objMode.textContent !== m) objMode.textContent = m;
       const use = $('use'); reticle.classList.toggle('live', !!use && !use.hidden);

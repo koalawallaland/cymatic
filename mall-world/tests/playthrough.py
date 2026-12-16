@@ -104,7 +104,7 @@ async def main():
         # ---------- the places dreamers recognise ----------
         await pg.evaluate("document.querySelector('#teeth .close').click()"); await pg.wait_for_timeout(300); await pg.evaluate("document.getElementById('enter').click()"); await pg.wait_for_timeout(600); await pg.evaluate("__t.player.locked=true")
         await step(pg, 'elevator: call', -3, 21.9, 'Call the elevator')
-        check('elevator: cabin', await pg.evaluate("__t.depths.where()") == 'cab'); await step(pg, 'elevator: press a floor', 1120.8, 39.5, 'Press a floor'); await pg.wait_for_function("__t.depths.where()===''", timeout=120000)
+        check('elevator: cabin', await pg.evaluate("__t.depths.where()") == 'cab'); await step(pg, 'elevator: press a floor', 1120.8, 39.5, 'Use elevator controls'); await pg.wait_for_function("__t.depths.where()===''", timeout=120000)
         check('elevator: it loops back to the atrium', await pg.evaluate("__t.depths.state.loops>=1 && !__t.depths.arrived"))
         await pg.wait_for_timeout(500); check('zone label restored', 'ATRIUM' in await pg.evaluate("document.getElementById('zone').textContent"))
         await at(pg, -3, 21.9); await use(pg); await pg.evaluate("(()=>{__t.player.pos.x=1120;__t.player.pos.z=40.9;__t.player.vel.set(0,0,0)})()"); await pg.wait_for_function("__t.depths.arrived", timeout=240000)
