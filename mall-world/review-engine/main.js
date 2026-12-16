@@ -30,7 +30,7 @@ import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=guide1';
-import {mountTags} from './dream-tags.js?v=tools1';
+import {mountTags} from './dream-tags.js?v=gate345';
 import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2471';
@@ -115,7 +115,7 @@ const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
 const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive:()=>active});
 // Once the scout is built it follows KT along Wilshire, and she can send it up from wherever she is standing.
 const scoutFollow=isTeaser?null:mountScoutFollow({scene,camera,player,morning,wilshire,ready:()=>experience.droneBuilt});
-const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active});
+const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>depths.storySpot()});
 concourse=mountConcourse({scene,world,player,morning,camera});   // the night plaza and the level under it (Dec 2026)
 const poolflowers=mountPoolFlowers({scene,camera,player,morning});
 if (new URLSearchParams(location.search).get('playtest') === 'driver-door') {
@@ -136,7 +136,7 @@ const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,f
 const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
 const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});
 const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests});
-const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths});
+const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player});
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 aquarium=mountAquarium({scene,world,player,morning,pause,enter,getActive:()=>active,blocked:()=>refuge.inside||coast.driving||!!depths.where()||depths.riding||depths.falling,onArrival:()=>{studioFramed=false;}});
 const chip=mountChip({morning,modes,player});

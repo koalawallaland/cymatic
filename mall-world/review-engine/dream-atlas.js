@@ -157,6 +157,6 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && e.target !== tune) { e.preventDefault(); setHz(hz + (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
   });
   addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !document.querySelector('dialog[open]') && document.getElementById('intro').hidden) open(); });
-  const btn = document.createElement('button'); btn.textContent = 'Map · M'; btn.onclick = open; document.querySelector('#hud').append(btn);
+  const btn = document.createElement('button'); btn.id = 'atlas-open'; btn.textContent = 'Map · M'; btn.onclick = open; document.querySelector('#hud').append(btn);
   return { open, close, get state() { return { amount, heard, near: near.label, q, phantom: !phantom.button.hidden }; }, get stations() { return stations.map(s => ({ key: s.key, hz: s.hz, mode: s.mode })); }, get isOpen() { return dlg.open; }, get opened() { return opened; } };
 }
