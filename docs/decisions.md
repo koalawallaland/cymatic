@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-17 · Chapter I's boss is a Reaper on the car drive to the mall (KT: "Maybe the boss needs to be in the car drive. A reaper maybe?"). The Angel Machine stays but is no longer a boss; it sits right after the Mushroom Trail (KT). Its notes get Zener-style symbols so the panes are matched by shape, not by reading sand patterns (KT). Order: the drive → Mushroom Trail → Angel Machine.
 - 2026-12-16 · KT: stop asking before merging. Claude squash-merges its own PRs once tests pass and the change is checked, then says it's live. Spending, downloads to her Mac and the rules in CLAUDE.md still need her yes.
 - 2026-12-15 · KT asked for the Jiufen photos in Field Note 021 to move as if standing in them. Keep the original photographs intact; the implementation uses approximate depth rather than fabricated footage.
 - 2026-12-15 · KT wants visitors to talk to KT through her own Haru, running on her Mac mini behind a tunnel (not a hosted voice service), one visitor at a time. Conversations are saved to deter abuse; visitors must agree to a recording notice first. Claude's defaults: recordings stay on the Mac only, 30 days, IPs stored as salted hashes.

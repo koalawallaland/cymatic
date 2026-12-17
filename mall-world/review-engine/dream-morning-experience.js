@@ -73,18 +73,48 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     #mug-action{position:fixed;z-index:7;left:12px;top:185px;min-height:44px}
     @media(pointer:coarse){#mug-action{left:auto;top:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(116px + env(safe-area-inset-bottom));touch-action:none;user-select:none}}
     #walk-salvage{position:fixed;z-index:4;left:12px;top:105px;background:#282333df;color:#e8ffc2;border:1px solid #9fae78;border-radius:9px;padding:8px 10px;font:12px system-ui;max-width:160px;pointer-events:none}
-    #desk-terminal{width:min(92vw,680px);max-height:84dvh;box-sizing:border-box;background:#211e2a;color:#f4e8ed;border:1px solid #b6a2c9;border-radius:17px;padding:clamp(13px,3vw,24px);font:14px/1.5 system-ui;overflow:auto}
-    #desk-terminal::backdrop{background:#151221c9;backdrop-filter:blur(5px)}
-    #desk-terminal header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    /* Journal and desk computer, polish pass (KT, 17 Dec: "everything looks so unpolished"): holo glass like the shrines, one segmented tab bar, real checkboxes. */
+    #desk-terminal{width:min(92vw,680px);max-height:84dvh;box-sizing:border-box;color:#f7f2ff;border:0;border-radius:22px;padding:0;font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;
+      background:linear-gradient(160deg,#ffffff16,#ffffff03 45%),radial-gradient(120% 60% at 50% -10%,#3a2a6e,#0000 70%),#140d24f2;box-shadow:0 30px 80px #000c,inset 0 1px 0 #ffffff26,0 0 0 1px #c2b0ff44,0 0 60px #c2b0ff22}
+    #desk-terminal::backdrop{background:#0a0716cc;backdrop-filter:blur(8px) saturate(1.2)}
+    #desk-terminal header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,24px) 10px;background:linear-gradient(#1a1130f5 70%,#1a113000)}
+    #desk-terminal header small{display:block;font:600 11px/1.3 ui-monospace,"SF Mono",monospace;letter-spacing:.16em;color:#b9a6ff;text-transform:uppercase}
+    #desk-terminal h2{font-size:22px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,#fff,#f1ecff 40%,#b9a6ff 60%,#fdfcff);-webkit-background-clip:text;background-clip:text;color:transparent}
     #desk-terminal.drone-workbench-active{width:min(96vw,1050px)}
     #desk-terminal .eyes-glow{outline:2px solid #d8ed87;outline-offset:2px;animation:eyes-glow 1.4s ease-in-out infinite}@keyframes eyes-glow{50%{box-shadow:0 0 0 5px #d8ed8755}}@media (prefers-reduced-motion:reduce){#desk-terminal .eyes-glow{animation:none}}
-    #desk-terminal h2{font-size:19px;margin:0;color:#e8c5e4}#desk-terminal small{color:#b5a6c9}
-    #desk-terminal nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #54495f;padding:12px 0}
-    #desk-terminal button{border:1px solid #8d789c;color:#f8eeed;background:#3b314b;border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
-    #desk-terminal button[aria-pressed=true]{background:#d9c1eb;color:#211e2a}
-    #desk-terminal button:disabled{opacity:.5;cursor:default}#desk-terminal article{background:#2d2838;border-radius:10px;padding:12px;margin:12px 0}
-    #desk-terminal textarea{width:100%;box-sizing:border-box;color:#f7e9ed;background:#191620;border:1px solid #72667e;padding:8px;border-radius:8px;min-height:65px;font:inherit}
-    #desk-terminal .quest-done{color:#c5dba4}#desk-terminal .quest-actions{display:flex;gap:8px;flex-wrap:wrap}#desk-terminal progress{width:100%;accent-color:#d7b9ef}#desk-terminal ul{padding-left:20px}
+    #desk-terminal small{color:#b5a6c9}
+    #desk-terminal button{border:0;color:#f7f2ff;background:linear-gradient(180deg,#ffffff1f,#ffffff0a);box-shadow:inset 0 1px 0 #ffffff2e,0 0 0 1px #ffffff24;border-radius:999px;padding:10px 16px;min-height:44px;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;transition:filter .15s,transform .1s}
+    #desk-terminal button:hover{filter:brightness(1.15)}#desk-terminal button:active{transform:scale(.97)}
+    #desk-terminal #desk-close{flex:none;white-space:nowrap;padding:8px 14px;min-height:40px;font-size:13px;background:#ffffff10}
+    #desk-terminal #desk-close::before{content:"✕";margin-right:7px;opacity:.7}
+    #desk-terminal nav{display:flex;gap:4px;margin:0 clamp(16px,4vw,24px);padding:4px;border-radius:999px;background:#0000004d;box-shadow:inset 0 0 0 1px #ffffff1a;overflow-x:auto;scrollbar-width:none}
+    #desk-terminal nav::-webkit-scrollbar{display:none}
+    #desk-terminal nav button{flex:1 0 auto;background:none;box-shadow:none;min-height:38px;padding:8px 14px;font-size:13px;color:#c3b7e4}
+    #desk-terminal nav button[hidden]{display:none}
+    #desk-terminal nav button[aria-pressed=true]{background:linear-gradient(180deg,#ffc2e2,#ff8fc8 55%,#d0559a);color:#3a0a26;box-shadow:inset 0 1px 0 #fff,0 4px 14px #ff8fc855}
+    #desk-terminal button[aria-pressed=true]:not(nav button){background:#d9c1eb;color:#211e2a}
+    #desk-terminal button:disabled{opacity:.45;cursor:default}
+    #desk-content{padding:4px clamp(16px,4vw,24px) 20px}
+    #desk-terminal article{position:relative;background:linear-gradient(160deg,#ffffff0d,#ffffff03);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:inset 0 0 0 1px #ffffff14}
+    #desk-terminal article>small:first-child{display:block;font:600 11px/1.3 ui-monospace,"SF Mono",monospace;letter-spacing:.14em;color:#8affd6;text-transform:uppercase}
+    #desk-terminal article h3{margin:4px 0 6px;font-size:18px;line-height:1.25;color:#fff}
+    #desk-terminal article p{margin:6px 0;color:#d6cdee}
+    #desk-terminal article p:empty{display:none}
+    #desk-terminal textarea{width:100%;box-sizing:border-box;color:#f7e9ed;background:#0d0818;border:1px solid #ffffff24;padding:10px;border-radius:12px;min-height:65px;font:inherit}
+    #desk-terminal progress{width:100%;height:8px;-webkit-appearance:none;appearance:none;border:0;border-radius:8px;background:#ffffff14;overflow:hidden;accent-color:#ff8fc8}
+    #desk-terminal progress::-webkit-progress-bar{background:#ffffff14;border-radius:8px}#desk-terminal progress::-webkit-progress-value{background:linear-gradient(90deg,#ff8fc8,#c2b0ff,#8affd6);border-radius:8px}#desk-terminal progress::-moz-progress-bar{background:linear-gradient(90deg,#ff8fc8,#c2b0ff,#8affd6);border-radius:8px}
+    #desk-terminal ul,#desk-terminal ol{padding-left:20px}
+    #desk-terminal .checks{list-style:none;padding:0;margin:10px 0 2px;display:grid;gap:2px}
+    #desk-terminal .checks li{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;color:#e6defa}
+    #desk-terminal .checks li i{flex:none;width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #ffffff38;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800}
+    #desk-terminal .checks li.quest-ready{background:#ff8fc814;box-shadow:inset 0 0 0 1px #ff8fc855;color:#fff;font-weight:600}
+    #desk-terminal .checks li.quest-ready i{box-shadow:inset 0 0 0 2px #ff8fc8,0 0 10px #ff8fc888}
+    #desk-terminal .checks li.quest-done{color:#a89dc4;text-decoration:line-through;text-decoration-color:#ffffff40}
+    #desk-terminal .checks li.quest-done i{background:linear-gradient(180deg,#b8ffe2,#8affd6);box-shadow:none;color:#0c3326}
+    #desk-terminal .checks li.quest-done i::before{content:"✓"}
+    #desk-terminal .quest-done{color:#c5dba4}#desk-terminal .quest-actions{display:flex;gap:8px;flex-wrap:wrap}
+    #desk-terminal .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    @media(max-width:420px){#desk-terminal h2{font-size:20px}#desk-terminal nav button{padding:8px 11px}}
   `;document.head.append(css);
   const el=(tag,id)=>{const e=document.createElement(tag);e.id=id;document.body.append(e);return e;};
   const actions=el('div','desk-actions'), walkHud=el('div','walk-salvage'), mugAction=el('button','mug-action'), dlg=el('dialog','desk-terminal');
@@ -114,7 +144,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     if(id==='quests'){
       const day=morning.phase==='day', limbo=morning.phase==='limbo';
       const got=inventory(), tasks=morning.tasks;
-      const status=day?'<ol>'+tasks.map(t=>'<li class="'+(t.done?'quest-done':'')+'">'+(t.done?'✓ ':t.ready?'○ ':'· ')+t.label+'</li>').join('')+'</ol>'
+      const status=day?'<ol class="checks">'+tasks.map(t=>'<li class="'+(t.done?'quest-done':t.ready?'quest-ready':'quest-todo')+'"><i aria-hidden="true"></i><span class="sr">'+(t.done?'Done: ':t.ready?'Next: ':'')+'</span>'+t.label+'</li>').join('')+'</ol>'
         :limbo?'<ul>'+[...q('sig-body').querySelectorAll('li')].map(li=>'<li></li>').join('')+'</ul>':'<p>Stay with Boba while the event unfolds.</p>';
       content.innerHTML='<article><small>MAIN QUEST</small><h3>'+(day?'Morning routine':limbo?'The signal · restore power':'The event')+'</h3><p id="quest-current"></p>'+status+'</article>'
         +'<article><small>MISSION 001 · EYES ABOVE</small><h3>Drone modules · '+got.length+'/'+TOTAL.length+'</h3><progress max="'+TOTAL.length+'" value="'+got.length+'"></progress><p>'+(flightStatus()||(got.length===TOTAL.length?'All modules recovered. Sit at your condo desk and open Eyes Above to start assembly.':salvageAvailable(morning)?'Return to the street outside the condo; the uncollected trays are still there.':'Start Boba’s walk to find the three sidewalk trays.'))+'</p><button data-go="drone">Drone inventory &amp; locations</button></article>'
