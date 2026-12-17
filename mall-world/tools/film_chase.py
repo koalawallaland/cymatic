@@ -46,10 +46,10 @@ with sync_playwright() as pw:
             if shoot:
                 pg.screenshot(path=f'{WORK}/{n[0]:05d}.jpg', type='jpeg', quality=90); n[0] += 1
 
-    def until(js, sec, each=None, shoot=True):
+    def until(js, sec, each=None, shoot=True):     # run frames while js holds (at most sec)
         def f(i):
             if each: each(i)
-            return not ev(js)
+            return bool(ev(js)) or False
         frames(sec, f, shoot)
 
     st = lambda: ev('__chase()')
@@ -70,8 +70,8 @@ with sync_playwright() as pw:
     frames(.8)
     ev('__chase.cams(5)'); frames(1.0, shoot=False)  # cut: four more down
     until('__chase().cams<6', 12, hunt)
-    until("__chase().mode!=='cine'", 4)
-    until("__chase().mode==='cine'", 12)           # blackout and the descent
+    A = lambda k: f"!(__chase().act==={k}&&__chase().mode==='play')"
+    until(A(2), 25)                                # blackout and the descent
     frames(.6)
     log('act2')
     ev('__chase.boost(true)'); frames(2.4); ev('__chase.boost(false)')
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     ev('__chase.boost(true)')
     until("__chase().mode!=='cine'", 12)
     ev('__chase.boost(false)')
-    until("__chase().mode==='cine'", 6)            # it overtakes into the tunnel
+    until(A(3), 25)                                # it overtakes into the tunnel
 
     log('tunnel')
     def fight(i):
@@ -109,8 +109,8 @@ with sync_playwright() as pw:
     until('__chase().hits<1', 8, fight); frames(1.6, fight)
     ev('__chase.hits(3)')
     until('__chase().hits<4', 8, fight); frames(1.5)
-    until("__chase().mode!=='cine'", 14, shoot=False)  # cut: out of the tunnel
-    until("__chase().mode==='cine'", 6)            # the lot
+    until("__chase().act<4", 20, fight, shoot=False)  # cut: out of the tunnel
+    until(A(4), 25)                                # the lot
 
     log('lot')
     def burn(i):
