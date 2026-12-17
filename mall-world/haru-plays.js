@@ -107,11 +107,13 @@ export const SCENES = {
 // ---- the page ----
 if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   const $ = id => document.getElementById(id), frame = $('game'), face = $('face'), FACES = ['soft', 'happy', 'wink', 'wow', 'shy', 'laugh', 'sad', 'pout'];
+  // ?stage: KT Live shows only the game and puts KT's 3D model beside it. It calls window.haruStage and gets told everything.
+  const STAGE = new URLSearchParams(location.search).has('stage'); let host = null; document.body.classList.toggle('stage-only', STAGE);
   putBack(localStorage);   // a closed tab mid-run never costs anyone their save
   let voice = null, talk = null, url = '', up = false, run = null, mood = 'soft', moodT = 0;
   const setFace = f => { const i = FACES.indexOf(f); face.style.backgroundPosition = `${(i % 4) / 3 * 100}% ${i > 3 ? 100 : 0}%`; face.dataset.face = f; };
-  const feel = (f, s = 5) => { mood = f; moodT = performance.now() + s * 1000; };
-  const status = t => { $('status').textContent = t; };
+  const feel = (f, s = 5) => { mood = f; moodT = performance.now() + s * 1000; host?.face?.(f, s); };
+  const status = t => { $('status').textContent = t; host?.status?.(t); };
   const log = (who, text, flag) => { const li = document.createElement('li'); li.className = who; if (flag) li.classList.add('flag'); const b = document.createElement('b'); b.textContent = who === 'kt' ? 'KT' : who === 'game' ? 'Game' : 'Told her'; const s = document.createElement('span'); s.textContent = text; const tm = document.createElement('time'); tm.textContent = stamp(); li.append(tm, b, s); $('log').append(li); $('log').scrollTop = 1e9; run?.notes.push({ t: stamp(), who, text, flag: !!flag }); return li; };
   const stamp = () => { const s = run ? Math.floor((performance.now() - run.t0) / 1000) : 0; return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -123,7 +125,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   requestAnimationFrame(loop);
 
   function onText(t) {   // her words arrive in pieces
-    if (!run) return; if (!run.line) run.line = log('kt', ''); run.lineAt = performance.now(); const s = run.line.querySelector('span'); s.textContent = (s.textContent + t).replace(/\s+/g, ' ').replace(/^ /, ''); run.notes.findLast(n => n.who === 'kt').text = s.textContent; $('caption').textContent = s.textContent.slice(-150); $('log').scrollTop = 1e9; run.said += t; for (const f of [...run.ears]) f(run.said);
+    if (!run) return; host?.text?.(t); if (!run.line) run.line = log('kt', ''); run.lineAt = performance.now(); const s = run.line.querySelector('span'); s.textContent = (s.textContent + t).replace(/\s+/g, ' ').replace(/^ /, ''); run.notes.findLast(n => n.who === 'kt').text = s.textContent; $('caption').textContent = s.textContent.slice(-150); $('log').scrollTop = 1e9; run.said += t; for (const f of [...run.ears]) f(run.said);
   }
   const STOP = Symbol('stop');
   function kit(r) {
@@ -139,8 +141,8 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   }
   async function begin(id, withVoice) {
     const scene = SCENES[id]; if (run || !scene) return; run = { id, scene, voice: withVoice, t0: performance.now(), notes: [], ears: new Set(), said: '', line: null, lineAt: 0, over: false, teller: null }; const r = run;
-    r.teller = createTeller({ send: t => r.voice ? talk.say(t) : ($('caption').textContent = `Game: ${t}`, true), speaking: () => r.voice && voice.speaking(), gap: withVoice ? 6200 : 3200 });
-    $('log').replaceChildren(); $('caption').textContent = ''; document.body.dataset.mode = 'playing'; document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('now').textContent = scene.title; setAside(localStorage); try { sessionStorage.removeItem('angel-intro'); localStorage.setItem('angel-tips', 'off'); } catch {}
+    r.teller = createTeller({ send: t => r.voice ? talk.say(t) : ($('caption').textContent = `Game: ${t}`, host?.game?.(t), true), speaking: () => r.voice && voice.speaking(), gap: withVoice ? 6200 : 3200 });
+    $('log').replaceChildren(); $('caption').textContent = ''; document.body.dataset.mode = 'playing'; if (!STAGE) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('now').textContent = scene.title; setAside(localStorage); try { sessionStorage.removeItem('angel-intro'); localStorage.setItem('angel-tips', 'off'); } catch {}
     const g = kit(r); let why = 'finished';
     try {
       if (withVoice) { status('Calling KT…'); voice ??= createVoiceDrive(); let live = 0; talk = createHaruTalk({ voice, onText, onState(s, m) { if (s === 'live') live = 1; else if (['busy', 'error', 'ended', 'closed'].includes(s)) { r.why ??= s === 'busy' ? 'KT is talking with someone else. Try again in a few minutes.' : s === 'error' ? m?.message || 'KT’s voice had a problem.' : m?.reason === 'time limit' ? 'That was the full five minutes.' : 'KT’s voice disconnected.'; r.over = true; } } });
@@ -150,7 +152,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
       await scene.play(g);
       if (withVoice) { const before = r.notes.length; await g.ask('That is the end of this part. Honestly, what was the best moment, and what was confusing or boring?', () => null, 16); r.verdict = r.notes.slice(before).filter(n => n.who === 'kt').map(n => n.text).join(' '); await g.until(() => !voice.speaking(), 15); }
     } catch (e) { if (e !== STOP) { why = String(e?.message || e).slice(0, 160); log('game', why, true); } else why = r.why || 'Stopped.'; }
-    r.over = true; talk?.stop(); talk = null; frame.src = 'about:blank'; $('poster').hidden = false; putBack(localStorage); document.body.dataset.mode = 'done'; feel(why === 'finished' ? 'wink' : 'shy', 8); status(why === 'finished' ? `That’s a wrap on ${scene.title}.` : why); report(r); run = null; check();
+    r.over = true; talk?.stop(); talk = null; frame.src = 'about:blank'; $('poster').hidden = false; putBack(localStorage); document.body.dataset.mode = 'done'; feel(why === 'finished' ? 'wink' : 'shy', 8); status(why === 'finished' ? `That’s a wrap on ${scene.title}.` : why); report(r); run = null; host?.done?.({ finished: why === 'finished', why }); check();
   }
   const win0 = () => { try { return frame.contentWindow; } catch { return null; } };
   function report(r) {
@@ -160,9 +162,11 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
     const a = $('save'); if (a.href.startsWith('blob:')) URL.revokeObjectURL(a.href); a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); a.download = `haru-plays-${r.id}.md`;
   }
   const ready = () => { for (const b of document.querySelectorAll('[data-scene]')) b.disabled = !!run || (up && !$('silent').checked && !$('consent').checked) || (!up && !$('silent').checked); };
-  async function check() { if (run) return; url = await haruEndpoint(); up = await haruOnline(url); $('online').textContent = up ? 'KT’s voice is online' : 'KT’s voice is offline'; document.body.classList.toggle('online', up); if (!up && !document.body.dataset.mode) status('Her voice runs on KT’s Mac mini and it isn’t answering. You can still watch a scene play without her voice.'); ready(); }
+  async function check() { if (run || STAGE) return; url = await haruEndpoint(); up = await haruOnline(url); $('online').textContent = up ? 'KT’s voice is online' : 'KT’s voice is offline'; document.body.classList.toggle('online', up); if (!up && !document.body.dataset.mode) status('Her voice runs on KT’s Mac mini and it isn’t answering. You can still watch a scene play without her voice.'); ready(); }
   for (const b of document.querySelectorAll('[data-scene]')) b.onclick = () => { $('result').hidden = true; begin(b.dataset.scene, up && !$('silent').checked).finally(ready); ready(); };
   $('consent').onchange = $('silent').onchange = ready; $('stop').onclick = () => { if (run) { run.why = 'Stopped.'; run.over = true; } };
   addEventListener('pagehide', () => { if (run) { talk?.stop(); putBack(localStorage); } });
+  // The voice is made by KT Live, inside the visitor's tap, so phones let it play and her mouth follows it.
+  if (STAGE) window.haruStage = { play(id, o) { host = o; if (o.voice) { voice = o.voice; url = o.url; } return begin(id, !!o.voice); }, stop() { if (run) { run.why = 'Stopped.'; run.over = true; } } };
   check(); setInterval(check, 45000); if (new URLSearchParams(location.search).has('test')) window.__haru = { get run() { return run; }, begin };
 }

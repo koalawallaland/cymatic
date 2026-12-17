@@ -91,3 +91,11 @@ test('the saved-chat review page lists chats, highlights personal details and hi
   assert.match(page, /&lt;b&gt;/);          // visitor text is escaped
   assert.doesNotMatch(page, /\[draws\]/);
 });
+
+test('Watch KT play: the buttons match real scenes, and nothing is recorded without the notice', async () => {
+  const {SCENES} = await import('../mall-world/haru-plays.js');
+  const live = readFileSync(new URL('../studio/rig-lab/live.js', import.meta.url), 'utf8');
+  assert.deepEqual([...html.matchAll(/data-watch="(\w+)"/g)].map(m => m[1]), Object.keys(SCENES));
+  assert.match(live, /if\(up&&!\$\('talkConsent'\)\.checked\)return/);
+  assert.match(live, /haru-plays\.html\?stage/);
+});
