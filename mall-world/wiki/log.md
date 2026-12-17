@@ -136,3 +136,6 @@ Ingested docs/decisions.md, docs/progress.md, docs/issues.md, STATUS and CHAPTER
 
 ## [2026-12-17] ingest | Full Reaper chase with LOCK cameras
 Ingested docs/decisions.md, docs/progress.md, docs/issues.md, STATUS and CHAPTER-ONE: KT kept the Reaper drive as the mini and asked for a full chase where LOCK cameras must be destroyed before the Reaper shows up. Updated ideas.md.
+
+## [2026-12-17] ingest | the mushroom network
+Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: the Mushroom Trail's notes wake a network joining every scene, with a live map and porting. Updated systems/drones-and-salvage.md and questions.md.
