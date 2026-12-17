@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0a1a">
+<title>Haru plays Mall World</title>
+<meta name="description" content="KT, voiced by Haru, play-tests scenes from Mall World and reacts out loud.">
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/mall-world/media/angel-machine-trailer.jpg">
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<style>
+:root{color-scheme:dark;--bg:#0d0a1a;--panel:#181230;--line:#4b3f74;--ink:#f7f2ff;--dim:#c8bde2;--pink:#ff9fd2;--mint:#8affd6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:16px 20px 60px}
+h1,h2{font-family:Michroma,system-ui,sans-serif;font-weight:400;line-height:1.25;margin:0;text-wrap:balance}h1{font-size:clamp(24px,3.4vw,38px)}h2{font-size:19px}
+a{color:var(--pink)}p{margin:8px 0}
+.back{display:inline-block;padding:10px 0;text-decoration:none}
+.lede{max-width:62ch;color:var(--dim)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:18px}
+.screen{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:#07050f;border:1px solid var(--line)}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#poster{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(70% 70% at 50% 40%,#33215e,#0d0a1a)}
+.cam{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
+.booth{position:relative;height:236px;flex:none;background:radial-gradient(60% 80% at 50% 30%,#51348c,#1c1438);overflow:hidden}
+#face{position:absolute;left:50%;bottom:-70px;width:270px;aspect-ratio:360/404;transform:translateX(-50%);background:url(media/kt-faces.webp) 0 0/400% 200% no-repeat}
+.talking #face{animation:bob .9s ease-in-out infinite alternate}@keyframes bob{to{transform:translate(-50%,-5px)}}
+@media(prefers-reduced-motion:reduce){.talking #face{animation:none}}
+#caption{flex:none;min-height:76px;margin:0;padding:12px 16px;font-size:17px;line-height:1.4;border-bottom:1px solid var(--line)}
+#log{list-style:none;margin:0;padding:8px 16px 14px;overflow:auto;flex:1 1 0;min-height:150px;font-size:14px}
+#log li{padding:6px 0;border-bottom:1px solid #2c2350;display:grid;grid-template-columns:38px 1fr;gap:0 8px}#log time{color:var(--dim);font-variant-numeric:tabular-nums}#log b{color:var(--dim);font-weight:600}#log span{grid-column:2}#log .kt b{color:var(--pink)}#log .flag b{color:#ffd08a}
+#status{min-height:1.6em;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.setup{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:18px 20px;margin-top:16px}
+.setup label{display:flex;gap:10px;align-items:flex-start;max-width:70ch;padding:8px 0;cursor:pointer}.setup input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--pink)}
+.on{display:inline-flex;gap:8px;align-items:center;color:var(--dim)}.on::before{content:"";width:10px;height:10px;border-radius:50%;background:#8d82a8}.online .on::before{background:var(--mint)}
+button,.btn{font:700 16px/1.2 "Inter Tight",system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:#2a2050;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.main{background:var(--pink);border-color:var(--pink);color:#3a0a26}button:disabled{opacity:.42;cursor:not-allowed}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#stop{display:none}[data-mode=playing] #stop{display:inline-flex}[data-mode=playing] .setup{display:none}
+#snags{padding-left:20px;margin:8px 0}
+@media(max-width:900px){main{padding:10px 16px 40px}.stage{grid-template-columns:minmax(0,1fr)}.screen{aspect-ratio:auto;height:min(64svh,560px)}.cam{display:grid;grid-template-columns:128px minmax(0,1fr)}.booth{height:auto;min-height:128px}#face{width:150px;bottom:-38px}#caption{font-size:16px;border:0;align-self:center}#log{grid-column:1/-1;max-height:230px;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main id="haru-plays">
+<nav class="bar" style="margin:0"><a class="back" href="./">← Mall World</a><a class="back" href="../home.html">Desk</a></nav>
+<h1>Haru plays Mall World</h1>
+<p class="lede">KT, voiced by Haru, tries a scene and says what she thinks. Haru can hear but not see, so the page describes the game to her. When there’s time to think, her answer presses the buttons. The autopilot handles the driving.</p>
+<div class="stage">
+  <div class="screen"><iframe id="game" title="Mall World scene being played" src="about:blank" allow="autoplay"></iframe><div id="poster"><h2 id="now">Pick a scene below</h2></div></div>
+  <section class="cam" aria-label="KT’s reactions"><div class="booth"><div id="face" role="img" aria-label="KT"></div></div><p id="caption" aria-live="polite"></p><ol id="log" tabindex="0" aria-label="What happened, in order"></ol></section>
+</div>
+<div class="bar"><p id="status" role="status">Checking if KT is awake…</p><button type="button" id="stop">Stop</button></div>
+<section class="setup" id="result" hidden><h2>Play-test notes</h2><p id="summary"></p><ul id="snags"></ul><a class="btn" id="save" href="#">Save the notes</a></section>
+<section class="setup"><h2>Choose a scene</h2><p class="on" id="online">Checking…</p>
+<label><input type="checkbox" id="consent"><span>I understand this session is recorded on KT’s Mac for 30 days: what the page tells her and what she says. My microphone stays off.</span></label>
+<label><input type="checkbox" id="silent"><span>Play without her voice. Nothing is sent or recorded.</span></label>
+<div class="bar"><button type="button" class="main" data-scene="trail" disabled>Mushroom Trail</button><button type="button" class="main" data-scene="angel" disabled>The Angel Machine</button><button type="button" class="main" data-scene="night" disabled>The Night Run</button></div>
+<p class="lede">Each run lasts up to five minutes, and KT talks with one person at a time. Your own Mall World progress is set aside and put back afterwards.</p></section>
+</main>
+<script type="module" src="haru-plays.js?v=haru1"></script>
+</body>
+</html>

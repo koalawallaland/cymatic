@@ -139,3 +139,6 @@ Ingested docs/decisions.md, docs/progress.md, docs/issues.md, STATUS and CHAPTER
 
 ## [2026-12-17] ingest | the mushroom network
 Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: the Mushroom Trail's notes wake a network joining every scene, with a live map and porting. Updated systems/drones-and-salvage.md and questions.md.
+
+## [2026-12-17] ingest | Haru plays
+Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: Haru play-tests scenes on an unlisted page and reacts as KT. No change to canon.
