@@ -133,3 +133,6 @@ Ingested docs/progress.md: cel shading, outline and stronger expressions for KT 
 
 ## [2026-12-17] ingest | Reaper boss, Angel Machine as shrine, quest log polish
 Ingested docs/decisions.md, docs/progress.md, docs/issues.md, STATUS and CHAPTER-ONE: KT moved the boss to the car drive (a Reaper) and kept the Angel Machine as a shrine after the Mushroom Trail, with Zener-style note symbols. Updated ideas.md. questions.md item on Chapter II's title still stands (the Angel Machine still unlocks it).
+
+## [2026-12-17] ingest | Full Reaper chase with LOCK cameras
+Ingested docs/decisions.md, docs/progress.md, docs/issues.md, STATUS and CHAPTER-ONE: KT kept the Reaper drive as the mini and asked for a full chase where LOCK cameras must be destroyed before the Reaper shows up. Updated ideas.md.

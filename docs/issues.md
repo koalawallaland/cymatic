@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-17 · Reaper chase: checked headless only (swiftshader), not on KT's iPhone. Difficulty is a first guess (ETA 80 s, gap closes in ~14 s without boost, tunnel telegraph 1.1 s then 0.9 s, finale hold 3.4 s). The rear-view camera is a second render each frame in Act II; if an older phone stutters there, it's the first thing to drop. Still a standalone page, like the mini.
 - 2026-12-17 · Reaper drive and the Angel Machine symbols are checked headless only (swiftshader), not on KT's phone; the drive's difficulty (warning 1.25 s → 0.95 s, beams charge in about 3.6 s) needs a real play. The Reaper is a standalone page; putting the drive inside the 3D game's street is still to do. The Mushroom Trail's own pages were not changed (its end card already leads to the Angel Machine).
 - 2026-12-16 · Placeholders for Astra: the "Home is a long way from here" line, and the morning objectives after "Boba first" (coffee, desk, breakfast, eat) in `dream-modes.js`.
 - 2026-12-16 · KT 3D face: the shapes come from one front view, so the eyes and mouth look best within about 30° of the camera; closed lids are a flat skin colour with a lash line, not sculpted. Visemes from the voice are a rhythm, not real phoneme matching.

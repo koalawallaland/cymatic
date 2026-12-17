@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-17 · KT loves the Reaper drive as the "mini" lofi version and wants a proper, full-production chase too ("James Cameron Terminator meets Mall World", taken as mood only: relentless pursuer, night highway, practical-feeling action; nothing from the films). In the chase you have to destroy LOCK cameras on the streets before the Reaper shows up (KT). Built as `mall-world/reaper-chase.html`; the mini stays at `reaper-drive.html`.
 - 2026-12-17 · Chapter I's boss is a Reaper on the car drive to the mall (KT: "Maybe the boss needs to be in the car drive. A reaper maybe?"). The Angel Machine stays but is no longer a boss; it sits right after the Mushroom Trail (KT). Its notes get Zener-style symbols so the panes are matched by shape, not by reading sand patterns (KT). Order: the drive → Mushroom Trail → Angel Machine.
 - 2026-12-16 · KT: stop asking before merging. Claude squash-merges its own PRs once tests pass and the change is checked, then says it's live. Spending, downloads to her Mac and the rules in CLAUDE.md still need her yes.
 - 2026-12-15 · KT asked for the Jiufen photos in Field Note 021 to move as if standing in them. Keep the original photographs intact; the implementation uses approximate depth rather than fabricated footage.

@@ -8,6 +8,7 @@ Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
 ## Chapter I boss, shrine and polish · 2026-12-17 (Claude, KT's notes)
+- `reaper-chase.html`: the full-production chase (KT); `reaper-drive.html` stays as the mini. Act I: flash six W4TCHERS LOCK cameras before the Reaper's ETA runs out (KT). Then blackout, a rear-view chase with boost, the Overpass tunnel fight and holding the beams at the mall lot. Win saves `reaperChase` (+ `reaperBoss`). Test `tests/reaper_chase.py` (`?test`, `window.__chase`), clip `tools/film_chase.py` (`?film`, `window.__step`).
 - `reaper-drive.html`: the Reaper on the drive to the mall, Chapter I's boss. Three lanes, telegraphed scythe sweeps, high beams when lined up; three phases, three hearts. Win saves `reaperBoss` in `mallworld-progress` and links to the Mushroom Trail. Test hook `?test` (`window.__reaper`).
 - `angel-machine.html`: shrine, not boss; Zener-style note symbols in the sand and on the keys; animated backdrop.
 - Quest log restyle in `dream-morning-experience.js` (`?v=polish3`).
