@@ -2,8 +2,8 @@
   "source": "Schumann Monitor / Tomsk SOS70 (digitized)",
   "sourceUrl": "https://schumann.today/api/public/snapshot",
   "sourceStatus": "current",
-  "sourceCheckedAt": "2026-12-17T15:24Z",
-  "sourceObservedAt": "2026-12-17T15:00Z",
+  "sourceCheckedAt": "2026-12-17T19:54Z",
+  "sourceObservedAt": "2026-12-17T19:00Z",
   "samples": [
     {
       "observedAt": "2026-11-30T19:00Z",
@@ -336,6 +336,15 @@
         "F2": 13.903,
         "F3": 19.946,
         "F4": 26.059
+      }
+    },
+    {
+      "observedAt": "2026-12-17T19:00Z",
+      "frequencies": {
+        "F1": 7.211,
+        "F2": 13.643,
+        "F3": 20.126,
+        "F4": 25.53
       }
     }
   ]
