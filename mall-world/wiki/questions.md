@@ -42,3 +42,6 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 ## Chapter II
 
 - **Chapter II's title.** The Angel Machine boss (15 Dec) unlocks "Chapter II · The Wakeful". That's Claude's working title, taken from the canon (the Wakeful are the ancient allies, and the angel freed from Seal 444 is one). Keep it, or name it?
+## Mushroom network
+
+- **Unlocking and timing.** Is one touch enough to unlock a place, or should each place have its own little tune? And should mushrooms show during the normal morning (they do now, once the trail is done), or only in limbo? (decisions, 17 Dec)
