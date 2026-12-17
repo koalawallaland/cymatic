@@ -142,3 +142,6 @@ Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: the Mus
 
 ## [2026-12-17] ingest | Haru plays
 Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: Haru play-tests scenes on an unlisted page and reacts as KT. No change to canon.
+
+## [2026-12-17] ingest | Watch KT play live
+Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: KT Live can show KT playing a scene beside her 3D model. No change to canon.

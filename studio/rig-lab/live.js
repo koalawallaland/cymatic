@@ -24,6 +24,8 @@ function resize(){
   frameRig();
 }
 function frameRig(){if(!camera||!rig)return;
+  // Watching her play: a close webcam-style shot, so her face reads in the narrow column.
+  if(stage.classList.contains('playing')){const k=rig.kind==='kt3d'?rig.height/1.9:1,y=rig.kind==='kt3d'?rig.faceY:(rig.root.getObjectByName('koala-head')?.position.y??1.48),h=Math.max(.72,.6/camera.aspect)*k;camera.position.set(0,y-h*.1,h/.592);camera.lookAt(0,y-h*.1,0);return}
   if(rig.kind==='kt3d'){const narrow=camera.aspect<1.5,focus=rig.faceY-(narrow?.36:.42)*rig.height/1.9,distance=2.9*rig.height/1.9*Math.max(1,1.15/camera.aspect)/zoom;camera.position.set(0,focus+.02,distance);camera.lookAt(0,focus,0);return}
   const head=rig.root.getObjectByName(rigKind==='kt'?'KT-head':'koala-head'),y=head?.position.y??1.48;
   const focus=rigKind==='kt'?y-.105:y-.035;
@@ -74,7 +76,7 @@ let look={x:0,y:0,at:0};
 stage.addEventListener('pointermove',e=>{const b=stage.getBoundingClientRect();look={x:clamp((e.clientX-b.left)/b.width*2-1,-1,1),y:clamp((e.clientY-b.top)/b.height*2-1,-1,1),at:performance.now()}});
 stage.addEventListener('pointerleave',()=>{look.at=0});
 function doReact(name){if(!rig?.react||!renderReady)return;const done=rig.react(name);setStatus('rigStatus','KT · '+({wave:'waves hi',hop:'hops',twirl:'twirls',walk:'walks',run:'runs'}[done]||done)+' ♡')}
-stage.addEventListener('click',e=>{if(e.target.closest('button'))return;doReact()});
+stage.addEventListener('click',e=>{if(watching||e.target.closest('button'))return;doReact()});
 $('reactions').querySelectorAll('button').forEach(b=>b.onclick=()=>doReact(b.dataset.react));
 function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);
   if(rehearsal==='neutral'&&look.at&&performance.now()-look.at<4000){const fade=clamp(1-(performance.now()-look.at-2500)/1500);p.yaw=look.x*.55*fade;p.pitch=-look.y*.3*fade;p.gazeX=look.x*.8*fade;p.leanX=look.x*.25*fade;return p}if(rehearsal==='wink'){p.blinkL=.99;p.smile=.5}else if(rehearsal==='talk'){p.jaw=.2+Math.abs(Math.sin(t/140))*.75;p.pucker=.25*Math.max(0,w)}else if(rehearsal==='turn'){p.yaw=w*.49;p.pitch=Math.cos(t/940)*.25;p.roll=w*.22;p.gazeX=w*.75}else if(rehearsal==='smile'){p.smile=p.mouthL=p.mouthR=.95;p.brow=p.browL=p.browR=.6;p.jaw=.15}return p}
@@ -233,6 +235,7 @@ function tick(t){
     }
   }
   if(!capturing&&!loading)target=rehearsalPose(t);
+  if(watching&&!capturing&&!loading)target=watchPose(t);
   if(voice){const v=voice.level();if(v>target.jaw)target.jaw=v}
   filterPose(pose,target,dt,+$('smooth').value/100);
   if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
@@ -287,6 +290,7 @@ $('castIching').onclick=async()=>(await getOracle()).iching();
 function showDraws(d){getOracle().then(o=>o.setKTDraw(d));const el=$('talkDraws');el.hidden=false;el.textContent='KT\'s draw for you · Tarot: '+d.tarot.join(' / ')+' · I Ching: '+d.iching+' · Ask her for a reading, a science lesson or the news, or tap Pull tarot / Cast I Ching to see it.'}
 $('typeForm').onsubmit=e=>{e.preventDefault();const t=$('typeText').value.trim();if(t&&talk?.say(t)){$('typeText').value='';captionEl.dataset.live='';showCaption('You: '+t+'  ')}};
 function talkUI(s,m){
+  watchButtons(s==='live'||s==='connecting');
   const on=s==='live'||s==='connecting';$('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;
   const msg={connecting:'Connecting to KT…',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
   if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
@@ -295,17 +299,60 @@ function talkUI(s,m){
 async function checkHaru(){
   const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk3');haruURL=await haruEndpoint();
   const up=await haruOnline(haruURL);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
-  $('talkStart').disabled=!up||!$('talkConsent').checked;$('talkStart').dataset.up=up?'1':'';
+  $('talkStart').dataset.up=up?'1':'';talkReady();
   const offMsg='KT\'s voice is offline right now. You can still pull tarot, cast the I Ching or do today\'s lessons.';
   if(!up)setStatus('talkStatus',offMsg);else if($('talkStatus').textContent===offMsg)setStatus('talkStatus','');
 }
 $('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart').textContent=lib?'Type to KT ⌨':'Talk to KT 🎙';if(talk?.active&&lib){$('typeForm').hidden=false;$('typeText').focus()}};
-$('talkConsent').onchange=()=>{$('talkStart').disabled=!($('talkStart').dataset.up&&$('talkConsent').checked)};
+$('talkConsent').onchange=talkReady;
 $('talkStart').onclick=async()=>{
-  if(!$('talkConsent').checked)return;
+  if(watching||!$('talkConsent').checked)return;
   try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice1')]);
     voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:showCaption,onDraws:showDraws});await talk.start(haruURL,{library:$('libraryMode').checked})}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
 $('talkStop').onclick=()=>{talk?.stop();talkUI('ended',{})};
-checkHaru();setInterval(()=>{if(!talk?.active)checkHaru()},60000);
+checkHaru();setInterval(()=>{if(!talk?.active&&!watching)checkHaru()},60000);
+
+// ---- Watch KT play (KT, 17 Dec). mall-world/haru-plays.html?stage runs the scene in a frame on the stage;
+// her voice is made here, so her 3D model lip-syncs and reacts next to the game.
+let watching=null,playMood={face:'soft',until:0};
+function talkReady(){$('talkStart').disabled=!!watching||!$('talkStart').dataset.up||!$('talkConsent').checked;watchButtons(!!talk?.active)}
+function watchButtons(busy){
+  const up=!!$('talkStart').dataset.up,need=up&&!$('talkConsent').checked;
+  document.querySelectorAll('[data-watch]').forEach(b=>b.disabled=busy||need||!!watching);
+  if(watching)return;
+  $('watchNote').textContent=up?'KT tries Mall World on her stage and tells you what she thinks. She hears the game described, and an autopilot does the fast parts. About 2 to 5 minutes.'+(need?' Tick the recording box above first. Your microphone stays off.':' Your microphone stays off.'):'KT\'s voice is offline, so she plays quietly: the autopilot runs the game and she reacts without talking. Nothing is recorded.';
+}
+const MOODS={soft:{},happy:{smile:.8,mouthL:.8,mouthR:.8},wink:{blinkL:.99,smile:.6,mouthL:.6,mouthR:.6},wow:{brow:1,browL:1,browR:1,jaw:.35,pucker:.3},shy:{smile:.4,mouthL:.4,mouthR:.4,pitch:-.14,roll:.1},laugh:{smile:1,mouthL:1,mouthR:1,jaw:.3,brow:.4,browL:.4,browR:.4},sad:{brow:-.5,browL:-.5,browR:-.5,pitch:-.12},pout:{pucker:.6,brow:-.6,browL:-.6,browR:-.6}};
+function watchPose(t){
+  // She watches the game (beside her on a computer, above her on a phone) and turns to you when she talks.
+  const p=neutralPose(),above=matchMedia('(max-width:780px)').matches,away=voice?.speaking()?.25:1,sway=Math.sin(t/1900)*.05;
+  if(above){p.pitch=.2*away;p.gazeY=.5*away}else{p.yaw=-.34*away;p.gazeX=-.6*away}
+  p.yaw+=sway;p.roll=sway*.6;const m=performance.now()<playMood.until?MOODS[playMood.face]||{}:{};
+  for(const k in m)p[k]+=m[k];return p;
+}
+async function watchKT(id){
+  if(watching||talk?.active)return;
+  const up=!!$('talkStart').dataset.up;if(up&&!$('talkConsent').checked)return;
+  const run=watching={id};let url='',v=null;
+  talkReady();$('watchStop').hidden=$('playStop').hidden=false;setStatus('watchStatus','Setting up the game…');
+  const frame=$('play');frame.hidden=false;stage.classList.add('playing');resize();displayState('PLAYING',true);
+  stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  const end=(msg,bad)=>{if(watching!==run)return;watching=null;frame.hidden=true;frame.src='about:blank';stage.classList.remove('playing');resize();
+    $('watchStop').hidden=$('playStop').hidden=true;playMood={face:'soft',until:0};captionEl.hidden=true;captionEl.textContent='';captionEl.dataset.live='';displayState('ON STAGE');setStatus('watchStatus',msg,bad);talkReady()};
+  run.end=end;
+  try{
+    if(up){const {createVoiceDrive}=await import('./voice-drive.js?v=voice1');voice??=createVoiceDrive();v=voice;await v.context.resume();url=haruURL}
+    await new Promise((ok,no)=>{const timer=setTimeout(()=>no(Error('the game took too long to load')),30000);frame.onload=()=>{if(frame.contentWindow.haruStage){clearTimeout(timer);frame.onload=null;ok()}};frame.src='../../mall-world/haru-plays.html?stage'});
+    if(watching!==run)return;
+    run.stage=frame.contentWindow.haruStage;
+    run.stage.play(id,{voice:v,url,
+      status:m=>{if(watching===run)setStatus('watchStatus',m)},
+      face:(f,s)=>{playMood={face:f,until:performance.now()+s*1000}},
+      text:showCaption,game:m=>{captionEl.dataset.live='';showCaption(m)},
+      done:({finished,why})=>{end(finished?'That\'s a wrap! Try it yourself in Mall World.':why,!finished&&why!=='Stopped.');if(finished)doReact('wave')}});
+  }catch(e){end('Couldn\'t start: '+String(e.message||e).slice(0,120),true)}
+}
+document.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>watchKT(b.dataset.watch));
+$('watchStop').onclick=$('playStop').onclick=()=>{const w=watching;if(!w)return;if(w.stage)w.stage.stop();else w.end('Stopped.')};
