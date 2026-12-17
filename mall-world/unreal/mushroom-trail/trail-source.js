@@ -172,13 +172,30 @@ decal(new T.Vector3(0,.02,-36),new T.Color('#ff9a5a'),11,.16);
  for(const [dx,dz] of [[-.3,.22],[.28,.26]]){const c=new T.Mesh(cupG,glaze);c.position.set(dx,top+.03,-39+dz);scene.add(c);}
  const steam=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:'#ffe2c4',opacity:.12,transparent:true,depthWrite:false}));steam.position.set(0,top+.42,-39);steam.scale.set(.25,.5,1);scene.add(steam);
 }
+// The same voice always draws the same shape, even with audio muted.
+const shapesOfSound=[
+ 'M20 51Q39 19 56 51T92 51M20 68Q39 36 56 68T92 68',
+ 'M56 17L91 56L56 95L21 56ZM56 34L76 56L56 78L36 56Z',
+ 'M28 73Q56 93 84 73M19 53Q56 82 93 53M34 34Q56 56 78 34'
+];
+for(const [i,c] of cues.entries()){
+ const texture=canvasTex(112,112,g=>{
+  const path=new Path2D(shapesOfSound[i]);
+  g.lineWidth=9;g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(255,255,255,.18)';g.stroke(path);
+  g.lineWidth=4;g.strokeStyle='white';g.stroke(path);
+ });
+ const material=new T.SpriteMaterial({map:texture,color:c.obj.material.emissive,opacity:0,transparent:true,alphaTest:.012,depthWrite:false,toneMapped:false});
+ c.glyph=new T.Sprite(material);c.glyph.visible=false;
+ c.glyph.position.copy(c.obj.position);c.glyph.position.x-=Math.sign(c.obj.position.x)*.32;c.glyph.position.y+=c.obj.scale.y*.52+.29;
+ c.glyph.scale.setScalar(.78);scene.add(c.glyph);
+}
 // --- Arrival: reaching the lounge opens a small card with where to go next.
 const arrival=document.createElement('aside');arrival.id='arrival';arrival.hidden=true;arrival.setAttribute('aria-live','polite');
 arrival.innerHTML='<p class="kicker">TOKYO / OBSERVATION LOUNGE</p><h2>You reached the lounge.</h2><p class="heard-line"></p><div class="row"><button type="button" data-again>Walk it again</button><a class="next" href="../../angel-machine.html">Next: the Angel Machine ▸</a></div><button type="button" class="x" aria-label="Close" data-close>×</button>';
-app.append(arrival);let arrived=false;
+app.append(arrival);let arrived=false,arrivalWait=0;
 function arrive(){if(arrived)return;arrived=true;const n=cues.filter(c=>c.heard).length;arrival.querySelector('.heard-line').textContent=n===3?'You heard all three notes: mint, lilac and amber. Behind the Wing B fountain, a sealed machine is listening for the same songs.':`You heard ${n} of 3 notes. Walk back through the trail slowly to hear the rest.`;arrival.hidden=false;}
 arrival.querySelector('[data-close]').onclick=()=>{arrival.hidden=true;};
-arrival.querySelector('[data-again]').onclick=()=>{arrival.hidden=true;arrived=false;app.dataset.cueCount='0';reset();};
+arrival.querySelector('[data-again]').onclick=()=>{reset();};
 let ctx,master,started=false,muted=false,auto=false,trail=false,time=0,mode="synth",popTask;
 let x=0,z=-9.1,yaw=0,pitch=-.045,tick=performance.now(),walkPhase=0;
 const keys=new Set(), touchKeys=new Set(), held=(...a)=>a.some(x=>keys.has(x)||touchKeys.has(x));
@@ -191,6 +208,7 @@ function stopCue(c){if(c.voice&&ctx){c.voice.g.gain.cancelScheduledValues(ctx.cu
 function setAuto(v){auto=v;el('auto').setAttribute('aria-pressed',v);el('auto').textContent=v?'Stop auto-walk':'Auto-walk';}
 function reset(){
  setAuto(false);clear();x=0;z=-9.1;yaw=0;pitch=-.045;trail=false;walkPhase=0;
+ arrived=false;arrivalWait=0;arrival.hidden=true;app.dataset.cueCount='0';
  cues.forEach((c,i)=>{stopCue(c);c.fired=false;c.heard=false;el('meter').children[i].classList.remove('heard');});
  app.dataset.cues='0';
 }
@@ -225,7 +243,7 @@ function audioStart(){
  if(ctx.state!=='running') ctx.resume().catch(()=>{el('mute').textContent='Enable sound';});
 }
 function sound(c){
- c.at=time;spores.boost=1;c.take=mode==="pops"?c.pop:null;c.fired=true;c.heard=true;el('meter').children[cues.indexOf(c)].classList.add('heard');
+ stopCue(c);c.at=time;spores.boost=1;c.take=mode==="pops"?c.pop:null;c.fired=true;c.heard=true;el('meter').children[cues.indexOf(c)].classList.add('heard');
  app.dataset.cues=cues.filter(n=>n.heard).length;app.dataset.cueCount=String(+(app.dataset.cueCount||0)+1);
  if(!ctx||!c.sound||ctx.state!=='running')return;
  const src=ctx.createBufferSource(),g=ctx.createGain(),pan=ctx.createPanner(),p=c.obj.position;
@@ -260,7 +278,7 @@ el('mix').onclick=async()=>{
  el('mix').setAttribute('aria-label',mode==='synth'?'Switch to public-domain pops':'Switch to original synth');
 };
 el('auto').onclick=()=>{if(!started)return;if(!auto&&-z>=34)reset();setAuto(!auto);try{if(ctx&&ctx.state!=='running')audioStart();}catch{}};
-el('reset').onclick=()=>{if(started){app.dataset.cueCount='0';reset();}};
+el('reset').onclick=()=>{if(started)reset();};
 const mapKey={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',w:'w',a:'a',s:'s',d:'d',q:'q',e:'e'};
 addEventListener('keydown',e=>{const k=mapKey[e.key.toLowerCase()];if(started&&k&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();keys.add(k);if(auto)setAuto(false);}});
 addEventListener('keyup',e=>keys.delete(mapKey[e.key.toLowerCase()]));
@@ -292,7 +310,7 @@ function frame(now){
   if(auto){
    const aim=Math.abs(x)>.10?Math.atan2(x,Math.max(1,34-y)):0;
    let look=aim;
-   if(!reduced)for(const c of cues){const cap=c.obj.position;look-=Math.sign(cap.x)*.65*Math.exp(-(((y+cap.z+.15)/1.04)**2));}
+   if(!reduced)for(const c of cues){const cap=c.obj.position;look-=Math.sign(cap.x)*.83*Math.exp(-(((y+cap.z+1.12)/1.25)**2));}
    yaw+=wrap(look-yaw)*dt*4; pitch+=(-.10-pitch)*dt*2;
    if(y<34.2){
     // Follow the center line without passing through an obstacle.
@@ -304,14 +322,27 @@ function frame(now){
    move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*step,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*step);
   }
   const yy=-z;const inTrail=yy>13&&yy<29&&Math.abs(x)<3.8,zone=yy>=29?'lounge':inTrail?'trail':'atrium';
-  if(zone==='lounge'&&yy>31.5&&!arrived&&!arrival.dataset.wait){arrival.dataset.wait='1';setTimeout(()=>{delete arrival.dataset.wait;arrive();},auto?1200:500);}
+  arrivalWait=yy>31.5&&!arrived?arrivalWait+dt:0;
+  if(arrivalWait>=(auto?1.2:.5))arrive();
   if(zone!==app.dataset.zone){app.dataset.zone=zone;el('zone').textContent=zone==='lounge'?'Tokyo Observation Lounge':zone==='trail'?'Mushroom Trail':'Atrium';}
   if(!inTrail&&trail){for(const c of cues){stopCue(c);c.fired=false;}}
   trail=inTrail;
-  if(inTrail)for(const c of cues){if(!c.fired&&Math.abs(yy+c.obj.position.z)<.43)sound(c);}
+  if(inTrail)for(const c of cues){
+   const p=c.obj.position, dz=Math.abs(z-p.z), dx=Math.abs(x-p.x);
+   // Keep the center-line walk viable, but don't trigger from the far wall.
+   if(dz>1.58||dx>4.7)c.fired=false;
+   if(!c.fired&&dz<1.1&&dx<4.0&&time-c.at>1.3)sound(c);
+  }
   for(const c of cues){
    const t=time-c.at,u=clamp(t<c.attack?t/c.attack:(c.dur-t)/(c.dur-c.attack),0,1),e=c.take?(c.take.curve[Math.floor(t*c.take.rate)]||0):.5-.5*Math.cos(pi*u);
    c.obj.material.emissiveIntensity=c.base+c.strength*e*(reduced?.40:1);c.halo.material.opacity=.12+e*(reduced?.13:.39);c.gills.material.emissiveIntensity=.55+1.2*e;
+   const voiceAge=time-c.at, glyphLife=reduced?2.5:2.15;
+   const glyphOpen=voiceAge>=0&&voiceAge<glyphLife;
+   c.glyph.visible=glyphOpen;
+   if(glyphOpen){
+    c.glyph.material.opacity=reduced?.88:Math.min(.94,voiceAge*8,(glyphLife-voiceAge)*2.4);
+    c.glyph.scale.setScalar(reduced?.78:.74+Math.min(.12,voiceAge*.3));
+   }
    const rt=(time-c.at)/1.7;if(rt>=0&&rt<1){c.ring.scale.setScalar(.3+rt*(reduced?1.2:3.4));c.ring.material.opacity=(1-rt)*(reduced?.3:.65);}else c.ring.material.opacity=0;
   }
  }
