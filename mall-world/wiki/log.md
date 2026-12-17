@@ -130,3 +130,6 @@ Ingested docs/progress.md: the trail now ends with a lounge card pointing on to 
 
 ## [2026-12-16] ingest | KT 3D face second pass
 Ingested docs/progress.md: cel shading, outline and stronger expressions for KT Live's 3D KT. Not Mall World; no wiki pages changed.
+
+## [2026-12-17] ingest | Reaper boss, Angel Machine as shrine, quest log polish
+Ingested docs/decisions.md, docs/progress.md, docs/issues.md, STATUS and CHAPTER-ONE: KT moved the boss to the car drive (a Reaper) and kept the Angel Machine as a shrine after the Mushroom Trail, with Zener-style note symbols. Updated ideas.md. questions.md item on Chapter II's title still stands (the Angel Machine still unlocks it).

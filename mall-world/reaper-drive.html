@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Chapter I's boss: on the night drive to the mall after closing, a Reaper hunts KT's borrowed car. Dodge its scythe lane to lane and drive it off with your high beams."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Chapter I's boss: on the night drive to the mall after closing, a Reaper hunts KT's borrowed car. Dodge its scythe and drive it off with your high beams."><meta property="og:title" content="The Reaper on the Drive · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/reaper-drive.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Reaper on the Drive · Mall World</title>
+<meta name="claude:search" content="Mall World Chapter I boss fight: a 3D night drive down a neon boulevard to the mall after closing. A hooded Reaper with a glowing scythe floats over the road; its sweeps light up a lane before they land, so you change lanes to dodge, then line up with it and flash your high beams. Three phases, three hearts. Leads into the Mushroom Trail and the Angel Machine.">
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI"}}</script>
+<style>
+/* VOICE: the drive from Wilshire to the mall after closing. Night, neon, a little funny until it isn't.
+   IDEA: Chapter I's boss is a Reaper that follows the borrowed car (KT, 17 Dec). It telegraphs every sweep on the road; you dodge and answer with light.
+   LOOK: same lilac night, chrome and holo glass as the Angel Machine, with a hot red for danger. */
+:root{color-scheme:dark;--bg:#0a0716;--ink:#f7f2ff;--dim:#c3b7e4;--lilac:#c2b0ff;--pink:#ff8fc8;--mint:#8affd6;--gold:#ffe9a8;--red:#ff3d6b;
+  --holo:conic-gradient(from 200deg,#ff9ad5,#a9e9ff,#c9b6ff,#8affd6,#ffe7a8,#ff9ad5);
+  --chrome:linear-gradient(180deg,#fff 0%,#f1ecff 36%,#8d85b5 50%,#fdfcff 60%,#cdbfff 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(80% 46% at 50% -8%,#3a2a6e 0%,#14082200 70%),var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Michroma,system-ui,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+a{color:var(--pink)}
+.px{font-family:DotGothic16,system-ui,sans-serif}
+.chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{position:relative;background:linear-gradient(160deg,#ffffff14,#ffffff03 45%),#110c22c4;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-radius:18px;box-shadow:0 12px 40px #0009,inset 0 1px 0 #ffffff22}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--holo);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.5;pointer-events:none}
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding-top:max(14px,env(safe-area-inset-top));font-size:14px}
+.nav a{text-decoration:none;color:var(--dim);border:1px solid #ffffff1f;border-radius:999px;padding:7px 14px;background:#ffffff08}
+.nav a:hover{color:var(--ink);border-color:#ff8fc880}
+.top{padding-block:14px 8px}
+.top h1{font-size:clamp(24px,3.6vw,40px)}
+.top p{margin:6px 0 0;color:var(--dim);font-size:15px;max-width:66ch}
+.tag{display:inline-block;font:700 12px "Inter Tight",sans-serif;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#ff6b88,#d8144a);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--dim)}
+.path b{color:var(--ink);font-weight:600}.path i{font-style:normal;opacity:.5}
+.stage{position:relative;height:clamp(460px,72vh,720px);border-radius:26px;overflow:hidden;background:#07040f;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px #ffffff1a,0 30px 80px #000c,0 0 120px #ff3d6b1a;margin-block:10px 18px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.hit::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #ff2e55;animation:fade .7s ease-out forwards}
+.stage.flash::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,#fffbe8cc,#fff0 70%);animation:fade .45s ease-out forwards}
+@keyframes fade{from{opacity:1}to{opacity:0}}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none;z-index:3}
+.boss{padding:8px 12px 10px;border-radius:14px;flex:0 1 320px}
+.boss .bn{display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--dim);white-space:nowrap}
+.boss .bn b{font:15px Michroma,sans-serif;color:var(--ink);letter-spacing:.06em}
+.hp{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+.hp i{height:8px;border-radius:6px;background:linear-gradient(180deg,#ff6b88,#d8144a);box-shadow:0 0 8px #ff3d6b88;transition:opacity .3s,transform .3s}
+.hp i.gone{opacity:.15;box-shadow:none;transform:scaleY(.5)}
+.hearts{padding:8px 12px;border-radius:14px;font-size:20px;letter-spacing:3px;color:var(--pink);white-space:nowrap}
+.hearts .lost{opacity:.2}
+.say{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:3;text-shadow:0 2px 12px #000;width:min(90%,520px)}
+.say b{display:block;font:clamp(20px,3.4vw,30px) Michroma,sans-serif}
+.say span{color:var(--dim);font-size:15px}
+.controls{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding-inline:14px;z-index:3;pointer-events:none}
+.ctl{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:0;cursor:pointer;font-size:26px;background:linear-gradient(180deg,#ffffff24,#ffffff0a);box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1px #ffffff2a,0 8px 24px #0008;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ctl:active{transform:scale(.94)}
+.beam{pointer-events:auto;position:relative;width:96px;height:96px;border-radius:50%;border:0;cursor:pointer;background:conic-gradient(var(--gold) calc(var(--c,0)*1turn),#ffffff1a 0);padding:5px;box-shadow:0 10px 30px #0009}
+.beam span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#3a2f55,#140d24);font:700 13px "Inter Tight",sans-serif;line-height:1.15;text-align:center;color:var(--dim)}
+.beam.ready span{background:radial-gradient(circle at 40% 30%,#fff7d6,#ffd36a 60%,#c78a1c);color:#3a2200}
+.beam.aim{animation:aim .6s ease-in-out infinite alternate}
+@keyframes aim{to{box-shadow:0 0 0 4px #ffe9a8,0 0 40px #ffe9a8}}
+.mid{display:flex;gap:12px;align-items:flex-end}
+.card{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#07040fa8;padding:16px}
+.card[hidden]{display:none}
+.card .in{max-width:440px;padding:22px 22px 18px;text-align:left}
+.card .kick{margin:0 0 6px;font-size:13px;color:var(--pink);letter-spacing:.06em}
+.card h3{font-size:clamp(22px,4vw,30px);margin-bottom:8px}
+.card p{color:var(--dim);margin:8px 0}
+.card ul{margin:8px 0 4px;padding-left:18px;color:var(--dim);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{min-height:48px;border-radius:999px;border:0;padding:0 20px;cursor:pointer;font-weight:700;text-decoration:none;display:inline-grid;place-items:center;color:var(--ink);background:linear-gradient(180deg,#ffffff1c,#ffffff08);box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff22}
+.btn.main{background:linear-gradient(180deg,#ffc2e2,#ff8fc8 50%,#d0559a);color:#3a0a26;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px #9a2a6a,0 10px 28px #ff8fc855}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);z-index:1}
+details.how{margin:0 auto 40px;padding:16px 18px}
+details.how summary{cursor:pointer;color:var(--dim)}
+details.how p{color:var(--dim);max-width:72ch}
+@media(max-width:560px){.boss{flex-basis:190px;padding:6px 9px 8px}.boss .bn{flex-direction:column;gap:0}.boss .bn b{font-size:13px}.hearts{font-size:17px;padding:6px 9px}.ctl{width:60px;height:60px}.beam{width:84px;height:84px}.say{top:19%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<nav class="wrap nav"><a href="./">← Mall World</a><a href="unreal/mushroom-trail/">Next: the Mushroom Trail</a><a href="angel-machine.html">Then: the Angel Machine</a></nav>
+<header class="wrap top">
+  <h1 class="chrome">The Reaper on the Drive</h1>
+  <p><span class="tag">Boss</span> KT borrows a neighbour's car to reach the mall after closing. Halfway down the boulevard, something with a scythe starts keeping pace.</p>
+  <p class="path px" aria-label="Chapter I path"><b>Chapter I</b><i>·</i><b>The drive</b><i>→</i><a href="unreal/mushroom-trail/">Mushroom Trail</a><i>→</i><a href="angel-machine.html">Angel Machine</a></p>
+</header>
+<main class="wrap">
+  <div class="stage" id="stage" aria-label="The drive. Change lanes to dodge the Reaper's scythe and flash your high beams when you're lined up with it.">
+    <div class="load" id="load">Starting the engine…</div>
+    <div class="hud" aria-hidden="true">
+      <div class="boss glass"><span class="bn"><b>THE REAPER</b> <span id="phaseL">Phase 1 of 3</span></span><div class="hp" id="hp"></div></div>
+      <div class="hearts glass" id="hearts"></div>
+    </div>
+    <div class="say" id="say" aria-live="polite"></div>
+    <div class="controls">
+      <button type="button" class="ctl" id="left" aria-label="Change lane left">◀</button>
+      <button type="button" class="beam" id="beam" aria-label="High beams"><span id="beamT">Charging</span></button>
+      <button type="button" class="ctl" id="right" aria-label="Change lane right">▶</button>
+    </div>
+    <div class="card" id="intro"><div class="in glass">
+      <p class="kick px">Boss · Chapter I · the drive to the mall</p>
+      <h3 class="chrome">Something is following the car</h3>
+      <p>The Reaper lights up a lane just before its scythe comes down it. Be somewhere else.</p>
+      <ul>
+        <li>Change lanes: ◀ ▶, arrow keys, A / D, or swipe.</li>
+        <li>When the ring is full and you're in the Reaper's lane, hit <b>High beams</b> (or Space).</li>
+        <li>Three hits of the scythe and it takes the wheel.</li>
+      </ul>
+      <div class="row"><button type="button" class="btn main" id="go">Drive</button></div>
+    </div></div>
+    <div class="card" id="end" hidden><div class="in glass">
+      <p class="kick px" id="endK"></p>
+      <h3 class="chrome" id="endH"></h3>
+      <p id="endP"></p>
+      <div class="row" id="endRow"></div>
+    </div></div>
+  </div>
+</main>
+<details class="wrap how glass"><summary>How it works</summary>
+  <p>Three lanes, one car, one Reaper. Every scythe sweep is telegraphed: the lane it will come down glows red first, and the warning gets shorter as the fight goes on. In the last phase it sweeps two lanes at once and leaves one safe.</p>
+  <p>Your high beams charge while you drive. They only hurt the Reaper if you're in its lane when you flash them; a miss costs part of the charge. Six hits drive it off. Lose all three hearts and you restart the phase you were on.</p>
+  <p>Everything here is original: the car is an invented neighbour's car with no real make, and the boulevard and mall are fictional.</p>
+</details>
+
+<script type="module">
+import * as T from 'three';
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LANES=[-2.6,0,2.6];
+const PH=[null,{tele:1.25,gap:2.7,drift:2.6,double:false},{tele:.95,gap:2.1,drift:1.6,double:false},{tele:.95,gap:2.35,drift:1.9,double:true}];
+const HPMAX=6;
+let state='intro',phase=1,hp=HPMAX,hearts=3,lane=1,carX=0,charge=0,reaperLane=1,reaperX=0,nextAtk=2,atk=null,invuln=0,phaseHp=HPMAX,speed=26,shake=0,stagger=0,time=0,beamFlash=0;
+const chargeRate=()=>phase===3?1/4.2:1/3.6;
+
+/* ---------- audio: synthesised, nothing loaded ---------- */
+let ac=null,eng=null;
+function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=48;f.type='lowpass';f.frequency.value=220;g.gain.value=.035;o.connect(f).connect(g).connect(ac.destination);o.start();eng={o,g}}ac.resume()}catch(e){ac=null}}
+function tone(fr,t,len=.5,v=.1,type='sine',to=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05)}
+function noise(t,len=.3,v=.2,hp=600){if(!ac)return;const n=Math.floor(ac.sampleRate*len),bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bf;f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.connect(f).connect(g).connect(ac.destination);s.start(t)}
+
+/* ---------- scene ---------- */
+const stage=$('#stage');
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputColorSpace=T.SRGBColorSpace;stage.prepend(renderer.domElement);
+const scene=new T.Scene();scene.fog=new T.Fog(0x1a0f33,18,120);
+const camera=new T.PerspectiveCamera(58,1,.1,400);
+const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+
+// sky: gradient dome, a big pale moon, stars
+scene.add(new T.Mesh(new T.SphereGeometry(300,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec3 vp;void main(){float y=vp.y;vec3 c=mix(vec3(.42,.17,.42),vec3(.13,.07,.3),smoothstep(0.,.18,y));c=mix(c,vec3(.03,.02,.08),smoothstep(.18,.6,y));gl_FragColor=vec4(c,1.);}'})));
+const moon=new T.Mesh(new T.CircleGeometry(9,48),new T.MeshBasicMaterial({color:new T.Color(1.4,1.25,1.5),fog:false}));moon.position.set(-70,60,-220);scene.add(moon);
+{const n=RM?150:400,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI-Math.PI/2-Math.PI/2,e=.12+Math.random()*.9;p.set([Math.cos(a)*Math.cos(e)*280,Math.sin(e)*280,Math.sin(a)*Math.cos(e)*280],i*3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));scene.add(new T.Points(g,new T.PointsMaterial({size:1.2,color:0xffffff,fog:false,transparent:true,opacity:.8})))}
+// the mall on the horizon: a lit dome and a sign that just says MALL, original
+const mallTex=canvasTex(1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#ff8fc833');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='#120a22';g.beginPath();g.moveTo(0,h);g.lineTo(0,190);g.lineTo(220,190);g.lineTo(220,150);g.lineTo(360,150);g.ellipse(512,150,150,95,0,Math.PI,0);g.lineTo(800,150);g.lineTo(800,175);g.lineTo(1024,175);g.lineTo(1024,h);g.fill();
+  g.fillStyle='#ffe9a8';for(let i=0;i<70;i++){const x=20+Math.random()*980,y=160+Math.random()*80;if(Math.random()<.6)g.fillRect(x,y,6,4)}
+  g.font='bold 54px sans-serif';g.textAlign='center';g.shadowColor='#ff8fc8';g.shadowBlur=24;g.fillStyle='#ffd6ee';g.fillText('M A L L',512,118);g.shadowBlur=0;g.strokeStyle='#8affd6';g.lineWidth=3;g.beginPath();g.ellipse(512,150,150,95,0,Math.PI,0);g.stroke()});
+const mall=new T.Mesh(new T.PlaneGeometry(220,55),new T.MeshBasicMaterial({map:mallTex,transparent:true,fog:false,depthWrite:false}));mall.position.set(0,20,-230);scene.add(mall);
+
+// the boulevard: wet asphalt, lane dashes, scrolling
+const roadTex=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#1b1626';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+  g.fillStyle='#f1e9c9';for(const x of [w*.333,w*.667])for(let y=0;y<h;y+=128)g.fillRect(x-3,y,6,64);g.fillStyle='#ffd36a';g.fillRect(6,0,6,h);g.fillRect(w-12,0,6,h)});
+roadTex.wrapS=roadTex.wrapT=T.RepeatWrapping;roadTex.repeat.set(1,10);
+const road=new T.Mesh(new T.PlaneGeometry(8.6,240),new T.MeshStandardMaterial({map:roadTex,roughness:.5,metalness:.2}));road.rotation.x=-Math.PI/2;road.position.z=-100;scene.add(road);
+const ground=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({color:0x0d0818,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.02,-120);scene.add(ground);
+scene.add(new T.HemisphereLight(0x9a88e8,0x150c22,.7));
+const moonL=new T.DirectionalLight(0xd8ccff,.6);moonL.position.set(20,40,-60);scene.add(moonL);
+
+// streetlights and palms that rush past
+const props=[];const poleM=new T.MeshStandardMaterial({color:0x2a2436,metalness:.7,roughness:.4});
+const lampM=new T.MeshBasicMaterial({color:new T.Color(2.4,1.7,1.1)}),poolM=new T.MeshBasicMaterial({color:0xffc58a,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending});
+const trunkM=new T.MeshStandardMaterial({color:0x1a1226,roughness:.9}),frondM=new T.MeshStandardMaterial({color:0x140d20,roughness:.9,side:T.DoubleSide});
+for(let k=0;k<12;k++)for(const side of [-1,1]){const g=new T.Group();
+  if(k%2===0){const pole=new T.Mesh(new T.CylinderGeometry(.08,.1,6,8),poleM);pole.position.y=3;g.add(pole);const arm=new T.Mesh(new T.BoxGeometry(1.6,.08,.08),poleM);arm.position.set(-side*.75,6,0);g.add(arm);
+    const lamp=new T.Mesh(new T.BoxGeometry(.5,.12,.22),lampM);lamp.position.set(-side*1.45,5.92,0);g.add(lamp);const pool=new T.Mesh(new T.CircleGeometry(2.4,24),poolM);pool.rotation.x=-Math.PI/2;pool.position.set(-side*2,.02,0);g.add(pool);g.position.x=side*5.6}
+  else{const h=8+Math.random()*3,tr=new T.Mesh(new T.CylinderGeometry(.14,.24,h,8),trunkM);tr.position.y=h/2;tr.rotation.z=side*.06;g.add(tr);
+    for(let f=0;f<7;f++){const fr=new T.Mesh(new T.ConeGeometry(.35,3,4,1,true),frondM);fr.position.y=h;fr.rotation.set(Math.PI/2.3,f/7*6.28,0,'YXZ');fr.translateY(1.3);g.add(fr)}g.position.x=side*(8+Math.random()*3)}
+  g.position.z=-k*14;scene.add(g);props.push(g)}
+
+// KT's borrowed car: invented, no make or badge. Pearl lilac paint, a red light bar.
+const car=new T.Group();scene.add(car);
+const paint=new T.MeshPhysicalMaterial({color:0xcbb8f2,metalness:.6,roughness:.25,clearcoat:1,clearcoatRoughness:.08,iridescence:.4});
+const glassM=new T.MeshPhysicalMaterial({color:0x10142a,metalness:.2,roughness:.05,clearcoat:1});
+const body=new T.Mesh(new T.BoxGeometry(1.9,.55,4),paint);body.position.y=.55;car.add(body);
+const cab=new T.Mesh(new T.BoxGeometry(1.5,.5,2),glassM);cab.position.set(0,1.05,.2);car.add(cab);
+const roof=new T.Mesh(new T.BoxGeometry(1.42,.06,1.5),paint);roof.position.set(0,1.32,.25);car.add(roof);
+const tail=new T.Mesh(new T.BoxGeometry(1.7,.1,.04),new T.MeshBasicMaterial({color:new T.Color(3,.25,.45)}));tail.position.set(0,.72,2.01);car.add(tail);
+for(const [x,z] of [[-.92,-1.3],[.92,-1.3],[-.92,1.3],[.92,1.3]]){const w=new T.Mesh(new T.CylinderGeometry(.34,.34,.24,20),new T.MeshStandardMaterial({color:0x111018,roughness:.6}));w.rotation.z=Math.PI/2;w.position.set(x,.34,z);car.add(w)}
+const head=new T.SpotLight(0xfff3d8,30,40,.42,.5,1.2);head.position.set(0,.8,-1.9);head.target.position.set(0,0,-18);car.add(head,head.target);
+const beamGeo=new T.ConeGeometry(2.2,22,24,1,true);beamGeo.translate(0,-11,0);beamGeo.rotateX(Math.PI/2);
+const beamCone=new T.Mesh(beamGeo,new T.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.05,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));beamCone.position.set(0,.8,-2);car.add(beamCone);
+
+// the Reaper: hooded, tattered, two red eyes, a scythe with a glowing edge
+const reaper=new T.Group();scene.add(reaper);
+const cloakM=new T.MeshStandardMaterial({color:0x1a1024,roughness:.7,emissive:0x4a1a5e,emissiveIntensity:.8,side:T.DoubleSide});
+const cloak=new T.Mesh(new T.ConeGeometry(1.25,3.4,24,6,true),cloakM);cloak.position.y=-.2;reaper.add(cloak);
+const hood=new T.Mesh(new T.SphereGeometry(.62,24,16,0,Math.PI*2,0,Math.PI*.62),cloakM);hood.position.y=1.55;hood.rotation.x=-.25;reaper.add(hood);
+const face=new T.Mesh(new T.CircleGeometry(.42,24),new T.MeshBasicMaterial({color:0x000000}));face.position.set(0,1.35,.42);reaper.add(face);
+const eyeM=new T.MeshBasicMaterial({color:new T.Color(4,.4,.7)});for(const x of [-.15,.15]){const e=new T.Mesh(new T.SphereGeometry(.06,12,8),eyeM);e.position.set(x,1.42,.47);reaper.add(e)}
+const tatters=[];for(let k=0;k<12;k++){const a=k/12*6.28,s=new T.Mesh(new T.PlaneGeometry(.35,1.4,1,4),cloakM);s.position.set(Math.sin(a)*1.1,-2.3,Math.cos(a)*1.1);s.rotation.y=a;reaper.add(s);tatters.push(s)}
+const scythe=new T.Group();scythe.position.set(1.15,.4,.2);reaper.add(scythe);
+const staff=new T.Mesh(new T.CylinderGeometry(.045,.05,3.6,8),new T.MeshStandardMaterial({color:0x2b2030,roughness:.6}));scythe.add(staff);
+const bladeM=new T.MeshBasicMaterial({color:new T.Color(2.2,1.6,2.6)});
+const blade=new T.Mesh(new T.TorusGeometry(.95,.07,6,40,Math.PI*.75),bladeM);blade.position.set(-.95,1.75,0);blade.rotation.z=.15;scythe.add(blade);
+scythe.rotation.z=-.25;
+const rLight=new T.PointLight(0xff3d6b,6,9,2);rLight.position.set(0,1.4,1);reaper.add(rLight);
+const wisps=(()=>{const n=RM?10:40,p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([(Math.random()-.5)*4,(Math.random()-.5)*4,(Math.random()-.5)*2],i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+  const pts=new T.Points(g,new T.PointsMaterial({size:.12,color:new T.Color(2,.6,2.2),transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));reaper.add(pts);return pts})();
+reaper.position.set(0,3.6,-12);reaper.scale.setScalar(1.45);
+const rim=new T.Mesh(new T.CircleGeometry(2.4,40),new T.MeshBasicMaterial({color:new T.Color(1.6,.25,.6),transparent:true,opacity:.28,depthWrite:false,blending:T.AdditiveBlending}));rim.position.set(0,.6,-.9);reaper.add(rim);
+const fill=new T.PointLight(0xc2b0ff,10,9,2);fill.position.set(0,3.2,3.2);scene.add(fill);
+
+// lane warnings and the sweep itself
+const warnM=LANES.map(()=>new T.MeshBasicMaterial({color:0xff2e55,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));
+const warns=LANES.map((x,i)=>{const m=new T.Mesh(new T.PlaneGeometry(2.5,34),warnM[i]);m.rotation.x=-Math.PI/2;m.position.set(x,.03,-9);scene.add(m);return m});
+const sweepM=new T.MeshBasicMaterial({color:new T.Color(3,.5,.9),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
+const sweeps=[0,1].map(()=>{const m=new T.Mesh(new T.TorusGeometry(1.3,.1,8,40,Math.PI),sweepM.clone());m.visible=false;scene.add(m);return m});
+const bursts=[];
+function burst(pos,col,n=40){if(RM)n=12;const P=new Float32Array(n*3),v=[];for(let k=0;k<n;k++){P.set([pos.x,pos.y,pos.z],k*3);v.push([(Math.random()-.5)*6,Math.random()*5,(Math.random()-.5)*6])}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));const pts=new T.Points(g,new T.PointsMaterial({size:.22,color:new T.Color(col).multiplyScalar(2),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));scene.add(pts);bursts.push({pts,v,t0:performance.now()})}
+
+/* ---------- HUD ---------- */
+function hud(){$('#hp').innerHTML=Array.from({length:HPMAX},(_,i)=>`<i class="${i<hp?'':'gone'}"></i>`).join('');
+  $('#hearts').innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<hearts?'':'lost'}">♥</span>`).join('');$('#phaseL').textContent=state==='won'?'driven off':`Phase ${phase} of 3`}
+let sayT=0;function say(h,p='',ms=2200){$('#say').innerHTML=`<b class="chrome">${h}</b>${p?`<span>${p}</span>`:''}`;sayT=performance.now()+ms}
+function beamUi(){const b=$('#beam'),ready=charge>=1;b.style.setProperty('--c',Math.min(1,charge).toFixed(3));b.classList.toggle('ready',ready);b.classList.toggle('aim',ready&&lane===reaperLane&&state==='play');
+  $('#beamT').textContent=ready?(lane===reaperLane?'High beams!':'Line up'):'Charging'}
+
+/* ---------- rules ---------- */
+function move(d){if(state!=='play')return;audio();const n=Math.max(0,Math.min(2,lane+d));if(n!==lane){lane=n;if(ac)tone(220+lane*60,ac.currentTime,.12,.05,'triangle')}}
+function fire(){if(state!=='play'||charge<1)return;audio();beamFlash=1;stage.classList.remove('flash');void stage.offsetWidth;stage.classList.add('flash');
+  const t=ac?ac.currentTime:0;
+  if(lane===reaperLane){charge=0;hp--;stagger=1;if(ac){[784,988,1175].forEach((f,j)=>tone(f,t+j*.04,.6,.08));noise(t,.25,.15,2000)}reaper.getWorldPosition(tmp);burst(tmp,0xffe9a8,50);
+    if(hp<=0)return win();
+    const np=hp<=2?3:hp<=4?2:1;if(np!==phase){phase=np;phaseHp=hp;nextAtk=1.6;say(`Phase ${phase} of 3`,phase===2?'It’s faster now. The warnings get shorter.':'Two lanes at once. Find the safe one.',2600);if(ac)[196,185,175].forEach((f,j)=>tone(f,t+.3+j*.16,1,.1,'triangle'))}
+    else say('Hit!',`${hp} to go`,900)}
+  else{charge=.4;if(ac)tone(330,t,.25,.05,'square',160);say('Missed','Get in its lane first',1100)}
+  hud()}
+function startAttack(){const P=PH[phase];let ls;if(P.double){const safe=Math.floor(Math.random()*3);ls=[0,1,2].filter(i=>i!==safe)}else ls=[Math.random()<.55?lane:Math.floor(Math.random()*3)];
+  atk={lanes:ls,t:0,tele:P.tele,hit:false};if(ac)tone(880,ac.currentTime,P.tele,.04,'sine',440)}
+function hurt(){if(invuln>0)return;hearts--;invuln=1.1;shake=1;stage.classList.remove('hit');void stage.offsetWidth;stage.classList.add('hit');if(ac){noise(ac.currentTime,.4,.3,300);tone(110,ac.currentTime,.5,.12,'sawtooth',55)}
+  hud();if(hearts<=0)lose();else say('The scythe caught the car',`${hearts} heart${hearts>1?'s':''} left`,1400)}
+function lose(){state='lost';atk=null;end('Chapter I · the drive','The Reaper took the wheel',`You made it to phase ${phase}. Try again from there: its health stays where you left it.`,[['Try again','main',()=>{hearts=3;hp=phaseHp;begin()}],['Start over','',()=>{reset();begin()}]])}
+function win(){state='won';atk=null;hud();reaper.getWorldPosition(tmp);burst(tmp,0xc2b0ff,120);burst(tmp,0xffe9a8,80);
+  try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperBoss='defeated';pr.reaperAt=pr.reaperAt||new Date().toISOString();localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
+  if(ac){const t=ac.currentTime;[[523.25,659.25,783.99],[587.33,739.99,880],[659.25,830.6,987.8]].forEach((ch,j)=>ch.forEach(f=>tone(f,t+.4+j*.4,2,.06)))}
+  setTimeout(()=>end('Boss defeated · Chapter I','The Reaper scatters into moths',`The road to the mall is clear. ${hearts===3?'Not a scratch on the car.':hearts===2?'One dent the neighbour will notice.':'The neighbour is going to have questions.'} The mushrooms are glowing on the right.`,[['Next: the Mushroom Trail','main','unreal/mushroom-trail/'],['Drive again','',()=>{reset();begin()}]]),1400)}
+function end(k,h,p,btns){$('#endK').textContent=k;$('#endH').textContent=h;$('#endP').textContent=p;const row=$('#endRow');row.innerHTML='';
+  for(const [label,cls,act] of btns){const el=typeof act==='string'?Object.assign(document.createElement('a'),{href:act}):Object.assign(document.createElement('button'),{type:'button',onclick:act});el.className='btn '+cls;el.textContent=label;row.append(el)}
+  $('#end').hidden=false;row.firstChild.focus({preventScroll:true})}
+function reset(){phase=1;hp=HPMAX;phaseHp=HPMAX;hearts=3;charge=0;lane=1}
+function begin(){$('#end').hidden=true;$('#intro').hidden=true;audio();state='play';atk=null;invuln=0;nextAtk=1.8;phase=hp<=2?3:hp<=4?2:1;charge=Math.max(charge,.3);hud();say(phase===1?'Phase 1 of 3':`Phase ${phase} of 3`,phase===1?'Watch the road. Red means move.':'Back on the road.',2200)}
+$('#go').onclick=begin;
+$('#left').onclick=()=>move(-1);$('#right').onclick=()=>move(1);$('#beam').onclick=fire;
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){move(-1);e.preventDefault()}else if(k==='arrowright'||k==='d'){move(1);e.preventDefault()}else if(k===' '||k==='arrowup'||k==='w'){if(state==='play'){fire();e.preventDefault()}}});
+let sw=null;stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;sw={x:e.clientX,y:e.clientY,t:performance.now()}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x;const r=stage.getBoundingClientRect();if(Math.abs(dx)>30)move(Math.sign(dx));else if(performance.now()-sw.t<350)move(e.clientX-r.left<r.width/2?-1:1);sw=null});
+const tmp=new T.Vector3();
+
+/* ---------- loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const narrow=w/h<.8;camera.fov=narrow?72:58;camera.position.set(0,narrow?4.4:3.6,narrow?9.6:8.4);camera.lookAt(0,1.6,-12);camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();$('#load').remove();hud();beamUi();
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+  const sp=state==='play'||state==='intro'?speed:state==='won'?speed*.6:speed*.15;
+  roadTex.offset.y+=sp*dt/24;for(const g of props){g.position.z+=sp*dt;if(g.position.z>12)g.position.z-=168}
+  carX+=(LANES[lane]-carX)*Math.min(1,dt*(RM?30:9));car.position.x=carX;car.rotation.z=(carX-LANES[lane])*.05;car.rotation.y=(carX-LANES[lane])*.04;car.position.y=RM?0:Math.sin(time*18)*.012;
+  if(eng&&ac)eng.o.frequency.setTargetAtTime(state==='play'?52+Math.sin(time*.7)*3:40,ac.currentTime,.3);
+  // the Reaper drifts between lanes, sways, flutters
+  if(state==='play'){if((time%PH[phase].drift)<dt&&!atk)reaperLane=Math.random()<.45?lane:Math.floor(Math.random()*3)}
+  reaperX+=(LANES[reaperLane]-reaperX)*Math.min(1,dt*2.2);stagger=Math.max(0,stagger-dt*1.6);
+  reaper.position.set(reaperX,3.6+(RM?0:Math.sin(time*1.6)*.25),-12-stagger*6);rim.material.opacity=.22+(RM?0:Math.sin(time*3)*.06)+stagger*.5;reaper.rotation.y=(RM?0:Math.sin(time*.9)*.25);reaper.visible=state!=='won';
+  cloakM.emissiveIntensity=.8+stagger*2;if(!RM){for(const [k,s] of tatters.entries())s.rotation.x=Math.sin(time*6+k)*.35;wisps.rotation.y+=dt*.8}
+  scythe.rotation.z=-.25+(atk&&atk.t<atk.tele?-.6*(atk.t/atk.tele):0);
+  // charge, attacks
+  if(state==='play'){charge=Math.min(1,charge+dt*chargeRate());invuln=Math.max(0,invuln-dt);
+    if(!atk){nextAtk-=dt;if(nextAtk<=0)startAttack()}
+    else{atk.t+=dt;const k=atk.t/atk.tele;
+      for(let i=0;i<3;i++)warnM[i].opacity=atk.lanes.includes(i)&&k<1?(.12+.22*k)*(.75+.25*Math.sin(time*30)):0;
+      if(k>=1){const s=(atk.t-atk.tele)/.45;atk.lanes.forEach((l,j)=>{const m=sweeps[j];m.visible=true;m.position.set(LANES[l],1.1,-11+s*19);m.rotation.set(0,0,Math.PI+s*.6);m.material.opacity=Math.max(0,1-s*.6)});
+        if(!atk.hit&&s>=.62){atk.hit=true;if(atk.lanes.includes(lane))hurt();else if(ac)noise(ac.currentTime,.2,.06,3000)}
+        if(s>=1){sweeps.forEach(m=>m.visible=false);atk=null;nextAtk=PH[phase].gap*(.85+Math.random()*.3)}}}}
+  else{warnM.forEach(m=>m.opacity=0);sweeps.forEach(m=>m.visible=false)}
+  beamFlash=Math.max(0,beamFlash-dt*2.5);beamCone.material.opacity=.05+beamFlash*.5;beamCone.scale.set(1+beamFlash*.6,1+beamFlash*.6,1+beamFlash*1.5);head.intensity=30+beamFlash*260;
+  // camera follow and shake
+  shake=Math.max(0,shake-dt*2.2);if(!RM&&shake){camera.position.x=(Math.random()-.5)*.25*shake+carX*.25}else camera.position.x+=(carX*.25-camera.position.x)*.1;
+  for(let i=bursts.length-1;i>=0;i--){const B=bursts[i],k=(now-B.t0)/1400;if(k>1){scene.remove(B.pts);B.pts.geometry.dispose();bursts.splice(i,1);continue}const a=B.pts.geometry.attributes.position;for(let j=0;j<B.v.length;j++){B.v[j][1]-=dt*3;a.setXYZ(j,a.getX(j)+B.v[j][0]*dt,a.getY(j)+B.v[j][1]*dt,a.getZ(j)+B.v[j][2]*dt+sp*dt*.3)}a.needsUpdate=true;B.pts.material.opacity=1-k}
+  if(sayT&&now>sayT){$('#say').innerHTML='';sayT=0}
+  beamUi();renderer.render(scene,camera)}
+requestAnimationFrame(frame);
+if(new URLSearchParams(location.search).has('test'))window.__scene=scene,window.__reaper=Object.assign(()=>({state,phase,hp,hearts,lane,reaperLane,charge:+charge.toFixed(2),atk:atk?{lanes:atk.lanes,t:+atk.t.toFixed(2)}:null}),{charge:()=>{charge=1},align:()=>{reaperLane=lane},calm:()=>{nextAtk=99;atk=null},begin,fire,move});
+</script>
+</body>
+</html>
