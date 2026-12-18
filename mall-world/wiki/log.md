@@ -186,3 +186,6 @@ Ingested docs/decisions.md, progress.md, issues.md and STATUS: the Reaper is a r
 
 ## [2026-12-18] ingest | teeth buy upgrades, the Summoners
 Ingested docs/decisions.md, progress.md and STATUS: Night Repair and one-tooth capsules; the Summoners are Chapter II's villains. Updated ideas.md and questions.md.
+
+## [2026-12-18] ingest | the real sky leaks into the mall
+Ingested docs/decisions.md: KT said yes to keeping the real-weather idea for after Chapter I. Updated ideas.md.

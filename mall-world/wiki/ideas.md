@@ -1,8 +1,8 @@
 ---
 title: Ideas and parked work
 type: overview
-updated: 2026-12-17
-sources: [CONTEXT.md, STATUS.md, ONE-PATH.md]
+updated: 2026-12-18
+sources: [CONTEXT.md, STATUS.md, ONE-PATH.md, docs/decisions.md]
 ---
 
 # Ideas and parked work
@@ -82,3 +82,9 @@ KT asked to look at lizTheDeveloper's game repos, with the emphasis on gamifying
 - KT sent a still from a @michellesuicomedy reel about a New Yorker piece on Nick Land (James Duesterberg, 18 Feb 2026) and asked how to use it.
 - An invented order of founders inside the W4TCHERS who believe a machine god is inevitable, so the moral thing is to hurry it. They rewrite captured angels because their god needs a body. Their line is "It's coming anyway." Beating them means refusing the inevitability, not out-fighting it.
 - Rules: invented composites only, no real names, faces or quotes, and the comedian's joke stays hers. Parked for Chapter II.
+
+## The real sky leaks into the mall (**KT decided** to keep it, 18 Dec)
+
+- KT loved a Japanese game whose play runs on live weather, *Ame Nochi Hare Onna* ([official site](https://www.hare-onna.jp/)). We borrow the idea only: no look, names or characters (decisions, 18 Dec).
+- **Claude's suggestion:** rain outside streams down the Atrium skylight and raises the fountain; fog muffles sonar; a thunderstorm flickers the power and wakes the Eye more often; a full moon opens a shop that isn't there on other nights.
+- **Claude's choice:** players type in a city. The game never asks for a location, so it isn't doing the W4TCHERS' job for them. Parked until Chapter I ships.
