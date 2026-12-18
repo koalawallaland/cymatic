@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-18 · The Balcony: played headless only, so sound, tap feel and frame rate need KT's iPhone. The panels on the rail can't be seen from inside the 3D condo because its window is solid. Crop times, the 40-day mark and every line of text are guesses or placeholders.
 - 2026-12-18 · Cymatic Field: checked headless only. Tone level, drag feel on the rim and singing into a real iPhone microphone need KT.
 - 2026-12-18 · `tests/reaper_chase.py` can time out in Act I at desktop size on a slow headless machine (it did on main before the new Reaper too), which fails every later check. Phone size passes; started from Act II, desktop does too.
 - 2026-12-18 · Reaper and found teeth: checked headless only, not on KT's phone. New words are Claude's placeholders for Astra. The patrol drone only appears with every control showing, so in the quiet view the Reaper's job is cameras. Upgrade prices and how fast new teeth turn up (one every 2.5 minutes, three at most) are guesses until KT plays. The REAL card's figures are from 2025 and 2026 sources and will age.

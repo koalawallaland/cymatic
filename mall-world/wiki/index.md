@@ -35,6 +35,7 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 - [Sound and music](systems/sound-and-music.md): music as the key, the 110/220/330 tones, the path's sound layers, the soundtrack rules.
 - [Stencils and cameras](systems/stencils-and-cameras.md): spray tags, blinding cameras, stencils, paints, your own photo.
 - [Drones, salvage and power](systems/drones-and-salvage.md): Eyes Above, the bench, power from the car, the draft Dew Engine and mycelium.
+- [The Balcony](systems/balcony.md): the condo garden game: sun, battery, water from air, nine crops, eight neighbors.
 - [Everyday actions and the screen](systems/everyday-actions.md): jump, sit, step-by-step chores, the desk, the quiet frame, the quest journal.
 
 ## Making it
