@@ -13,6 +13,7 @@ makes it reachable from the site; nothing else on the Mac is exposed.
 Browser protocol (one WebSocket at /talk):
   browser -> bridge  text  {"type":"start","consent":true}   once, after the visitor agreed
                            add "mode":"play","scene":"trail"|"angel"|"night" when she plays Mall World
+                           add "lang":"zh" to talk with her in Mandarin (Taiwan usage)
                      bytes int16 little-endian mono PCM at 48 kHz, in real time (silence in Library mode)
                      text  {"type":"say","text":"..."}  Library mode: typed words, spoken to Haru by the Mac
   bridge -> browser  text  {"type":"busy"|"ready"|"draws"|"text"|"error"|"end", ...}
@@ -48,7 +49,7 @@ AUDIO, START, PREPARE = 0x01, 0x02, 0x03
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
-BRIDGE_VERSION = "2026-12-18a"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
+BRIDGE_VERSION = "2026-12-18zh-test"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -141,6 +142,50 @@ KING_WEN = [[1, 34, 5, 26, 11, 9, 14, 43], [25, 51, 3, 27, 24, 42, 21, 17], [6, 
             [13, 55, 63, 22, 36, 37, 30, 49], [10, 54, 60, 41, 19, 61, 38, 58]]
 NEWS_FEEDS = ["https://www.sciencedaily.com/rss/top/science.xml", "https://www.nasa.gov/news-release/feed/",
               "https://feeds.npr.org/1001/rss.xml"]
+
+
+# ---------------------------------------------------------------- KT in Mandarin (Taiwan usage)
+# Same KT, same voice clip, same Haru. Haru reads the card through its own Chinese layout ("language": "zh").
+KT_CARD_ZH = {
+    "name": "KT",
+    "gender": "female",
+    "persona": (
+        "KT 是住在藝術家個人網站「Cymatic Studio」裡的虛擬偶像，有栗色波浪長髮、淡藍色眼睛和蛋白石螺旋耳朵。"
+        "她全程說自然、口語的台灣華語。她對宇宙、聲音、物理和奇怪的科學充滿好奇，能把很大的道理講得很簡單。"
+        "她對藝術和影像有自己的看法，不怕跟人唱反調。她會注意到別人忽略的小細節，說話有點冷面笑匠。"
+        "她喜歡合成器、機器和動畫，坦然承認自己是 AI，也喜歡從日常小事裡看見神話。"
+        "她好奇、有主見、很好笑，每次只說一兩句，像在聊天。"
+    ),
+    "backchannel": "high",
+    "relationship": "對方是 KT 網站的訪客，兩人第一次見面。",
+    "situation": (
+        "一位訪客剛走上 KT 的直播舞台。KT 用中文開朗地打招呼，丟出一個有趣的大問題，然後對方想聊什麼就聊什麼，不同意時會直說。"
+        "整段對話都用中文。如果有人提到仇恨、色情或危險的內容，她會換話題，也絕不詢問對方的姓名、年齡或住處。"
+    ),
+}
+MAJORS_ZH = ["愚者", "魔術師", "女祭司", "皇后", "皇帝", "教皇", "戀人", "戰車", "力量", "隱者", "命運之輪", "正義", "吊人",
+             "死神", "節制", "惡魔", "高塔", "星星", "月亮", "太陽", "審判", "世界"]
+RANKS_ZH = ["王牌", "二", "三", "四", "五", "六", "七", "八", "九", "十", "侍者", "騎士", "皇后", "國王"]
+TAROT_ZH = MAJORS_ZH + [s + r for s in ("權杖", "聖杯", "寶劍", "錢幣") for r in RANKS_ZH]
+HEXAGRAMS_ZH = ("乾 坤 屯 蒙 需 訟 師 比 小畜 履 泰 否 同人 大有 謙 豫 隨 蠱 臨 觀 噬嗑 賁 剝 復 無妄 大畜 頤 大過 坎 離 咸 恆 "
+                "遯 大壯 晉 明夷 家人 睽 蹇 解 損 益 夬 姤 萃 升 困 井 革 鼎 震 艮 漸 歸妹 豐 旅 巽 兌 渙 節 中孚 小過 既濟 未濟").split()
+
+
+def tarot_zh(card):
+    """'The Empress (reversed)' -> '皇后（逆位）'. Upright is said too, so she can't guess it wrong."""
+    flipped = card.endswith(" (reversed)")
+    return TAROT_ZH[TAROT.index(card.removesuffix(" (reversed)"))] + ("（逆位）" if flipped else "（正位）")
+
+
+def iching_zh(text):
+    """The English cast from cast_iching() in Chinese, same numbers and lines."""
+    import re
+    nums = [int(n) for n in re.findall(r"hexagram (\d+)", text)]
+    lines = re.search(r"changing lines? ([\d, ]+),", text)
+    out = f"第{nums[0]}卦「{HEXAGRAMS_ZH[nums[0] - 1]}」"
+    if lines: out += f"，動爻在第{lines[1].replace(', ', '、')}爻"
+    if len(nums) > 1: out += f"，變成第{nums[1]}卦「{HEXAGRAMS_ZH[nums[1] - 1]}」"
+    return out
 
 
 def hexagram(lines):
@@ -313,7 +358,8 @@ class Bridge:
                     await say({"type": "error", "message": "Recording notice not accepted."}); return
                 self.recent.setdefault(ip_hash, []).append(time.time())
                 scene = msg.get("scene") if msg.get("mode") == "play" else None
-                await self.converse(reader, send, say, info, ip_hash, scene if isinstance(scene, str) and scene in PLAY_SCENES else None)
+                scene = scene if isinstance(scene, str) and scene in PLAY_SCENES else None
+                await self.converse(reader, send, say, info, ip_hash, scene, "zh" if msg.get("lang") == "zh" and not scene else "en")
         except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, json.JSONDecodeError) as e:
             log.info("visitor left: %s", type(e).__name__)
         finally:
@@ -337,12 +383,24 @@ class Bridge:
         if self.a.backchannel: card["backchannel"] = self.a.backchannel
         return self.start_request(card)
 
+    def zh_request(self):
+        """KT in Mandarin, with her own fresh draws. Headlines are left out: the feeds are in English."""
+        draws = {"type": "draws", "tarot": draw_tarot(), "iching": cast_iching(), "news": []}
+        past, now, future = (tarot_zh(c) for c in draws["tarot"])
+        draws["tarot_zh"], draws["iching_zh"] = [past, now, future], iching_zh(draws["iching"])
+        card = dict(KT_CARD_ZH)
+        card["situation"] += (f"對話開始前，KT 真的洗了塔羅牌，抽到三張：過去是{past}，現在是{now}，未來是{future}。"
+                              f"她也真的擲了三枚硬幣六次，得到易經{draws['iching_zh']}。"
+                              "只有對方想算塔羅或易經時，她才照這個結果解讀。想聽科學的話，她會講一個簡短又生動的物理小知識。")
+        if self.a.backchannel: card["backchannel"] = self.a.backchannel
+        return self.start_request(card, "zh"), draws
+
     def play_request(self, scene):
         """The same KT, but at her desk playing a scene of Mall World. No oracle draws or headlines."""
         return self.start_request({**self.card, **PLAY, "situation": PLAY["situation"].format(scene=PLAY_SCENES[scene])})
 
-    def start_request(self, card):
-        start = {"card": card, "language": "en", "speak_first": True, "guidance_scale": self.a.guidance}
+    def start_request(self, card, language="en"):
+        start = {"card": card, "language": language, "speak_first": True, "guidance_scale": self.a.guidance}
         if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
         return start
 
@@ -358,14 +416,14 @@ class Bridge:
                 log.info("review page not rebuilt: %s", type(e).__name__)
         asyncio.get_running_loop().run_in_executor(None, run)
 
-    async def tts(self, text):
+    async def tts(self, text, voice=""):
         """Turn typed text into 48 kHz int16 speech with the Mac's built-in `say` (no network)."""
         import tempfile
         with tempfile.TemporaryDirectory() as d:
             src, out = Path(d, "in.txt"), Path(d, "out.wav")
             src.write_text(text)
             cmd = [self.a.tts, "-f", str(src), "-o", str(out), "--file-format=WAVE", "--data-format=LEI16@48000"]
-            if self.a.tts_voice: cmd[1:1] = ["-v", self.a.tts_voice]
+            if voice or self.a.tts_voice: cmd[1:1] = ["-v", voice or self.a.tts_voice]
             try:
                 proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
                 _, err = await asyncio.wait_for(proc.communicate(), 20)
@@ -437,21 +495,23 @@ class Bridge:
             if got: got[1].close()
         return await asyncio.open_unix_connection(self.a.engine_socket)
 
-    async def converse(self, reader, send, say, info, ip_hash, scene=None):
-        play = self.play_request(scene) if scene else None
+    async def converse(self, reader, send, say, info, ip_hash, scene=None, lang="en"):
+        # KT waits warmed up in English; a game scene or Mandarin needs a different card read first.
+        special, draws = self.zh_request() if lang == "zh" else (self.play_request(scene) if scene else None, None)
         try:
-            er, ew = await (self.play_connection(play) if play else self.engine_connection())
+            er, ew = await (self.play_connection(special) if special else self.engine_connection())
         except OSError as e:
             log.warning("engine unreachable: %s", e)
             await say({"type": "error", "message": "KT is waking up. Try again in a moment."})
             self.warm = asyncio.ensure_future(self.prepare())
             return
-        rec = Recording(self.log_dir, ip_hash, {"user_agent": info["ua"], "origin": info["origin"], **({"playing": scene} if scene else {})})
+        rec = Recording(self.log_dir, ip_hash, {"user_agent": info["ua"], "origin": info["origin"], **({"playing": scene} if scene else {}),
+                                             **({"language": lang} if lang != "en" else {})})
         reason = "visitor left"
         log.info("conversation %s started", rec.dir.name)
         rec.reason = None
         try:
-            await self._talk(reader, send, say, er, ew, rec, play)
+            await self._talk(reader, send, say, er, ew, rec, special, draws, lang, scene)
             reason = rec.reason or reason
         except BaseException as e:
             reason = rec.reason or type(e).__name__
@@ -462,7 +522,7 @@ class Bridge:
             self.warm = asyncio.ensure_future(self.prepare())
             log.info("conversation %s ended: %s", rec.dir.name, reason)
 
-    async def _talk(self, reader, send, say, er, ew, rec, play=None):
+    async def _talk(self, reader, send, say, er, ew, rec, special=None, draws=None, lang="en", scene=None):
         rec.reason = "visitor left"  # replaced by how the conversation actually ended
 
         async def engine_send(kind, payload: bytes):
@@ -473,7 +533,7 @@ class Bridge:
             return kind, await er.readexactly(n)
 
         live = asyncio.Event()  # set when Haru says hello; visitor audio before that is dropped
-        if play: req, draws = play, None
+        if special: req = special
         else:
             req, self.request = self.request or self.new_request(_news["items"]), None
             draws = self.draws
@@ -492,8 +552,8 @@ class Bridge:
                     s = p.decode("utf-8", "replace"); rec.words(s); await say({"type": "text", "text": s})
                 elif kind == HELLO:
                     live.set()
-                    await say({"type": "ready", "max_seconds": self.a.max_seconds, **({"mode": "play"} if play else {})})
-                    if draws: await say(draws); rec.words(f"[draws] {json.dumps(draws)}\n")
+                    await say({"type": "ready", "max_seconds": self.a.max_seconds, **({"mode": "play"} if scene else {}), **({"lang": lang} if lang != "en" else {})})
+                    if draws: await say(draws); rec.words(f"[draws] {json.dumps(draws, ensure_ascii=False)}\n")
                 elif kind == ERROR:
                     await say({"type": "error", "message": "KT's voice had a hiccup. Try again in a moment."})
                     log.warning("engine error %s", p[:300]); return
@@ -503,7 +563,7 @@ class Bridge:
         async def say_typed(text):
             """Library mode: speak the visitor's typed words to Haru with the Mac's own voice."""
             async with typed["lock"]:
-                pcm = await self.tts(text)
+                pcm = await self.tts(text, self.a.tts_voice_zh if lang == "zh" else "")
                 if pcm.size: typed["pcm"] = np.concatenate([typed["pcm"], pcm])
 
         async def from_browser():
@@ -566,6 +626,7 @@ async def main():
     p.add_argument("--backchannel", choices=["low", "mid", "high"], help="override the card's backchannel level")
     p.add_argument("--tts", default="say", help="text-to-speech command for Library mode (macOS say)")
     p.add_argument("--tts-voice", default="", help="voice for typed messages, e.g. Samantha (default: the Mac's voice)")
+    p.add_argument("--tts-voice-zh", default="Meijia", help="voice for typed messages in Mandarin (a built-in Taiwan voice; an English voice skips Chinese text)")
     p.add_argument("--keep-days", type=int, default=30)
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", datefmt="%H:%M:%S")
