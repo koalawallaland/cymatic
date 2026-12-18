@@ -178,4 +178,4 @@ Ingested docs/progress.md, decisions.md, issues.md and STATUS: KT asked for clea
 Ingested docs/progress.md, decisions.md and issues.md: touchable talking mushrooms, three spores, the Tokyo skyline. Wording and the singers' size wait for KT.
 
 ## [2026-12-18] ingest | Chapter I demo route
-Noted the draft drive, trail, shrine and atrium handoffs in the story page.
+KT approved merging it (decisions, 18 Dec). Noted the drive, trail, shrine and atrium handoffs in the story page.
