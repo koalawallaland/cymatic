@@ -189,3 +189,6 @@ Ingested docs/decisions.md, progress.md and STATUS: Night Repair and one-tooth c
 
 ## [2026-12-18] ingest | the real sky leaks into the mall
 Ingested docs/decisions.md: KT said yes to keeping the real-weather idea for after Chapter I. Updated ideas.md.
+
+## [2026-12-18] ingest | The Balcony
+Ingested docs/decisions.md, progress.md, issues.md and STATUS: KT's off-grid condo system is a playable garden. New page systems/balcony.md; updated index.md and questions.md.

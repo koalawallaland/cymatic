@@ -1,5 +1,11 @@
 # Mall World: status and ownership
 
+## The Balcony · 2026-12-18 (Claude, at KT's request)
+- The condo garden is a full game: `balcony-game.js` (rules, no page), `balcony-plants.js` (SVG plants), `balcony.js` + `balcony.css` (the screen), `balcony.html` (its own page), `review-engine/condo-eco.js` (the 3D shelf, battery, water maker and panels; opens the same screen). One save: `mw-balcony`.
+- One press is one day. Power is watts × sun hours × .75. The water maker's price per liter follows the weather. A flat battery stops the pump and nothing grows that day; nothing ever dies. One note a plant once the sensors arrive.
+- Optional. It never touches `mw-opening`, the car, the deck or Lantern Lane's relay.
+- Open for Astra: every `[ph]` line in `balcony-game.js` and `balcony.js`.
+
 ## The Reaper, recruited, and found teeth · 2026-12-18 (Claude, at KT's request)
 - `reaper-angel.js` is the one Reaper model: `update(t,{good,strike,heat,wind})`, `good` 0 is the W4TCHERS' program, 1 is its own. Both drives and `review-engine/dream-reaper-ally.js` use it.
 - `review-engine/dream-found-teeth.js`: twelve teeth, the claims window at the Atrium's far left wall, the Tooth Jar at the far right. Twelve teeth minus three claims always leaves the nine the clinic needs. Limbo only; nothing on Chapter I's path changed.
