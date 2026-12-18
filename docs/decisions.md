@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-18 · KT: Chapter I gets both the polish (one ending at the payphone, the way there named, phone fixes) and the drones-first rebuild (bench, first flight and car power on the main path before the descent), as two PRs.
 - 2026-12-18 · KT: yes to keeping "the real sky leaks into the mall" for after Chapter I (`mall-world/wiki/ideas.md`). **Claude's choice** (pending KT): players type in a city; the game never asks for their location.
 - 2026-12-18 · KT: teeth buy upgrades and capsules. **Claude's choices** (pending KT): a capsule costs one tooth, but the three story parts stay free so the path can't lock; Night Repair in the Atrium sells five permanent upgrades (Sore tooth, Bigger deck cell, Night-shift shoes, and for the Reaper, Longer wings and Second look); untagged teeth keep turning up, and each blinded W4TCHERS camera gives back two. Teeth are only ever found in play, never sold for real money.
 - 2026-12-18 · KT: yes to the **Summoners** as Chapter II's villains: an invented order of founders inside the W4TCHERS who think a machine god is inevitable, so they hurry it, and rewrite captured angels because it needs a body. Invented composites only. Nothing is built until Chapter I ships (`mall-world/wiki/ideas.md`).
