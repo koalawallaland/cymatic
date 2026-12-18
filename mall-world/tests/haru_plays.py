@@ -23,7 +23,10 @@ def reply(t):
         return 'Ooh, okay. ' + ', '.join(words) + '!'
     if 'Honestly' in t: return 'I loved the singing lights. The waiting was a little confusing.'
     return 'Flash! Oh wow, I love that.'
+cards = []; seat = {'taken': None}
 async def engine(inbox, r, w):
+    if seat['taken']: w.write(struct.pack('<BI', 0x14, 4) + b'busy'); w.close(); return    # one client at a time, like the real engine
+    me = seat['taken'] = object(); read = None
     async def send(k, p): w.write(struct.pack('<BI', k, len(p)) + p); await w.drain()
     async def talk(text):
         for piece in re.findall(r'\S+\s*', text):
@@ -39,12 +42,16 @@ async def engine(inbox, r, w):
     for f in inbox.glob('*.txt'): f.unlink()
     try:
         while True:
-            k, n = struct.unpack('<BI', await r.readexactly(5)); await r.readexactly(n)
+            k, n = struct.unpack('<BI', await r.readexactly(5)); body = await r.readexactly(n)
+            if k == 3: read = body
+            if k == 2: cards.append({'card': json.loads(body)['card'], 'prepared': body == read})
             if k == 3: await send(0x15, b'{"ok":true}')
             if k == 2: await send(0x10, b'{}'); job = asyncio.ensure_future(mind())
     except (asyncio.IncompleteReadError, ConnectionError): pass
     finally:
         if job: job.cancel()
+        await asyncio.sleep(.8)                              # and it takes a moment to let go
+        if seat['taken'] is me: seat['taken'] = None
         w.close()
 async def main():
     with tempfile.TemporaryDirectory() as d:
@@ -55,7 +62,7 @@ a=sys.argv; t=pathlib.Path(a[a.index('-f')+1]).read_text(); pathlib.Path({str(in
 w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(9600)); w.close()
 """); tts.chmod(0o755)
         await asyncio.start_unix_server(lambda r, w: engine(inbox, r, w), str(d / 'haru.sock'))
-        br = await asyncio.create_subprocess_exec(sys.executable, str(ROOT / 'studio/rig-lab/haru-bridge/bridge.py'), '--engine-socket', str(d / 'haru.sock'), '--tts', str(tts), '--log-dir', str(d / 'log'), '--per-hour', '50', stderr=open(d / 'bridge.log', 'w'))
+        br = await asyncio.create_subprocess_exec(sys.executable, os.environ.get('BRIDGE') or str(ROOT / 'studio/rig-lab/haru-bridge/bridge.py'), '--engine-socket', str(d / 'haru.sock'), '--tts', str(tts), '--log-dir', str(d / 'log'), '--per-hour', '50', stderr=open(d / 'bridge.log', 'w'))
         async with async_playwright() as p:
             b = await p.chromium.launch(args=ARGS + ['--autoplay-policy=no-user-gesture-required'])
             for scene in ONLY:

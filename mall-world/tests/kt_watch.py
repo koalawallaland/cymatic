@@ -6,7 +6,7 @@ ARGV = sys.argv[1:]; sys.argv = sys.argv[:1]
 from playwright.async_api import async_playwright
 from quest_log import ARGS
 from spores import routes
-from haru_plays import engine, heard, wrong
+from haru_plays import engine, heard, wrong, cards
 BASE = ARGV[0] if ARGV else 'http://localhost:8769/'; ONLY = ARGV[1:] or ['offline', 'trail', 'angel', 'night', 'stop']
 ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); fails = []
 SAVE = '{"v":1,"awake":5,"rooted":{"hotel":5}}'
@@ -22,7 +22,7 @@ a=sys.argv; t=pathlib.Path(a[a.index('-f')+1]).read_text(); pathlib.Path({str(in
 w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(9600)); w.close()
 """); tts.chmod(0o755)
         await asyncio.start_unix_server(lambda r, w: engine(inbox, r, w), str(d / 'haru.sock'))
-        br = await asyncio.create_subprocess_exec(sys.executable, str(ROOT / 'studio/rig-lab/haru-bridge/bridge.py'), '--engine-socket', str(d / 'haru.sock'), '--tts', str(tts), '--log-dir', str(d / 'log'), '--per-hour', '50', stderr=open(d / 'bridge.log', 'w'))
+        br = await asyncio.create_subprocess_exec(sys.executable, os.environ.get('BRIDGE') or str(ROOT / 'studio/rig-lab/haru-bridge/bridge.py'), '--engine-socket', str(d / 'haru.sock'), '--tts', str(tts), '--log-dir', str(d / 'log'), '--per-hour', '50', stderr=open(d / 'bridge.log', 'w'))
         async with async_playwright() as p:
             b = await p.chromium.launch(args=ARGS + ['--autoplay-policy=no-user-gesture-required'])
             for name in ONLY:
@@ -53,6 +53,10 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                 C("the visitor's own save comes back", await pg.evaluate("localStorage.getItem('mw-spores')") == SAVE and await pg.evaluate("localStorage.getItem('mw-haru-backup')") is None)
                 if name == 'offline': C('nothing is sent', not heard, heard[:2])
                 else:
+                    if not os.environ.get('BRIDGE'):   # BRIDGE=<older bridge.py> checks the page still works before the Mac's copy is replaced
+                        k = cards[-1]; sit = k['card']['situation']
+                        C('Haru knows she is playing this scene', {'trail': 'Mushroom Trail', 'angel': 'Angel Machine', 'night': 'Night Run'}[scene] in sit and 'controller in her hands' in sit and 'tarot deck' not in sit and 'visitor to KT' not in k['card']['relationship'], sit[:200])
+                        C('she read the play card before starting', k['prepared']); C('the friend starts the scene, not a stranger', any('we are in' in h for h in heard), heard[:1])
                     C('she is told what happens and her words are captioned', len(heard) > 0 and ('Oh wow' in said or name == 'stop'), said[-200:]); C('her mouth moves with her voice', jaw > 20, jaw)
                 C('captions are never cut off', cut <= 1, cut)
                 await pg.wait_for_timeout(1500); C('talking and watching are both open again', await btn.is_enabled() and (name == 'offline' or await pg.locator('#talkStart').is_enabled()))

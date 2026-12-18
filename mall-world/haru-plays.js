@@ -2,7 +2,7 @@
 // key. So this page is her eyes and hands. It runs a real scene in a frame, tells her what is happening through the
 // bridge's typed-message route (the Mac reads it to her), plays her answer, and at slow choices presses what she said.
 // An autopilot does the fast parts. Everything she says is kept as play-test notes.
-import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk3';
+import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk4';
 import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice1';
 
 // ---- understanding her answers ----
@@ -150,9 +150,9 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
     $('log').replaceChildren(); $('caption').textContent = ''; document.body.dataset.mode = 'playing'; if (!STAGE) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('now').textContent = scene.title; setAside(localStorage); try { sessionStorage.removeItem('angel-intro'); localStorage.setItem('angel-tips', 'off'); } catch {}
     const g = kit(r); let why = 'finished';
     try {
-      if (withVoice) { status('Calling KT…'); voice ??= createVoiceDrive(); let live = 0; talk = createHaruTalk({ voice, onText, onState(s, m) { if (s === 'live') live = 1; else if (['busy', 'error', 'ended', 'closed'].includes(s)) { r.why ??= s === 'busy' ? 'KT is talking with someone else. Try again in a few minutes.' : s === 'error' ? m?.message || 'KT’s voice had a problem.' : m?.reason === 'time limit' ? 'That was the full five minutes.' : 'KT’s voice disconnected.'; r.over = true; } } });
-        await talk.start(url, { library: true }); await g.until(() => live, 40); r.t0 = performance.now(); status('KT is saying hello.'); feel('happy', 6); await g.sleep(3); await g.until(() => !voice.speaking() || g.ran() > 14, 16); }
-      status(withVoice ? 'KT is playing.' : 'Playing without her voice.'); r.teller.add(`KT, will you play-test my video game Mall World? I am your eyes and hands. Tell me what you feel as we go. ${scene.intro}`, { must: true });
+      if (withVoice) { status('Calling KT…'); voice ??= createVoiceDrive(); let live = 0; talk = createHaruTalk({ voice, onText, onState(s, m) { if (s === 'live') { live = 1; r.knows = m?.mode === 'play'; } else if (['busy', 'error', 'ended', 'closed'].includes(s)) { r.why ??= s === 'busy' ? 'KT is talking with someone else. Try again in a few minutes.' : s === 'error' ? m?.message || 'KT’s voice had a problem.' : m?.reason === 'time limit' ? 'That was the full five minutes.' : 'KT’s voice disconnected.'; r.over = true; } } });
+        await talk.start(url, { library: true, play: id }); await g.until(() => live, 40); r.t0 = performance.now(); status('KT is saying hello.'); feel('happy', 6); await g.sleep(3); await g.until(() => !voice.speaking() || g.ran() > 14, 16); }
+      status(withVoice ? 'KT is playing.' : 'Playing without her voice.'); r.teller.add(r.knows ? `Okay KT, we are in! ${scene.intro}` : `KT, will you play-test my video game Mall World? I am your eyes and hands. Tell me what you feel as we go. ${scene.intro}`, { must: true });
       frame.src = scene.url; $('poster').hidden = true; await g.until(() => win0()?.document.readyState === 'complete' && win0().location.href !== 'about:blank', 60); if (withVoice) await g.until(() => r.teller.size === 0, 30);
       if (STAGE) { const s = win0().document.createElement('style'); s.textContent = WATCH[id]; win0().document.head.append(s); }
       await scene.play(g);
