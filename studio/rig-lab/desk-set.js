@@ -113,6 +113,40 @@ export async function loadGripHands(ramp) {
   return { r: make(1), l: make(-1) };
 }
 
+// ---- Ribbed cuffs pulled down over the heels of her hands. A soft tube from the hand, round the wrist
+// and up over the jacket's own cuff, re-laid every frame so it bends with her arm. Controller centimetres.
+export function makeCuff(ramp, side) {
+  const { toon, ink } = kit(ramp, .075), RIBS = 30, SEG = RIBS * 4, RINGS = 18, n = (SEG + 1) * RINGS;
+  const g = new T.BufferGeometry(), p = new Float32Array(n * 3), nn = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = [], c = new T.Color();
+  for (let i = 0; i < RINGS; i++) for (let j = 0; j <= SEG; j++) {
+    const k = (i * (SEG + 1) + j) * 3, groove = .5 + .5 * Math.cos(j / 4 * Math.PI * 2);
+    c.set('#5f6351').lerp(new T.Color('#3c4034'), (1 - groove) * .75).toArray(col, k);
+    if (i < RINGS - 1 && j < SEG) { const a = i * (SEG + 1) + j, b = a + SEG + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  }
+  g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(idx);
+  const mat = toon('#ffffff', { vertexColors: true }); mat.color.setScalar(.6);
+  const m = new T.Mesh(g, mat); m.frustumCulled = false; const line = new T.Mesh(g, ink); line.frustumCulled = false; m.add(line); m.name = 'KT cuff ' + side;
+  const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), P = new T.Vector3(), D = new T.Vector3(), X = new T.Vector3(), Y = new T.Vector3(), s = side === 'r' ? 1 : -1;
+  // up: which way her forearm runs, from the wrist toward the elbow.
+  m.userData.lay = up => {
+    A.set(s * 9.95, -3.9, -.75); B.set(s * WRIST[0], WRIST[1], WRIST[2]); C.copy(B).addScaledVector(up, 6.2);
+    for (let i = 0; i < RINGS; i++) {
+      // The first rings roll the knit edge under.
+      const roll = [.8, .93, 1][i] ?? 1, t = i < 3 ? [.05, .006, .03][i] : .03 + (i - 2) / (RINGS - 3) * .97, u = 1 - t;
+      P.copy(A).multiplyScalar(u * u).addScaledVector(B, 2 * u * t).addScaledVector(C, t * t);
+      D.copy(B).sub(A).multiplyScalar(u).add(X.copy(C).sub(B).multiplyScalar(t)).normalize();
+      X.set(s, 0, 0).addScaledVector(D, -s * D.x).normalize(); Y.crossVectors(D, X);
+      const rx = (2.62 + .43 * t) * roll, ry = (3.45 - .4 * t) * roll;
+      for (let j = 0; j <= SEG; j++) {
+        const a = j / SEG * Math.PI * 2, rib = 1 + ([.004, .006, .012][i] ?? .028) * Math.cos(a * RIBS), x = Math.cos(a), y = Math.sin(a), k = (i * (SEG + 1) + j) * 3;
+        for (let q = 0; q < 3; q++) { const X_ = X.getComponent(q), Y_ = Y.getComponent(q); p[k + q] = P.getComponent(q) + X_ * x * rx * rib + Y_ * y * ry * rib; nn[k + q] = X_ * x + Y_ * y + (i < 2 ? -D.getComponent(q) * .8 : 0); }
+      }
+    }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+  };
+  return m;
+}
+
 // ---- Headset mic: a pivot on the silver ear, a thin silver arm past her cheek, a soft pink tip.
 // Coordinates are KT's own standing ones (feet at 0); the caller hangs it on her head bone.
 export function makeMic(ramp) {

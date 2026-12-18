@@ -5,7 +5,7 @@
 // voice drive blinks, gaze, brows, smiles and a talking mouth as well as her head and body.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createDeskSet, loadGripHands, makeController, makeMic, CM, WRIST, WRIST_END } from './desk-set.js?v=desk1';
+import { createDeskSet, loadGripHands, makeController, makeMic, makeCuff, CM, WRIST, WRIST_END } from './desk-set.js?v=desk1';
 
 export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt6', import.meta.url).href;
 export const REACTIONS = ['wave', 'hop', 'twirl', 'walk', 'run'];
@@ -183,6 +183,7 @@ function makeHands(model, B) {
     // Bend the gripping hand's wrist so it runs up the middle of the sleeve.
     pad.worldToLocal(tip.copy(JW).addScaledVector(F, -5.2 * CM));
     const inf = pad.userData.hands[sx > 0 ? 'r' : 'l'].morphTargetInfluences; inf[2] = tip.x - sx * WRIST_END[0]; inf[3] = tip.y - WRIST_END[1]; inf[4] = tip.z - WRIST_END[2];
+    pad.userData.cuffs[sx > 0 ? 'r' : 'l'].userData.lay(tip.sub(JW.set(sx * WRIST[0], WRIST[1], WRIST[2])).normalize());
     bones.forEach((b, i) => b.quaternion.slerp(own[i], 1 - w));
   }
   return {
@@ -266,6 +267,7 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
   if (desk) {
     root.add(desk.root, pad);
     const grips = await loadGripHands(celRamp()); pad.add(grips.r, grips.l); pad.userData.hands = grips;
+    pad.userData.cuffs = { r: makeCuff(celRamp(), 'r'), l: makeCuff(celRamp(), 'l') }; grips.r.add(pad.userData.cuffs.r); grips.l.add(pad.userData.cuffs.l);
   }
   const hands = desk && makeHands(model, B);
   let seat = desk ? 1 : 0, standUntil = 0, playing = false, padT = 0;
