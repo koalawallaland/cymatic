@@ -154,3 +154,6 @@ Ingested docs/progress.md and docs/issues.md: Watch KT play ran on KT's iPhone w
 
 ## [2026-12-18] ingest | Haru's play card
 Ingested docs/progress.md and docs/issues.md: Haru now knows when she is playing a Mall World scene and what it is about. No change to canon.
+
+## [2026-12-17] ingest | Koala drones on the lab TV
+Ingested docs/progress.md: a new lab TV channel with credits. Not Mall World; no wiki pages changed.
