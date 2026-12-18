@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-17 · Watch KT play: the loudness cut-off for "KT is talking" (.01 RMS in `studio/rig-lab/voice-drive.js`) was set with the stand-in engine, not the real Haru. If descriptions still go missing, her quiet is louder than that: raise it.
 - 2026-12-17 · Furby Hub flicker: KT's video shows the plush dolls fading for single frames. Removing the cards' live blur is the likely fix, not a proven one, because the flicker did not occur headless. If it still happens on KT's Mac, look at Chrome's graphics acceleration there next. Re-render `boba-poster.webp` if `boba.glb` or the lighting changes.
 - 2026-12-17 · Desk pop-up strobe: the fix was checked headless by forcing the dropped frame, because the browser glitch itself did not occur there. Needs KT's look on the Mac that showed it, with music playing. Other pages that use `backdrop-filter` over moving scenes have not been checked.
 - 2026-12-17 · Bentov lab: checked headless only, not on KT's iPhone. The chest test has only seen simulated motion, the heart strap has never been paired (iPhone browsers have no Bluetooth, so it needs Android or a computer), and the Gateway paragraph numbers came from a machine-read copy. The 1978 interview and Bentov's original recordings are still missing. The Pendulum Room's on-screen lines are Claude's placeholders for Astra.
