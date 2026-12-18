@@ -164,5 +164,12 @@ Ingested docs/progress.md and decisions.md: private daily visit totals for KT Li
 ## [2026-12-17] ingest | the Pendulum Room
 Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: KT's Bentov Resonance Laboratory has a Mall World room with its own page. Updated ideas.md, world/places.md and questions.md.
 
+- 2026-12-17 · Ingested STATUS and docs (Atrium fountain): `world/places.md`, `questions.md`.
+## [2026-12-17] ingest | Watch KT play: KT hears the game again
+Ingested docs/progress.md and docs/issues.md: the page took Haru's silence for talking and held back the scene descriptions; fixed. No change to canon.
+
+## [2026-12-18] ingest | Watch KT play, lighter and never hung
+Ingested docs/progress.md and docs/issues.md: the quiet fallback and lighter drawing. No change to canon.
+
 ## [2026-12-17] ingest | the Pendulum Room as a game
 Ingested docs/progress.md, decisions.md, issues.md and STATUS: KT asked for clearer feedback and a more refined game. Updated world/places.md.

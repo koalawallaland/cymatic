@@ -20,7 +20,7 @@ wall(-24,-41,.4,34);wall(24,-41,.4,34);wall(-14,-24,20,.4);wall(14,-24,20,.4);wa
 // Shopfront rhythm, recessed glass windows, walnut surrounds and illuminated signs.
 const glass=mat('#697a7e',{metalness:.3,roughness:.18,transparent:true,opacity:.55});
 for(let z=-17;z<=17;z+=9){for(const side of [-1,1]){if(Math.abs(z)<5)continue;const x=side*15.6;B(x,2,z,.12,3.5,6.8,glass);B(x,3.9,z,.3,.3,7,this.walnut);this.sign(side<0?'AFTER HOURS':'CRYNET / ARCHIVE',x-side*.25,3.3,z,side<0?Math.PI/2:-Math.PI/2,4.3)}}
-for(const x of [-9,9])for(const z of [-15,8]){B(x,.32,z,3,.6,1.2,this.walnut,true);B(x,.68,z,3,.18,1.2,this.pink);this.plant(x,z+2.4)}
+for(const x of [-9,9])for(const z of [-15,8]){B(x,.32,z,3,.6,1.2,this.walnut,true);B(x,.68,z,3,.18,1.2,this.pink);if(!(x===9&&z===8))this.plant(x,z+2.4)}  // the north-east plant made way for the fountain (dream-fountain.js)
 B(0,.06,0,7,.02,32,this.carpet);
 this.sign('MALL WORLD',0,4.8,-23.7,0,8);
 this.sign('TOILET WORLD →',11,3.2,-4.1,0,6);

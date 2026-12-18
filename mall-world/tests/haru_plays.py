@@ -1,7 +1,7 @@
 """Haru plays, end to end, with the real bridge and a stand-in for Haru's engine (the real one only runs on KT's Mac).
 The stand-in greets, then answers each thing the page says: a wrong answer first, then right ones, sometimes chatter.
 Usage: THREE_DIR=... python3 mall-world/tests/haru_plays.py [base-url] [scene ...]   (SHOTS=<dir> saves screenshots)"""
-import asyncio, json, os, re, struct, sys, tempfile
+import asyncio, json, os, re, struct, sys, tempfile, time
 import numpy as np
 from pathlib import Path
 from playwright.async_api import async_playwright
@@ -25,14 +25,17 @@ def reply(t):
     return 'Flash! Oh wow, I love that.'
 cards = []; seat = {'taken': None}
 async def engine(inbox, r, w):
-    if seat['taken']: w.write(struct.pack('<BI', 0x14, 4) + b'busy'); w.close(); return    # one client at a time, like the real engine
+    if seat['taken'] or seat.get('down'): w.write(struct.pack('<BI', 0x14, 4) + b'busy'); w.close(); return    # one client at a time, like the real engine
     me = seat['taken'] = object(); read = None
     async def send(k, p): w.write(struct.pack('<BI', k, len(p)) + p); await w.drain()
-    async def talk(text):
-        for piece in re.findall(r'\S+\s*', text):
-            await send(0x12, piece.encode())
-            for _ in range(5): t = np.arange(1920) / 48000; await send(0x11, b'\0' * 8 + (.25 * np.sin(2 * np.pi * 210 * t) * np.sin(np.pi * t / t[-1])).astype('<f4').tobytes())
-            await asyncio.sleep(.2)
+    words = []    # the real Haru sends sound the whole time, quiet included
+    async def talk(text): words.extend(re.findall(r'\S+\s*', text))
+    async def stream():
+        t = np.arange(1920) / 48000; loud = (.25 * np.sin(2 * np.pi * 210 * t) * np.sin(np.pi * t / t[-1])).astype('<f4').tobytes(); t0 = time.monotonic(); n = 0; left = 0
+        while True:
+            if not left and words: await send(0x12, words.pop(0).encode()); left = 5
+            await send(0x11, b'\0' * 8 + (loud if left else (np.random.randn(1920) * .0005).astype('<f4').tobytes())); left = max(0, left - 1); n += 1
+            await asyncio.sleep(max(0, t0 + n * .04 - time.monotonic()))
     async def mind():
         seen = 0; await talk('Hello! I am KT.')
         while True:
@@ -46,10 +49,10 @@ async def engine(inbox, r, w):
             if k == 3: read = body
             if k == 2: cards.append({'card': json.loads(body)['card'], 'prepared': body == read})
             if k == 3: await send(0x15, b'{"ok":true}')
-            if k == 2: await send(0x10, b'{}'); job = asyncio.ensure_future(mind())
+            if k == 2: await send(0x10, b'{}'); job = asyncio.gather(stream(), mind())
     except (asyncio.IncompleteReadError, ConnectionError): pass
     finally:
-        if job: job.cancel()
+        if job: job.cancel(); job.add_done_callback(lambda j: j.cancelled() or j.exception())
         await asyncio.sleep(.8)                              # and it takes a moment to let go
         if seat['taken'] is me: seat['taken'] = None
         w.close()

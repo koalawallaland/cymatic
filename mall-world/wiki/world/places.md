@@ -21,6 +21,7 @@ Every place in the web game, in the order you meet them, then the ones off the p
 
 ## Off the path
 
+- **The Atrium fountain** (`dream-fountain.js`). KT's avatar, head bowed, in plaster like her "Never Alone Again / Tender Forever" relief, crying into a round basin by the north-east bench; the basin carries the relief's two lines (STATUS, 17 Dec). **KT decided** the fountain is her avatar crying; where it stands and the pose are **Claude's choice** (decisions, 15 Dec).
 - **Mall atrium and wings**, including the Night Gallery, Sunset Terminal and Dream Lobby (Roblox; CONTEXT). Live wind blows in the web atrium (STATUS).
 - **Toilet World**, and **Mall World Premium™**, a privacy-draining "free trial" wing you walk into through a neon frame (STATUS, Premium handoff). See [villains](villains.md).
 - **The workshop and Chamber 019.** A tone-locked door (110, 220, 330 Hz) opens to the workshop bench where the Spiritoscope is assembled; door 019 leads to Chamber 019 and the receiver (playthrough test). Astra's full design for Chamber 019, a Victorian séance parlour meets physics lab with six stations and three modes, is in [ideas](../ideas.md).

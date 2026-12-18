@@ -6,9 +6,9 @@ ARGV = sys.argv[1:]; sys.argv = sys.argv[:1]
 from playwright.async_api import async_playwright
 from quest_log import ARGS
 from spores import routes
-from haru_plays import engine, heard, wrong, cards
-BASE = ARGV[0] if ARGV else 'http://localhost:8769/'; ONLY = ARGV[1:] or ['offline', 'trail', 'angel', 'night', 'stop']
-ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); fails = []
+from haru_plays import engine, heard, wrong, cards, seat
+BASE = ARGV[0] if ARGV else 'http://localhost:8769/'; ONLY = ARGV[1:] or ['offline', 'trail', 'angel', 'night', 'stop', 'novoice']
+ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); fails = []; took = {}
 SAVE = '{"v":1,"awake":5,"rooted":{"hotel":5}}'
 def check(n, ok, got=''):
     print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  -> {got}'), flush=True)
@@ -35,6 +35,7 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                 await pg.wait_for_function("['ONLINE','OFFLINE'].includes(document.getElementById('haruState').textContent)&&document.getElementById('fallback').hidden", timeout=120000)
                 if name != 'offline':
                     C('needs the recording box first', await btn.is_disabled()); await pg.check('#talkConsent')
+                seat['down'] = name == 'novoice'      # the page says online, but Haru's engine won't take the call
                 C('can be started', await btn.is_enabled()); await btn.click()
                 C('only one thing at a time', await pg.locator('#talkStart').is_disabled() and await btn.is_disabled())
                 jaw = 0; said = ''; cut = 0
@@ -48,15 +49,17 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                         C('no sideways scroll', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
                     if name == 'stop' and k == 22: await pg.click('#watchStop')
                     if not await pg.evaluate("document.getElementById('stage').classList.contains('playing')"): break
-                st = await pg.inner_text('#watchStatus')
+                k2 = k; st = await pg.inner_text('#watchStatus')
                 C('ends the right way', ('Stopped' if name == 'stop' else "That's a wrap") in st, st)
                 C("the visitor's own save comes back", await pg.evaluate("localStorage.getItem('mw-spores')") == SAVE and await pg.evaluate("localStorage.getItem('mw-haru-backup')") is None)
-                if name == 'offline': C('nothing is sent', not heard, heard[:2])
+                if name == 'novoice': C('she plays on quietly instead of getting stuck', not heard and 'Game:' not in st and k2 < 150, (k2, heard[:2]))
+                elif name == 'offline': C('nothing is sent', not heard, heard[:2])
                 else:
                     if not os.environ.get('BRIDGE'):   # BRIDGE=<older bridge.py> checks the page still works before the Mac's copy is replaced
                         k = cards[-1]; sit = k['card']['situation']
                         C('Haru knows she is playing this scene', {'trail': 'Mushroom Trail', 'angel': 'Angel Machine', 'night': 'Night Run'}[scene] in sit and 'controller in her hands' in sit and 'tarot deck' not in sit and 'visitor to KT' not in k['card']['relationship'], sit[:200])
                         C('she read the play card before starting', k['prepared']); C('the friend starts the scene, not a stranger', any('we are in' in h for h in heard), heard[:1])
+                    if name != 'stop': C('questions and news reach her while her line is quiet', len(heard) >= (7 if scene == 'angel' else 8), len(heard))   # the angel script has 7 lines in a clean run; took[name] = k2
                     C('she is told what happens and her words are captioned', len(heard) > 0 and ('Oh wow' in said or name == 'stop'), said[-200:]); C('her mouth moves with her voice', jaw > 20, jaw)
                 C('captions are never cut off', cut <= 1, cut)
                 await pg.wait_for_timeout(1500); C('talking and watching are both open again', await btn.is_enabled() and (name == 'offline' or await pg.locator('#talkStart').is_enabled()))
@@ -65,5 +68,6 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
             await b.close()
         br.terminate(); await br.wait()
         if fails: print((d / 'bridge.log').read_text()[-1500:])
+    print('seconds per scene', took)
     print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)
 asyncio.run(main())
