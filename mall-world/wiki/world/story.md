@@ -38,3 +38,7 @@ Condo morning, quake, limbo, power home, restore the city grid, then Toilet Worl
 
 - The Irin lead to the first elevator and the descent ([watchers](watchers.md); decisions, 4 Dec).
 - A drone-scanning anomaly discovers an archive address owned by SELENE, status NOT YET CREATED; Mission 001 "Eyes Above" is kept as design work (STATUS, 3 Dec). Selene is on hold: see [questions](../questions.md).
+
+## Chapter I demo integration (18 Dec)
+
+The browser continuity build links the Wilshire car to the Reaper chase, then the Mushroom Trail and Angel Machine, before returning to the atrium. The older elevator path remains in the world; native Unreal is unchanged. ([Demo route](../../DEMO-ROUTE.md))

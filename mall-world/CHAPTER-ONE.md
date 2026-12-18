@@ -91,6 +91,8 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 6. **Placeholder words.** 48 `[ph]` lines remain in the engine; the ones on the Chapter I path are in `dream-bloom.js` and `dream-modes.js`. Astra rewrites or KT approves as-is.
 7. **Look.** Much of the world is flat-colour boxes. Polish after 1–3, not before.
 
+**18 Dec (KT):** the route in item 5 is now linked in the game, starting at the parked car after the blackout (`DEMO-ROUTE.md`, test `tests/chapter_demo.py`). Gate item 7's play covers it and the elevator and payphone path.
+
 ## Parked until this list is done
 
 Everything else in Mall World: the concourse and plaza, poolrooms, Zeptoverse rooms, Lantern Tide, Relic 247, the prism organ, The Interval (#187), Roblox ports (#123, #139). Nothing is deleted.
