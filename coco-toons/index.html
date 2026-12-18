@@ -34,6 +34,7 @@ h1{margin:0 6px 0 0;font-size:30px;line-height:1;color:var(--pink);font-weight:7
 <header>
 <h1>Coco Toons</h1>
 <button class="btn" id="mine"><span class="ico">📚</span>My toons</button>
+<button class="btn sun" id="newT"><span class="ico">🎨</span>New / color a page</button>
 <button id="title" aria-label="Rename this toon">My toon</button>
 <span class="sp"></span>
 <button class="btn sun" id="play"><span class="ico">▶️</span><span>Play</span></button>
@@ -131,6 +132,7 @@ dialog h2{margin:0 0 12px;font-size:26px}
 <dialog id="dlgMine"><h2>My toons</h2><div class="grid" id="mineGrid"></div><div class="row"><button class="btn" value="close" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 <dialog id="dlgNew"><h2>New toon</h2><p>What shape?</p>
 <div class="shape"><button data-shape="wide"><i style="width:96px;height:54px"></i>Wide<br><small>for a YouTube video</small></button><button data-shape="tall"><i style="width:54px;height:96px"></i>Tall<br><small>for a YouTube Short</small></button></div>
+<p>Or color a page:</p><div class="shape" id="pages"></div>
 <div class="row"><button class="btn" onclick="this.closest('dialog').close()">Cancel</button></div></dialog>
 <dialog id="dlgName"><h2>Name your toon</h2><input id="nameIn" maxlength="40" style="font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;border:3px solid #eadcf3;user-select:text;-webkit-user-select:text"><div class="row"><button class="btn" onclick="this.closest('dialog').close()">Cancel</button><button class="btn pink" id="nameOk">Save name</button></div></dialog>
 <dialog id="dlgVid"><h2>Your cartoon! 🎉</h2><video id="vid" controls playsinline></video><p id="vidNote" style="margin:8px 0 0;font-size:15px"></p>
@@ -147,6 +149,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const SHAPES={wide:[1280,720],tall:[720,1280]};
 const COLORS=['#1d1d2b','#ffffff','#ff4f6d','#ff8a3d','#ffd23f','#6fd36f','#38bdf8','#6b5cff','#c04bff','#ff7ab8','#8a5a3b','#b8b8c4','#ffc9a8','#a8f0e0'];
 const SIZES=[4,10,22];
+// Coloring pages: the lines go on the background, so the paint bucket fills the shapes and the eraser can't rub the lines out
+const PAGES=[{id:'pastel-kitty',name:'Pastel kitty',src:'coloring/pastel-kitty.png',shape:'tall'}];
 const SPEEDS=[[6,'🐢','Slow'],[10,'🐇','Fast'],[14,'🚀','Zoom']];
 const STK=[{id:'miso',img:'stickers/miso.png'},{id:'sherbet',img:'stickers/sherbet.png'},{id:'gray_cat',img:'stickers/gray_cat.png'},{id:'cotton_candy',img:'stickers/cotton_candy.png'},
  {id:'heart',svg:'<svg viewBox="0 0 64 64"><path fill="#ff4f9a" d="M32 56C-6 30 10 2 32 20 54 2 70 30 32 56z"/></svg>'},
@@ -177,7 +181,9 @@ async function save(){if(!P||saving)return;saving=true;try{
 async function load(id){const rec=await tx('projects','readonly',s=>s.get(id));if(!rec)return false;const[w,h]=SHAPES[rec.shape];
  P={id:rec.id,name:rec.name,shape:rec.shape,fps:rec.fps||6,created:rec.created,audio:rec.audio||null,bg:await blobToCanvas(rec.bg,w,h),frames:await Promise.all(rec.frames.map(b=>blobToCanvas(b,w,h)))};
  if(!P.frames.length)P.frames.push(mk(w,h));open();return true}
-function fresh(shape){const[w,h]=SHAPES[shape];P={id:'t'+Date.now().toString(36),name:'My toon',shape,fps:6,created:Date.now(),audio:null,bg:mk(w,h),frames:[mk(w,h)]};open();save()}
+function fresh(shape,page){const[w,h]=SHAPES[shape];P={id:'t'+Date.now().toString(36),name:page?page.name:'My toon',shape,fps:6,created:Date.now(),audio:null,bg:mk(w,h),frames:[mk(w,h)]};
+ if(page){const im=new Image();im.onload=()=>{const k=Math.min(w/im.width,h/im.height),iw=im.width*k,ih=im.height*k;P.bg.getContext('2d').drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);draw();strip();save()};im.src=page.src;setTool('fill')}
+ open();save()}
 function open(){const[w,h]=dims();stage.width=w;stage.height=h;cur=0;undoS=[];redoS=[];$('#title').textContent=P.name;setSpeedLabel();fit();strip();draw();voiceLabel()}
 
 // ---------- layout ----------
@@ -285,14 +291,18 @@ $('#recbar').onclick=()=>{if(rec&&rec.state==='recording')rec.stop()};
 // ---------- make video ----------
 let lastVideo=null;
 $('#make').onclick=async()=>{if(playing)stopPlay();if(!window.MediaRecorder||!stage.captureStream)return msg('Can\'t make videos here','This browser can\'t make videos. Try Safari on the iPad.');
- const[w,h]=dims(),out=mk(w,h),oc=out.getContext('2d');render(0,oc);
+ // Safari only records a canvas that is on the page and keeps being drawn, so the recording canvas sits on the page (almost invisible) and is redrawn every screen frame
+ const[w,h]=dims(),out=mk(w,h),oc=out.getContext('2d');out.style.cssText='position:fixed;left:0;top:0;width:4px;height:4px;opacity:.02;pointer-events:none;z-index:-1';document.body.append(out);render(0,oc);
  const vs=out.captureStream(30),c=A();let src=null,dur=Math.max(P.frames.length/P.fps,2);
  if(P.audio){try{const buf=await c.decodeAudioData(await P.audio.arrayBuffer());const dest=c.createMediaStreamDestination();src=c.createBufferSource();src.buffer=buf;src.connect(dest);dest.stream.getAudioTracks().forEach(t=>vs.addTrack(t));dur=Math.max(dur,buf.duration)}catch(e){console.warn(e)}}
  const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
  const mr=new MediaRecorder(vs,type?{mimeType:type,videoBitsPerSecond:4e6}:{});const parts=[];mr.ondataavailable=e=>e.data.size&&parts.push(e.data);
  const cnt=$('#count');cnt.style.display='grid';cnt.style.fontSize='48px';cnt.textContent='Making your video…';
- await new Promise(res=>{mr.onstop=res;mr.start();if(src)src.start();const t0=performance.now();let last=-1;
-  (function tick(){const t=(performance.now()-t0)/1000,i=Math.floor(t*P.fps)%P.frames.length;if(i!==last){render(i,oc);last=i}if(t<dur+.15)requestAnimationFrame(tick);else{mr.stop();try{src&&src.stop()}catch(e){}}})()});
+ let n=0;const paint=i=>{render(i,oc);oc.fillStyle=`rgba(255,255,255,${(n++%2)*.02})`;oc.fillRect(0,0,1,1)};   // a speck that flickers, so every frame is new
+ await new Promise(r=>{const t1=performance.now();(function warm(){paint(0);performance.now()-t1<400?requestAnimationFrame(warm):r()})()});
+ await new Promise(res=>{mr.onstop=res;mr.start(250);if(src)src.start();const t0=performance.now();
+  (function tick(){const t=(performance.now()-t0)/1000,i=Math.floor(t*P.fps)%P.frames.length;paint(i);if(t<dur+.3)requestAnimationFrame(tick);else{mr.stop();try{src&&src.stop()}catch(e){}}})()});
+ out.remove();vs.getTracks().forEach(t=>t.stop());
  cnt.style.display='none';cnt.style.fontSize='';
  const mime=mr.mimeType||type||'video/webm';lastVideo={blob:new Blob(parts,{type:mime}),ext:mime.includes('mp4')?'mp4':'webm',dur};
  $('#vid').src=URL.createObjectURL(lastVideo.blob);$('#vidNote').textContent=`${Math.round(dur)} seconds, ${P.frames.length} frames.`;$('#dlgVid').showModal()};
@@ -316,7 +326,10 @@ $('#mine').onclick=async()=>{await save();const all=(await tx('projects','readon
  const g=$('#mineGrid');g.replaceChildren();const nb=document.createElement('button');nb.className='card new';nb.textContent='➕ New toon';nb.onclick=()=>{$('#dlgMine').close();$('#dlgNew').showModal()};g.append(nb);
  for(const r of all){const b=document.createElement('button');b.className='card';const im=document.createElement('img');im.alt='';if(r.thumb)im.src=URL.createObjectURL(r.thumb);const t=document.createElement('span');t.textContent=r.name;b.append(im,t);b.onclick=async()=>{$('#dlgMine').close();await load(r.id)};g.append(b)}
  $('#dlgMine').showModal()};
+$('#newT').onclick=async()=>{await save();$('#dlgNew').showModal()};
 $$('#dlgNew [data-shape]').forEach(b=>b.onclick=async()=>{await save();$('#dlgNew').close();fresh(b.dataset.shape)});
+$('#pages').innerHTML=PAGES.map(g=>`<button data-page="${g.id}"><img src="${g.src}" alt="" style="height:110px;background:#fff;border-radius:8px">${g.name}</button>`).join('');
+$$('#pages [data-page]').forEach(b=>b.onclick=async()=>{await save();$('#dlgNew').close();fresh(PAGES.find(g=>g.id===b.dataset.page).shape,PAGES.find(g=>g.id===b.dataset.page))});
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 // ---------- start ----------
