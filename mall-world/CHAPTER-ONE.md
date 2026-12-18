@@ -95,6 +95,8 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 
 **18 Dec (KT):** the route in item 5 is now linked in the game, starting at the parked car after the blackout (`DEMO-ROUTE.md`, test `tests/chapter_demo.py`). Gate item 7's play covers it and the elevator and payphone path.
 
+**18 Dec, later:** one ending. The route now reads as one story: car → chase → trail → shrine ("go back down") → atrium (its elevator named) → lower floor → payphone → END OF CHAPTER I, which hands on to Chapter II. Before, the shrine said Chapter II was unlocked and the atrium sent you home by the map. Test `tests/chapter_end.py`.
+
 ## Parked until this list is done
 
 Everything else in Mall World: the concourse and plaza, poolrooms, Zeptoverse rooms, Lantern Tide, Relic 247, the prism organ, The Interval (#187), Roblox ports (#123, #139). Nothing is deleted.

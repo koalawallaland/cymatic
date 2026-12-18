@@ -53,9 +53,13 @@ export function mountChapterWorld({ morning, street, teaser, healed, resume, tra
     if (resume.save() && advanceChapter('return', 'complete')) {
       const u = new URL(location.href); u.searchParams.delete('chapter'); history.replaceState(null, '', u.href);
       const title = document.createElement('strong'); title.textContent = 'CHAPTER I · THE ATRIUM';
-      const note = document.createElement('p'); note.textContent = 'The Reaper is gone. The mushrooms remember the way. Wing B is lit again.';
+      // [ph] for Astra. Agrees with the chase (the Reaper was recruited) and points at the one ending, the payphone below.
+      const note = document.createElement('p'); note.textContent = 'The Reaper flies with you now. The mushrooms remember the way, and Wing B is lit. Below the atrium, something is ringing.';
       card.append(title, note);
       document.getElementById('enter').textContent = 'Step into the atrium';
+      // A short arrival card, not the whole title screen again: the options stay in ☰.
+      intro.classList.add('chapter-return'); const h = intro.querySelector('h1'); if (h) h.textContent = 'Back in the atrium.';
+      intro.querySelector('h1 + p')?.remove(); intro.querySelector('#enter')?.before(card);
       beat = 'complete';
     }
   }
@@ -67,14 +71,16 @@ export function mountChapterWorld({ morning, street, teaser, healed, resume, tra
   if (morning.phase === 'day' && !beat) document.getElementById('enter').textContent = 'Begin in Wilshire';
   if (card.childElementCount) {
     const css = document.createElement('style');
-    css.textContent = '.chapter-departure{padding:14px 0 0;margin:14px 0;border-top:1px solid #e1cff34d;color:#e4d3f3}.chapter-departure strong{font-size:.8rem;letter-spacing:.15em}.chapter-departure p{margin:.55em 0 0}.chapter-departure a{display:inline-flex;align-items:center;min-height:44px;color:#e7d5ff;text-underline-offset:.24em}';
+    css.textContent = '.chapter-departure{padding:14px 0 0;margin:14px 0;border-top:1px solid #e1cff34d;color:#e4d3f3}.chapter-departure strong{font-size:.8rem;letter-spacing:.15em}.chapter-departure p{margin:.55em 0 0}#intro.chapter-return .sheet>label,#intro.chapter-return .sheet>small,#intro.chapter-return .sheet>p:last-child:not(#introText),#intro.chapter-return #introText,#intro.chapter-return #pause-quests{display:none}#intro.chapter-return .chapter-departure{border-top:0;margin-top:0}.chapter-departure a{display:inline-flex;align-items:center;min-height:44px;color:#e7d5ff;text-underline-offset:.24em}';
     document.head.append(css);
     intro.querySelector('.sheet')?.append(card);
   }
   morning.hooks.unshift(({ active, dist }) => {
     if (!active || beat !== null || morning.phase !== 'limbo' || morning.alertOpen || blocked() ||
         !(morning.step === 'powered' || healed())) return null;
-    if (dist(...street.carSpot) >= 2.8) return null;
+    // Only on the car's side of the pavement: the elevator, the trays and the door by the building keep their own prompts.
+    const dc = dist(...street.carSpot);
+    if (dc >= 2.8 || dc > dist(street.carSpot[0], street.carSpot[1] - 2.8)) return null;
     return { label: 'Drive to the mall', chapterGate: true, run() {
       if (!resume.save() || !advanceChapter(null, 'drive')) {
         morning.say('The road checkpoint could not save. Allow browser storage before leaving.', 6);

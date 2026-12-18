@@ -189,3 +189,6 @@ Ingested docs/decisions.md, progress.md and STATUS: Night Repair and one-tooth c
 
 ## [2026-12-18] ingest | the real sky leaks into the mall
 Ingested docs/decisions.md: KT said yes to keeping the real-weather idea for after Chapter I. Updated ideas.md.
+
+## [2026-12-18] ingest | Chapter I has one ending
+Ingested docs/progress.md and issues.md: the route ends at the payphone; atrium objective names its elevator; open gaps (drones hidden in the quiet view). Updated world/story.md.

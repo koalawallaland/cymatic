@@ -36,12 +36,15 @@ export function dayObjective(done = []) {
 
 // null leaves the current quest objective alone; an empty string deliberately hides it.
 // `far` is true when the player is a long way from KT's street (a reload in the atrium, say), where both lines below point.
-export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed, ringing, far = false, touch = false }) {
+// route: the Chapter I car route (chapter-demo.js) — 'none' before the drive, 'complete' once the atrium return is saved; undefined (tests, preview) keeps the elevator-only order.
+export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed, ringing, far = false, touch = false, route, atrium = false }) {
   if (preview || phase !== 'limbo') return null;
   if (room === 'cab') return falling ? '' : 'Take your hands off the controls. Stand still for five seconds. Don’t press a floor button.';
   if (room === 'lower' && ringing) return OBJECTIVES.answer;
   if (room && room !== 'cab' && next) return OBJECTIVES.familiar;   // Continue leaves you on the lower floor (Astra's line, 6 Dec)
   if (room || !quiet || next || arrived || step === 'contact') return null;
+  if (route === 'none' && (healed || step === 'powered')) return 'The lights are holding. Take the car parked on Wilshire, beside your building, and drive to the mall.';   // [ph]
+  if (route === 'complete' && atrium) return 'At the back of the atrium an elevator shows ▼ 1. Call it, then ride down.';   // [ph]
   if (far) return `Home is a long way from here. ${touch ? 'Tap ☰, then Map,' : 'Press M for the map'} and choose Koalawallaland · My place.`;   // [ph]
   if (healed) return 'Go back to your front door. Use the elevator beside it with the amber arrow.';
   return 'Outside your building, find the glowing patch by the kerb. Use it, then open the ♪ instrument and tune the ground.';
@@ -52,6 +55,8 @@ export function descentObjective({ phase, preview, room, falling, arrived, next,
 export const chapterOne = ({ phase, quiet, next, room = '', preview = false, away = false }) => phase === 'limbo' && !!quiet && (!next || !!room) && !preview && !away;
 
 const quietPath = () => document.body.classList.contains('mw-quiet');
+// Where the player is on the Chapter I car route; read straight from its save so this module needs no import of the route page.
+const routeBeat = () => { try { const v = JSON.parse(localStorage.getItem('mw-chapter-demo-v1')); return v?.v === 1 ? (v.beat === 'complete' ? 'complete' : 'going') : 'none'; } catch { return 'none'; } };
 export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
@@ -107,7 +112,8 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'The lights are holding. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
       arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
-      far: !!player && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile });
+      far: !!player && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile,
+      route: routeBeat(), atrium: !!player && Math.hypot(player.pos.x + 3, player.pos.z - 23.3) < 32 });
     if (descent != null) return descent;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
     if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;

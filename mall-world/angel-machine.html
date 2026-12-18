@@ -43,7 +43,7 @@ a{color:var(--pink)}
 .top h1{font-size:clamp(24px,3.6vw,40px);letter-spacing:.01em}
 .top p{margin:6px 0 0;color:var(--dim);font-size:15px;max-width:64ch}
 </style>
-<nav class="wrap nav"><a href="./">← Mall World</a><a href="unreal/mushroom-trail/">Before this: the Mushroom Trail</a><a href="moon-relay.html">Other shrine: the Moon Block Relay</a></nav>
+<nav class="wrap nav" id="shrineNav"><a href="./">← Mall World</a><a href="unreal/mushroom-trail/">Before this: the Mushroom Trail</a><a href="moon-relay.html">Other shrine: the Moon Block Relay</a></nav>
 <header class="wrap top">
   <svg viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".5" stop-color="#c9b6ff"/><stop offset="1" stop-color="#8affd6"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9d95c4"/><stop offset="1" stop-color="#f3eeff"/></linearGradient></defs>
     <ellipse cx="27" cy="10" rx="13" ry="4" fill="none" stroke="url(#hg)" stroke-width="2.4"/>
@@ -274,7 +274,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </details>
 
 <script type="module">
-import { chapterHandoff, inChapter } from "./chapter-demo.js?v=1";
+import { chapterHandoff, inChapter } from "./chapter-demo.js?v=2";
+// On the Chapter I route the shrine is one step of the story, not its end: no side links, and the payphone below the atrium ends the chapter.
+const ROUTE=inChapter('shrine')||inChapter('return');
+if(ROUTE){document.getElementById('shrineNav').style.display='none';const c=document.querySelector('#finale .chap');c.querySelector('small').textContent='The way on';c.querySelector('b').textContent='The atrium is waking';c.querySelector('span').textContent='Go back down. Something there is still ringing for you.';}
 const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NOTES=[{n:'C',f:523.25,m:[1,2]},{n:'D',f:587.33,m:[1,3]},{n:'E',f:659.25,m:[2,3]},{n:'G',f:783.99,m:[1,4]},{n:'A',f:880,m:[3,4]},{n:'C′',f:1046.5,m:[2,5]}];
@@ -479,7 +482,7 @@ function guide(){
   $('#tipsBtn').hidden=true;
   const act=[...Array(8).keys()].filter(i=>!locked[i]),set=act.filter(i=>seq[i]>=0),bad=act.filter(i=>rev[i]==='bad'),cardA=$('#card').hidden?null:$('#cardA');
   if(!$('#intro').hidden)return coach('Shrine','Seal 444 holds an angel. Break its eight locks by matching shapes.',[],{label:'Break the seal',fn:()=>$('#introGo').click()});
-  if(!$('#finale').hidden)return coach('Milestone','Seal 444 is broken. Chapter II is unlocked.',[],{label:'Play the Wakeful’s song',fn:freePlay});
+  if(!$('#finale').hidden)return ROUTE?coach('Milestone','Seal 444 is broken. Go back down to the atrium.',[],{label:'Return to the atrium',fn:()=>$('#chapterReturn').click()}):coach('Milestone','Seal 444 is broken. Chapter II is unlocked.',[],{label:'Play the Wakeful’s song',fn:freePlay});
   if(state==='free')return coach('Free play','Tap any pane to pick its note. It loops 1 to 8.',[]);
   if(state==='caught')return coach('Still holding','Your notes stay put. Fix the red panes, then ring once.',[],{label:'Try again',fn:()=>startTry(true)});
   if(state==='won'&&cardA){if(tutOn()){tutDone=true;try{localStorage.setItem('angel-tut-done','1')}catch(e){}}

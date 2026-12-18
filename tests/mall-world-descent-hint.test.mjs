@@ -63,3 +63,12 @@ test('the morning objective moves on as chores are done', () => {
   assert.equal(dayObjective([...desk, 'stove']), 'Eat at your desk.');
   assert.equal(dayObjective([...desk, 'stove', 'eat']), '');
 });
+
+test('Chapter I route: once the lights hold, the car comes first; after the return, the atrium elevator', () => {
+  assert.match(descentObjective(state({ route: 'none' })), /glowing patch/);
+  for (const s of [{ healed: 1 }, { step: 'powered' }]) assert.match(descentObjective(state({ route: 'none', ...s })), /car.*drive to the mall/);
+  assert.match(descentObjective(state({ route: 'going', healed: 1 })), /front door.*elevator/);
+  assert.match(descentObjective(state({ route: 'complete', healed: 1, atrium: true, far: true })), /atrium.*elevator.*▼ 1/);
+  assert.match(descentObjective(state({ route: 'complete', healed: 1, far: true })), /long way/);
+  assert.equal(descentObjective(state({ route: 'complete', room: 'cab', atrium: true })), 'Take your hands off the controls. Stand still for five seconds. Don’t press a floor button.');
+});

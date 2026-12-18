@@ -88,6 +88,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     #desk-terminal #desk-close{flex:none;white-space:nowrap;padding:8px 14px;min-height:40px;font-size:13px;background:#ffffff10}
     #desk-terminal #desk-close::before{content:"✕";margin-right:7px;opacity:.7}
     #desk-terminal nav{display:flex;gap:4px;margin:0 clamp(16px,4vw,24px);padding:4px;border-radius:999px;background:#0000004d;box-shadow:inset 0 0 0 1px #ffffff1a;overflow-x:auto;scrollbar-width:none}
+    @media (max-width:560px){#desk-terminal nav{flex-wrap:wrap;justify-content:center;border-radius:18px;overflow:visible}}   /* every app tab in view on a phone, Eyes Above included */
     #desk-terminal nav::-webkit-scrollbar{display:none}
     #desk-terminal nav button{flex:1 0 auto;background:none;box-shadow:none;min-height:38px;padding:8px 14px;font-size:13px;color:#c3b7e4}
     #desk-terminal nav button[hidden]{display:none}
