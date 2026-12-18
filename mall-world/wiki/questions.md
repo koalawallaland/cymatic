@@ -55,5 +55,5 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 
 ## Found teeth and the Reaper
 
-- **What else do teeth buy?** Only claims and clinic visits so far. Capsules, stencils and drone parts are the obvious next things (decisions, 18 Dec).
+- **What do the Summoners look like, and how many are there?** They are Chapter II's villains (decisions, 18 Dec).
 - **Does the Reaper get a name and a voice** now that it's on KT's team? For Astra and KT. (STATUS, 18 Dec)
