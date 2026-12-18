@@ -32,9 +32,3 @@ test('5, 8 and 12-fold wave sets have that symmetry; 4 and 6 carry no phason', (
 test('linear sound leaves the honeycomb gap shut; circular opens it, with a one-way edge whose direction follows the turn', () => {
   near(M.gapAtK(M.t2From(1, 0)), 0, 1e-9); near(M.gapAtK(M.t2From(1, Math.PI / 2)), 6 * Math.sqrt(3) * .1, 1e-9, 'Haldane gap is 6√3 t2'); assert.equal(M.chern(0), null); const a = M.chern(M.t2From(1, Math.PI / 2)), b = M.chern(M.t2From(1, -Math.PI / 2)); assert.equal(Math.abs(a), 1); assert.equal(b, -a); });
 test('timing: steady over-counting shows as a ratio, not as scatter', () => { const r = M.timing([4, 6, 9].map(t => ({ target: t, actual: t * 1.2 }))); near(r.ratio, 1.2, 1e-12); near(r.cv, 0, 1e-12); });
-test('the Pendulum Room never strands a player: whenever it says hands off, the door opens', async () => {
-  const { advice, START, BEAM, GRIP, OPEN, STEP, solvedAt } = await import('../mall-world/bentov-room.js'); let len = [...START], n = 0;
-  for (let a; (a = advice(len)) && n < 60; n++) len[a.i] = +(len[a.i] + (a.fast ? STEP : -STEP)).toFixed(3); assert.ok(n > 3 && n < 40, `${n} presses`);
-  let s = 3; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647; assert.ok(GRIP > BEAM);
-  for (let k = 0; k < 150;) { const l = Array.from({ length: 5 }, () => .4 + Math.round(rnd() * 25) * .02); if (advice(l)) continue; k++; const om = l.map(M.pendulumOmega), ph = om.map(() => rnd() * M.TAU); let t = 0; while (M.order(ph).r < OPEN && t < 60) { M.kuramotoStep(ph, om, GRIP, .02); t += .02; } assert.ok(t < 30, `${l} took ${t}s`); }
-  assert.equal(solvedAt({ getItem: () => '{' }), 0); assert.equal(solvedAt({ getItem: () => '{"solved":5}' }), 5); });

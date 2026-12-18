@@ -170,3 +170,6 @@ Ingested docs/progress.md and docs/issues.md: the page took Haru's silence for t
 
 ## [2026-12-18] ingest | Watch KT play, lighter and never hung
 Ingested docs/progress.md and docs/issues.md: the quiet fallback and lighter drawing. No change to canon.
+
+## [2026-12-17] ingest | the Pendulum Room as a game
+Ingested docs/progress.md, decisions.md, issues.md and STATUS: KT asked for clearer feedback and a more refined game. Updated world/places.md.
