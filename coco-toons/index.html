@@ -291,14 +291,18 @@ $('#recbar').onclick=()=>{if(rec&&rec.state==='recording')rec.stop()};
 // ---------- make video ----------
 let lastVideo=null;
 $('#make').onclick=async()=>{if(playing)stopPlay();if(!window.MediaRecorder||!stage.captureStream)return msg('Can\'t make videos here','This browser can\'t make videos. Try Safari on the iPad.');
- const[w,h]=dims(),out=mk(w,h),oc=out.getContext('2d');render(0,oc);
+ // Safari only records a canvas that is on the page and keeps being drawn, so the recording canvas sits on the page (almost invisible) and is redrawn every screen frame
+ const[w,h]=dims(),out=mk(w,h),oc=out.getContext('2d');out.style.cssText='position:fixed;left:0;top:0;width:4px;height:4px;opacity:.02;pointer-events:none;z-index:-1';document.body.append(out);render(0,oc);
  const vs=out.captureStream(30),c=A();let src=null,dur=Math.max(P.frames.length/P.fps,2);
  if(P.audio){try{const buf=await c.decodeAudioData(await P.audio.arrayBuffer());const dest=c.createMediaStreamDestination();src=c.createBufferSource();src.buffer=buf;src.connect(dest);dest.stream.getAudioTracks().forEach(t=>vs.addTrack(t));dur=Math.max(dur,buf.duration)}catch(e){console.warn(e)}}
  const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
  const mr=new MediaRecorder(vs,type?{mimeType:type,videoBitsPerSecond:4e6}:{});const parts=[];mr.ondataavailable=e=>e.data.size&&parts.push(e.data);
  const cnt=$('#count');cnt.style.display='grid';cnt.style.fontSize='48px';cnt.textContent='Making your video…';
- await new Promise(res=>{mr.onstop=res;mr.start();if(src)src.start();const t0=performance.now();let last=-1;
-  (function tick(){const t=(performance.now()-t0)/1000,i=Math.floor(t*P.fps)%P.frames.length;if(i!==last){render(i,oc);last=i}if(t<dur+.15)requestAnimationFrame(tick);else{mr.stop();try{src&&src.stop()}catch(e){}}})()});
+ let n=0;const paint=i=>{render(i,oc);oc.fillStyle=`rgba(255,255,255,${(n++%2)*.02})`;oc.fillRect(0,0,1,1)};   // a speck that flickers, so every frame is new
+ await new Promise(r=>{const t1=performance.now();(function warm(){paint(0);performance.now()-t1<400?requestAnimationFrame(warm):r()})()});
+ await new Promise(res=>{mr.onstop=res;mr.start(250);if(src)src.start();const t0=performance.now();
+  (function tick(){const t=(performance.now()-t0)/1000,i=Math.floor(t*P.fps)%P.frames.length;paint(i);if(t<dur+.3)requestAnimationFrame(tick);else{mr.stop();try{src&&src.stop()}catch(e){}}})()});
+ out.remove();vs.getTracks().forEach(t=>t.stop());
  cnt.style.display='none';cnt.style.fontSize='';
  const mime=mr.mimeType||type||'video/webm';lastVideo={blob:new Blob(parts,{type:mime}),ext:mime.includes('mp4')?'mp4':'webm',dur};
  $('#vid').src=URL.createObjectURL(lastVideo.blob);$('#vidNote').textContent=`${Math.round(dur)} seconds, ${P.frames.length} frames.`;$('#dlgVid').showModal()};
