@@ -15,6 +15,8 @@ Who is watching KT, and which watchers are on her side.
 - **The Irin, or the Wakeful**, are ancient and conscious, and they are allies. They look scary at first, and they lead to the first elevator and the descent into limbo.
 - The full canon is in the Claude Project doc `after-closing-watchers.md`, with citations in `after-closing-sources.md` (repo CLAUDE.md). Those two docs are not in this wiki yet: see [questions](../questions.md).
 
+- **Fallen angels can come back** (decisions, 18 Dec, **KT decided**). The W4TCHERS capture some of the Wakeful and reprogram them. The Reaper is one: an angel drone KT turns back with her high beams and recruits. The angel behind Seal 444 is another, locked up rather than rewritten.
+
 ## W4TCHERS in the game
 
 - Seven cameras on KT's street: two on the condo facade and five on poles. They follow you with a blinking red light. Tag one with a stencil to blind it: paint over the lens, light off, head drops, and its hood falls to the sidewalk (STATUS, 5 Dec). See [stencils and cameras](../systems/stencils-and-cameras.md).

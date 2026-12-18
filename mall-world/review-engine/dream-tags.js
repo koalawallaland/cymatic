@@ -213,5 +213,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     }
   })();
 
-  return { get stencil() { return current.id; }, get paint() { return paint.id; }, nextStencil, nextPaint, get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
+  // The Reaper on KT's team can blind one too (dream-reaper-ally.js).
+  function blindCam(i) { const c = cams.find(c => c.i === i); if (!c || blind.has(i)) return false; blind.add(i); setBlind(c); c.hood.visible = false; save(); dispatchEvent(new CustomEvent('mallworld:tag', { detail: { cam: i, blinded: blind.size } })); return true; }
+  return { blindCam, get stencil() { return current.id; }, get paint() { return paint.id; }, nextStencil, nextPaint, get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
 }

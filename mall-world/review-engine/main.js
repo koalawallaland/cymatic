@@ -30,7 +30,7 @@ import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=polish3';
-import {mountTags} from './dream-tags.js?v=polish1';
+import {mountTags} from './dream-tags.js?v=reaper1';
 import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2471';
@@ -45,7 +45,9 @@ Object.assign(destinations,coastDestinations);
 import {mountWilshireFlight} from './wilshire-flight.js?v=follow1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
-import {mountSpores} from './dream-spores.js?v=web2';
+import {mountSpores} from './dream-spores.js?v=web3';
+import {mountReaperAlly} from './dream-reaper-ally.js?v=1';
+import {mountFoundTeeth} from './dream-found-teeth.js?v=1';
 import {mountChapterWorld} from '../chapter-demo.js?v=1';
 import {mountFountain} from './dream-fountain.js?v=1';
 import {mountAtmosphere} from '@mall/atmosphere';
@@ -175,9 +177,12 @@ if(resume.restored==='saved'){const r=room();if([...$('destination').options].so
 const spores=mountSpores({spots:{catalinabay:[catalina.pier[0]+1.3,catalina.pier[1]-2.4]},scene,world,player,morning,positions,travel,pause,enter,mobile,teaser:isTeaser,getActive:()=>active,drone:()=>port.drones.enemy,
   blocked:()=>coast.driving?'Get out of the car first':wilshire?.active?'Land the scout first':refuge.inside||aquarium.inside?'Leave this room first':depths.riding||depths.falling?'Wait for the elevator':morning.alertOpen?'Answer the alert first':'',
   news:()=>({condo:morning.powered?'The power is on at home.':'Home is dark. The car could run it.',...Object.fromEntries(bloom.patches.map(p=>[p.def.id==='street'?'condo':p.def.id,p.p>=1?'The ground here is healed and holding.':null]).filter(([,v])=>v))})});
+// The Reaper, once recruited on the drive, flies with KT. Found teeth are the currency.
+const reaperAlly=mountReaperAlly({scene,camera,player,morning,tags,drones:port.drones,teaser:isTeaser,hidden:()=>atHome()||coast.driving||!!wilshire?.active||!!depths.where()||depths.riding||depths.falling||refuge.inside||aquarium.inside||premium.contains(player.pos)});
+const foundTeeth=mountFoundTeeth({scene,world,player,morning,pause,enter,heal:()=>port.drones.heal(),getActive:()=>active,teaser:isTeaser});
 mountChapterWorld({ morning, street: STREET, teaser: isTeaser, healed: () => bloom.healed > 0, resume, travel, blocked: () => coast.driving || !!wilshire?.active || !!depths.where() });
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
+if(new URLSearchParams(location.search).has('debug'))window.__t={camera,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -252,7 +257,7 @@ const reduced=$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: red
 const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
 light.position.copy(camera.position);const here=room();const zone=here==='concourse'?concourse.label:here==='aquarium'?'GINZA / LANTERN TIDE':here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=!refuge.inside&&!aquarium.inside&&$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);reaperAlly.update(dt,clock.elapsedTime);foundTeeth.update(dt,clock.elapsedTime,quiet);hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
 $('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
 

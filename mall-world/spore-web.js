@@ -89,7 +89,7 @@ export function portUrl(id, base) { const p = byId[id]; if (!p) return null; ret
 // What the other scenes have saved, read fresh each time so the map stays live.
 export function sceneNews(storage = store()) {
   const prog = read('mallworld-progress', storage) ?? {}, angel = read('angel-machine-progress', storage), out = {};
-  out.night = prog.reaperChase === 'cleared' ? 'The Reaper came apart in the light. The road is open.' : prog.reaperBoss === 'defeated' ? 'You beat the Reaper in the short drive. The full chase is still running.' : 'Something is still hunting on this road.';
+  out.night = prog.reaperChase === 'cleared' ? (prog.reaperAlly ? 'The Reaper is on your team. The road is open.' : 'The Reaper remembers who it was. The road is open.') : prog.reaperBoss === 'defeated' ? 'You turned the Reaper back in the short drive. The full chase is still running.' : 'Something is still hunting on this road.';
   const locks = Array.isArray(angel?.best) ? angel.best.filter(n => n > 0).length : 0;
   out.angel = prog.angelBoss === 'defeated' ? 'Seal 444 is broken. The angel is awake.' : locks ? `${locks} of 8 locks broken.` : 'Seal 444 is holding. Eight locks.';
   out.trail = 'All three caps are singing. This is where the web starts.';

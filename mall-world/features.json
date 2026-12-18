@@ -34,6 +34,8 @@
     {"id":"zeptoverse","act":"later","name":"Zeptoverse refuge (FM-1, prism organ, surface archive)","modules":["dream-zeptoverse"],"check":"!!__t.refuge","test":"-"},
     {"id":"aquarium","act":"later","name":"Lantern Tide / Relic 247 aquarium","modules":["dream-aquarium"],"check":"!!__t.aquarium","test":"-"},
     {"id":"spores","act":"II","name":"Mushroom network: live map and porting between scenes","modules":["dream-spores"],"check":"!!__t.spores && !!document.getElementById('spore-map')","test":"spores.py"},
+    {"id":"reaper-ally","act":"II","name":"The Reaper on KT's team: flies with her, blinds W4TCHERS cameras, jams the patrol drone","modules":["dream-reaper-ally"],"check":"!!__t.reaperAlly","test":"reaper_ally_teeth.py"},
+    {"id":"found-teeth","act":"II","name":"Found teeth, the currency: claims window and the Tooth Jar","modules":["dream-found-teeth"],"check":"!!__t.foundTeeth && !!document.getElementById('tooth-chip')","test":"reaper_ally_teeth.py"},
     {"id":"concourse","act":"later","name":"The Concourse and pool flowers","modules":["dream-concourse","dream-poolflowers"],"check":"!!__t.concourse && !!__t.poolflowers","test":"concourse.py"},
     {"id":"resonance-map","act":"later","name":"Resonance (Chladni) map","modules":["resonance"],"check":"!!document.getElementById('resonance-door')","test":"-"},
     {"id":"premium","act":"later","name":"Premium HUD","modules":["premium"],"check":"!!document.getElementById('premium-hud')","test":"-"}
