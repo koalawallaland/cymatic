@@ -4,7 +4,7 @@
 //   voice.attachStream(stream) | voice.attachElement(audioEl) | voice.pushPCM(float32, sampleRate)
 //   voice.level()  -> 0..1, call once per frame
 export function createVoiceDrive() {
-  let ctx = null, analyser = null, buf = null, source = null, env = 0, floor = .004, playHead = 0;
+  let ctx = null, analyser = null, buf = null, source = null, env = 0, floor = .004, playHead = 0, loudUntil = 0;
   function ensure() {
     if (ctx) return ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -26,10 +26,13 @@ export function createVoiceDrive() {
       const b = ctx.createBuffer(1, samples.length, sampleRate); b.copyToChannel(samples, 0);
       const s = ctx.createBufferSource(); s.buffer = b; s.connect(analyser);
       playHead = Math.max(playHead, ctx.currentTime + .03); s.start(playHead); playHead += b.duration;
+      let e = 0; for (let i = 0; i < samples.length; i++) e += samples[i] * samples[i];
+      if (Math.sqrt(e / samples.length) > .01) loudUntil = playHead;
       ctx.resume();
     },
-    speaking() { return !!ctx && playHead > ctx.currentTime; },
-    stop() { detach(); playHead = 0; env = 0; },
+    // Haru streams sound the whole time, quiet included, so only chunks you can hear count. The .4 s bridges gaps between words.
+    speaking() { return !!ctx && loudUntil + .4 > ctx.currentTime && loudUntil > 0; },
+    stop() { detach(); playHead = 0; loudUntil = 0; env = 0; },
     level() {
       if (!analyser) return 0;
       analyser.getFloatTimeDomainData(buf);
