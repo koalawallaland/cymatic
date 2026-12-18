@@ -2,7 +2,7 @@
 // panels on the rail. Using any of it opens The Balcony (../balcony.js); what's here is drawn from the same save, so it grows as you play.
 // Optional: nothing on Chapter I's path needs it. Replaces the three-button version (18 Dec 2026, #340).
 import * as T from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CROPS, KEY, gear, load, ripe } from '../balcony-game.js?v=1';
+import { CROPS, KEY, gear, hasBox, load, ripe } from '../balcony-game.js?v=2';
 const AT = { shelf: [863.5, -2.7], battery: [863.5, -.72], maker: [863.5, -1.55] };
 
 const tint = (g, c) => { const k = new T.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
@@ -40,10 +40,14 @@ export function mountCondoEco({ world, scene, morning, storage, pause, enter }) 
   box(.4, .5, .46, white, AT.maker[0], .26, AT.maker[1]); box(.36, .02, .42, dark, AT.maker[0], .52, AT.maker[1]); add(new T.CylinderGeometry(.16, .16, .5, 18, 1, true), mat('#e8f8ff', { transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false }), AT.maker[0], .78, AT.maker[1]); const water = add(new T.CylinderGeometry(.15, .15, .48, 18).translate(0, .24, 0), aqua, AT.maker[0], .54, AT.maker[1]); solid(...AT.maker, .48, .52);
   const panels = [.4, -1.05, 1.85].map(z => { const g = new T.Group(); g.position.set(862.2, 1, z); g.rotation.z = -.34; root.add(g); box(1.05, .05, 1.36, white, 0, 0, 0, g); box(.98, .02, 1.28, cell, 0, .035, 0, g); return g; }), hydro = box(1, .1, 1.1, mat('#bfeee9', { roughness: .2 }), 862.2, 1, -2.6); hydro.rotation.z = -.34;
 
+  // From the third person fed: the unlabeled cooler on the floor, and its egg under glass on top of the battery.
+  const cold = new T.Group(); root.add(cold); box(.34, .26, .26, mat('#e9f6ff'), AT.battery[0] + .05, .13, AT.battery[1] + .52, cold); box(.36, .05, .28, mat('#7fb9d8'), AT.battery[0] + .05, .28, AT.battery[1] + .52, cold);
+  const egg = add(new T.SphereGeometry(.05, 14, 12).scale(1, 1.3, 1), mat('#fffdf4', { emissive: '#fff3d0', emissiveIntensity: .25 }), AT.battery[0], .61, AT.battery[1], cold); add(new T.SphereGeometry(.13, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#dff6ff', { transparent: true, opacity: .28, side: T.DoubleSide, depthWrite: false }), AT.battery[0], .54, AT.battery[1], cold).scale.y = 1.5;
+
   let s = load(storage);
   function refresh() {
     const g = gear(s); rack.forEach((t, r) => { t.g.visible = r * 4 < g.pods; for (const q of t.pods) { const p = s.pods[q.i]; q.plant.visible = !!p; q.p.material = ripe(p) ? ready : pot; if (p) { const u = p.age / CROPS[p.crop].days; q.plant.geometry = geo(p.crop, u); q.plant.scale.setScalar(.95 + .6 * u); } } });
-    bars.forEach((b, i) => { b.visible = s.charge / g.cell > i / 4 + .02; }); water.scale.y = Math.max(.02, s.tank / g.tank); panels.forEach((p, i) => { p.visible = i < g.watts / 400; }); hydro.visible = g.hydro;
+    bars.forEach((b, i) => { b.visible = s.charge / g.cell > i / 4 + .02; }); water.scale.y = Math.max(.02, s.tank / g.tank); panels.forEach((p, i) => { p.visible = i < g.watts / 400; }); hydro.visible = g.hydro; cold.visible = hasBox(s);
   }
   refresh();
 
@@ -52,9 +56,9 @@ export function mountCondoEco({ world, scene, morning, storage, pause, enter }) 
   async function open() {
     if (wait || box2?.open) return; wait = true; pause(); document.getElementById('intro').hidden = true;
     try {
-      if (!game) { const here = p => new URL(p, import.meta.url).href; for (const p of ['../fonts/shrines.css?v=1', '../balcony.css?v=1']) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: here(p) }));
+      if (!game) { const here = p => new URL(p, import.meta.url).href; for (const p of ['../fonts/shrines.css?v=1', '../balcony.css?v=2']) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: here(p) }));
         box2 = Object.assign(document.createElement('dialog'), { id: 'balcony-box' }); box2.setAttribute('aria-label', 'The Balcony'); const st = document.createElement('style'); st.textContent = '#balcony-box{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;background:#effaf2}'; const div = document.createElement('div'); box2.append(div); document.head.append(st); document.body.append(box2);
-        const { mountBalcony } = await import('../balcony.js?v=1'); game = mountBalcony(div, { storage, exitLabel: 'Back to the condo', onExit: () => box2.close(), onChange: next => { s = next; refresh(); } }); box2.addEventListener('close', () => { game.stop(); enter(); }); }
+        const { mountBalcony } = await import('../balcony.js?v=2'); game = mountBalcony(div, { storage, exitLabel: 'Back to the condo', onExit: () => box2.close(), onChange: next => { s = next; refresh(); } }); box2.addEventListener('close', () => { game.stop(); enter(); }); }
       game.refresh(); box2.showModal();
     } catch (e) { console.warn('The Balcony did not open', e); enter(); morning.say('The garden won’t open right now. Try again in a moment.', 5); } finally { wait = false; }
   }

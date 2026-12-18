@@ -3,6 +3,7 @@
 ## The Balcony · 2026-12-18 (Claude, at KT's request)
 - The condo garden is a full game: `balcony-game.js` (rules, no page), `balcony-plants.js` (SVG plants), `balcony.js` + `balcony.css` (the screen), `balcony.html` (its own page), `review-engine/condo-eco.js` (the 3D shelf, battery, water maker and panels; opens the same screen). One save: `mw-balcony`.
 - One press is one day. Power is watts × sun hours × .75. The water maker's price per liter follows the weather. A flat battery stops the pump and nothing grows that day; nothing ever dies. One note a plant once the sensors arrive.
+- Added 18 Dec: buzzing tomato flowers, the box with no label (`TESTS`, `moved`, `finding` in the rules), eight later asks (`KNOCKS`), and a real-units planner (`plan`). `balcony.html?look` is a late garden that never saves.
 - Optional. It never touches `mw-opening`, the car, the deck or Lantern Lane's relay.
 - Open for Astra: every `[ph]` line in `balcony-game.js` and `balcony.js`.
 
