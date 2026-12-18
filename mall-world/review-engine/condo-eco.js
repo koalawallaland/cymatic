@@ -30,7 +30,7 @@ export function mountCondoEco({world, morning, storage}) {
   const make = (color, light = false) => new T.MeshStandardMaterial({color, roughness:.68, ...(light ? {emissive:color,emissiveIntensity:.6} : {})});
   const shell=make('#dcd9ed'), dark=make('#2d384a'), glass=make('#4daaaa',true), soil=make('#514338'), leaf=make('#74c083'), lime=make('#aada83',true);
   const box=(x,y,z,w,h,d,m,solid=false)=>world.box(x,y,z,w,h,d,m,solid);
-  const at={solar:[864.45,.40],water:[867.1,-2.28],garden:[864.48,-2.68]};
+  const at={solar:[864.75,.40],water:[867.1,-2.28],garden:[864.48,-2.68]};
   const fallback=ecoStart();
   let state=fallback;
   try {
