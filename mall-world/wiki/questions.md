@@ -57,3 +57,8 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 
 - **What do the Summoners look like, and how many are there?** They are Chapter II's villains (decisions, 18 Dec).
 - **Does the Reaper get a name and a voice** now that it's on KT's team? For Astra and KT. (STATUS, 18 Dec)
+
+## The Balcony
+
+- **Does feeding people change anything outside the condo?** Right now it doesn't: no teeth, no healed ground. It could light the Tooth Jar's clinic or bring neighbors into the lobby. For KT. (STATUS, 18 Dec)
+- **Should Limbo's light be weaker?** The earlier garden gave no sun there at all (decisions, 18 Dec).

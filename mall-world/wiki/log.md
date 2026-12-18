@@ -190,5 +190,10 @@ Ingested docs/decisions.md, progress.md and STATUS: Night Repair and one-tooth c
 ## [2026-12-18] ingest | the real sky leaks into the mall
 Ingested docs/decisions.md: KT said yes to keeping the real-weather idea for after Chapter I. Updated ideas.md.
 
+## [2026-12-18] ingest | The Balcony
+Ingested docs/decisions.md, progress.md, issues.md and STATUS: KT's off-grid condo system is a playable garden. New page systems/balcony.md; updated index.md and questions.md.
+
+## [2026-12-18] ingest | The Balcony, built out
+Ingested docs/decisions.md, progress.md and issues.md: buzzing, the box with no label, later asks, the planner. Updated systems/balcony.md.
 ## [2026-12-18] ingest | Chapter I has one ending
 Ingested docs/progress.md and issues.md: the route ends at the payphone; atrium objective names its elevator; open gaps (drones hidden in the quiet view). Updated world/story.md.
