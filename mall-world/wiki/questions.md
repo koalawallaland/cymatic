@@ -51,3 +51,9 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 - **Where it belongs.** Behind the Moon Block Relay is Claude's choice. Keep it there, or put it somewhere else once Chapter I ships? (decisions, 17 Dec)
 - **Which instrument is the next puzzle?** Only the pendulums are a lock so far (STATUS, 17 Dec).
 - Atrium fountain (17 Dec): does it get a Use line or a sound, and does it mean anything in the story? For Astra and KT. (STATUS, 17 Dec)
+
+
+## Found teeth and the Reaper
+
+- **What else do teeth buy?** Only claims and clinic visits so far. Capsules, stencils and drone parts are the obvious next things (decisions, 18 Dec).
+- **Does the Reaper get a name and a voice** now that it's on KT's team? For Astra and KT. (STATUS, 18 Dec)

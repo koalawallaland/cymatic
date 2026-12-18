@@ -1,5 +1,7 @@
 # Known issues (newest first)
 
+- 2026-12-18 · `tests/reaper_chase.py` can time out in Act I at desktop size on a slow headless machine (it did on main before the new Reaper too), which fails every later check. Phone size passes; started from Act II, desktop does too.
+- 2026-12-18 · Reaper and found teeth: checked headless only, not on KT's phone. New words are Claude's placeholders for Astra. The patrol drone only appears with every control showing, so in the quiet view the Reaper's job is cameras. Teeth buy nothing else yet (capsules, for one, are still free). The REAL card's figures are from 2025 and 2026 sources and will age.
 - 2026-12-18 · Chapter I route (#336): same-tab cuts still load distinct renderers. Reloading mid-drive or mid-trail repeats that encounter. Physical Mac/iPhone/controller, sound by ear and the fresh first-time walk remain release checks; Unreal is unchanged.
 - 2026-12-18 · Mushroom Trail: nobody has heard the new pops yet (levels and rhythm were measured, not listened to), and it hasn't been on KT's iPhone. The desk monitor's trail clip still shows the old look. Draft #303 is now included in the trail; #306 also edits `trail-source.js` and will conflict.
 - 2026-12-17 · Pendulum Room: played headless only; sound, drag feel and frame rate need KT's iPhone. The Eye's timing (5.2 s shut, 1.5 s warning, 2.4 s open) and the 1:15 star are guesses until someone plays them.

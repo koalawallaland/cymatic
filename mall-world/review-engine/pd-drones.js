@@ -324,6 +324,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel,
   return {
     get hits() { return hits; },
     get enemy() { return { visible: enemy.mesh.visible && enemy.state !== 'off', x: enemy.mesh.position.x, z: enemy.mesh.position.z, state: enemy.state }; },
+    stun(secs) { if (!enemy.mesh.visible || enemy.state !== 'patrol') return false; enemy.stun = Math.max(enemy.stun, secs); enemy.alert = 0; return true; },
     heal() { if (hits > 0 && hits < 3) { hits -= 1; calmFor = 0; return true; } return false; },
     say,
     get count() { return owned.size; },

@@ -2,7 +2,7 @@
 // of mushrooms stands at every place, glowing threads cross the sky between the places that are joined, and the live map
 // shows KT, the W4TCHER drone and the ground plan as they are now. Before that this module builds nothing.
 import * as T from 'three';
-import { CAP, PLACES, ROOTS, byId, mountMap, portUrl, readPlan, readWeb, ring, rootPlace, savePlan, standAt } from '../spore-web.js?v=web2';
+import { CAP, PLACES, ROOTS, byId, mountMap, portUrl, readPlan, readWeb, ring, rootPlace, savePlan, standAt } from '../spore-web.js?v=web3';
 
 const REACH = 2.1, SEEN = 130, PLAN = 30;
 const gap = (x, z, b) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));

@@ -179,3 +179,6 @@ Ingested docs/progress.md, decisions.md and issues.md: touchable talking mushroo
 
 ## [2026-12-18] ingest | Chapter I demo route
 KT approved merging it (decisions, 18 Dec). Noted the drive, trail, shrine and atrium handoffs in the story page.
+
+## [2026-12-18] ingest | the Reaper recruited, found teeth
+Ingested docs/decisions.md, progress.md, issues.md and STATUS: the Reaper is a reprogrammed angel drone KT recruits; found teeth are the currency. Updated world/watchers.md and questions.md.

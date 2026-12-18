@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Mall World, Chapter I, the full chase: blind the W4TCHERS' LOCK cameras on the boulevard before the Reaper arrives, then outrun it to the mall after closing."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Blind six LOCK cameras before the Reaper arrives, then outrun it through the overpass to the mall after closing."><meta property="og:title" content="The Night Run · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/reaper-chase.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Mall World, Chapter I, the full chase: blind the W4TCHERS' LOCK cameras on the boulevard before the Reaper arrives, then outrun it and turn it back to the good side."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Blind six LOCK cameras before the Reaper arrives, then outrun it through the overpass to the mall after closing."><meta property="og:title" content="The Night Run · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/reaper-chase.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0716">
 <title>The Night Run · Mall World</title>
-<meta name="claude:search" content="Mall World Chapter I full chase: a 3D night drive in the rain. Flash your high beams to blind six W4TCHERS LOCK cameras before the Reaper's ETA runs out; the street blacks out and the Reaper lands behind the car. Keep it in the rear view with boost, fight it through the overpass tunnel, and hold the beams at the mall lot. Synth score, phone controls.">
+<meta name="claude:search" content="Mall World Chapter I full chase: a 3D night drive in the rain. Flash your high beams to blind six W4TCHERS LOCK cameras before the Reaper's ETA runs out; the street blacks out and the Reaper lands behind the car. Keep it in the rear view with boost, fight it through the overpass tunnel, and hold the beams at the mall lot to turn the Reaper, a captured angel drone, back to your side. Synth score, phone controls.">
 <link rel="stylesheet" href="fonts/shrines.css?v=1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
 <style>
@@ -155,15 +155,16 @@ a{color:var(--pink)}
   <p class="path px" aria-label="Chapter I path"><b>Chapter I</b><i>·</i><b>The drive</b> (<a href="reaper-drive.html">short</a> or full)<i>→</i><a href="unreal/mushroom-trail/">Mushroom Trail</a><i>→</i><a href="angel-machine.html">Angel Machine</a></p>
   <h2 class="chrome">How the chase works</h2>
   <p><b>Act I, Blind the W4TCHERS.</b> LOCK cameras hang over the boulevard on poles. Each one sweeps a red scan pool across the road; drive through it and you're spotted, which takes eight seconds off the Reaper's ETA. Line up with a lens and flash your high beams to burn it out. Six down before the ETA runs out and the street goes dark.</p>
-  <p><b>Act II, Run.</b> The Reaper lands behind you. Watch it in the rear camera. Boost to keep the gap open; mint fuel rings and near misses with traffic refill it. Let the gap close and it swoops over the car and marks the road red before the scythe comes down. Flash it while it's in front of you to drive it back.</p>
-  <p><b>Act III, the Overpass.</b> It gets ahead of you in the tunnel and keeps coming back. Dodge the red lanes, line up, and light it up four times.</p>
-  <p><b>Finale, the lot.</b> The mall is right there. Hold the beams on it while you're lined up until it comes apart.</p>
-  <p>Crashes and scythe hits cost a heart. Lose all three and you restart the act you're on. Everything here is original and built in code: the car (an invented neighbour's car with no make), the Reaper, the LOCK cameras, the boulevard, the overpass, the mall and the music, which is synthesised live as you play.</p>
+  <p><b>Act II, Run.</b> The Reaper lands behind you. Watch it in the rear camera. Boost to keep the gap open; mint fuel rings and near misses with traffic refill it. Let the gap close and it swoops over the car and marks the road red before a wing comes down. Flash it while it's in front of you to drive it back.</p>
+  <p><b>Act III, the Overpass.</b> It gets ahead of you in the tunnel and keeps coming back. Dodge the red lanes, line up, and flash it four times. Each flash gets a little of its own light back.</p>
+  <p><b>Finale, the lot.</b> The mall is right there. The W4TCHERS wipe it again, so hold the beams on it while you're lined up until it's fully reprogrammed. You're not destroying it. The Reaper is one of the Wakeful, a captured angel running the W4TCHERS' code, and this is how you turn it back.</p>
+  <p>Crashes and wing hits cost a heart. Lose all three and you restart the act you're on. Everything here is original and built in code: the car (an invented neighbour's car with no make), the Reaper, the LOCK cameras, the boulevard, the overpass, the mall and the music, which is synthesised live as you play.</p>
 </section>
 
 <script type="module">
 import * as T from 'three';
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=1';
+import { makeReaperAngel } from './reaper-angel.js?v=1';
 const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search),TEST=Q.has('test')||Q.has('film'),FILM=Q.has('film');let G=0,filmDt=1/30;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -431,35 +432,11 @@ const ORBS=[0,1,2,3].map(()=>{const g=new T.Group();g.visible=false;scene.add(g)
   const sm=new T.Mesh(new T.PlaneGeometry(1,4),addM(new T.Color(.5,1.6,1.3),.35,smearTex));sm.rotation.x=-Math.PI/2;sm.position.set(0,-.88,1.4);g.add(sm);return {g,on:false,x:0,z:-300}});
 
 /* ---------- the Reaper ---------- */
-const hemTex=ctex(256,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#000';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=8)g.lineTo(x,h-rnd(4,h*.42));g.lineTo(w,h);g.fill();},{srgb:false});
-const reaper=new T.Group();scene.add(reaper);reaper.visible=false;
-const cloakM=new T.MeshStandardMaterial({color:0x120a1a,roughness:.75,metalness:.05,emissive:0x3c1250,emissiveIntensity:.7,side:T.DoubleSide,alphaMap:hemTex,alphaTest:.5});
-const cloakPts=[];for(let i=0;i<=14;i++){const v=i/14,y=-3.4+v*4.8,r=.32+Math.pow(1-v,1.5)*1.7+Math.sin(v*3.1)*.08;cloakPts.push(new T.Vector2(r,y))}
-const cloakG=new T.LatheGeometry(cloakPts,28),cloakBase=cloakG.attributes.position.array.slice();
-const cloak=new T.Mesh(cloakG,cloakM);reaper.add(cloak);
-const hoodM=new T.MeshStandardMaterial({color:0x150c1e,roughness:.7,emissive:0x2c0c3c,emissiveIntensity:.8});
-const hood=new T.Mesh(new T.SphereGeometry(.8,24,16,0,Math.PI*2,0,Math.PI*.64),hoodM);hood.position.set(0,1.62,-.05);hood.scale.set(1,1.18,1.08);hood.rotation.x=-.28;reaper.add(hood);
-const voidM=new T.MeshBasicMaterial({color:0x000000});const face=new T.Mesh(new T.SphereGeometry(.66,20,14),voidM);face.position.set(0,1.5,.12);face.scale.set(1,1.15,1);reaper.add(face);
-const mantle=new T.Mesh(new T.ConeGeometry(1.15,1.1,24,1,true),cloakM);mantle.position.y=.75;reaper.add(mantle);
-const eyeM=new T.MeshBasicMaterial({color:new T.Color(3,.08,.3)});const eyes=[];for(const x of [-.17,.17]){const e=new T.Mesh(new T.SphereGeometry(.05,10,8),eyeM);e.scale.set(1.6,.6,1);e.position.set(x,1.5,.74);e.rotation.z=x*1.6;reaper.add(e);const eg=glow(new T.Color(1.4,.03,.18),.3);eg.position.set(x,1.5,.8);reaper.add(eg);eyes.push(eg)}
-const armM=new T.MeshStandardMaterial({color:0x140b1c,roughness:.8,emissive:0x220a30,emissiveIntensity:.6});
-for(const s of [-1,1]){const a=new T.Mesh(new T.ConeGeometry(.34,1.5,12,1,true),cloakM);a.position.set(s*.78,.55,.45);a.rotation.set(-1.05,0,s*.25);reaper.add(a);const hnd=new T.Mesh(new T.SphereGeometry(.11,10,8),new T.MeshStandardMaterial({color:0xb8aec8,roughness:.6}));hnd.position.set(s*.95,.2,.98);reaper.add(hnd)}
-const scythe=new T.Group();scythe.position.set(.95,.3,.9);reaper.add(scythe);
-scythe.add(new T.Mesh(new T.CylinderGeometry(.05,.06,5.6,8),new T.MeshStandardMaterial({color:0x2a1f30,roughness:.5,metalness:.4})));
-const bladeShape=new T.Shape();bladeShape.moveTo(0,0);bladeShape.quadraticCurveTo(-1.3,1.05,-2.9,.15);bladeShape.quadraticCurveTo(-1.4,.48,0,-.3);bladeShape.lineTo(0,0);
-const blade=new T.Mesh(new T.ExtrudeGeometry(bladeShape,{depth:.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:1,curveSegments:18}),new T.MeshStandardMaterial({color:0xc9c0de,metalness:1,roughness:.2,emissive:0x40183a,emissiveIntensity:.6}));blade.position.set(0,2.65,0);scythe.add(blade);
-const edge=new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(0,0,.02),new T.Vector3(-1.3,1.05,.02),new T.Vector3(-2.9,.15,.02)),24,.03,6),new T.MeshBasicMaterial({color:new T.Color(3.2,1.1,2.6)}));edge.position.copy(blade.position);scythe.add(edge);
-scythe.rotation.set(0,.4,-.3);
-const rLight=new T.PointLight(0xff3d6b,40,16,2);rLight.position.set(0,-1.2,1.8);reaper.add(rLight);
-const rGlow=glow(new T.Color(1.4,.2,.6),7,.35);rGlow.position.set(0,0,-.5);reaper.add(rGlow);
-const wispN=RM?16:60,wispP=new Float32Array(wispN*3),wispS=[];for(let i=0;i<wispN;i++){wispS.push([rnd(-1.4,1.4),rnd(-3.6,1),rnd(-1.4,1.4),rnd(.4,1.2)])}
-const wispG=new T.BufferGeometry();wispG.setAttribute('position',new T.BufferAttribute(wispP,3));
-const wisps=new T.Points(wispG,new T.PointsMaterial({size:.26,map:glowTex,color:new T.Color(1.3,.4,1.7),transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending}));reaper.add(wisps);
+const angel=makeReaperAngel(T,{glowTex,still:RM}),reaper=angel.group;scene.add(reaper);reaper.visible=false;
+let good=0;const tint={bad:new T.Color(1.4,.1,.4),ok:new T.Color(.3,1.2,.9)};
 const rShadow=new T.Mesh(new T.CircleGeometry(2.4,24),addM(new T.Color(1.4,.1,.4),.3,glowTex));rShadow.rotation.x=-Math.PI/2;scene.add(rShadow);rShadow.visible=false;
-function flutter(t,amt){const p=cloakG.attributes.position,a=p.array;for(let i=0;i<p.count;i++){const bx=cloakBase[i*3],by=cloakBase[i*3+1],bz=cloakBase[i*3+2];const k=clamp((.4-by)/3.8,0,1),ang=Math.atan2(bz,bx);
-  const w=Math.sin(t*6+ang*3+by*1.4)*.22*k*amt;a[i*3]=bx*(1+w);a[i*3+1]=by+Math.sin(t*4+ang*2)*.1*k*amt;a[i*3+2]=bz*(1+w)+k*k*1.1*amt}p.needsUpdate=true}
 
-/* red danger lanes on the road and the scythe arc that follows */
+/* red danger lanes on the road and the cut of the wing that follows */
 const zoneTex=ctex(64,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';for(let y=0;y<h;y+=64){g.beginPath();g.moveTo(8,y+40);g.lineTo(w/2,y+12);g.lineTo(w-8,y+40);g.lineTo(w-8,y+54);g.lineTo(w/2,y+26);g.lineTo(8,y+54);g.fill()}g.fillRect(0,0,4,h);g.fillRect(w-4,0,4,h)},{repeat:true});zoneTex.repeat.set(1,8);
 const ZONES=[0,1].map(()=>{const m=new T.Mesh(new T.PlaneGeometry(1,40),addM(new T.Color(2,.12,.35),0,zoneTex));m.rotation.x=-Math.PI/2;m.position.set(0,.05,-16);m.visible=false;scene.add(m);
   const arc=new T.Mesh(new T.TorusGeometry(1.9,.09,8,40,Math.PI),new T.MeshBasicMaterial({color:new T.Color(3.4,.7,1.6),transparent:true,opacity:1,depthWrite:false,blending:T.AdditiveBlending}));arc.visible=false;scene.add(arc);return {m,arc}});
@@ -482,8 +459,8 @@ function hearts(){$('#hearts').innerHTML=Array.from({length:3},(_,i)=>`<span cla
 function hud(){let K,H,P,E='',bar;
   if(S.act===1){K='Act I';H='Blind the W4TCHERS';P=`LOCK cameras ${S.cams} / ${CAMS_NEED}`;bar=S.cams/CAMS_NEED;const e=Math.max(0,Math.ceil(S.eta));E=`Reaper ETA ${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`}
   else if(S.act===2){K='Act II';H='Run';const left=Math.max(0,RUN_DIST-S.actDist);P=`Overpass in ${left>=1000?(left/1000).toFixed(1)+' km':Math.round(left/10)*10+' m'}`;bar=S.actDist/RUN_DIST}
-  else if(S.act===3){K='Act III';H='The Overpass';P=S.hits>=REAPER_HITS?'Out the other side':`Light it up · ${S.hits} / ${REAPER_HITS}`;bar=S.hits/REAPER_HITS}
-  else{K='Finale';H='The lot';P='Hold Flash on it while you’re lined up';bar=S.channel}
+  else if(S.act===3){K='Act III';H='The Overpass';P=S.hits>=REAPER_HITS?'Out the other side':`Get through to it · ${S.hits} / ${REAPER_HITS}`;bar=S.hits/REAPER_HITS}
+  else{K='Finale';H='Turn it back';P=`Reprogramming ${Math.round(S.channel*100)}% · hold Flash, stay lined up`;bar=S.channel}
   const key=K+H+P+E+bar.toFixed(2);if(key===lastHud)return;lastHud=key;
   $('#objK').textContent=K;$('#objH').textContent=H;$('#objP').textContent=P;$('#objE').textContent=E;$('#objE').classList.toggle('hot',S.act===1&&S.eta<20);$('#objBar').style.width=(clamp(bar,0,1)*100).toFixed(1)+'%'}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
@@ -493,7 +470,7 @@ function flashWhite(v=.8,dur=500){const f=$('#flashW');f.style.transition='none'
 
 /* ---------- acts ---------- */
 function clearEntities(){CAMS.forEach(c=>{c.on=false;c.g.visible=false;c.foot.visible=false});TRAFFIC.forEach(t=>{t.on=false;t.g.visible=false});ORBS.forEach(o=>{o.on=false;o.g.visible=false});S.atk=null;ZONES.forEach(z=>{z.m.visible=false;z.arc.visible=false})}
-function startAct(n,fresh=true){S.act=n;S.actT=0;S.actDist=0;S.hearts=3;S.invuln=1.5;S.charge=1;S.channel=0;S.atk=null;S.boost=false;clearEntities();hearts();$('#rear').hidden=n!==2;$('#boost').hidden=n!==2;
+function startAct(n,fresh=true){S.act=n;S.actT=0;S.actDist=0;S.hearts=3;S.recruitT=0;S.invuln=1.5;S.charge=1;S.channel=0;S.atk=null;S.boost=false;clearEntities();hearts();$('#rear').hidden=n!==2;$('#boost').hidden=n!==2;
   reaper.visible=false;rShadow.visible=false;mall.visible=n===4;lots.forEach(l=>l.visible=n===4);S.reaper.mode='hidden';
   if(n===1){S.eta=ETA0;S.cams=0;S.spawnT=1.2;S.trafficT=2.5;if(fresh)rebuildRows('city')}
   if(n===2){S.gap=1;S.fuel=.6;S.trafficT=1;S.orbT=2;if(fresh)rebuildRows('dark');if(fresh)Object.assign(S.reaper,{x:S.x,y:4.5,z:60});Object.assign(S.reaper,{mode:'chase',s:2});reaper.visible=true}
@@ -519,14 +496,14 @@ const CINE={
     ev:[[.3,()=>$('#title').classList.add('on')],[2.9,()=>$('#title').classList.remove('on')],[3.5,subt('<b>KT:</b> Six LOCK cameras between here and the mall. They read every plate, and something reads them.')]],done:()=>{startAct(1);showHint()}}),
   blackout:()=>({shots:[sh(2.6,(k)=>{camGoal.p.set(S.x*.5,camBase.y+1.4,camBase.z+1);camGoal.l.set(S.x*.6,3,-60);camGoal.fov=camBase.fov}),sh(2.8,(k)=>{camGoal.p.set(S.x+1.8,.8,3.4);camGoal.l.set(S.x*.3,lerp(14,5,ease(k)),30);camGoal.fov=58},true),sh(2.6,(k)=>{camGoal.p.set(S.x-4.5+k*1.5,2.2,6+k*2);camGoal.l.set(S.reaper.x,S.reaper.y,S.reaper.z);camGoal.fov=50},true)],
     ev:[[.1,()=>{subt('<b>KT:</b> Last one. Okay.')();S.wave={z:ZFAR-20};S.envBase='dark'}],[1.9,()=>{lightning(1);SFX.thunder(.25)}],[2.7,()=>{Object.assign(S.reaper,{mode:'descend',x:S.x,y:46,z:34,t:0,s:2});reaper.visible=true;subt('')()}],
-      [4.6,()=>{SFX.scream();lightning(.7)}],[5.5,subt('<b>KT:</b> …that is not a W4TCHER.')]],done:()=>startAct(2,false)}),
+      [4.6,()=>{SFX.scream();lightning(.7)}],[5.5,subt('<b>KT:</b> …that drone has wings.')]],done:()=>startAct(2,false)}),
   tunnel:()=>({shots:[sh(1.7,(k)=>{camGoal.p.set(S.x+3.4,1.1,2+k*2);camGoal.l.set(S.x,3,-6);camGoal.fov=60},true),sh(1.8,(k)=>{camGoal.p.set(S.x*.5,camBase.y+.6,camBase.z);camGoal.l.set(S.reaper.x,3,-20);camGoal.fov=camBase.fov})],
     ev:[[.05,()=>{Object.assign(S.reaper,{mode:'overtake',t:0,fx:S.reaper.x,fy:S.reaper.y,fz:S.reaper.z});SFX.scream()}],[.8,subt('<b>KT:</b> It got ahead of me. Into the overpass, go!')]],done:()=>startAct(3,false)}),
   lot:()=>({shots:[sh(2.3,(k)=>{camGoal.p.set(S.x-6+k*2,5+k,6);camGoal.l.set(0,8,-70);camGoal.fov=55},true),sh(1.9,(k)=>{camGoal.p.set(S.x*.5,camBase.y,camBase.z);camGoal.l.set(S.x*.6,3,-30);camGoal.fov=camBase.fov})],
-    ev:[[.1,()=>{mall.visible=true;lots.forEach(l=>l.visible=true);S.mallZ=-240;Object.assign(S.reaper,{mode:'reform',t:0,x:0,y:6,z:-70,s:4.6});mothBurst(0,8,-70,140,9);SFX.scream()}],[1.2,subt('<b>KT:</b> The mall’s right there. Hold the beams on it. All of them.')]],done:()=>startAct(4,false)}),
+    ev:[[.1,()=>{mall.visible=true;lots.forEach(l=>l.visible=true);S.mallZ=-240;Object.assign(S.reaper,{mode:'reform',t:0,x:0,y:6,z:-70,s:4.6});mothBurst(0,8,-70,140,9);SFX.scream()}],[1.2,subt('<b>KT:</b> They’re wiping it again. Hold the beams on it till it remembers.')]],done:()=>startAct(4,false)}),
   win:()=>({shots:[sh(1.6,(k)=>{camGoal.p.set(S.x+2.2,1.1,4.5);camGoal.l.set(S.reaper.x,S.reaper.y,S.reaper.z);camGoal.fov=46},true),sh(5.2,(k)=>{orbit(lerp(.4,2.2,ease(k)),k)},true)],
-    ev:[[.01,()=>{S.ts=.3}],[1.0,()=>{S.ts=1;flashWhite(1,900);SFX.win();mothBurst(S.reaper.x,S.reaper.y,S.reaper.z,300,16);sparkBurst(S.reaper.x,S.reaper.y,S.reaper.z,160,14,[3,2.4,1.6]);reaper.visible=false;rShadow.visible=false;S.reaper.mode='gone';S.brake=1;SFX.skid()}],
-      [2.6,subt('<b>KT:</b> Okay. Okay okay okay.')],[4.2,()=>{mall.userData.eyes.forEach(e=>e.visible=false);mall.userData.doors.material.color.setRGB(2.4,2,1.4)}],[4.6,subt('<b>KT:</b> I am going to need to return this car.')]],done:win})};
+    ev:[[.01,()=>{S.ts=.3}],[1.0,()=>{S.ts=1;flashWhite(1,900);SFX.win();mothBurst(S.reaper.x,S.reaper.y,S.reaper.z,300,16);sparkBurst(S.reaper.x,S.reaper.y,S.reaper.z,160,14,[3,2.4,1.6]);Object.assign(S.reaper,{mode:'freed',t:0});reaper.visible=true;S.brake=1;SFX.skid()}],
+      [2.6,subt('<b>KT:</b> Oh. You were never the Reaper.')],[4.2,()=>{mall.userData.eyes.forEach(e=>e.visible=false);mall.userData.doors.material.color.setRGB(2.4,2,1.4)}],[4.6,subt('<b>KT:</b> I am going to need to return this car.')]],done:win})};
 function orbit(a,k){const r=camBase.fov>65?12:9;camGoal.p.set(S.x+Math.sin(a)*r,1.4+k*2.6,Math.cos(a)*r);camGoal.l.set(S.x*.5,2.2+k*2,-12);camGoal.fov=camBase.fov>65?64:50}
 const camBase={p:null,y:2.6,z:6.8,fov:62,fx:.6,lx:.75};
 function cineStep(dt){cine.t+=dt;while(cine.fired<cine.ev.length&&cine.ev[cine.fired][0]<=cine.t)cine.ev[cine.fired++][1]();
@@ -543,7 +520,7 @@ function fire(){if(S.mode!=='play'||S.paused)return;audio();
   if(S.act===1){const c=lockTarget();if(c){killCam(c);S.cams++;say(S.cams>=CAMS_NEED?'Last camera down':'LOCK camera down',S.cams>=CAMS_NEED?'':`${CAMS_NEED-S.cams} to go`,1200);if(S.cams>=CAMS_NEED)S.pendingBlackout=.9}}
   else if(S.act===2){const R=S.reaper;if((R.mode==='swoop'||R.mode==='strike')&&R.z<-4&&Math.abs(R.x-S.x)<2.6){SFX.hitR();mothBurst(R.x,R.y,R.z,50,6);S.atk=null;ZONES.forEach(z=>{z.m.visible=false;z.arc.visible=false});Object.assign(R,{mode:'retreat',t:0,fx:R.x,fy:R.y,fz:R.z});S.gap=.75;say('Blinded it','Now run',1200)}}
   else if(S.act===3){const R=S.reaper;if(R.mode==='front'&&Math.abs(R.x-S.x)<1.9){S.hits++;SFX.hitR();buzz(40);mothBurst(R.x,R.y,R.z,120,9);sparkBurst(R.x,R.y,R.z,40,8,[3,2.4,1.6]);Object.assign(R,{mode:'shattered',t:0});reaper.visible=false;S.atk=null;ZONES.forEach(z=>{z.m.visible=false;z.arc.visible=false});
-      if(S.hits>=REAPER_HITS){say('It’s down','…for now. Keep driving.',2200);S.envSwitch={at:S.dist+250,env:'lot',cine:'lot'};R.mode='away'}else say(S.hits===1?'It came apart':S.hits===2?'It keeps getting back up':'One more',`${S.hits} / ${REAPER_HITS}`,1400)}
+      if(S.hits>=REAPER_HITS){say('It let you go','The W4TCHERS are pulling it back. Keep driving.',2400);S.envSwitch={at:S.dist+250,env:'lot',cine:'lot'};R.mode='away'}else say(S.hits===1?'It flickered':S.hits===2?'Something in there remembers':'One more',`${S.hits} / ${REAPER_HITS}`,1400)}
     else{S.charge=.45;say('Missed','Line up with it first',900)}}}
 function lockTarget(){let best=null;for(const c of CAMS)if(c.on&&c.alive&&c.z<-8&&c.z>-62&&Math.abs(c.lx-S.x)<2.1&&(!best||c.z>best.z))best=c;return best}
 const beamB=$('#beam'),boostB=$('#boost');
@@ -567,10 +544,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.mode===
 
 /* ---------- win ---------- */
 function win(){S.mode='won';S.won=true;M.on=false;
-  try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
-  const trail = chapterHandoff('drive', 'trail', 'unreal/mushroom-trail/');
-  end('Chapter I · the drive · cleared','The Reaper came apart in the light',`You made it to the mall after closing. ${S.hearts===3?'Not a scratch on the car.':S.hearts===2?'One dent the neighbour will notice.':'The neighbour is going to have questions.'} The W4TCHERS’ cameras on the mall are dark, and the mushrooms are glowing round the back.`,
-    [['Follow the glow into Mushroom Trail','main',trail],['Chase again','',()=>{closeCard();startAct(1)}],['Mall World','','./']])}
+  try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';pr.reaperFreed=true;pr.reaperAlly=true;localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
+  const trail = chapterHandoff('drive', 'trail', 'unreal/mushroom-trail/'),next=['Follow the glow into Mushroom Trail','main',trail];
+  const car=S.hearts===3?'Not a scratch on the car.':S.hearts===2?'One dent the neighbour will notice.':'The neighbour is going to have questions.';
+  end('Chapter I · the drive · cleared','The Reaper remembers',`It was one of the Wakeful. The W4TCHERS rewrote it to hunt, and your light wrote it back. Now it’s waiting for you.`,
+    [['Recruit the Reaper','main',()=>{S.recruitT=.001;SFX.win();buzz(60);
+      end('New on your team','The Reaper is with you',`It folds in over the car. Out in Mall World it will fly beside you. Send it at a W4TCHERS camera and the camera goes blind. It keeps looking at the mall: there’s another one locked in there. ${car}`,[next,['Chase again','',()=>{closeCard();startAct(1)}],['Mall World','','./']])}]])}
 
 /* ---------- lightning ---------- */
 let flashV=0;function lightning(v=1){flashV=Math.max(flashV,v)}
@@ -643,11 +622,11 @@ function sim(dt){S.t+=dt;const play=S.mode==='play',act=S.act,R=S.reaper;
   for(const o of ORBS){if(!o.on)continue;o.z+=dz;o.g.position.set(o.x,.95,o.z);o.g.rotation.y+=dt*3;if(play&&Math.abs(o.z)<2.2&&Math.abs(o.x-S.x)<1.6){o.on=false;o.g.visible=false;S.fuel=Math.min(1,S.fuel+.38);SFX.pickup();say('Fuel','',600)}if(o.z>20){o.on=false;o.g.visible=false}}
   // the Reaper
   reaperStep(dt,sp,play);
-  // attacks (lanes marked red, then the scythe)
+  // attacks (lanes marked red, then the wing)
   if(S.atk){const a=S.atk;a.t+=dt;const k=a.t/a.tele;
     a.zones.forEach((zn,j)=>{const Z=ZONES[j];Z.m.visible=true;Z.m.scale.x=zn.w;Z.m.position.x=zn.x;Z.m.material.opacity=k<1?(.3+.5*k)*(.75+.25*Math.sin(S.t*28)):Math.max(0,1-(a.t-a.tele)*3);zoneTex.offset.y-=dt*2});
     if(k>=1){const s=(a.t-a.tele)/.42;a.zones.forEach((zn,j)=>{const Z=ZONES[j];Z.arc.visible=s<1;Z.arc.position.set(zn.x,1.2,-30+s*36);Z.arc.rotation.set(0,0,Math.PI+s*.8);Z.arc.scale.set(zn.w/3.6*1.2,1.3,1);Z.arc.material.opacity=1-s*.5;if(Math.random()<.5)emit(sparks,zn.x+rnd(-zn.w/2,zn.w/2),.1,-30+s*36,rnd(-2,2),rnd(1,4),rnd(2,6),rnd(.3,.7),3,.8,1.4)});
-      if(!a.hit&&s>=.83){a.hit=true;SFX.scythe();if(a.zones.some(zn=>Math.abs(S.x-zn.x)<zn.w/2+.75))hurt('The scythe caught the car');else if(play){S.charge=Math.min(1,S.charge+.15)}}
+      if(!a.hit&&s>=.83){a.hit=true;SFX.scythe();if(a.zones.some(zn=>Math.abs(S.x-zn.x)<zn.w/2+.75))hurt('A wing caught the car');else if(play){S.charge=Math.min(1,S.charge+.15)}}
       if(s>=1.3){S.atk=null;ZONES.forEach(z=>{z.m.visible=false;z.arc.visible=false});if(act===2&&R.mode==='strike')Object.assign(R,{mode:'retreat',t:0,fx:R.x,fy:R.y,fz:R.z});S.atkGap=(S.hits>=2?2:2.5)*rnd(.85,1.15)}}}
   if(act===3&&play&&R.mode==='front'&&!S.atk){S.atkGap-=dt;if(S.atkGap<=0){const dbl=S.hits>=2;let zones;if(dbl){const safe=rnd(-3.6,3.6);zones=[{x:(safe-XMAX-1)/2,w:Math.max(1.5,safe-1.9+XMAX+1)},{x:(safe+XMAX+1)/2,w:Math.max(1.5,XMAX+1-safe-1.9)}].filter(z=>z.w>1.4)}else zones=[{x:Math.random()<.6?clamp(S.x,-4.2,4.2):pick(LANES),w:3.6}];
       S.atk={zones,t:0,tele:S.hits>=2?.9:1.1,hit:false};SFX.telegraph(S.atk.tele)}}
@@ -677,16 +656,17 @@ function reaperStep(dt,sp,play){const R=S.reaper;R.t=(R.t||0)+dt;let face=0,flut
     case 'shattered':{if(R.t>1.5){R.mode='reform';R.t=0;R.x=rnd(-3,3);mothBurst(R.x,R.y,R.z,40,3)}break}
     case 'reform':{const k=clamp(R.t/(S.act===4||S.mode==='cine'?1.6:.9),0,1);reaper.visible=Math.random()<.4+k*.6;if(k>=1){reaper.visible=true;R.mode=S.act===4||cine?'giant':'front';R.t=0;S.atkGap=1.2}break}
     case 'giant':{R.x=damp(R.x,Math.sin(S.t*.8)*3.4+Math.sin(S.t*2.3)*.9,1.2,dt);R.y=6+Math.sin(S.t*1.3)*.5;if(S.act===4&&play)R.z+=dt*3.6;flut=1.4;break}
+    case 'freed':{if(S.recruitT>0){R.x=damp(R.x,S.x+2.6,1.4,dt);R.y=damp(R.y,4.3+Math.sin(S.t*1.4)*.2,1.4,dt);R.z=damp(R.z,-3.5,1.4,dt);R.s=damp(R.s,1.15,1.6,dt);flut=0;break}R.x=damp(R.x,S.x*.5-1.5,1.1,dt);R.y=damp(R.y,7.2+Math.sin(S.t*1.1)*.3,1,dt);R.z=damp(R.z,-25,1,dt);R.s=damp(R.s,2.7,1.2,dt);flut=0;break}
     case 'away':{R.z-=dt*30;R.y+=dt*3;reaper.visible=false;break}
     case 'hidden':case 'gone':reaper.visible=false;break}
   // the shattered state keeps the group hidden until it reforms
   if(R.mode==='shattered')reaper.visible=false;
   reaper.position.set(R.x,R.y,R.z);reaper.rotation.y=face+(RM?0:Math.sin(S.t*.8)*.18);reaper.scale.setScalar(R.s);
   rShadow.visible=reaper.visible;rShadow.position.set(R.x,.06,R.z);rShadow.scale.setScalar(R.s*.7);
-  const st=S.act===4?S.channel:0;cloakM.emissiveIntensity=.7+st*3;hoodM.emissiveIntensity=.8+st*3;
-  if(reaper.visible&&!RM){flutter(S.t,flut);const a=wispG.attributes.position;for(let i=0;i<wispN;i++){const w=wispS[i];const y=((w[1]+S.t*w[3]+3.6)%4.6)-3.6;a.setXYZ(i,w[0]*(1+(.4-y)*.1),y,w[2]+(.4-y)*.5)}a.needsUpdate=true}
-  scythe.rotation.z=-.3+(S.atk&&S.atk.t<S.atk.tele?-.9*(S.atk.t/S.atk.tele):S.atk?.6:0);
-  eyes.forEach(e=>e.material.opacity=.7+Math.sin(S.t*11)*.3)}
+  // how much of its own program is back: each tunnel hit returns some, the W4TCHERS wipe it at the lot, the held beams finish it
+  const want=R.mode==='freed'?1:S.act===4?S.channel*.9:S.act===3?S.hits/REAPER_HITS*.55:0;good=damp(good,want,R.mode==='freed'?2.5:4,dt);
+  angel.update(S.t,{good,strike:S.atk?(S.atk.t<S.atk.tele?S.atk.t/S.atk.tele:Math.max(-1,1-(S.atk.t-S.atk.tele)*9)):0,heat:S.act===4?S.channel:S.beamFlash||0,wind:flut});
+  rShadow.material.color.lerpColors(tint.bad,tint.ok,good)}
 
 /* ---------- frame ---------- */
 const zero=new T.Vector3();let last=performance.now();
@@ -707,7 +687,7 @@ function frame(nowT){if(!FILM)requestAnimationFrame(frame);let dt=FILM?filmDt:Ma
   beamCone.material.opacity=.06+S.beamFlash*.5+(hold?.35:0);beamCone.scale.set(1+S.beamFlash*.5,1+S.beamFlash*.5,1+S.beamFlash*1.4+(hold?1:0));head.intensity=60+S.beamFlash*700+(hold?500:0);
   shaft.visible=hold&&Math.abs(S.reaper.x-S.x)<2.4;if(shaft.visible){const R=S.reaper;tmp.set(R.x-S.x,R.y-.9,R.z+2.2);shaft.scale.set(1,1,tmp.length());shaft.lookAt(R.x,R.y,R.z);shaft.material.opacity=.12+S.channel*.35;if(Math.random()<.6)emit(sparks,R.x+rnd(-1,1),R.y+rnd(-1,1),R.z+1,rnd(-3,3),rnd(-1,3),rnd(1,4),rnd(.3,.7),3,2.6,1.8)}
   // camera
-  if(S.mode==='won'){S.wonT=(S.wonT||0)+dt;orbit(2.2+S.wonT*.06,1)}else if(!cine&&S.mode!=='intro'){const boostK=S.boost?1:0;S.fov=damp(S.fov||camBase.fov,camBase.fov+(RM?0:boostK*9),3,dt);camGoal.fov=S.fov;camGoal.p.set(S.x*camBase.fx,camBase.y-boostK*.25,camBase.z-boostK*.6);camGoal.l.set(S.x*camBase.lx,1.1,-14)}
+  if(S.mode==='won'){S.wonT=(S.wonT||0)+dt;S.recruitT?orbit(-.55,.35):orbit(2.2+S.wonT*.06,1)}else if(!cine&&S.mode!=='intro'){const boostK=S.boost?1:0;S.fov=damp(S.fov||camBase.fov,camBase.fov+(RM?0:boostK*9),3,dt);camGoal.fov=S.fov;camGoal.p.set(S.x*camBase.fx,camBase.y-boostK*.25,camBase.z-boostK*.6);camGoal.l.set(S.x*camBase.lx,1.1,-14)}
   const k=camCut?1:1-Math.exp(-dt*4.5);camCut=false;camera.position.lerp(camGoal.p,k);camLook.lerp(camGoal.l,k);camera.fov=lerp(camera.fov,camGoal.fov,k);
   S.shake=Math.max(0,S.shake-dt*2);if(S.shake>0&&!RM){camera.position.x+=(Math.random()-.5)*.35*S.shake;camera.position.y+=(Math.random()-.5)*.25*S.shake}
   camera.lookAt(camLook);if(!cine&&!RM)camera.rotation.z+=-S.vx*.006;camera.updateProjectionMatrix();
@@ -755,6 +735,6 @@ if(TEST)window.__scene=scene,window.__chase=Object.assign(()=>({mode:S.mode,act:
    cams:n=>{S.cams=n},hits:n=>{S.hits=n},gap:v=>{S.gap=v},channel:v=>{S.channel=v},eta:v=>{S.eta=v},dist:v=>{S.actDist=v},charge:()=>{S.charge=1},
    alignCam:()=>{const c=CAMS.filter(c=>c.on&&c.alive).sort((a,b)=>b.z-a.z).find(c=>c.z<-8&&c.z>-62);if(c){S.tx=S.x=c.lx}return !!c},alignReaper:()=>{S.tx=S.x=S.reaper.x},camX:()=>{const c=CAMS.filter(c=>c.on&&c.alive&&c.z<-8&&c.z>-150).sort((a,b)=>b.z-a.z)[0];return c?c.lx:null},zones:()=>S.atk?S.atk.zones.map(z=>[z.x,z.w,+(S.atk.t/S.atk.tele).toFixed(2)]):[],cine:n=>playCine(CINE[n]()),pause:v=>togglePause(v)});
 </script>
-<script type="module" src="spore-root.js?scene=night&amp;before=%23pauseB&amp;pause=%23pauseB&amp;tight=1&amp;v=web2"></script>
+<script type="module" src="spore-root.js?scene=night&amp;before=%23pauseB&amp;pause=%23pauseB&amp;tight=1&amp;v=web3"></script>
 </body>
 </html>

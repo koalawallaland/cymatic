@@ -76,3 +76,9 @@ KT asked to look at lizTheDeveloper's game repos, with the emphasis on gamifying
 - **What she does:** a real privacy task (a breach check, two-factor setup, a data-broker opt-out) is a mission; a debrief asks what you actually did; the city map fills in. It says when no action is needed. The school uses no grades and no punishment for not getting it.
 - **Claude's suggestion, W4TCHERS:** an optional mission where protecting your real data blinds part of the Feed in the game. Self-reported, stored only on the device, never required by the story.
 - **Claude's suggestion, the bench and the tuning:** teach by doing, then let the player explain it back: the drone bench (what each part does), the patch (beating and unison), the car battery (load and power). A wrong try shows why, never a penalty.
+
+## The Summoners (KT's reference, 18 Dec; Claude's proposal, not decided)
+
+- KT sent a still from a @michellesuicomedy reel about a New Yorker piece on Nick Land (James Duesterberg, 18 Feb 2026) and asked how to use it.
+- Proposal: an invented order of founders inside the W4TCHERS who believe a machine god is inevitable, so the moral thing is to hurry it. They rewrite captured angels because their god needs a body. Their line is "It's coming anyway." Beating them means refusing the inevitability, not out-fighting it.
+- Rules: invented composites only, no real names, faces or quotes, and the comedian's joke stays hers. Parked for Chapter II.
