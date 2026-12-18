@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-17 · Desk pop-up strobe: the fix was checked headless by forcing the dropped frame, because the browser glitch itself did not occur there. Needs KT's look on the Mac that showed it, with music playing. Other pages that use `backdrop-filter` over moving scenes have not been checked.
 - 2026-12-17 · KT's desk on KT Live: checked headless only, not on KT's iPhone; the desk adds about 110 draw calls beside her 5 MB model, so if it stutters, merge the desk furniture first. Her own hand swaps with the sculpted one in a single frame at the start and end of a wave.
 - 2026-12-18 · The play card only takes effect once `~/haru-bridge/bridge.py` on the Mac is replaced (`/health` should say `ok 2026-12-18a`). Checked with a stand-in engine; how Haru performs with it needs KT's ears. A play start re-reads the card, so it takes a few seconds longer than Talk to KT.
 - 2026-12-17 · Watch KT play: runs with the real Haru on KT's iPhone at 56–60 fps (17 Dec), measured while KT drew at 1x; she now draws sharper, so check it again. Whether what she says fits the scene is still to judge; scene sound may stay muted on iOS because the autopilot, not the visitor, presses play. A watcher holds KT's one voice line for up to 5 minutes, so others see "busy".
