@@ -44,16 +44,16 @@ export function putBack(store) { let o; try { o = JSON.parse(store.getItem(BACKU
 const CAP = ['mint', 'lilac', 'amber'], SHAPE = ['circle', 'plus', 'waves', 'square', 'star', 'triangle'];
 // What a watcher on KT Live doesn't need: buttons only a player would press.
 const WATCH = {
-  trail: 'header,#touch,#hint,#zone,#meter,.spore-here,#arrival .x,#arrival .row,#arrival h2,#spore-play .again{display:none!important}#arrival{bottom:12px!important}#entry{display:none!important}',
+  trail: 'header,#touch,#hint,#zone,#quest,.spore-here,#arrival .x,#arrival .row,#arrival h2,#spore-play .again{display:none!important}#arrival{bottom:12px!important}#entry{display:none!important}',
   angel: '.back,nav,header,.spore-here{display:none!important}', night: '#pauseB,.back,.spore-here{display:none!important}',
 };
 const listing = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 export const SCENES = {
-  trail: { title: 'Mushroom Trail', url: 'unreal/mushroom-trail/index.html?test', intro: 'We are walking the Mushroom Trail, a dark hall of giant glowing mushrooms that sing. At the end you play their song back.',
+  trail: { title: 'Mushroom Trail', url: 'unreal/mushroom-trail/index.html?test', intro: 'We are walking the Mushroom Trail, a dark hall of glowing mushrooms that talk to each other in little pops. Three tall ones each carry a spore. We collect all three, then say their words back.',
     async play(g) {
       await g.until(() => !g.$('#start').disabled, 60); g.$('#start').click(); await g.sleep(.6); g.$('#auto').click();
-      g.tell('We are in a dark empty mall. Ahead there is a path between glowing mushrooms as tall as we are. Paper lanterns hang above it.', 'wow');
-      let n = 0; const app = g.$('#app'), line = ['A mint green mushroom just sang one long low note and lit up. Rings of light ran across the floor.', 'A lilac one answered, much higher. Spores are floating up all around us.', 'An amber one sang the last note. I can see big windows ahead.'];
+      g.tell('We are in a dark empty mall. Ahead is a path through knee-high glowing mushrooms, with three tall ones as high as our chest. Paper lanterns hang above it.', 'wow');
+      let n = 0; const app = g.$('#app'), line = ['I touched the tall mint one. It said three slow pops and drew a double wave in light, and its spore flew to us. The small mint ones answered it.', 'The lilac one talks in pairs, pop pop, pop pop. It drew a diamond inside a diamond. That is two spores.', 'The amber one chatters really fast. That is all three spores! Ahead is a lounge with a night view of Tokyo.'];
       while (!g.$('#spore-play')) { await g.sleep(.25); const c = +app.dataset.cues; if (c > n) { g.beat(`Heard the ${CAP[n]} cap`); g.tell(line[n], ['happy', 'wow', 'happy'][n]); n = c; } if (g.ran() > 120) return g.beat('The trail took more than two minutes, so the run stopped', true); }
       const S = () => g.win.__spores; let misses = 0;
       for (let round = 0; round < 2; round++) for (;;) {
@@ -61,7 +61,7 @@ export const SCENES = {
         const say = await g.ask(`${misses ? 'That was not it. ' : ''}The mushrooms sang: ${names}. Say those colours back to me in order and I will press them.`, answer('caps', tune.length), 20);
         const press = say ?? tune; if (say) g.beat(`Played back ${listing(say.map(i => CAP[i]))}`); else g.helped('pressed the notes');
         for (const i of press) { g.$(`#spore-play .pads button:nth-child(${i + 1})`)?.click(); await g.sleep(.35); }
-        await g.sleep(.6); if (press.every((v, k) => v === tune[k])) { g.tell(round ? 'Yes! Every mushroom lit up and glowing roots are racing up the windows.' : 'Yes, they answered you! Now they want a longer one.', round ? 'laugh' : 'happy'); misses = 0; break; }
+        await g.sleep(.6); if (press.every((v, k) => v === tune[k])) { g.tell(round ? 'Yes! Glowing roots are racing up the screen, and all the lights of Tokyo just turned mint, lilac and amber.' : 'Yes, they answered you! Now they want a longer one.', round ? 'laugh' : 'happy'); misses = 0; break; }
         g.beat('Wrong notes', true); g.face('pout'); if (++misses > 1) { await g.until(() => S().turn, 30); for (const i of S().tune) { g.$(`#spore-play .pads button:nth-child(${i + 1})`)?.click(); await g.sleep(.35); } g.beat('The autopilot helped with this tune', true); misses = 0; break; }
       }
       await g.until(() => g.$('.spore-open'), 12); g.beat('Woke the mushroom network'); await g.sleep(4); g.$('.spore-open').click();

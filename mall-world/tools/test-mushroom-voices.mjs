@@ -17,15 +17,13 @@ try {
  await p.addInitScript(()=>{
   window.__trailSounds=[];
   const start=AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start=function(...args){ window.__trailSounds.push(this.buffer.duration);return start.apply(this,args);};
+  AudioBufferSourceNode.prototype.start=function(...args){ if(this.buffer.duration>.2)window.__trailSounds.push(this.buffer.duration);   /* the long notes, not the pops' breath */return start.apply(this,args);};
  });
  await p.goto(base,{waitUntil:'domcontentloaded'});
  const input=async selector=>mobile?p.locator(selector).tap():p.locator(selector).click();
  const state=async key=>p.locator('#app').getAttribute('data-'+key);
  const counter=value=>p.waitForFunction(v=>document.querySelector('#app').dataset.cueCount===v, String(value),{timeout:90000});
  await input('#start');
- if(mobile)await input('#mix');
- if(mobile)assert.equal(await state('mix'),'pops');
  await input('#auto');
  await counter(1);
  await input('#auto');
@@ -42,7 +40,7 @@ try {
  assert.equal(await state('cues'),'1','revisiting Mint must not increase notes found');
  await p.locator('#arrival:not([hidden])').waitFor({timeout:125000});
  assert.equal(await state('cues'),'3');
- assert.match(await p.locator('.heard-line').innerText(), /all three notes/);
+ assert.match(await p.locator('.heard-line').innerText(), /all three spores/);
  assert.equal(await state('cue-count'),'4');
  const sounds=await p.evaluate(()=>window.__trailSounds);
  assert.equal(sounds.length,4);
@@ -52,6 +50,6 @@ try {
  assert.equal(await state('cue-count'),'0');
  assert.equal(await p.locator('#arrival').isVisible(),false);
  assert.deepEqual(errors,[]);
- console.log('PASS '+(mobile?'touch/reduced-motion/pops':'desktop/synth')+': revisit, no duplicate collection, lounge, reset, 4 audio starts');
+ console.log('PASS '+(mobile?'touch/reduced-motion':'desktop')+': revisit, no duplicate collection, lounge, reset, 4 audio starts');
 } finally { await b.close(); }
 
