@@ -15,6 +15,13 @@ test('found teeth: nobody can be locked out of the clinic', () => {
 });
 test('found teeth: spending needs the teeth, and a bad save is harmless', () => {
   assert.equal(M.file({ found: [], claims: 0, visits: 0 }), null); assert.equal(M.visit({ found: [1, 2], claims: 0, visits: 0 }), null);
-  assert.deepEqual(M.readTeeth(store('{"found":[1,1,99,"x"],"claims":-4,"visits":"9"}')), { found: [1], claims: 0, visits: 3 });
-  assert.deepEqual(M.readTeeth(store('nope')), { found: [], claims: 0, visits: 0 }); assert.equal(M.held(M.readTeeth(store('{"found":[1],"visits":3}'))), 0);
+  assert.deepEqual(M.readTeeth(store('{"found":[1,1,99,"x"],"claims":-4,"visits":"9"}')), { found: [1], claims: 0, visits: 3, loose: 0, spent: 0, cams: [], up: [] });
+  assert.deepEqual(M.readTeeth(store('nope')), { found: [], claims: 0, visits: 0, loose: 0, spent: 0, cams: [], up: [] }); assert.equal(M.held(M.readTeeth(store('{"found":[1],"visits":3}'))), 0);
+});
+test('found teeth: upgrades and capsules cost what they say, once', () => {
+  let s = M.readTeeth(store('{"found":[0,1,2,3]}')); s = M.buy(s, 'shoes'); assert.equal(M.held(s), 1); assert.equal(M.buy(s, 'shoes'), null, 'not twice'); assert.equal(M.buy(s, 'cell'), null, 'not on credit');
+  s = M.spend(s, 1); assert.equal(M.held(s), 0); assert.equal(M.spend(s, 1), null);
+  s = M.cameraDark(s, 3); assert.equal(M.held(s), M.PER_CAMERA); assert.equal(M.cameraDark(s, 3), null, 'a camera pays once'); assert.equal(M.cameraDark(s, 99), null);
+  assert.deepEqual(M.readTeeth(store('{"up":["wings","nope"],"cams":[1,1,9]}')).up, ['wings']);
+  assert.ok(M.TEETH.length + M.CAMERAS * M.PER_CAMERA >= M.VISITS * M.PER_VISIT + M.UPGRADES.reduce((n, u) => n + u.cost, 0), 'the clinic and every upgrade are affordable without waiting');
 });

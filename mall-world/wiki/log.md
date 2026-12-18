@@ -182,3 +182,6 @@ KT approved merging it (decisions, 18 Dec). Noted the drive, trail, shrine and a
 
 ## [2026-12-18] ingest | the Reaper recruited, found teeth
 Ingested docs/decisions.md, progress.md, issues.md and STATUS: the Reaper is a reprogrammed angel drone KT recruits; found teeth are the currency. Updated world/watchers.md and questions.md.
+
+## [2026-12-18] ingest | teeth buy upgrades, the Summoners
+Ingested docs/decisions.md, progress.md and STATUS: Night Repair and one-tooth capsules; the Summoners are Chapter II's villains. Updated ideas.md and questions.md.

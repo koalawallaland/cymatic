@@ -27,9 +27,9 @@ async def run(b, name, vp, errs):
         if not await wait(f'__t.foundTeeth.state.found.includes({i})', 8000): check(f'{name}: tooth {i} is picked up', False)
         if i == 0: await pg.wait_for_timeout(300); await shot('tag')
     check(f'{name}: twelve teeth in hand', await pg.evaluate('__t.foundTeeth.held') == 12)
-    async def counter(where, label, out):
-        x, z = await pg.evaluate(f'__t.foundTeeth.{where}'); await at(pg, x, z + 3.6); await face(x, z); await pg.wait_for_timeout(700); await shot(out + '-counter')
-        await at(pg, x, z + 1.7); await face(x, z); ok = await wait(f"!document.getElementById('use').hidden&&document.getElementById('use').textContent.includes('{label}')"); check(f'{name}: prompt at {label}', ok); await pg.evaluate("document.getElementById('use').click()"); check(f'{name}: {label} opens', await wait("document.getElementById('tooth-box').open", 5000))
+    async def counter(where, label, out, side=1):
+        x, z = await pg.evaluate(f'__t.foundTeeth.{where}'); await at(pg, x, z + side * 3.6); await face(x, z); await pg.wait_for_timeout(700); await shot(out + '-counter')
+        await at(pg, x, z + side * 1.7); await face(x, z); ok = await wait(f"!document.getElementById('use').hidden&&document.getElementById('use').textContent.includes('{label}')"); check(f'{name}: prompt at {label}', ok); await pg.evaluate("document.getElementById('use').click()"); check(f'{name}: {label} opens', await wait("document.getElementById('tooth-box').open", 5000))
     await counter('WINDOW', 'Claims window', 'claims')
     for i in range(3): await pg.click('#tooth-box [data-do]'); await pg.wait_for_timeout(150); (i == 0) and await shot('denied')
     check(f'{name}: three claims, three denials, window closed', await pg.evaluate("__t.foundTeeth.held===9&&document.querySelector('#tooth-box [data-do]').disabled&&/ended because you tried/.test(document.querySelector('#tooth-box .out').textContent)"))
@@ -46,9 +46,27 @@ async def run(b, name, vp, errs):
     n = await pg.evaluate('__t.tags.blinded.length'); await pg.evaluate("document.getElementById('use').click()"); await wait('__t.reaperAlly.busy', 4000); await pg.wait_for_timeout(700); await shot('send')
     check(f'{name}: a W4TCHERS camera goes blind', await wait(f'__t.tags.blinded.length==={n + 1}')); await pg.wait_for_timeout(500); await shot('blind')
     check(f'{name}: the patrol drone can be jammed', await pg.evaluate("typeof __t.port.drones.stun==='function'"))
+    # the camera gave back two teeth; Night Repair sells upgrades for them
+    check(f'{name}: the camera gives back two teeth', await pg.evaluate('__t.foundTeeth.held') == 2)
+    await counter('REPAIR', 'Night Repair', 'repair', -1); check(f'{name}: the repair card fits', await pg.evaluate(fits)); await pg.wait_for_timeout(200); await shot('repair')
+    await pg.click('#tooth-box [data-buy=sense]'); await pg.wait_for_timeout(200); check(f'{name}: an upgrade is bought and paid for', await pg.evaluate("__t.foundTeeth.has('sense')&&__t.foundTeeth.held===0"))
+    check(f'{name}: the rest can wait', await pg.evaluate("[...document.querySelectorAll('#tooth-box [data-buy]')].every(b=>b.disabled)")); await pg.click('#tooth-box [data-x]')
+    # teeth keep turning up, and Sore Tooth points at them
+    await pg.evaluate('__t.foundTeeth.drop(0,60)'); check(f'{name}: Sore Tooth points the way', await wait("/\\d+ m/.test(document.getElementById('tooth-chip').textContent)&&document.getElementById('tooth-chip').dataset.on==='1'")); await pg.wait_for_timeout(300); await shot('ache')
+    i = await pg.evaluate('[...__t.foundTeeth.loose][0]'); x, z = await pg.evaluate("i=>{const t=__t.foundTeeth.teeth[i];return [t.x,t.z]}", i); await at(pg, x + .4, z, 300); check(f'{name}: an untagged tooth is picked up', await wait('__t.foundTeeth.held===1&&__t.foundTeeth.loose.size===0'))
+    # capsules: a turn costs a tooth, and none means no turn
+    m = await pg.evaluate('(()=>{const p=__t.morning.parts[0];return [p.x,p.z]})()'); await at(pg, m[0], m[1] + .8); await face(m[0], m[1] - 2)
+    check(f'{name}: the capsule machine asks for a tooth', await wait("document.getElementById('use').textContent.includes('1 tooth')&&!document.getElementById('use').textContent.includes('needs')")); await shot('capsule')
+    p0 = await pg.evaluate('__t.morning.gacha.pulls'); await pg.evaluate("document.getElementById('use').click()"); check(f'{name}: a turn costs one tooth', await wait(f'__t.morning.gacha.pulls==={p0 + 1}&&__t.foundTeeth.held===0')); await pg.wait_for_timeout(5200); await shot('pulled')
+    check(f'{name}: no tooth, no turn', await wait("document.getElementById('use').textContent.includes('needs 1 tooth')")); await pg.evaluate("document.getElementById('use').click()"); await pg.wait_for_timeout(400); check(f'{name}: and nothing is taken', await pg.evaluate(f'__t.morning.gacha.pulls==={p0 + 1}&&__t.foundTeeth.held===0'))
+    # with the last two upgrades the Reaper blinds a pair
+    await pg.evaluate("(()=>{const o=JSON.parse(localStorage.getItem('mw-found-teeth'));o.up=['sense','wings','twin','shoes','cell'];localStorage.setItem('mw-found-teeth',JSON.stringify(o))})()")
     # and it all survives a reload
     await pg.reload(wait_until='domcontentloaded'); await pg.wait_for_function("window.__t && !document.getElementById('enter').disabled", timeout=120000)
-    check(f'{name}: teeth and blind cameras survive a reload', await pg.evaluate(f'__t.foundTeeth.state.visits===3&&__t.foundTeeth.state.found.length===12&&__t.tags.blinded.length==={n + 1}')); await pg.context.close()
+    check(f'{name}: teeth and blind cameras survive a reload', await pg.evaluate(f'__t.foundTeeth.state.visits===3&&__t.foundTeeth.state.found.length===12&&__t.tags.blinded.length==={n + 1}'))
+    await pg.evaluate("document.getElementById('enter').click()"); await pg.wait_for_timeout(900)
+    await at(pg, cam[0] + 1.2, cam[1] + 5); k = await pg.evaluate('__t.tags.blinded.length'); await wait("document.getElementById('use').textContent.includes('Send the Reaper')&&!document.getElementById('use').hidden"); await pg.evaluate("document.getElementById('use').click()")
+    check(f'{name}: Second look blinds two', await wait(f'__t.tags.blinded.length==={k + 2}'), await pg.evaluate('__t.tags.blinded')); check(f'{name}: and four teeth come back', await wait('__t.foundTeeth.held===4')); await pg.context.close()
 
 async def main():
     async with async_playwright() as p:

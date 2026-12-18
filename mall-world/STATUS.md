@@ -3,6 +3,7 @@
 ## The Reaper, recruited, and found teeth · 2026-12-18 (Claude, at KT's request)
 - `reaper-angel.js` is the one Reaper model: `update(t,{good,strike,heat,wind})`, `good` 0 is the W4TCHERS' program, 1 is its own. Both drives and `review-engine/dream-reaper-ally.js` use it.
 - `review-engine/dream-found-teeth.js`: twelve teeth, the claims window at the Atrium's far left wall, the Tooth Jar at the far right. Twelve teeth minus three claims always leaves the nine the clinic needs. Limbo only; nothing on Chapter I's path changed.
+- Teeth buy five upgrades at Night Repair (Atrium, behind where you arrive) and capsules. `morning.purse` is how the capsule machines take payment. The three story parts never cost a tooth.
 - Open for Astra: every `[ph]` line in both, and the Reaper's own voice.
 
 ## Atrium fountain · 2026-12-17 (Claude, at KT's request)

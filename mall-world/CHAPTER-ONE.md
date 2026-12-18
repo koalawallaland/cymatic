@@ -32,17 +32,19 @@ Proposed order, with what the repo has today (Claude checked 7 Dec; ladder: coll
 |---|---|---|---|
 | 1 | Morning: coffee, breakfast, Boba's walk | Beat 1 above | tested (headless) |
 | 2 | Salvage: parts from downed drones | Three trays, ten modules (`dream-morning-experience.js`) | tested (`tests/drone_bench.py`) |
-| 3 | Assembly at KT's bench, with her drone.glb | Bench UI (`drone-bench.js`); KT's Meshy `models/props/drone.glb` sits on the desk but the bench doesn't use it yet | integrated; model collected only |
-| 4 | First flight from the balcony over Lantern Lane | `dream-first-flight.js` (#208): a 5×4 grid survey from the west-window terminal that logs Lantern Lane | prototyped: not a flown 3D flight, no pin on the map yet |
+| 3 | Assembly at KT's bench, with her drone.glb | Bench UI (`drone-bench.js`) still builds its own parts; once finished, the scout that follows and flies is KT's Meshy `drone.glb` (`scout-model.js`) | integrated; bench model still to swap |
+| 4 | First flight over Lantern Lane | Two ways, one save: a flown 3D flight over KT's street from where the scout hovers (`wilshire-flight.js`, since 9 Dec), and the older grid survey at the west window (`dream-first-flight.js`) | tested (`tests/scout_follow.py`); no map pin yet |
 | 5 | The Event | Beat 2 above | tested (headless) |
 | 6 | Emergency power from the car | `dream-modes.js` wire → powered, but it comes after Continue, not before the descent | integrated, wrong place |
-| 7 | Eyes Above again over the changed street | nothing | missing |
+| 7 | Eyes Above again over the changed street | The Lantern Lane relay flight over the dark street (`lantern-mission.js`), from the west window once home has power | integrated; flown on a panel, not in the 3D street, and optional |
 | 8 | The drone finds the anomaly | nothing | missing |
 | 9 | After Closing: elevator, lower floor, escalator, payphone | Beats 5–9 above | tested (headless) |
 
+Rows 3, 4 and 7 re-checked against the code on 18 Dec.
+
 What Claude found that differs from the recovered evidence:
 - Both recovered bugs are already fixed on main (462d431): the elevator call beats an optional tray pickup, and damaged Concourse map data no longer stops the map.
-- The Eyes Above broadcast from 4c204da was taken out on purpose an hour later (599d94b, "Remove Eyes Above animation from the playable Mall World web build"). It stays out unless KT says otherwise.
+- The Eyes Above broadcast (4c204da) was taken out an hour after it went in (599d94b), and **came back on 7 Dec at KT's word**: the desk computer's music page has "Watch broadcast" (`broadcast/`).
 - The November 14 ZIP and the original reference images have not been compared with the repo; Claude can do that once they're in `wiki/raw/`.
 
 The build order is Astra's: drone.glb into the bench → a real launch, flight and landing from the balcony → the flight puts Lantern Lane on the map → the Event and emergency power move before the descent → a second flight over the changed street → the drone finds the way down and loses signal on the descent → radio, patch tuning and the HHKB become optional quests → `npm test`, `tests/playthrough.py` and screenshots of the flight, assembly, map reveal and the changed street before KT approves.
