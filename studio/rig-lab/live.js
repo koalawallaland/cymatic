@@ -60,7 +60,7 @@ function rigFailure(e){renderReady=false;$('fallback').hidden=false;$('fallbackT
 async function openRig(kind){
   const token=++rigToken;setStatus('rigStatus','Loading '+kind.toUpperCase()+'…');$('retryRig').hidden=true;try{
     const {createKTRig,createKoalaRig}=await prepareRenderer();if(token!==rigToken)return;
-    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (5 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt12');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
+    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (5 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt13');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
     else next=kind==='kt'?createKTRig():createKoalaRig();next.root.updateMatrixWorld(true);
     disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
     renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;

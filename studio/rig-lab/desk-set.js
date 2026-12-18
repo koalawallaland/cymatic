@@ -6,7 +6,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from '../../studio-room/vendor/addons/geometries/RoundedBoxGeometry.js';
 
 export const DESK_TOP = .75;
-export const CM = .0128;                       // one controller "centimetre", a touch over life size so it reads
+export const CM = .0115;                       // one controller "centimetre" at her scale
 const INK = 0x3a2234;
 const file = n => new URL('./desk/' + n, import.meta.url).href;
 
@@ -86,21 +86,24 @@ export function makeController(ramp) {
   return g;
 }
 
-// ---- Her hands on the controller. KT's model has no finger bones, so these are sculpted around it
+// ---- Her hands on the controller. KT's model has no finger bones, so these are posed around it
 // (thumbs on the sticks, index fingers on the triggers, the rest wrapped under the grips) and ride
 // with it. desk/grip-hand.bin is the right hand in controller centimetres; the left is its mirror.
-export const WRIST = [10.5, -9.7, -2.9], WRIST_END = [10.5, -14, -3.6];
+// Made by desk/build-grip-hand.py from the WebXR generic hand (MIT, see desk/grip-hand-LICENSE.txt),
+// slimmed and given long almond nails. The script prints WRIST and WRIST_END.
+export const WRIST = [10.69, -7.78, -0.46], WRIST_END = [10.88, -12.13, -0.55];
 export async function loadGripHands(ramp) {
   const b = await (await fetch(file('grip-hand.bin'))).arrayBuffer(), [nv, nt] = new Uint32Array(b, 0, 2), four = n => n + (-n & 3);
   let o = 8; const P = new Int16Array(b, o, nv * 3); o += four(nv * 6); const N = new Int8Array(b, o, nv * 3); o += four(nv * 3);
   const M = new Uint8Array(b, o, nv * 3); o += four(nv * 3); const I = new Uint16Array(b, o, nt * 3);
-  const skin = new T.Color('#f7d4c9'), blush = new T.Color('#eda79f'), nail = new T.Color('#f08fb8'), c = new T.Color();
+  const skin = new T.Color('#f7d4c9'), blush = new T.Color('#eda79f'), nail = new T.Color('#f783b8'), shine = new T.Color('#fff1f8'), c = new T.Color();
   const { toon, ink } = kit(ramp, .075), mat = toon('#ffffff', { vertexColors: true }); mat.color.setScalar(.6);
   const make = x => {
     const g = new T.BufferGeometry(), p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), col = new Float32Array(nv * 3), du = new Float32Array(nv * 3), dv = new Float32Array(nv * 3), wr = [0, 1, 2].map(() => new Float32Array(nv * 3)), idx = new Uint16Array(I);
     for (let i = 0; i < nv; i++) {
       const k = i * 3; p[k] = P[k] / 2000 * x; p[k + 1] = P[k + 1] / 2000; p[k + 2] = P[k + 2] / 2000; n[k] = N[k] / 127 * x; n[k + 1] = N[k + 1] / 127; n[k + 2] = N[k + 2] / 127;
-      c.copy(skin).lerp(blush, M[k + 1] / 255 * .5).lerp(nail, M[k + 2] / 255).toArray(col, k); du[k] = dv[k + 1] = M[k] / 255;
+      if (M[k + 2] > 127) c.copy(nail).lerp(shine, M[k + 1] / 255 * .75); else c.copy(skin).lerp(blush, M[k + 1] / 255 * .5);
+      c.toArray(col, k); du[k] = dv[k + 1] = M[k] / 255;
       const a = Math.max(0, (WRIST[1] - p[k + 1]) / (WRIST[1] - WRIST_END[1])); wr.forEach((w, j) => { w[k + j] = a * a / (a + .12) * 1.12; });
     }
     if (x < 0) for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; }
