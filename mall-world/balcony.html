@@ -5,9 +5,13 @@
 <link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Grow dinner for the neighbors on one balcony’s worth of sun. An off-grid garden game from Mall World."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="The Balcony · Mall World"><meta property="og:description" content="Grow dinner for the neighbors on one balcony’s worth of sun."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/balcony.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#effaf2">
 <title>The Balcony · Mall World</title><link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fonts/shrines.css?v=1"><link rel="stylesheet" href="balcony.css?v=1">
+<link rel="stylesheet" href="fonts/shrines.css?v=1"><link rel="stylesheet" href="balcony.css?v=2">
 <style>html{background:#effaf2}body{margin:0;min-height:100dvh}</style>
 </head>
 <body><main id="balcony"><noscript>This game needs JavaScript. <a href="../home.html">Back to the desk</a></noscript></main>
-<script type="module">import { mountBalcony } from './balcony.js?v=1'; window.__b = mountBalcony(document.getElementById('balcony'), { exitLabel: 'Back to the desk', onExit: () => { location.href = '../home.html'; } });</script>
+<script type="module">import { mountBalcony } from './balcony.js?v=2'; 
+// ?look opens a late-game garden with everything unlocked, kept in memory only, so a real save is never touched.
+const look = new URLSearchParams(location.search).has('look'); let memory = JSON.stringify({ day: 28, done: 7, charge: 1.6, tank: 6, lights: 'full', make: .5, pantry: { micro: 1, mizuna: 1, basil: 2 }, pods: [['basil', 4], ['shiso', 3], ['scallion', 4], ['bok', 2], ['berry', 6], ['berry', 4], ['tomato', 4], ['tomato', 2], ['lettuce', 3], ['micro', 1]].map(([crop, age]) => ({ crop, age, dry: 0 })) });
+window.__b = mountBalcony(document.getElementById('balcony'), { exitLabel: 'Back to the desk', onExit: () => { location.href = '../home.html'; }, ...(look ? { storage: { getItem: () => memory, setItem: (k, v) => { memory = v; } }, note: 'Quick look, day 28. Nothing here is saved. <a href="balcony.html">Play from the start</a>' } : {}) });
+if (new URLSearchParams(location.search).get('look') === 'box') document.querySelector('[data-box]').click();</script>
 </body></html>

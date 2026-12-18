@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-18 · The Balcony's egg card quotes a live news story as it stood on 18 Dec 2026. If samples or records are released, the card needs updating.
 - 2026-12-18 · The Balcony: played headless only, so sound, tap feel and frame rate need KT's iPhone. The panels on the rail can't be seen from inside the 3D condo because its window is solid. Crop times, the 40-day mark and every line of text are guesses or placeholders.
 - 2026-12-18 · Cymatic Field: checked headless only. Tone level, drag feel on the rim and singing into a real iPhone microphone need KT.
 - 2026-12-18 · `tests/reaper_chase.py` can time out in Act I at desktop size on a slow headless machine (it did on main before the new Reaper too), which fails every later check. Phone size passes; started from Act II, desktop does too.
