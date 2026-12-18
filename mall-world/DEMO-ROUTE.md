@@ -3,7 +3,7 @@
 One run begins in the existing Wilshire condo. The walk with Boba, drone bench, Event and power mechanics stay in their current game. After the blackout, stabilize the ground or get the apartment’s power back, then use **Drive to the mall** at the parked car.
 
 1. **The drive.** Clear the production Reaper chase; take the glowing trail from its result card. The lofi drive remains an optional separate version.
-2. **Mushroom Trail.** Hear all three caps and play back the two phrases. That wakes the existing map and opens the route to the shrine. Color, shape and captions work with sound off.
+2. **Mushroom Trail.** Collect the three spores from the tall mint, lilac and amber mushrooms, then say their words back twice at the Tokyo window. The way on stays hidden until you do. That wakes the existing map and opens the route to the shrine. Color, shape and captions work with sound off.
 3. **Angel Machine.** Tune the eight locks in Wing B. The shrine uses its existing puzzle and rewards; it is not a second boss.
 4. **Atrium.** Return to the original 3D world with Wing B awake and the mushroom network available. The existing elevator, lower floor and payphone sequence is still available through the world.
 

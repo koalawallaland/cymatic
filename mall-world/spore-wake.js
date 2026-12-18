@@ -20,7 +20,7 @@ if (app) {
   @keyframes spore-grow{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){#spore-grow{display:none}}`;
   document.head.append(css);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, quiet = () => $('mute')?.getAttribute('aria-pressed') === 'true';
-  const sing = (i, at = 0) => { if (!quiet()) ring(CAPS[i].play, { at, len: .95, vol: .16 }); };
+  const sing = (i, at = 0) => { if (!quiet() && !app.sayCap?.(i)) ring(CAPS[i].play, { at, len: .95, vol: .16 }); };   // the trail's own voice, already unlocked by the visitor's tap
   const map = mountMap({ base: new URL('./', import.meta.url), here: () => 'trail' });
   let panel = null, tune = [], round = 0, step = 0, turn = false, run = 0, score = null;
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -29,7 +29,7 @@ if (app) {
   const hands = on => { turn = on; for (const b of panel.querySelectorAll('button')) b.disabled = !on; };
   async function sayTune(first) {
     const me = ++run; hands(false); say(first ?? 'Listen.'); await wait(first ? 1100 : 450);
-    for (const i of tune) { if (me !== run || !panel) return; sing(i); lit(i, 420); await wait(620); }
+    for (const i of tune) { if (me !== run || !panel) return; sing(i); lit(i, 560); await wait(820); }
     if (me !== run || !panel) return; step = 0; hands(true); say(round ? 'Your turn. Five notes this time.' : 'Your turn. Play it back.');
   }
   function press(i) {
@@ -73,13 +73,13 @@ if (app) {
   }
   function opened(fresh) {
     const card = $('arrival'); if (!card) return; chapterExit(card); if (card.querySelector('.spore-done')) return; const box = document.createElement('div'); box.className = 'spore-done'; box.style.margin = '12px 0';
-    if (fresh) { card.querySelector('h2').textContent = 'The network is awake.'; card.querySelector('.heard-line').textContent = 'The mushrooms connect every scene now. This trail, Tokyo and home are unlocked. Touch the mushrooms anywhere else to add it.'; }
+    if (fresh) { card.querySelector('h2').textContent = 'You’re in the conversation.'; card.querySelector('.heard-line').textContent = 'The first piece of the telepathy map is yours: this trail, Tokyo and home. Touch mushrooms anywhere else to add that place.'; }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'spore-open'; b.textContent = 'Open the live map'; b.onclick = () => map.open('trail'); box.append(b); card.querySelector('.row').before(box); if (fresh) b.focus({ preventScroll: true }); nav();
   }
   function offer() {
     const card = $('arrival'); if (!card || card.hidden) return; chapterExit(card); if (readWeb().awake) { opened(false); return; }
     if (+app.dataset.cues < 3 || panel) return;
-    panel = document.createElement('div'); panel.id = 'spore-play'; panel.innerHTML = `<p>Play the notes back and the mushrooms will connect every scene.</p><div class="pads">${CAPS.map((c, i) => `<button type="button" data-i="${i}" style="--c:${c.color}">${CAP(c.color)}<span>${c.name}</span></button>`).join('')}</div><p class="say" role="status"></p><button type="button" class="again">Hear it again</button>`;
+    panel = document.createElement('div'); panel.id = 'spore-play'; panel.innerHTML = `<p>Each one said a word. Say them back in the same order.</p><div class="pads">${CAPS.map((c, i) => `<button type="button" data-i="${i}" style="--c:${c.color}">${CAP(c.color)}<span>${c.name}</span></button>`).join('')}</div><p class="say" role="status"></p><button type="button" class="again">Hear it again</button>`;
     card.querySelector('.row').before(panel); panel.querySelector('.pads').addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(+b.dataset.i); }); panel.querySelector('.again').onclick = () => sayTune();
     score = rounds(); round = 0; tune = score[0]; sayTune('Listen first.'); nav();
   }

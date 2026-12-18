@@ -1,7 +1,7 @@
 # Known issues (newest first)
 
 - 2026-12-18 · Chapter I demo draft: same-tab cuts still load distinct renderers. Reloading mid-drive or mid-trail repeats that encounter. Physical Mac/iPhone/controller, sound by ear and the fresh first-time walk remain release checks; Unreal is unchanged.
-
+- 2026-12-18 · Mushroom Trail: nobody has heard the new pops yet (levels and rhythm were measured, not listened to), and it hasn't been on KT's iPhone. The desk monitor's trail clip still shows the old look. Draft #303 is now included in the trail; #306 also edits `trail-source.js` and will conflict.
 - 2026-12-17 · Pendulum Room: played headless only; sound, drag feel and frame rate need KT's iPhone. The Eye's timing (5.2 s shut, 1.5 s warning, 2.4 s open) and the 1:15 star are guesses until someone plays them.
 - 2026-12-18 · "Not working in browser" (KT) is still open: it may be the Mac side (bridge or engine after the 18 Dec bridge swap); waiting on what the Mac reports. The lighter drawing was measured headless, not on her phone.
 - 2026-12-17 · Atrium fountain: checked headless only (desktop size, limbo). No sound yet, no Use prompt (words are Astra's), and her arms stay at her sides because raising them stretches the hair and fingers of `kt.glb`. The other three Atrium plants are still plain ovals. Astra has not been asked about it: ChatGPT was signed out in Claude's browser.

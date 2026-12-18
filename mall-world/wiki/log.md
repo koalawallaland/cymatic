@@ -174,5 +174,8 @@ Ingested docs/progress.md and docs/issues.md: the quiet fallback and lighter dra
 ## [2026-12-17] ingest | the Pendulum Room as a game
 Ingested docs/progress.md, decisions.md, issues.md and STATUS: KT asked for clearer feedback and a more refined game. Updated world/places.md.
 
+## [2026-12-18] ingest | Mushroom Trail finished as a game
+Ingested docs/progress.md, decisions.md and issues.md: touchable talking mushrooms, three spores, the Tokyo skyline. Wording and the singers' size wait for KT.
+
 ## [2026-12-18] ingest | Chapter I demo route
 Noted the draft drive, trail, shrine and atrium handoffs in the story page.
