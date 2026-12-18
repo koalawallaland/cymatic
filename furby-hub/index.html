@@ -37,7 +37,7 @@
   @keyframes shine{to{background-position:300% 0}}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:20px;align-items:start}
   .card{background:var(--glass);border:1px solid var(--edge);border-radius:26px;padding:22px;
-    backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    isolation:isolate; /* no backdrop-filter: blurring live scenes made Chrome drop layers for a frame */
     box-shadow:0 10px 40px rgba(5,0,30,.45),inset 0 1px 0 rgba(255,255,255,.25)}
   .card h2{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px}
   .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:99px;
@@ -315,7 +315,7 @@
   }
 </style>
 <link rel="stylesheet" href="tv.css">
-<link rel="stylesheet" href="boba.css?v=9">
+<link rel="stylesheet" href="boba.css?v=10">
 <link rel="stylesheet" href="plush-hero.css?v=2">
 </head>
 <body><a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
@@ -636,7 +636,7 @@
     <div class="boba-layout">
       <div class="boba-stage" id="boba-stage" data-action="idle">
         <span class="boba-ribbon">BOBA ★</span>
-        <img class="boba-fallback" id="boba-fallback" src="boba-front.webp" alt="Virtual Boba, a realistic fluffy white Samoyed" decoding="async">
+        <img class="boba-fallback" id="boba-fallback" src="boba-poster.webp" alt="Virtual Boba, a realistic fluffy white Samoyed" decoding="async">
         <span id="boba-status" class="boba-status" aria-live="polite">Ready for a visit</span>
       </div>
       <div class="boba-visit-tools">
@@ -692,7 +692,7 @@
       <div id="boba-ar-world" class="boba-ar-world" data-camera="off">
         <video id="boba-ar-video" muted playsinline autoplay aria-hidden="true"></video>
         <span class="boba-ar-preview">Playroom preview</span>
-        <div id="boba-ar-dog" class="boba-ar-dog" aria-label="Tap or stroke Boba"><img id="boba-ar-fallback" src="boba-front.webp" alt="Fluffy white Boba"><span class="boba-ar-heart" aria-hidden="true">💗</span></div>
+        <div id="boba-ar-dog" class="boba-ar-dog" aria-label="Tap or stroke Boba"><img id="boba-ar-fallback" src="boba-poster.webp" alt="Fluffy white Boba"><span class="boba-ar-heart" aria-hidden="true">💗</span></div>
       </div>
       <div class="boba-ar-controls">
         <p id="boba-ar-hint" role="status" aria-live="polite">Preview mode. Turn on the camera with a grown-up.</p>
@@ -1538,7 +1538,7 @@ if (!navigator.bluetooth){
 log('Ready. Furby Connect: press Connect. Furby Boom: press Wake him up.');
 </script>
 <script src="tv.js"></script>
-<script type="module" src="boba-chat.mjs?v=13"></script>
+<script type="module" src="boba-chat.mjs?v=14"></script>
 <script>
 (() => {
   const toggle = document.getElementById("window-motion");
