@@ -1,7 +1,7 @@
 ---
 title: Ideas and parked work
 type: overview
-updated: 2026-12-06
+updated: 2026-12-17
 sources: [CONTEXT.md, STATUS.md, ONE-PATH.md]
 ---
 
@@ -25,6 +25,10 @@ Quantum weirdness and timeline warping; sonar ping; light and field sensors; the
 8. Gateway-inspired power-up
 
 (STATUS; CONTEXT.) Parts of 1, 2 and 6 already appear in the web game's powered chapter (the tooth key, the workshop bench, the Pomera): see [questions](questions.md).
+
+## The Bentov laboratory's other instruments
+
+**KT decided** the laboratory's instruments should also work as story mechanics inside Mall World (decisions, 17 Dec). Built: the Pendulum Room, where the pendulums are the lock (STATUS, 17 Dec). Not built, for after Chapter I: the heart and aorta, the resonance chamber, the Gateway terminal, the quasicrystals and the archive as puzzles, and the room standing inside the 3D world (STATUS, 17 Dec).
 
 ## Chamber 019, the Séance Room (Astra's design)
 

@@ -45,7 +45,7 @@ Object.assign(destinations,coastDestinations);
 import {mountWilshireFlight} from './wilshire-flight.js?v=follow1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
-import {mountSpores} from './dream-spores.js?v=web1';
+import {mountSpores} from './dream-spores.js?v=web2';
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 const $=id=>document.getElementById(id);let renderer;

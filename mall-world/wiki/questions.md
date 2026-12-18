@@ -45,3 +45,8 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 ## Mushroom network
 
 - **Unlocking and timing.** Is one touch enough to unlock a place, or should each place have its own little tune? And should mushrooms show during the normal morning (they do now, once the trail is done), or only in limbo? (decisions, 17 Dec)
+
+## The Pendulum Room
+
+- **Where it belongs.** Behind the Moon Block Relay is Claude's choice. Keep it there, or put it somewhere else once Chapter I ships? (decisions, 17 Dec)
+- **Which instrument is the next puzzle?** Only the pendulums are a lock so far (STATUS, 17 Dec).

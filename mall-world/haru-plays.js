@@ -65,7 +65,7 @@ export const SCENES = {
         g.beat('Wrong notes', true); g.face('pout'); if (++misses > 1) { await g.until(() => S().turn, 30); for (const i of S().tune) { g.$(`#spore-play .pads button:nth-child(${i + 1})`)?.click(); await g.sleep(.35); } g.beat('The autopilot helped with this tune', true); misses = 0; break; }
       }
       await g.until(() => g.$('.spore-open'), 12); g.beat('Woke the mushroom network'); await g.sleep(4); g.$('.spore-open').click();
-      g.tell('A map opened. The mushrooms now connect thirty places, and we can jump to any one we unlock. Trail, Tokyo and home are glowing.', 'wow'); await g.sleep(9);
+      g.tell('A map opened. The mushrooms now connect thirty-one places, and we can jump to any one we unlock. Trail, Tokyo and home are glowing.', 'wow'); await g.sleep(9);
     } },
   angel: { title: 'The Angel Machine', url: 'angel-machine.html?test', intro: 'We found the Angel Machine: an angel locked in a metal box behind stained glass. Eight locks. You match shapes to free it.',
     async play(g) {
