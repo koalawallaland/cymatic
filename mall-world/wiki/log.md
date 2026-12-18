@@ -151,3 +151,6 @@ Ingested docs/progress.md, decisions.md and issues.md: KT Live's 3D KT sits at h
 
 ## [2026-12-17] ingest | KT Live phone fixes
 Ingested docs/progress.md and docs/issues.md: Watch KT play ran on KT's iPhone with the real Haru; captions, sharpness and scene size fixed. No change to canon.
+
+## [2026-12-18] ingest | Haru's play card
+Ingested docs/progress.md and docs/issues.md: Haru now knows when she is playing a Mall World scene and what it is about. No change to canon.

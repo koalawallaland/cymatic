@@ -110,3 +110,12 @@ test("KT's desk set: the gripping hand file is whole, and the page loads the ver
   for (const n of model.match(/import \{ ([^}]+) \} from '\.\/desk-set/)[1].split(', ')) assert.match(set, new RegExp(`export (async )?(const|function) [^;]*\\b${n}\\b`), n);
   for (const f of ['desk/pad-skin.webp', 'desk/wall.webp', '../../cat-poster.webp', '../../studio-room/vendor/addons/geometries/RoundedBoxGeometry.js']) assert.ok(readFileSync(at(f)).length, f);
 });
+
+test("Haru gets a play card for every scene, and the page can't write into it", async () => {
+  const {SCENES} = await import('../mall-world/haru-plays.js');
+  const block = bridge.match(/^PLAY_SCENES = \{([\s\S]*?)\n\}/m)[1];
+  assert.deepEqual([...block.matchAll(/^    "(\w+)": \(/gm)].map(m => m[1]), Object.keys(SCENES));
+  assert.match(bridge, /scene in PLAY_SCENES else None/);
+  assert.match(bridge, /never asks? for personal details/);
+  assert.match(bridge, /kind and safe for "\s*"everyone, and never asks for personal details/);
+});
