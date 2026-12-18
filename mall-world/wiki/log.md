@@ -157,3 +157,6 @@ Ingested docs/progress.md and docs/issues.md: Haru now knows when she is playing
 
 ## [2026-12-17] ingest | Koala drones on the lab TV
 Ingested docs/progress.md: a new lab TV channel with credits. Not Mall World; no wiki pages changed.
+
+## [2026-12-17] ingest | KT Live visit counter
+Ingested docs/progress.md and decisions.md: private daily visit totals for KT Live. Not Mall World; no wiki pages changed.
