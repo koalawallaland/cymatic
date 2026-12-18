@@ -99,3 +99,14 @@ test('Watch KT play: the buttons match real scenes, and nothing is recorded with
   assert.match(live, /if\(up&&!\$\('talkConsent'\)\.checked\)return/);
   assert.match(live, /haru-plays\.html\?stage/);
 });
+
+test("KT's desk set: the gripping hand file is whole, and the page loads the versions that go together", () => {
+  const at = f => new URL('../studio/rig-lab/' + f, import.meta.url);
+  const b = readFileSync(at('desk/grip-hand.bin')), nv = b.readUInt32LE(0), nt = b.readUInt32LE(4), four = n => n + (-n & 3);
+  const head = 8 + four(nv * 6) + four(nv * 3) * 2;
+  assert.equal(b.length, head + four(nt * 6));
+  for (let i = 0; i < nt * 3; i++) assert.ok(b.readUInt16LE(head + i * 2) < nv);
+  const model = readFileSync(at('kt-model.js'), 'utf8'), set = readFileSync(at('desk-set.js'), 'utf8');
+  for (const n of model.match(/import \{ ([^}]+) \} from '\.\/desk-set/)[1].split(', ')) assert.match(set, new RegExp(`export (async )?(const|function) [^;]*\\b${n}\\b`), n);
+  for (const f of ['desk/pad-skin.webp', 'desk/wall.webp', '../../cat-poster.webp', '../../studio-room/vendor/addons/geometries/RoundedBoxGeometry.js']) assert.ok(readFileSync(at(f)).length, f);
+});
