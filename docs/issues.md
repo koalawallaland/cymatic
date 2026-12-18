@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-18 · Cymatic Field: checked headless only. Tone level, drag feel on the rim and singing into a real iPhone microphone need KT.
 - 2026-12-18 · `tests/reaper_chase.py` can time out in Act I at desktop size on a slow headless machine (it did on main before the new Reaper too), which fails every later check. Phone size passes; started from Act II, desktop does too.
 - 2026-12-18 · Reaper and found teeth: checked headless only, not on KT's phone. New words are Claude's placeholders for Astra. The patrol drone only appears with every control showing, so in the quiet view the Reaper's job is cameras. Upgrade prices and how fast new teeth turn up (one every 2.5 minutes, three at most) are guesses until KT plays. The REAL card's figures are from 2025 and 2026 sources and will age.
 - 2026-12-18 · Chapter I route (#336): same-tab cuts still load distinct renderers. Reloading mid-drive or mid-trail repeats that encounter. Physical Mac/iPhone/controller, sound by ear and the fresh first-time walk remain release checks; Unreal is unchanged.
