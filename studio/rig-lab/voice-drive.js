@@ -23,11 +23,13 @@ export function createVoiceDrive() {
     // Streamed speech from a voice engine: schedule each chunk to play back to back, and listen to it.
     pushPCM(samples, sampleRate) {
       ensure(); if (!analyser._out) { analyser.connect(ctx.destination); analyser._out = true; }
+      let e = 0; for (let i = 0; i < samples.length; i++) e += samples[i] * samples[i];
+      const loud = Math.sqrt(e / samples.length) > .01;
+      if (!loud && playHead - ctx.currentTime > .3) return;   // a slow phone fell behind: skip quiet to catch up
       const b = ctx.createBuffer(1, samples.length, sampleRate); b.copyToChannel(samples, 0);
       const s = ctx.createBufferSource(); s.buffer = b; s.connect(analyser);
       playHead = Math.max(playHead, ctx.currentTime + .03); s.start(playHead); playHead += b.duration;
-      let e = 0; for (let i = 0; i < samples.length; i++) e += samples[i] * samples[i];
-      if (Math.sqrt(e / samples.length) > .01) loudUntil = playHead;
+      if (loud) loudUntil = playHead;
       ctx.resume();
     },
     // Haru streams sound the whole time, quiet included, so only chunks you can hear count. The .4 s bridges gaps between words.

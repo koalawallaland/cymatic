@@ -25,7 +25,7 @@ def reply(t):
     return 'Flash! Oh wow, I love that.'
 cards = []; seat = {'taken': None}
 async def engine(inbox, r, w):
-    if seat['taken']: w.write(struct.pack('<BI', 0x14, 4) + b'busy'); w.close(); return    # one client at a time, like the real engine
+    if seat['taken'] or seat.get('down'): w.write(struct.pack('<BI', 0x14, 4) + b'busy'); w.close(); return    # one client at a time, like the real engine
     me = seat['taken'] = object(); read = None
     async def send(k, p): w.write(struct.pack('<BI', k, len(p)) + p); await w.drain()
     words = []    # the real Haru sends sound the whole time, quiet included
@@ -52,7 +52,7 @@ async def engine(inbox, r, w):
             if k == 2: await send(0x10, b'{}'); job = asyncio.gather(stream(), mind())
     except (asyncio.IncompleteReadError, ConnectionError): pass
     finally:
-        if job: job.cancel()
+        if job: job.cancel(); job.add_done_callback(lambda j: j.cancelled() or j.exception())
         await asyncio.sleep(.8)                              # and it takes a moment to let go
         if seat['taken'] is me: seat['taken'] = None
         w.close()

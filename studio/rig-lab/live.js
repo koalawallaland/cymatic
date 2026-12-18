@@ -18,11 +18,18 @@ const metrics=[['blinkL','Left eyelid'],['blinkR','Right eyelid'],['jaw','Mouth'
 for(const [key,label] of metrics){let row=document.createElement('div');row.className='meter';row.innerHTML='<span>'+label+'</span><div class="track"><i></i></div><output>0</output>';row.dataset.key=key;$('meters').append(row);}
 function displayState(label,live=false,bad=false){$('topState').textContent=label;$('topState').classList.toggle('live',live);$('topState').classList.toggle('bad',bad);$('nameplate').textContent=(rigKind==='koala'?'KOALA ♡':'KT ♡')+' · '+label}
 const rigName=k=>k==='koala'?'Koala':k==='kt3d'?'KT 3D':'KT';
+// Keep it smooth: if frames come too slowly, draw KT a little softer, then at half the rate. Nothing is drawn while she's off screen.
+let sharp=1,halfRate=false,slowT=0,slowN=0,onScreen=true,skip=false;
+new IntersectionObserver(e=>{onScreen=e.at(-1).isIntersecting;slowT=slowN=0}).observe(stage);
+function watchSpeed(dt){
+  if(document.hidden||dt>.09&&!slowN)return;slowT+=dt;slowN++;if(slowT<2.5)return;const fps=slowN/slowT;slowT=slowN=0;
+  if(fps>42)return;if(sharp>.55){sharp=sharp>.8?.75:.5;rendererWidth=0;resize()}else halfRate=true;
+}
 function resize(){
   if(!renderer||!camera)return;
   const el=$('avatarWrap'),bounds=el.getBoundingClientRect(),w=Math.max(1,Math.round(bounds.width)),h=Math.max(1,Math.round(bounds.height));
   // Explicit CSS size and viewport in physical pixels. Avoid intrinsic canvas size widening the mobile grid.
-  if(w!==rendererWidth||h!==rendererHeight){rendererWidth=w;rendererHeight=h;renderer.setPixelRatio(Math.min(devicePixelRatio||1,isIOS?(stage.classList.contains('playing')?3:2):1.5));renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  if(w!==rendererWidth||h!==rendererHeight){rendererWidth=w;rendererHeight=h;renderer.setPixelRatio(Math.min(devicePixelRatio||1,isIOS?2:1.5)*sharp);renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
   frameRig();
 }
 function frameRig(){if(!camera||!rig)return;
@@ -245,7 +252,9 @@ function tick(t){
   if(watching&&!capturing&&!loading)target=watchPose(t);
   if(voice){const v=voice.level();if(v>target.jaw)target.jaw=v}
   filterPose(pose,target,dt,+$('smooth').value/100);
-  if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
+  // Beside a game she needs only half the frames: the game gets the rest of the phone.
+  skip=!skip;const draw=onScreen&&!((halfRate||watching)&&skip);if(onScreen&&renderReady)watchSpeed(dt);
+  if(draw&&renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
     try{rig.update(pose);if((rig.seat||0)!==framedSeat)frameRig();renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
     catch(e){rigFailure(e);disposeRig(rig);rig=null}
   }
@@ -323,7 +332,7 @@ $('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart')
 $('talkConsent').onchange=talkReady;
 $('talkStart').onclick=async()=>{
   if(watching||!$('talkConsent').checked)return;
-  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice2')]);
+  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice3')]);
     voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:showCaption,onDraws:showDraws});await talk.start(haruURL,{library:$('libraryMode').checked})}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
@@ -365,7 +374,7 @@ async function watchKT(id){
     $('watchStop').hidden=$('playStop').hidden=true;playMood={face:'soft',until:0};captionEl.hidden=true;captionEl.textContent='';captionEl.dataset.live='';displayState('ON STAGE');setStatus('watchStatus',msg,bad);talkReady()};
   run.end=end;
   try{
-    if(up){const {createVoiceDrive}=await import('./voice-drive.js?v=voice2');voice??=createVoiceDrive();v=voice;await v.context.resume();url=haruURL}
+    if(up){const {createVoiceDrive}=await import('./voice-drive.js?v=voice3');voice??=createVoiceDrive();v=voice;await v.context.resume();url=haruURL}
     await new Promise((ok,no)=>{const timer=setTimeout(()=>no(Error('the game took too long to load')),30000);frame.onload=()=>{if(frame.contentWindow.haruStage){clearTimeout(timer);frame.onload=null;ok()}};frame.src='../../mall-world/haru-plays.html?stage'});
     if(watching!==run)return;
     run.stage=frame.contentWindow.haruStage;

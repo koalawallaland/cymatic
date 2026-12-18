@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-18 · "Not working in browser" (KT) is still open: it may be the Mac side (bridge or engine after the 18 Dec bridge swap); waiting on what the Mac reports. The lighter drawing was measured headless, not on her phone.
 - 2026-12-17 · Atrium fountain: checked headless only (desktop size, limbo). No sound yet, no Use prompt (words are Astra's), and her arms stay at her sides because raising them stretches the hair and fingers of `kt.glb`. The other three Atrium plants are still plain ovals. Astra has not been asked about it: ChatGPT was signed out in Claude's browser.
 - 2026-12-17 · Watch KT play: the loudness cut-off for "KT is talking" (.01 RMS in `studio/rig-lab/voice-drive.js`) was set with the stand-in engine, not the real Haru. If descriptions still go missing, her quiet is louder than that: raise it.
 - 2026-12-17 · Furby Hub flicker: KT's video shows the plush dolls fading for single frames. Removing the cards' live blur is the likely fix, not a proven one, because the flicker did not occur headless. If it still happens on KT's Mac, look at Chrome's graphics acceleration there next. Re-render `boba-poster.webp` if `boba.glb` or the lighting changes.
