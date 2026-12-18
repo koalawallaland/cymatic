@@ -1,5 +1,9 @@
 # Mall World: status and ownership
 
+## Atrium fountain · 2026-12-17 (Claude, at KT's request)
+- KT's avatar, weeping, in plaster on a pedestal in a round basin at (9.6, 10.9) in the Atrium; tears fall from her eyes into the water. Basin wall reads NEVER ALONE AGAIN ✦ TENDER FOREVER, from her relief. `review-engine/dream-fountain.js` (claimed by Claude). The plant that stood there is gone (`world.js`).
+- Open for Astra: whether it gets a Use line or a sound, and whether it means anything in the story.
+
 ## Lantern Lane · Eyes Above relay
 - One fictional neighborhood circuit, not a city grid unlock. After the condo has backup power and the scout is fitted, open Eyes Above at the west window. Steer the scout over the dark street, compare radio bands, scan the relay, and land on the balcony. The shared battery cannot serve both the empty sign and the homes; shed the sign to restore the residential circuit. One window lights in the balcony view and on the street. The result saves separately.
 - Separate, replayable `lantern-lane-preview.html` starts after the outage, ready for takeoff. It uses the same flight, load-balancing puzzle, and isometric balcony view without reading or changing saves. The public 8-bit teaser and full-build access gate retain their existing behavior.
