@@ -1,6 +1,6 @@
 // The mushrooms growing in a scene that has its own page. Nothing shows until the trail has woken the network.
-//   <script type="module" src="spore-root.js?scene=angel&into=nav.nav&v=web1"></script>
-import { CAP, byId, mountMap, readWeb, ring, rootPlace } from './spore-web.js?v=web1';
+//   <script type="module" src="spore-root.js?scene=angel&into=nav.nav&v=web2"></script>
+import { CAP, byId, mountMap, readWeb, ring, rootPlace } from './spore-web.js?v=web2';
 const q = new URL(import.meta.url).searchParams, scene = q.get('scene'), place = byId[scene];
 if (place) {
   const before = q.get('before') && document.querySelector(q.get('before')), host = before?.parentElement ?? document.querySelector(q.get('into') || 'nav') ?? document.body, pauseB = q.get('pause') && document.querySelector(q.get('pause'));

@@ -160,3 +160,6 @@ Ingested docs/progress.md: a new lab TV channel with credits. Not Mall World; no
 
 ## [2026-12-17] ingest | KT Live visit counter
 Ingested docs/progress.md and decisions.md: private daily visit totals for KT Live. Not Mall World; no wiki pages changed.
+
+## [2026-12-17] ingest | the Pendulum Room
+Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: KT's Bentov Resonance Laboratory has a Mall World room with its own page. Updated ideas.md, world/places.md and questions.md.

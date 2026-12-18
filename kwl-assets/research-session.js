@@ -4,7 +4,7 @@
 'use strict';
 const KEY='cymatic-research-v1', VERSION=1, MAX_SESSIONS=20, MAX_RECORDS=240;
 const KINDS=['measurement','synthetic','model','setting','mixed','observation'];
-const SOURCES=['lux','oracle','field','eikonal','research','qpl','geometry','perception'];
+const SOURCES=['lux','oracle','field','eikonal','research','qpl','geometry','perception','bentov'];
 const nm=(v,fallback='')=>typeof v==='string'?v.trim().slice(0,240):fallback;
 const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const id=()=>root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);

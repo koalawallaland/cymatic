@@ -9,7 +9,6 @@ test('one Boba shows while he loads: a poster of him, then the live one',()=>{
  assert.match(read('boba-ar.mjs'),/await r\.ready;/);
  assert.match(read('boba-samoyed-3d.mjs'),/style\.visibility='hidden';/);
 });
-test('Furby Hub cards do not blur the live scenes behind them',()=>{
- const card=read('index.html').match(/\n  \.card\{[^}]*\}/)[0].replace(/\/\*.*?\*\//gs,'');
- assert.doesNotMatch(card,/backdrop-filter/);
+test('Furby Hub never blurs the live scenes behind its cards and labels',()=>{
+ assert.doesNotMatch(read('index.html').replace(/\/\*.*?\*\//gs,''),/backdrop-filter/);
 });
