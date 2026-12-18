@@ -1,7 +1,7 @@
 ---
 title: Places
 type: place
-updated: 2026-12-06
+updated: 2026-12-17
 sources: [STATUS.md, ONE-PATH.md, CONTEXT.md]
 ---
 
@@ -31,6 +31,8 @@ Every place in the web game, in the order you meet them, then the ones off the p
 - **Mission Beach coast and the 21-place atlas** (draft PR #113): coast, flooding, a drivable Model Y (CONTEXT; STATUS).
 - **The Plaza and the Concourse** (708, -230). An open escalator down to a level built from one room list: escalator bay, lower concourse, food court, service corridor, ramp, and P2, which is yellow backrooms with a gap to Level 0. A minimap fills in as rooms are walked. Built from KT's escalator reel; loosely after LA's 1970s plaza malls, not a copy of one (STATUS, 6 Dec; decisions, 6 Dec).
 - **Poolrooms flowers.** Floating flowers to scoop, float or set down, and a stir that turns a basin into a whirlpool. Reference: the flower-pool post, made backrooms-esque (KT decided, 6 Dec; STATUS, 6 Dec).
+
+- **The Pendulum Room** (`bentov-room.html`). A jade-tiled laboratory behind the Moon Block Relay, on its own page. Five pendulums are the lock; bringing them into step restores the power and opens five cases, each leading to a real instrument in the Bentov Resonance Laboratory (STATUS, 17 Dec). **KT decided** the lab should be reachable in Mall World (decisions, 17 Dec); the place and the puzzle are **Claude's choice**.
 
 ## Requested, not placed
 

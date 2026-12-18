@@ -7,6 +7,11 @@
 Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
 
+## The Pendulum Room · 2026-12-17 (Claude, KT's lab)
+- `bentov-room.html` + `bentov-room.js`: a tiled laboratory behind the Moon Block Relay. Lock: five pendulums with different speeds; change their lengths until the beam can pull them into step (the coupled-oscillator maths of `works/bentov-lab/math.js`, so the puzzle teaches the real thing). The prompt always names the next pendulum to mend. Solving saves `mw-bentov` and lights five cases, each opening its instrument in the Bentov Resonance Laboratory. Place `bentov` on the mushroom map.
+- Standalone page, like the shrines: nothing in the 3D world or Chapter I's one path changed. No dialogue is written for Itzhak Bentov. The on-screen lines are Claude's placeholders for Astra.
+- Not built: the other five instruments as puzzles, and any link to Insanity. Test `tests/bentov_room.py`.
+
 ## Chapter I boss, shrine and polish · 2026-12-17 (Claude, KT's notes)
 - `reaper-chase.html`: the full-production chase (KT); `reaper-drive.html` stays as the mini. Act I: flash six W4TCHERS LOCK cameras before the Reaper's ETA runs out (KT). Then blackout, a rear-view chase with boost, the Overpass tunnel fight and holding the beams at the mall lot. Win saves `reaperChase` (+ `reaperBoss`). Test `tests/reaper_chase.py` (`?test`, `window.__chase`), clip `tools/film_chase.py` (`?film`, `window.__step`).
 - `haru-plays.html`: Haru play-tests a scene through its `?test` hooks (`__spores`, `__angel`, `__chase`). Changing those hooks breaks it; `tests/haru_plays.py` catches that. Unlisted on purpose. KT Live (`studio/rig-lab/`) runs the same page with `?stage` for "Watch KT play live"; `tests/kt_watch.py` covers that.

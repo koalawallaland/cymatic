@@ -1,5 +1,5 @@
 # Cymatic Research Room
-A local-first research environment linking LUX, Oracle SK–01, Cymatic field, and Eikonal. The related QPL, Generative Geometry, Relational Field, Optical 4RT, Perception Rooms, and Field Notes are linked for navigation.
+A local-first research environment linking LUX, Oracle SK–01, Cymatic field, Eikonal, and the Bentov Resonance Laboratory. The related QPL, Generative Geometry, Relational Field, Optical 4RT, Perception Rooms, and Field Notes are linked for navigation.
 
 ## Reproduce an experiment
 1. Create or select a session, predefine a hypothesis and a matched control.
