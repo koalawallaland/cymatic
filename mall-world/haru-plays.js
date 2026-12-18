@@ -42,6 +42,11 @@ export function putBack(store) { let o; try { o = JSON.parse(store.getItem(BACKU
 
 // ---- the scenes ----
 const CAP = ['mint', 'lilac', 'amber'], SHAPE = ['circle', 'plus', 'waves', 'square', 'star', 'triangle'];
+// What a watcher on KT Live doesn't need: buttons only a player would press.
+const WATCH = {
+  trail: 'header,#touch,#hint,#zone,#meter,.spore-here,#arrival .x,#arrival .row,#arrival h2,#spore-play .again{display:none!important}#arrival{bottom:12px!important}#entry{display:none!important}',
+  angel: '.back,nav,header,.spore-here{display:none!important}', night: '#pauseB,.back,.spore-here{display:none!important}',
+};
 const listing = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 export const SCENES = {
   trail: { title: 'Mushroom Trail', url: 'unreal/mushroom-trail/index.html?test', intro: 'We are walking the Mushroom Trail, a dark hall of giant glowing mushrooms that sing. At the end you play their song back.',
@@ -149,6 +154,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
         await talk.start(url, { library: true }); await g.until(() => live, 40); r.t0 = performance.now(); status('KT is saying hello.'); feel('happy', 6); await g.sleep(3); await g.until(() => !voice.speaking() || g.ran() > 14, 16); }
       status(withVoice ? 'KT is playing.' : 'Playing without her voice.'); r.teller.add(`KT, will you play-test my video game Mall World? I am your eyes and hands. Tell me what you feel as we go. ${scene.intro}`, { must: true });
       frame.src = scene.url; $('poster').hidden = true; await g.until(() => win0()?.document.readyState === 'complete' && win0().location.href !== 'about:blank', 60); if (withVoice) await g.until(() => r.teller.size === 0, 30);
+      if (STAGE) { const s = win0().document.createElement('style'); s.textContent = WATCH[id]; win0().document.head.append(s); }
       await scene.play(g);
       if (withVoice) { const before = r.notes.length; await g.ask('That is the end of this part. Honestly, what was the best moment, and what was confusing or boring?', () => null, 16); r.verdict = r.notes.slice(before).filter(n => n.who === 'kt').map(n => n.text).join(' '); await g.until(() => !voice.speaking(), 15); }
     } catch (e) { if (e !== STOP) { why = String(e?.message || e).slice(0, 160); log('game', why, true); } else why = r.why || 'Stopped.'; }
