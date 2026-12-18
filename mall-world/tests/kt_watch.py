@@ -26,8 +26,8 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
         async with async_playwright() as p:
             b = await p.chromium.launch(args=ARGS + ['--autoplay-policy=no-user-gesture-required'])
             for name in ONLY:
-                phone = name in ('offline', 'trail'); scene = name if name in ('trail', 'angel', 'night') else 'trail'
-                c = await b.new_context(viewport={'width': 390, 'height': 844} if phone else {'width': 1280, 'height': 860}, has_touch=phone, is_mobile=phone); await routes(c)
+                phone = name in ('offline', 'trail') or name.startswith('phone-'); scene = name.split('-')[-1] if name.split('-')[-1] in ('trail', 'angel', 'night') else 'trail'
+                c = await b.new_context(viewport={'width': 320, 'height': 560} if name in ('trail', 'phone-night', 'phone-angel') else {'width': 390, 'height': 844} if phone else {'width': 1280, 'height': 860}, has_touch=phone, is_mobile=phone); await routes(c)
                 errs = []; pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:300])); heard.clear(); wrong['n'] = 1
                 C = lambda n, ok, got='': check(f'{name}: {n}', ok, got); btn = pg.locator(f'[data-watch={scene}]')
                 port = 8799 if name == 'offline' else 8791
@@ -37,11 +37,12 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                     C('needs the recording box first', await btn.is_disabled()); await pg.check('#talkConsent')
                 C('can be started', await btn.is_enabled()); await btn.click()
                 C('only one thing at a time', await pg.locator('#talkStart').is_disabled() and await btn.is_disabled())
-                jaw = 0; said = ''
+                jaw = 0; said = ''; cut = 0
                 for k in range(330):
                     await pg.wait_for_timeout(1000)
                     jaw = max(jaw, await pg.evaluate("+document.querySelector('#meters [data-key=jaw] output').textContent")); said += await pg.evaluate("document.getElementById('caption').textContent") + ' '
-                    if SHOTS and k in (15, 40, 75): await pg.screenshot(path=f'{SHOTS}/watch-{name}-{k}.png', timeout=90000)
+                    cut = max(cut, await pg.evaluate("(e=>e.hidden?0:e.scrollHeight-e.clientHeight)(document.getElementById('caption'))"))
+                    if SHOTS and k in (15, 30, 40, 75): await pg.screenshot(path=f'{SHOTS}/watch-{name}-{k}.png', timeout=90000)
                     if k == 20:
                         C('KT stays on stage beside the game', await pg.evaluate("(()=>{const a=document.getElementById('avatarWrap').getBoundingClientRect(),g=document.getElementById('play').getBoundingClientRect();return a.width>100&&a.height>100&&g.width>200&&(a.left>=g.right-1||a.top>=g.bottom-1)})()"))
                         C('no sideways scroll', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
@@ -53,6 +54,7 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                 if name == 'offline': C('nothing is sent', not heard, heard[:2])
                 else:
                     C('she is told what happens and her words are captioned', len(heard) > 0 and ('Oh wow' in said or name == 'stop'), said[-200:]); C('her mouth moves with her voice', jaw > 20, jaw)
+                C('captions are never cut off', cut <= 1, cut)
                 await pg.wait_for_timeout(1500); C('talking and watching are both open again', await btn.is_enabled() and (name == 'offline' or await pg.locator('#talkStart').is_enabled()))
                 if SHOTS: await pg.screenshot(path=f'{SHOTS}/watch-{name}-end.png', full_page=True, timeout=90000)
                 C('no script errors', not errs, errs[:3]); await c.close()

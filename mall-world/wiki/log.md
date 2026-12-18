@@ -145,3 +145,6 @@ Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: Haru pl
 
 ## [2026-12-17] ingest | Watch KT play live
 Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: KT Live can show KT playing a scene beside her 3D model. No change to canon.
+
+## [2026-12-17] ingest | KT Live phone fixes
+Ingested docs/progress.md and docs/issues.md: Watch KT play ran on KT's iPhone with the real Haru; captions, sharpness and scene size fixed. No change to canon.
