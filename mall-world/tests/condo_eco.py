@@ -19,7 +19,7 @@ async def main():
         await use(pg)
         got = await pg.evaluate("JSON.parse(localStorage.getItem('mw-condo-eco-v1'))")
         assert got == {'charge':0,'water':0,'growth':0,'harvest':1},got
-        await at(pg,864.45,1.62,'Check balcony solar')
+        await at(pg,864.45,.40,'Check balcony solar')
         await use(pg)
         assert await pg.evaluate("JSON.parse(localStorage.getItem('mw-condo-eco-v1')).charge") == 0
         await pg.reload()
