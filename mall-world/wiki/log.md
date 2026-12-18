@@ -148,3 +148,6 @@ Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: KT Live
 
 ## [2026-12-17] ingest | KT at her desk on KT Live
 Ingested docs/progress.md, decisions.md and issues.md: KT Live's 3D KT sits at her desk with her controller and a headset mic. Not Mall World; no wiki pages changed.
+
+## [2026-12-17] ingest | KT Live phone fixes
+Ingested docs/progress.md and docs/issues.md: Watch KT play ran on KT's iPhone with the real Haru; captions, sharpness and scene size fixed. No change to canon.
