@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Coco TV: Coco's own kid-safe channel of cartoons she made. No comments, no ads, no strangers."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Coco TV"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/coco-tv/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta charset="utf-8"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Coco TV: Coco's own kid-safe channel of cartoons she made, plus a Favorites channel of videos a grown-up picked."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Coco TV"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/coco-tv/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Coco TV</title>
 <meta name="claude:search" content="Coco TV is a kid-safe video channel for one young cartoonist's own animations. A big candy-pink TV plays her cartoons one after another, with a shelf of the cartoons saved on this iPad and a shelf of the ones a grown-up has posted. No comments, ads or links out, like a tiny private YouTube.">
@@ -27,7 +27,9 @@ h1{margin:0;font-size:clamp(36px,6vw,52px);line-height:1.05;color:var(--sun);fon
 .tv::before,.tv::after{content:"";position:absolute;top:-34px;width:6px;height:44px;background:#ffb3d6;border-radius:4px}
 .tv::before{left:40%;transform:rotate(-24deg)}.tv::after{left:56%;transform:rotate(24deg)}
 .screen{background:#120a24;border-radius:22px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;position:relative}
-.screen video{width:100%;height:100%;object-fit:contain;background:#000}
+.screen video,.screen iframe{width:100%;height:100%;object-fit:contain;background:#000;border:0}
+.chans{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}.chans button{min-height:48px;padding:0 20px;border-radius:99px;background:#ffffff1f;color:#fff;font-weight:600}.chans button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.mine-only,.fav-only{}body.fav .mine-only,body:not(.fav) .fav-only{display:none}
 .empty{text-align:center;padding:20px;max-width:30ch}
 .empty b{display:block;font-size:26px;color:var(--sun)}
 .knobs{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
@@ -36,8 +38,9 @@ h1{margin:0;font-size:clamp(36px,6vw,52px);line-height:1.05;color:var(--sun);fon
 </style>
 <div class="wrap">
 <header><h1>Coco TV</h1><span class="sp"></span><a class="btn" href="../coco-toons/"><span>✏️</span>Make a cartoon</a></header>
+<nav class="chans" aria-label="Channels"><button data-ch="mine" aria-pressed="true">📺 Coco's cartoons</button><button data-ch="fav" aria-pressed="false">⭐ Favorites</button></nav>
 <section class="tv" aria-label="TV">
-<div class="screen" id="screen"><div class="empty" id="empty"><b>No cartoons yet!</b>Make one in Coco Toons, then tap "Put on Coco TV".</div><video id="player" playsinline controls hidden></video></div>
+<div class="screen" id="screen"><div class="empty" id="empty"><b>No cartoons yet!</b>Make one in Coco Toons, then tap "Put on Coco TV".</div><video id="player" playsinline controls hidden></video><iframe id="yt" hidden allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video"></iframe></div>
 <div class="knobs"><span id="now">Pick a cartoon</span><button class="btn" id="prev" aria-label="Previous cartoon">⏮️ Back</button><button class="btn" id="next" aria-label="Next cartoon">Next ⏭️</button></div>
 </section>
 
@@ -58,6 +61,7 @@ dialog::backdrop{background:#120a24aa}
 .row{display:flex;justify-content:flex-end;margin-top:12px}
 .row button{min-height:46px;padding:0 18px;border-radius:99px;background:#f6eefb;font-weight:600;color:var(--ink)}
 </style>
+<div class="mine-only">
 <h2>On this iPad <small>only you can see these</small></h2>
 <div class="shelf" id="local"></div>
 <p class="hint" id="localHint"></p>
@@ -65,28 +69,44 @@ dialog::backdrop{background:#120a24aa}
 <div class="shelf" id="posted"></div>
 <p class="hint" id="postedHint"></p>
 </div>
+<div class="fav-only">
+<h2>Favorites <small>picked by a grown-up</small></h2>
+<div class="shelf" id="favs"></div>
+</div>
+</div>
 <dialog id="dlgGate"><h2 style="margin:0 0 8px">Grown-up check</h2><p id="gateQ" style="font-size:20px;margin:0"></p><div id="gateAns"></div><div class="keys" id="keys"></div><div class="row"><button onclick="this.closest('dialog').close()">Cancel</button></div></dialog>
 
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let list=[],at=-1;
+let list=[],at=-1,ch='mine',mineList=[],favList=[];
 function db(){return new Promise((res,rej)=>{const r=indexedDB.open('coco-toons',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('projects',{keyPath:'id'});d.createObjectStore('videos',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function localVideos(){try{const d=await db();return await new Promise(res=>{const q=d.transaction('videos').objectStore('videos').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return[]}}
 async function delLocal(id){const d=await db();await new Promise(res=>{const t=d.transaction('videos','readwrite');t.objectStore('videos').delete(id);t.oncomplete=res})}
 function tile(v,i,local){const b=document.createElement('div');b.className='tile';const play=document.createElement('button');play.style.cssText='all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px';play.setAttribute('aria-label','Play '+v.name);
- const im=document.createElement('img');im.alt='';im.src=v.thumbUrl||'';const t=document.createElement('span');t.textContent=v.name;play.append(im,t);play.onclick=()=>playAt(i);b.append(play);
+ const im=document.createElement('img');im.alt='';im.src=v.thumbUrl||'';const t=document.createElement('span');t.textContent=v.name;play.append(im,t);if(v.by){const by=document.createElement('small');by.style.opacity='.7';by.textContent=v.by;play.append(by)};play.onclick=()=>playAt(i);b.append(play);
  if(local){const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Delete '+v.name);x.onclick=()=>gate(async()=>{await delLocal(v.id);refresh()});b.append(x)}return b}
 async function refresh(){
  const loc=(await localVideos()).sort((a,b)=>b.made-a.made).map(v=>({id:v.id,name:v.name,src:URL.createObjectURL(v.blob),thumbUrl:v.thumb?URL.createObjectURL(v.thumb):'',local:true}));
  let pub=[];try{const r=await fetch('videos.json',{cache:'no-cache'});if(r.ok)pub=(await r.json()).map(v=>({name:v.title,src:v.file,thumbUrl:v.thumb||''}))}catch(e){}
- list=[...loc,...pub];
+ let fav=[];try{const r=await fetch('favorites.json',{cache:'no-cache'});if(r.ok)fav=(await r.json()).map(v=>({name:v.title,by:v.by,yt:v.yt,thumbUrl:`https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`}))}catch(e){}
+ mineList=[...loc,...pub];favList=fav;list=ch==='fav'?favList:mineList;
+ $('#favs').replaceChildren(...fav.map((v,i)=>tile(v,i,false)));
  $('#local').replaceChildren(...loc.map((v,i)=>tile(v,i,true)));$('#localHint').textContent=loc.length?'':'Cartoons you put on Coco TV from Coco Toons show up here.';
  $('#posted').replaceChildren(...pub.map((v,i)=>tile(v,loc.length+i,false)));$('#postedHint').textContent=pub.length?'':'None yet. When a grown-up posts one of your cartoons, it shows up here for everyone who visits.';
  $('#empty').hidden=list.length>0;if(list.length&&at<0)cue(0)}
-function mark(){$$('.tile').forEach((t,j)=>j===at?t.setAttribute('aria-current','true'):t.removeAttribute('aria-current'))}
-function cue(i){at=i;const v=list[i];const p=$('#player');p.hidden=false;$('#empty').hidden=true;p.src=v.src;$('#now').textContent=v.name;mark()}
-function playAt(i){cue(i);$('#player').play().catch(()=>{});$('#screen').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function setCh(c){ch=c;document.body.classList.toggle('fav',c==='fav');$$('.chans button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ch===c));list=c==='fav'?favList:mineList;at=-1;
+ const p=$('#player'),y=$('#yt');p.pause();y.removeAttribute('src');
+ if(list.length)cue(0);else{p.hidden=true;y.hidden=true;$('#empty').hidden=false;$('#now').textContent='Pick a cartoon'}}
+$$('.chans button').forEach(b=>b.onclick=()=>setCh(b.dataset.ch));
+function mark(){const tiles=ch==='fav'?$$('#favs .tile'):$$('#local .tile, #posted .tile');$$('.tile').forEach(t=>t.removeAttribute('aria-current'));tiles[at]?.setAttribute('aria-current','true')}
+function cue(i,auto){at=i;const v=list[i];const p=$('#player'),y=$('#yt');$('#empty').hidden=true;$('#now').textContent=v.name;mark();
+ if(v.yt){p.pause();p.hidden=true;y.hidden=false;y.src=`https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&playsinline=1&enablejsapi=1&autoplay=${auto?1:0}&origin=${encodeURIComponent(location.origin)}`}
+ else{y.hidden=true;y.removeAttribute('src');p.hidden=false;p.src=v.src}}
+// know when a YouTube video ends, so the next one starts
+$('#yt').addEventListener('load',()=>{try{$('#yt').contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),'*')}catch(e){}});
+addEventListener('message',e=>{if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname))return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d&&d.info&&d.info.playerState===0&&at<list.length-1)playAt(at+1)});
+function playAt(i){cue(i,true);if(!list[i].yt)$('#player').play().catch(()=>{});$('#screen').scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#player').onended=()=>{if(at<list.length-1)playAt(at+1)};
 $('#next').onclick=()=>{if(list.length)playAt((at+1)%list.length)};
 $('#prev').onclick=()=>{if(list.length)playAt((at-1+list.length)%list.length)};
