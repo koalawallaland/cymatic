@@ -43,9 +43,9 @@ export function descentObjective({ phase, preview, room, falling, arrived, next,
   if (room === 'lower' && ringing) return OBJECTIVES.answer;
   if (room && room !== 'cab' && next) return OBJECTIVES.familiar;   // Continue leaves you on the lower floor (Astra's line, 6 Dec)
   if (room || !quiet || next || arrived || step === 'contact') return null;
-  if (route === 'none' && (healed || step === 'powered')) return 'The lights are holding. Take the car parked on Wilshire, beside your building, and drive to the mall.';   // [ph]
   if (route === 'complete' && atrium) return 'At the back of the atrium an elevator shows ▼ 1. Call it, then ride down.';   // [ph]
   if (far) return `Home is a long way from here. ${touch ? 'Tap ☰, then Map,' : 'Press M for the map'} and choose Koalawallaland · My place.`;   // [ph]
+  if (route === 'none' && (healed || step === 'powered')) return 'The lights are holding. Take the car parked on Wilshire, beside your building, and drive to the mall.';   // [ph]
   if (healed) return 'Go back to your front door. Use the elevator beside it with the amber arrow.';
   return 'Outside your building, find the glowing patch by the kerb. Use it, then open the ♪ instrument and tune the ground.';
 }
