@@ -1,5 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
 import model from './scene.js';
+import {RoundedBoxGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {word,wordLength,flash,speak} from './mushroom-voice.js';
 import {EffectComposer} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/EffectComposer.js';
 import {RenderPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -29,8 +31,8 @@ const bloom=new UnrealBloomPass(new T.Vector2(256,256),.32,.42,.82);composer.add
 let seed=20261216;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function canvasTex(w,h,draw,repeat){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(repeat){t.wrapS=t.wrapT=T.RepeatWrapping;}t.anisotropy=4;return t;}
 // Mushrooms: a domed cap with a lip, gills underneath, and a stalk with a bulb, in the same unit box as the Unreal sphere and cylinder.
-const lathe=(pts,seg=28)=>new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),seg);
-const capGeo=lathe([[.5,-.13],[.535,-.085],[.53,.02],[.49,.15],[.41,.29],[.29,.405],[.15,.475],[.002,.5]]);
+const lathe=(pts,seg=28,smooth=0)=>{const v=pts.map(([r,y])=>new T.Vector2(r,y));return new T.LatheGeometry(smooth?new T.SplineCurve(v).getPoints(smooth):v,seg);};
+const capGeo=lathe([[.5,-.13],[.535,-.085],[.53,.02],[.49,.15],[.41,.29],[.29,.405],[.15,.475],[.002,.5]],44,26);
 const gillGeo=lathe([[.002,-.025],[.14,-.045],[.31,-.08],[.45,-.11],[.505,-.13]]);
 const stalkGeo=lathe([[.002,-.5],[.6,-.5],[.7,-.45],[.63,-.31],[.5,-.12],[.43,.14],[.41,.36],[.45,.5],[.002,.5]],18);
 const gillMap=canvasTex(512,16,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=4){g.fillStyle='rgba(60,30,70,.55)';g.fillRect(i,0,1.4,h);}},false);
@@ -53,7 +55,9 @@ function decal(p,col,r,opacity){
  const m=new T.Mesh(new T.PlaneGeometry(r,r),new T.MeshBasicMaterial({color:col,map:glowMap,transparent:true,opacity,blending:T.AdditiveBlending,depthWrite:false}));
  m.position.copy(p);m.rotation.x=-pi/2;scene.add(m);return m;
 }
-const blockers=[], lanterns=[], mushrooms=[];
+const blockers=[], lanterns=[], mushrooms=[], caps=[];
+// The three singers are the tall ones, so you can find them and reach them. KT's layout (scene.js) keeps its numbers.
+const SINGER=/^Mushroom (00|07|20) /, TALL=2.5;
 function capMaterial(k,own){const b=materials[k],m=new T.MeshStandardMaterial({color:b.color,emissive:b.emissive,emissiveIntensity:b.emissiveIntensity*.42,roughness:.46,metalness:0});return m;}
 let veinMat=null;
 function veinWall(){ // faint mycelium veins climbing the trail walls, brighter near the floor
@@ -63,19 +67,24 @@ function veinWall(){ // faint mycelium veins climbing the trail walls, brighter 
   for(let i=0;i<60;i++){let x0=rnd()*w,y0=h-rnd()*40;g.strokeStyle='#a98ad6';g.globalAlpha=.07+rnd()*.11;g.lineWidth=.7+rnd();g.shadowColor=g.strokeStyle;g.shadowBlur=6;g.beginPath();g.moveTo(x0,y0);const n=4+Math.floor(rnd()*9);for(let j=0;j<n;j++){x0+=(rnd()-.5)*36;y0-=8+rnd()*22;g.lineTo(x0,y0);}g.stroke();}});
  veinMat=new T.MeshStandardMaterial({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.3,roughness:.8});return veinMat;
 }
+const fleckMat=new T.MeshStandardMaterial({color:'#fff6ea',emissive:'#fff1e0',emissiveIntensity:.5,roughness:.6});
 const stalkMat=new T.MeshStandardMaterial({color:'#e9dccd',roughness:.62,emissive:'#ffe9f6',emissiveIntensity:.07});
-for(const [name,x,y,z,w,d,h,k,hit=false,kind='Cube',yaw=0,pitch=0] of model.shape){
+for(let [name,x,y,z,w,d,h,k,hit=false,kind='Cube',yaw=0,pitch=0] of model.shape){
  if(name.startsWith("Mushroom trail north"))continue; // lounge wall spans the same doorway
  const isFloor=name.endsWith(' floor'), isCap=/^Mushroom \d\d (Mint|Lilac|Amber) cap$/.test(name);
  if(name==='Shoji lantern in trail'){lanterns.push(mapPos(x,y,z));continue;}
  const isStalk=/^Mushroom \d\d stalk$/.test(name);
  const isTrailWall=name==='Mushroom trail west'||name==='Mushroom trail east';
  const cue=cues.find(c=>c.match===name), mat=isCap?capMaterial(k,!!cue):isStalk?stalkMat:isTrailWall?veinWall():materials[k], geo=isCap?capGeo:isStalk?stalkGeo:(shapes[kind]||shapes.Cube);
+ if(SINGER.test(name)){z=(z+6)*TALL-6;w*=TALL*.86;d*=TALL*.86;h*=TALL;if(name.endsWith('fleck')){w/=1.4;d/=1.4;h/=1.4;}}
  const m=new T.Mesh(geo,mat);
  if(name==='Mushroom trail floor'){m.material=materials.DarkGlass.clone();m.material.roughness=.42;} m.position.copy(mapPos(x,y,z)); m.scale.set(w,h,d);m.rotation.y=yaw*pi/180;m.rotation.z=pitch*pi/180;scene.add(m);
  if(hit&&!isFloor&&m.position.y-h/2<1.45&&m.position.y+h/2>.12){
   blockers.push({x:m.position.x,z:m.position.z,rx:w/2,rz:d/2,round:kind==='Cylinder'||kind==='Sphere'});
  }
+ if(name==='Low booth seat'||name==='Low booth back'||name==='Observation window')m.visible=false; // drawn again below
+ if(name==='Shoji screen crossbar')m.scale.x=2.01;
+ if(name.endsWith('fleck')){m.material=fleckMat;m.scale.y*=.45;}
  if(isStalk)mushrooms.push({base:new T.Vector3(m.position.x,0,m.position.z),h});
  if(isCap){
    const gm=new T.MeshStandardMaterial({color:mat.color.clone().lerp(new T.Color('#fff4ea'),.55),map:gillMap,emissive:mat.emissive,emissiveIntensity:.55,roughness:.7,side:T.DoubleSide});
@@ -84,7 +93,9 @@ for(const [name,x,y,z,w,d,h,k,hit=false,kind='Cube',yaw=0,pitch=0] of model.shap
    decal(new T.Vector3(m.position.x,.021,m.position.z),mat.emissive,Math.max(.9,w*3.4),.18);
    const halo=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:mat.emissive,opacity:.18,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
    halo.position.copy(m.position);halo.scale.setScalar(Math.max(.72,w*2.6));halo.material.opacity=.12;scene.add(halo);
-   if(cue)Object.assign(cue,{obj:m,halo,gills,base:mat.emissiveIntensity});
+   const kind=k.toLowerCase(),id=+name.slice(9,11);
+   caps.push({id,kind,obj:m,halo,gills,cue,base:mat.emissiveIntensity,word:word(kind,cue?'singer':id),at:-100});
+   if(cue)Object.assign(cue,{obj:m,halo,gills,base:mat.emissiveIntensity,cap:caps.at(-1)});
  }
 }
 for(const [name,x,y,z,rgb,w,r] of model.lamp){
@@ -172,27 +183,75 @@ decal(new T.Vector3(0,.02,-36),new T.Color('#ff9a5a'),11,.16);
  for(const [dx,dz] of [[-.3,.22],[.28,.26]]){const c=new T.Mesh(cupG,glaze);c.position.set(dx,top+.03,-39+dz);scene.add(c);}
  const steam=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:'#ffe2c4',opacity:.12,transparent:true,depthWrite:false}));steam.position.set(0,top+.42,-39);steam.scale.set(.25,.5,1);scene.add(steam);
 }
+// The same voice always draws the same shape, even with audio muted.
+const shapesOfSound=[
+ 'M20 51Q39 19 56 51T92 51M20 68Q39 36 56 68T92 68',
+ 'M56 17L91 56L56 95L21 56ZM56 34L76 56L56 78L36 56Z',
+ 'M28 73Q56 93 84 73M19 53Q56 82 93 53M34 34Q56 56 78 34'
+];
+for(const [i,c] of cues.entries()){
+ const texture=canvasTex(112,112,g=>{
+  const path=new Path2D(shapesOfSound[i]);
+  g.lineWidth=9;g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(255,255,255,.18)';g.stroke(path);
+  g.lineWidth=4;g.strokeStyle='white';g.stroke(path);
+ });
+ const material=new T.SpriteMaterial({map:texture,color:c.obj.material.emissive,opacity:0,transparent:true,alphaTest:.012,depthWrite:false,toneMapped:false});
+ c.glyph=new T.Sprite(material);c.glyph.visible=false;
+ c.glyph.position.copy(c.obj.position);c.glyph.position.y+=c.obj.scale.y*.52+.4;
+ c.glyph.scale.setScalar(.78);scene.add(c.glyph);
+}
+for(const c of cues){c.spore=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:c.obj.material.emissive,transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,toneMapped:false}));c.spore.visible=false;scene.add(c.spore);}
+// --- The window: Tokyo at night, drawn here (an invented skyline). Its lights change colour when the network wakes.
+const city=(()=>{
+ const W=2048,H=556,blocks=[];
+ for(const [n,lo,hi,wl,wh] of [[34,.30,.56,50,96],[26,.18,.46,64,130]]){let bx=-20;for(let i=0;i<n&&bx<W;i++){const w=wl+rnd()*(wh-wl),h=H*(lo+rnd()*(hi-lo));blocks.push([bx,w,h,n>30]);bx+=w*(.82+rnd()*.3);}}
+ const lights=[];for(const [bx,w,h,back] of blocks)for(let yy=H-h+14;yy<H-8;yy+=back?11:14)for(let xx=bx+7;xx<bx+w-8;xx+=back?9:12)if(rnd()<(back?.22:.34))lights.push([xx,yy,back,rnd()]);
+ const night=canvasTex(W,H,g=>{
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0b0a24');sky.addColorStop(.55,'#2b1750');sky.addColorStop(1,'#8a3a78');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.fillStyle='#fff';for(let i=0;i<90;i++){g.globalAlpha=.25+rnd()*.5;g.fillRect(rnd()*W,rnd()*H*.4,1.6,1.6);}g.globalAlpha=1;
+  g.shadowColor='#ffe9c9';g.shadowBlur=40;g.fillStyle='#fff1da';g.beginPath();g.arc(W*.71,H*.2,26,0,7);g.fill();g.shadowBlur=0;
+  for(const [bx,w,h,back] of blocks){g.fillStyle=back?'#24143f':'#120a24';g.fillRect(bx,H-h,w,h);if(!back&&w>100){g.fillRect(bx+w/2-2,H-h-34,4,34);g.fillStyle='#ff5a6a';g.shadowColor='#ff5a6a';g.shadowBlur=12;g.beginPath();g.arc(bx+w/2,H-h-36,3.5,0,7);g.fill();g.shadowBlur=0;}}
+  for(const [xx,yy,back,r] of lights){g.globalAlpha=back?.5:.85;g.fillStyle=r<.7?'#ffd9a0':r<.9?'#cfe6ff':'#ff9ecb';g.fillRect(xx,yy,back?3.5:5,back?4.5:7);}g.globalAlpha=1;
+ });
+ const awake=canvasTex(W,H,g=>{g.clearRect(0,0,W,H);for(const [xx,yy,back,r] of lights){g.fillStyle=r<.34?'#8dffd0':r<.67?'#d3b2ff':'#ffc878';g.shadowColor=g.fillStyle;g.shadowBlur=9;g.fillRect(xx-1,yy-1,back?5.5:7.5,back?6.5:9.5);}});
+ const g=new T.PlaneGeometry(13.9,3.8),a=new T.Mesh(g,new T.MeshBasicMaterial({map:night})),b=new T.Mesh(g,new T.MeshBasicMaterial({map:awake,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));
+ a.position.set(0,3.1,-42.79);b.position.set(0,3.1,-42.78);scene.add(a,b);decal(new T.Vector3(0,.022,-41),new T.Color('#8a3a78'),9,.3);return {glow:b,on:0};
+})();
+{ // the two sofas, soft instead of square
+ const velvet=new T.MeshStandardMaterial({color:'#5d3358',roughness:.92,emissive:'#2a1230',emissiveIntensity:.3}),pillow=new T.MeshStandardMaterial({color:'#b9a3dd',roughness:.9}),wood=materials.Wood;
+ for(const sx of [-1,1]){
+  const add=(w,h,d,r,m,px,py,pz,rz=0)=>{const o=new T.Mesh(new RoundedBoxGeometry(w,h,d,4,r),m);o.position.set(sx*px,py,pz);o.rotation.z=sx*rz;scene.add(o);};
+  add(2.4,.2,2.7,.06,wood,3.5,.12,-37.1);for(const pz of [-37.75,-36.45])add(2.1,.36,1.26,.13,velvet,3.38,.4,pz);
+  add(.42,.95,2.7,.16,velvet,4.55,.72,-37.1,-.08);for(const pz of [-35.85,-38.35])add(2.2,.5,.3,.13,velvet,3.5,.5,pz);
+  add(.2,.46,.46,.1,pillow,4.2,.82,-36.35,-.35);
+ }
+}
 // --- Arrival: reaching the lounge opens a small card with where to go next.
 const arrival=document.createElement('aside');arrival.id='arrival';arrival.hidden=true;arrival.setAttribute('aria-live','polite');
-arrival.innerHTML='<p class="kicker">TOKYO / OBSERVATION LOUNGE</p><h2>You reached the lounge.</h2><p class="heard-line"></p><div class="row"><button type="button" data-again>Walk it again</button><a class="next" href="../../angel-machine.html">Next: the Angel Machine ▸</a></div><button type="button" class="x" aria-label="Close" data-close>×</button>';
-app.append(arrival);let arrived=false;
-function arrive(){if(arrived)return;arrived=true;const n=cues.filter(c=>c.heard).length;arrival.querySelector('.heard-line').textContent=n===3?'You heard all three notes: mint, lilac and amber. Behind the Wing B fountain, a sealed machine is listening for the same songs.':`You heard ${n} of 3 notes. Walk back through the trail slowly to hear the rest.`;arrival.hidden=false;}
-arrival.querySelector('[data-close]').onclick=()=>{arrival.hidden=true;};
-arrival.querySelector('[data-again]').onclick=()=>{arrival.hidden=true;arrived=false;app.dataset.cueCount='0';reset();};
-let ctx,master,started=false,muted=false,auto=false,trail=false,time=0,mode="synth",popTask;
-let x=0,z=-9.1,yaw=0,pitch=-.045,tick=performance.now(),walkPhase=0;
+arrival.innerHTML='<p class="kicker">TOKYO / OBSERVATION LOUNGE</p><h2></h2><p class="heard-line"></p><div class="row"><button type="button" data-again>Walk it again</button><a class="next" href="../../angel-machine.html">Next: the Angel Machine ▸</a></div><button type="button" class="x" aria-label="Close" data-close>×</button>';
+app.append(arrival);let arrived=false,arrivalWait=0;
+const NUM=['no spores','one spore','two spores'];
+function arrive(){if(arrived)return;arrived=true;const n=cues.filter(c=>c.heard).length,left=cues.filter(c=>!c.heard).map(c=>c.k);
+ arrival.querySelector('h2').textContent=n===3?'They can hear you now.':'Something is still talking back there.';
+ arrival.querySelector('.heard-line').textContent=n===3?'You carried all three spores to the window.':`You have ${NUM[n]}. The ${left.join(' and ')} mushroom${left.length>1?'s are':' is'} still calling from the trail.`;
+ arrival.hidden=false;quest();}
+arrival.querySelector('[data-close]').onclick=()=>{arrival.hidden=true;if(cues.some(c=>!c.heard)){arrived=false;arrivalWait=-6;}};
+arrival.querySelector('[data-again]').onclick=()=>{reset();};
+let ctx,master,started=false,muted=false,auto=false,trail=false,time=0;
+let murmur=0,asked=0,x=0,z=-9.1,yaw=0,pitch=-.045,tick=performance.now(),walkPhase=0;
 const keys=new Set(), touchKeys=new Set(), held=(...a)=>a.some(x=>keys.has(x)||touchKeys.has(x));
 const status=el('status');
 const clear=()=>{keys.clear();touchKeys.clear();};
-let dragging=null;
+let dragging=null,pressed=null;
 function size(){const w=world.clientWidth,h=world.clientHeight;if(w&&h){renderer.setSize(w,h);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);bloom.resolution.set(w/2,h/2);camera.aspect=w/h;camera.updateProjectionMatrix();}}
 new ResizeObserver(size).observe(world);size();
 function stopCue(c){if(c.voice&&ctx){c.voice.g.gain.cancelScheduledValues(ctx.currentTime);c.voice.g.gain.setTargetAtTime(0,ctx.currentTime,.023);try{c.voice.src.stop(ctx.currentTime+.12)}catch{}c.voice=null;}c.at=-100;}
 function setAuto(v){auto=v;el('auto').setAttribute('aria-pressed',v);el('auto').textContent=v?'Stop auto-walk':'Auto-walk';}
 function reset(){
  setAuto(false);clear();x=0;z=-9.1;yaw=0;pitch=-.045;trail=false;walkPhase=0;
- cues.forEach((c,i)=>{stopCue(c);c.fired=false;c.heard=false;el('meter').children[i].classList.remove('heard');});
- app.dataset.cues='0';
+ arrived=false;arrivalWait=0;arrival.hidden=true;app.dataset.cueCount='0';
+ cues.forEach(c=>{stopCue(c);c.fired=false;c.heard=false;c.fly=0;c.spore.visible=false;el('meter').querySelector('.'+c.k).classList.remove('heard');});web();caps.forEach(c=>{c.at=-100;c.due=0;});app.dataset.talks='0';
+ app.dataset.cues='0';if(started)quest();
 }
 function audioBuffer(c,i){
  const rate=48000,n=Math.round(rate*c.dur),b=ctx.createBuffer(1,n,rate),a=b.getChannelData(0);
@@ -212,33 +271,81 @@ function audioStart(){
   ctx=new C();master=ctx.createGain();master.gain.value=muted?0:.84;master.connect(ctx.destination);
   cues.forEach((c,i)=>{c.sound=audioBuffer(c,i);});
  }
- if(!popTask)popTask=Promise.all(['mint','lilac','amber'].map(async k=>{
-  const r=await fetch('./'+k+'-pop.mp3');if(!r.ok)throw Error('Clip not loaded');
-  const b=await ctx.decodeAudioData(await r.arrayBuffer()), a=b.getChannelData(0), curve=[];
-  for(let i=0;i<a.length;i+=400){
-   let p=0;for(let j=i;j<Math.min(i+600,a.length);j++)p=Math.max(p,Math.abs(a[j]));
-   curve.push(p);
-  }
-  const peak=Math.max(...curve)||1;
-  return {b,curve:curve.map(n=>Math.pow(n/peak,.72)),rate:b.sampleRate/400};
- })).then(data=>{data.forEach((d,i)=>cues[i].pop=d);return true;}).catch(()=>false);
  if(ctx.state!=='running') ctx.resume().catch(()=>{el('mute').textContent='Enable sound';});
 }
+// Where a cap's voice comes from in the room.
+function placed(p,far=9){
+ const pan=ctx.createPanner(),g=ctx.createGain();pan.panningModel='HRTF';pan.distanceModel='linear';pan.refDistance=1.4;pan.maxDistance=far;pan.rolloffFactor=1;
+ if(pan.positionX){pan.positionX.value=p.x;pan.positionY.value=p.y;pan.positionZ.value=p.z;}else pan.setPosition(p.x,p.y,p.z);
+ pan.connect(g);g.connect(master);return {pan,g};
+}
+const live=()=>ctx&&ctx.state==='running';
+// A cap says its word. Same-coloured caps nearby answer, one after another, so the room holds a conversation.
+function talk(c,{answers=0,wait=0,vol=.42}={}){
+ if(wait){c.due=time+wait;c.dueVol=vol;return;}
+ c.at=time;c.due=0;app.dataset.talks=String(+(app.dataset.talks||0)+1);
+ if(live()){const {pan,g}=placed(c.obj.position);speak(ctx,pan,c.word,{vol});setTimeout(()=>{pan.disconnect();g.disconnect();},2500);}
+ if(answers){const far=n=>n.obj.position.distanceTo(c.obj.position),near=caps.filter(n=>n!==c&&!n.cue&&n.kind===c.kind).sort((a,b)=>far(a)-far(b)).slice(0,answers);
+  near.forEach((n,i)=>talk(n,{wait:wordLength(c.word)+.18+i*.42,vol:.3}));}
+}
+// A singer gives up its spore: its word, its long note, its shape in light, then the spore flies to you.
 function sound(c){
- c.at=time;spores.boost=1;c.take=mode==="pops"?c.pop:null;c.fired=true;c.heard=true;el('meter').children[cues.indexOf(c)].classList.add('heard');
+ const first=!c.heard;
+ stopCue(c);c.at=time;spores.boost=1;c.fired=true;c.heard=true;el('meter').querySelector('.'+c.k).classList.add('heard');
  app.dataset.cues=cues.filter(n=>n.heard).length;app.dataset.cueCount=String(+(app.dataset.cueCount||0)+1);
- if(!ctx||!c.sound||ctx.state!=='running')return;
- const src=ctx.createBufferSource(),g=ctx.createGain(),pan=ctx.createPanner(),p=c.obj.position;
- src.buffer=c.take?.b||c.sound;pan.panningModel='HRTF';pan.distanceModel='linear';pan.refDistance=1.4;pan.maxDistance=6.5;pan.rolloffFactor=1;
- if(pan.positionX){pan.positionX.value=p.x;pan.positionY.value=p.y;pan.positionZ.value=p.z;}
- else pan.setPosition(p.x,p.y,p.z);
- src.connect(pan);pan.connect(g);g.connect(master);src.start();c.voice={src,g};
+ talk(c.cap,{answers:first?3:2,vol:.5});if(first){c.fly=time+.35;web();}quest();
+ if(!live()||!c.sound)return;
+ const src=ctx.createBufferSource(),{pan,g}=placed(c.obj.position);g.gain.value=.42;
+ src.buffer=c.sound;src.connect(pan);src.start();c.voice={src,g};
  src.onended=()=>{if(c.voice?.src===src)c.voice=null;src.disconnect();pan.disconnect();g.disconnect();};
+}
+// The lounge's pads speak the singers' words too (spore-wake.js).
+app.sayCap=i=>{if(!live())return false;speak(ctx,master,cues[i].cap.word,{vol:.4});cues[i].cap.at=time;return true;};
+// The telepathy map starts here: three spores, and a thread between each pair you have.
+function web(){
+ const on=Object.fromEntries(cues.map(c=>[c.k,c.heard]));
+ for(const l of el('meter').querySelectorAll('[data-join]')){const [a,b]=l.dataset.join.split(' ');l.classList.toggle('on',on[a]&&on[b]);}
+ el('meter').setAttribute('aria-label',`Telepathy map: ${cues.filter(c=>c.heard).length} of 3 spores`);
+}
+// One line that always says what to do next.
+const REACH=3.1;let said='';
+function tell(t){if(t!==said){said=t;el('quest').textContent=t;}}
+function quest(){
+ const left=cues.filter(c=>!c.heard),y=-z;
+ if(!left.length)return tell(arrived?'Say it back to them.':'All three spores. Carry them to the Tokyo window.');
+ const far=c=>Math.hypot(c.obj.position.x-x,c.obj.position.z-z),c=left.sort((a,b)=>far(a)-far(b))[0],dx=c.obj.position.x-x,dz=c.obj.position.z-z;
+ if(y<13.2&&left.length===3&&far(c)>=REACH)return tell('Walk into the dark. The mushrooms are talking.');
+ const behind=dx*-Math.sin(yaw)+dz*-Math.cos(yaw)<-.4,side=dx*Math.cos(yaw)-dz*Math.sin(yaw)>0?'right':'left';
+ if(behind)return tell(`The tall ${c.k} one is behind you. Turn around.`);
+ if(far(c)<REACH)return tell(`Touch the tall ${c.k} mushroom.`);
+ tell(`${left.length===3?'Three tall ones carry a spore.':`${3-left.length} of 3 spores.`} Look ${side} for the ${c.k} one.`);
+}
+// ---- touching: tap or click a mushroom, or press Space near one
+const ray=new T.Raycaster(),touchable=caps.map(c=>{
+ const m=new T.Mesh(new T.SphereGeometry(1,10,8)),top=c.obj.position.y+c.obj.scale.y*.5,r=Math.max(.3,c.obj.scale.x*.6);
+ m.position.set(c.obj.position.x,top/2,c.obj.position.z);m.scale.set(r,Math.max(r*.8,top/2+.12),r);m.updateMatrixWorld();m.userData.cap=c;return m;
+});
+let nag=0;
+function touch(c,d){
+ if(time-c.at<.5)return;
+ if(c.cue&&!c.cue.heard&&d>REACH){talk(c);nag=time+2.2;tell(`Get closer to the ${c.kind} one.`);return;}
+ if(c.cue)sound(c.cue);else talk(c,{answers:2});
+ spores.boost=Math.max(spores.boost,.5);
+}
+const away=c=>Math.hypot(c.obj.position.x-x,c.obj.position.z-z);
+function tapAt(cx,cy){
+ const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2),camera);ray.far=9;
+ const hit=ray.intersectObjects(touchable)[0];if(hit)touch(hit.object.userData.cap,away(hit.object.userData.cap));
+}
+function nearest(){
+ let best=null,score=1e9;
+ for(const c of caps){const dx=c.obj.position.x-x,dz=c.obj.position.z-z,d=Math.hypot(dx,dz);if(d>REACH||(dx*-Math.sin(yaw)+dz*-Math.cos(yaw))/(d||1)<.1)continue;const s=d-(c.cue&&!c.cue.heard?1.6:0);if(s<score){score=s;best=c;}}
+ return best;
 }
 el('start').textContent='Enter the trail';el('start').disabled=false;
 el('start').onclick=()=>{
  try{audioStart();}catch{el('mute').textContent='Sound unavailable';el('mute').disabled=true;}
- started=true;el('entry').hidden=true;el('auto').focus({preventScroll:true});
+ started=true;el('entry').hidden=true;app.dataset.started='1';world.focus({preventScroll:true});quest();
 };
 el('mute').onclick=()=>{
  if(!started)return;
@@ -247,22 +354,11 @@ el('mute').onclick=()=>{
  if(ctx&&master)master.gain.setTargetAtTime(muted?0:.84,ctx.currentTime,.035);
  el('mute').textContent=muted?'Unmute':'Mute';el('mute').setAttribute('aria-pressed',muted);
 };
-el('mix').onclick=async()=>{
- if(!started||!ctx)return;
- if(mode==='synth'){
-  el('mix').disabled=true;
-  const ok=await popTask;el('mix').disabled=false;
-  if(!ok){el('mix').textContent='Pops unavailable';return;}
-  mode='pops';
- }else mode='synth';
- app.dataset.mix=mode;
- el('mix').textContent='Sound: '+mode;
- el('mix').setAttribute('aria-label',mode==='synth'?'Switch to public-domain pops':'Switch to original synth');
-};
 el('auto').onclick=()=>{if(!started)return;if(!auto&&-z>=34)reset();setAuto(!auto);try{if(ctx&&ctx.state!=='running')audioStart();}catch{}};
-el('reset').onclick=()=>{if(started){app.dataset.cueCount='0';reset();}};
+el('reset').onclick=()=>{if(started)reset();};
 const mapKey={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',w:'w',a:'a',s:'s',d:'d',q:'q',e:'e'};
 addEventListener('keydown',e=>{const k=mapKey[e.key.toLowerCase()];if(started&&k&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();keys.add(k);if(auto)setAuto(false);}});
+addEventListener('keydown',e=>{if(started&&e.key===' '&&!e.repeat&&!document.activeElement?.closest?.('button,a,input,dialog')){e.preventDefault();const c=nearest();if(c)touch(c,away(c));}});
 addEventListener('keyup',e=>keys.delete(mapKey[e.key.toLowerCase()]));
 addEventListener('blur',()=>{clear();dragging=null;});document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();setAuto(false);}});
 for(const b of document.querySelectorAll('[data-dir]')){
@@ -270,9 +366,10 @@ for(const b of document.querySelectorAll('[data-dir]')){
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>touchKeys.delete(k);
  b.onclick=e=>{if(started&&e.detail===0&&can(x,z)){setAuto(false);const f=k==='w'?.35:k==='s'?-.35:0,s=k==='d'?.35:k==='a'?-.35:0;move(-Math.sin(yaw)*f+Math.cos(yaw)*s,-Math.cos(yaw)*f-Math.sin(yaw)*s);}};
 }
-renderer.domElement.onpointerdown=e=>{if(started&&dragging===null){dragging=[e.pointerId,e.clientX,e.clientY];renderer.domElement.setPointerCapture(e.pointerId);}};
-renderer.domElement.onpointermove=e=>{if(dragging?.[0]===e.pointerId){if(auto)setAuto(false);yaw-=(e.clientX-dragging[1])*.0036;pitch=clamp(pitch-(e.clientY-dragging[2])*.0036,-1.25,1.25);dragging=[e.pointerId,e.clientX,e.clientY];}};
-renderer.domElement.onpointerup=renderer.domElement.onpointercancel=renderer.domElement.onlostpointercapture=()=>{dragging=null;};
+renderer.domElement.onpointerdown=e=>{if(started&&dragging===null){dragging=[e.pointerId,e.clientX,e.clientY];pressed=[e.clientX,e.clientY,performance.now()];renderer.domElement.setPointerCapture(e.pointerId);}};
+renderer.domElement.onpointermove=e=>{if(dragging?.[0]===e.pointerId){if(pressed&&Math.hypot(e.clientX-pressed[0],e.clientY-pressed[1])<9)return;pressed=null;if(auto)setAuto(false);yaw-=(e.clientX-dragging[1])*.0036;pitch=clamp(pitch-(e.clientY-dragging[2])*.0036,-1.25,1.25);dragging=[e.pointerId,e.clientX,e.clientY];}};
+renderer.domElement.onpointerup=e=>{if(pressed&&performance.now()-pressed[2]<700)tapAt(e.clientX,e.clientY);pressed=dragging=null;};
+renderer.domElement.onpointercancel=renderer.domElement.onlostpointercapture=()=>{pressed=dragging=null;};
 function within(x,z){const y=-z,r=.25;return (y>-10+r&&y<13&&x>-14+r&&x<13-r)||(y>=13&&y<29&&Math.abs(x)<4-r)||(y>=29&&y<43-r&&Math.abs(x)<8-r);}
 function can(x,z){
  if(!within(x,z))return false;
@@ -292,7 +389,7 @@ function frame(now){
   if(auto){
    const aim=Math.abs(x)>.10?Math.atan2(x,Math.max(1,34-y)):0;
    let look=aim;
-   if(!reduced)for(const c of cues){const cap=c.obj.position;look-=Math.sign(cap.x)*.65*Math.exp(-(((y+cap.z+.15)/1.04)**2));}
+   if(!reduced)for(const c of cues){const cap=c.obj.position;look-=Math.sign(cap.x)*.83*Math.exp(-(((y+cap.z+1.12)/1.25)**2));}
    yaw+=wrap(look-yaw)*dt*4; pitch+=(-.10-pitch)*dt*2;
    if(y<34.2){
     // Follow the center line without passing through an obstacle.
@@ -304,16 +401,39 @@ function frame(now){
    move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*step,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*step);
   }
   const yy=-z;const inTrail=yy>13&&yy<29&&Math.abs(x)<3.8,zone=yy>=29?'lounge':inTrail?'trail':'atrium';
-  if(zone==='lounge'&&yy>31.5&&!arrived&&!arrival.dataset.wait){arrival.dataset.wait='1';setTimeout(()=>{delete arrival.dataset.wait;arrive();},auto?1200:500);}
+  arrivalWait=yy>31.5&&!arrived?arrivalWait+dt:0;
+  if(arrivalWait>=(auto?1.2:.5))arrive();
   if(zone!==app.dataset.zone){app.dataset.zone=zone;el('zone').textContent=zone==='lounge'?'Tokyo Observation Lounge':zone==='trail'?'Mushroom Trail':'Atrium';}
   if(!inTrail&&trail){for(const c of cues){stopCue(c);c.fired=false;}}
   trail=inTrail;
-  if(inTrail)for(const c of cues){if(!c.fired&&Math.abs(yy+c.obj.position.z)<.43)sound(c);}
-  for(const c of cues){
-   const t=time-c.at,u=clamp(t<c.attack?t/c.attack:(c.dur-t)/(c.dur-c.attack),0,1),e=c.take?(c.take.curve[Math.floor(t*c.take.rate)]||0):.5-.5*Math.cos(pi*u);
-   c.obj.material.emissiveIntensity=c.base+c.strength*e*(reduced?.40:1);c.halo.material.opacity=.12+e*(reduced?.13:.39);c.gills.material.emissiveIntensity=.55+1.2*e;
-   const rt=(time-c.at)/1.7;if(rt>=0&&rt<1){c.ring.scale.setScalar(.3+rt*(reduced?1.2:3.4));c.ring.material.opacity=(1-rt)*(reduced?.3:.65);}else c.ring.material.opacity=0;
+  if(inTrail)for(const c of cues){
+   const p=c.obj.position, dz=Math.abs(z-p.z), dx=Math.abs(x-p.x);
+   // Walking past is not enough: step right up to a singer, or touch it. The auto-walk does the touching for you.
+   if(dz>1.9||dx>4.7)c.fired=false;
+   if(!c.fired&&(auto?dz<1.1:Math.hypot(dx,dz)<1.15)&&time-c.at>1.3)sound(c);
   }
+  for(const c of cues){
+   if(c.fly){const f=(time-c.fly)/1.15,p=c.obj.position;c.spore.visible=f>=0&&f<1&&!reduced;if(c.spore.visible){const k=f*f*(3-2*f);c.spore.position.set(p.x+(x-Math.sin(yaw)*.7-p.x)*k,p.y+.3+Math.sin(f*pi)*.55+(.88-p.y)*k,p.z+(z-Math.cos(yaw)*.7-p.z)*k);c.spore.scale.setScalar(.55-.3*k);}if(f>=1)c.fly=0;}
+   const voiceAge=time-c.at, glyphLife=reduced?2.5:2.15;
+   const glyphOpen=voiceAge>=0&&voiceAge<glyphLife;
+   c.glyph.visible=glyphOpen;
+   if(glyphOpen){
+    c.glyph.material.opacity=reduced?.88:Math.min(.94,voiceAge*8,(glyphLife-voiceAge)*2.4);
+    c.glyph.scale.setScalar(reduced?.78:.74+Math.min(.12,voiceAge*.3));
+   }
+   // An uncollected singer keeps calling: a slow pulse of light at its foot.
+   const rt=!c.heard&&voiceAge>2.4?(time*.42+cues.indexOf(c)*.33)%1:(time-c.at)/1.7;if(rt>=0&&rt<1){c.ring.scale.setScalar(.3+rt*(reduced||!c.heard?1.1:3.4));c.ring.material.opacity=(1-rt)*(reduced?.3:.65);}else c.ring.material.opacity=0;
+  }
+  for(const c of caps){
+   if(c.due&&time>=c.due)talk(c,{vol:c.dueVol});
+   const e=flash(c.word,time-c.at),wants=c.cue&&!c.cue.heard?.5+.5*Math.sin(time*2.6+c.id):0;
+   c.obj.material.emissiveIntensity=c.base+(reduced?.9:2.3)*e+wants*(reduced?.15:.5);c.halo.material.opacity=.12+e*(reduced?.13:.4)+wants*.12;c.gills.material.emissiveIntensity=.55+1.2*e;
+   if(!reduced)c.obj.scale.y=(c.h??=c.obj.scale.y)*(1+e*.07);
+  }
+  if(app.dataset.network==='awake'&&city.on<1){city.on=Math.min(1,city.on+dt*.4);city.glow.material.opacity=city.on;}
+  // Left alone, the trail murmurs to itself.
+  if(inTrail&&time>murmur){murmur=time+2.6+Math.random()*2.8;const near=caps.filter(c=>!c.cue&&Math.abs(c.obj.position.z-z)<6&&time-c.at>3);if(near.length)talk(near[Math.floor(Math.random()*near.length)],{answers:1,vol:.2});}
+  if(time>asked&&time>nag){asked=time+.4;quest();}
  }
  if(!reduced&&!document.hidden){
   spores.boost=Math.max(0,spores.boost-dt*.6);
@@ -331,3 +451,4 @@ function frame(now){
  composer.render(dt);
 }
 requestAnimationFrame(frame);
+if(new URLSearchParams(location.search).has('test'))window.__trail={caps,cues,camera,get at(){return {x,z,yaw};},put(a,b,c=0){x=a;z=b;yaw=c;},screen(id){const c=caps.find(c=>c.id===id),v=c.obj.position.clone().project(camera),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];}};
