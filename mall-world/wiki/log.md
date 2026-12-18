@@ -1,5 +1,6 @@
 # Log
 
+- 2026-12-18 · Site maintenance: Cymatic Field and the base Avatar Studio rehearsal UI updated; no Mall World gameplay or avatar assets changed by this site patch.
 Append-only. Newest at the bottom. `grep "^## \[" log.md | tail -5` shows the latest.
 
 ## [2026-12-05] setup | wiki created

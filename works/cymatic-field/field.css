@@ -1,1 +1,47 @@
-/* Layout additions for the Cymatic Field instrument. */
+/* The original cream instrument remains an object inside the shared Studio shell. */
+*{box-sizing:border-box}
+:root{color-scheme:dark;--field-muted:#c2b4cd;--field-stroke:#4f405c;--field-max:73rem}
+body{margin:0;background:radial-gradient(ellipse at 85% -18%,#48324c,transparent 52rem),radial-gradient(ellipse at 0 22%,#321a3e,transparent 38rem),#15111d;color:var(--kwl-ink);font:16px/1.55 var(--kwl-font-body)}
+a{color:var(--kwl-blush);text-underline-offset:.2em}
+.skip-link{position:absolute;top:-4rem;left:1rem;z-index:10;background:#281d33;padding:.65rem}
+.skip-link:focus{top:.5rem}
+.field-head,.field-footer{max-width:var(--field-max);margin:auto;padding:1rem clamp(1rem,4vw,2.5rem);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.field-head{border-bottom:1px solid var(--field-stroke)}
+.field-head nav{display:flex;align-items:center;gap:clamp(.65rem,2vw,1.35rem);flex-wrap:wrap}
+.brand{font:800 1.05rem var(--kwl-font-word);text-decoration:none;color:#fff0f8}
+.brand::before{content:"✳";color:var(--kwl-pink);margin-right:.45rem}
+.folio,.eyebrow,.control-kicker,.field-footer,.field-links span,.model-tag{font:700 .72rem/1.5 var(--kwl-font-mono);letter-spacing:.1em}
+.folio,.eyebrow,.field-links span{color:var(--kwl-lilac)}
+.livebtn{border:0;border-radius:99px;padding:.45rem .85rem;background:var(--kwl-aura);color:#20142d;cursor:pointer;font:700 .78rem var(--kwl-font-body)}
+main{max-width:var(--field-max);margin:auto;padding:clamp(1.2rem,4vw,3.4rem) clamp(1rem,4vw,2.5rem)}
+.field-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:1.5rem;margin-bottom:clamp(1.3rem,3vw,2.25rem)}
+.eyebrow{margin:0 0 .65rem}
+h1,h2{font-family:var(--kwl-font-word);margin:0;line-height:1.05}
+h1{font-size:clamp(2.6rem,7vw,5.4rem);letter-spacing:-.074em;color:#fff0f8}
+h1 span{color:var(--kwl-pink)}
+.field-tagline{color:#f0cce5;font-size:clamp(1.05rem,2vw,1.35rem);margin:.45rem 0 0}
+.hero-copy p,.field-bench p:not(.eyebrow){color:var(--field-muted);margin:.4rem 0 .7rem;max-width:46ch}
+.model-tag{font-size:.64rem;letter-spacing:.04em;color:#dfcaec;border:1px solid var(--field-stroke);border-radius:999px;display:inline-block;padding:.35rem .65rem}
+.cym[data-astro-cid-bysffd74]{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:clamp(.8rem,3vw,2.25rem);align-items:center;padding:clamp(.85rem,3vw,2.25rem);border:1px solid #f8dfe7;box-shadow:0 22px 65px #09030d45;color-scheme:light}
+.field-visual,.field-controls{min-width:0}
+.field-visual .subtitle{margin:.25rem 0 2.5rem}
+.field-visual .dish{margin:0 auto 2.5rem;width:min(78%,390px)}
+.field-visual .note{margin:0}
+.field-controls{align-self:center;background:#fff9f18a;border:1px solid var(--cym-line);border-radius:14px;padding:clamp(.78rem,2.3vw,1.35rem)}
+.control-kicker{color:var(--plum);margin:0 0 1rem}
+.field-controls .mic-row,.field-controls .mode-row{justify-content:flex-start}
+.field-controls .mode-btn{min-height:44px}
+.field-controls .slider-label{letter-spacing:.07em}
+.field-controls .foot{text-align:left;line-height:1.4}
+.field-bench{margin:1.4rem 0;padding:clamp(1rem,3vw,1.6rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;gap:1rem;border:1px solid var(--field-stroke);border-radius:14px;background:#21182b}
+.field-bench h2{font-size:clamp(1.45rem,3vw,2rem);color:#fff0f8}
+.field-bench #researchDock{min-width:0}
+#researchDock.cr-dock{margin:0}
+.field-links{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.field-links a{display:grid;gap:.35rem;padding:1rem;border:1px solid var(--field-stroke);border-radius:12px;background:#21182b;text-decoration:none}
+.field-links a:hover{border-color:var(--kwl-lilac)}
+.field-links strong{font:700 1.05rem var(--kwl-font-word)}
+.field-links small,.field-footer{color:var(--field-muted)}
+.field-footer{border-top:1px solid var(--field-stroke)}
+@media(max-width:760px){.folio{display:none}.field-hero,.cym[data-astro-cid-bysffd74],.field-bench{grid-template-columns:1fr}.field-hero{gap:.55rem}.field-visual .dish{width:min(76%,340px)}.field-visual{padding-bottom:.8rem}}
+@media(max-width:420px){.field-head{gap:.45rem}.field-head nav{font-size:.84rem}.field-links{grid-template-columns:1fr}}
