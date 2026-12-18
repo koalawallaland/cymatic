@@ -1,6 +1,6 @@
 import {createReturnRun} from './boba-return.mjs';
 import {createFetchRun} from './boba-fetch.mjs?v=1';
-import {buildBoba} from './boba-renderer.mjs?v=12';
+import {buildBoba} from './boba-renderer.mjs?v=13';
 import {createWander} from './boba-wander.mjs?v=1';
 import {createAnchor} from './boba-anchor.mjs?v=1';
 export function initAR({onPet,onPaw,onFetch}){
@@ -56,7 +56,7 @@ export function initAR({onPet,onPaw,onFetch}){
    if(open)return;open=true;priorFocus=document.activeElement;dialog.hidden=false;
    if(typeof dialog.showModal==='function')dialog.showModal();document.body.classList.add('boba-ar-open');
    placing=false;$('boba-ar-place').setAttribute('aria-pressed','false');say('Preview mode. Turn on the camera with a grown-up to see Boba in your room.');
-   if(!loading){loading=buildBoba(dog,{rotateGesture:false}).then(r=>{rig=r;$('boba-ar-fallback').hidden=true;if(open)wander.start();dog.dataset.rig=r.kind;$('boba-ar-turn').disabled=r.kind!=='3d';$('boba-ar-mode').textContent=r.kind==='3d'?'3D camera play · stay in a safe spot':'Portrait camera play · stay in a safe spot';}).catch(()=>{loading=null;});}
+   if(!loading){loading=buildBoba(dog,{rotateGesture:false}).then(async r=>{rig=r;await r.ready;$('boba-ar-fallback').hidden=true;if(open)wander.start();dog.dataset.rig=r.kind;$('boba-ar-turn').disabled=r.kind!=='3d';$('boba-ar-mode').textContent=r.kind==='3d'?'3D camera play · stay in a safe spot':'Portrait camera play · stay in a safe spot';}).catch(()=>{loading=null;});}
    loading?.then(()=>{if(open)wander.start();},()=>{});
    $('boba-ar-close').focus();
  });
