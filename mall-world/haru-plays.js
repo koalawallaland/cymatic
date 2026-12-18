@@ -3,7 +3,7 @@
 // bridge's typed-message route (the Mac reads it to her), plays her answer, and at slow choices presses what she said.
 // An autopilot does the fast parts. Everything she says is kept as play-test notes.
 import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk4';
-import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice2';
+import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice3';
 
 // ---- understanding her answers ----
 const WORDS = {
@@ -118,7 +118,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   let voice = null, talk = null, url = '', up = false, run = null, mood = 'soft', moodT = 0;
   const setFace = f => { const i = FACES.indexOf(f); face.style.backgroundPosition = `${(i % 4) / 3 * 100}% ${i > 3 ? 100 : 0}%`; face.dataset.face = f; };
   const feel = (f, s = 5) => { mood = f; moodT = performance.now() + s * 1000; host?.face?.(f, s); };
-  const status = t => { $('status').textContent = t; host?.status?.(t); };
+  const status = t => { $('status').textContent = t; $('wait').textContent = run ? t : ''; host?.status?.(t); };
   const log = (who, text, flag) => { const li = document.createElement('li'); li.className = who; if (flag) li.classList.add('flag'); const b = document.createElement('b'); b.textContent = who === 'kt' ? 'KT' : who === 'game' ? 'Game' : 'Told her'; const s = document.createElement('span'); s.textContent = text; const tm = document.createElement('time'); tm.textContent = stamp(); li.append(tm, b, s); $('log').append(li); $('log').scrollTop = 1e9; run?.notes.push({ t: stamp(), who, text, flag: !!flag }); return li; };
   const stamp = () => { const s = run ? Math.floor((performance.now() - run.t0) / 1000) : 0; return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -150,16 +150,22 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
     $('log').replaceChildren(); $('caption').textContent = ''; document.body.dataset.mode = 'playing'; if (!STAGE) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('now').textContent = scene.title; setAside(localStorage); try { sessionStorage.removeItem('angel-intro'); localStorage.setItem('angel-tips', 'off'); } catch {}
     const g = kit(r); let why = 'finished';
     try {
-      if (withVoice) { status('Calling KT…'); voice ??= createVoiceDrive(); let live = 0; talk = createHaruTalk({ voice, onText, onState(s, m) { if (s === 'live') { live = 1; r.knows = m?.mode === 'play'; } else if (['busy', 'error', 'ended', 'closed'].includes(s)) { r.why ??= s === 'busy' ? 'KT is talking with someone else. Try again in a few minutes.' : s === 'error' ? m?.message || 'KT’s voice had a problem.' : m?.reason === 'time limit' ? 'That was the full five minutes.' : 'KT’s voice disconnected.'; r.over = true; } } });
-        await talk.start(url, { library: true, play: id }); await g.until(() => live, 40); r.t0 = performance.now(); status('KT is saying hello.'); feel('happy', 6); await g.sleep(3); await g.until(() => !voice.speaking() || g.ran() > 14, 16); }
-      status(withVoice ? 'KT is playing.' : 'Playing without her voice.'); r.teller.add(r.knows ? `Okay KT, we are in! ${scene.intro}` : `KT, will you play-test my video game Mall World? I am your eyes and hands. Tell me what you feel as we go. ${scene.intro}`, { must: true });
-      frame.src = scene.url; $('poster').hidden = true; await g.until(() => win0()?.document.readyState === 'complete' && win0().location.href !== 'about:blank', 60); if (withVoice) await g.until(() => r.teller.size === 0, 30);
+      if (withVoice) { status('Calling KT…'); voice ??= createVoiceDrive(); let live = 0, failed = ''; talk = createHaruTalk({ voice, onText, onState(s, m) { if (!live && ['busy', 'error', 'ended', 'closed'].includes(s)) { failed ||= s === 'busy' ? 'KT is talking with someone else' : 'KT’s voice isn’t answering'; return; } if (s === 'live') { live = 1; r.knows = m?.mode === 'play'; } else if (['busy', 'error', 'ended', 'closed'].includes(s)) { r.why ??= s === 'busy' ? 'KT is talking with someone else. Try again in a few minutes.' : s === 'error' ? m?.message || 'KT’s voice had a problem.' : m?.reason === 'time limit' ? 'That was the full five minutes.' : 'KT’s voice disconnected.'; r.over = true; } } });
+        await talk.start(url, { library: true, play: id }); const t0 = performance.now(); await g.until(() => live || failed || performance.now() - t0 > 30000, 40); r.t0 = performance.now();
+        // No voice is no reason to be stuck: play on without it.
+        if (!live) { const old = talk; talk = null; r.voice = withVoice = false; old.stop(); r.quiet = `${failed || 'KT’s voice isn’t answering'}, so she’s playing quietly.`; }
+        else { status('KT is saying hello.'); feel('happy', 6); await g.sleep(3); await g.until(() => !voice.speaking() || g.ran() > 14, 16); } }
+      status(withVoice ? 'KT is playing.' : r.quiet || 'Playing without her voice.'); r.teller.add(r.knows ? `Okay KT, we are in! ${scene.intro}` : `KT, will you play-test my video game Mall World? I am your eyes and hands. Tell me what you feel as we go. ${scene.intro}`, { must: true });
+      frame.src = scene.url; $('poster').hidden = true; if (STAGE) lighten(); await g.until(() => win0()?.document.readyState === 'complete' && win0().location.href !== 'about:blank', 60); if (withVoice) await g.until(() => r.teller.size === 0, 30);
       if (STAGE) { const s = win0().document.createElement('style'); s.textContent = WATCH[id]; win0().document.head.append(s); }
       await scene.play(g);
       if (withVoice) { const before = r.notes.length; await g.ask('That is the end of this part. Honestly, what was the best moment, and what was confusing or boring?', () => null, 16); r.verdict = r.notes.slice(before).filter(n => n.who === 'kt').map(n => n.text).join(' '); for (let k = 0; k < 60 && voice.speaking(); k++) await g.sleep(.25); }   // let her finish, but a long goodbye is not an error
     } catch (e) { if (e !== STOP) { why = String(e?.message || e).slice(0, 160); log('game', why, true); } else why = r.why || 'Stopped.'; }
     r.over = true; talk?.stop(); talk = null; frame.src = 'about:blank'; $('poster').hidden = false; putBack(localStorage); document.body.dataset.mode = 'done'; feel(why === 'finished' ? 'wink' : 'shy', 8); status(why === 'finished' ? `That’s a wrap on ${scene.title}.` : why); report(r); run = null; host?.done?.({ finished: why === 'finished', why }); check();
   }
+  // On KT Live the scene is laid out big and shrunk to fit, so it needn't be drawn at a phone's full sharpness.
+  // The size is set before the scene's own code (a deferred module) reads it.
+  function lighten() { const end = performance.now() + 8000, want = Math.min(devicePixelRatio || 1, 1.25); (function look() { const w = win0(); try { if (w && w.location.href !== 'about:blank' && w.document.documentElement) { if (!w.__light) Object.defineProperty(w, 'devicePixelRatio', { value: want, configurable: true }), w.__light = 1; if (w.document.readyState === 'complete') return; } } catch {} if (performance.now() < end) setTimeout(look, 4); })(); }
   const win0 = () => { try { return frame.contentWindow; } catch { return null; } };
   function report(r) {
     const said = r.notes.filter(n => n.who === 'kt' && n.text), flags = r.notes.filter(n => n.flag); $('result').hidden = false;
