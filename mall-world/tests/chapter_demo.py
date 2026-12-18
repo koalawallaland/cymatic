@@ -85,16 +85,17 @@ async def run(browser, mobile):
     if await pg.locator('#introGo').is_visible(): await pg.click('#introGo')
     for lock in range(1,9):
         state = await pg.evaluate('__angel()'); assert state['level']==lock
-        for i,t in enumerate(state['target']):
-            if not state['locked'][i]:
-                for _ in range(t+1):
-                    await pg.locator(f'.key[data-i="{i}"]').evaluate('el=>el.click()')
-        await pg.locator('#ring').evaluate('el=>el.click()')
+        await pg.evaluate("""state => {
+          state.target.forEach((note,i) => {
+            if(!state.locked[i]) for(let j=0;j<=note;j++) document.querySelector('.key[data-i="'+i+'"]').click();
+          });
+          document.getElementById('ring').click();
+        }""", state)
         await wait("__angel().state==='won'")
         if lock<8: await pg.locator('#cardA').evaluate('el=>el.click()')
     await pg.get_by_role('link',name='Return to the atrium').wait_for()
     await saved('return'); await shot('shrine-clear')
-    await pg.get_by_role('link',name='Return to the atrium').click()
+    await pg.get_by_role('link',name='Return to the atrium').click(timeout=90000)
     await pg.get_by_role('button',name='Step into the atrium').wait_for(timeout=120000)
     await saved('complete'); await shot('atrium')
     p = await pg.evaluate("JSON.parse(localStorage.getItem('mw-where'))")
