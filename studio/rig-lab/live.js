@@ -1,5 +1,7 @@
 import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './face-solver.js?v=live4';
 import {createTracker} from './face-engine.js?v=live4';
+// Private visit totals. Loaded on the side, so the page works the same if it can't.
+const visits=import('./visits.js?v=visits1').catch(()=>null),count=e=>visits.then(v=>v?.countVisit(e));visits.then(v=>v?.countOpen());
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
 const setStatus=(id,msg,bad=false)=>{const el=$(id);if(el.textContent!==msg)el.textContent=msg;el.classList.toggle('bad',bad)};
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -306,6 +308,7 @@ function talkUI(s,m){
   const msg={connecting:'Connecting to KT…',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
   if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
   $('stageStart').hidden=on||capturing;
+  if(s==='live')count('talk');else if(s==='busy')count('busy');
   if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('ON STAGE');
 }
 async function checkHaru(){
@@ -313,6 +316,7 @@ async function checkHaru(){
   const up=await haruOnline(haruURL);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
   $('talkStart').dataset.up=up?'1':'';talkReady();
   const offMsg='KT\'s voice is offline right now. You can still pull tarot, cast the I Ching or do today\'s lessons.';
+  if(!up)setTimeout(()=>{if(!document.hidden&&!$('talkStart').dataset.up)count('offline')},3000);
   if(!up)setStatus('talkStatus',offMsg);else if($('talkStatus').textContent===offMsg)setStatus('talkStatus','');
 }
 $('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart').textContent=lib?'Type to KT ⌨':'Talk to KT 🎙';if(talk?.active&&lib){$('typeForm').hidden=false;$('typeText').focus()}};
@@ -353,7 +357,7 @@ function watchPose(t){
 async function watchKT(id){
   if(watching||talk?.active)return;
   const up=!!$('talkStart').dataset.up;if(up&&!$('talkConsent').checked)return;
-  const run=watching={id};let url='',v=null;
+  const run=watching={id};let url='',v=null;count('watch');
   talkReady();$('watchStop').hidden=$('playStop').hidden=false;setStatus('watchStatus','Setting up the game…');
   const frame=$('play');frame.hidden=false;stage.classList.add('playing');rig?.setPlaying?.(true);resize();sizePlay();displayState('PLAYING',true);
   stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});

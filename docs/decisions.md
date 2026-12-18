@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-17 · KT wants to know whether anyone visits her on KT Live: a private counter, skipping her own devices. **Claude's choices** (pending KT): totals only, nothing about visitors, and a line in the page's footer says visits are counted.
 - 2026-12-18 · KT: her hands at the desk should be daintier, like a streamer's, with pretty nails. **Claude's choices** (pending KT): long almond shape, glossy pink; no real streamer's hands copied.
 - 2026-12-17 · KT: on Talk to KT she sits at her desk, holding her own swirl controller, with a little mic on the silver ear clips so they read as a headset. **Claude's choices** (pending KT): the desk is the koalawallaland one with a few things from her desk photo, no brand logos; she faces the visitor across the desk, as if the visitor is her screen; pink nails.
 - 2026-12-17 · "Talk to KT" also gets "watch her play the demo live", with the same KT 3D model, not a separate Haru character (KT). The standalone `haru-plays.html` stays unlisted as the play-test tool with notes to save; KT Live is now the public way in.

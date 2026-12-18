@@ -119,3 +119,14 @@ test("Haru gets a play card for every scene, and the page can't write into it", 
   assert.match(bridge, /never asks? for personal details/);
   assert.match(bridge, /kind and safe for "\s*"everyone, and never asks for personal details/);
 });
+
+test('the visit counter and its database agree on what is counted, and stay private', () => {
+  const at = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const js = at('studio/rig-lab/visits.js'), sql = at('supabase/migrations/202612180001_kt_live_counts.sql'), live = at('studio/rig-lab/live.js');
+  const events = js.match(/EVENTS = \[([^\]]+)\]/)[1].match(/\w+/g);
+  assert.deepEqual(sql.match(/event in \(([^)]+)\)/)[1].match(/\w+/g), events);
+  for (const e of live.matchAll(/\bcount\('(\w+)'\)/g)) assert.ok(events.includes(e[1]), e[1]);
+  assert.match(sql, /revoke all on public\.kt_live_counts, public\.kt_live_key from public, anon, authenticated/);
+  assert.doesNotMatch(sql, /insert into public\.kt_live_key/);
+  assert.match(at('studio/rig-lab/visits.html'), /noindex/);
+});
