@@ -1,6 +1,7 @@
 // After the Mushroom Trail's lounge: play the caps' notes back and the whole network wakes (KT, 17 Dec 2026).
 // Reads the trail through its page (data-cues, #arrival, #mute), so the trail's own script stays as it is.
 import { CAP, byId, mountMap, readWeb, ring, wakeWeb } from './spore-web.js?v=web2';
+import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=1';
 const app = document.getElementById('app'), $ = id => document.getElementById(id);
 const CAPS = [{ name: 'Mint', color: '#8dffd0', hz: 110, play: 220 }, { name: 'Lilac', color: '#d3b2ff', hz: 330, play: 330 }, { name: 'Amber', color: '#ffc878', hz: 440, play: 440 }];
 export const rounds = (rand = Math.random) => { const long = []; while (long.length < 5) { const n = Math.floor(rand() * 3); if (n !== long.at(-1)) long.push(n); } return [[0, 1, 2], long]; };   // first the order you met them, then five
@@ -14,6 +15,7 @@ if (app) {
   #spore-play .pads button[disabled]{cursor:default}#spore-play .pads button:focus-visible,#spore-play .again:focus-visible,.spore-open:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #spore-play .again{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #ffffff55;background:transparent;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}#spore-play .again[disabled]{opacity:.45}
   .spore-open{min-height:48px;padding:10px 20px;border:0;border-radius:999px;background:#8dffd0;color:#0d2a20;font:700 16px system-ui,sans-serif;cursor:pointer}
+  #arrival .next[hidden]{display:none!important}
   #spore-grow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}#spore-grow path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:spore-grow 2.2s cubic-bezier(.2,.7,.2,1) forwards}#spore-grow{transition:opacity 1.2s}
   @keyframes spore-grow{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){#spore-grow{display:none}}`;
   document.head.append(css);
@@ -48,13 +50,34 @@ if (app) {
     wakeWeb(); const heard = !quiet(); if (heard) [110, 165, 220, 330, 440, 660].forEach((f, i) => ring(f, { at: i * .13, len: 2.6, vol: .1 })); grow(); app.dataset.network = 'awake'; panel.remove(); panel = null; opened(true);
   }
   // Once awake, the arrival card carries the map.
+  function chapterExit(card) {
+    const a = card.querySelector('a.next');
+    if (!a || !chapterTrail) return;
+    const ready = +app.dataset.cues >= 3 && readWeb().awake;
+    if (ready || inChapter('shrine')) {
+      const href = chapterHandoff('trail', 'shrine', '../../angel-machine.html');
+      if (a.getAttribute('href') !== href) a.href = href;
+      if (a.textContent !== 'Follow the signal to the Angel Machine') a.textContent = 'Follow the signal to the Angel Machine';
+      if (a.hidden) a.hidden = false;
+    } else {
+      if (!a.hidden) a.hidden = true;
+    }
+  }
+  const chapterTrail = inChapter('trail') || inChapter('shrine');
+  if (inChapter('shrine')) {
+    const start = $('start');
+    if (start) {
+      const link = Object.assign(document.createElement('a'), {href: chapterURL('shrine'), className: 'spore-open', textContent: 'Resume Chapter I · Angel Machine'});
+      start.before(link);
+    }
+  }
   function opened(fresh) {
-    const card = $('arrival'); if (!card || card.querySelector('.spore-done')) return; const box = document.createElement('div'); box.className = 'spore-done'; box.style.margin = '12px 0';
+    const card = $('arrival'); if (!card) return; chapterExit(card); if (card.querySelector('.spore-done')) return; const box = document.createElement('div'); box.className = 'spore-done'; box.style.margin = '12px 0';
     if (fresh) { card.querySelector('h2').textContent = 'The network is awake.'; card.querySelector('.heard-line').textContent = 'The mushrooms connect every scene now. This trail, Tokyo and home are unlocked. Touch the mushrooms anywhere else to add it.'; }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'spore-open'; b.textContent = 'Open the live map'; b.onclick = () => map.open('trail'); box.append(b); card.querySelector('.row').before(box); if (fresh) b.focus({ preventScroll: true }); nav();
   }
   function offer() {
-    const card = $('arrival'); if (!card || card.hidden) return; if (readWeb().awake) { opened(false); return; }
+    const card = $('arrival'); if (!card || card.hidden) return; chapterExit(card); if (readWeb().awake) { opened(false); return; }
     if (+app.dataset.cues < 3 || panel) return;
     panel = document.createElement('div'); panel.id = 'spore-play'; panel.innerHTML = `<p>Play the notes back and the mushrooms will connect every scene.</p><div class="pads">${CAPS.map((c, i) => `<button type="button" data-i="${i}" style="--c:${c.color}">${CAP(c.color)}<span>${c.name}</span></button>`).join('')}</div><p class="say" role="status"></p><button type="button" class="again">Hear it again</button>`;
     card.querySelector('.row').before(panel); panel.querySelector('.pads').addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(+b.dataset.i); }); panel.querySelector('.again').onclick = () => sayTune();

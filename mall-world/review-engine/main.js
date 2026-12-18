@@ -46,6 +46,7 @@ import {mountWilshireFlight} from './wilshire-flight.js?v=follow1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
 import {mountSpores} from './dream-spores.js?v=web2';
+import {mountChapterWorld} from '../chapter-demo.js?v=1';
 import {mountFountain} from './dream-fountain.js?v=1';
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
@@ -174,6 +175,7 @@ if(resume.restored==='saved'){const r=room();if([...$('destination').options].so
 const spores=mountSpores({spots:{catalinabay:[catalina.pier[0]+1.3,catalina.pier[1]-2.4]},scene,world,player,morning,positions,travel,pause,enter,mobile,teaser:isTeaser,getActive:()=>active,drone:()=>port.drones.enemy,
   blocked:()=>coast.driving?'Get out of the car first':wilshire?.active?'Land the scout first':refuge.inside||aquarium.inside?'Leave this room first':depths.riding||depths.falling?'Wait for the elevator':morning.alertOpen?'Answer the alert first':'',
   news:()=>({condo:morning.powered?'The power is on at home.':'Home is dark. The car could run it.',...Object.fromEntries(bloom.patches.map(p=>[p.def.id==='street'?'condo':p.def.id,p.p>=1?'The ground here is healed and holding.':null]).filter(([,v])=>v))})});
+mountChapterWorld({ morning, street: STREET, teaser: isTeaser, healed: () => bloom.healed > 0, resume, travel, blocked: () => coast.driving || !!wilshire?.active || !!depths.where() });
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
 if(new URLSearchParams(location.search).has('debug'))window.__t={spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
 let moving=null,looking=null;

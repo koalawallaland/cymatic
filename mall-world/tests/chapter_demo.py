@@ -1,0 +1,121 @@
+"""Same-tab continuity check from a post-blackout save, on desktop and touch sizes.
+The chase jumps to its final act; existing reaper_chase.py covers all four. The trail
+and all eight shrine locks use the actual player controls and inspect state read-only.
+"""
+import asyncio, os, re
+from pathlib import Path
+from playwright.async_api import async_playwright
+from spores import routes
+from quest_log import ARGS
+
+OUT = Path(os.environ.get('SHOTS','/tmp/mw-chapter-shots'))
+BASE = 'http://127.0.0.1:8769/mall-world/'
+KEY = 'mw-chapter-demo-v1'
+
+
+async def run(browser, mobile):
+    name = 'touch' if mobile else 'desktop'
+    context = await browser.new_context(viewport={'width':390,'height':844} if mobile else {'width':1280,'height':800},
+                                         has_touch=mobile, is_mobile=mobile, reduced_motion='reduce')
+    # Instrument the real URL without altering the game or handoff links.
+    await routes(context)
+    async def add_test(route):
+        url = route.request.url
+        if route.request.is_navigation_request() and 'chapter=1' in url and 'test' not in url:
+            await route.fulfill(status=302,headers={'location':url+'&test&debug'})
+        else:
+            await route.continue_()
+    await context.route(re.compile(r'127\.0\.0\.1:8769.*chapter=1'),add_test)
+    if not mobile:
+        await context.add_init_script("""let ptr=null;Object.defineProperty(document,'pointerLockElement',{get:()=>ptr});
+        HTMLElement.prototype.requestPointerLock=function(){ptr=this;document.dispatchEvent(new Event('pointerlockchange'));return Promise.resolve()};
+        document.exitPointerLock=()=>{ptr=null;document.dispatchEvent(new Event('pointerlockchange'))};""")
+    pg = await context.new_page()
+    errors = []
+    pg.on('pageerror',lambda e: errors.append(str(e)))
+    async def shot(beat): await pg.screenshot(path=OUT/f'{name}-{beat}.png')
+    async def wait(expr,timeout=45000): await pg.wait_for_function(expr,timeout=timeout,polling=150)
+    async def saved(beat): assert await pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).beat") == beat
+    await pg.goto(BASE+'index.html?debug')
+    await wait("window.__t && !document.getElementById('enter').disabled",120000)
+    await pg.evaluate("""() => {
+      localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:['inverter','cable','fuse']}));
+    }""")
+    await pg.reload()
+    await wait("window.__t && !document.getElementById('enter').disabled",120000)
+    await pg.click('#enter')
+    await wait('__t.player.locked')
+    await pg.evaluate("""async () => {
+      const {STREET}=await import('@mall/dream-street'); const p=__t.player;
+      p.pos.set(STREET.carSpot[0], 1.6, STREET.carSpot[1]+2.2); p.vel.set(0,0,0);
+    }""")
+    await pg.wait_for_timeout(1200)
+    print(name, 'at car', await pg.evaluate("({use:document.getElementById('use')?.textContent, hidden:document.getElementById('use')?.hidden, car:__t.player.pos.toArray(), phase:__t.morning.phase, step:__t.morning.step, locked:__t.player.locked})"), flush=True)
+    await pg.get_by_role('button',name=re.compile('Drive to the mall')).wait_for(timeout=25000)
+    await shot('departure')
+    if mobile: await pg.get_by_role('button',name='Drive to the mall').tap()
+    else: await pg.keyboard.press('e')
+    await pg.wait_for_url(re.compile(r'reaper-chase\.html.*chapter=1'))
+    await saved('drive'); print(name, 'in chase', flush=True)
+    await wait('window.__chase')
+    await pg.evaluate("__chase.act(4);__chase.god(true);__chase.alignReaper();__chase.channel(.99);__chase.hold(true)")
+    await wait("(__chase.alignReaper(),__chase().mode==='cine')")
+    await pg.evaluate('__chase.skip()')
+    await wait('__chase().won')
+    await saved('trail'); print(name, 'chase clear', flush=True)
+    await shot('reaper-clear')
+    # The next beat remains reachable if this page closes between the win and clicking Continue.
+    await pg.reload()
+    await pg.get_by_role('link',name='Resume Chapter I · Mushroom Trail').click()
+    await pg.wait_for_url(re.compile(r'mushroom-trail/.*chapter=1'))
+    await wait("window.__spores && !document.getElementById('start').disabled",90000)
+    await pg.click('#start'); await pg.click('#auto')
+    await pg.wait_for_selector('#spore-play',timeout=180000)
+    assert await pg.locator('#arrival .next').is_hidden()
+    for round_no in (0,1):
+        await wait(f'__spores.turn && __spores.round==={round_no}')
+        for i in await pg.evaluate('__spores.tune'):
+            await pg.click(f'#spore-play .pads button:nth-child({i+1})')
+    link = pg.get_by_role('link',name='Follow the signal to the Angel Machine')
+    await link.wait_for()
+    await saved('shrine'); await shot('trail-clear')
+    await link.click()
+    await pg.wait_for_url(re.compile(r'angel-machine\.html.*chapter=1'))
+    await wait('window.__angel')
+    if await pg.locator('#introGo').is_visible(): await pg.click('#introGo')
+    for lock in range(1,9):
+        state = await pg.evaluate('__angel()'); assert state['level']==lock
+        for i,t in enumerate(state['target']):
+            if not state['locked'][i]:
+                for _ in range(t+1):
+                    await pg.locator(f'.key[data-i="{i}"]').evaluate('el=>el.click()')
+        await pg.locator('#ring').evaluate('el=>el.click()')
+        await wait("__angel().state==='won'")
+        if lock<8: await pg.locator('#cardA').evaluate('el=>el.click()')
+    await pg.get_by_role('link',name='Return to the atrium').wait_for()
+    await saved('return'); await shot('shrine-clear')
+    await pg.get_by_role('link',name='Return to the atrium').click()
+    await pg.get_by_role('button',name='Step into the atrium').wait_for(timeout=120000)
+    await saved('complete'); await shot('atrium')
+    p = await pg.evaluate("JSON.parse(localStorage.getItem('mw-where'))")
+    assert abs(p['x'])<2 and abs(p['z']-16)<2,p
+    await pg.reload()
+    await wait("!document.getElementById('enter').disabled")
+    await saved('complete')
+    assert await pg.evaluate("JSON.parse(localStorage.getItem('mallworld-progress')).angelBoss === 'defeated' && JSON.parse(localStorage.getItem('mw-spores')).awake")
+    assert await pg.evaluate("JSON.parse(localStorage.getItem('mw-opening')).got.join(',')")== 'inverter,cable,fuse'
+    assert len(context.pages)==1 and not errors, errors
+    print(f'PASS {name}: departure, chase win/reload, all cap notes, all 8 locks, atrium return/reload; one tab',flush=True)
+    await context.close()
+
+
+async def main():
+    OUT.mkdir(exist_ok=True, parents=True)
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=ARGS)
+        for size in (False,True):
+            if os.environ.get('ONLY') and os.environ['ONLY']!=('touch' if size else 'desktop'): continue
+            await run(browser,size)
+        await browser.close()
+
+if __name__=='__main__': asyncio.run(main())

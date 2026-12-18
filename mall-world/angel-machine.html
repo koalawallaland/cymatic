@@ -185,7 +185,7 @@ a{color:var(--pink)}
       <p class="stars" id="finS"></p>
       <p>The angel is free, and it remembers you. Wing B’s power is back on, and the W4TCHERS’ cameras fog over.</p>
       <div class="chap"><small>Unlocked</small><b>Chapter II · The Wakeful</b><span>Opens in Mall World after Chapter I. Your unlock is saved on this device.</span></div>
-      <div class="row"><button type="button" class="btn main" id="finSong">Play the Wakeful’s song</button><a class="btn" href="./">Back to Mall World</a></div>
+      <div class="row"><button type="button" class="btn main" id="finSong">Play the Wakeful’s song</button><a class="btn" id="chapterReturn" href="./">Back to Mall World</a></div>
     </div>
     <div class="result glass" id="card" hidden aria-live="assertive">
       <p class="px kick" id="cardK"></p>
@@ -274,6 +274,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </details>
 
 <script type="module">
+import { chapterHandoff, inChapter } from "./chapter-demo.js?v=1";
 const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NOTES=[{n:'C',f:523.25,m:[1,2]},{n:'D',f:587.33,m:[1,3]},{n:'E',f:659.25,m:[2,3]},{n:'G',f:783.99,m:[1,4]},{n:'A',f:880,m:[3,4]},{n:'C′',f:1046.5,m:[2,5]}];
@@ -414,6 +415,11 @@ function banner(ph){const b=$('#banner');$('#bannerK').textContent=`Phase ${ph} 
   if(ph>1){const st=$('#stage');st.classList.remove('alarm');void st.offsetWidth;st.classList.add('alarm')}}
 function finale(){hideCard();const tot=best.reduce((a,b)=>a+b,0);$('#finS').textContent=`★ ${tot} / 24`;
   const f=document.createElement('div');f.className='flash';$('#stage').append(f);setTimeout(()=>f.remove(),1500);
+  if (inChapter('shrine') || inChapter('return')) {
+    const a=$('#chapterReturn');a.href=chapterHandoff('shrine','return','./');
+    a.textContent='Return to the atrium';
+    a.classList.add('main');$('#finSong').classList.remove('main');
+  }
   onFinale();$('#finale').hidden=false;renderLocks();
   if(ac){const t=ac.currentTime;[[523.25,659.25,783.99],[587.33,739.99,880],[659.25,830.6,987.8],[1046.5,1318.5,1568]].forEach((ch,j)=>ch.forEach(f=>tone(f,t+j*.42,2.4,.07)))}
   $('#finSong').focus({preventScroll:true});guide()}
@@ -522,6 +528,7 @@ $('#next').onclick=()=>newRelic(level);
 let flash=()=>{};
 
 {let L=1;while(L<8&&best[L-1]>0)L++;newRelic(L);let seenIntro=false;try{seenIntro=sessionStorage.getItem('angel-intro')==='1'}catch(e){}if(!defeated&&!seenIntro&&!new URLSearchParams(location.search).has('solve')){$('#intro').hidden=false;guide()}}
+if (defeated && (inChapter('shrine') || inChapter('return'))) finale();
 if(new URLSearchParams(location.search).has('solve')){seq=[...target];ring()}
 if(new URLSearchParams(location.search).has('test'))window.__angel=()=>({target:[...target],locked:[...locked],seq:[...seq],state,budget,par,level,best:[...best],rings,att:attention()});   // test hook for the headless playtest   // test hook: starts with the relic solved
 

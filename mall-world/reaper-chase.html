@@ -163,6 +163,7 @@ a{color:var(--pink)}
 
 <script type="module">
 import * as T from 'three';
+import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=1';
 const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search),TEST=Q.has('test')||Q.has('film'),FILM=Q.has('film');let G=0,filmDt=1/30;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -567,8 +568,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.mode===
 /* ---------- win ---------- */
 function win(){S.mode='won';S.won=true;M.on=false;
   try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
+  const trail = chapterHandoff('drive', 'trail', 'unreal/mushroom-trail/');
   end('Chapter I · the drive · cleared','The Reaper came apart in the light',`You made it to the mall after closing. ${S.hearts===3?'Not a scratch on the car.':S.hearts===2?'One dent the neighbour will notice.':'The neighbour is going to have questions.'} The W4TCHERS’ cameras on the mall are dark, and the mushrooms are glowing round the back.`,
-    [['Next: the Mushroom Trail','main','unreal/mushroom-trail/'],['Chase again','',()=>{closeCard();startAct(1)}],['Mall World','','./']])}
+    [['Follow the glow into Mushroom Trail','main',trail],['Chase again','',()=>{closeCard();startAct(1)}],['Mall World','','./']])}
 
 /* ---------- lightning ---------- */
 let flashV=0;function lightning(v=1){flashV=Math.max(flashV,v)}
@@ -739,6 +741,10 @@ function updateButtons(){let label,c,ready=false,aim=false,off=false;
   beamB.style.setProperty('--c',clamp(c,0,1).toFixed(3));beamB.classList.toggle('ready',ready);beamB.classList.toggle('aim',aim&&S.mode==='play');beamB.classList.toggle('off',off&&S.mode==='play'&&!ready);$('#beamT').textContent=label;
   boostB.style.setProperty('--c',S.fuel.toFixed(3));boostB.classList.toggle('ready',S.fuel>.05);boostB.querySelector('span').textContent=S.boost?'BOOST':S.fuel>.05?'Boost':'Empty'}
 if(FILM)window.__step=ms=>{filmDt=ms/1000;frame(0)};else requestAnimationFrame(frame);
+if (inChapter('trail')) {
+  const a = Object.assign(document.createElement('a'), {href: chapterURL('trail'), className: 'btn main', textContent: 'Resume Chapter I · Mushroom Trail'});
+  $('#go').before(a);
+}
 // attract: the car cruises behind the title card
 camGoal.p.set(4,1.6,7);camGoal.l.set(0,1,-8);camGoal.fov=55;
 setInterval(()=>{if(S.mode==='intro'){const a=S.t*.12;camGoal.p.set(Math.sin(a)*7,1.5+Math.sin(a*.7)*.6,Math.cos(a)*7-1);camGoal.l.set(S.x,.9,-2);camGoal.fov=52}},50);
