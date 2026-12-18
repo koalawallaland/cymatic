@@ -106,6 +106,8 @@ model-viewer{width:100%;height:min(62vh,560px);background:radial-gradient(#fff,#
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .pick button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);font-weight:600}
 .pick button[aria-pressed=true]{background:var(--mint);color:#173a33}
+.pick h3{flex-basis:100%;margin:6px 0 0;font-size:15px;font-weight:600;opacity:.75}
+#tip{font-weight:600;font-size:16px;margin:10px 0 4px;max-width:60ch}
 #arbtn{position:absolute;bottom:16px;left:50%;transform:translateX(-50%)}
 .note{font-size:14px;opacity:.8;max-width:60ch}
 </style>
@@ -114,7 +116,8 @@ model-viewer{width:100%;height:min(62vh,560px);background:radial-gradient(#fff,#
 <model-viewer id="mv" camera-controls touch-action="pan-y" autoplay shadow-intensity="1" camera-orbit="0deg 55deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" alt="A Coco Bean in 3D">
 <button slot="ar-button" class="big" id="arbtn">See it in my room</button>
 </model-viewer>
-<p class="note">Tap "See it in my room" and set the beans on your floor. They walk around on their own, and every so often one has an accident. In AR the messes fade away by themselves after a few seconds. Back in Bean World you get to clean them up. On an iPad or iPhone this opens Apple's AR viewer; on Android it opens Google's.</p>
+<p id="tip"></p>
+<p class="note">In AR the messes fade away by themselves after a few seconds, because Apple's AR viewer can't take taps. Back in Bean World you get to clean them up. The AR viewer finds your floor and tables, but it can't tell what your real things are, so for the "With your real stuff" tricks you set the cat on the thing yourself. On an iPad or iPhone this opens Apple's AR viewer; on Android it opens Google's.</p>
 </section>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -441,10 +444,17 @@ function sched(){const sp=60/bpm/4;while(next<ac.currentTime+.1){const s=step%16
 // ---------- AR Room ----------
 const mv=$('#mv');
 customElements.whenDefined('model-viewer').then(()=>{customElements.get('model-viewer').meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js'});
-const AR=[{id:'all',name:'All four'},...BEANS];
-const arFile=(id,ext)=>{const k=`${id}_walk.${ext}`;return MODELS[k]?'/_blob/'+MODELS[k]:`assets/${k}`};
-$('#pick').innerHTML=AR.map((b,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${b.name}</button>`).join('');
-const setAR=i=>{const id=AR[i].id;mv.src=arFile(id,'glb');mv.setAttribute('ios-src',arFile(id,'usdz'));document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
+const AR=[
+ {g:'Walk around',id:'all_walk',name:'All four',tip:'Set them on the floor. They walk around, and sometimes one has an accident.'},
+ ...BEANS.map(b=>({g:'Walk around',id:b.id+'_walk',name:b.name,tip:`Set ${b.name} on the floor to watch them walk around.`})),
+ {g:'Trouble time',id:'trouble',name:'Trouble Time',tip:'Set it on the floor. Comes with its own cat tree, couch, table, toilet and drink. Watch them climb, hang, scratch, knock the cup off, use the toilet and cough up a rainbow hairball.'},
+ {g:'With your real stuff',id:'potty_trick',name:'Toilet',tip:'Lift the lid and put Sherbet on your toilet seat, facing you. Then watch the poop drop in!'},
+ {g:'With your real stuff',id:'hang_trick',name:'Table edge',tip:'Put Miso on a table, then slide Miso to the edge until the paws are on the edge. Miso hangs off, climbs up and slips again.'},
+ {g:'With your real stuff',id:'scratch_trick',name:'Couch',tip:'Put Emerald on the floor right in front of your couch, with Emerald\'s back to you. Emerald scratches it until fluff flies.'},
+ {g:'With your real stuff',id:'drink_trick',name:'Drink',tip:'Put Cotton Candy next to your drink and turn her so she faces it. She drinks it, then coughs up a rainbow hairball.'}];
+const arFile=(id,ext)=>{const k=`${id}.${ext}`;return MODELS[k]?'/_blob/'+MODELS[k]:`assets/${k}`};
+$('#pick').innerHTML=AR.map((b,i)=>(i===0||AR[i-1].g!==b.g?`<h3>${b.g}</h3>`:'')+`<button data-i="${i}" aria-pressed="${i===0}">${b.name}</button>`).join('');
+const setAR=i=>{const a=AR[i];mv.src=arFile(a.id,'glb');mv.setAttribute('ios-src',arFile(a.id,'usdz'));$('#tip').textContent=a.tip;document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>setAR(+b.dataset.i));setAR(0);
 </script>
 </body>
