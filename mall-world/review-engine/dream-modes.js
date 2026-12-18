@@ -103,6 +103,8 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     const ph = morning.phase, st = morning.step;
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
     if (ph === 'day') return dayObjective(morning.done); if (ph === 'event') return OBJECTIVES.event;
+    const use = $('use');
+    if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'The lights are holding. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
       arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
       far: !!player && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile });

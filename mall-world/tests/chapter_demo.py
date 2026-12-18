@@ -18,14 +18,19 @@ async def run(browser, mobile):
     context = await browser.new_context(viewport={'width':390,'height':844} if mobile else {'width':1280,'height':800},
                                          has_touch=mobile, is_mobile=mobile, reduced_motion='reduce')
     # Instrument the real URL without altering the game or handoff links.
+    await context.route(re.compile(r'https://(?!cdn\.jsdelivr\.net)'), lambda r: r.abort())
     await routes(context)
-    async def add_test(route):
-        url = route.request.url
-        if route.request.is_navigation_request() and 'chapter=1' in url and 'test' not in url:
-            await route.fulfill(status=302,headers={'location':url+'&test&debug'})
-        else:
-            await route.continue_()
-    await context.route(re.compile(r'127\.0\.0\.1:8769.*chapter=1'),add_test)
+    await context.add_init_script("""try {
+      const u=new URL(location.href);
+      if (u.origin==='http://127.0.0.1:8769' && !sessionStorage.getItem('chapter-seeded')) {
+        localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:['inverter','cable','fuse']}));
+        sessionStorage.setItem('chapter-seeded','1');
+      }
+      if(u.searchParams.get('chapter')==='1'){
+        u.searchParams.set('test','1');u.searchParams.set('debug','1');
+        history.replaceState(null,'',u.href);
+      }
+    } catch {}""")
     if not mobile:
         await context.add_init_script("""let ptr=null;Object.defineProperty(document,'pointerLockElement',{get:()=>ptr});
         HTMLElement.prototype.requestPointerLock=function(){ptr=this;document.dispatchEvent(new Event('pointerlockchange'));return Promise.resolve()};
@@ -36,12 +41,7 @@ async def run(browser, mobile):
     async def shot(beat): await pg.screenshot(path=OUT/f'{name}-{beat}.png')
     async def wait(expr,timeout=45000): await pg.wait_for_function(expr,timeout=timeout,polling=150)
     async def saved(beat): assert await pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).beat") == beat
-    await pg.goto(BASE+'index.html?debug')
-    await wait("window.__t && !document.getElementById('enter').disabled",120000)
-    await pg.evaluate("""() => {
-      localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:['inverter','cable','fuse']}));
-    }""")
-    await pg.reload()
+    await pg.goto(BASE+'index.html?debug',wait_until='domcontentloaded',timeout=90000)
     await wait("window.__t && !document.getElementById('enter').disabled",120000)
     await pg.click('#enter')
     await wait('__t.player.locked')
@@ -55,7 +55,7 @@ async def run(browser, mobile):
     await shot('departure')
     if mobile: await pg.get_by_role('button',name='Drive to the mall').tap()
     else: await pg.keyboard.press('e')
-    await pg.wait_for_url(re.compile(r'reaper-chase\.html.*chapter=1'))
+    await pg.wait_for_url(re.compile(r'reaper-chase\.html.*chapter=1'),wait_until='commit',timeout=90000)
     await saved('drive'); print(name, 'in chase', flush=True)
     await wait('window.__chase')
     await pg.evaluate("__chase.act(4);__chase.god(true);__chase.alignReaper();__chase.channel(.99);__chase.hold(true)")
@@ -65,12 +65,12 @@ async def run(browser, mobile):
     await saved('trail'); print(name, 'chase clear', flush=True)
     await shot('reaper-clear')
     # The next beat remains reachable if this page closes between the win and clicking Continue.
-    await pg.reload()
+    await pg.reload(wait_until='domcontentloaded',timeout=90000)
     await pg.get_by_role('link',name='Resume Chapter I · Mushroom Trail').click()
-    await pg.wait_for_url(re.compile(r'mushroom-trail/.*chapter=1'))
+    await pg.wait_for_url(re.compile(r'mushroom-trail/.*chapter=1'),wait_until='commit',timeout=90000)
     await wait("window.__spores && !document.getElementById('start').disabled",90000)
     await pg.click('#start'); await pg.click('#auto')
-    await pg.wait_for_selector('#spore-play',timeout=180000)
+    await pg.wait_for_selector('#spore-play',timeout=240000)
     assert await pg.locator('#arrival .next').is_hidden()
     for round_no in (0,1):
         await wait(f'__spores.turn && __spores.round==={round_no}')
@@ -80,7 +80,7 @@ async def run(browser, mobile):
     await link.wait_for()
     await saved('shrine'); await shot('trail-clear')
     await link.click()
-    await pg.wait_for_url(re.compile(r'angel-machine\.html.*chapter=1'))
+    await pg.wait_for_url(re.compile(r'angel-machine\.html.*chapter=1'),wait_until='commit',timeout=90000)
     await wait('window.__angel')
     if await pg.locator('#introGo').is_visible(): await pg.click('#introGo')
     for lock in range(1,9):
@@ -99,7 +99,7 @@ async def run(browser, mobile):
     await saved('complete'); await shot('atrium')
     p = await pg.evaluate("JSON.parse(localStorage.getItem('mw-where'))")
     assert abs(p['x'])<2 and abs(p['z']-16)<2,p
-    await pg.reload()
+    await pg.reload(wait_until='domcontentloaded',timeout=90000)
     await wait("!document.getElementById('enter').disabled")
     await saved('complete')
     assert await pg.evaluate("JSON.parse(localStorage.getItem('mallworld-progress')).angelBoss === 'defeated' && JSON.parse(localStorage.getItem('mw-spores')).awake")

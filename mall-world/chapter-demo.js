@@ -71,16 +71,10 @@ export function mountChapterWorld({ morning, street, teaser, healed, resume, tra
     document.head.append(css);
     intro.querySelector('.sheet')?.append(card);
   }
-  let carHint = false;
   morning.hooks.unshift(({ active, dist }) => {
     if (!active || beat !== null || morning.phase !== 'limbo' || morning.alertOpen || blocked() ||
         !(morning.step === 'powered' || healed())) return null;
-    const distance = dist(...street.carSpot);
-    if (distance < 7 && !carHint) {
-      carHint = true;
-      morning.say('The lights are holding. Take the car to the mall.', 6);
-    }
-    if (distance >= 2.8) return null;
+    if (dist(...street.carSpot) >= 2.8) return null;
     return { label: 'Drive to the mall', chapterGate: true, run() {
       if (!resume.save() || !advanceChapter(null, 'drive')) {
         morning.say('The road checkpoint could not save. Allow browser storage before leaving.', 6);
