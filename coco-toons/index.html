@@ -34,6 +34,7 @@ h1{margin:0 6px 0 0;font-size:30px;line-height:1;color:var(--pink);font-weight:7
 <header>
 <h1>Coco Toons</h1>
 <button class="btn" id="mine"><span class="ico">📚</span>My toons</button>
+<button class="btn sun" id="newT"><span class="ico">🎨</span>New / color a page</button>
 <button id="title" aria-label="Rename this toon">My toon</button>
 <span class="sp"></span>
 <button class="btn sun" id="play"><span class="ico">▶️</span><span>Play</span></button>
@@ -321,6 +322,7 @@ $('#mine').onclick=async()=>{await save();const all=(await tx('projects','readon
  const g=$('#mineGrid');g.replaceChildren();const nb=document.createElement('button');nb.className='card new';nb.textContent='➕ New toon';nb.onclick=()=>{$('#dlgMine').close();$('#dlgNew').showModal()};g.append(nb);
  for(const r of all){const b=document.createElement('button');b.className='card';const im=document.createElement('img');im.alt='';if(r.thumb)im.src=URL.createObjectURL(r.thumb);const t=document.createElement('span');t.textContent=r.name;b.append(im,t);b.onclick=async()=>{$('#dlgMine').close();await load(r.id)};g.append(b)}
  $('#dlgMine').showModal()};
+$('#newT').onclick=async()=>{await save();$('#dlgNew').showModal()};
 $$('#dlgNew [data-shape]').forEach(b=>b.onclick=async()=>{await save();$('#dlgNew').close();fresh(b.dataset.shape)});
 $('#pages').innerHTML=PAGES.map(g=>`<button data-page="${g.id}"><img src="${g.src}" alt="" style="height:110px;background:#fff;border-radius:8px">${g.name}</button>`).join('');
 $$('#pages [data-page]').forEach(b=>b.onclick=async()=>{await save();$('#dlgNew').close();fresh(PAGES.find(g=>g.id===b.dataset.page).shape,PAGES.find(g=>g.id===b.dataset.page))});
