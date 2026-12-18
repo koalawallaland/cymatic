@@ -3,7 +3,7 @@
 // bridge's typed-message route (the Mac reads it to her), plays her answer, and at slow choices presses what she said.
 // An autopilot does the fast parts. Everything she says is kept as play-test notes.
 import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk4';
-import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice1';
+import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice2';
 
 // ---- understanding her answers ----
 const WORDS = {
@@ -156,7 +156,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
       frame.src = scene.url; $('poster').hidden = true; await g.until(() => win0()?.document.readyState === 'complete' && win0().location.href !== 'about:blank', 60); if (withVoice) await g.until(() => r.teller.size === 0, 30);
       if (STAGE) { const s = win0().document.createElement('style'); s.textContent = WATCH[id]; win0().document.head.append(s); }
       await scene.play(g);
-      if (withVoice) { const before = r.notes.length; await g.ask('That is the end of this part. Honestly, what was the best moment, and what was confusing or boring?', () => null, 16); r.verdict = r.notes.slice(before).filter(n => n.who === 'kt').map(n => n.text).join(' '); await g.until(() => !voice.speaking(), 15); }
+      if (withVoice) { const before = r.notes.length; await g.ask('That is the end of this part. Honestly, what was the best moment, and what was confusing or boring?', () => null, 16); r.verdict = r.notes.slice(before).filter(n => n.who === 'kt').map(n => n.text).join(' '); for (let k = 0; k < 60 && voice.speaking(); k++) await g.sleep(.25); }   // let her finish, but a long goodbye is not an error
     } catch (e) { if (e !== STOP) { why = String(e?.message || e).slice(0, 160); log('game', why, true); } else why = r.why || 'Stopped.'; }
     r.over = true; talk?.stop(); talk = null; frame.src = 'about:blank'; $('poster').hidden = false; putBack(localStorage); document.body.dataset.mode = 'done'; feel(why === 'finished' ? 'wink' : 'shy', 8); status(why === 'finished' ? `That’s a wrap on ${scene.title}.` : why); report(r); run = null; host?.done?.({ finished: why === 'finished', why }); check();
   }

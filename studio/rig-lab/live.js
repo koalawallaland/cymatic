@@ -323,7 +323,7 @@ $('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart')
 $('talkConsent').onchange=talkReady;
 $('talkStart').onclick=async()=>{
   if(watching||!$('talkConsent').checked)return;
-  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice1')]);
+  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice2')]);
     voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:showCaption,onDraws:showDraws});await talk.start(haruURL,{library:$('libraryMode').checked})}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
@@ -365,7 +365,7 @@ async function watchKT(id){
     $('watchStop').hidden=$('playStop').hidden=true;playMood={face:'soft',until:0};captionEl.hidden=true;captionEl.textContent='';captionEl.dataset.live='';displayState('ON STAGE');setStatus('watchStatus',msg,bad);talkReady()};
   run.end=end;
   try{
-    if(up){const {createVoiceDrive}=await import('./voice-drive.js?v=voice1');voice??=createVoiceDrive();v=voice;await v.context.resume();url=haruURL}
+    if(up){const {createVoiceDrive}=await import('./voice-drive.js?v=voice2');voice??=createVoiceDrive();v=voice;await v.context.resume();url=haruURL}
     await new Promise((ok,no)=>{const timer=setTimeout(()=>no(Error('the game took too long to load')),30000);frame.onload=()=>{if(frame.contentWindow.haruStage){clearTimeout(timer);frame.onload=null;ok()}};frame.src='../../mall-world/haru-plays.html?stage'});
     if(watching!==run)return;
     run.stage=frame.contentWindow.haruStage;
