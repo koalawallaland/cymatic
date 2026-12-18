@@ -9,7 +9,7 @@ const sampleContext=sampleCanvas.getContext('2d',{willReadFrequently:true,alpha:
 let lastInputAt=0,inputCount=0,lastFrameNumber=-1,lastSignature=null,recoverAt=0,recoveryCount=0,frameError='',rendererWidth=0,rendererHeight=0;
 let renderReady=false;
 let T,renderer,scene,camera,rig,rigKind='kt3d',rigToken=0,loadPromise=null,zoom=1,show='host';
-let pose=neutralPose(),target=neutralPose(),rehearsal='neutral',lastRender=0,renderCount=0,applied=0,healthTime=0;
+let framedSeat=-1;let pose=neutralPose(),target=neutralPose(),rehearsal='neutral',lastRender=0,renderCount=0,applied=0,healthTime=0;
 let session=0,stream=null,capturing=false,loading=false,tracker=null,worker=null,workerPending=false,backend='',frameHandle=null,lastVideoTime=-1,lastInference=0,lastFaceAt=0,lastResultAt=0,baseline=null,calibrating=false,samples=[],results=0,errors=0,lastStamp=0,startedAt=0,workerWatch=null,initCancel=null;
 let sourceStream=null,sourceToken=0;
 const metrics=[['blinkL','Left eyelid'],['blinkR','Right eyelid'],['jaw','Mouth'],['smile','Smile'],['brow','Brows'],['yaw','Head turn'],['pitch','Head pitch'],['roll','Head tilt'],['gazeX','Eye gaze']];
@@ -25,8 +25,13 @@ function resize(){
 }
 function frameRig(){if(!camera||!rig)return;
   // Watching her play: a close webcam-style shot, so her face reads in the narrow column.
+  const seat=rig.seat||0;framedSeat=seat;rig.desk?.setBackdrop(show==='host'&&!stage.classList.contains('has-feed'));
+  if(stage.classList.contains('playing')&&seat){const h=Math.max(.72,.62/camera.aspect),y=rig.seatedFaceY+.42*(1-seat)-h*(h>.9?.23:.08);camera.position.set(0,y+.05,h/.592);camera.lookAt(0,y,0);return}
   if(stage.classList.contains('playing')){const k=rig.kind==='kt3d'?rig.height/1.9:1,y=rig.kind==='kt3d'?rig.faceY:(rig.root.getObjectByName('koala-head')?.position.y??1.48),h=Math.max(.72,.6/camera.aspect)*k;camera.position.set(0,y-h*.1,h/.592);camera.lookAt(0,y-h*.1,0);return}
-  if(rig.kind==='kt3d'){const narrow=camera.aspect<1.5,focus=rig.faceY-(narrow?.36:.42)*rig.height/1.9,distance=2.9*rig.height/1.9*Math.max(1,1.15/camera.aspect)/zoom;camera.position.set(0,focus+.02,distance);camera.lookAt(0,focus,0);return}
+  if(rig.kind==='kt3d'){const narrow=camera.aspect<1.5,focus=rig.faceY-(narrow?.36:.42)*rig.height/1.9,distance=2.9*rig.height/1.9*Math.max(1,1.15/camera.aspect)/zoom;
+    // At her desk the camera comes in closer and looks slightly down on the desk top.
+    const far=2.1*Math.max(1,1.02/camera.aspect)/zoom,mix=(a,b)=>a+(b-a)*seat;
+    camera.position.set(0,mix(focus+.02,1.05+.138*Math.min(far,2.2)),mix(distance,far));camera.lookAt(0,mix(focus,1.05),0);return}
   const head=rig.root.getObjectByName(rigKind==='kt'?'KT-head':'koala-head'),y=head?.position.y??1.48;
   const focus=rigKind==='kt'?y-.105:y-.035;
   const distance=(rigKind==='kt'?1.92:1.65)*Math.max(1,1.15/camera.aspect)/zoom;
@@ -55,14 +60,14 @@ function rigFailure(e){renderReady=false;$('fallback').hidden=false;$('fallbackT
 async function openRig(kind){
   const token=++rigToken;setStatus('rigStatus','Loading '+kind.toUpperCase()+'…');$('retryRig').hidden=true;try{
     const {createKTRig,createKoalaRig}=await prepareRenderer();if(token!==rigToken)return;
-    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (5 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt11');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
+    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (5 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt12');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
     else next=kind==='kt'?createKTRig():createKoalaRig();next.root.updateMatrixWorld(true);
     disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
     renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
     $('stageTitle').textContent=rigName(kind)+' · Live stage';
     for(const id of ['kt3d','koala'])$(id).setAttribute('aria-pressed',String(kind===id));
     $('reactions').hidden=kind!=='kt3d';stage.classList.toggle('kt3d',kind==='kt3d');
-    setStatus('rigStatus',kind==='kt3d'?'KT 3D · her own model · head and body follow you':rigName(kind)+' · actual Mall World 3D rig');
+    setStatus('rigStatus',kind==='kt3d'?'KT 3D · at her desk · she looks where you point':rigName(kind)+' · actual Mall World 3D rig');
     if(capturing)displayState(baseline&&performance.now()-lastFaceAt<500?'LIVE FACE':'CALIBRATING',!!baseline&&performance.now()-lastFaceAt<500);else if(!loading&&$('topState').textContent!=='CAMERA ERROR')displayState('ON STAGE');
   }catch(e){if(token===rigToken)rigFailure(e)}
 }
@@ -75,7 +80,7 @@ $('zoom').oninput=()=>{zoom=+$('zoom').value/100;$('zoomVal').textContent=$('zoo
 let look={x:0,y:0,at:0};
 stage.addEventListener('pointermove',e=>{const b=stage.getBoundingClientRect();look={x:clamp((e.clientX-b.left)/b.width*2-1,-1,1),y:clamp((e.clientY-b.top)/b.height*2-1,-1,1),at:performance.now()}});
 stage.addEventListener('pointerleave',()=>{look.at=0});
-function doReact(name){if(!rig?.react||!renderReady)return;const done=rig.react(name);setStatus('rigStatus','KT · '+({wave:'waves hi',hop:'hops',twirl:'twirls',walk:'walks',run:'runs'}[done]||done)+' ♡')}
+function doReact(name){if(!rig?.react||!renderReady)return;const done=rig.react(name);setStatus('rigStatus','KT · '+({wave:'waves hi',hop:rig.desk?'cheers':'hops',twirl:rig.desk?'spins her chair':'twirls',walk:'gets up for a walk',run:'gets up for a run'}[done]||done)+' ♡')}
 stage.addEventListener('click',e=>{if(watching||e.target.closest('button'))return;doReact()});
 $('reactions').querySelectorAll('button').forEach(b=>b.onclick=()=>doReact(b.dataset.react));
 function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);
@@ -239,7 +244,7 @@ function tick(t){
   if(voice){const v=voice.level();if(v>target.jaw)target.jaw=v}
   filterPose(pose,target,dt,+$('smooth').value/100);
   if(renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
-    try{rig.update(pose);renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
+    try{rig.update(pose);if((rig.seat||0)!==framedSeat)frameRig();renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
     catch(e){rigFailure(e);disposeRig(rig);rig=null}
   }
   if(t-healthTime>850){
@@ -255,7 +260,7 @@ const shows={host:'CYMATIC / LIVE',game:'CYMATIC / GAME NIGHT',makers:'CYMATIC /
 function stopFeed(){
   ++sourceToken;const s=sourceStream;sourceStream=null;s?.getTracks().forEach(t=>t.stop());feed.pause();feed.srcObject=null;feed.hidden=true;stage.classList.remove('has-feed');$('feedControls').hidden=true;setStatus('feedStatus','');resize();
 }
-function switchShow(next){if(next!==show)stopFeed();show=next;stage.dataset.show=next;$('showTitle').textContent=shows[next];$('gameControls').hidden=next!=='game';$('makersControls').hidden=next!=='makers';$('newsControls').hidden=!['afterhours','crynet'].includes(next);$('presets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.show===next)));refreshDevices();}
+function switchShow(next){if(next!==show)stopFeed();show=next;stage.dataset.show=next;frameRig();$('showTitle').textContent=shows[next];$('gameControls').hidden=next!=='game';$('makersControls').hidden=next!=='makers';$('newsControls').hidden=!['afterhours','crynet'].includes(next);$('presets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.show===next)));refreshDevices();}
 $('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>switchShow(b.dataset.show));
 async function startSource(kind){
   if(kind==='screen'&&!navigator.mediaDevices?.getDisplayMedia){setStatus('feedStatus','Window sharing is unavailable here. Use desktop Chrome or Safari with screen-share support.',true);return}
@@ -337,9 +342,9 @@ async function watchKT(id){
   const up=!!$('talkStart').dataset.up;if(up&&!$('talkConsent').checked)return;
   const run=watching={id};let url='',v=null;
   talkReady();$('watchStop').hidden=$('playStop').hidden=false;setStatus('watchStatus','Setting up the game…');
-  const frame=$('play');frame.hidden=false;stage.classList.add('playing');resize();displayState('PLAYING',true);
+  const frame=$('play');frame.hidden=false;stage.classList.add('playing');rig?.setPlaying?.(true);resize();displayState('PLAYING',true);
   stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-  const end=(msg,bad)=>{if(watching!==run)return;watching=null;frame.hidden=true;frame.src='about:blank';stage.classList.remove('playing');resize();
+  const end=(msg,bad)=>{if(watching!==run)return;watching=null;frame.hidden=true;frame.src='about:blank';stage.classList.remove('playing');rig?.setPlaying?.(false);resize();
     $('watchStop').hidden=$('playStop').hidden=true;playMood={face:'soft',until:0};captionEl.hidden=true;captionEl.textContent='';captionEl.dataset.live='';displayState('ON STAGE');setStatus('watchStatus',msg,bad);talkReady()};
   run.end=end;
   try{

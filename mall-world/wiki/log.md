@@ -145,3 +145,6 @@ Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: Haru pl
 
 ## [2026-12-17] ingest | Watch KT play live
 Ingested docs/decisions.md, docs/progress.md, docs/issues.md and STATUS: KT Live can show KT playing a scene beside her 3D model. No change to canon.
+
+## [2026-12-17] ingest | KT at her desk on KT Live
+Ingested docs/progress.md, decisions.md and issues.md: KT Live's 3D KT sits at her desk with her controller and a headset mic. Not Mall World; no wiki pages changed.
