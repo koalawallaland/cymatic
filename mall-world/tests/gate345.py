@@ -24,7 +24,7 @@ async def run(b, tag, size):
     check(f'{tag}: ☰ shows the counters again, nothing deleted', 'mission' in await seen(pg), await seen(pg))
     check(f'{tag}: ☰ shows the Map button the objective names', await pg.evaluate("[...document.querySelectorAll('#hud button')].some(b=>/^Map/.test(b.textContent)&&b.checkVisibility())"))
     await shot(pg, tag + '-controls'); await pg.click('#quiet-menu'); await at(pg, 872, 8)
-    check(f'{tag}: on the street no side counters', await seen(pg) == [], await seen(pg)); check(f'{tag}: at home the objective names the patch', 'glowing patch' in await obj(pg), await obj(pg)); await shot(pg, tag + '-street')
+    check(f'{tag}: on the street no side counters', await seen(pg) == [], await seen(pg)); check(f'{tag}: at home, with the lights on, the objective names the car', 'car' in await obj(pg), await obj(pg)); await shot(pg, tag + '-street')
     await at(pg, 866, 6.6); g = await look_round(pg); check(f'{tag}: no tag prompt at the front door', not any('Tag ·' in x for x in g), g)
     await at(pg, -3, 21.9); await use(pg); check(f'{tag}: in the cab', await pg.evaluate("__t.depths.where()") == 'cab')
     g = set()

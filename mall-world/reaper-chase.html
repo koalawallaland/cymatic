@@ -135,13 +135,13 @@ a{color:var(--pink)}
     <h3 class="chrome">The Night Run</h3>
     <p>KT is on the boulevard in a borrowed car. The W4TCHERS' LOCK cameras read every plate, and something is reading them. Blind the cameras before it gets here.</p>
     <ul>
-      <li><b>Steer:</b> drag anywhere, or ← → / A D.</li>
-      <li><b>Flash</b> your high beams (Space) when a camera's lens is lined up ahead. Six to go.</li>
+      <li><b>Steer:</b> drag anywhere<span class="kb">, or ← → / A D</span>.</li>
+      <li><b>Flash</b> your high beams<span class="kb"> (Space)</span> when a camera's lens is lined up ahead. Six to go.</li>
       <li>Keep out of the red scan pools. Every sighting brings the Reaper sooner.</li>
-      <li>Later: hold <b>Boost</b> (Shift) to keep your lead, and hold <b>Flash</b> at the end.</li>
+      <li>Later: hold <b>Boost</b><span class="kb"> (Shift)</span> to keep your lead, and hold <b>Flash</b> at the end.</li>
     </ul>
     <p class="small">Sound on. Headphones help.</p>
-    <div class="row"><button type="button" class="btn main" id="go">Start the chase</button><a class="btn link" href="reaper-drive.html">Play the short lofi drive</a></div>
+    <div class="row"><button type="button" class="btn main" id="go">Start the chase</button><a class="btn link" id="lofiLink" href="reaper-drive.html">Play the short lofi drive</a></div>
   </div></div>
   <div class="card" id="end" hidden><div class="in glass">
     <p class="kick px" id="endK"></p>
@@ -163,7 +163,7 @@ a{color:var(--pink)}
 
 <script type="module">
 import * as T from 'three';
-import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=1';
+import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=2';
 import { makeReaperAngel } from './reaper-angel.js?v=1';
 const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search),TEST=Q.has('test')||Q.has('film'),FILM=Q.has('film');let G=0,filmDt=1/30;
@@ -547,7 +547,7 @@ function win(){S.mode='won';S.won=true;M.on=false;
   try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';pr.reaperFreed=true;pr.reaperAlly=true;localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
   const trail = chapterHandoff('drive', 'trail', 'unreal/mushroom-trail/'),next=['Follow the glow into Mushroom Trail','main',trail];
   const car=S.hearts===3?'Not a scratch on the car.':S.hearts===2?'One dent the neighbour will notice.':'The neighbour is going to have questions.';
-  end('Chapter I · the drive · cleared','The Reaper remembers',`It was one of the Wakeful. The W4TCHERS rewrote it to hunt, and your light wrote it back. Now it’s waiting for you.`,
+  end('Chapter I · the drive · cleared','The Reaper remembers',`It was one of the Wakeful. The W4TCHERS rewrote it to hunt, and your light wrote it back. Now it’s waiting for you.${inChapter('drive')||inChapter('trail')?' Recruit it, then follow the glow to the Mushroom Trail.':''}`,
     [['Recruit the Reaper','main',()=>{S.recruitT=.001;SFX.win();buzz(60);
       end('New on your team','The Reaper is with you',`It folds in over the car. Out in Mall World it will fly beside you. Send it at a W4TCHERS camera and the camera goes blind. It keeps looking at the mall: there’s another one locked in there. ${car}`,[next,['Chase again','',()=>{closeCard();startAct(1)}],['Mall World','','./']])}]])}
 
@@ -721,6 +721,8 @@ function updateButtons(){let label,c,ready=false,aim=false,off=false;
   beamB.style.setProperty('--c',clamp(c,0,1).toFixed(3));beamB.classList.toggle('ready',ready);beamB.classList.toggle('aim',aim&&S.mode==='play');beamB.classList.toggle('off',off&&S.mode==='play'&&!ready);$('#beamT').textContent=label;
   boostB.style.setProperty('--c',S.fuel.toFixed(3));boostB.classList.toggle('ready',S.fuel>.05);boostB.querySelector('span').textContent=S.boost?'BOOST':S.fuel>.05?'Boost':'Empty'}
 if(FILM)window.__step=ms=>{filmDt=ms/1000;frame(0)};else requestAnimationFrame(frame);
+if (MOBILE) document.querySelectorAll('.kb').forEach(e=>e.remove());
+if (inChapter('drive')) $('#lofiLink')?.remove();
 if (inChapter('trail')) {
   const a = Object.assign(document.createElement('a'), {href: chapterURL('trail'), className: 'btn main', textContent: 'Resume Chapter I · Mushroom Trail'});
   $('#go').before(a);

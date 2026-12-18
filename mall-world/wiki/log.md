@@ -195,3 +195,5 @@ Ingested docs/decisions.md, progress.md, issues.md and STATUS: KT's off-grid con
 
 ## [2026-12-18] ingest | The Balcony, built out
 Ingested docs/decisions.md, progress.md and issues.md: buzzing, the box with no label, later asks, the planner. Updated systems/balcony.md.
+## [2026-12-18] ingest | Chapter I has one ending
+Ingested docs/progress.md and issues.md: the route ends at the payphone; atrium objective names its elevator; open gaps (drones hidden in the quiet view). Updated world/story.md.
