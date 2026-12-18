@@ -30,7 +30,7 @@ export function mountCondoEco({world, morning, storage}) {
   const make = (color, light = false) => new T.MeshStandardMaterial({color, roughness:.68, ...(light ? {emissive:color,emissiveIntensity:.6} : {})});
   const shell=make('#dcd9ed'), dark=make('#2d384a'), glass=make('#4daaaa',true), soil=make('#514338'), leaf=make('#74c083'), lime=make('#aada83',true);
   const box=(x,y,z,w,h,d,m,solid=false)=>world.box(x,y,z,w,h,d,m,solid);
-  const at={solar:[864.45,1.62],water:[867.1,-2.28],garden:[864.48,-2.68]};
+  const at={solar:[864.45,.40],water:[867.1,-2.28],garden:[864.48,-2.68]};
   const fallback=ecoStart();
   let state=fallback;
   try {
@@ -42,13 +42,13 @@ export function mountCondoEco({world, morning, storage}) {
   } catch {}
   // The collector sits just beyond the west glass, on a small exterior platform;
   // its battery is accessible from indoors without crossing the window collider.
-  box(862.25,.76,1.6,1.17,.12,1.56,dark);
-  const panel=box(862.23,1.00,1.6,1.03,.055,1.37,dark);panel.rotation.z=-.34;
+  box(862.25,.76,.4,1.17,.12,1.56,dark);
+  const panel=box(862.23,1.00,.4,1.03,.055,1.37,dark);panel.rotation.z=-.34;
   for(let i=0;i<5;i++) for(let j=0;j<3;j++){
-    const cell=box(861.88+i*.17,1.155-i*.06,1.17+j*.42,.135,.02,.35,glass);cell.rotation.z=-.34;
+    const cell=box(861.88+i*.17,1.155-i*.06,-.03+j*.42,.135,.02,.35,glass);cell.rotation.z=-.34;
   }
-  box(863.50,.25,1.62,.54,.50,.63,dark,true);
-  const bars=Array.from({length:CAP},(_,i)=>box(863.79,.35,1.42+.13*i,.02,.074,.075,lime));
+  box(863.50,.25,.40,.54,.50,.63,dark,true);
+  const bars=Array.from({length:CAP},(_,i)=>box(863.79,.35,.20+.13*i,.02,.074,.075,lime));
   box(867.1,.38,-3.49,.68,.76,.63,shell,true);
   box(867.1,.47,-3.163,.45,.32,.03,dark);
   const tank=box(867.1,.46,-3.142,.32,.06,.014,glass);
