@@ -20,7 +20,7 @@ function resize(){
   if(!renderer||!camera)return;
   const el=$('avatarWrap'),bounds=el.getBoundingClientRect(),w=Math.max(1,Math.round(bounds.width)),h=Math.max(1,Math.round(bounds.height));
   // Explicit CSS size and viewport in physical pixels. Avoid intrinsic canvas size widening the mobile grid.
-  if(w!==rendererWidth||h!==rendererHeight){rendererWidth=w;rendererHeight=h;renderer.setPixelRatio(isIOS?1:Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  if(w!==rendererWidth||h!==rendererHeight){rendererWidth=w;rendererHeight=h;renderer.setPixelRatio(Math.min(devicePixelRatio||1,isIOS?(stage.classList.contains('playing')?3:2):1.5));renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
   frameRig();
 }
 function frameRig(){if(!camera||!rig)return;
@@ -281,7 +281,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&capturing
 // ---- Talk to KT (Haru voice, via KT's bridge). Loaded on demand.
 let voice=null,talk=null,haruURL='';
 const captionEl=$('caption');let captionTimer=0;
-function showCaption(t){captionEl.hidden=false;captionEl.textContent=(captionEl.dataset.live==='1'?captionEl.textContent:'')+t;captionEl.dataset.live='1';if(captionEl.textContent.length>160)captionEl.textContent='…'+captionEl.textContent.slice(-150);clearTimeout(captionTimer);captionTimer=setTimeout(()=>{captionEl.dataset.live='';captionEl.hidden=true;captionEl.textContent=''},3500)}
+// Always ends on her newest words: whole words drop off the front until it fits the box.
+let captionWords='';
+function showCaption(t){captionEl.hidden=false;captionWords=((captionEl.dataset.live==='1'?captionWords:'')+t).slice(-400);captionEl.dataset.live='1';
+  const w=captionWords.trim().split(/\s+/);captionEl.textContent=w.join(' ');let cut=false;
+  while(w.length>1&&captionEl.scrollHeight>captionEl.clientHeight+1){w.shift();cut=true;captionEl.textContent='… '+w.join(' ')}
+  if(cut)captionWords=w.join(' ')+(/\s$/.test(captionWords)?' ':'');
+  clearTimeout(captionTimer);captionTimer=setTimeout(()=>{captionEl.dataset.live='';captionEl.hidden=true;captionEl.textContent=''},3500)}
 import('./learn.js?v=learn2').then(({createLearn})=>createLearn($('learnView'),{onCorrect:()=>doReact('hop'),onComplete:()=>doReact('twirl')})).catch(e=>console.warn('lessons unavailable',e));
 let oracle=null;
 async function getOracle(){if(!oracle){const {createOracle}=await import('./oracle.js?v=oracle1');oracle=createOracle($('oracleView'),{onDraw:k=>doReact(k==='tarot'?'twirl':'hop')})}return oracle}
@@ -294,6 +300,7 @@ function talkUI(s,m){
   const on=s==='live'||s==='connecting';$('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;
   const msg={connecting:'Connecting to KT…',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
   if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
+  $('stageStart').hidden=on||capturing;
   if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('ON STAGE');
 }
 async function checkHaru(){
@@ -324,6 +331,12 @@ function watchButtons(busy){
   if(watching)return;
   $('watchNote').textContent=up?'KT tries Mall World on her stage and tells you what she thinks. She hears the game described, and an autopilot does the fast parts. About 2 to 5 minutes.'+(need?' Tick the recording box above first. Your microphone stays off.':' Your microphone stays off.'):'KT\'s voice is offline, so she plays quietly: the autopilot runs the game and she reacts without talking. Nothing is recorded.';
 }
+// The scenes are laid out for a whole screen, so the frame is drawn bigger and shrunk to fit: the watcher sees all of it.
+const ROOM={trail:[400,430],angel:[430,640],night:[460,470]};
+function sizePlay(){const f=$('play');if(!watching){f.style.cssText='';return}
+  const phone=matchMedia('(max-width:780px)').matches,w=stage.clientWidth-(phone?0:250),h=stage.clientHeight-(phone?150:0),[rw,rh]=ROOM[watching.id],s=Math.min(2.4,Math.max(1,rw/w,rh/h));
+  f.style.cssText=`width:${w*s}px;height:${h*s}px;transform-origin:0 0;transform:scale(${1/s})`}
+new ResizeObserver(sizePlay).observe(stage);
 const MOODS={soft:{},happy:{smile:.8,mouthL:.8,mouthR:.8},wink:{blinkL:.99,smile:.6,mouthL:.6,mouthR:.6},wow:{brow:1,browL:1,browR:1,jaw:.35,pucker:.3},shy:{smile:.4,mouthL:.4,mouthR:.4,pitch:-.14,roll:.1},laugh:{smile:1,mouthL:1,mouthR:1,jaw:.3,brow:.4,browL:.4,browR:.4},sad:{brow:-.5,browL:-.5,browR:-.5,pitch:-.12},pout:{pucker:.6,brow:-.6,browL:-.6,browR:-.6}};
 function watchPose(t){
   // She watches the game (beside her on a computer, above her on a phone) and turns to you when she talks.
@@ -337,9 +350,9 @@ async function watchKT(id){
   const up=!!$('talkStart').dataset.up;if(up&&!$('talkConsent').checked)return;
   const run=watching={id};let url='',v=null;
   talkReady();$('watchStop').hidden=$('playStop').hidden=false;setStatus('watchStatus','Setting up the game…');
-  const frame=$('play');frame.hidden=false;stage.classList.add('playing');resize();displayState('PLAYING',true);
+  const frame=$('play');frame.hidden=false;stage.classList.add('playing');resize();sizePlay();displayState('PLAYING',true);
   stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-  const end=(msg,bad)=>{if(watching!==run)return;watching=null;frame.hidden=true;frame.src='about:blank';stage.classList.remove('playing');resize();
+  const end=(msg,bad)=>{if(watching!==run)return;watching=null;sizePlay();frame.hidden=true;frame.src='about:blank';stage.classList.remove('playing');resize();
     $('watchStop').hidden=$('playStop').hidden=true;playMood={face:'soft',until:0};captionEl.hidden=true;captionEl.textContent='';captionEl.dataset.live='';displayState('ON STAGE');setStatus('watchStatus',msg,bad);talkReady()};
   run.end=end;
   try{
