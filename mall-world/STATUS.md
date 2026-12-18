@@ -31,7 +31,7 @@ Background that replaces reading old chats: `CONTEXT.md` in this folder. Full wr
 - Quest log restyle in `dream-morning-experience.js` (`?v=polish3`).
 
 ## Release gate item 6, polish · 2026-12-16 (Claude, KT's go-ahead)
-- Subtitles, shortcut letters, camera, neon, title cards, morning objective, payphone, glowing patch and duvet. The duvet is now a night-blooming flower print with crescents (`bedding` in `dream-condo.js`), replacing the round-petalled print below.
+- Subtitles, shortcut letters, camera, neon, title cards, morning objective, payphone, glowing patch and duvet. The duvet is now a night-blooming flower print with crescents (`bedding` in `dream-condo.js`), replacing the round-petalled print below. (Undone 18 Dec at KT's word: the round-petalled print is back.)
 - Test: `tests/polish.py`. Details in `CHAPTER-ONE.md` and `docs/progress.md`.
 
 ## Release gate items 3, 4 and 5 · 2026-12-16 (Claude, KT's go-ahead)
