@@ -72,6 +72,8 @@ export const chapterOne = ({ phase, quiet, next, room = '', preview = false, awa
 const quietPath = () => document.body.classList.contains('mw-quiet');
 // Where the player is on the Chapter I car route; read straight from its save so this module needs no import of the route page.
 const routeBeat = () => { try { const v = JSON.parse(localStorage.getItem('mw-chapter-demo-v1')); return v?.v === 1 ? (v.beat === 'complete' ? 'complete' : 'going') : 'none'; } catch { return 'none'; } };
+// The lobby and the roof are their own scenes far off in the world, but they are KT's building: she is home already.
+export const sameBuilding = p => (Math.abs(p.x - 1300) < 6 && Math.abs(p.z - 40) < 8) || (Math.abs(p.x - 1460) < 11 && Math.abs(p.z - 320) < 13);
 export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null, drones = null }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
@@ -127,7 +129,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'The lights are holding. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
       arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
-      far: !!player && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile,
+      far: !!player && !sameBuilding(player.pos) && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile,
       route: routeBeat(), drones: drones?.(), atrium: !!player && Math.hypot(player.pos.x + 3, player.pos.z - 23.3) < 32 });
     if (descent != null) return descent;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
