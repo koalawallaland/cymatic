@@ -54,4 +54,5 @@ export function draw(s, dt, { held = false, push = 0 } = {}) {
 export const step = (s, dt, hand) => s.stage === 'draw' ? draw(s, dt, hand) : board(s, dt, hand);
 // For the cyberdeck's `log`: what the notebook can prove you did, read from the save without loading this page.
 export function logLines(store = globalThis.localStorage) { const s = load(store), n = s.pages.length; if (!n) return [];
-  return [`You sat with the Edelweiss circle ${n === 1 ? 'once' : n === 2 ? 'twice' : 'three times'}.`, ...(s.done ? ['Your notebook reads: Listen. Draw. Keep.'] : [])]; }
+  let views = 0; try { const v = JSON.parse(store?.getItem('mw-edelweiss-views')); views = Array.isArray(v) ? v.length : 0; } catch { views = 0; }
+  return [`You sat with the Edelweiss circle ${n === 1 ? 'once' : n === 2 ? 'twice' : 'three times'}.`, ...(s.done ? ['Your notebook reads: Listen. Draw. Keep.'] : []), ...(views ? [`Remote viewing sessions logged: ${views}.`] : [])]; }

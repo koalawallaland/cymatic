@@ -3,7 +3,7 @@
 // deck cannot be trusted past a point. Restoring her is a verb you perform on it (verify, anchor, tune), not a stat that refills.
 // Reality integrity is computed from the shared state (Insanity stays owned by dream-loop; nothing here writes it).
 // All wording is [ph] for Astra. REAL / STORY labels are kept: what the instruments really measure is marked REAL.
-import { logLines as councilLines } from '../edelweiss-game.js?v=1';
+import { logLines as councilLines } from '../edelweiss-game.js?v=2';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const CHANNELS = [['SIGHT', 'what you see'], ['SOUND', 'what you hear'], ['TIME', 'what the clock says'], ['PLACE', 'where the map says you are'], ['SELF', 'what your body reports']];
 const GLYPHS = '░▒▓█▚▞#%?';
