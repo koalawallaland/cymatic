@@ -237,3 +237,6 @@ Scanned Poly Haven surfaces and props and the USGS aerial in the Receiving Level
 
 ## [2026-12-19] ingest | docs/progress.md, docs/issues.md
 KT Live only (not Mall World): the talk page caps its drawing so Haru stops stuttering. No wiki pages touched.
+
+## [2026-12-19] build | The Backrooms
+Noclip from any real place into endless procedural rooms (three levels, receipts, the Watcher, exits to real places). See [backrooms](systems/backrooms.md).

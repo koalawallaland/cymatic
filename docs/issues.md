@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-19 · Backrooms: checked headless only; the hum and the Watcher's drone are synthesized and unheard on real speakers. Noclip has no tutorial beyond the "The wall feels thin" line, so players may never find it without the destination picker. The Watcher passes through walls by design.
 - 2026-12-19 · KT Live: Haru has only ~10 ms of slack per 80 ms frame on the Mac mini. Anything else busy on its GPU (a Mall World tab, Unreal, a stuck app renderer) can still make KT stutter. The 60/30 fps cap was checked headless with a simulated 480 Hz clock, not yet on the real monitor.
 - 2026-12-19 · Astra's card text, SEER motto and district transmissions (#372) are proposals waiting for KT; not wired into the game yet.
 - 2026-12-19 · Real places and the refined Receiving Level: checked headless only (software rendering). Unchecked on KT's iPhone: frame rate with the props and districts of 4,500 buildings, and memory. Buildings are plain extrusions with a shared window pattern (no roofs' detail, no landmarks modelled). Mission Beach and downtown San Diego have no aerial (the USGS tiles came back empty). Some scanned props were cut down hard to fit a phone and look rough up close.

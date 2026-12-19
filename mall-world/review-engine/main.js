@@ -54,7 +54,7 @@ import {mountChapterWorld} from '../chapter-demo.js?v=3';
 import {mountFountain} from './dream-fountain.js?v=1';
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
-import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=1';
+import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=2';
 const $=id=>document.getElementById(id);let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'default'})}catch(e){$('introText').textContent='This browser could not start 3D graphics. Try opening in Safari with WebGL available.';$('enter').disabled=true;throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMappingExposure=1.25;$('view').append(renderer.domElement);
@@ -89,7 +89,7 @@ for(const [key,[label,x,z]] of Object.entries(destinations)){
   $('destination').add(new Option(label,key));
 }
 // Real places: the Receiving Level and the OpenStreetMap districts are their own pages; picking one goes there.
-for(const [region,ids] of Object.entries(REAL_REGIONS))for(const id of ids)$('destination').add(new Option(`Real · ${region} · ${REAL_NAMES[id]}`,'page:'+realUrl(id)));
+for(const [region,ids] of Object.entries(REAL_REGIONS))for(const id of ids)$('destination').add(new Option(region==='Elsewhere'?`Elsewhere · ${REAL_NAMES[id]}`:`Real · ${region} · ${REAL_NAMES[id]}`,'page:'+realUrl(id)));
 const dreamMap=buildDreamMap(scene,world);
 const coast=mountCoast({scene,world,player,camera,mobile,renderer});
 const catalina=mountCatalina({scene,world,player,mobile});

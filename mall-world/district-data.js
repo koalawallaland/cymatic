@@ -11,6 +11,7 @@ export const REGIONS = {
   'Osaka': ['osaka-namba', 'osaka-umeda'],
   'Nagasaki': ['nagasaki-central', 'nagasaki-peace'],
   'Taiwan': ['ximending', 'taipei-101', 'jiufen'],
+  'Elsewhere': ['backrooms'],
 };
 // Short notes shown on the district card. Facts only; the game's story stays out of them.
 export const NOTES = {
@@ -38,12 +39,13 @@ export const NOTES = {
   'ximending': 'Taipei\'s pedestrian shopping district and the Red House.',
   'taipei-101': 'Xinyi district around Taipei 101.',
   'jiufen': 'A hillside former gold-mining town of stairs and lanterns.',
+  'backrooms': 'Not a real place: Mall World\'s take on an internet legend. Push into a wall anywhere long enough and you fall through.',
 };
 export const NAMES = { 'hillsdale': 'Hillsdale (Receiving Level)', 'beverly-hills': 'Beverly Hills', 'helendale': 'Helendale', 'george-afb': 'George AFB', 'edwards-afb': 'Edwards AFB',
   'plant-42': 'Plant 42', 'san-diego-downtown': 'Downtown San Diego', 'mission-beach': 'Mission Beach', 'poway': 'Poway', 'chula-vista': 'Chula Vista', 'sweetwater': 'Sweetwater',
   'camp-pendleton': 'Camp Pendleton', 'shibuya': 'Shibuya', 'harajuku': 'Harajuku', 'shimokitazawa': 'Shimokitazawa', 'akihabara': 'Akihabara', 'roppongi-hills': 'Roppongi Hills',
-  'osaka-namba': 'Namba', 'osaka-umeda': 'Umeda', 'nagasaki-central': 'Nagasaki', 'nagasaki-peace': 'Nagasaki Peace Park', 'ximending': 'Ximending', 'taipei-101': 'Taipei 101', 'jiufen': 'Jiufen' };
-export const PAGE = { hillsdale: 'hillsdale.html' }; // places with their own hand-built level
+  'backrooms': 'The Backrooms', 'osaka-namba': 'Namba', 'osaka-umeda': 'Umeda', 'nagasaki-central': 'Nagasaki', 'nagasaki-peace': 'Nagasaki Peace Park', 'ximending': 'Ximending', 'taipei-101': 'Taipei 101', 'jiufen': 'Jiufen' };
+export const PAGE = { hillsdale: 'hillsdale.html', backrooms: 'backrooms.html' }; // places with their own hand-built level
 
 export function regionOf(id) { for (const [r, ids] of Object.entries(REGIONS)) if (ids.includes(id)) return r; return ''; }
 export function allIds() { return Object.values(REGIONS).flat(); }
