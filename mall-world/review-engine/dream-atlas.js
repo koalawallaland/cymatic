@@ -10,6 +10,11 @@ MODES.sort((a, b) => (a[0] ** 2 + a[1] ** 2) - (b[0] ** 2 + b[1] ** 2));
 for (let i = MODES.length - 1; i > 0; i--) if (MODES[i][0] ** 2 + MODES[i][1] ** 2 === MODES[i - 1][0] ** 2 + MODES[i - 1][1] ** 2) MODES.splice(i, 1);
 // Places added later take the next modes up, appended so that no existing place changes pitch.
 { const used = new Set(MODES.map(([m, n]) => m * m + n * n)); for (let n = 9; n <= 11; n++) for (let m = 1; m < n; m++) if (!used.has(m * m + n * n)) { used.add(m * m + n * n); MODES.push([m, n]); } }
+// More places than modes (the 23 real districts, 19 Dec, took the menu to 52) grows the table the same way, a row
+// of n at a time, so the map never runs out of pitches and no existing place changes pitch.
+let nextN = 12;
+const grow = () => { const used = new Set(MODES.map(([m, n]) => m * m + n * n)); for (let m = 1; m < nextN; m++) if (!used.has(m * m + nextN * nextN)) { used.add(m * m + nextN * nextN); MODES.push([m, nextN]); } nextN++; };
+export const modeAt = i => { while (MODES.length <= i) grow(); return MODES[i]; };
 // Every place rings at a whole multiple of the Schumann fundamental (7.83 Hz). Plate modes rise with m² + n²;
 // the lowest one lands on the 14th multiple, 110 Hz.
 export const FIELD_HZ = 7.83;
@@ -18,7 +23,7 @@ const hzOf = mode => Math.round(FIELD_HZ * multipleOf(mode));
 const figure = (m, n, x, y) => Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);
 
 export function mountAtlas({ places, travel, room, pause, enter, getAmount = () => 0 }) {
-  const stations = places.map(([key, label], i) => ({ key, label, mode: MODES[i % MODES.length], hz: hzOf(MODES[i % MODES.length]) }));
+  const stations = places.map(([key, label], i) => ({ key, label, mode: modeAt(i), hz: hzOf(modeAt(i)) }));
   const LO = 100, HI = Math.max(...stations.map(s => s.hz)) + 60;
 
   const dlg = document.createElement('dialog');
@@ -72,7 +77,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
   let hz = stations[0].hz, near = stations[0], q = 0, held = 0, raf = 0, last = 0, audio = null, osc = null, osc2 = null, gain = null, opened = false;
 
   // A place that isn't there. It only shows up when Insanity is high, and it never takes you anywhere.
-  const phantom = { key: null, label: '— — —', mode: MODES[stations.length + 2], hz: hzOf(MODES[stations.length + 2]), phantom: true };
+  const phantom = { key: null, label: '— — —', mode: modeAt(stations.length + 2), hz: hzOf(modeAt(stations.length + 2)), phantom: true };
   { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 36; const g = c.getContext('2d'), [m, n] = phantom.mode; g.fillStyle = '#c9a0d8';
     for (let y = 0; y < 36; y++) for (let x = 0; x < 36; x++) if (Math.abs(figure(m, n, x / 35, y / 35)) < .11) g.fillRect(x, y, 1, 1);
     const t = document.createElement('span'); t.innerHTML = `${phantom.label}<b>${phantom.hz} HZ</b>`; b.append(c, t); b.hidden = true; b.onclick = () => setHz(phantom.hz); phantom.button = b; $('#atlas-grid').append(b); }
