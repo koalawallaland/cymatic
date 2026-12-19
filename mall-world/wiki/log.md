@@ -222,3 +222,6 @@ Ingested docs/progress.md: floor mandala, rosette windows, table mandala, solids
 
 ## [2026-12-18] ingest | the lower floor's wings
 Ingested STATUS and docs: `world/places.md`, `questions.md`.
+
+## [2026-12-19] ingest | The Receiving Level
+Ingested docs/progress.md, decisions.md and issues.md: the CIA STARGATE Hillsdale target built as a level (OSM exterior, the drive, the mall). New page systems/receiving-level.md; places.md updated.

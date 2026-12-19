@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="The Receiving Level in Mall World: the real underground shipping and receiving drive under Hillsdale Shopping Center, San Mateo, a target in the CIA's STARGATE remote-viewing files. Drive down, perceive it, find the mall above."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="The Receiving Level · Mall World"><meta property="og:description" content="A real CIA remote-viewing target: the loading docks under a mall. Drive down. Look. Go up."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/hillsdale.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05070d">
+<title>The Receiving Level · Mall World</title>
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
+<style>
+/* The Receiving Level. The whole screen is the game; one line at the top always says what to do next. */
+:root{color-scheme:dark;--bg:#05070d;--ink:#f3f1ea;--dim:#a9b1bd;--mint:#7dffb0;--amber:#ffc56b;--yellow:#d6ad1a;--glass:#0b0f17d9;--s:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Inter Tight",system-ui,sans-serif}
+h1,h2{font:400 26px/1.15 Michroma,system-ui,sans-serif;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}a{color:var(--mint)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#view{position:fixed;inset:0}#view canvas{display:block;width:100%!important;height:100%!important}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+button,.btn{font:700 17px/1.15 "Inter Tight",system-ui,sans-serif;color:var(--ink);background:#172030;border:1px solid #4a5a75;border-radius:12px;min-height:52px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:active{transform:translateY(1px)}.go{background:var(--yellow);border-color:var(--yellow);color:#111}
+.top{position:fixed;inset:0 0 auto;display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:start;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}.top>*{pointer-events:auto}
+.ico{min-height:48px;width:48px;padding:0;border-radius:50%;background:var(--glass)}
+.goalbox{justify-self:center;text-align:center;background:var(--glass);border-radius:14px;padding:8px 16px 9px;display:grid;gap:6px;justify-items:center;max-width:560px}
+#goal{font-size:15px;font-weight:700;line-height:1.25}#coords{font:400 11px/1 Michroma,system-ui,sans-serif;letter-spacing:.06em;color:var(--dim)}
+#dots{display:flex;gap:6px}#dots i{width:22px;height:6px;border-radius:3px;background:#ffffff26}#dots i.on{background:var(--mint)}
+#ring{position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--mint) calc(var(--p,0)*360deg),#ffffff14 0);-webkit-mask:radial-gradient(circle,transparent 18px,#000 19px);mask:radial-gradient(circle,transparent 18px,#000 19px);opacity:0;transition:opacity .2s}#ring.on{opacity:1}
+#dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none}
+#say{position:fixed;left:0;right:0;top:calc(110px + env(safe-area-inset-top));text-align:center;font-size:18px;font-weight:700;text-shadow:0 2px 12px #000;pointer-events:none;padding:0 20px}
+#imp{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0}
+#imp b{display:block;font:400 34px/1 Michroma,system-ui,sans-serif;letter-spacing:.12em;color:var(--mint);text-shadow:0 0 24px #7dffb099}#imp p{margin-top:10px;color:#e8f6ee;text-shadow:0 2px 10px #000}
+#imp.show{animation:imp 3.4s ease forwards}@keyframes imp{0%{opacity:0;filter:blur(8px)}12%{opacity:1;filter:blur(0)}75%{opacity:1}100%{opacity:0}}
+.bottom{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:10px;padding:0 12px calc(16px + var(--s));pointer-events:none}.bottom>*{pointer-events:auto}
+#use{min-width:200px;background:var(--mint);border-color:var(--mint);color:#062014}
+#pad{position:fixed;left:18px;bottom:calc(24px + var(--s));width:132px;height:132px;border-radius:50%;background:#ffffff10;border:1px solid #ffffff30;touch-action:none;display:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#ffffff40}
+#touchlook{position:fixed;inset:0 0 0 45%;touch-action:none;display:none}
+.mob #pad,.mob #touchlook{display:block}.mob .bottom{justify-content:flex-end;padding-right:16px}
+.drivekeys{display:none}.mob.driving .drivekeys{display:flex;gap:10px}
+.drivekeys button{min-width:72px}
+#attr{position:fixed;right:10px;bottom:4px;font-size:10px;color:#ffffff70;pointer-events:none;text-align:right}
+.card{position:fixed;inset:0;display:grid;place-items:center;background:#03050acc;padding:20px;overflow:auto}.card>div{max-width:620px;background:#0c111b;border:1px solid #2d3a52;border-radius:18px;padding:24px;display:grid;gap:14px}
+.card .row{display:flex;flex-wrap:wrap;gap:10px}.card .row>*{flex:1 1 160px}
+.kbd{color:var(--dim);font-size:14px}
+#fbGot{list-style:none;padding:0;margin:0;display:grid;gap:6px}#fbGot li{opacity:.45}#fbGot li.hit{opacity:1}#fbGot b{color:var(--mint);font:400 13px Michroma,system-ui,sans-serif;letter-spacing:.08em;margin-right:6px}
+.real p+p{margin-top:2px}.tag{font:700 12px/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.08em;color:#111;background:var(--yellow);border-radius:4px;padding:3px 6px;margin-right:6px}.tag.s{background:#b98cff}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<div id="view" aria-label="The Receiving Level, a 3D game"></div>
+<div id="touchlook" aria-hidden="true"></div>
+<div id="fade"></div>
+<p id="loading">Pulling up the lot…</p>
+
+<div id="hud" hidden>
+  <div class="top"><button class="ico" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="goalbox"><b id="goal"></b><div id="dots" aria-label="Impressions"></div><span id="coords"></span></div><span></span></div>
+  <div id="dot"></div><div id="ring"></div><p id="say" aria-live="polite"></p>
+  <div id="imp"><b></b><p></p></div>
+  <div id="pad" aria-label="Move"><div id="knob"></div></div>
+  <div class="bottom"><div class="drivekeys"><button data-hold="KeyS">Brake</button><button id="horn">Horn</button><button data-hold="KeyW" class="go">Gas</button></div><button id="carBtn" hidden>Car</button><button id="use" hidden>Use</button></div>
+  <p id="attr"></p>
+</div>
+
+<section class="card" id="title" hidden><div>
+  <h1>The Receiving Level</h1>
+  <p>Hillsdale Shopping Center, San Mateo. After closing. Somewhere in this lot a ramp goes down to a long drive lined on both sides with lighted loading docks.</p>
+  <p class="kbd">Walk with <b>WASD</b> or the stick, look with the mouse or by dragging, <b>E</b> to use, <b>F</b> for the car, <b>Shift</b> to run. In the car: <b>H</b> horn, <b>L</b> lights.</p>
+  <div class="row"><button class="go" id="start">Start</button><button id="realBtn">What's real</button></div>
+</div></section>
+
+<section class="card" id="menu" hidden><div>
+  <h2>Paused</h2>
+  <div class="row"><button class="go" id="resume">Resume</button><a class="btn" href="index.html">Mall World</a></div>
+  <div class="row"><button id="restart">Start over</button><a class="btn" href="edelweiss.html">The Council Room</a></div>
+</div></section>
+
+<section class="card" id="feedback" hidden><div>
+  <h2>Feedback</h2>
+  <p>The directory shows where you are. In the program, a viewer was taken to the real site afterwards and shown it. This was the site: <b>the underground shipping and receiving area of Hillsdale Shopping Center</b>, entered from a parking lot, a long drive lined on both sides with lighted loading docks.</p>
+  <ul id="fbGot"></ul><p id="fbLoops" class="kbd"></p>
+  <div class="row"><button class="go" id="fbStay">Keep walking</button><button id="fbReal">What's real</button></div>
+</div></section>
+
+<section class="card real" id="real" hidden><div>
+  <h2>What's real</h2>
+  <p><span class="tag">REAL</span>A remote-viewing target sheet in the CIA's STARGATE collection, <a href="https://www.cia.gov/readingroom/document/cia-rdp96-00789r000500020001-4" target="_blank" rel="noopener">CIA-RDP96-00789R000500020001-4</a>, gives driving directions to Hillsdale and describes the target: an underground shipping and receiving area under Hillsdale Shopping Mall, entered and exited from a parking lot, a long drive lined on both sides with lighted loading docks. The game's seven impressions come from that sheet's description.</p>
+  <p><span class="tag">REAL</span>STARGATE was the US government's remote-viewing research program, run from the 1970s at SRI International in Menlo Park and later by US intelligence until 1995. A 1995 review for the CIA (Utts and Hyman) disagreed about the statistics, and the program was closed as not useful for intelligence.</p>
+  <p><span class="tag">REAL</span>The streets, parking lots and building footprints are from OpenStreetMap, at their real positions. The ramp's exact spot and the drive's layout are not public; both are placed by the directions on the sheet.</p>
+  <p><span class="tag s">STORY</span>The drive loops until you have perceived it, the dock numbers keep counting, and the mall upstairs is an invented one after closing. Store names are invented. Nothing here shows that remote viewing works.</p>
+  <div class="row"><button class="go" id="realClose">Back</button></div>
+</div></section>
+<noscript><p style="padding:20px">This level needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
+</main>
+<script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
+<script src="../kwl-assets/research-session.js?v=3"></script>
+<script type="module" src="hillsdale.js?v=1"></script>
+<script type="module" src="spore-root.js?scene=hillsdale&amp;into=%23menu%20%3E%20div&amp;v=cr3"></script>
+</body></html>
