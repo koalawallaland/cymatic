@@ -1,7 +1,7 @@
 // The Receiving Level's world: the real streets and buildings around Hillsdale Shopping Center (OpenStreetMap), the truck
 // ramp in the south lot, the long drive under the mall lined with lighted loading docks, and the mall itself after closing.
 // Static geometry is merged by material so a phone can draw it. Collision is 2D: circles against wall segments.
-import { makeTex, label } from './hillsdale-tex.js?v=1';
+import { makeTex, label } from './hillsdale-tex.js?v=2';
 import { parse, heightOf, ATTRIBUTION } from './hillsdale-osm.js?v=1';
 import { DRIVE } from './hillsdale-game.js?v=1';
 
@@ -438,6 +438,7 @@ function buildMall(T, W, merge, mobile) {
   const fronts = []; let n = 0;
   for (const lvl of [0, 1]) for (const s of [-1, 1]) for (let z = 2; z < L - 2; z += 10) {
     const inCourt = z + 10 > c0 && z < c1; if (inCourt && lvl === 0 && z >= c0 - 2 && z < c1) continue;
+    if (lvl === 0 && s === 1 && z === 112) continue; // the sushi bar's bay (hillsdale-extra.js)
     const fx = inCourt ? s * CH : s * H; const y = lvl ? A.upper : 0, nm = names[n++ % names.length];
     fronts.push({ s, z, lvl, fx, y, nm });
   }
@@ -461,8 +462,11 @@ function buildMall(T, W, merge, mobile) {
   }
   for (const s of [-1, 1]) { kit.add('plaster', uvBox(T, .4, A.upper, 0, 3), 0, 0, 0); }
   // ends of the concourse: the service door we arrive from (z 0) and a closed anchor (z L)
-  kit.add('plaster', uvBox(T, CH * 2, A.roof, .4, 4), 0, A.roof / 2, -.2); kit.add('plaster', uvBox(T, CH * 2, A.roof, .4, 4), 0, A.roof / 2, L + .2);
-  for (const wl of W.mallWalls) { wl.add(-CH, 0, CH, 0, 'end'); wl.add(-CH, L, CH, L, 'end'); }
+  kit.add('plaster', uvBox(T, CH * 2, A.roof, .4, 4), 0, A.roof / 2, -.2);
+  // far end wall, with a doorway (x 9.5..12.5) through to the club
+  kit.add('plaster', uvBox(T, 9.5 + CH, A.roof, .4, 4), (-CH + 9.5) / 2, A.roof / 2, L + .2); kit.add('plaster', uvBox(T, CH - 12.5, A.roof, .4, 4), (12.5 + CH) / 2, A.roof / 2, L + .2); kit.add('plaster', uvBox(T, 3, A.roof - 3.4, .4, 4), 11, 3.4 + (A.roof - 3.4) / 2, L + .2);
+  for (const wl of W.mallWalls) wl.add(-CH, 0, CH, 0, 'end');
+  W.mallWalls[1].add(-CH, L, CH, L, 'end'); W.mallWalls[0].add(-CH, L, 9.5, L, 'end'); W.mallWalls[0].add(12.5, L, CH, L, 'end');
   const svc = new T.Mesh(new T.PlaneGeometry(1.8, 2.4), new T.MeshStandardMaterial({ color: '#59616a', metalness: .6, roughness: .4 })); svc.position.set(-5, 1.2, .02); G.add(svc);
   const svcSign = new T.Mesh(new T.PlaneGeometry(2.4, .4), new T.MeshBasicMaterial({ map: label(T, 'EMPLOYEES ONLY', { w: 768, h: 128, fg: '#ff6262', glow: 18, font: '700 72px "Inter Tight",system-ui,sans-serif' }), transparent: true, toneMapped: false })); svcSign.position.set(-5, 2.75, .03); G.add(svcSign);
   const anchor = new T.Mesh(new T.PlaneGeometry(14, 2.2), new T.MeshBasicMaterial({ map: label(T, 'MERIDIAN · CLOSED', { w: 1536, h: 240, fg: '#f3ead8', glow: 26, font: '300 150px Michroma,system-ui,sans-serif' }), transparent: true, toneMapped: false })); anchor.position.set(0, 7.5, L - .02); anchor.rotation.y = Math.PI; G.add(anchor);

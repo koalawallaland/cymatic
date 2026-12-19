@@ -1,7 +1,8 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=1';
-import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=1';
+import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=1';
+import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=2';
 
 const $ = id => document.getElementById(id);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
@@ -41,6 +42,15 @@ const audio = (() => {
     loop() { tone(110, 2.4, 'sine', .14, 0, .5); tone(116.5, 2.4, 'sine', .1, 0, .5); },
     open() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.6, 'sine', .08, i * .14)); },
     reverse() { tone(1000, .4, 'square', .03); },
+    scratch() { noise(.35, 900, .2, 3); tone(300, .3, 'sawtooth', .05, 0, .4); },
+    club(on, c) { if (!ac) return; if (!on) { this._cb = 0; return; } const now = ac.currentTime, spb = 60 / c.bpm; if (!this._cb || this._cb < now) this._cb = now + .05;
+      while (this._cb < now + .2) { const t = this._cb - now, n = this._cn = ((this._cn || 0) + 1) % 16;
+        if (c.pattern !== 2 || n % 2 === 0) tone(110, .22, 'sine', .32, t, .35);
+        if (n % 2 === 1) noise(.05, 8000, .06, 1);
+        if (n % 4 === 2 && c.pattern !== 0) noise(.18, 1800, .12, 1.4);
+        if (n % 8 === 0) tone([55, 49, 41, 46][(n / 8 | 0) % 4], .5, 'sawtooth', .05, t);
+        this._cb += spb / 2; } },
+    koto(on, dt, now) { if (!ac || !on) return; this._kt = (this._kt || 0) - dt; if (this._kt > 0 && !now) return; this._kt = 1.1 + Math.random() * 1.6; const f = [293.7, 329.6, 392, 440, 523.3, 587.3][Math.random() * 6 | 0]; tone(f, 1.4, 'triangle', .05); tone(f * 2, .6, 'sine', .02, .01); },
   };
 })();
 
@@ -60,7 +70,7 @@ async function boot() {
   $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(mobile ? 72 : 68, innerWidth / innerHeight, .08, 900); cam.rotation.order = 'YXZ';
   W = buildWorld(T, { renderer: R3, mobile, merge: mergeGeometries });
-  scene = W.scene;
+  scene = W.scene; buildClub(T, W); buildSushi(T, W); W.vision = buildVision(T, mergeGeometries);
   // night sky, moon, environment for reflections
   scene.background = new T.Color('#05070d'); scene.fog = new T.FogExp2('#14121a', .0042);
   W.mallScene.background = new T.Color('#06070b'); W.mallScene.fog = new T.FogExp2('#0d0c10', .014);
@@ -98,13 +108,17 @@ async function boot() {
   if (debug) window.__hd = { state: () => st, me, carS, W, G, warp, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, look: (yaw, pitch) => { me.yaw = yaw; me.pitch = pitch; }, use, toggleCar, render,
     place: (lx, lz) => { const [x, z] = toWorld(lx, lz); Object.assign(me, { x, z, y: floorAt(lz), level: lz < 0 ? 'surface' : 'under', inCar: false }); },
     aim: (lx, y, lz) => { const [x, z] = toWorld(lx, lz), dx = x - me.x, dz = z - me.z, dy = y - (me.y + EYE); me.yaw = Math.atan2(-dx, -dz); me.pitch = Math.atan2(dy, Math.hypot(dx, dz)); },
-    looking: () => lookId, keys, near: () => nearby().map(n => n.kind) };
+    looking: () => lookId, keys, near: () => nearby().map(n => n.kind), vision: () => visionOn, playVision };
   let last = performance.now();
-  const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (started && !paused) frame(dt); render(); requestAnimationFrame(loop); };
+  const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (started && !paused && !visionOn) frame(dt); render(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 
+let visionOn = false;
+function playVision() { visionOn = true; W.vision.t = 0; document.exitPointerLock?.(); document.body.classList.add('vision'); $('vision').hidden = false; }
+function endVision() { if (!visionOn) return; visionOn = false; if (!mobile && started) R3.domElement.requestPointerLock?.(); document.body.classList.remove('vision'); $('vision').hidden = true; say(zh ? '盡頭有什麼打開了。' : 'Something opened at the far end.', 3.5); }
 function render() {
+  if (visionOn) { if (W.vision.tick(1 / 60, innerWidth / innerHeight)) endVision(); if (comp) { W.rp.mainScene = W.vision.scene; W.rp.mainCamera = W.vision.cam; comp.render(); W.rp.mainCamera = cam; } else R3.render(W.vision.scene, W.vision.cam); return; }
   const mall = me.level.startsWith('mall');
   if (comp) { W.rp.mainScene = mall ? W.mallScene : scene; comp.render(); } else R3.render(mall ? W.mallScene : scene, cam);
 }
@@ -124,7 +138,7 @@ function frame(dt) {
   // perception (under the mall only)
   if (me.level === 'under' && st.step === 'drive') {
     lookId = whatAmILookingAt(); const ev = G.perceive(st, lookId, dt);
-    for (const e of ev) { if (e.type === 'impression') impression(e); if (e.type === 'open') { setStair(); audio.open(); say(zh ? '盡頭有什麼打開了。' : 'Something opened at the far end.', 3.5); } }
+    for (const e of ev) { if (e.type === 'impression') impression(e); if (e.type === 'open') { setStair(); audio.open(); playVision(); } }
     $('ring').style.setProperty('--p', G.progress(st, lookId)); $('ring').classList.toggle('on', G.progress(st, lookId) > 0);
   } else $('ring').classList.remove('on');
   // the loop
@@ -134,6 +148,11 @@ function frame(dt) {
   for (const d of W.docks) if (d.open !== d.target) { d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * .8); d.door.scale.y = 1 - d.open * .92; d.door.position.y = -6.2 + 1.25 + 1.55 + d.open * 1.43; }
   for (const a of W.anim) if (a.kind === 'esc') a.tex.offset.y = (a.tex.offset.y + dt * .45 * a.dir) % 1;
   if (W.jet) W.jet.scale.y = 1 + Math.sin(st.t * 7) * .04;
+  { const inClub = me.level === 'mall0' && me.z > MALL.len - 6, inSushi = me.level === 'mall0' && me.x > MALL.half - 4 && me.z > SUSHI.z0 - 6 && me.z < SUSHI.z1 + 6;
+    const kick = W.club.tick(st.t, inClub); for (const l of W.mallLights) if (l.userData.club) l.intensity = l.userData.base * (inClub ? .35 + kick * .9 : .6);
+    W.sushi.tick(dt, inSushi); audio.club(inClub, W.club); audio.koto(inSushi, dt);
+    if (inClub && !st.seen.club) { st.seen.club = 1; say(zh ? 'OCULUS。關門後的俱樂部。' : 'OCULUS. The club after closing.', 3); }
+    if (inSushi && !st.seen.sushi) { st.seen.sushi = 1; say(zh ? '夜桜。花瓣在落。' : 'Yozakura. Petals are falling.', 3); } }
   // lights follow the player
   lightT -= dt; if (lightT <= 0) { lightT = .2; assignLights(); }
   for (const l of lights) if (l.userData.flicker) l.intensity = l.userData.base * (Math.random() < .06 ? .2 : 1);
@@ -160,7 +179,7 @@ function walk(dt, f, s, run) {
 
 // Move a body (walker or car) with collision for its level; handles ramp entry and exit.
 function moveBody(b, nx, nz, rad, isCar = false) {
-  if (b === me && me.level.startsWith('mall')) { const p = { x: nx, z: nz }; W.mallWalls[me.level === 'mall1' ? 1 : 0].resolve(p, rad); p.x = Math.max(-MALL.courtHalf + rad, Math.min(MALL.courtHalf - rad, p.x)); p.z = Math.max(rad, Math.min(MALL.len - rad, p.z)); b.x = p.x; b.z = p.z; return; }
+  if (b === me && me.level.startsWith('mall')) { const p = { x: nx, z: nz }; W.mallWalls[me.level === 'mall1' ? 1 : 0].resolve(p, rad); const inClub = p.z > MALL.len, inSushi = p.x > MALL.half && p.z > SUSHI.z0 && p.z < SUSHI.z1; if (inClub) { p.x = Math.max(CLUB.x0 + rad, Math.min(CLUB.x1 - rad, p.x)); p.z = Math.min(CLUB.z1 - rad, p.z); } else if (inSushi) { p.x = Math.min(SUSHI.x1 - rad, p.x); } else { p.x = Math.max(-MALL.courtHalf + rad, Math.min(MALL.courtHalf - rad, p.x)); } p.z = Math.max(rad, p.z); b.x = p.x; b.z = p.z; return; }
   const level = isCar ? carS.level || me.level : me.level;
   if (level === 'surface') {
     const p = { x: nx, z: nz }; W.surface.resolve(p, rad, s => isCar ? false : s[4] === 'car' && false); b.x = p.x; b.z = p.z; b.y = 0;
@@ -245,9 +264,9 @@ const tmpV = []; function assignLights() {
     const d = (x - me.x) ** 2 + (z - me.z) ** 2 + (y - (me.y || 0)) ** 2; cand.push([d, x, y, z, sp.kind]); }
   cand.sort((a, b) => a[0] - b[0]);
   pool.forEach((l, i) => { const c = cand[i]; if (!c) { l.intensity = 0; return; } l.position.set(c[1], c[2], c[3]);
-    const k = c[4]; l.color.set(k === 'sodium' ? '#ffb15e' : k === 'dock' ? '#ffcc85' : k === 'tube' ? '#e6eeff' : k === 'fountain' ? '#7fd6ff' : k === 'court' ? '#b9c4ff' : '#fff0d8');
-    l.intensity = k === 'sodium' ? 520 : k === 'dock' ? 14 : k === 'tube' ? 22 : k === 'fountain' ? 30 : k === 'court' ? 90 : 110; l.distance = k === 'sodium' ? 46 : k === 'court' || k === 'mall' ? 24 : 16;
-    l.userData.base = l.intensity; l.userData.flicker = k === 'tube' && ((c[3] * 7) | 0) % 11 === 0; });
+    const k = c[4]; l.color.set(k === 'clubR' ? '#ff4a3a' : k === 'clubV' ? '#8a5cff' : k === 'clubW' ? '#ffe7d6' : k === 'clubG' ? '#7dffb0' : k === 'sakura' ? '#ff8cc6' : k === 'sodium' ? '#ffb15e' : k === 'dock' ? '#ffcc85' : k === 'tube' ? '#e6eeff' : k === 'fountain' ? '#7fd6ff' : k === 'court' ? '#b9c4ff' : '#fff0d8');
+    l.intensity = k.startsWith('club') ? 60 : k === 'sakura' ? 34 : k === 'sodium' ? 520 : k === 'dock' ? 14 : k === 'tube' ? 22 : k === 'fountain' ? 30 : k === 'court' ? 90 : 110; l.distance = k === 'sodium' ? 46 : k === 'court' || k === 'mall' ? 24 : 16;
+    l.userData.base = l.intensity; l.userData.club = k.startsWith('club'); l.userData.flicker = k === 'tube' && ((c[3] * 7) | 0) % 11 === 0; });
 }
 
 // ---------- doors, stair, docks ----------
@@ -281,6 +300,9 @@ function use() {
   if (it.kind === 'svc') return go(() => { const [x, z] = toWorld(0, END - 3); me.level = 'under'; me.x = x; me.z = z; me.y = floorAt(END - 3); me.yaw = FRAME.yaw; me.pitch = 0; });
   if (it.kind === 'coin') { st.coins++; W.coins.count = Math.min(160, W.coins.count + 1); audio.coin(); say(zh ? '你丟了一枚硬幣。' : `You tossed a coin. (${st.coins})`, 2); return; }
   if (it.kind === 'directory') { G.enter(st, 'directory'); return feedback(); }
+  if (it.kind === 'dj') { W.club.pattern = (W.club.pattern + 1) % 3; W.club.bpm = [122, 128, 96][W.club.pattern]; audio.scratch(); say(zh ? '換了一張唱片。' : ['Record one: slow sweep.', 'Record two: four on the floor.', 'Record three: half time.'][W.club.pattern], 2); return; }
+  if (it.kind === 'booth') { me.x = CLUB.x0 + 13.4; me.z = CLUB.z1 - 1.8; me.yaw = 0; me.pitch = -.05; say(zh ? '你在包廂裡，從圓窗看出去。' : 'You sit in the booth and watch the floor through the round windows.', 3); return; }
+  if (it.kind === 'sushi') { me.x = SUSHI.x0 + 2.45; me.z = SUSHI.z0 + 2.6 + (W.sushi.served % 4) * 1.6; me.yaw = -Math.PI / 2; me.pitch = -.2; const n = W.sushi.serve(); audio.koto(true, 1, true); say(zh ? '師傅放下一貫壽司。' : `The chef sets down a piece. (${n})`, 2.2); return; }
 }
 function toggleCar() {
   audio.on();
@@ -318,7 +340,7 @@ function feedback() {
 }
 
 // ---------- input ----------
-addEventListener('keydown', e => { if (e.target.matches?.('input,textarea')) return; keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+addEventListener('keydown', e => { if (e.target.matches?.('input,textarea')) return; if (visionOn && ['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); endVision(); return; } keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyE' || e.code === 'Enter') use(); if (e.code === 'KeyF') { if (me.inCar || nearby().some(n => n.kind === 'car')) toggleCar(); } if (e.code === 'KeyH' && me.inCar) audio.horn(); if (e.code === 'KeyL' && me.inCar) carS.lights = !carS.lights; if (e.code === 'Escape') menu(true); });
 addEventListener('keyup', e => keys.delete(e.code));
 const view = () => $('view');
@@ -351,6 +373,7 @@ $('fbReal').onclick = () => { $('real').hidden = false; };
 $('fbStay').onclick = () => { $('feedback').hidden = true; paused = false; };
 for (const b of document.querySelectorAll('[data-hold]')) { const k = b.dataset.hold; b.addEventListener('pointerdown', () => keys.add(k)); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => keys.delete(k)); }
 $('horn').onclick = () => audio.horn();
+$('vision').onclick = () => endVision();
 document.addEventListener('click', e => { if (started && !paused && !mobile && e.target === R3?.domElement && !document.pointerLockElement) R3.domElement.requestPointerLock?.(); });
 bindTouch();
 boot().catch(err => { console.error(err); $('loading').textContent = (zh ? '3D 無法載入：' : 'The 3D view could not load: ') + err.message; });

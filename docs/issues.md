@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-19 · Receiving Level extras: the club's beat and the sushi plucks are synthesized and unheard on a real speaker. The vision's figures are simple shapes, and its frame rate on a phone is unchecked.
 - 2026-12-18 · KeyKollectiv zine: pictures were captured from the browser at up to 512 px, not downloaded at full size (the sandbox cannot reach the archive), and only the first one or two per post. Links inside posts became plain text. Five posts have no date (they were re-imported in 2016): Epilogue Part 1, SnacKeys Part 2, Furt: Genesis, Creative Detour and Pushing the Envelope sit where they seem to belong. Seen headless only.
 - 2026-12-19 · Receiving Level: played headless only (software rendering). Frame rate, lighting and touch controls on KT's iPhone are unchecked. Trucks, forklift and cars are built in code; real CC0 models from Poly Haven wait on that site being allowed. There are no aerial photos on the ground yet. The mall's upper storefront walls are thin, so a fast runner may clip a corner.
 
