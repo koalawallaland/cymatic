@@ -1,5 +1,6 @@
 import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './face-solver.js?v=live4';
 import {createTracker} from './face-engine.js?v=live4';
+import {createPace} from './pace.js?v=pace1';
 import {createIdleSong} from './idle-song.js?v=song2';
 // Private visit totals. Loaded on the side, so the page works the same if it can't.
 const visits=import('./visits.js?v=visits1').catch(()=>null),count=e=>visits.then(v=>v?.countVisit(e));visits.then(v=>v?.countOpen());
@@ -19,18 +20,18 @@ const metrics=[['blinkL','Left eyelid'],['blinkR','Right eyelid'],['jaw','Mouth'
 for(const [key,label] of metrics){let row=document.createElement('div');row.className='meter';row.innerHTML='<span>'+label+'</span><div class="track"><i></i></div><output>0</output>';row.dataset.key=key;$('meters').append(row);}
 function displayState(label,live=false,bad=false){$('topState').textContent=label;$('topState').classList.toggle('live',live);$('topState').classList.toggle('bad',bad);$('nameplate').textContent=(rigKind==='koala'?'KOALA ♡':'KT ♡')+' · '+label}
 const rigName=k=>k==='koala'?'Koala':k==='kt3d'?'KT 3D':'KT';
-// Keep it smooth: if frames come too slowly, draw KT a little softer, then at half the rate. Nothing is drawn while she's off screen.
-let sharp=1,halfRate=false,slowT=0,slowN=0,onScreen=true,skip=false;
+// Keep it smooth: pace.js decides how sharply and how often to draw KT. Nothing is drawn while she's off screen.
+const pace=createPace();let slowT=0,slowN=0,onScreen=true,skip=false;
 new IntersectionObserver(e=>{onScreen=e.at(-1).isIntersecting;slowT=slowN=0}).observe(stage);
 function watchSpeed(dt){
   if(document.hidden||dt>.09&&!slowN)return;slowT+=dt;slowN++;if(slowT<2.5)return;const fps=slowN/slowT;slowT=slowN=0;
-  if(fps>42)return;if(sharp>.55){sharp=sharp>.8?.75:.5;rendererWidth=0;resize()}else halfRate=true;
+  if(pace.read(fps)){rendererWidth=0;resize()}
 }
 function resize(){
   if(!renderer||!camera)return;
   const el=$('avatarWrap'),bounds=el.getBoundingClientRect(),w=Math.max(1,Math.round(bounds.width)),h=Math.max(1,Math.round(bounds.height));
   // Explicit CSS size and viewport in physical pixels. Avoid intrinsic canvas size widening the mobile grid.
-  if(w!==rendererWidth||h!==rendererHeight){rendererWidth=w;rendererHeight=h;renderer.setPixelRatio(Math.min(devicePixelRatio||1,isIOS?2:1.5)*sharp);renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  if(w!==rendererWidth||h!==rendererHeight){rendererWidth=w;rendererHeight=h;renderer.setPixelRatio(Math.min(devicePixelRatio||1,isIOS?2:1.5)*pace.sharp);renderer.setSize(w,h,true);camera.aspect=w/h;camera.updateProjectionMatrix();}
   frameRig();
 }
 function frameRig(){if(!camera||!rig)return;
@@ -255,7 +256,7 @@ function tick(t){
   hum.tick();if(hum.singing)Object.assign(target,humPose(t,target));else if(performance.now()<caughtUntil)for(const k in MOODS.shy)target[k]+=MOODS.shy[k];
   filterPose(pose,target,dt,+$('smooth').value/100);
   // Beside a game she needs only half the frames: the game gets the rest of the phone.
-  skip=!skip;const draw=onScreen&&!((halfRate||watching)&&skip);if(onScreen&&renderReady)watchSpeed(dt);
+  skip=!skip;const draw=onScreen&&!((pace.half||watching)&&skip);if(onScreen&&renderReady)watchSpeed(dt);
   if(draw&&renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
     try{rig.update(pose);if((rig.seat||0)!==framedSeat)frameRig();renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
     catch(e){rigFailure(e);disposeRig(rig);rig=null}

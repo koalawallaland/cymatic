@@ -149,3 +149,15 @@ test('KT sings to herself only when left alone, less often over time, and a visi
     assert.doesNotMatch(b.toString('latin1'), /VoiceMemos|iPhone|creation_time|2016/);
   }
 });
+
+test('KT stays sharp on a phone held to 30 frames a second, and softens only when that helps', async () => {
+  const {createPace} = await import('../studio/rig-lab/pace.js');
+  // speed(sharpness) is what each phone would manage.
+  const run = (speed, n = 12) => { const p = createPace(); for (let i = 0; i < n; i++) p.read(speed(p.sharp, i)); return [p.sharp, p.half]; };
+  assert.deepEqual(run(() => 60), [1, false]);
+  assert.deepEqual(run(() => 30), [1, false], 'Low Power Mode');
+  assert.deepEqual(run((s, i) => 27 + i % 4), [1, false], 'Low Power Mode, uneven');
+  assert.deepEqual(run(s => Math.min(60, 34 / (s * s))), [.75, false], 'a phone that softening helps');
+  assert.deepEqual(run(s => Math.min(30, 20 / (s * s))), [.75, false], 'Low Power Mode on a slower phone');
+  assert.deepEqual(run(() => 10), [.5, true], 'a page that is slow whatever she does');
+});
