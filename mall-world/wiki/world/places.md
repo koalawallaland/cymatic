@@ -40,3 +40,4 @@ Every place in the web game, in the order you meet them, then the ones off the p
 ## Requested, not placed
 
 Astra's story order adds Park Hyatt, Flight 220, Hotel del Coronado, The Standard and the poolrooms, the Ahwahnee Great Lounge, Jiufen and the Sanctuary of Light, and a Tokyo/Mori gallery. Also requested: Pompidou, Bradbury, Grand Central Market, Amtrak, Mission Beach and Market, Belmont Park, SeaWorld, Catalina (STATUS). See [story](story.md).
+- **The Receiving Level** (Hillsdale Shopping Center, San Mateo). A real CIA STARGATE remote-viewing target: the underground receiving drive under the mall. It has the real streets and buildings from OpenStreetMap, a drive you can take your car down, and the mall upstairs after closing. See [receiving level](../systems/receiving-level.md) (built 19 Dec).

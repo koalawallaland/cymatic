@@ -737,6 +737,6 @@ if(TEST)window.__scene=scene,window.__chase=Object.assign(()=>({mode:S.mode,act:
    cams:n=>{S.cams=n},hits:n=>{S.hits=n},gap:v=>{S.gap=v},channel:v=>{S.channel=v},eta:v=>{S.eta=v},dist:v=>{S.actDist=v},charge:()=>{S.charge=1},
    alignCam:()=>{const c=CAMS.filter(c=>c.on&&c.alive).sort((a,b)=>b.z-a.z).find(c=>c.z<-8&&c.z>-62);if(c){S.tx=S.x=c.lx}return !!c},alignReaper:()=>{S.tx=S.x=S.reaper.x},camX:()=>{const c=CAMS.filter(c=>c.on&&c.alive&&c.z<-8&&c.z>-150).sort((a,b)=>b.z-a.z)[0];return c?c.lx:null},zones:()=>S.atk?S.atk.zones.map(z=>[z.x,z.w,+(S.atk.t/S.atk.tele).toFixed(2)]):[],cine:n=>playCine(CINE[n]()),pause:v=>togglePause(v)});
 </script>
-<script type="module" src="spore-root.js?scene=night&amp;before=%23pauseB&amp;pause=%23pauseB&amp;tight=1&amp;v=cr1"></script>
+<script type="module" src="spore-root.js?scene=night&amp;before=%23pauseB&amp;pause=%23pauseB&amp;tight=1&amp;v=cr3"></script>
 </body>
 </html>
