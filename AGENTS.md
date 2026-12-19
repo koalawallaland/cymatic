@@ -4,6 +4,7 @@ KT's site and games live here (koalawallaland.github.io/cymatic). Pushing to `ma
 **`CLAUDE.md` holds the house rules, and they apply to every agent: read it first.** In short:
 
 - Write "KT", never "Katie", in anything about her.
+- **This repo and everything in it is public.** Working notes, production notes, reference lists and unreleased story plans don't get a page here or a link from one (KT, 2026-12-19). If you can't tell whether something is meant for visitors, ask KT before publishing it.
 - Never write the Mall World unlock key into the repo, a commit or a PR (only its hash lives in `mall-world/lock.js`).
 - Original art only: no known characters, no Marimekko Unikko copies, no real city crests. Credit collaborators (Joey: wildstyle piece, keycap creatures).
 - `npm test` must pass. Every changed game module gets a new `?v=` cache key where it's imported.

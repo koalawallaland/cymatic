@@ -10,6 +10,7 @@ KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploy
 - **KT's standing OK (2026-12-16): merge your own PRs without asking.** Once `npm test` passes and the change is checked, squash-merge it and tell KT it's live. This doesn't cover anything that spends money, downloads to her Mac, or breaks the rules below; those still need her yes.
 
 ## Rules that bite
+- **This repo and everything in it is public.** Working notes, production notes, reference lists and unreleased story plans don't get a page here or a link from one (KT, 2026-12-19). If you can't tell whether something is meant for visitors, ask KT before publishing it.
 - **Never** write the Mall World unlock key into the repo, a commit or a PR. Only its hash lives in `mall-world/lock.js`.
 - Every changed game module gets a new `?v=` cache key where it's imported; after any `mall-world/index.html` change run `python3 mall-world/tests/make-preview.py`.
 - `npm test` must pass (81+). Don't put the substring `lock.js` in any file name the preview loads (the lock test greps for it).
