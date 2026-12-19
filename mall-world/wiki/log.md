@@ -205,3 +205,6 @@ Ingested docs/progress.md, issues.md and decisions.md: the scout leads Chapter I
 
 ## [2026-12-19] ingest | Council Room: remote viewing
 Ingested docs/decisions.md, progress.md and issues.md: the fourth sitting, KT's photos as targets, scoring against chance, the research log. Updated systems/council-room.md.
+
+## [2026-12-18] ingest | the roof and the egg ship
+Ingested STATUS.md, docs/decisions.md, progress.md and issues.md. New page systems/roof.md; updated index.md and questions.md.

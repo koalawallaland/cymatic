@@ -1,5 +1,11 @@
 # Mall World: status and ownership
 
+## The roof and the egg ship · 2026-12-18 (Claude, at KT's request)
+- `review-engine/egg-ship.js` is the ship alone (`buildEggShip({renderer,size})`, its own opal environment map, no downloads). `review-engine/dream-roof.js` is the place: lobby door, deck, city, bench, light. Built the first time KT is up there.
+- The rainbow is one `SpotLight` shining through a 64 × 64 picture (`rainbow()`), so the floor, the walls and KT all catch it. It grows from about 9 m away. Reduced motion and Quiet hold it still.
+- Optional. It reads `mw-balcony` to see whether she has the egg and writes nothing. Not in the teaser.
+- Open for Astra: the `[ph]` lines in `dream-roof.js`. A Tripo or Meshy model can replace the code-made ship later.
+
 ## The Balcony · 2026-12-18 (Claude, at KT's request)
 - The condo garden is a full game: `balcony-game.js` (rules, no page), `balcony-plants.js` (SVG plants), `balcony.js` + `balcony.css` (the screen), `balcony.html` (its own page), `review-engine/condo-eco.js` (the 3D shelf, battery, water maker and panels; opens the same screen). One save: `mw-balcony`.
 - One press is one day. Power is watts × sun hours × .75. The water maker's price per liter follows the weather. A flat battery stops the pump and nothing grows that day; nothing ever dies. One note a plant once the sensors arrive.

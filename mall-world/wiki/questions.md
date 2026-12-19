@@ -58,6 +58,10 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 - **What do the Summoners look like, and how many are there?** They are Chapter II's villains (decisions, 18 Dec).
 - **Does the Reaper get a name and a voice** now that it's on KT's team? For Astra and KT. (STATUS, 18 Dec)
 
+## The roof
+
+- Did the Balcony's unlabeled egg come from the egg ship? Claude's choice is to hint and never say (decisions, 18 Dec). See [the roof](systems/roof.md).
+
 ## The Balcony
 
 - **Does feeding people change anything outside the condo?** Right now it doesn't: no teeth, no healed ground. It could light the Tooth Jar's clinic or bring neighbors into the lobby. For KT. (STATUS, 18 Dec)
