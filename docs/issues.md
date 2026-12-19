@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-19 · Council Room 3D: checked headless only, where software rendering runs it at about 3 frames a second. Frame rate, bloom strength and how readable the letters are on KT's iPhone are unmeasured. Shadows are on for one spotlight at 1024 px; drop them first if a phone struggles.
 - 2026-12-18 · Room Portrait is an ideal empty box: furniture, doors and soft walls aren't modelled. Sound by ear and dragging on a real iPhone are unchecked.
 - 2026-12-19 · `observatory/field-notes.html` is a public running implementation record and says "handoff" in places. It is a notes page by design, not a game screen, so it was left as is.
 - 2026-12-18 · The Phonon Lattice has only been played headless, never on KT's iPhone, so its low notes may be faint on a phone speaker. Bentov's 10^15 figure comes from a blog quoting pages 45-46, not yet checked in the book. The archive's 2026 phonon preprint was read as an abstract page only.
