@@ -234,3 +234,6 @@ Added systems/keepsake.md from docs/progress.md and docs/decisions.md, and liste
 
 ## [2026-12-19] build | Receiving Level refined; real places
 Scanned Poly Haven surfaces and props and the USGS aerial in the Receiving Level; 23 OpenStreetMap districts playable at district.html with their public art; all of them in the main game's destination picker. See [real places](systems/real-places.md).
+
+## [2026-12-19] ingest | docs/progress.md, docs/issues.md
+KT Live only (not Mall World): the talk page caps its drawing so Haru stops stuttering. No wiki pages touched.
