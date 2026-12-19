@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-19 · Astra took the Receiving Level and district card wording, SEER motto and district lore in issue #5. Copy only. Claude owns implementation and the link pass.
 - 2026-12-19 · Desk: the Talking board's Digital séance link now opens the game's séance archive (`mall-world/archive.html#seance`); Explore Mall World still opens the launcher. Found by Astra's source review (issue #5).
 - 2026-12-19 · Receiving Level refined and real places added to the game (KT asked for both at a higher level of finish, right away).
   - Receiving Level: scanned Poly Haven surfaces (CC0) on the drive, ramp, ceiling, sidewalks, mall floor (marble), outside walls, the club's velvet booths and marble bar, and the sushi bar's parquet ceiling; 20 scanned props (boxes, crates, carts, hand trucks, barrels, bins, hanging lamps, hydrants, street lamps, utility boxes, planters, a covered car, court seating, bar chairs and stools) placed by `hillsdale-props.js` as instanced batches; the real USGS aerial of the neighbourhood under the OpenStreetMap layer.
