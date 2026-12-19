@@ -1,6 +1,6 @@
 import {fft2,cymaticPhase} from '../eikonal/math.js?v=1';
 const R=globalThis.CymaticResearch,$=s=>document.getElementById(s),N=128,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const names={lux:'LUX',oracle:'Oracle SK–01',field:'Cymatic field',eikonal:'Eikonal',research:'Reference bench',qpl:'QPL',geometry:'Geometry',perception:'Perception',bentov:'Bentov lab'};
+const names={lux:'LUX',oracle:'Oracle SK–01',field:'Cymatic field',eikonal:'Eikonal',research:'Reference bench',qpl:'QPL',geometry:'Geometry',perception:'Perception',bentov:'Bentov lab',viewing:'Remote viewing'};
 let ref=null,lastSession=null,lastRef='',audio=null,voices=[],frame=0;
 const el=(tag,cls,s)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(s!==undefined)e.textContent=s;return e};
 const fmt=x=>Number.isFinite(x)?Number(x.toPrecision(5)).toString():'—';

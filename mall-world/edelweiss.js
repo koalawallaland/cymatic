@@ -1,6 +1,7 @@
 // The Council Room: screens, hands, sound and drawing. Rules: edelweiss-game.js. The plates use the site's own Cymatic Field
 // formulas (works/cymatic-field/patterns.js), so nothing here copies anyone's paintings. All wording is [ph] for Astra.
-import * as G from './edelweiss-game.js?v=1';
+import * as G from './edelweiss-game.js?v=2';
+import { mountViewing } from './edelweiss-view.js?v=1';
 import { height } from '../works/cymatic-field/patterns.js?v=1';
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ROMAN = ['I', 'II', 'III'];
@@ -161,10 +162,11 @@ function frame(now) {
 }
 
 /* screens ----------------------------------------------------------------- */
-const CARDS = ['book', 'real', 'menu'];
+const CARDS = ['book', 'real', 'menu', 'view'];
+const viewing = mountViewing($('viewBody'), { onClose: () => card('view', false), sound: k => { wake(); play[k]?.(); } });
 function show(m) { mode = m; $('title').hidden = m !== 'title'; $('hud').hidden = m !== 'play'; $('end').hidden = m !== 'end'; $('goal').hidden = m === 'title'; lift(); layout(); if (m === 'play') $('hand').focus({ preventScroll: true }); }
-function card(id, on) { $(id).hidden = !on; if (on) { lift(); if (id === 'book') pages(); $(id).querySelector('button.go')?.focus(); } }
-function toggleMenu(on) { if (on) { card('menu', true); put($('mute'), st.mute ? 'Sound: off' : 'Sound: on'); } else { CARDS.forEach(c => card(c, false)); } }
+function card(id, on) { $(id).hidden = !on; if (on) { lift(); if (id === 'book') pages(); if (id === 'view') viewing.open(); $(id).querySelector('button.go')?.focus(); } }
+function toggleMenu(on) { if (on) { card('menu', true); $('menuView').hidden = !st.done; put($('mute'), st.mute ? 'Sound: off' : 'Sound: on'); } else { CARDS.forEach(c => card(c, false)); } }
 function pages() {
   const box = $('pages'); box.innerHTML = '';
   G.SITTINGS.forEach((t, i) => { const p = document.createElement('div'), done = i < st.pages.length; p.className = 'page' + (done ? '' : ' blank');
@@ -174,7 +176,7 @@ function pages() {
 $('sit').onclick = () => { wake(); if (st.done) { upAt = clock - 2; show('end'); } else show('play'); };
 $('realBtn').onclick = () => card('real', true); $('endReal').onclick = () => card('real', true); $('menuReal').onclick = () => { card('menu', false); card('real', true); };
 $('realClose').onclick = () => card('real', false); $('bookBtn').onclick = () => card('book', true); $('endBook').onclick = () => card('book', true); $('bookClose').onclick = () => card('book', false);
-$('menuBtn').onclick = () => toggleMenu(true); $('resume').onclick = () => toggleMenu(false);
+$('menuBtn').onclick = () => toggleMenu(true); $('endView').onclick = () => card('view', true); $('menuView').onclick = () => { card('menu', false); card('view', true); }; $('resume').onclick = () => toggleMenu(false);
 $('mute').onclick = () => { st = { ...st, mute: !st.mute }; G.save(st); if (st.mute) scratchOn(false); else wake(); put($('mute'), st.mute ? 'Sound: off' : 'Sound: on'); };
 $('restart').onclick = () => { st = { ...G.start(), mute: st.mute }; G.save(st); inkSit = -1; upAt = -1; toggleMenu(false); show('play'); };
 addEventListener('pagehide', () => G.save(st));

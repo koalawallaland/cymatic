@@ -202,3 +202,6 @@ Ingested docs/progress.md and issues.md: the route ends at the payphone; atrium 
 Ingested docs/decisions.md, progress.md and issues.md: the Edelweiss circle's rainbow room, three sittings, the plates, the 32nd map place. New systems/council-room.md; updated world/places.md and index.md.
 ## [2026-12-19] ingest | drones first on the main path
 Ingested docs/progress.md, issues.md and decisions.md: the scout leads Chapter I; the drive waits for the relay flight. Updated world/story.md.
+
+## [2026-12-19] ingest | Council Room: remote viewing
+Ingested docs/decisions.md, progress.md and issues.md: the fourth sitting, KT's photos as targets, scoring against chance, the research log. Updated systems/council-room.md.

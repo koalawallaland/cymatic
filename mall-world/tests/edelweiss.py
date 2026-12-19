@@ -33,6 +33,18 @@ async def play(b, name, w, h, touch):
     await pg.evaluate('window.__ew.run(200)'); assert await st('done'); await pg.wait_for_selector('#end:not([hidden])', timeout=5000); await pg.wait_for_timeout(1800); await shot('lookup')
     await pg.click('#endBook'); await pg.wait_for_timeout(200); assert await pg.locator('.page:not(.blank)').count() == 3; await shot('notebook'); await pg.click('#bookClose')
     await pg.click('#endReal'); await pg.wait_for_timeout(200); assert 'ideomotor' in await pg.inner_text('#real'); await shot('real'); await pg.click('#realClose')
+    # the fourth sitting: remote viewing
+    await pg.click('#endView'); await pg.click('[data-a="seal"]'); await pg.wait_for_selector('#vSketch'); await shot('view-sketch')
+    b = await pg.locator('#vSketch').bounding_box(); await pg.mouse.move(b['x'] + 40, b['y'] + 60); await pg.mouse.down()
+    for k in range(12): await pg.mouse.move(b['x'] + 40 + k * 15, b['y'] + 60 + (k % 4) * 20)
+    await pg.mouse.up(); await pg.click('[data-a="ask"]')
+    for q, v in (('day', 'n'), ('red', 'y'), ('far', 'y')): await pg.click(f'[data-q="{q}"][data-v="{v}"]')
+    assert await pg.get_attribute('[data-q="red"][data-v="y"]', 'aria-pressed') == 'true'; await shot('view-ask')
+    await pg.click('[data-a="reveal"]'); await pg.wait_for_selector('.verdict'); v = await pg.inner_text('.verdict'); assert 'of 3' in v and 'came' in v, v
+    assert await pg.locator('.pair img').count() == 2, 'target or sketch missing'; await pg.wait_for_timeout(300); await shot('view-reveal')
+    log = await pg.evaluate("JSON.parse(localStorage.getItem('cymatic-research-v1')||'null')"); recs = [r for s_ in (log or {}).get('sessions', []) for r in s_['records'] if r['source'] == 'viewing']
+    assert len(recs) == 1, 'the session did not reach the research log'; assert await pg.evaluate("JSON.parse(localStorage.getItem('mw-edelweiss-views')).length") == 1
+    await pg.click('[data-a="close"]'); assert await pg.is_hidden('#view')
     await pg.reload(wait_until='load'); await pg.wait_for_timeout(400); assert await pg.inner_text('#sit') == 'Look up again', 'the notebook was not kept'
     if not touch:   # the keyboard is a perfectly still hand
         await pg.click('#menuBtn'); await pg.click('#restart'); assert await st('sit') == 0 and not await st('done'); await pg.focus('#hand')
