@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-18 · Council Room: checked headless only (phone and desktop). Hand feel, the stillness threshold (240 px/s) and the pen hiss need KT's iPhone; a resting finger may read as pushing on some screens. Letters on the rail's left and right sides sit close together on a phone. `mall-world/tests/spores.py` fails "the port address is tidied away" on main as well as on this branch (headless only).
 - 2026-12-18 · The Balcony's egg card quotes a live news story as it stood on 18 Dec 2026. If samples or records are released, the card needs updating.
 - 2026-12-18 · The Balcony: played headless only, so sound, tap feel and frame rate need KT's iPhone. The panels on the rail can't be seen from inside the 3D condo because its window is solid. Crop times, the 40-day mark and every line of text are guesses or placeholders.
 - 2026-12-18 · Chapter I polish: checked headless only. Still open from the gap list: the drones (bench, first flight) are only reachable through ☰ in the default quiet view, so the drones-first order is not what a new player plays; the bloom panel covers half a phone screen; new lines (atrium card, car and elevator objectives, Chapter II tease) are Claude's placeholders for Astra. The elevator wait (4.5 s still + 6.5 s fall) is by design; it measured longer only under software rendering.
