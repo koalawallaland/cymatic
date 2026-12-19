@@ -1,6 +1,8 @@
 // KT sings to herself at her desk when nobody is talking to her (KT, 18 Dec 2026).
 // The clips in song/ are KT's own voice, from a phone memo she made on 10 Aug 2016.
-export const SONGS = ['riff', 'summer', 'room', 'room-again'];
+// Calm parts only: KT found the breaths too big in the first picks (riff, summer), so those are out, and
+// breaths and hard consonants are turned down in these. Her volume sits a little under her talking voice.
+export const SONGS = ['room', 'unknown', 'room-again'];
 export const FIRST_WAIT = 20, GAP = 40, GAP_GROWS = 30;
 
 // When to sing. quiet: seconds since the visitor last did anything; since: seconds since her last song
@@ -11,7 +13,7 @@ export function timeToSing({ quiet, since, sung, first = FIRST_WAIT }) {
 }
 
 // free(): is she alone at her desk right now? onChange(singing) when she starts or stops.
-export function createIdleSong({ free, onChange, first = FIRST_WAIT, volume = .5 }) {
+export function createIdleSong({ free, onChange, first = FIRST_WAIT, volume = .24 }) {
   let ctx = null, analyser = null, out = null, buf = null, node = null, loading = false;
   let on = true, sung = 0, endedAt = 0, touchedAt = performance.now(), env = 0, turn = 0;
   const clips = new Map();
@@ -29,7 +31,7 @@ export function createIdleSong({ free, onChange, first = FIRST_WAIT, volume = .5
   }
   async function clip(name) {
     if (!clips.has(name)) {
-      const r = await fetch(new URL(`./song/${name}.mp3?v=song1`, import.meta.url)); if (!r.ok) throw Error('song ' + r.status);
+      const r = await fetch(new URL(`./song/${name}.mp3?v=song2`, import.meta.url)); if (!r.ok) throw Error('song ' + r.status);
       const data = await r.arrayBuffer();
       clips.set(name, await new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)));
     }

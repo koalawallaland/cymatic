@@ -12,6 +12,7 @@ export const REACTIONS = ['wave', 'hop', 'twirl', 'walk', 'run'];
 
 const q = new T.Quaternion(), pq = new T.Quaternion(), e = new T.Euler();
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const TWIST = 1;   // radians her forearm turns in a wave
 const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v || 0;
 
 // Face: every mesh that carries morph targets (a two-material mesh loads as two meshes that
@@ -186,7 +187,26 @@ function makeHands(model, B) {
     pad.userData.cuffs[sx > 0 ? 'r' : 'l'].userData.lay(tip.sub(JW.set(sx * WRIST[0], WRIST[1], WRIST[2])).normalize());
     bones.forEach((b, i) => b.quaternion.slerp(own[i], 1 - w));
   }
+  const U = new T.Vector3(), L = new T.Vector3(), vq = new T.Quaternion();
   return {
+    // A small wave with her right hand: the elbow stays by her side and the forearm comes up, palm to the
+    // visitor. Lifting the upper arm instead drags the side of her jacket and her hair out like a wing.
+    wave(w, wag) {
+      const h = side.r, bones = [h.arm, h.fore, h.hand], own = bones.map((b, i) => kept[i].copy(b.quaternion));
+      model.updateMatrixWorld(true);
+      U.set(-.45, -1, .22).normalize(); L.set(-.27 + wag * .16, 1, .42).normalize();
+      h.arm.getWorldPosition(S); h.fore.getWorldPosition(E); worldTurn(h.arm, va.copy(E).sub(S).normalize(), U);
+      h.fore.getWorldPosition(E); h.hand.getWorldPosition(H);
+      // Bend forward and then up, like an elbow; straight from down to up can fold the sleeve inside out.
+      vb.set(L.x, .05, 1).normalize(); worldTurn(h.fore, va.copy(H).sub(E).normalize(), vb);
+      worldTurn(h.fore, va.copy(vb), L);
+      // Turn the forearm part of the way toward palm-out, so the cuff doesn't take all of the twist.
+      h.fore.parent.getWorldQuaternion(pq); q.setFromAxisAngle(L, TWIST).premultiply(vq.copy(pq).invert()).multiply(pq); h.fore.quaternion.premultiply(q); h.fore.updateMatrixWorld(true);
+      F.set(-.06 + wag * .42, 1, .08).normalize(); Th.set(1, 0, 0); Th.addScaledVector(F, -Th.dot(F)).normalize(); N.crossVectors(F, Th);
+      q.setFromRotationMatrix(m4.makeBasis(F, Th, N).multiply(h.basis0)).multiply(h.q0);
+      h.hand.parent.getWorldQuaternion(pq); h.hand.quaternion.copy(pq.invert().multiply(q));
+      bones.forEach((b, i) => b.quaternion.slerp(own[i], 1 - w));
+    },
     hold(pad, right, left) {
       const grips = pad.userData.hands; grips.r.visible = right > .97; grips.l.visible = left > .97;
       if (right <= 0 && left <= 0) { if (mesh) for (const h of Object.values(side)) mesh.morphTargetInfluences[h.morph] = 0; return; }
@@ -269,7 +289,7 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
     const grips = await loadGripHands(celRamp()); pad.add(grips.r, grips.l); pad.userData.hands = grips;
     pad.userData.cuffs = { r: makeCuff(celRamp(), 'r'), l: makeCuff(celRamp(), 'l') }; grips.r.add(pad.userData.cuffs.r); grips.l.add(pad.userData.cuffs.l);
   }
-  const hands = desk && makeHands(model, B);
+  const hands = makeHands(model, B);
   let seat = desk ? 1 : 0, standUntil = 0, playing = false, padT = 0;
 
   let current = 'idle', reaction = null, last = performance.now();
@@ -302,6 +322,8 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
     let p = pose || {};
     if (desk) { const to = now < standUntil ? 0 : 1; seat += Math.max(-dt / .5, Math.min(dt / .5, to - seat)); }
     const sit = ease(seat), cheer = reaction?.seated && reaction.name === 'hop' ? Math.sin(Math.PI * c01(reaction.t / reaction.length)) : 0;
+    const hello = reaction?.name === 'wave' ? Math.sin(Math.PI * c01(reaction.t / reaction.length)) : 0;
+    if (hello) p = { ...p, smile: Math.max(p.smile || 0, hello * .7), mouthL: Math.max(p.mouthL || 0, hello * .7), mouthR: Math.max(p.mouthR || 0, hello * .7), browL: Math.max(p.browL || 0, hello * .35), browR: Math.max(p.browR || 0, hello * .35) };
     if (cheer) p = { ...p, smile: Math.max(p.smile || 0, cheer * .8) };
     // Sitting: thighs forward, shins down (under the desk).
     addRot(B.thighR, -1.12 * sit, 0, 0); addRot(B.thighL, -1.12 * sit, 0, 0);
@@ -322,12 +344,8 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
       const r = reaction; r.t += dt; const k = Math.max(0, r.t / r.length);
       if (r.t < 0) { /* standing up first */ }
       else if (r.name === 'wave') {
-        const up = ease(Math.min(1, r.t / .35)) * ease(Math.min(1, (r.length - r.t) / .35));
-        // Raise the right arm out to the side and swing the forearm.
-        // Upper arm out to shoulder height, forearm up, hand swinging from the elbow.
-        // Kept modest: a long hair strand carries some upper-arm weight and stretches past this.
-        addRot(B.armR, 0, 0, -1.25 * up);
-        addRot(B.foreR, 0, 0, (-1.1 + Math.sin(r.t * 9) * .35) * up);
+        const up = ease(Math.min(1, r.t / .45)) * ease(Math.min(1, (r.length - r.t) / .45));
+        hands.wave(up, Math.sin((r.t - .3) * 11) * ease((r.t - .25) / .25));
         addRot(B.head, 0, 0, -.12 * up); waveUp = up;
       } else if (r.seated && r.name === 'hop') {
         lift = cheer * .012;                                  // a bounce in the chair, controller up
