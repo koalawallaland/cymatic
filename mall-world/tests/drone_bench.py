@@ -12,6 +12,7 @@ async def main():
         await pg.wait_for_function("window.__t.player.locked")
         await at(pg, 866, 4.3, 'Take Boba out')
         await use(pg)
+        await pg.wait_for_function('__t.morning.walkStage>0', timeout=20000)   # the walk starts a beat after the tap; teleporting first cancels it
         for x, label in [(870.1,'Mechanical tray'),(876.5,'Electronics recycling box'),(882.3,'Optics and radio tray')]:
             await at(pg, x, 6.85, label)
             await use(pg)
