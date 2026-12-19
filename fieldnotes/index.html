@@ -33,7 +33,13 @@ h1{margin:6px 0 8px;font:italic 400 clamp(38px,8vw,64px)/1.1 Georgia,serif;lette
 footer{padding:22px 6px 0;color:#c9d98a;font-size:12px}
 @media(max-width:540px){.cover{padding:24px 20px}.entry{padding:20px 18px 22px 26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.entry a,.entry li{overflow-wrap:anywhere}</style>
+.entry,.entry a,.entry li{overflow-wrap:anywhere}
+.entry .zh{margin:22px 0 6px;padding:4px 16px;border:1px solid var(--line);border-radius:10px;max-width:68ch}
+.entry .zh summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700;color:var(--deep)}
+.entry .zh summary::before{content:"＋";margin-right:8px}
+.entry .zh[open] summary::before{content:"－"}
+.entry .zh summary::-webkit-details-marker{display:none}
+.entry .zh h3{font:700 15px/1.6 system-ui,sans-serif;letter-spacing:0}</style>
 </head>
 <body>
 <main>
@@ -44,7 +50,7 @@ footer{padding:22px 6px 0;color:#c9d98a;font-size:12px}
 <p class="intro">Notes on things seen in passing, with sources, the honest caveats, and what to chase next. Where a claim is shaky, it says so.</p>
 <p class="intro" style="margin-top:10px"><a href="geometry-lab/"><strong>Open the Generative Geometry Lab →</strong></a></p>
 <p class="intro" style="margin-top:10px"><a href="../works/research/"><strong>Open the connected Cymatic Research Room →</strong></a></p><p class="intro" style="margin-top:10px"><a href="../works/lux/"><strong>Open LUX · Light language research →</strong></a></p>
-<ol class="toc" aria-label="Entries"><li><a href="#n001-transdimensional-hall-effect"><span>No. 001</span> &quot;Transdimensional&quot; anomalous Hall effect in nine-layer graphene</a></li><li><a href="#n002-riemann-hypothesis-lean-proof"><span>No. 002</span> Riemann hypothesis: the Alpöge–Claude Lean proof and its &quot;human readable&quot; versions</a></li><li><a href="#n003-platonic-space-hypothesis-quanta-natalie-wolchov"><span>No. 003</span> Platonic space hypothesis (Michael Levin)</a></li><li><a href="#n004-godel-escher-bach"><span>No. 004</span> Gödel, Escher, Bach and the strange loop</a></li><li><a href="#n005-dimensions-infographic"><span>No. 005</span> &quot;Dimensions: The Scales of Reality&quot; infographic (AI-made)</a></li><li><a href="#n006-fregoli-delusion"><span>No. 006</span> Fregoli delusion</a></li><li><a href="#n007-semmelweis-reflex"><span>No. 007</span> Semmelweis reflex</a></li><li><a href="#n008-mcgurk-effect"><span>No. 008</span> McGurk effect</a></li><li><a href="#n009-tonnetz-the-map-of-music"><span>No. 009</span> Tonnetz: the map of music</a></li><li><a href="#n010-pov-you-bought-the-ipad-to-take-notes-procreate-"><span>No. 010</span> POV: you bought the iPad to take notes... (Procreate graffiti brushes)</a></li><li><a href="#n011-we-never-see-the-world-directly-barenholtz-s-ant"><span>No. 011</span> &quot;We never see the world directly&quot;: Barenholtz&#x27;s anti-world-model argument</a></li><li><a href="#n012-poisoned-agent-skills"><span>No. 012</span> Poisoned agent skills: the fake &quot;setup step&quot; trap</a></li><li><a href="#n013-bee-comb-crystals"><span>No. 013</span> Bees that build combs like crystals (Tetragonula spirals)</a></li><li><a href="#n014-shape-of-feeling"><span>No. 014</span> The Shape of Feeling: 35 emotions as 3D forms (Parsons thesis)</a></li><li><a href="#n015-coke-pepsi-nanoparticles"><span>No. 015</span> &quot;Nanoparticles in Coke and Pepsi&quot;: what the paper really says</a></li><li><a href="#n016-red-bull-editions-shelf"><span>No. 016</span> Red Bull Editions shelf: Amber, Iced, Watermelon (and what is leaving)</a></li><li><a href="#n017-nova-lunacy-swarm"><span>No. 017</span> NOVA by Lunacy and the Swarm synth</a></li><li><a href="#n018-quantum-zeno-effect"><span>No. 018</span> The observer in physics: Quantum Zeno effect &amp; Minkowski spacetime</a></li><li><a href="#n019-room-temperature-entanglement"><span>No. 019</span> Spooky action at room temperature: an electron and a nucleus entangled in boron nitride</a></li><li><a href="#n020-numbers-as-shadows"><span>No. 020</span> Are numbers shadows? A lost-post journal</a></li><li><a href="tea-qi/"><span>No. 021</span> 茶氣 · Tea, time &amp; perception</a></li></ol>
+<ol class="toc" aria-label="Entries"><li><a href="#n001-transdimensional-hall-effect"><span>No. 001</span> &quot;Transdimensional&quot; anomalous Hall effect in nine-layer graphene</a></li><li><a href="#n002-riemann-hypothesis-lean-proof"><span>No. 002</span> Riemann hypothesis: the Alpöge–Claude Lean proof and its &quot;human readable&quot; versions</a></li><li><a href="#n003-platonic-space-hypothesis-quanta-natalie-wolchov"><span>No. 003</span> Platonic space hypothesis (Michael Levin)</a></li><li><a href="#n004-godel-escher-bach"><span>No. 004</span> Gödel, Escher, Bach and the strange loop</a></li><li><a href="#n005-dimensions-infographic"><span>No. 005</span> &quot;Dimensions: The Scales of Reality&quot; infographic (AI-made)</a></li><li><a href="#n006-fregoli-delusion"><span>No. 006</span> Fregoli delusion</a></li><li><a href="#n007-semmelweis-reflex"><span>No. 007</span> Semmelweis reflex</a></li><li><a href="#n008-mcgurk-effect"><span>No. 008</span> McGurk effect</a></li><li><a href="#n009-tonnetz-the-map-of-music"><span>No. 009</span> Tonnetz: the map of music</a></li><li><a href="#n010-pov-you-bought-the-ipad-to-take-notes-procreate-"><span>No. 010</span> POV: you bought the iPad to take notes... (Procreate graffiti brushes)</a></li><li><a href="#n011-we-never-see-the-world-directly-barenholtz-s-ant"><span>No. 011</span> &quot;We never see the world directly&quot;: Barenholtz&#x27;s anti-world-model argument</a></li><li><a href="#n012-poisoned-agent-skills"><span>No. 012</span> Poisoned agent skills: the fake &quot;setup step&quot; trap</a></li><li><a href="#n013-bee-comb-crystals"><span>No. 013</span> Bees that build combs like crystals (Tetragonula spirals)</a></li><li><a href="#n014-shape-of-feeling"><span>No. 014</span> The Shape of Feeling: 35 emotions as 3D forms (Parsons thesis)</a></li><li><a href="#n015-coke-pepsi-nanoparticles"><span>No. 015</span> &quot;Nanoparticles in Coke and Pepsi&quot;: what the paper really says</a></li><li><a href="#n016-red-bull-editions-shelf"><span>No. 016</span> Red Bull Editions shelf: Amber, Iced, Watermelon (and what is leaving)</a></li><li><a href="#n017-nova-lunacy-swarm"><span>No. 017</span> NOVA by Lunacy and the Swarm synth</a></li><li><a href="#n018-quantum-zeno-effect"><span>No. 018</span> The observer in physics: Quantum Zeno effect &amp; Minkowski spacetime</a></li><li><a href="#n019-room-temperature-entanglement"><span>No. 019</span> Spooky action at room temperature: an electron and a nucleus entangled in boron nitride</a></li><li><a href="#n020-numbers-as-shadows"><span>No. 020</span> Are numbers shadows? A lost-post journal</a></li><li><a href="tea-qi/"><span>No. 021</span> 茶氣 · Tea, time &amp; perception</a></li><li><a href="#n022-bennu-phosphorus"><span>No. 022</span> A stocked pantry: asteroid Bennu had ATP&#x27;s parts, but nobody cooked</a></li></ol>
 </header>
 <article class="entry" id="n001-transdimensional-hall-effect"><p class="folio">No. 001 · Nov 30, 2026</p><h2>&quot;Transdimensional&quot; anomalous Hall effect in nine-layer graphene</h2><p><strong>Source:</strong> Li et al., "Transdimensional anomalous Hall effect in rhombohedral thin graphite," Nature (2026); preprint arXiv:2505.03891 (May 2025). Nanjing Univ. (Lei Wang) with ShanghaiTech (Jianpeng Liu).</p><p>Rhombohedral 9-layer graphene, a few nm thick: too thin to be 3D, too thick to be 2D. Carriers keep coherent motion within AND between layers, so the anomalous Hall effect couples in-plane and out-of-plane orbital magnetization (Hall hysteresis from fields in either direction).<br />
 Verdict: a new transport regime between 2D and 3D. NOT a new phase of matter, NOT extra dimensions. The "new form of matter" headline overstates it.<br />
@@ -598,7 +604,78 @@ To chase: how close a flake like this can sit to a sample, and the TU Munich res
 <h3>To chase</h3>
 <p>Explore the confirmed video’s recursive geometric visual and its underlying equations. Keep the visual analogy separate from what the proof itself establishes, then explore whether the analogy can be rendered as a Cymatic Studio interactive experiment.</p>
 </article>
-<footer><p>Last updated Dec 14, 2026. Each entry lists its sources; the notes are paraphrased summaries, not quotations.</p></footer>
+<article class="entry" id="n022-bennu-phosphorus"><p class="folio">No. 022 · Dec 18, 2026 · Origins of life</p><h2>A stocked pantry: asteroid Bennu had ATP&#x27;s parts, but nobody cooked</h2>
+<p><strong>Source:</strong> Hirakawa et al., "Evidence of abiotic phosphorylation in samples from asteroid Bennu," <em>Nature</em> 660:59-64 (Dec 2, 2026); Naraoka et al., "Polyphosphates in samples from asteroid Bennu," <em>Nature Astronomy</em> (Dec 11, 2026)</p>
+<h3>Idea</h3>
+<p>Cells run on ATP: adenine, a ribose sugar and a chain of three phosphates. Adenine and ribose had already turned up in the grains that OSIRIS-REx brought back from Bennu. Now the three-phosphate chain has too, along with the simplest molecules that carry a carbon-oxygen-phosphorus bond, the kind of link that holds the backbones of DNA and RNA together. Every part of ATP is there. ATP is not.</p>
+<h3>Evidence</h3>
+<ul>
+<li><strong>Phosphate chains (Naraoka):</strong> chains of two, three and a little of four phosphates, matched against lab standards. Chains of five to seven rest on precise mass alone, because there were no standards that long.</li>
+<li><strong>Carbon-oxygen-phosphorus bonds (Hirakawa):</strong> methyl phosphate and ethyl phosphate, about 30 to 220 trillionths of a mole per gram. Blank samples run through the same steps came out clean. The team also found traces of both in the Murchison meteorite.</li>
+<li><strong>Where:</strong> the chains were plentiful only in "mottled" grains, which have bright phosphate crusts and veins that glow violet under a fluorescence microscope.</li>
+<li><strong>How:</strong> both teams favor brine drying out inside Bennu's parent body. Joining phosphates gives off water, which is hard to do while sitting in water. Drying helps.</li>
+<li><strong>Already in the sample:</strong> 14 of the 20 amino acids life uses in proteins, all five DNA and RNA bases, ribose and glucose.</li>
+</ul>
+<h3>The twist</h3>
+<p>The same water that makes these molecules possible also takes them apart. The <em>Nature</em> paper assumes the carbon-oxygen-phosphorus bond lasts about a year in water at room temperature. So what is in those grains was probably made near the very end, as the last of the brine dried, and then kept dry for billions of years.</p>
+<p>NASA's Danny Glavin suggests the parent body had roughly 3 million years of brine, and that this was too short for chemistry to become life. Then something broke it apart.</p>
+<h3>Caveats</h3>
+<ul>
+<li>This is not evidence of life on Bennu. NASA says so directly.</li>
+<li>No ATP, RNA or DNA was found. Some coverage says ATP was, including a photo caption on the university's own press release; its text says the opposite.</li>
+<li>Deoxyribose, the sugar in DNA, was looked for in Bennu and not found. Ribose was. That leans toward RNA coming first, but it doesn't prove it.</li>
+<li>The posts going around say the molecules formed over 3 million years. That number is an estimate of how long the parent body stayed wet, not how long the chemistry took.</li>
+<li>The proposed recipe for methyl phosphate needs methanol, and no alcohols have been found in Bennu yet. The lab test shows the reaction can happen, not that it did happen there.</li>
+<li>These are tiny samples, about 20 to 30 milligrams at most, and the chains were concentrated in one kind of grain. They don't describe all of Bennu.</li>
+<li>This note was written from NASA's and the University of Arizona's releases and reporting on both papers. The papers themselves are still to be read in full.</li>
+</ul>
+<h3>Connections</h3>
+<ul>
+<li><a href="#n015-coke-pepsi-nanoparticles"><strong>No. 015, Coke and Pepsi:</strong></a> a real paper again, with a headline that runs a little ahead of it.</li>
+<li><a href="#n013-bee-comb-crystals"><strong>No. 013, bee combs:</strong></a> order from simple local rules, with no plan needed. Here it's salt, water and drying.</li>
+<li><a href="tea-qi/"><strong>No. 021, tea:</strong></a> Hirakawa's team soaked Bennu powder in water to draw the molecules out, and called it "Bennu tea."</li>
+</ul>
+<h3>To chase</h3>
+<ul>
+<li>Read both papers. They're open access.</li>
+<li>Ryugu, the asteroid Japan sampled, is the next place the <em>Nature</em> authors want to look.</li>
+<li>Has anyone gone from these simple bonds to a real piece of RNA using only wetting and drying?</li>
+</ul>
+<details class="zh" lang="zh-Hant-TW"><summary>繁體中文版</summary>
+<h3>食材齊全，卻沒有人下廚：小行星貝努上的 ATP 零件</h3>
+<p>細胞靠 ATP（腺苷三磷酸）供應能量。ATP 由三個部分組成：腺嘌呤、核糖，以及一條由三個磷酸連成的鏈。NASA 的 OSIRIS-REx 任務從小行星貝努帶回樣本，先前已從中找到腺嘌呤和核糖。這次又找到了三磷酸鏈，以及帶有「碳－氧－磷」鍵的最簡單分子；DNA 和 RNA 的骨架，靠的就是這種鍵結。ATP 的零件都在，但 ATP 本身並不在。</p>
+<h3>證據</h3>
+<ul>
+<li><strong>磷酸鏈（奈良岡團隊，《自然－天文學》）：</strong>二磷酸、三磷酸和少量四磷酸，都與實驗室標準品比對過。五到七個磷酸的長鏈沒有標準品可比對，只靠精確質量判定。</li>
+<li><strong>碳－氧－磷鍵（平川團隊，《自然》）：</strong>找到磷酸甲酯和磷酸乙酯，含量極微。經過相同步驟的空白樣本沒有測出這些分子。</li>
+<li><strong>位置：</strong>磷酸鏈只在一種「斑駁」顆粒中特別多，這種顆粒帶有明亮的磷酸鹽外殼與細脈，在螢光顯微鏡下會發出紫光。</li>
+<li><strong>成因：</strong>兩個團隊都認為，最可能是貝努母天體內的鹵水逐漸蒸乾時形成的。磷酸彼此相連時會釋出水，泡在水裡很難進行，乾燥則有幫助。</li>
+</ul>
+<h3>耐人尋味的轉折</h3>
+<p>讓這些分子得以形成的水，也會把它們拆開。《自然》那篇論文假設，碳－氧－磷鍵在室溫的水中大約只能維持一年。所以，顆粒裡留下來的分子，很可能是在最後一點鹵水乾涸時才形成，之後又在乾燥中保存了數十億年。</p>
+<p>NASA 的格拉文（Danny Glavin）推測，母天體大約有三百萬年泡在鹵水裡，這段時間還不夠讓化學反應發展成生命。後來，母天體就被撞碎了。</p>
+<h3>請留意</h3>
+<ul>
+<li>這不是貝努上有生命的證據，NASA 也明確這麼說。</li>
+<li>沒有找到 ATP、RNA 或 DNA。有些報導寫錯了。</li>
+<li>研究人員找過 DNA 所用的去氧核糖，但沒有找到；核糖則有。這比較支持「RNA 先出現」的想法，但不算證明。</li>
+<li>「三百萬年」是估計母天體保持濕潤的時間，不是這些分子形成所花的時間。</li>
+<li>樣本非常小，最多約二、三十毫克，不能代表整個貝努。</li>
+<li>這篇筆記根據 NASA 與亞利桑那大學的新聞稿，以及對兩篇論文的報導寫成，論文全文尚待細讀。</li>
+</ul>
+</details>
+<h3>Sources</h3>
+<ul>
+<li><a href="https://www.nature.com/articles/s41586-026-11329-2" target="_blank" rel="noopener noreferrer">https://www.nature.com/articles/s41586-026-11329-2</a></li>
+<li><a href="https://www.nature.com/articles/s41550-026-03037-8" target="_blank" rel="noopener noreferrer">https://www.nature.com/articles/s41550-026-03037-8</a></li>
+<li><a href="https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life/" target="_blank" rel="noopener noreferrer">https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life/</a></li>
+<li><a href="https://www.eurekalert.org/news-releases/1155657" target="_blank" rel="noopener noreferrer">https://www.eurekalert.org/news-releases/1155657</a></li>
+<li><a href="https://doi.org/10.1038/s41561-025-01838-6" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41561-025-01838-6</a></li>
+<li><a href="https://www.nasa.gov/missions/osiris-rex/sugars-gum-stardust-found-in-nasas-asteroid-bennu-samples/" target="_blank" rel="noopener noreferrer">https://www.nasa.gov/missions/osiris-rex/sugars-gum-stardust-found-in-nasas-asteroid-bennu-samples/</a></li>
+<li><a href="https://sciquest.org/bennu-samples-phosphoesters-abiotic-phosphorylation/" target="_blank" rel="noopener noreferrer">https://sciquest.org/bennu-samples-phosphoesters-abiotic-phosphorylation/</a></li>
+<li><a href="https://scienceblog.com/polyphosphates-found-in-samples-from-asteroid-bennu-probably-formed-under-evaporitic-conditions-a-nature-astronomy-study-reports/" target="_blank" rel="noopener noreferrer">https://scienceblog.com/polyphosphates-found-in-samples-from-asteroid-bennu-probably-formed-under-evaporitic-conditions-a-nature-astronomy-study-reports/</a></li>
+</ul></article>
+<footer><p>Last updated Dec 18, 2026. Each entry lists its sources; the notes are paraphrased summaries, not quotations.</p></footer>
 </main>
 </body>
 </html>
