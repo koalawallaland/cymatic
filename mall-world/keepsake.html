@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Your Chapter I · Mall World</title>
+<meta name="description" content="One sheet that shows what you did in Chapter I of After Closing, drawn from your own save."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Your Chapter I · Mall World"><meta property="og:description" content="One sheet that shows what you did in Chapter I of After Closing, drawn from your own save."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/keepsake.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}:root{color-scheme:dark;--dim:#c3b7d1;--panel:#1b1826;--edge:#39344b;--mint:#b8f5dc}
+body{margin:0;background:radial-gradient(54rem 40rem at 100% -6%,#4a2a1655,transparent 70%),radial-gradient(50rem 40rem at -10% 70%,#3d1f5544,transparent 70%),var(--kwl-night);color:var(--kwl-ink);font:17px/1.55 var(--kwl-font-body)}
+a{color:var(--mint);text-underline-offset:.22em}p{margin:0;text-wrap:pretty}h1,h2{font-family:var(--kwl-font-word);margin:0;text-wrap:balance;color:#fff4fa}h1{font-size:clamp(2.2rem,4.2vw,3.4rem);line-height:1.02;letter-spacing:-.03em}h2{font-size:1.15rem;margin-bottom:.55rem}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}header,main{max-width:74rem;margin:auto;padding-inline:clamp(1rem,3vw,2rem)}header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1.4rem;padding-top:calc(.8rem + env(safe-area-inset-top))}header a{padding:.65rem 0}.brand{font:700 1.1rem var(--kwl-font-word);text-decoration:none;color:#fff0f8}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6rem clamp(1.4rem,4vw,3.4rem);align-items:start;padding-block:1rem 5rem}canvas{display:block;width:100%;max-height:calc(100vh - 2rem);object-fit:contain;aspect-ratio:4/5}.paper{position:sticky;top:1rem}
+.side{display:grid;gap:1.5rem}.zh{font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--dim)}.state{color:#fff;margin-top:.7rem}
+button,.btn{font:700 .96rem/1.15 var(--kwl-font-body);color:#fff;min-height:44px;padding:.5rem .9rem;border-radius:12px;border:1px solid var(--edge);background:var(--panel);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}button:hover{border-color:var(--mint)}[aria-pressed=true]{background:#e9fff6;color:#10221c;border-color:#e9fff6}.big{background:linear-gradient(100deg,#b8f5dc,#cfc4ff 60%,#ffc3e4);color:#14121f;border:0;min-height:54px;padding-inline:1.4rem}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}label{display:block;font-weight:700;margin-bottom:.4rem}input{font:inherit;width:100%;min-height:46px;padding:.4rem .8rem;border-radius:10px;border:1px solid var(--edge);background:#0f0c18;color:#fff}.words p+p{margin-top:.5rem}.words,ul{color:var(--dim)}ul{margin:0;padding-left:1.1rem}
+@media(max-width:820px){main{grid-template-columns:1fr}.paper{position:static}canvas{max-height:none}}
+</style></head>
+<body>
+<header><a class="brand" href="../home.html">koalawallaland</a><a href="index.html">Back to the mall</a></header>
+<main>
+<div class="paper"><canvas data-el="sheet" role="img" aria-label="Your Chapter I sheet: a dial with a ring for each thing you could find, and what you did underneath. The same words are on this page."></canvas></div>
+<div class="side">
+  <div><h1>Your Chapter I</h1><p class="zh" lang="zh-Hant">你的第一章</p><p class="state" data-el="state" role="status"></p></div>
+  <div><h2>Print it on</h2><div class="row" data-el="looks" role="group" aria-label="Paper"></div></div>
+  <div><label for="name">Name on the sheet (optional)</label><input id="name" data-el="name" maxlength="40" autocomplete="off"></div>
+  <div class="row"><button type="button" class="big" data-el="save">Save the sheet</button><a class="btn" data-el="play" href="index.html">Play Chapter I</a><button type="button" data-el="swap" hidden></button><span data-el="said" role="status"></span></div>
+  <div><h2>What you did</h2><div class="words" data-el="words"></div></div>
+  <div><h2>The rings, outside in</h2><ul data-el="counts"></ul></div>
+  <p class="zh" style="font-family:inherit">Each ring is cut into as many pieces as there were things to find, and the filled ones are yours. It’s read from the save on this device. Nothing is sent anywhere, and your save isn’t changed.</p>
+</div>
+</main>
+<script type="module" src="keepsake.js?v=1"></script>
+</body></html>

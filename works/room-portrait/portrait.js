@@ -1,16 +1,17 @@
 // Room Portrait: the drawing, the sound and the hands. The sums are in room.js.
 // Inspired by Filip Borelli's Unity Point, where low sound shakes threads and a laser draws the room. This drawing is its own thing.
 import { FT, ROOMS, clamp, fromHash, loud, note, raise, ratio, reach, swing, toHash, tones, walls } from './room.js?v=1';
+import { download, look, paper, picker, ready, trace } from '../../kwl-assets/print-looks.js?v=1';
 const $ = k => document.querySelector(`[data-el="${k}"]`), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, TAU = Math.PI * 2, SIDES = ['Length', 'Width', 'Height'];
 const VIEWS = { top: [0, 1], side: [0, 2], end: [1, 2] }, cv = $('canvas'), g = cv.getContext('2d');
 const first = fromHash(location.hash) ?? { size: ROOMS[0][1].map(v => v * FT), unit: 'ft' };
-let { size, unit } = first, at = [.5, .5, .5], view = 'top', long = false, on = new Set(), list = [], live = [], pull = [], scale = 1, t = 0, rate = 1, film = null, W = 0, H = 0, D = 1, box = [0, 0, 1, 1], flat = [false, false], dragging = false, pop = 0;
+let { size, unit } = first, at = [.5, .5, .5], view = 'top', long = false, on = new Set(), list = [], live = [], pull = [], scale = 1, t = 0, rate = 1, film = null, W = 0, H = 0, D = 1, box = [0, 0, 1, 1], flat = [false, false], dragging = false, pop = 0, paperId = 'night', proofT = 0;
 
 /* the room -------------------------------------------------------------- */
 const show = v => +(unit === 'ft' ? v / FT : v).toFixed(unit === 'ft' ? 1 : 2), long2 = v => `${show(v)} ${unit}`;
 function rebuild(keep) { const had = keep && list.length ? [...on] : null; list = tones(size); on = new Set(had ?? list.map((_, i) => i)); chips(); retune(); if (location.hash !== toHash(size, unit)) history.replaceState(null, '', toHash(size, unit)); }
 function retune() {
-  live = list.filter((_, i) => on.has(i)); pull = live.map(m => reach(m, size, at)); const low = live[0]?.hz ?? list[0].hz; rate = .85 / low; frame(); film = null; facts(); tune();
+  live = list.filter((_, i) => on.has(i)); pull = live.map(m => reach(m, size, at)); const low = live[0]?.hz ?? list[0].hz; rate = .85 / low; frame(); film = null; facts(); tune(); reproof();
   for (const b of $('tones').children) b.setAttribute('aria-pressed', on.has(+b.dataset.i));
 }
 // The scale is set by the pearl in the middle, so near a wall you can see it lose its swing. It never draws past a wall.
@@ -77,27 +78,39 @@ function sync(skip) { inputs.forEach(({ num, range, u }, i) => { num.value = sho
 ROOMS.forEach((r, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = r[0]; b.onclick = () => { size = r[1].map(v => v * (r[2] === 'ft' ? FT : 1)); at = [.5, .5, .5]; pop = 1; sync(); rebuild(); }; $('rooms').append(b); });
 for (const b of $('unit').children) b.onclick = () => { unit = b.dataset.unit; sync(); rebuild(true); };
 const press = (box, b) => { for (const x of box.children) x.setAttribute('aria-pressed', x === b); };
-for (const b of $('view').children) b.onclick = () => { view = b.dataset.view; press($('view'), b); frame(); film = null; facts(); };
+for (const b of $('view').children) b.onclick = () => { view = b.dataset.view; press($('view'), b); frame(); film = null; facts(); reproof(); };
 for (const b of $('light').children) b.onclick = () => { long = b.dataset.light === 'long'; press($('light'), b); };
 for (const b of $('hang').children) b.onclick = () => { at = b.dataset.at.split(',').map(Number); pop = 1; retune(); };
 $('all').onclick = () => only(() => true); $('three').onclick = () => { const seen = new Set(); only(m => { if (m.n.filter(Boolean).length !== 1 || Math.max(...m.n) !== 1) return false; return !seen.has(m.n + '') && seen.add(m.n + ''); }); };
 $('play').onclick = sound; $('real').onchange = e => { real = e.target.checked; if (out) tune(); };
-const drag = e => { const r = cv.getBoundingClientRect(), [a, b] = VIEWS[view]; at[a] = clamp((e.clientX - r.left - box[0]) / box[2], .02, .98); const v = clamp((e.clientY - r.top - box[1]) / box[3], .02, .98); at[b] = view === 'top' ? v : 1 - v; for (const k of [a, b]) if (Math.abs(at[k] - .5) < .025) at[k] = .5; pull = live.map(m => reach(m, size, at)); frame(); film = null; facts(); tune(); };
+const drag = e => { const r = cv.getBoundingClientRect(), [a, b] = VIEWS[view]; at[a] = clamp((e.clientX - r.left - box[0]) / box[2], .02, .98); const v = clamp((e.clientY - r.top - box[1]) / box[3], .02, .98); at[b] = view === 'top' ? v : 1 - v; for (const k of [a, b]) if (Math.abs(at[k] - .5) < .025) at[k] = .5; pull = live.map(m => reach(m, size, at)); frame(); film = null; facts(); tune(); reproof(); };
 cv.onpointerdown = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (x < box[0] || x > box[0] + box[2] || y < box[1] || y > box[1] + box[3]) return; dragging = true; cv.setPointerCapture(e.pointerId); drag(e); }; cv.onpointermove = e => dragging && drag(e); cv.onpointerup = cv.onpointercancel = () => dragging = false;
 cv.onkeydown = e => { const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key]; if (!d) return; e.preventDefault(); const k = VIEWS[view][d[0]], s = d[0] && view !== 'top' ? -d[1] : d[1]; at[k] = clamp(Math.round((at[k] + s * .05) * 20) / 20, .02, .98); retune(); };
 
 /* keep it --------------------------------------------------------------- */
-function picture() { // a print: the long exposure in a frame the shape of the room, with its sizes and tones
-  const w = 1600, h = 2000, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), q = c.getContext('2d'), [a, b] = VIEWS[view], bg = q.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#171126'); bg.addColorStop(1, '#0b1518'); q.fillStyle = bg; q.fillRect(0, 0, w, h);
-  const k = Math.min(1360 / size[a], 1360 / size[b]), bw = size[a] * k, bh = size[b] * k, bx = [(w - bw) / 2, 130 + (1360 - bh) / 2, bw, bh], s = scale * k / (box[2] / size[a]), U = 2.2; room(q, bx, U);
-  q.save(); round(q, bx, 14 * U); q.clip(); expose(q, p => [bx[0] + bw * at[a] + p[a] * s, bx[1] + bh * (view === 'top' ? at[b] : 1 - at[b]) + p[b] * s], U); q.restore();
-  const css = getComputedStyle(document.body), word = css.getPropertyValue('--kwl-font-word') || 'sans-serif', body = css.getPropertyValue('--kwl-font-body') || 'sans-serif'; q.textAlign = 'left'; q.fillStyle = '#fff4fa'; q.font = `700 74px ${word}`; q.fillText(size.map(show).join(' × ') + ' ' + unit, 120, 1650); q.fillStyle = '#b8f5dc'; q.font = `44px ${body}`; q.fillText(live.slice(0, 8).map(m => Math.round(m.hz)).join(' · ') + ' Hz', 120, 1732); q.fillStyle = '#c3b7d1'; q.font = `38px ${body}`; q.fillText({ top: 'Seen from above', side: 'Seen from the long side', end: 'Seen from the end' }[view], 120, 1796); q.fillText('Room Portrait · Cymatic Studio · koalawallaland', 120, 1880); return c;
+const W1 = 1600, H1 = 2000;
+function picture(id = paperId, k1 = 1) { // a print: the long exposure in a frame the shape of the room, with its sizes and tones
+  const w = W1, h = H1, c = Object.assign(document.createElement('canvas'), { width: w * k1, height: h * k1 }), q = c.getContext('2d'), [a, b] = VIEWS[view], L = look(id); q.scale(k1, k1); paper(q, w, h, id);
+  const plan = id === 'blueprint', most = plan ? 1230 : 1360, k = Math.min(most / size[a], most / size[b]), bw = size[a] * k, bh = size[b] * k, bx = [(w - bw) / 2, 130 + (1360 - bh) / 2, bw, bh], s = scale * k / (box[2] / size[a]), U = 2.2, spotAt = p => [bx[0] + bw * at[a] + p[a] * s, bx[1] + bh * (view === 'top' ? at[b] : 1 - at[b]) + p[b] * s];
+  if (id === 'night') room(q, bx, U); else { q.strokeStyle = L.ink; q.lineWidth = plan ? 7 : 3; round(q, bx, plan ? 0 : 14 * U); if (id === 'opal') { q.fillStyle = '#ffffff66'; q.fill(); } q.stroke(); }
+  q.save(); round(q, bx, 14 * U); q.clip(); if (id === 'night') expose(q, spotAt, U); else { const T = 90 / live[0].hz, n = Math.min(16000, Math.ceil(90 * 26 * Math.min(6, live.at(-1).hz / live[0].hz))); trace(q, x => spotAt(swing(live, pull, x * T)), n, id, U); } q.restore();
+  const css = getComputedStyle(document.body), word = css.getPropertyValue('--kwl-font-word') || 'sans-serif', body = css.getPropertyValue('--kwl-font-body') || 'sans-serif';
+  if (plan) { // an architect's dimension lines: the two sides you are looking at
+    q.strokeStyle = q.fillStyle = L.mark; q.lineWidth = 2.5; q.font = `700 34px ${body}`; q.textAlign = 'center'; q.textBaseline = 'middle';
+    const dim = (len, label) => { q.beginPath(); q.moveTo(0, 0); q.lineTo(len, 0); for (const x of [0, len]) { q.moveTo(x, -16); q.lineTo(x, 16); q.moveTo(x - 9, 9); q.lineTo(x + 9, -9); } q.stroke(); const tw = q.measureText(label).width + 26; if (tw < len - 30) { q.fillStyle = L.paper; q.fillRect(len / 2 - tw / 2, -22, tw, 44); q.fillStyle = L.mark; q.fillText(label, len / 2, 2); } else q.fillText(label, len / 2, -36); };
+    q.save(); q.translate(bx[0], bx[1] - 40); dim(bw, long2(size[a])); q.restore(); q.save(); q.translate(bx[0] - 40, bx[1] + bh); q.rotate(-Math.PI / 2); dim(bh, long2(size[b])); q.restore(); q.textBaseline = 'alphabetic';
+  }
+  q.textAlign = 'left'; q.fillStyle = L.title; q.font = `700 74px ${word}`; q.fillText(size.map(show).join(' × ') + ' ' + unit, 120, 1650, 1360); q.fillStyle = L.mark; q.font = `44px ${body}`; q.fillText(live.slice(0, 8).map(m => Math.round(m.hz)).join(' · ') + ' Hz', 120, 1732, 1360); q.fillStyle = L.soft; q.font = `38px ${body}`; q.fillText({ top: 'Seen from above', side: 'Seen from the long side', end: 'Seen from the end' }[view], 120, 1796); q.fillText('Room Portrait · Cymatic Studio · koalawallaland', 120, 1880); return c;
 }
-$('save').onclick = () => { if (!live.length) { say('Turn on a tone first.'); return; } picture().toBlob(b => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: `room-portrait-${size.map(show).join('x')}${unit}.png` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('Saved your room’s portrait.'); }, 'image/png'); };
+// The proof: a small copy of the print, made again once your hands are still
+const proof = $('proof'), PK = .45; proof.width = W1 * PK; proof.height = H1 * PK;
+function reproof() { clearTimeout(proofT); proof.style.opacity = .45; proofT = setTimeout(() => { if (dragging) return reproof(); proof.hidden = !live.length; if (live.length) { proof.getContext('2d').drawImage(picture(paperId, PK), 0, 0); proof.dataset.look = paperId; } proof.style.opacity = 1; }, 350); }
+picker($('looks'), () => paperId, id => { paperId = id; reproof(); }); ready().then(reproof);
+$('save').onclick = async () => { if (!live.length) { say('Turn on a tone first.'); return; } try { await ready(); await download(picture(), `room-portrait-${size.map(show).join('x')}${unit}${paperId === 'night' ? '' : '-' + paperId}.png`); say('Saved your room’s portrait.'); } catch { say('This browser couldn’t make the picture.'); } };
 $('link').onclick = async () => { const u = location.href; try { await navigator.clipboard.writeText(u); say('Link copied. It opens on this exact room.'); } catch { say(u); } };
 addEventListener('hashchange', () => { const r = fromHash(location.hash); if (r) { ({ size, unit } = r); sync(); rebuild(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && out) sound(); });
 
 sync(); fit(); rebuild(); new ResizeObserver(fit).observe(cv);
 let last = performance.now(); function tick(now) { requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000); last = now; if (!calm || dragging) t += dt * rate * (calm ? 0 : 1); pop = Math.max(0, pop - dt * 2.5); paint(); } requestAnimationFrame(tick);
-if (new URLSearchParams(location.search).has('test')) window.__room = { get live() { return live; }, get list() { return list; }, get at() { return at; }, get size() { return size; }, get voices() { return voices; }, picture };
+if (new URLSearchParams(location.search).has('test')) window.__room = { get live() { return live; }, get list() { return list; }, get at() { return at; }, get size() { return size; }, get voices() { return voices; }, get paper() { return paperId; }, picture };

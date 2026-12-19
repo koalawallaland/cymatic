@@ -228,3 +228,6 @@ Ingested docs/progress.md, decisions.md and issues.md: the CIA STARGATE Hillsdal
 
 ## [2026-12-19] ingest | Receiving Level: club, sushi bar, vision
 Ingested docs: OCULUS, YOZAKURA and the vision. Updated systems/receiving-level.md.
+
+## [2026-12-19] ingest | the Chapter I keepsake
+Added systems/keepsake.md from docs/progress.md and docs/decisions.md, and listed it in the index.

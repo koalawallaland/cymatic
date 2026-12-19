@@ -7,6 +7,7 @@ Type in a room's size; its lowest ten tones move a pearl, and the pearl draws. I
 - **Our choices:** which ten tones (the lowest), the starting phase of each (golden angle steps), and the magnification. Real air at these levels moves by thousandths of an inch or less.
 - **Sound:** each tone is as loud as it would be where the pearl hangs. It is raised by whole octaves unless "True pitch" is on.
 - **Left out:** furniture, openings, soft walls, how quickly each tone dies away, and where the speaker stands.
+- **The print** comes on five papers (`kwl-assets/print-looks.js`, shared with Sky Reading and Mall World's keepsake). Blueprint adds dimension lines. Star map puts its dots at equal ticks of time, so they crowd where the pearl lingers.
 - Links like `#13x10.5x8ft` open on a room.
 
 Tests: `node --test tests/room-portrait.test.mjs`, `python3 mall-world/tests/room_portrait.py`.
