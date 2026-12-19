@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>After Closing · Mall World story map</title>
+<meta name="theme-color" content="#141324">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f9efe3;background:radial-gradient(ellipse at top left,#352142 0,transparent 55%),#111121;font:17px/1.5 Arial,sans-serif;min-height:100vh;--mint:#9ce4d2;--pink:#ffaecb;--dim:#c2bcd9;--line:#494063;color-scheme:dark}
+main{max-width:1560px;margin:auto;padding:clamp(14px,3.15vw,48px)}
+header,nav,.row,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header{margin-bottom:24px}h1,h2,h3,p{margin:0}h1,h2{font:italic 500 clamp(44px,5.2vw,79px)/1 Georgia,serif;letter-spacing:-.045em}h2{font-size:clamp(36px,3.3vw,56px);margin:12px 0 16px}h3{font:italic 29px/1.15 Georgia,serif;margin:10px 0}
+.k,nav,small,summary{font:bold 12px/1.5 'Courier New',monospace;text-transform:uppercase;letter-spacing:.115em;color:var(--mint)}
+.k{margin:0 0 5px}a{color:var(--mint);text-underline-offset:.2em}a:hover{color:white}button,summary,select{cursor:pointer}
+nav{gap:6px}button,.launch,select{font:inherit;background:transparent;color:inherit;padding:11px 16px;border:1px solid var(--line);border-radius:9px;min-height:44px}nav button{letter-spacing:.05em;text-transform:inherit;color:var(--dim)}button:hover,summary:hover{color:#fff;background:#ffffff0b}nav button[aria-pressed=true],.launch{color:#201b33;background:var(--mint);border-color:var(--mint)}
+.launch{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:16px;font-weight:bold;text-decoration:none}.launch:hover{color:#161323;background:white}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}button:disabled{opacity:.3;cursor:default}
+[hidden]{display:none!important}.layout{display:grid;grid-template-columns:minmax(0,1.96fr) minmax(325px,1fr);align-items:start;border:1px solid var(--line);background:#1a172d;border-radius:20px;overflow:hidden}
+.chart{position:relative;line-height:0;align-self:center}.chart svg{display:block;width:100%;height:auto}.pin{position:absolute;transform:translate(-50%,-50%);width:26%;height:27%;border:0;padding:0;color:var(--mint);border-radius:12px}
+.pin::after{content:'';display:block;position:absolute;left:50%;top:66.6%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;border:3px solid transparent}
+.pin[aria-pressed=true]::after,.pin:hover::after{border-color:var(--mint);box-shadow:0 0 14px #7befc29c,0 0 0 5px #82ffd923}
+.pin:hover{background:transparent}.sidebar{padding:clamp(20px,2.4vw,38px);align-self:stretch;display:flex;flex-direction:column;border-left:1px solid var(--line);background:linear-gradient(160deg,#292139,#19172e 75%)}
+.sidebar p{font-size:clamp(16px,1.23vw,20px);color:#eaddf0}.sidebar .goal{border-left:2px solid var(--pink);padding-left:16px;margin:21px 0}
+.goal small{display:block;color:var(--pink);margin-bottom:6px}#entry{margin-top:auto}
+.controls{margin-top:18px;gap:7px}.controls button{font-size:15px}.controls small{font-size:13px}details{border-top:1px solid var(--line);padding:12px 0}summary{padding:7px 0;color:#e6b9e3}details p{padding:6px 0 10px}#handoff{display:block;margin:12px 0 18px;font-size:14px;color:var(--dim);line-height:1.42}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px;color:var(--dim);font-size:14px}
+.shelf{max-width:1200px;margin:auto;padding:18px 0}.shelf>p{font-size:18px;max-width:76ch;margin:12px 0 28px}
+.shelf article{display:grid;grid-template-columns:31% 1fr;gap:24px;border-top:1px solid var(--line);padding:22px 0;align-items:start}
+.shelf article p{margin:0 0 10px;color:#e2daed}.shelf b{color:#fff0d2}.shelf small{color:var(--pink)}.shelf a{display:inline-block;margin:4px 13px 4px 0}select{background:#29223c;max-width:100%;margin:10px 8px 0 0}.shelf li{margin:10px 0}#jump{font-size:14px;max-width:100%;margin:0 0 12px}.shelf ul{padding-left:21px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{border-left:none;border-top:1px solid var(--line)}.chart{width:100%;max-width:810px;justify-self:center}header{gap:16px}.sidebar h2{margin:8px 0 10px}.sidebar .goal{margin:13px 0}}
+@media(max-width:640px){header{margin-bottom:14px}h1{font-size:45px}nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:7px 4px;letter-spacing:0;font-size:11px}.shelf article{grid-template-columns:1fr;gap:0}.sidebar{padding:17px}.pin::after{border-width:2px}.shelf h2{font-size:34px}#handoff{font-size:13px;margin-bottom:12px}.controls{margin-top:12px}.controls button{padding:9px 12px}footer{padding-bottom:env(safe-area-inset-bottom)}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="k">CRYNET &nbsp; / &nbsp; Mall World &nbsp; ✧ &nbsp; Story map</div><h1>After Closing</h1></div>
+<nav aria-label="Map views"><button data-tab="route" aria-pressed="true">Chapter I</button><button data-tab="world" aria-pressed="false">Side paths</button><button data-tab="archive" aria-pressed="false">Archive</button></nav></header>
+<section id="route" class="layout" aria-label="Chapter I story route">
+<div class="chart">
+<svg viewBox="0 0 1080 792" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="chartTitle">
+<title id="chartTitle">After Closing • Chapter I · From Wilshire to the payphone</title>
+<defs>
+ <linearGradient id="ocean" x2="1" y2=".5"><stop stop-color="#27223d"/><stop offset=".75" stop-color="#151932"/><stop offset="1" stop-color="#261934"/></linearGradient>
+ <linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffe6b1"/><stop offset="1" stop-color="#f589ac"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#664e8e"/><stop offset="1" stop-color="#231a45"/></linearGradient>
+ <linearGradient id="line" x2=".9" y2=".48"><stop stop-color="#ffcd96"/><stop offset=".5" stop-color="#ffa1bf"/><stop offset="1" stop-color="#b29fff"/></linearGradient>
+ <pattern id="grid" width="68" height="55" patternUnits="userSpaceOnUse" patternTransform="rotate(-23)"><path d="M0 0H68V55H0Z M33 0V55M0 18H68" stroke="#71649a" stroke-opacity=".34" stroke-width="2" fill="none"/><path d="M4 5h25v8H4zM4 23h9v25H4zM38 24h25v25H38z" fill="#71649a" opacity=".12"/></pattern>
+ <pattern id="water" width="30" height="12" patternUnits="userSpaceOnUse"><path d="M0 1h26M10 7h12" stroke="#98abd7" opacity=".14" fill="none"/></pattern>
+ <pattern id="win" width="15" height="15" patternUnits="userSpaceOnUse"><path fill="#ffdaab" d="M1 1h7v6H1Z"/></pattern>
+ <g id="palm" stroke="#2c1d3e" stroke-width="2"><path fill="#de8f99" d="M-6 2Q3 -39 -3 -71Q9 -40 1 3Z"/><path fill="#83c9be" d="M-2 -69Q-23 -88 -35 -61Q-19 -72 -5 -66Q-31 -63 -22 -38Q-17 -54 -2 -65Q-2 -47 16 -40Q11 -56 2 -66Q18 -72 33 -59Q29 -82 4 -69Q18 -88 29 -80Q7 -98 -2 -70Q-6 -96 -22 -91Z"/></g>
+ <g id="star" fill="#fff3cc"><path d="M0 -12L2 -2L11 0L2 2L0 12L-2 2L-11 0L-2 -2Z"/></g>
+ <g id="cap"><path d="M-8 4Q-23 40 -4 38Q10 37 8 26L5 1" fill="#f7ccc0"/><path d="M-38 -2C-33 -40 15 -49 37 -5Q45 10 0 10Q-39 10 -38 -2Z" fill="currentColor"/><path d="M-30 1Q-4 -6 31 1Q6 12 -30 1" fill="#54325d"/><g fill="#fff7db" stroke="none"><circle cx="-16" cy="-15" r="5"/><circle cx="1" cy="-23" r="4"/><circle cx="10" cy="-11" r="3"/></g></g>
+ <g id="wings"><path d="M0 -10L-91 -57Q-83 -24 -42 -20L-84 -27Q-77 -4 -42 -1L-65 0Q-51 22 -22 14L-49 27Q-24 42 1 15" fill="#bcabf6"/><path d="M-69 -37L-24 -17M-69 -14L-22 -7M-53 7L-23 3" stroke="#fce2c5"/></g>
+ <g id="routeArrow"><path d="M-8 -7L3 0L-8 7" fill="none" stroke="#fff5da" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<rect width="1080" height="792" fill="url(#ocean)"/><rect width="1080" height="792" fill="url(#grid)"/>
+<g fill="none" stroke="#8d70ae" opacity=".35" stroke-width="3"><path d="M85 -20L415 792M-30 435L1100 0M-90 512L845 810M755 -50L1000 850M5 681L1130 256"/><path stroke-width="9" d="M-30 335C60 360 320 313 395 238S547 198 612 227S929 409 1120 391M335 810C523 644 561 719 699 546S720 194 864 -60"/><path d="M-20 608C180 635 275 540 414 566S635 702 1110 688" stroke-width="6"/></g>
+<path d="M0 0V793H1081V582Q1030 587 980 680L953 678L937 742L846 739L779 775L642 738L469 750L340 731L119 754Q23 731 24 648L54 556L30 524Q98 448 52 348Q-18 201 38 125Z" fill="#10182c" stroke="#535782" stroke-width="3"/>
+<path d="M0 670Q20 780 180 771L320 749L600 766L763 795L990 734L1080 675V792H0Z" fill="url(#water)"/>
+<circle cx="824" cy="638" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="1017" cy="304" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="883" cy="537" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="268" cy="550" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="935" cy="671" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="503" cy="308" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="774" cy="543" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="967" cy="304" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="428" cy="288" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="496" cy="205" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="202" cy="530" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="540" cy="192" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="444" cy="303" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="577" cy="168" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="852" cy="230" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="953" cy="352" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="121" cy="342" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="99" cy="355" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="197" cy="112" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="403" cy="577" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="66" cy="158" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="268" cy="644" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="155" cy="553" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="180" cy="36" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="52" cy="709" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="309" cy="589" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="712" cy="27" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="44" cy="527" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="414" cy="494" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="586" cy="674" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="586" cy="198" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="1026" cy="665" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="623" cy="235" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="415" cy="489" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="112" cy="204" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="859" cy="163" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="129" cy="324" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="534" cy="195" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="426" cy="640" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="308" cy="81" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="164" cy="164" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="245" cy="134" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="483" cy="426" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="525" cy="458" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="324" cy="435" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="365" cy="648" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="690" cy="214" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="529" cy="619" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="546" cy="27" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="786" cy="743" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="558" cy="359" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="950" cy="185" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="825" cy="310" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="79" cy="415" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="230" cy="363" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="508" cy="42" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="1007" cy="408" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="116" cy="672" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="812" cy="189" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="206" cy="519" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="227" cy="170" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="732" cy="475" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="262" cy="286" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="970" cy="566" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="221" cy="683" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="109" cy="69" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="102" cy="227" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="236" cy="425" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="887" cy="304" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="899" cy="536" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="834" cy="344" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="262" cy="245" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="397" cy="408" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="470" cy="607" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="134" cy="247" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="319" cy="447" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="806" cy="37" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="144" cy="668" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="305" cy="624" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="195" cy="121" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="298" cy="622" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="46" cy="366" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="1052" cy="488" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="408" cy="27" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="764" cy="111" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="767" cy="676" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="600" cy="595" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="714" cy="161" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="401" cy="109" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="74" cy="444" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="984" cy="102" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="319" cy="28" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="891" cy="278" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="50" cy="408" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="368" cy="191" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="484" cy="364" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="912" cy="129" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="561" cy="37" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="284" cy="745" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="562" cy="472" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="240" cy="446" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="1053" cy="245" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="292" cy="342" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="506" cy="269" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="948" cy="583" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="649" cy="242" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="138" cy="251" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="1029" cy="575" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="875" cy="265" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="184" cy="666" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="417" cy="182" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="541" cy="716" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="232" cy="233" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="728" cy="393" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="196" cy="583" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="884" cy="418" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="40" cy="453" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="238" cy="156" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="1052" cy="562" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="1033" cy="745" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="852" cy="275" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="934" cy="636" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="1052" cy="288" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="811" cy="505" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="43" cy="115" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="911" cy="136" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="147" cy="48" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="500" cy="594" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="511" cy="587" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="695" cy="329" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="929" cy="692" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="408" cy="268" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="104" cy="360" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="916" cy="96" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="218" cy="507" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="235" cy="643" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="665" cy="337" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="673" cy="148" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="575" cy="530" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="151" cy="672" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="397" cy="527" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="673" cy="642" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="823" cy="167" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="879" cy="515" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="781" cy="251" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="127" cy="213" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="827" cy="661" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="290" cy="235" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="641" cy="36" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="782" cy="542" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="435" cy="265" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="473" cy="354" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="687" cy="747" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="237" cy="670" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="472" cy="658" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="690" cy="691" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="200" cy="670" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="63" cy="579" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="325" cy="612" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="530" cy="663" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="662" cy="203" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="464" cy="392" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="790" cy="526" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="522" cy="692" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="90" cy="742" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="886" cy="301" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="336" cy="135" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="156" cy="83" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="535" cy="526" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="1037" cy="432" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="214" cy="493" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="397" cy="301" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="478" cy="41" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="842" cy="441" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="796" cy="378" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="495" cy="48" r="0.9" fill="#f4c3b2" opacity=".5"/>
+<circle cx="475" cy="140" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="822" cy="689" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="492" cy="146" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="903" cy="143" r="1" fill="#c1b7f7" opacity=".5"/>
+<circle cx="265" cy="605" r="0.9" fill="#c1b7f7" opacity=".5"/>
+<circle cx="306" cy="221" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<circle cx="1056" cy="25" r="1" fill="#f4c3b2" opacity=".5"/>
+<circle cx="299" cy="532" r="1.7" fill="#f4c3b2" opacity=".5"/>
+<circle cx="719" cy="676" r="1.7" fill="#c1b7f7" opacity=".5"/>
+<g stroke-linecap="round" fill="none">
+<path stroke="#151427" stroke-width="25" d="M178 198H900C1080 198 1070 432 900 432H178C3 432 3 666 178 666H896"/>
+<path stroke="#62405d" stroke-width="13" d="M178 198H900C1080 198 1070 432 900 432H178C3 432 3 666 178 666H896"/>
+<path stroke="url(#line)" stroke-width="6" d="M178 198H900C1080 198 1070 432 900 432H178C3 432 3 666 178 666H896"/>
+</g>
+<use xlink:href="#routeArrow" transform="translate(365 198) rotate(0)"/>
+<use xlink:href="#routeArrow" transform="translate(717 198) rotate(0)"/>
+<use xlink:href="#routeArrow" transform="translate(1029 315) rotate(90)"/>
+<use xlink:href="#routeArrow" transform="translate(717 432) rotate(180)"/>
+<use xlink:href="#routeArrow" transform="translate(365 432) rotate(180)"/>
+<use xlink:href="#routeArrow" transform="translate(47 548) rotate(90)"/>
+<use xlink:href="#routeArrow" transform="translate(365 666) rotate(0)"/>
+<use xlink:href="#routeArrow" transform="translate(717 666) rotate(0)"/>
+<text x="46" y="42" fill="#ffdeb2" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="4" text-anchor="start">MALL WORLD   /   I</text>
+<text x="1040" y="42" fill="#f6b5d2" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="4" text-anchor="end">AFTER CLOSING</text>
+<text x="540" y="764" fill="#b5b4dc" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3" text-anchor="middle">WILSHIRE     ✧     LIMBO     ✧     THE LOWER FLOOR</text>
+<g transform="translate(178 198)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><circle cy="-8" cx="15" r="54" fill="url(#light)" stroke="none"/><path d="M-53 46V-35H21V46" fill="url(#glass)"/><path d="M-43 -24H16V39H-43Z" fill="url(#win)" stroke="none"/><path d="M-61 -34H25M-57 2H22M-63 44H61" stroke="#edb5ce" stroke-width="5"/><use xlink:href="#palm" transform="translate(43 40) scale(1.05)"/><use xlink:href="#palm" transform="translate(-59 45) scale(.63)"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">01</text>
+<rect x="-76.4" y="34" width="152.8" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">Wilshire</text>
+</g>
+<g transform="translate(540 198)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M-71 43Q0 3 71 43M-29 44L0 21L32 44" stroke="#947bb6" fill="none" stroke-dasharray="4 6"/><g fill="#d0b8f2"><path d="M-18 5L-55 -30L-46 -34L0 -10L46 -34L55 -30L16 5L53 20H36L0 12L-36 20H-53Z"/><rect x="-31" y="-18" rx="14" width="62" height="33" fill="#f1b5cb"/><circle cy="5" r="15" fill="#181934"/><circle cy="5" r="7" fill="#97fee4"/></g><path d="M-73 -35H-29M73 -35H29M-72 20H-27M72 20H27" stroke="#ffe6bd" stroke-width="6"/><path d="M-15 -43Q0 -58 15 -43M-8 -36Q0 -44 8 -36" fill="none" stroke="#92fce0"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">02</text>
+<rect x="-91.5" y="34" width="183.0" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">Eyes Above</text>
+</g>
+<g transform="translate(900 198)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M-19 -30L-39 44H-9L-19 -30L-28 0L-15 13L-35 33M10 -15L-5 43H32L16 10Z" fill="url(#glass)" stroke="#a19ad9"/><path d="M-72 -1L-48 -40L-25 -17L-41 7L-29 15L-65 43ZM37 38V-29H61V43Z" fill="url(#glass)"/><path d="M-6 -57L-34 1H-9L-21 49L34 -18H10L32 -57Z" fill="url(#light)"/><path d="M-83 24H-63L-47 5L-32 29L-19 15H8L28 -1L38 16L48 12L59 24H82" fill="none" stroke="#ff9dcb" stroke-width="4"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">03</text>
+<rect x="-83.95" y="34" width="167.9" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">The Event</text>
+</g>
+<g transform="translate(900 432)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M-51 -23L41 -55M49 17Q88 4 72 -27Q65 -39 56 -21" fill="none" stroke="#f9dbac"/><rect x="-62" y="-25" width="121" height="73" rx="10" fill="#b293cb"/><rect x="-54" y="-17" width="104" height="58" rx="6" fill="#35274c"/><circle cx="-26" cy="11" r="19" fill="#15172f" stroke="#af9bc9"/><circle cx="-26" cy="11" r="8" fill="#77d2ce"/><path d="M3 -3H39M3 6H39M3 15H39" stroke="#f5c7af"/><circle cx="32" cy="28" r="7" fill="#f799bc"/><path d="M-54 -37L-48 -55M-60 -34L-73 -41" stroke="#ffdeaf"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">04</text>
+<rect x="-114.14999999999999" y="34" width="228.29999999999998" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">Power &amp; relay</text>
+</g>
+<g transform="translate(540 432)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><circle cy="-10" r="47" fill="url(#light)" stroke="none"/><path d="M-54 -8H55M-54 1H55M-54 11H55" stroke="#30234b" stroke-width="4"/><use xlink:href="#palm" transform="translate(-57 15) scale(.76)"/><use xlink:href="#palm" transform="translate(66 23) scale(.65)"/><path d="M-64 37V9L-48 5L-31 -15H32L47 5L64 9V37Z" fill="#dad1e7"/><path d="M-37 4L-27 -10H26L37 4Z" fill="#302444"/><path d="M-64 31H64V44H-64Z" fill="#18182b"/><path d="M-55 16L-20 19M55 16L20 19" stroke="#ff5c91" stroke-width="7"/><path d="M-74 50H60M-43 57H34" stroke="#d5719c"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">05</text>
+<rect x="-83.95" y="34" width="167.9" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">Night Run</text>
+</g>
+<g transform="translate(178 432)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><use xlink:href="#cap" transform="translate(2 -12) scale(1.26)" color="#91ddcc"/><use xlink:href="#cap" transform="translate(-40 17) rotate(-15) scale(.78)" color="#b99aee"/><use xlink:href="#cap" transform="translate(42 20) rotate(19) scale(.66)" color="#ffbb78"/><use xlink:href="#star" x="61" y="-19"/><use xlink:href="#star" x="-53" y="-33"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">06</text>
+<rect x="-121.7" y="34" width="243.4" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">Mushroom Trail</text>
+</g>
+<g transform="translate(178 666)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><use xlink:href="#wings"/><use xlink:href="#wings" transform="scale(-1 1)"/><circle r="30" fill="#271f3b" stroke="#fecb99"/><ellipse cy="-47" rx="32" ry="7" stroke="#ffdfa8" fill="none"/><path d="M0 -29L9 -7L22 0L9 9L0 31L-9 9L-22 0L-9 -7Z" fill="url(#light)"/><circle r="6" fill="#502649"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">07</text>
+<rect x="-114.14999999999999" y="34" width="228.29999999999998" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">Angel Machine</text>
+</g>
+<g transform="translate(540 666)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M-66 38V-10L0 -52L66 -10V38Z" fill="url(#glass)"/><path d="M-65 -9H65M-41 -10L0 -51L41 -10M-20 -10L0 -51L20 -10M0 -10V-52M-28 -33H28" fill="none" stroke="#ffd7be"/><path d="M-42 38V-5H42V38" fill="#231632"/><path d="M-32 38V4H32V38M0 3V38" stroke="#c0b6f4" fill="#635185"/><path d="M-10 14L0 24L10 14" stroke="#ffcebb" fill="none"/><path d="M-76 43H76" stroke="#eda1cb" stroke-width="6"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">08</text>
+<rect x="-91.5" y="34" width="183.0" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">The atrium</text>
+</g>
+<g transform="translate(900 666)"><g transform="translate(0 -86)" stroke="#211632" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M-36 -50H36V47H-36Z" fill="url(#glass)"/><rect x="-27" y="-42" width="54" height="20" rx="3" fill="#ffe4b6"/><path d="M-5 -12H22V18H-5Z" fill="url(#win)"/><path d="M-5 31H23" stroke="#f4bac7" stroke-width="5"/><path fill="#8ae0d5" d="M-28 -20Q-46 -4 -30 26L-14 22L-17 9L-24 8L-25 -5L-18 -6L-19 -19Z"/><path d="M47 -21Q58 -12 47 -3M56 -30Q76 -12 56 6M-47 -21Q-58 -12 -47 -3M-56 -30Q-76 -12 -56 6" fill="none" stroke="#ffcb99"/></g>
+<circle r="27" fill="#18162b" stroke="#ffaecb" stroke-width="3"/><circle r="21" fill="#3c274b"/>
+<text x="0" y="8" fill="#fff1dc" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" text-anchor="middle">09</text>
+<rect x="-76.4" y="34" width="152.8" height="40" rx="8" fill="#17152b"/>
+<text x="0" y="63" fill="#fff2e2" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="0.3" text-anchor="middle">Payphone</text>
+</g>
+</svg>
+<div id="pins"></div></div>
+<div class="sidebar">
+<div class="row"><small id="place"></small><small id="number"></small></div>
+<div aria-live="polite"><h2 id="name"></h2><p id="line"></p><div class="goal"><small>Objective</small><p id="goal"></p></div></div>
+<details id="clue"><summary id="hintTitle">Show a hint</summary><p id="hint"></p></details>
+<div id="entry"><a class="launch" id="play" href="index.html">Open Mall World ↗</a>
+<span id="handoff"></span><button id="jump" hidden></button></div>
+<div class="controls"><button id="prev">← Previous</button><small>Story order</small><button id="next">Next →</button></div>
+</div>
+</section>
+<section id="world" class="shelf" hidden>
+<small>02 &nbsp; / &nbsp; Other ways through</small>
+<h2>Beyond the payphone</h2>
+<p>Some of these doors open much earlier. The numbered line is the guided story. The branches below describe where the game lets you wander, including ways to reach the ending out of order.</p>
+<article><div><small>Fork · after the Event</small><h3>Hold the ground</h3></div><div><p>The scout route leads to the car. Healing a patch of ground can also open the drive and reveal the impossible elevator near home. Take that elevator and you can reach the same lower floor without recruiting the Reaper first.</p><p>In the cab, leave the controls alone. The exit returns you to the mall three times. Both paths lead to the same phone.</p><a data-page="index.html">Open the full game ↗</a></div></article>
+<article><div><small>From home</small><h3>The quiet threshold</h3></div><div><p>The west window leads into the <b>Zeptoverse</b>. Store parts, try Relic 247 in the Echo Library or play the Prism Organ. Behind the sealed 330 Hz door, the owner’s identity remains unresolved. The archive’s SELENE record reads “NOT YET CREATED.”</p><p>The balcony has its own off-grid survival loop. Keep the lights and garden alive with solar power, battery storage and water. The rooftop egg ship is another separate find.</p><a data-page="balcony.html">Balcony garden ↗</a><a data-page="lantern-lane-preview.html">Practice the relay ↗</a></div></article>
+<article><div><small>Sound &amp; memory</small><h3>Three ways to listen</h3></div><div><p><b>Toilet World → Park Hyatt.</b> The hand dryer and mirror form an octave at 110 and 220 Hz. The elevator adds a 330 Hz chime.</p><p><b>Workshop → Chamber 019.</b> The porcelain tooth has a signature you can play back. The receiver and séance work survive here. The full six-station laboratory is still a design.</p><p><b>Tokyo → Lantern Tide.</b> The lounge opens into the water sanctuary. The mushroom network links 25 places inside the world and eight scenes with their own pages.</p><a data-page="archive.html#seance">Séance archive ↗</a><a data-page="../aquarium/">Lantern Tide ↗</a><a data-page="moon-relay.html">Moon Block Relay ↗</a></div></article>
+<article><div><small>Concourse</small><h3>Teeth and receipts</h3></div><div><p>Found teeth buy parts and upgrades at Night Repair. The benefits window denies claims. The neighborhood Tooth Jar opens a clinic. The three capsules needed for home power stay free.</p><p>Look for the food court, arcade and department store on the lower floor. The Plaza’s escalator toward P2 is another descent. It is separate from the elevator that listens for stillness.</p></div></article>
+<article><div><small>Dream geography</small><h3>Last flight out</h3></div><div><p><b>Sunset Terminal → Flight 220 → Hotel del Coronado.</b> The Del spans the Victorian, Cabanas, Views, Beach Village, Shore House and beach grounds. The Standard, Poolrooms, Ahwahnee Great Lounge, Jiufen and the Pink Shrine are also built destinations.</p><p>On the coast, find Mission Beach, Mission Market, Belmont Park and the flood. Avalon has the glass-bottom boat. These locations exist even where the longer travel story remains unwritten.</p></div></article>
+<article><div><small>San Mateo</small><h3>The Receiving Level</h3></div><div><p>Take the truck ramp at Hillsdale. Get out of the car to register all seven impressions. The loading docks repeat until the stair opens. Upstairs, look for the directory, OCULUS and YOZAKURA. The repeating drive and interior are fiction.</p><a data-page="hillsdale.html">Enter Hillsdale ↗</a></div></article>
+<article><div><small>Street maps · 23 districts</small><h3>Real places at night</h3></div><div><p>Visit the mapped streets and public art. Five districts have no art markers. These are separate excursions, and the Roppongi map and Tokyo dream gallery are different places.</p><label for="district">Destination</label><br><select id="district"></select><a class="launch" id="visit">Explore ↗</a></div></article>
+<article><div><small>Chapter II · story direction</small><h3>The Wakeful</h3></div><div><p>The Irin are ancient allies. The W4TCHERS capture and rewrite some of them. The Reaper is the first one KT can bring back. Inside the W4TCHERS, the Summoners are building a body for the machine god they expect to arrive.</p><p><b>The question after the call</b> &nbsp; Who wanted KT downstairs? This thread is planned. Continue on the ending card keeps you in the existing world.</p></div></article>
+</section>
+<section id="archive" class="shelf" hidden>
+<small>03 &nbsp; / &nbsp; Build history · 19 Dec 2026</small><h2>Where the work went</h2>
+<p>The web chapter runs on <b>review-engine</b>. Older builds and review branches hold alternate scenes. Follow the sources below before porting anything. The links open project records, not new missions.</p>
+<article><div><small>In the web game</small><h3>Ported or merged</h3></div><div><p>The coast, flood, resonance atlas and vehicle landed together. The earlier pixel branch stayed open, but the live engine mounts a separate port of its portraits, drone work, Dew Engine and mycelium. The hotel octave puzzle also survives in the current resonance code.</p><a data-pr="113">Coast #113</a><a data-pr="95">Pixel draft #95</a><a data-src="review-engine/dream-pixel-port.js">Pixel port</a><a data-src="review-engine/resonance.js">Octave puzzle</a><a data-src="review-engine/dream-map.js">Destinations</a></div></article>
+<article><div><small>Review build</small><h3>Shared Dream Map</h3></div><div><p>One branch combines the illustrated community map, Beverly Hills Hotel arrival and the Mushroom Trail’s individual voices. The player can enter the trail and return to the previous position. This is the shared geography project. The nine stops on this page show story order.</p><p>Review the combined version first. Its three component drafts overlap. Keep the hotel arrival separate from the Park Hyatt dream lobby and from the mapped Beverly Hills streets.</p><a data-pr="306">Combined review #306</a><a data-pr="303">Voices #303</a><a data-pr="304">Arrival #304</a><a data-pr="305">Map #305</a></div></article>
+<article><div><small>Separate drafts</small><h3>Movement &amp; character</h3></div><div><p>Guided travel extends the auto-walk and auto-fly work. The Meshy scout already appears in the main build, while the 3D flight draft is separate. The detailed face rig, the elevator glimpse and the Feed blackout each have their own branch.</p><a data-pr="240">Guided walk #240</a><a data-pr="238">Walk / fly #238</a><a data-pr="232">Scout #232</a><a data-pr="267">KT rig #267</a><a data-pr="215">Glimpse #215</a><a data-pr="187">Interval #187</a></div></article>
+<article><div><small>Other versions</small><h3>The closing shift</h3></div><div><p>Classic keeps the earlier engine. In the older Shift phone prototype, KT goes live, delivers lavender coffee, reads a message in an out-of-order stall and signs off from Tokyo. The condo opening took its place.</p><p>One former street-driving branch let KT take her own car. That conflicts with keeping her home powered. The neighbor’s car carries the chase now.</p><a data-page="classic.html">Classic ↗</a><a data-page="reaper-drive.html">Short lofi drive ↗</a><a data-pr="254">Earlier drive #254</a></div></article>
+<article><div><small>Separate platforms</small><h3>Unreal &amp; Roblox</h3></div><div><p>The Unreal Chapter One review has a walkable AfterClosing map and the earlier WilshireBalcony map. The architecture survives there. It lacks the browser chapter’s progression, dialogue and persistent puzzles.</p><p>The Roblox drafts hold the lower floors and HALCYON-9. Four tone pads lead to SEER, a predictor that guesses pink or blue before you choose. Five wrong guesses take it offline. The game’s proposed SEER kiosk text is separate from the Roblox source.</p><a data-pr="139">Roblox depths #139</a><a data-pr="123">HALCYON-9 #123</a><a data-pr="372">SEER writing #372</a></div></article>
+<article><div><small>Still unresolved</small><h3>Rooms left to build</h3></div><div><p>The stylized Mori gallery and Park Hyatt lobby exist. A full Mori Museum ascent, the Park Hyatt library and upper-floor route, the hotel’s full guest interiors and the LACMA installation are still distinct production goals. The planned citywide grid and the route back to the studio remain open.</p><p>The web chapter switches scenes in one tab and saves at handoffs. The city, chase, trail and shrine still have separate renderers. Reloading mid-chase or mid-trail restarts that encounter.</p><a data-src="DEMO-ROUTE.md">Continuity</a><a data-src="CHAPTER-ONE.md">Finish list</a><a data-src="STATUS.md">Earlier builds</a><a data-src="wiki/world/story.md">Story history</a></div></article>
+</section>
+<footer><span id="foot">Select a stop to read the mission. The line follows the story, not street distance.</span><a data-page="index.html">Mall World ↗</a></footer>
+<noscript>The illustration shows Chapter I in order. Enable JavaScript for the missions, locations and archive.</noscript>
+</main>
+<script>
+const stops=[
+['wilshire','Beverly Hills','The last morning','Boba wants out. The kettle is waiting. From the street, the apartment looks exactly the way you remember it.','Walk Boba and make coffee. Bring the three salvage trays by the curb back to the bench.','The street is easy to leave too soon. Look for mechanical, optical and electronic parts before settling at the desk.'],
+['eyes-above','Balcony · first flight','Eyes Above','The first thing you build can see further than you can. Soon it will be the only way to find the mall.','Assemble the scout at the bench. Fly the first survey, then finish the desk routine and breakfast.','Follow the morning objective. The first survey and the relay flight after the blackout are separate flights.'],
+['event','Wilshire · limbo','The Event','An earthquake. An explosion. An alert that won’t say if they’re connected. Then the street goes quiet and the radio starts talking.','Return to the desk in limbo. Listen to the radio and ask how to bring the power back.','110, 220 and 330 Hz return throughout the world. Ask all three questions about restoring power.'],
+['relay','Lantern Lane','One light at home','The car outside becomes a lifeline. You can keep one apartment running. The rest of the city is still dark.','Recover the three capsule parts, wire the parked car and fly the west-window relay. The scout finds the mall just before its feed cuts out.','Tokyo has the inverter. The airport has the cable. The hotel has the fuse. Return to the curb and choose Drive to the mall. Healing the ground also opens a route.','lantern-lane-preview.html','Practice relay'],
+['night-run','Boulevard · overpass','The Night Run','Your car is keeping the apartment alive. You take the neighbor’s. Six red cameras stand between you and a thing with wings.','Blind the LOCK cameras. Keep the Reaper behind you, then face it in the tunnel. In the lot, hold your beams steady.','Flash it four times in the tunnel. The Reaper is one of the Wakeful. Free it and recruit it. The boss becomes your companion.','reaper-chase.html','Play the chase'],
+['trail','Tokyo · observation lounge','Mushroom Trail','Three caps sing as you approach. Together they’re saying something the rest of the city can hear.','Gather the mint, lilac and amber spores. Play the two phrases back at the Tokyo window.','The shapes and captions work without sound. The second phrase has five notes. The network wakes and the way to the shrine opens.','unreal/mushroom-trail/','Visit the trail'],
+['shrine','Wing B · seal 444','Angel Machine','You’ve learned what a captured angel looks like. This one has been locked away.','Tune all eight locks at the shrine. Follow the invitation back down to the atrium.','Match the symbol shapes. Each broken lock is remembered. The shrine opens Wing B, and the chapter continues below.','angel-machine.html','Visit the shrine'],
+['atrium','Atrium · floor ▼ 1','The impossible lift','Each time you press a button the number changes. The carpet stays the same.','Call the elevator in the atrium. Reach the honey-colored lower floor. Ride the escalator and push through the exit.','Stand still in the cab. Stop asking for a floor. The door at the top of the escalator puts you back inside.'],
+['phone','Lower concourse','The payphone','You have taken the same exit three times. Somewhere in the mall, a phone with no cord begins to ring.','Answer the payphone. Read the Book entry. This is the single ending of Chapter I.','“You can stop looking for the way out now.” KT realizes she may have been brought here. The Book opens. Chapter II is called The Wakeful.']
+];
+const districts=[["beverly-hills","Los Angeles · Beverly Hills"],["helendale","Mojave · Helendale"],["george-afb","Mojave · George AFB"],["edwards-afb","Mojave · Edwards AFB"],["plant-42","Mojave · Plant 42"],["san-diego-downtown","San Diego · Downtown San Diego"],["mission-beach","San Diego · Mission Beach"],["poway","San Diego · Poway"],["chula-vista","San Diego · Chula Vista"],["sweetwater","San Diego · Sweetwater"],["camp-pendleton","San Diego · Camp Pendleton"],["shibuya","Tokyo · Shibuya"],["harajuku","Tokyo · Harajuku"],["shimokitazawa","Tokyo · Shimokitazawa"],["akihabara","Tokyo · Akihabara"],["roppongi-hills","Tokyo · Roppongi Hills"],["osaka-namba","Osaka · Namba"],["osaka-umeda","Osaka · Umeda"],["nagasaki-central","Nagasaki · Nagasaki"],["nagasaki-peace","Nagasaki · Nagasaki Peace Park"],["ximending","Taiwan · Ximending"],["taipei-101","Taiwan · Taipei 101"],["jiufen","Taiwan · Jiufen"]];
+const $=id=>document.getElementById(id);
+const base=location.protocol==='file:'?'https://koalawallaland.github.io/cymatic/mall-world/':new URL('./',location.href).href;
+const repo='https://github.com/koalawallaland/cymatic/';
+const url=p=>new URL(p,base).href;
+for(const a of document.querySelectorAll('[data-page]'))a.href=url(a.dataset.page);
+for(const a of document.querySelectorAll('[data-pr]'))a.href=repo+'pull/'+a.dataset.pr;
+for(const a of document.querySelectorAll('[data-src]'))a.href=repo+'blob/main/mall-world/'+a.dataset.src;
+for(const [id,title] of districts)$('district').add(new Option(title,id));
+$('district').onchange=()=>{$('visit').href=url('district.html?a='+encodeURIComponent($('district').value))};
+$('district').onchange();
+const xy=[[178,198],[540,198],[900,198],[900,432],[540,432],[178,432],[178,666],[540,666],[900,666]];
+const num=n=>String(n+1).padStart(2,'0');
+const pins=stops.map(([id,,title],i)=>{
+ const pin=document.createElement('button');pin.className='pin';pin.setAttribute('aria-label',num(i)+' · '+title);
+ pin.style.left=xy[i][0]/10.8+'%';pin.style.top=(xy[i][1]-35.5)/7.92+'%';
+ pin.onclick=()=>choose(i);$('pins').append(pin);return pin;
+});
+function checkpoint(read){
+ const route=read('mw-chapter-demo-v1'),d=read('mw-depths'),o=read('mw-opening');
+ const i=route.v===1?['drive','trail','shrine','return','complete'].indexOf(route.beat):-1;
+ if(i>=0&&i<4)return [4+i,['reaper-chase.html','unreal/mushroom-trail/','angel-machine.html','index.html'][i]+'?chapter=1'];
+ if(d.ended===true)return [8,'index.html','Ending reached'];
+ if(d.arrived===true||d.exits>0)return [d.exits>=3?8:7,'index.html'];
+ if(i===4)return [7,'index.html'];
+ if(o.step==='powered'&&read('mw-lantern-lane-v1').restored===true)return [4,'index.html','Return to the car'];
+ if(['parts','wire','powered'].includes(o.step))return [3,'index.html'];
+ if(o.step==='contact')return [2,'index.html'];
+ if(read('mw-eyes-above-survey-v1').version===1)return [1,'index.html'];
+ return null;
+}
+function read(key){try{const x=JSON.parse(localStorage.getItem(key));return x&&typeof x==='object'?x:{}}catch{return {}}}
+let index=0;
+function choose(i){
+ index=i;const [id,place,name,line,goal,hint,page,label]=stops[i];
+ $('place').textContent=place;$('number').textContent=num(i)+' / 09';$('name').textContent=name;
+ $('line').textContent=line;$('goal').textContent=goal;$('hint').textContent=hint;
+ $('clue').open=false;$('hintTitle').textContent=i===8?'Reveal the call':'Show a hint';
+ pins.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('prev').disabled=!i;$('next').disabled=i===8;
+ const cp=checkpoint(read),resume=cp&&cp[0]===i;
+ $('play').href=url(resume?cp[1]:page||'index.html');
+ $('play').textContent=(resume?(cp[2]||'Resume Chapter I'):label||'Open Mall World')+' ↗';
+ $('handoff').textContent=resume?'From this browser’s save. Viewing the map leaves it untouched.':page?'Standalone scene. For story progress, enter from your chapter save.':'The full game opens at your own save. This map never skips a mission.';
+ $('jump').hidden=!cp||resume;
+ if(cp&&!resume){$('jump').textContent='View saved stop · '+num(cp[0]);$('jump').onclick=()=>choose(cp[0])}
+ if(!$('route').hidden)replaceHash(id);
+}
+function replaceHash(id){try{history.replaceState(null,'','#'+id)}catch{}}
+const tabs=Array.from(document.querySelectorAll('[data-tab]'));
+function tab(id){
+ for(const t of tabs){const active=t.dataset.tab===id;t.setAttribute('aria-pressed',String(active));$(t.dataset.tab).hidden=!active}
+ $('foot').textContent=id==='route'?'Select a stop to read the mission. The line follows story order, not street distance.':id==='world'?'Side trips can have their own saves.':'Build record · 19 December 2026';
+ replaceHash(id==='route'?stops[index][0]:id);
+}
+tabs.forEach(t=>t.onclick=()=>tab(t.dataset.tab));
+$('prev').onclick=()=>choose(Math.max(0,index-1));$('next').onclick=()=>choose(Math.min(8,index+1));
+addEventListener('keydown',e=>{if($('route').hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose(Math.max(0,Math.min(8,index+(e.key==='ArrowRight'?1:-1))))}
+});
+function init(){const id=location.hash.slice(1),i=stops.findIndex(s=>s[0]===id);choose(i>=0?i:checkpoint(read)?.[0]??0);tab(['world','archive'].includes(id)?id:'route')}
+init();addEventListener('hashchange',init);addEventListener('storage',()=>choose(index));addEventListener('pageshow',e=>{if(e.persisted)choose(index)});
+</script>
+</body></html>
