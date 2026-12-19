@@ -28,6 +28,6 @@ async def main():
         check('morning: Astra\'s first line', (await obj(pg)).startswith('Boba first'), await obj(pg))
         await step(pg, 'morning: Boba out', 866, 4.3, 'Take Boba out'); await at(pg, 1300, 44.6); await at(pg, 885.5, 7.5); await step(pg, 'morning: home', 866, 6.1, 'Head home'); await pg.wait_for_timeout(400)
         check('morning: after Boba, coffee', (await obj(pg)).startswith('Coffee'), await obj(pg)); await chore(pg, 'morning: coffee', 'kettle', 868.5, -3.9); await pg.wait_for_timeout(400)
-        check('morning: after coffee, the desk', (await obj(pg)).startswith('At your desk'), await obj(pg)); check('no script errors', not errs, errs[:4]); await b.close()
+        check('morning: after coffee, the objective moves on (drones first: the trays)', 'three trays' in await obj(pg), await obj(pg)); check('no script errors', not errs, errs[:4]); await b.close()
     print(f"\n{'ALL PASSED' if not P.fails else str(len(P.fails)) + ' FAILED: ' + ', '.join(P.fails)}"); sys.exit(1 if P.fails else 0)
 if __name__ == '__main__': asyncio.run(main())

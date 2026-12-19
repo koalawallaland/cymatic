@@ -78,6 +78,7 @@ async def main():
         SURVEY = "localStorage.setItem('mw-eyes-above-survey-v1',JSON.stringify({version:1,street:'Lantern Lane'}));"
         RELAY = "localStorage.setItem('mw-lantern-lane-v1',JSON.stringify({version:1,restored:true}));"
         for step, extra, where, want, name in [
+            ('contact', '', (872, 8), 'radio on your desk', 'contact: the radio is named'),
             ('parts', '', (872, 8), 'Tokyo', 'parts: the capsule machines are named, with the map'),
             ('wire', '', (872, 8), 'Wire the car', 'wire: the car comes next'),
             ('powered', '', (872, 8), 'fly the scout', 'powered, scout never flown: fly it'),
@@ -86,6 +87,8 @@ async def main():
         ]:
             errs = []; pg = await start(b, BASE + '?debug', limbo(step, extra), errs)
             await at(pg, *where); o = await obj(pg); check('limbo ' + name, want in o, o)
+            if step == 'powered':   # the road opens only once the scout has found the mall
+                l = await at(pg, 869.5, 11.6); check('limbo ' + name + ': the car ' + ('offers' if RELAY in extra else 'holds back') + ' the drive', ('Drive to the mall' in l) == (RELAY in extra), l)
             check('limbo ' + step + ': no script errors', not errs, errs[:3]); await pg.context.close()
         await b.close()
     print('ALL PASSED' if not fails else f'{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(1 if fails else 0)

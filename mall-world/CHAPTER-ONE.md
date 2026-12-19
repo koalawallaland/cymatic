@@ -97,6 +97,8 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 
 **18 Dec, later:** one ending. The route now reads as one story: car → chase → trail → shrine ("go back down") → atrium (its elevator named) → lower floor → payphone → END OF CHAPTER I, which hands on to Chapter II. Before, the shrine said Chapter II was unlocked and the atrium sent you home by the map. Test `tests/chapter_end.py`.
 
+**19 Dec:** drones first is the main path in the quiet frame: trays → bench → first flight → (desk, breakfast) → Event → radio → capsule parts → wire the car → relay flight (the scout finds the mall) → drive → … → payphone. Rows 2–4, 6 and 7 of the proposed order are now led by the objective; row 8 (the drone finds the anomaly) is the relay flight's last line. Test `tests/chapter_drones.py`.
+
 ## Parked until this list is done
 
 Everything else in Mall World: the concourse and plaza, poolrooms, Zeptoverse rooms, Lantern Tide, Relic 247, the prism organ, The Interval (#187), Roblox ports (#123, #139). Nothing is deleted.

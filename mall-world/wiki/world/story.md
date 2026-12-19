@@ -44,3 +44,5 @@ Condo morning, quake, limbo, power home, restore the city grid, then Toilet Worl
 The browser continuity build links the Wilshire car to the Reaper chase, then the Mushroom Trail and Angel Machine, before returning to the atrium. The older elevator path remains in the world; native Unreal is unchanged. ([Demo route](../../DEMO-ROUTE.md))
 
 Since 18 Dec the route has one ending: back in the atrium the objective names the atrium elevator, and the payphone's END OF CHAPTER I card is the chapter's end, with a line handing on to Chapter II. The shrine no longer says Chapter II is unlocked while you are on the route. The new lines are **Claude's placeholders** for Astra. (progress, 18 Dec)
+
+Since 19 Dec the scout leads Chapter I in the quiet frame: trays, bench and first flight before breakfast and the Event; after it the radio, the capsule parts, the car's power, and a relay flight in which the scout turns toward the mall and loses its feed, before the drive. **KT decided** both the polish and the drones-first rebuild (decisions, 18 Dec); the order follows **Astra's** 7 Dec correction. (progress, 19 Dec)

@@ -85,7 +85,7 @@ test('Chapter I, drones first: trays, bench and first flight come before the des
 
 test('Chapter I, drones first: after the Event, parts, the car wire, then the scout finds the mall', () => {
   const d = (o = {}) => ({ trays: 3, built: true, flown: true, relay: false, ...o });
-  assert.match(descentObjective(state({ step: 'parts', route: 'none', drones: d() })), /Pull all three.*Tokyo.*airport.*hotel.*Press M/);
+  assert.match(descentObjective(state({ step: 'parts', route: 'none', drones: d() })), /Pull all three.*Tokyo.*Hotel.*Sunset Terminal.*Press M/);
   assert.match(descentObjective(state({ step: 'parts', route: 'none', drones: d(), touch: true })), /Tap ☰/);
   assert.match(descentObjective(state({ step: 'wire', route: 'none', drones: d() })), /Wire the car.*Wilshire/);
   assert.match(descentObjective(state({ step: 'powered', route: 'none', drones: d({ flown: false }) })), /west window, fly the scout/);
@@ -93,5 +93,6 @@ test('Chapter I, drones first: after the Event, parts, the car wire, then the sc
   assert.match(descentObjective(state({ step: 'powered', route: 'none', drones: d({ relay: true }) })), /scout found something at the mall.*car/);
   assert.match(descentObjective(state({ step: 'powered', healed: 1, route: 'none', drones: d() })), /Take the car/);   // the ground path still opens the road
   assert.match(descentObjective(state({ step: 'wire', far: true, route: 'none', drones: d() })), /long way/);
-  assert.equal(descentObjective(state({ step: 'contact', drones: d() })), null);
+  assert.match(descentObjective(state({ step: 'contact', drones: d() })), /Three notes.*radio on your desk/);
+  assert.equal(descentObjective(state({ step: 'contact', drones: d(), quiet: false })), null);
 });

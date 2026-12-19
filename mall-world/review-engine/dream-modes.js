@@ -48,10 +48,11 @@ export function descentObjective({ phase, preview, room, falling, arrived, next,
   if (room === 'cab') return falling ? '' : 'Take your hands off the controls. Stand still for five seconds. Don’t press a floor button.';
   if (room === 'lower' && ringing) return OBJECTIVES.answer;
   if (room && room !== 'cab' && next) return OBJECTIVES.familiar;   // Continue leaves you on the lower floor (Astra's line, 6 Dec)
+  if (drones && step === 'contact' && quiet && !room && !next && !arrived) return `${OBJECTIVES.contact} The radio on your desk is still on.`;   // [ph] the line said what, not where
   if (room || !quiet || next || arrived || step === 'contact') return null;
   if (route === 'complete' && atrium) return 'At the back of the atrium an elevator shows ▼ 1. Call it, then ride down.';   // [ph]
   const map = touch ? 'Tap ☰, then Map' : 'Press M for the map';
-  if (drones && step === 'parts') return `${OBJECTIVES.parts} The capsule machines are in Tokyo, at the airport and at the hotel. ${map}.`;   // [ph]
+  if (drones && step === 'parts') return `${OBJECTIVES.parts} The capsule machines are in Tokyo, the Hotel and Sunset Terminal. ${map}.`;   // [ph]
   if (far) return `Home is a long way from here. ${touch ? 'Tap ☰, then Map,' : 'Press M for the map'} and choose Koalawallaland · My place.`;   // [ph]
   if (drones && step === 'wire') return `${OBJECTIVES.wire} It is parked on Wilshire, beside your building.`;   // [ph]
   if (drones && route === 'none' && step === 'powered' && !healed) {   // [ph] the scout finds the way before you drive it

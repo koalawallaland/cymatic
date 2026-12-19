@@ -1,6 +1,6 @@
 # After Closing · Chapter I continuity build
 
-One run begins in the existing Wilshire condo. The walk with Boba, drone bench, Event and power mechanics stay in their current game. After the blackout, stabilize the ground or get the apartment’s power back, then use **Drive to the mall** at the parked car.
+One run begins in the existing Wilshire condo. The walk with Boba, drone bench, Event and power mechanics stay in their current game. After the blackout, get the apartment’s power back from the car and fly the scout over the dark street from the west window (it finds the mall, then loses its feed), or heal the ground, then use **Drive to the mall** at the parked car.
 
 1. **The drive.** Clear the production Reaper chase; take the glowing trail from its result card. The lofi drive remains an optional separate version.
 2. **Mushroom Trail.** Collect the three spores from the tall mint, lilac and amber mushrooms, then say their words back twice at the Tokyo window. The way on stays hidden until you do. That wakes the existing map and opens the route to the shrine. Color, shape and captions work with sound off.
