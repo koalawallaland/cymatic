@@ -1,6 +1,6 @@
 import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './face-solver.js?v=live4';
 import {createTracker} from './face-engine.js?v=live4';
-import {createIdleSong} from './idle-song.js?v=song1';
+import {createIdleSong} from './idle-song.js?v=song2';
 // Private visit totals. Loaded on the side, so the page works the same if it can't.
 const visits=import('./visits.js?v=visits1').catch(()=>null),count=e=>visits.then(v=>v?.countVisit(e));visits.then(v=>v?.countOpen());
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');

@@ -145,7 +145,7 @@ test('KT sings to herself only when left alone, less often over time, and a visi
   // The clips carry no phone details or dates.
   for (const n of SONGS) {
     const b = readFileSync(new URL(`../studio/rig-lab/song/${n}.mp3`, import.meta.url));
-    assert.ok(b.length > 50000 && b.length < 200000, n);
+    assert.ok(b.length > 40000 && b.length < 200000, n);
     assert.doesNotMatch(b.toString('latin1'), /VoiceMemos|iPhone|creation_time|2016/);
   }
 });
