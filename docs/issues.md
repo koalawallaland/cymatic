@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-18 · KT Live on an iPhone in Low Power Mode looks blocky and slow (13 fps, KT's screenshot). Low Power Mode likely holds pages to 30 fps, and `watchSpeed` in `live.js` reads anything under 42 as a struggling phone, so it halves the sharpness and then the frame rate. Not fixed yet.
 - 2026-12-18 · KT's idle singing: checked headless only, so nobody has heard it in place yet. Volume and how often she sings need KT's ears. Browsers keep the page silent until the first tap, and an iPhone on silent may mute her.
 - 2026-12-19 · Remote viewing: eight targets is a small pool, and four of them are lantern scenes at night, so answers about red light and night are less telling. More of KT's own photos would make it a better practice tool. Tags for each photo are Claude's reading of it. Only checked headless.
 - 2026-12-19 · Drones first: the order is led by the objective, not locked, except the drive, which waits for the relay flight (or a healed ground). Breakfast can still be made before the scout flies. Going to the capsule machines needs ☰ → Map on a phone, which brings back every panel until ☰ is tapped again. "Sip coffee" stays on screen while you carry the mug (over Jump on phones). The bench's Next banner overlaps its title on phones. Checked headless only.
