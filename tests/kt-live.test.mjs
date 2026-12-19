@@ -130,3 +130,22 @@ test('the visit counter and its database agree on what is counted, and stay priv
   assert.doesNotMatch(sql, /insert into public\.kt_live_key/);
   assert.match(at('studio/rig-lab/visits.html'), /noindex/);
 });
+
+test('KT sings to herself only when left alone, less often over time, and a visitor can turn it off', async () => {
+  const {timeToSing, SONGS, FIRST_WAIT} = await import('../studio/rig-lab/idle-song.js');
+  assert.equal(timeToSing({quiet: FIRST_WAIT - 1, since: 999, sung: 0}), false);
+  assert.equal(timeToSing({quiet: FIRST_WAIT, since: 0, sung: 0}), true);
+  assert.equal(timeToSing({quiet: 60, since: 39, sung: 1}), false);
+  assert.equal(timeToSing({quiet: 60, since: 40, sung: 1}), true);
+  assert.equal(timeToSing({quiet: 200, since: 99, sung: 3}), false);
+  const live = readFileSync(new URL('../studio/rig-lab/live.js', import.meta.url), 'utf8');
+  assert.match(html, /id="hum"[^>]*aria-label=/);
+  assert.match(live, /const alone=[^;]*!watching&&!talk\?\.active/);
+  assert.match(live, /if\(v\.isTrusted\)hum\.unlock\(\)/);
+  // The clips carry no phone details or dates.
+  for (const n of SONGS) {
+    const b = readFileSync(new URL(`../studio/rig-lab/song/${n}.mp3`, import.meta.url));
+    assert.ok(b.length > 50000 && b.length < 200000, n);
+    assert.doesNotMatch(b.toString('latin1'), /VoiceMemos|iPhone|creation_time|2016/);
+  }
+});

@@ -1,5 +1,6 @@
 import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './face-solver.js?v=live4';
 import {createTracker} from './face-engine.js?v=live4';
+import {createIdleSong} from './idle-song.js?v=song1';
 // Private visit totals. Loaded on the side, so the page works the same if it can't.
 const visits=import('./visits.js?v=visits1').catch(()=>null),count=e=>visits.then(v=>v?.countVisit(e));visits.then(v=>v?.countOpen());
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
@@ -251,6 +252,7 @@ function tick(t){
   if(!capturing&&!loading)target=rehearsalPose(t);
   if(watching&&!capturing&&!loading)target=watchPose(t);
   if(voice){const v=voice.level();if(v>target.jaw)target.jaw=v}
+  hum.tick();if(hum.singing)Object.assign(target,humPose(t,target));else if(performance.now()<caughtUntil)for(const k in MOODS.shy)target[k]+=MOODS.shy[k];
   filterPose(pose,target,dt,+$('smooth').value/100);
   // Beside a game she needs only half the frames: the game gets the rest of the phone.
   skip=!skip;const draw=onScreen&&!((halfRate||watching)&&skip);if(onScreen&&renderReady)watchSpeed(dt);
@@ -266,6 +268,24 @@ function tick(t){
     for(const row of $('meters').children){const k=row.dataset.key,v=renderReady?clamp(Math.abs(pose[k])/(k==='yaw'||k==='pitch'||k==='roll'?.65:1)):0;row.querySelector('i').style.width=(v*100).toFixed(0)+'%';row.querySelector('output').textContent=Math.round(v*100)}
   }
 }
+// ---- She sings to herself when nobody needs her (KT, 18 Dec). Any tap or key and she stops, a little shy.
+// ?sing starts her 3 seconds after the first tap, for checking on a phone.
+let caughtUntil=0;
+const alone=()=>renderReady&&rigKind==='kt3d'&&(rig?.seat||0)>.98&&onScreen&&!document.hidden&&show==='host'&&!stage.classList.contains('has-feed')&&!capturing&&!loading&&rehearsal==='neutral'&&!watching&&!talk?.active;
+const hum=createIdleSong({free:alone,first:new URLSearchParams(location.search).has('sing')?3:undefined,onChange:on=>{
+  if(on){displayState('SINGING');setStatus('rigStatus','KT · singing to herself ♪')}
+  else if($('topState').textContent==='SINGING'){displayState('ON STAGE');setStatus('rigStatus','KT 3D · at her desk · she looks where you point')}}});
+function humPose(t,now){
+  // Eyes closed the way you do when you think you're alone, with a look up now and then; a slow sway, chin up a touch.
+  const s=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1,sway=Math.sin(t/1150),lift=hum.level(),shut=Math.sin(t/1700)>-.72?.96:0;
+  return {jaw:lift,roll:now.roll+sway*.085*s,yaw:now.yaw+Math.sin(t/2300)*.07*s,pitch:now.pitch+.03+lift*.07,leanX:now.leanX+sway*.22*s,blinkL:shut,blinkR:shut,brow:.3,browL:.3,browR:.3,smile:.25,mouthL:.25,mouthR:.25};
+}
+const humBack=e=>{hum.touch();if(hum.singing&&!e.target.closest?.('#hum')){hum.hush();caughtUntil=performance.now()+1600}};
+for(const e of ['pointerdown','keydown'])addEventListener(e,humBack,{capture:true});
+for(const e of ['pointerup','click','keydown'])addEventListener(e,v=>{if(v.isTrusted)hum.unlock()},{capture:true});   // the page taps its own Wave button as a hello; that isn't a visitor
+for(const e of ['pointermove','wheel','scroll'])addEventListener(e,()=>hum.touch(),{capture:true,passive:true});
+function humButton(){$('hum').setAttribute('aria-pressed',String(hum.on));$('hum').title=hum.on?'KT sings when it\'s quiet. Tap to turn her singing off':'Singing is off. Tap to turn it on'}
+$('hum').onclick=()=>{hum.on=!hum.on;humButton()};humButton();
 requestAnimationFrame(tick);openRig('kt3d');
 const shows={host:'CYMATIC / LIVE',game:'CYMATIC / GAME NIGHT',makers:'CYMATIC / MAKERSPACE',afterhours:'AFTER HOURS / SIGNAL IN THE NIGHT',crynet:'CRYNET / TECHNOLOGY BRIEFING'};
 function stopFeed(){
