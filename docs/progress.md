@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-19 · Desk: the Talking board's Digital séance link now opens the game's séance archive (`mall-world/archive.html#seance`); Explore Mall World still opens the launcher. Found by Astra's source review (issue #5).
 - 2026-12-19 · Receiving Level refined and real places added to the game (KT asked for both at a higher level of finish, right away).
   - Receiving Level: scanned Poly Haven surfaces (CC0) on the drive, ramp, ceiling, sidewalks, mall floor (marble), outside walls, the club's velvet booths and marble bar, and the sushi bar's parquet ceiling; 20 scanned props (boxes, crates, carts, hand trucks, barrels, bins, hanging lamps, hydrants, street lamps, utility boxes, planters, a covered car, court seating, bar chairs and stools) placed by `hillsdale-props.js` as instanced batches; the real USGS aerial of the neighbourhood under the OpenStreetMap layer.
   - Real places: `district.html?a=<id>` draws any of 23 districts from OpenStreetMap at night (Tokyo, Osaka, Nagasaki, Taipei and Jiufen, Beverly Hills, the Mojave bases, San Diego), with USGS aerials under the US ones, scanned street lamps, neon in the Asian districts, a car, a map view (M) and the public art that stands there (OSM and Wikidata, 500+ pieces) to find and read.
