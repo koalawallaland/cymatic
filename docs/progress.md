@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-18 · KeyKollectiv zine now holds the old blog (KT: "add the actual posts in there and images"). 58 posts from keykollectiv.com, March 2015 to May 2017, recovered from the Wayback Machine through KT's browser, with 51 of their pictures (`works/keykollectiv-zine/img/`). Posts are signed as they were, Kudos or Koala-T. Pages are laid out by measuring a hidden page of the real size, so a post flows over as many pages as it needs (about 160 on a wide screen, 220 on a phone); the contents runs to five pages. `posts.js?v=2`.
 - 2026-12-19 · The Receiving Level (`mall-world/hillsdale.html`), KT's "CIA backrooms" ask. It's built on a real STARGATE target sheet in the CIA reading room (CIA-RDP96-00789R000500020001-4): the underground shipping and receiving area under Hillsdale Shopping Center, San Mateo.
   - Outside: the real streets, lots, garages and buildings from OpenStreetMap at real positions, at night. The mall's footprint, Macy's and Nordstrom, El Camino Real, Hillsdale Blvd and 31st Ave are all there.
   - You start by your car in the south lot. You can drive it down the truck ramp into a 240 m drive lined on both sides with lighted loading docks: roll-up doors you can open, pipes, painted curbs, pillars, box trucks, a forklift and pallets.
