@@ -17,7 +17,7 @@ a{color:inherit}
 .bar a:hover,.bar button:hover{border-color:var(--pink);color:var(--pink)}
 main{flex:1;display:grid;place-items:center;padding:8px 12px 4px}
 .zine{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(1040px,100%,calc((100dvh - 168px)*1.42));aspect-ratio:1.42;filter:drop-shadow(0 18px 26px #000a)}
-.page{position:relative;background:var(--paper);color:var(--ink);padding:6.5% 7.5%;overflow:hidden;display:flex;flex-direction:column;
+.page{position:relative;background:var(--paper);color:var(--ink);padding:6.5% 7.5% 9.5%;overflow:hidden;display:flex;flex-direction:column;
   background-image:radial-gradient(#0f0e1114 .7px,transparent 1px);background-size:4px 4px}
 .page.l{border-radius:3px 0 0 3px;box-shadow:inset -22px 0 26px -20px #0006}
 .page.r{border-radius:0 3px 3px 0;box-shadow:inset 22px 0 26px -20px #0006}
@@ -30,8 +30,12 @@ h1,h2,h3,p{margin:0}
 .kicker{font:700 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
 .riso{font:900 clamp(26px,5.2cqw,58px)/.95 "Arial Black",Impact,Haettenschweiler,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-shadow:.06em .05em 0 var(--pink)}
 .page{container-type:inline-size}
-.body p{font-size:clamp(13px,3.1cqw,17px);margin-top:.85em;hyphens:auto}
-.body p:first-child:first-letter{float:left;font:900 3.1em/.8 "Arial Black",Impact,sans-serif;padding:.06em .1em 0 0;color:var(--pink)}
+.body p{font-size:calc(clamp(12.5px,3.1cqw,17px)*var(--k,1));line-height:1.5;margin-top:.8em;hyphens:auto;overflow-wrap:anywhere}.body p.cont{margin-top:.8em}
+.riso.post{font-size:clamp(19px,5.4cqw,34px);line-height:1}
+.page>*{flex-shrink:0}
+.pic{margin:4% 0 1%;align-self:center;width:min(100%,calc(54cqw*var(--k,1)*var(--ar,1)));border:2px solid var(--ink);box-shadow:5px 5px 0 var(--pink);background:#fff;line-height:0;transform:rotate(-.6deg)}.pic img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,1)}
+.page .link{align-self:flex-start}
+.body.first p:first-child:first-letter{float:left;font:900 3.1em/.8 "Arial Black",Impact,sans-serif;padding:.06em .1em 0 0;color:var(--pink)}
 .rule{height:5px;background:var(--ink);margin:4% 0 3%}.rule.p{background:var(--pink);height:3px}
 .stamp{align-self:flex-start;border:3px solid var(--pink);color:var(--pink);font:900 clamp(11px,2.6cqw,15px)/1 "Arial Black",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .7em;transform:rotate(-5deg);margin-top:5%}
 .cover{background:var(--ink);color:var(--paper);align-items:center;justify-content:center;text-align:center;gap:3%;background-image:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px)}
@@ -40,7 +44,7 @@ h1,h2,h3,p{margin:0}
 .cover .kicker{color:var(--paper)}
 .cover .pulse{margin-top:3%;border:2px solid var(--pink);color:var(--pink);border-radius:99px;padding:.5em 1em;font:700 clamp(10px,2.6cqw,13px) ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px #e84c8822}}
-.toc{list-style:none;padding:0;margin:4% 0 0}.toc li{display:flex;gap:.6em;align-items:baseline;border-bottom:1px dashed #0f0e1155;padding:.55em 0;font-size:clamp(13px,3.2cqw,17px)}
+.toc{list-style:none;padding:0;margin:4% 0 0}.toc li{display:flex;gap:.6em;align-items:baseline;border-bottom:1px dashed #0f0e1155;padding:.38em 0;font-size:calc(clamp(12px,2.9cqw,16px)*var(--k,1));line-height:1.25}
 .toc button{all:unset;cursor:pointer;flex:1;font-weight:700}.toc button:hover,.toc button:focus-visible{color:var(--pink);text-decoration:underline}.toc small{font:600 11px ui-monospace,Menlo,monospace;opacity:.7}
 .tape{position:relative;margin-top:6%;padding:9% 7%;border:2px dashed #0f0e1166;text-align:center;font:italic clamp(13px,3.1cqw,16px)/1.5 Georgia,serif;transform:rotate(1.2deg)}
 .tape:before,.tape:after{content:"";position:absolute;top:-9px;width:64px;height:20px;background:#e84c8866}.tape:before{left:-18px;transform:rotate(-32deg)}.tape:after{right:-18px;transform:rotate(32deg)}
@@ -57,37 +61,61 @@ h1,h2,h3,p{margin:0}
 <header class="bar"><a href="../../home.html" data-t="back">← The desk</a><button type="button" id="lang" aria-label="Switch language">中文</button></header>
 <main><div class="zine" id="zine" aria-live="polite"></div></main>
 <nav class="nav" aria-label="Pages"><button type="button" id="prev" data-t="prev">Prev</button><span id="count"></span><button type="button" id="next" data-t="next">Next</button></nav>
-<script src="posts.js?v=1"></script>
+<script src="posts.js?v=2"></script>
 <script>
 const T = {
   en: { back: '← The desk', prev: 'Prev', next: 'Next', issue: 'Issue 00 · The Archives', soon: 'Relaunch · coming soon', by: 'Artisan keycaps by KT and Joey',
-    hello: 'We are coming back.', helloP: ['KeyKollectiv is KT and Joey, and the keycaps the two of us make by hand.', 'The shop is being rebuilt. While it is, this zine collects the posts from the old keykollectiv.com blog, one issue at a time.'],
+    hello: 'We are coming back.', helloP: ['KeyKollectiv is KT and Joey, and the keycaps the two of us make by hand. On the old blog we signed as Koala-T and Kudos.', 'The shop is being rebuilt. While it is, this zine holds the old keykollectiv.com blog, 2015 to 2017, word for word.'],
     board: 'Try a cap on the 65% board →', contents: 'In this issue', printer: 'This page is still at the printer. The words of this post are being brought over from the old site, exactly as they were written.',
-    none: 'No posts are in yet.', end: 'More soon.', endP: 'Issue 00 grows as each post is recovered.', stamp: 'From the archives', lang: '中文' },
+    none: 'No posts are in yet.', end: 'More soon.', endP: 'Recovered from the Wayback Machine, December 2026.', stamp: 'From the archives', undated: 'From the archives', video: '▶ Watch the video', lang: '中文' },
   zh: { back: '← 回到書桌', prev: '上一頁', next: '下一頁', issue: '第 00 期 · 檔案庫', soon: '重新開張 · 即將推出', by: 'KT 與 Joey 的手作鍵帽',
-    hello: '我們要回來了。', helloP: ['KeyKollectiv 是 KT 和 Joey，以及我們兩人親手做的鍵帽。', '商店正在重建。在那之前，這本小誌會把舊站 keykollectiv.com 的文章一期一期收進來。'],
+    hello: '我們要回來了。', helloP: ['KeyKollectiv 是 KT 和 Joey，以及我們兩人親手做的鍵帽。在舊部落格上，我們的署名是 Koala-T 和 Kudos。', '商店正在重建。在那之前，這本小誌一字不改地收錄了舊站 keykollectiv.com 2015 到 2017 年的文章（原文為英文）。'],
     board: '在 65% 鍵盤上試一顆鍵帽 →', contents: '本期內容', printer: '這一頁還在印刷廠。這篇文章的原文正從舊站一字不改地搬過來。',
-    none: '目前還沒有文章。', end: '很快還有更多。', endP: '每找回一篇文章，第 00 期就多一頁。', stamp: '來自檔案庫', lang: 'EN' } };
+    none: '目前還沒有文章。', end: '很快還有更多。', endP: '2026 年 12 月自 Wayback Machine 找回。', stamp: '來自檔案庫', undated: '來自檔案庫', video: '▶ 看影片', lang: 'EN' } };
 let lang = 'en'; try { lang = localStorage.getItem('kk-zine-lang') === 'zh' ? 'zh' : 'en'; } catch {}
 const LOGO = '<svg viewBox="0 0 120 112" aria-hidden="true"><path fill="#e84c88" transform="translate(4 4)" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z"/><path fill="#f4efe6" fill-rule="evenodd" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z M47 41l27 1-1 27-27-1z M59 26l-9 10 22 1z M31 55l11 8 1-17z M79 47l-1 17 12-9z M49 75l12 11 11-10z"/></svg>';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const posts = (window.ZINE_POSTS || []).filter(p => p && p.title);
-// Split a post into pages of roughly equal reading length, never inside a paragraph.
-const chunk = body => { const out = [[]]; let n = 0; for (const para of body) { if (n && n + para.length > 950) { out.push([]); n = 0; } out.at(-1).push(para); n += para.length; } return out; };
-function build() { const t = T[lang], pages = [];
+// Laying a post out: paragraphs are poured into a hidden page of the real size until it is full; a paragraph that
+// will not fit is cut at a sentence end and carries on overleaf. fit() in show() is only a safety net.
+let ruler = null;
+function measurePage() { const z = document.getElementById('zine'); if (ruler) ruler.remove(); ruler = el('div', 'zine'); ruler.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:' + z.getBoundingClientRect().width + 'px';
+  if (wide()) ruler.append(el('section', 'page l')); const p = el('section', 'page r'); ruler.append(p); document.body.append(ruler); return p; }
+const sentences = t => t.match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g) || [t];
+function layout(post, t) { const m = measurePage.page, imgs = post.imgs || [], out = []; let k = 0, pg, body;
+  const full = () => m.scrollHeight > m.clientHeight + 1;
+  const open = head => { m.replaceChildren(); pg = { head, img: null, paras: [] }; body = null;
+    if (head) m.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ') || t.undated), el('div', 'rule p'), el('h2', 'riso post', post.title));
+    if (imgs[k]) { pg.img = imgs[k++]; const f = el('figure', 'pic'); f.style.setProperty('--ar', pg.img.w / pg.img.h); f.append(new Image()); m.append(f); }
+    m.append(el('span', 'no', '00')); };
+  const put = (text, cont) => { if (!body) { body = el('div', 'body' + (pg.head ? ' first' : '')); m.append(body); } const p = el('p', cont ? 'cont' : '', text); body.append(p); return p; };
+  open(true);
+  for (const para of post.body || []) { let p = put(para, false); if (!full()) { pg.paras.push({ t: para }); continue; }
+    p.remove(); let rest = sentences(para), cont = false;
+    while (rest.length) { let n = 0; p = put('', cont); while (n < rest.length) { p.textContent = rest.slice(0, n + 1).join('').trim(); if (full()) break; n++; }
+      if (n === 0 && (pg.paras.length || pg.img || pg.head) ) { p.remove(); out.push(pg); open(false); continue; }   // nothing fits here: turn the page
+      if (n === 0) n = 1;                                                                                          // one sentence longer than a page: fit() shrinks it
+      pg.paras.push({ t: rest.slice(0, n).join('').trim(), cont }); rest = rest.slice(n); cont = true; if (rest.length) { out.push(pg); open(false); } } }
+  out.push(pg); while (k < imgs.length) { open(false); out.push(pg); }
+  if (!(post.body || []).length && !imgs.length) out[0].empty = true; out.at(-1).video = post.video || []; return out; }
+function build() { const t = T[lang], pages = [], PER = 13, tocPages = Math.max(1, Math.ceil(posts.length / PER));
   pages.push(p => { p.classList.add('cover'); p.innerHTML = LOGO; p.append(el('h1', 'riso', 'KeyKollectiv'), el('p', 'kicker', t.issue), el('p', 'pulse', t.soon)); });
   pages.push(p => { p.append(el('p', 'kicker', t.by), el('div', 'rule'), el('h2', 'riso', t.hello)); const b = el('div', 'body'); t.helloP.forEach(x => b.append(el('p', '', x))); p.append(b);
     const a = el('a', 'link', t.board); a.href = '../keykollectiv-65/'; p.append(a); });
-  const firstPost = 3, starts = []; let at = firstPost;
-  const postPages = posts.map(post => { const parts = post.body && post.body.length ? chunk(post.body) : [null]; starts.push(at); at += parts.length; return parts.map((part, i) => p => {
-    if (i === 0) { p.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ')), el('div', 'rule p'), el('h2', 'riso', post.title)); }
-    if (part) { const b = el('div', 'body'); part.forEach(x => b.append(el('p', '', x))); p.append(b); } else { p.append(el('p', 'stamp', t.stamp), el('p', 'tape', t.printer)); } }); }).flat();
-  pages.push(p => { p.append(el('p', 'kicker', t.issue), el('div', 'rule'), el('h2', 'riso', t.contents)); if (!posts.length) { p.append(el('p', 'tape', t.none)); return; }
-    const ul = el('ul', 'toc'); posts.forEach((post, i) => { const li = el('li'), b = el('button', '', post.title); b.type = 'button'; b.onclick = () => go(starts[i]); li.append(b, el('small', '', post.date || '')); ul.append(li); }); p.append(ul); });
+  const starts = []; let n = 2 + tocPages;
+  measurePage.page = measurePage();
+  const postPages = posts.map(post => { const lay = layout(post, t); starts.push(n); n += lay.length; return lay.map(pg => p => {
+    if (pg.head) p.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ') || t.undated), el('div', 'rule p'), el('h2', 'riso post', post.title));
+    if (pg.img) { const f = el('figure', 'pic'), im = new Image(); f.style.setProperty('--ar', pg.img.w / pg.img.h); im.src = pg.img.src; im.alt = post.title; f.append(im); p.append(f); }
+    if (pg.empty) p.append(el('p', 'stamp', t.stamp), el('p', 'tape', t.printer));
+    if (pg.paras.length) { const b = el('div', 'body' + (pg.head ? ' first' : '')); pg.paras.forEach(x => b.append(el('p', x.cont ? 'cont' : '', x.t))); p.append(b); }
+    for (const v of pg.video || []) { const a = el('a', 'link', t.video); a.href = v; a.rel = 'noopener'; p.append(a); } }); }).flat();
+  for (let c = 0; c < tocPages; c++) pages.push(p => { p.append(el('p', 'kicker', t.issue + (tocPages > 1 ? ' · ' + (c + 1) + '/' + tocPages : '')), el('div', 'rule'), el('h2', 'riso', t.contents)); if (!posts.length) { p.append(el('p', 'tape', t.none)); return; }
+    const ul = el('ul', 'toc'); posts.slice(c * PER, c * PER + PER).forEach((post, i) => { const li = el('li'), b = el('button', '', post.title); b.type = 'button'; b.onclick = () => go(starts[c * PER + i]); li.append(b, el('small', '', (post.date || '').replace(/^(\w{3})\w* (\d+), (\d+)$/, '$1 $3'))); ul.append(li); }); p.append(ul); });
   pages.push(...postPages);
   pages.push(p => { p.classList.add('cover'); p.innerHTML = LOGO; p.append(el('h2', 'riso', t.end), el('p', 'kicker', t.endP)); });
   return pages; }
-let pages = build(), at = 0;
+let pages = [], at = 0;
 const wide = () => matchMedia('(min-width:721px)').matches;
 // On a wide screen the cover sits alone on the right, then pages pair up left and right.
 const spreadOf = i => wide() ? (i === 0 ? [null, 0] : [i % 2 ? i : i - 1, i % 2 ? i + 1 : i]) : [i];
@@ -95,15 +123,18 @@ function show() { const z = document.getElementById('zine'); z.replaceChildren()
   s.forEach((i, k) => { const side = wide() ? (k ? 'r' : 'l') : 'r', p = el('section', 'page ' + side); if (i === null || i >= pages.length) p.classList.add('blank'); else { pages[i](p); if (i > 0 && i < pages.length - 1) p.append(el('span', 'no', String(i).padStart(2, '0'))); } z.append(p); });
   const last = pages.length - 1, shown = s.filter(i => i !== null && i <= last);
   document.getElementById('prev').disabled = shown[0] <= 0; document.getElementById('next').disabled = shown.at(-1) >= last;
-  document.getElementById('count').textContent = (shown.at(-1) + 1) + ' / ' + pages.length; }
+  document.getElementById('count').textContent = (shown.at(-1) + 1) + ' / ' + pages.length;
+  for (const p of z.querySelectorAll('.page')) { let k = 1; while (p.scrollHeight > p.clientHeight + 1 && k > .62) { k -= .04; p.style.setProperty('--k', k); } } }
 function go(i) { at = Math.max(0, Math.min(pages.length - 1, i)); show(); }
 const step = d => { const s = spreadOf(at).filter(i => i !== null); go(d > 0 ? s.at(-1) + 1 : s[0] - 1); };
 function words() { const t = T[lang]; document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'; for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t]; document.getElementById('lang').textContent = t.lang; }
 document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
-document.getElementById('lang').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; try { localStorage.setItem('kk-zine-lang', lang); } catch {} words(); pages = build(); show(); };
+document.getElementById('lang').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; try { localStorage.setItem('kk-zine-lang', lang); } catch {} words(); rebuild(); };
 addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
-addEventListener('resize', show);
-words(); show();
+let sized = '', timer = 0;
+function rebuild() { const z = document.getElementById('zine'); if (!z.children.length) z.append(el('section', 'page r')); const key = Math.round(z.getBoundingClientRect().width) + (wide() ? 'w' : 'n') + lang; if (key === sized) return show(); sized = key; const frac = pages.length ? at / pages.length : 0; pages = build(); at = Math.min(pages.length - 1, Math.round(frac * pages.length)); if (ruler) { ruler.remove(); ruler = null; } show(); }
+addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(rebuild, 150); });
+words(); rebuild(); document.fonts?.ready.then(() => { sized = ''; rebuild(); });
 </script>
 </body>
 </html>

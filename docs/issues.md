@@ -1,7 +1,8 @@
 # Known issues (newest first)
 
+- 2026-12-18 · KeyKollectiv zine: pictures were captured from the browser at up to 512 px, not downloaded at full size (the sandbox cannot reach the archive), and only the first one or two per post. Links inside posts became plain text. Five posts have no date (they were re-imported in 2016): Epilogue Part 1, SnacKeys Part 2, Furt: Genesis, Creative Detour and Pushing the Envelope sit where they seem to belong. Seen headless only.
 - 2026-12-19 · Receiving Level: played headless only (software rendering). Frame rate, lighting and touch controls on KT's iPhone are unchecked. Trucks, forklift and cars are built in code; real CC0 models from Poly Haven wait on that site being allowed. There are no aerial photos on the ground yet. The mall's upper storefront walls are thin, so a fast runner may clip a corner.
-- 2026-12-18 · KeyKollectiv zine: it holds one post title ("So Long and Thanks for All the Fish", 8 May 2017) and no post text. The words are on the Wayback Machine's copy of keykollectiv.com, which was offline on 18 Dec, and in KT's Google Doc. Paste them into `posts.js`. Seen headless at 1280 and 390 wide only.
+
 - 2026-12-18 · Lower-floor wings: seen headless only (desktop, limbo); `tests/gate345.py` and `tests/payphone.py` pass, `tests/playthrough.py` not re-run. No sound of their own (they share the floor's hum and music), not on the minimap, and the names are Claude's placeholders for Astra to rewrite.
 - 2026-12-19 · Council Room 3D: checked headless only, where software rendering runs it at about 3 frames a second. Frame rate, bloom strength and how readable the letters are on KT's iPhone are unmeasured. Shadows are on for one spotlight at 1024 px; drop them first if a phone struggles.
 - 2026-12-18 · Room Portrait is an ideal empty box: furniture, doors and soft walls aren't modelled. Sound by ear and dragging on a real iPhone are unchecked.
