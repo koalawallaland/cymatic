@@ -15,7 +15,7 @@ Name new files `YYYY-MM-DD-short-name.md` (or the original file type for images 
 
 ## Added here
 
-(nothing yet)
+- [The Receiving Level, SEER and the district cards](2026-12-19-astra-receiving-level.md) · Astra’s wording and proposed transmissions, 19 Dec 2026.
 
 ## Wanted
 
