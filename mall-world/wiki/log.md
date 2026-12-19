@@ -197,3 +197,6 @@ Ingested docs/decisions.md, progress.md, issues.md and STATUS: KT's off-grid con
 Ingested docs/decisions.md, progress.md and issues.md: buzzing, the box with no label, later asks, the planner. Updated systems/balcony.md.
 ## [2026-12-18] ingest | Chapter I has one ending
 Ingested docs/progress.md and issues.md: the route ends at the payphone; atrium objective names its elevator; open gaps (drones hidden in the quiet view). Updated world/story.md.
+
+## [2026-12-19] ingest | drones first on the main path
+Ingested docs/progress.md, issues.md and decisions.md: the scout leads Chapter I; the drive waits for the relay flight. Updated world/story.md.

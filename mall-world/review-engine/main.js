@@ -30,7 +30,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=ch1polish1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=drones2';
 import {mountTags} from './dream-tags.js?v=reaper1';
 import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
@@ -49,7 +49,8 @@ import {mountResume} from './dream-resume.js?v=1';
 import {mountSpores} from './dream-spores.js?v=web3';
 import {mountReaperAlly} from './dream-reaper-ally.js?v=2';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
-import {mountChapterWorld} from '../chapter-demo.js?v=2';
+import {readDrones} from './chapter-drones.js?v=1';
+import {mountChapterWorld} from '../chapter-demo.js?v=3';
 import {mountFountain} from './dream-fountain.js?v=1';
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
@@ -159,7 +160,8 @@ const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,f
 const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
 const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});
 const fountain=mountFountain({scene,world});const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests});
-const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player});
+let dronesAt=-1e9,dronesNow=null;const drones=()=>{const t=performance.now();if(t-dronesAt>500){dronesAt=t;dronesNow=readDrones();}return dronesNow;};   // the objective reads it every frame
+const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player,drones});
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 aquarium=mountAquarium({scene,world,player,morning,pause,enter,getActive:()=>active,blocked:()=>refuge.inside||coast.driving||!!depths.where()||depths.riding||depths.falling,onArrival:()=>{studioFramed=false;}});
 const chip=mountChip({morning,modes,player});

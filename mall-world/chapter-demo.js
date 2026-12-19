@@ -41,6 +41,9 @@ export function chapterHandoff(from, to, fallback) {
   return fallback;
 }
 
+// The Lantern Lane relay flight (dream-lantern-lane.js keeps this save): where the scout turns toward the mall.
+const relayDone = () => { try { return JSON.parse(localStorage.getItem('mw-lantern-lane-v1'))?.restored === true; } catch { return false; } };
+
 export function mountChapterWorld({ morning, street, teaser, healed, resume, travel, blocked }) {
   if (teaser) return;
   const intro = document.getElementById('intro');
@@ -71,13 +74,13 @@ export function mountChapterWorld({ morning, street, teaser, healed, resume, tra
   if (morning.phase === 'day' && !beat) document.getElementById('enter').textContent = 'Begin in Wilshire';
   if (card.childElementCount) {
     const css = document.createElement('style');
-    css.textContent = '.chapter-departure{padding:14px 0 0;margin:14px 0;border-top:1px solid #e1cff34d;color:#e4d3f3}.chapter-departure strong{font-size:.8rem;letter-spacing:.15em}.chapter-departure p{margin:.55em 0 0}#intro.chapter-return .sheet>label,#intro.chapter-return .sheet>small,#intro.chapter-return .sheet>p:last-child:not(#introText),#intro.chapter-return #introText,#intro.chapter-return #pause-quests{display:none}#intro.chapter-return .chapter-departure{border-top:0;margin-top:0}.chapter-departure a{display:inline-flex;align-items:center;min-height:44px;color:#e7d5ff;text-underline-offset:.24em}';
+    css.textContent = '.chapter-departure{padding:14px 0 0;margin:14px 0;border-top:1px solid #e1cff34d;color:#e4d3f3}.chapter-departure strong{font-size:.8rem;letter-spacing:.15em}.chapter-departure p{margin:.55em 0 0}#intro.chapter-return .sheet>label,#intro.chapter-return .sheet>small,#intro.chapter-return .sheet>p:has(a[href*="classic"]),#intro.chapter-return #introText,#intro.chapter-return #pause-quests{display:none}#intro.chapter-return .chapter-departure{border-top:0;margin-top:0}.chapter-departure a{display:inline-flex;align-items:center;min-height:44px;color:#e7d5ff;text-underline-offset:.24em}';
     document.head.append(css);
-    intro.querySelector('.sheet')?.append(card);
+    if (!card.isConnected) intro.querySelector('.sheet')?.append(card);   // the atrium return already placed it above the button
   }
   morning.hooks.unshift(({ active, dist }) => {
     if (!active || beat !== null || morning.phase !== 'limbo' || morning.alertOpen || blocked() ||
-        !(morning.step === 'powered' || healed())) return null;
+        !((morning.step === 'powered' && relayDone()) || healed())) return null;   // drones first: the scout finds the mall before you drive there
     // Only on the car's side of the pavement: the elevator, the trays and the door by the building keep their own prompts.
     const dc = dist(...street.carSpot);
     if (dc >= 2.8 || dc > dist(street.carSpot[0], street.carSpot[1] - 2.8)) return null;

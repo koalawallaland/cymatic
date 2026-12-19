@@ -24,6 +24,7 @@ async def run(browser, mobile):
       const u=new URL(location.href);
       if (u.origin==='http://127.0.0.1:8769' && !sessionStorage.getItem('chapter-seeded')) {
         localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:['inverter','cable','fuse']}));
+        localStorage.setItem('mw-lantern-lane-v1',JSON.stringify({version:1,restored:true}));   // the scout has found the mall (drones first)
         sessionStorage.setItem('chapter-seeded','1');
       }
       if(u.searchParams.get('chapter')==='1'){

@@ -18,7 +18,7 @@ def check(name, ok, got=''):
 def seed(beat):
     route = f"localStorage.setItem('mw-chapter-demo-v1',JSON.stringify({{v:1,beat:'{beat}'}}));" if beat else ''
     return ("if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.clear();"
-            "localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));"
+            "localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));localStorage.setItem('mw-lantern-lane-v1',JSON.stringify({version:1,restored:true}));localStorage.setItem('mw-eyes-above-survey-v1',JSON.stringify({version:1,street:'Lantern Lane'}));"
             "localStorage.setItem('mw-morning-sidequests-v1',JSON.stringify({caches:[],hhkb:2}));" + route + "}")
 
 async def obj(pg): return await pg.evaluate("document.getElementById('obj-text').textContent")
