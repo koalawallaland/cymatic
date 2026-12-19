@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css">
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<meta property="og:title" content="After Closing · Chapter I story map">
+<meta name="description" content="Trace nine missions from Wilshire to the payphone. Resume your save, explore dream locations and find the earlier versions of Mall World.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>After Closing · Mall World story map</title>
 <meta name="theme-color" content="#141324">
@@ -338,7 +342,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 </section>
 <section id="archive" class="shelf" hidden>
 <small>03 &nbsp; / &nbsp; Build history · 19 Dec 2026</small><h2>Where the work went</h2>
-<p>The web chapter runs on <b>review-engine</b>. Older builds and review branches hold alternate scenes. Follow the sources below before porting anything. The links open project records, not new missions.</p>
+<p>The web chapter runs on <b>review-engine</b>. Older builds and review branches hold alternate scenes. Follow the sources below before porting anything. The numbered links open project records.</p>
 <article><div><small>In the web game</small><h3>Ported or merged</h3></div><div><p>The coast, flood, resonance atlas and vehicle landed together. The earlier pixel branch stayed open, but the live engine mounts a separate port of its portraits, drone work, Dew Engine and mycelium. The hotel octave puzzle also survives in the current resonance code.</p><a data-pr="113">Coast #113</a><a data-pr="95">Pixel draft #95</a><a data-src="review-engine/dream-pixel-port.js">Pixel port</a><a data-src="review-engine/resonance.js">Octave puzzle</a><a data-src="review-engine/dream-map.js">Destinations</a></div></article>
 <article><div><small>Review build</small><h3>Shared Dream Map</h3></div><div><p>One branch combines the illustrated community map, Beverly Hills Hotel arrival and the Mushroom Trail’s individual voices. The player can enter the trail and return to the previous position. This is the shared geography project. The nine stops on this page show story order.</p><p>Review the combined version first. Its three component drafts overlap. Keep the hotel arrival separate from the Park Hyatt dream lobby and from the mapped Beverly Hills streets.</p><a data-pr="306">Combined review #306</a><a data-pr="303">Voices #303</a><a data-pr="304">Arrival #304</a><a data-pr="305">Map #305</a></div></article>
 <article><div><small>Separate drafts</small><h3>Movement &amp; character</h3></div><div><p>Guided travel extends the auto-walk and auto-fly work. The Meshy scout already appears in the main build, while the 3D flight draft is separate. The detailed face rig, the elevator glimpse and the Feed blackout each have their own branch.</p><a data-pr="240">Guided walk #240</a><a data-pr="238">Walk / fly #238</a><a data-pr="232">Scout #232</a><a data-pr="267">KT rig #267</a><a data-pr="215">Glimpse #215</a><a data-pr="187">Interval #187</a></div></article>
@@ -346,7 +350,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 <article><div><small>Separate platforms</small><h3>Unreal &amp; Roblox</h3></div><div><p>The Unreal Chapter One review has a walkable AfterClosing map and the earlier WilshireBalcony map. The architecture survives there. It lacks the browser chapter’s progression, dialogue and persistent puzzles.</p><p>The Roblox drafts hold the lower floors and HALCYON-9. Four tone pads lead to SEER, a predictor that guesses pink or blue before you choose. Five wrong guesses take it offline. The game’s proposed SEER kiosk text is separate from the Roblox source.</p><a data-pr="139">Roblox depths #139</a><a data-pr="123">HALCYON-9 #123</a><a data-pr="372">SEER writing #372</a></div></article>
 <article><div><small>Still unresolved</small><h3>Rooms left to build</h3></div><div><p>The stylized Mori gallery and Park Hyatt lobby exist. A full Mori Museum ascent, the Park Hyatt library and upper-floor route, the hotel’s full guest interiors and the LACMA installation are still distinct production goals. The planned citywide grid and the route back to the studio remain open.</p><p>The web chapter switches scenes in one tab and saves at handoffs. The city, chase, trail and shrine still have separate renderers. Reloading mid-chase or mid-trail restarts that encounter.</p><a data-src="DEMO-ROUTE.md">Continuity</a><a data-src="CHAPTER-ONE.md">Finish list</a><a data-src="STATUS.md">Earlier builds</a><a data-src="wiki/world/story.md">Story history</a></div></article>
 </section>
-<footer><span id="foot">Select a stop to read the mission. The line follows the story, not street distance.</span><a data-page="index.html">Mall World ↗</a></footer>
+<footer><span id="foot">Select a stop to read the mission. The line shows story order. Street distances vary.</span><a href="../home.html">Back to the desk ↗</a><a data-page="index.html">Mall World ↗</a></footer>
 <noscript>The illustration shows Chapter I in order. Enable JavaScript for the missions, locations and archive.</noscript>
 </main>
 <script>
@@ -363,7 +367,7 @@ const stops=[
 ];
 const districts=[["beverly-hills","Los Angeles · Beverly Hills"],["helendale","Mojave · Helendale"],["george-afb","Mojave · George AFB"],["edwards-afb","Mojave · Edwards AFB"],["plant-42","Mojave · Plant 42"],["san-diego-downtown","San Diego · Downtown San Diego"],["mission-beach","San Diego · Mission Beach"],["poway","San Diego · Poway"],["chula-vista","San Diego · Chula Vista"],["sweetwater","San Diego · Sweetwater"],["camp-pendleton","San Diego · Camp Pendleton"],["shibuya","Tokyo · Shibuya"],["harajuku","Tokyo · Harajuku"],["shimokitazawa","Tokyo · Shimokitazawa"],["akihabara","Tokyo · Akihabara"],["roppongi-hills","Tokyo · Roppongi Hills"],["osaka-namba","Osaka · Namba"],["osaka-umeda","Osaka · Umeda"],["nagasaki-central","Nagasaki · Nagasaki"],["nagasaki-peace","Nagasaki · Nagasaki Peace Park"],["ximending","Taiwan · Ximending"],["taipei-101","Taiwan · Taipei 101"],["jiufen","Taiwan · Jiufen"]];
 const $=id=>document.getElementById(id);
-const base=location.protocol==='file:'?'https://koalawallaland.github.io/cymatic/mall-world/':new URL('./',location.href).href;
+const base=!/^https?:$/.test(location.protocol)?'https://koalawallaland.github.io/cymatic/mall-world/':new URL('./',location.href).href;
 const repo='https://github.com/koalawallaland/cymatic/';
 const url=p=>new URL(p,base).href;
 for(const a of document.querySelectorAll('[data-page]'))a.href=url(a.dataset.page);
@@ -413,7 +417,7 @@ function replaceHash(id){try{history.replaceState(null,'','#'+id)}catch{}}
 const tabs=Array.from(document.querySelectorAll('[data-tab]'));
 function tab(id){
  for(const t of tabs){const active=t.dataset.tab===id;t.setAttribute('aria-pressed',String(active));$(t.dataset.tab).hidden=!active}
- $('foot').textContent=id==='route'?'Select a stop to read the mission. The line follows story order, not street distance.':id==='world'?'Side trips can have their own saves.':'Build record · 19 December 2026';
+ $('foot').textContent=id==='route'?'Select a stop to read the mission. The line shows story order. Street distances vary.':id==='world'?'Side trips can have their own saves.':'Build record · 19 December 2026';
  replaceHash(id==='route'?stops[index][0]:id);
 }
 tabs.forEach(t=>t.onclick=()=>tab(t.dataset.tab));
