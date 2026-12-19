@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-18 · KT: yes to The Head, a seventh instrument in the Bentov lab. **Claude's choices** (pending KT): it sits third, after the heart, so the later instruments move down one; the 2024 route opens first; it isn't in Mall World's Pendulum Room walk yet, which still shows the first six.
 - 2026-12-18 · KT: an iridescent egg ship, closer in feeling to Mariko Mori's *Wave UFO*, on the roof of her building with rainbow light; use Claude's code-made one for now (no Tripo or Meshy spend). **Claude's choices** (pending KT): its own shape (a seamless opal egg with one crescent opening and a small egg inside); reached by a lobby door, off Chapter I's path; it may be where the Balcony's unlabeled egg came from, and the game never says so.
 - 2026-12-18 · KT: no big breaths in her idle singing, and it sits a little lower than her talking voice.
 - 2026-12-19 · KT: yes to remote viewing in the Council Room (she practises it). **Claude's choices** (pending KT): it's a fourth sitting after the notebook and also a practice tool, logging to the research log; targets are her own Jiufen photographs; a target is sealed at random before sketching; scoring is against every target and shown next to chance; the What's real card gives the SRI and 1995 history with both reviewers' views and doesn't claim it works or doesn't.

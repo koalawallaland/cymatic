@@ -1,6 +1,7 @@
-import * as M from './math.js?v=1';
+import * as M from './math.js?v=2';
 import { el, C, tag, toast, knob, btn, seg, reads, scope, text, line, num, save, audio } from './ui.js?v=1';
-import { RECORDS, GATEWAY, CLASSES } from './archive.js?v=1';
+import { RECORDS, GATEWAY, CLASSES } from './archive.js?v=2';
+import { head } from './head.js?v=1';
 const { TAU, clamp } = M, still = matchMedia('(prefers-reduced-motion:reduce)').matches, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
 const truth = (a, b, zh, by = 'Bentov') => [el('div', { class: 'truth' }, ...[['h', `What ${by} proposed`, a], ['s', 'What this shows', b]].map(([k, h, t]) => el('div', {}, el('span', { class: 'tag ' + k }, h), el('p', {}, t)))), el('p', { class: 'zh small', lang: 'zh-Hant' }, zh)];
 const axis = (g, x, y, w) => { g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke(); };
@@ -69,7 +70,7 @@ function heart() {
     scopes: [sc, sp], leave: stop, step(dt) { if (rec) { const el = (performance.now() - rec.at) / 1000, was = rec.wait; if (!rec.got && el > 4) { stop(); beep(440, 330, 262); say.textContent = 'It didn’t work. No motion signal is coming from this device. On an iPhone, allow motion access when Safari asks, then try again. Most computers have no motion sensor.'; } else { rec.wait = Math.max(0, 8 - el); if (was > 0 && rec.wait <= 0) beep(660); if (rec.wait <= 0 && (rec.left = Math.max(0, 38 - el)) <= 0) finish(); } } const op = o(), d = dt / SLOW, N = 12, w0 = TAU * op.bodyHz; for (let i = 0; i < N; i++) { const h = d / N, p0 = M.aortaPressure(0, t, op), p1 = M.aortaPressure(0, t + h, op); v += ((p1 - p0) / h * 40 - w0 * w0 * x - w0 / op.bodyQ * v) * h; x += v * h; t += h; } peakB = Math.max(peakB * .9995, Math.abs(x), .001); rootT.push(M.aortaPressure(0, t, op)); bodyT.push(x); if (rootT.length > 360) { rootT.shift(); bodyT.shift(); } } };
 }
 
-/* 03 ---------------------------------------------------------------------- */
+/* 04 ---------------------------------------------------------------------- */
 function chamber() {
   let body = 'plate', view = 'sand', modes = [], fold = 1, mic = null, osc = null, heard = null, level = 0, floor = .004, phase = 0, dirty = true; const N = 128, grid = new Float32Array(N * N), P = new Float32Array(9000), off = document.createElement('canvas'), og = off.getContext('2d'); off.width = off.height = 560;
   for (let i = 0; i < P.length; i++) P[i] = Math.random();
@@ -100,7 +101,7 @@ function chamber() {
       if (dirty) solve(); if (body === 'string' || view !== 'sand') return; const sh = mic ? clamp(level - 1, 0, 1.4) : 1, k = Math.min(1, dt * 60); if (!sh) return; for (let i = 0; i < P.length; i += 2) { const x = P[i], y = P[i + 1], e = 1 / N, u = at(x, y), gx = Math.abs(at(Math.min(.999, x + e), y)) - Math.abs(at(Math.max(0, x - e), y)), gy = Math.abs(at(x, Math.min(.999, y + e))) - Math.abs(at(x, Math.max(0, y - e))), a = Math.abs(u) * .022 * sh * k; let nx = x + (Math.random() - .5) * a - gx * .012 * sh * k, ny = y + (Math.random() - .5) * a - gy * .012 * sh * k; if (nx < 0 || nx >= 1 || ny < 0 || ny >= 1 || (body === 'drum' && Math.hypot(nx - .5, ny - .5) > .495)) { const r = body === 'drum' ? Math.sqrt(Math.random()) * .48 : 0, th = Math.random() * TAU; nx = body === 'drum' ? .5 + r * Math.cos(th) : Math.random() * .999; ny = body === 'drum' ? .5 + r * Math.sin(th) : Math.random() * .999; } P[i] = nx; P[i + 1] = ny; } } };
 }
 
-/* 04 ---------------------------------------------------------------------- */
+/* 05 ---------------------------------------------------------------------- */
 function gateway() {
   let on = null, kind = 'bin', t = 0, ses = null; const PRE = { calm: 0, alert: 0 };
   const car = knob({ label: 'Tone', min: 100, max: 500, value: 220, fmt: v => v + ' Hz', on: tune }), beat = knob({ label: 'Difference between the ears', min: 1, max: 30, step: .5, value: 7, fmt: v => v + ' Hz', on: tune }), vol = knob({ label: 'Volume', min: 0, max: 100, value: 35, fmt: v => v + '%', on: tune }), hiss = knob({ label: 'Soft noise underneath', min: 0, max: 100, value: 20, fmt: v => v + '%', on: tune });
@@ -128,7 +129,7 @@ function gateway() {
     step(dt) { t += dt; if (ses?.run) { ses.left = ses.mins * 60 - (Date.now() - ses.began) / 1000; if (ses.left <= 0) finish(); } } };
 }
 
-/* 05 ---------------------------------------------------------------------- */
+/* 06 ---------------------------------------------------------------------- */
 function time() {
   let part = 'tiles', t = 0, fold = 5, slope = 'golden', dirty = true, drift = false, peaks = []; const img = document.createElement('canvas'), N = 220; img.width = img.height = N;
   // a: tilings
@@ -159,7 +160,7 @@ function time() {
     scopes: [sa, sb, sct], step(dt) { t += dt; if (part === 'tiles') { if (drift) { ph.set((ph.v + dt * .03) % 1, true); dirty = true; } if (dirty) solve(); } } };
 }
 
-/* 06 ---------------------------------------------------------------------- */
+/* 07 ---------------------------------------------------------------------- */
 function archive() {
   let who = 'all', q = ''; const people = [['Everyone', 'all'], ['Bentov', 'Bentov'], ['Monroe', 'Monroe'], ['Grinberg', 'Grinberg'], ['Levin', 'Levin'], ['The body', 'Body'], ['Time', 'Time']], list = el('ul', { class: 'list' }), count = el('p', { class: 'note', role: 'status' }), rows = [...RECORDS].sort((a, b) => (a.k === 'open') - (b.k === 'open') || (a.y ?? 9999) - (b.y ?? 9999));
   function show() { const hit = rows.filter(r => (who === 'all' || r.who.includes(who)) && `${r.t} ${r.d} ${r.s ?? ''} ${r.who} ${r.y}`.toLowerCase().includes(q)); count.textContent = `${hit.length} of ${rows.length} records`; list.replaceChildren(...hit.map(r => el('li', {}, el('span', { class: 'yr' }, r.y ? r.y + '' : '?'), el('div', {}, el('h3', {}, r.t), el('p', {}, r.d), el('p', { class: 'lim' }, r.limit), el('p', { class: 'meta' }, el('span', {}, CLASSES[r.k][0] + ' ', el('span', { class: 'zh', lang: 'zh-Hant' }, CLASSES[r.k][1])), r.u ? el('a', { href: r.u }, r.s) : null, r.go ? btn('Try it on instrument ' + (ORDER.indexOf(r.go) + 1), () => go(r.go)) : null))))); if (!hit.length) list.append(el('li', {}, el('span'), el('p', {}, 'Nothing matches that yet.'))); }
@@ -167,7 +168,7 @@ function archive() {
 }
 
 /* shell ------------------------------------------------------------------- */
-const ORDER = ['pendulum', 'heart', 'chamber', 'gateway', 'time', 'archive'], INFO = { pendulum: ['The Wild Pendulum', '野鐘擺', 'Clocks that run at slightly different speeds. Join them and find the point where they fall into step.', pendulum], heart: ['The Biological Oscillator', '生物振盪器', 'A pulse travels down the aorta and bounces back. Tune the body, then measure your own.', heart], chamber: ['The Resonance Chamber', '共振室', 'Sing at a plate and watch the sand find the places that stay still.', chamber], gateway: ['Gateway Terminal', '門戶終端機', 'Binaural beats, a blind test to keep you honest, and the 1983 report read claim by claim.', gateway], time: ['Geometry of Time', '時間的幾何', 'Patterns that never repeat, a sound that opens a gap, and a test of your own sense of time.', time], archive: ['The Consciousness Archive', '意識檔案館', 'Bentov, Monroe, Grinberg and Levin: patents, papers and reports, each with its limits.', archive] };
+const ORDER = ['pendulum', 'heart', 'head', 'chamber', 'gateway', 'time', 'archive'], INFO = { pendulum: ['The Wild Pendulum', '野鐘擺', 'Clocks that run at slightly different speeds. Join them and find the point where they fall into step.', pendulum], heart: ['The Biological Oscillator', '生物振盪器', 'A pulse travels down the aorta and bounces back. Tune the body, then measure your own.', heart], head: ['The Head', '頭與脈搏', 'Does the heart’s push reach the mind? Bentov’s route, and the one found in 2024.', () => head(truth)], chamber: ['The Resonance Chamber', '共振室', 'Sing at a plate and watch the sand find the places that stay still.', chamber], gateway: ['Gateway Terminal', '門戶終端機', 'Binaural beats, a blind test to keep you honest, and the 1983 report read claim by claim.', gateway], time: ['Geometry of Time', '時間的幾何', 'Patterns that never repeat, a sound that opens a gap, and a test of your own sense of time.', time], archive: ['The Consciousness Archive', '意識檔案館', 'Bentov, Monroe, Grinberg and Levin: patents, papers and reports, each with its limits.', archive] };
 const made = {}, bench = document.getElementById('bench'), keys = document.getElementById('keys'); let cur = null;
 ORDER.forEach((id, i) => keys.append(el('a', { href: '#' + id, id: 'key-' + id }, el('b', {}, '0' + (i + 1)), el('span', {}, INFO[id][0]), el('span', { class: 'zh', lang: 'zh-Hant' }, INFO[id][1]))));
 function go(id) { if (location.hash === '#' + id) open(id, true); else location.hash = id; }
