@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-19 · KT Live: Haru has only ~10 ms of slack per 80 ms frame on the Mac mini. Anything else busy on its GPU (a Mall World tab, Unreal, a stuck app renderer) can still make KT stutter. The 60/30 fps cap was checked headless with a simulated 480 Hz clock, not yet on the real monitor.
 - 2026-12-19 · Astra's card text, SEER motto and district transmissions (#372) are proposals waiting for KT; not wired into the game yet.
 - 2026-12-19 · Real places and the refined Receiving Level: checked headless only (software rendering). Unchecked on KT's iPhone: frame rate with the props and districts of 4,500 buildings, and memory. Buildings are plain extrusions with a shared window pattern (no roofs' detail, no landmarks modelled). Mission Beach and downtown San Diego have no aerial (the USGS tiles came back empty). Some scanned props were cut down hard to fit a phone and look rough up close.
 - 2026-12-19 · Prints: checked headless only, with fallback fonts (Google Fonts is blocked in the workspace). Unchecked: saving from a real iPhone, how the real fonts fit, and VoiceOver. The keepsake's sentences and its link text are Claude's placeholders for Astra (`[ph]`). Sky Reading has about 80 cities; anywhere else needs coordinates and a time zone.

@@ -22,6 +22,9 @@ function displayState(label,live=false,bad=false){$('topState').textContent=labe
 const rigName=k=>k==='koala'?'Koala':k==='kt3d'?'KT 3D':'KT';
 // Keep it smooth: pace.js decides how sharply and how often to draw KT. Nothing is drawn while she's off screen.
 const pace=createPace();let slowT=0,slowN=0,onScreen=true,skip=false;
+// A fast screen asks for a drawing every refresh: 480 a second on KT's 480 Hz monitor. She needs 60, and 30 while she
+// talks, because Haru makes her voice on the same Mac's GPU and stutters when the page takes it (KT, 19 Dec).
+const DRAW_FPS=60,TALK_FPS=30;let lastTick=0;
 new IntersectionObserver(e=>{onScreen=e.at(-1).isIntersecting;slowT=slowN=0}).observe(stage);
 function watchSpeed(dt){
   if(document.hidden||dt>.09&&!slowN)return;slowT+=dt;slowN++;if(slowT<2.5)return;const fps=slowN/slowT;slowT=slowN=0;
@@ -237,7 +240,8 @@ $('start').onclick=startFace;
 $('stageStart').onclick=()=>{if(document.fullscreenElement||stage.classList.contains('theater'))exitStage();$('talk').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});($('talkConsent').checked?$('talkStart'):$('talkConsent')).focus({preventScroll:true})};$('stop').onclick=()=>stopFace();$('calibrate').onclick=()=>{if(capturing)recenter()};
 navigator.mediaDevices?.addEventListener?.('devicechange',refreshDevices);refreshDevices();
 function tick(t){
-  requestAnimationFrame(tick);const dt=Math.min(.1,(t-(lastRender||t-16))/1000);lastRender=t;
+  requestAnimationFrame(tick);const talking=!!talk?.active;if(t-lastTick<1000/(talking?TALK_FPS:DRAW_FPS)-3)return;lastTick=t;
+  const dt=Math.min(.1,(t-(lastRender||t-16))/1000);lastRender=t;
   if(capturing){
     const now=performance.now(),sinceInput=now-Math.max(lastInputAt,startedAt);
     if(now-Math.max(lastFaceAt,startedAt)>500)target=neutralPose();
@@ -256,7 +260,7 @@ function tick(t){
   hum.tick();if(hum.singing)Object.assign(target,humPose(t,target));else if(performance.now()<caughtUntil)for(const k in MOODS.shy)target[k]+=MOODS.shy[k];
   filterPose(pose,target,dt,+$('smooth').value/100);
   // Beside a game she needs only half the frames: the game gets the rest of the phone.
-  skip=!skip;const draw=onScreen&&!((pace.half||watching)&&skip);if(onScreen&&renderReady)watchSpeed(dt);
+  skip=!skip;const draw=onScreen&&!((pace.half||watching)&&skip);if(onScreen&&renderReady&&!talking)watchSpeed(dt);
   if(draw&&renderReady&&rig&&renderer&&!renderer.getContext().isContextLost()){
     try{rig.update(pose);if((rig.seat||0)!==framedSeat)frameRig();renderer.render(scene,camera);renderCount++;if(capturing&&baseline&&performance.now()-lastFaceAt<500)applied++}
     catch(e){rigFailure(e);disposeRig(rig);rig=null}
