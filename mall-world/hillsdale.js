@@ -170,12 +170,20 @@ function frame(dt) {
   if (((st.t * 10) | 0) % 50 === 0) G.save(store, st);
 }
 
+// Noclip: lean into a wall long enough and you fall through into the Backrooms (backrooms.html).
+let clipT = 0;
+function noclip(dt, want, got) {
+  clipT = want > .01 && got < want * .25 ? clipT + dt : Math.max(0, clipT - dt * 2);
+  if (clipT > 1.2 && clipT - dt <= 1.2) say(zh ? '牆好像變薄了。' : 'The wall feels thin.', 2);
+  if (clipT > 3) { clipT = -99; G.save(store, st); document.body.classList.add('noclip'); go(() => { location.href = 'backrooms.html?from=hillsdale'; }); }
+}
 function walk(dt, f, s, run) {
   const sp = (run ? RUN : WALK) * Math.min(1, Math.hypot(f, s));
   const len = Math.hypot(f, s) || 1, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
   const vx = (fx * f + rx * s) / len * sp, vz = (fz * f + rz * s) / len * sp;
-  const nx = me.x + vx * dt, nz = me.z + vz * dt;
+  const nx = me.x + vx * dt, nz = me.z + vz * dt, ox = me.x, oz = me.z;
   moveBody(me, nx, nz, R);
+  noclip(dt, sp * dt, Math.hypot(me.x - ox, me.z - oz));
   if (sp > .1) { stepT -= dt * (run ? 1.6 : 1); if (stepT <= 0) { stepT = .48; audio.step(me.level); } }
   me.bob = sp > .1 ? (me.bob || 0) + dt * sp * 2.2 : (me.bob || 0) * .9;
 }
