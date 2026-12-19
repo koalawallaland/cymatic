@@ -1,6 +1,6 @@
 // After the Mushroom Trail's lounge: play the caps' notes back and the whole network wakes (KT, 17 Dec 2026).
 // Reads the trail through its page (data-cues, #arrival, #mute), so the trail's own script stays as it is.
-import { CAP, byId, mountMap, readWeb, ring, wakeWeb } from './spore-web.js?v=web3';
+import { CAP, byId, mountMap, readWeb, ring, wakeWeb } from './spore-web.js?v=web4';
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=2';
 const app = document.getElementById('app'), $ = id => document.getElementById(id);
 const CAPS = [{ name: 'Mint', color: '#8dffd0', hz: 110, play: 220 }, { name: 'Lilac', color: '#d3b2ff', hz: 330, play: 330 }, { name: 'Amber', color: '#ffc878', hz: 440, play: 440 }];

@@ -3,6 +3,7 @@
 // deck cannot be trusted past a point. Restoring her is a verb you perform on it (verify, anchor, tune), not a stat that refills.
 // Reality integrity is computed from the shared state (Insanity stays owned by dream-loop; nothing here writes it).
 // All wording is [ph] for Astra. REAL / STORY labels are kept: what the instruments really measure is marked REAL.
+import { logLines as councilLines } from '../edelweiss-game.js?v=1';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const CHANNELS = [['SIGHT', 'what you see'], ['SOUND', 'what you hear'], ['TIME', 'what the clock says'], ['PLACE', 'where the map says you are'], ['SELF', 'what your body reports']];
 const GLYPHS = '░▒▓█▚▞#%?';
@@ -49,7 +50,7 @@ export function mountDeck({ morning, field, modes, objective, mobile, pause, ent
     tune: a => { const hz = +a; if (!hz) return say('usage: tune <hz>   e.g. tune 110', 'dim'); const n = Math.round(hz / 7.83), off = Math.abs(hz - n * 7.83);
       say(`${hz} Hz = 7.83 × ${(hz / 7.83).toFixed(2)}.` + (off < 1.2 ? ` A whole multiple (${n}). Something rings.` : ' Between multiples. Static.')); if (off < 1.2) modes?.hold?.(5); },
     log: () => { const r = read?.() ?? {}; const L = [[r.heard, 'You learned what a key is.'], [r.key, 'You hold a Tooth Key.'], [r.door019, 'Door 019 has opened.'], [r.healed > 0, 'You healed ' + r.healed + ' poisoned patch' + (r.healed > 1 ? 'es' : '') + '.'], [verified.size > 0, 'Verified: ' + [...verified].join(', ') + '.'], [r.lower, 'You found the lower floor.']].filter(x => x[0]);
-      say('LOG · what the deck can prove you did'); if (!L.length) say('Nothing yet. A deck with an empty log is a deck waiting.', 'dim'); L.forEach(x => say('· ' + x[1])); say('A thing in the log cannot be argued away later.', 'dim'); },
+      say('LOG · what the deck can prove you did'); let C = []; try { C = councilLines() || []; } catch { /* no notebook */ } if (!L.length && !C.length) say('Nothing yet. A deck with an empty log is a deck waiting.', 'dim'); L.forEach(x => say('· ' + x[1])); try { councilLines().forEach(t => say('· ' + t)); } catch { /* no notebook */ } say('A thing in the log cannot be argued away later.', 'dim'); },
     refuge: () => {if(refuge?.enter(true))dlg.close();else say(refuge?.discovered?'The refuge cannot be reached from here.':'Find the quiet threshold at your place first.','dim');},
     next: () => say(objective(), 'dim'), close: () => dlg.close(),
   };

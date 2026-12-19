@@ -41,7 +41,7 @@ async def run(b, name, vp, touch):
     w = await pg.evaluate("JSON.parse(localStorage.getItem('mw-spores'))")
     C('the right notes wake the network with trail, Tokyo and home', sorted(w['rooted']) == ['condo', 'tokyo', 'trail'], w)
     await pg.click('.spore-open'); await pg.wait_for_selector('#spore-map[open]'); await pg.wait_for_timeout(500); await shot('map')
-    C('map counts the unlocked places', '3 of 31' in await pg.inner_text('#spore-map .sp-count'), await pg.inner_text('#spore-map .sp-count'))
+    C('map counts the unlocked places', '3 of 32' in await pg.inner_text('#spore-map .sp-count'), await pg.inner_text('#spore-map .sp-count'))
     C('the map never scrolls sideways', await pg.evaluate("(()=>{const d=document.getElementById('spore-map');return d.scrollWidth<=d.clientWidth})()"))
     await pg.click('#spore-map button[data-id=hotel]'); C('a locked place cannot be ported to', await pg.locator('#spore-map .sp-go').is_disabled())
     await pg.click('#spore-map button[data-id=tokyo]'); await pg.click('#spore-map .sp-go')
