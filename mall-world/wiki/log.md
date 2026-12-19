@@ -208,3 +208,6 @@ Ingested docs/decisions.md, progress.md and issues.md: the fourth sitting, KT's 
 
 ## [2026-12-18] ingest | the roof and the egg ship
 Ingested STATUS.md, docs/decisions.md, progress.md and issues.md. New page systems/roof.md; updated index.md and questions.md.
+
+## [2026-12-18] ingest | The Head in the Bentov lab
+Ingested docs/decisions.md, progress.md and issues.md: a seventh instrument outside the game. Updated world/places.md.

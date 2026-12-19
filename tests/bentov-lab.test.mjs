@@ -32,3 +32,15 @@ test('5, 8 and 12-fold wave sets have that symmetry; 4 and 6 carry no phason', (
 test('linear sound leaves the honeycomb gap shut; circular opens it, with a one-way edge whose direction follows the turn', () => {
   near(M.gapAtK(M.t2From(1, 0)), 0, 1e-9); near(M.gapAtK(M.t2From(1, Math.PI / 2)), 6 * Math.sqrt(3) * .1, 1e-9, 'Haldane gap is 6√3 t2'); assert.equal(M.chern(0), null); const a = M.chern(M.t2From(1, Math.PI / 2)), b = M.chern(M.t2From(1, -Math.PI / 2)); assert.equal(Math.abs(a), 1); assert.equal(b, -a); });
 test('timing: steady over-counting shows as a ratio, not as scatter', () => { const r = M.timing([4, 6, 9].map(t => ({ target: t, actual: t * 1.2 }))); near(r.ratio, 1.2, 1e-12); near(r.cv, 0, 1e-12); });
+// 03 · The Head
+const seeded = (s = 11) => () => (s = s * 16807 % 2147483647) / 2147483647;
+const hear = (o, beats, seed) => { const b = M.expected(o), rnd = seeded(seed); return M.lean(b.map(x => M.poisson(x.mean * beats, rnd)), b.map(x => x.up)); };
+const you = { bpm: 60, dist: .3, speed: 7 }, mouse = { bpm: 600, dist: .03, speed: 3 };
+test('a head-sized box rings near 5,000 Hz, and a heartbeat has almost nothing that fast in it', () => { near(M.ringHz(.15), 5000, 1e-9); assert.ok(M.pushLeft(1) > .7); assert.ok(M.pushLeft(5000) < 2e-7); near(M.driven(15, M.BRAIN.wobble, M.BRAIN.q).gain, 5, 1e-9); assert.ok(M.driven(7, 15, 5).gain < 1.4, 'at 7 Hz the brain hardly rocks more than it is pushed'); });
+test('the spring fitted to the MRI data really is 15 Hz with Q 5', () => { const k = 83.59, c = .18, J = k / (M.TAU * 15) ** 2; near(Math.sqrt(k * J) / c, 5, .2); });
+test('a mouse’s smell neurons answer about 20 ms after the beat', () => { near(M.arriveMs(.03, 3), 10, 1e-9); const b = M.expected(mouse), top = b.reduce((a, x) => x.mean > a.mean ? x : a); near(top.t, .020, .002); });
+test('the bump is small, hides in a few beats, and shows once enough are added up', () => {
+  const b = M.expected(you), need = M.beatsNeeded(b); assert.ok(need > 500 && need < 50000, String(need)); let early = 0, late = 0; for (let s = 1; s <= 40; s++) { early += hear(you, 30, s * 97) > 4; late += hear(you, need * 2.5, s * 97) > 4; } assert.ok(early <= 1, `${early}`); assert.ok(late >= 36, `${late}`); });
+test('with the pulse smoothed away nothing shows, however long you listen', () => { const off = { ...you, lift: 0 }; assert.equal(M.beatsNeeded(M.expected(off)), Infinity); let hits = 0; for (let s = 1; s <= 60; s++) hits += Math.abs(hear(off, 50000, s * 131)) > 4; assert.equal(hits, 0); });
+test('listening only to the cells that feel it needs far fewer beats', () => { assert.ok(M.beatsNeeded(M.expected(you)) > 4 * M.beatsNeeded(M.expected({ ...you, only: true }))); });
+test('random counts have the right mean and spread', () => { for (const m of [.4, 6, 300]) { const rnd = seeded(5), a = Array.from({ length: 6000 }, () => M.poisson(m, rnd)), mu = a.reduce((x, y) => x + y, 0) / a.length, v = a.reduce((x, y) => x + (y - mu) ** 2, 0) / a.length; near(mu / m, 1, .05, 'mean'); near(v / m, 1, .1, 'variance'); } });

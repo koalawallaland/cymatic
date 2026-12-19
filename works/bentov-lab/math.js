@@ -70,7 +70,25 @@ export function analyseMotion(samples, rate = 50) {
   const peak = spec.reduce((a, b) => b.move > a.move ? b : a); return { spec, seconds: dur, rate: got, share7: bandShare(spec, 6, 8), peakHz: peak.hz, bpm: best > .3 ? 60 * rate / at : null, trust: best };
 }
 
-/* 03 · plates, drums, strings ------------------------------------------------ */
+/* 03 · the head -------------------------------------------------------------- */
+// How much of a smooth half-sine heart push is left at a given pace, against a very slow one. Smoothed: the real curve has notches.
+export const pushLeft = (hz, eject = EJECT) => 1 / (1 + (2 * hz * eject) ** 2);
+export const BRAIN = { sound: 1500, wobble: 15, q: 5 };            // m/s; Hz and Q from tagged MRI of three men (Laksari 2015)
+export const ringHz = headM => BRAIN.sound / (2 * headM);          // lowest standing sound wave, crown to base
+export const arriveMs = (distM, speed) => 1000 * distM / speed;
+// Smell neurons that fire a little more just after the pulse lands. Counts are per time bin, added up over many beats.
+export const RESPOND = .010, SPREAD = .010;                        // s: the paper's 20 ms in a mouse is about 10 of travel and 10 of response; the spread is our guess
+export function expected({ bpm, dist, speed, cells = 100, share = .15, lift = .1, rate = 10, only = false, bins = 40 }) {
+  const T = 60 / bpm, peak = (dist / speed + RESPOND) % T, w = T / bins, hear = cells * share, rest = only ? 0 : cells - hear;
+  return Array.from({ length: bins }, (_, i) => { let d = Math.abs((i + .5) * w - peak); d = Math.min(d, T - d); const up = Math.exp(-((d / SPREAD) ** 2) / 2); return { t: (i + .5) * w, up, flat: (hear + rest) * rate * w, mean: (rest + hear * (1 + lift * up)) * rate * w }; });
+}
+// Poisson counts; a rounded normal once the mean is large. `rnd` is passed in so a test can repeat itself.
+export function poisson(m, rnd) { if (m > 40) return Math.max(0, Math.round(m + Math.sqrt(m) * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(TAU * rnd()))); const L = Math.exp(-m); let k = 0, p = rnd(); while (p > L) { k++; p *= rnd(); } return k; }
+// How far the counts lean toward the shape we expect, in standard errors. Around 0 when nothing is there.
+export function lean(counts, shape) { const n = counts.length, all = counts.reduce((a, b) => a + b, 0), mu = shape.reduce((a, b) => a + b, 0) / n; let a = 0, v = 0; for (let i = 0; i < n; i++) { a += counts[i] * (shape[i] - mu); v += (shape[i] - mu) ** 2; } return all && v ? a / Math.sqrt(all / n * v) : 0; }
+export function beatsNeeded(bins, z = 4) { const n = bins.length, mu = bins.reduce((a, b) => a + b.up, 0) / n; let a = 0, v = 0, f = 0; for (const b of bins) { a += b.mean * (b.up - mu); v += (b.up - mu) ** 2; f += b.flat; } const one = a / Math.sqrt(f / n * v); return one > 1e-12 ? (z / one) ** 2 : Infinity; }
+
+/* 04 · plates, drums, strings ------------------------------------------------ */
 // Pitch by normalised autocorrelation (McLeod): the fundamental, not the loudest overtone.
 export function pitch(buf, sr, lo = 70, hi = 1400) {
   const n = buf.length, half = n >> 1; let rms = 0; for (const v of buf) rms += v * v; rms = Math.sqrt(rms / n); if (rms < .002) return { hz: null, clarity: 0, rms };
@@ -90,7 +108,7 @@ export const drumField = (modes, r, th) => r > 1 ? 0 : modes.reduce((a, { m, z, 
 export function stringShape(f, base, x, loss = .02) { const k = Math.PI * f / base, s = u => [Math.sin(k * u) * Math.cosh(loss * k * u), Math.cos(k * u) * Math.sinh(loss * k * u)], [a, b] = s(1 - x), [c, d] = s(1), n = c * c + d * d; return [(a * c + b * d) / n, (b * c - a * d) / n]; }
 export const stringSwing = (...a) => Math.hypot(...stringShape(...a));
 
-/* 05 · order without repetition, and a sound wave crossing a lattice ---------- */
+/* 06 · order without repetition, and a sound wave crossing a lattice ---------- */
 export const SLOPES = { golden: 1 / PHI, silver: Math.SQRT2 - 1, periodic: .5 };
 export function tiles(n, slope, phason = 0) { return Array.from({ length: n }, (_, k) => Math.floor((k + 1) * slope + phason) - Math.floor(k * slope + phason)); } // 1 long, 0 short
 export function positions(t, long = PHI) { let x = 0; return t.map(v => { const p = x; x += v ? long : 1; return p; }); }
