@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-19 · Council Room 3D: checked headless only, where software rendering runs it at about 3 frames a second. Frame rate, bloom strength and how readable the letters are on KT's iPhone are unmeasured. Shadows are on for one spotlight at 1024 px; drop them first if a phone struggles.
 - 2026-12-18 · Room Portrait is an ideal empty box: furniture, doors and soft walls aren't modelled. Sound by ear and dragging on a real iPhone are unchecked.
 - 2026-12-19 · `observatory/field-notes.html` is a public running implementation record and says "handoff" in places. It is a notes page by design, not a game screen, so it was left as is.
 - 2026-12-18 · The Head's forehead test has only been tried with simulated motion, never a real phone. Bentov's kHz pitch and field strength come from a later summary, not his 1976 paper. The original video behind KT's 15 Dec Bentov reel is still unidentified.

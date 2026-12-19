@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0812">
 <title>The Council Room · Mall World</title>
 <link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
 <style>
 /* The Edelweiss circle's council room: a ring of iridescent arches after closing, a round table in the middle, a brass rail of
    letters on the table's edge. The whole screen is the game. One line always says what to do next. */
@@ -14,7 +15,7 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Inter Tight",system-ui,sans-serif}
 h1,h2{font:400 26px/1.15 Michroma,system-ui,sans-serif;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}a{color:var(--mint)}.zh{font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--dim);font-size:15px}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-#game{position:fixed;inset:0;user-select:none;-webkit-user-select:none}#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#game{position:fixed;inset:0;user-select:none;-webkit-user-select:none}#room3d{position:absolute;inset:0}#room3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button,.btn{font:700 17px/1.15 "Inter Tight",system-ui,sans-serif;color:var(--ink);background:#2a1838;border:1px solid #8a6aa8;border-radius:12px;min-height:52px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
 button:active,.btn:active{transform:translateY(1px)}.go{background:var(--lilac);border-color:var(--lilac);color:#1a0d24}
 .top{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:start;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}.top>*{pointer-events:auto}
@@ -45,7 +46,7 @@ button:active,.btn:active{transform:translateY(1px)}.go{background:var(--lilac);
 </head>
 <body>
 <main id="game">
-  <canvas id="stage" aria-hidden="true"></canvas><div class="banner" id="banner" aria-hidden="true"></div>
+  <div id="room3d" aria-hidden="true"></div><canvas id="stage" aria-hidden="true"></canvas><div class="banner" id="banner" aria-hidden="true"></div>
   <div class="top"><button class="ico" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="goal" id="goal" hidden><b id="goalT"></b><div class="dots" id="dots" role="img"><i></i><i></i><i></i></div></div><button class="ico" id="bookBtn" aria-label="Notebook"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg></button></div>
 
   <section class="sheet title" id="title"><div><h1>The Council Room</h1><p class="zh" lang="zh-Hant">議事廳 · 雪絨花圈</p>
@@ -73,12 +74,12 @@ button:active,.btn:active{transform:translateY(1px)}.go{background:var(--lilac);
       <p>Remote viewing was studied at SRI in the 1970s and run by US intelligence until 1995, when an outside review was split: statistician Jessica Utts saw an effect worth more study; psychologist Ray Hyman did not. It is generally regarded as unproven. The fourth sitting doesn’t settle it either way: it seals a target at random first, then scores your answers against every target, so you can compare your record with luck.</p>
       <p>A language model also picks the next letter, or piece of a word, from what came before. It is predicting, not listening to anyone.</p>
       <ul><li><a href="https://www.hilmaafklint.se/om-hilma-af-klint/">Hilma af Klint Foundation: chronology</a></li><li><a href="https://mediumistic.art/artists/100-edelweiss-society">Collection of Mediumistic Art: the Edelweiss Society</a></li><li><a href="https://en.wikipedia.org/wiki/Ideomotor_phenomenon">Ideomotor phenomenon</a></li><li><a href="https://www.ics.uci.edu/~jutts/air">Jessica Utts, An Assessment of the Evidence for Psychic Functioning (1995)</a></li><li><a href="https://en.wikipedia.org/wiki/Remote_viewing">Remote viewing</a></li></ul></div>
-    <div class="story"><h3>STORY</h3><p>That a circle met in the mall, what the trolley spells, and that the W4TCHERS read the same rail with a machine. The remote-viewing targets are KT’s own photographs from Jiufen, Taiwan. The plates are the site’s own Cymatic Field patterns, not anyone’s paintings. The ring of rainbow arches was inspired by an installation by Poh Sin Studio (Pamela Tan); this drawing is original. Nothing here shows that spirits are real.</p></div>
+    <div class="story"><h3>STORY</h3><p>That a circle met in the mall, what the trolley spells, and that the W4TCHERS read the same rail with a machine. The remote-viewing targets are KT’s own photographs from Jiufen, Taiwan. The plates are the site’s own Cymatic Field patterns, not anyone’s paintings. The ring of rainbow arches was inspired by an installation by Poh Sin Studio (Pamela Tan); the room here is an original design, built from scratch. Nothing here shows that spirits are real.</p></div>
     <button class="go" id="realClose">Close</button></div></section>
 
   <section class="card" id="menu" hidden aria-label="Menu"><div><h2>Paused</h2><nav style="display:grid;gap:8px"><button class="go" id="resume">Back to the table</button><button id="mute">Sound: on</button><button id="menuView" hidden>Remote viewing</button><button id="menuReal">What’s real</button><button id="restart">Start the sittings again</button><a class="btn" href="bentov-room.html">Leave to the Pendulum Room</a><a class="btn" href="./">Leave to Mall World</a></nav><a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a></div></section>
   <noscript><p style="padding:20px">This room needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
 </main>
 <script src="../kwl-assets/research-session.js?v=3"></script>
-<script type="module" src="edelweiss.js?v=5"></script>
+<script type="module" src="edelweiss.js?v=11"></script>
 </body></html>

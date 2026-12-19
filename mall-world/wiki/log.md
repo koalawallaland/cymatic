@@ -211,3 +211,6 @@ Ingested STATUS.md, docs/decisions.md, progress.md and issues.md. New page syste
 
 ## [2026-12-18] ingest | The Head in the Bentov lab
 Ingested docs/decisions.md, progress.md and issues.md: a seventh instrument outside the game. Updated world/places.md.
+
+## [2026-12-19] ingest | Council Room in 3D
+Ingested docs/decisions.md, progress.md and issues.md: the original 3D pavilion, the ribbed dome, why KT's generated model isn't used. Updated systems/council-room.md.

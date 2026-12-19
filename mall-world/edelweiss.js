@@ -55,7 +55,10 @@ function hud() {
 /* hands ------------------------------------------------------------------- */
 function grab(e) { if (mode !== 'play' || st.done) return; wake(); held = true; last = e ? [e.clientX, e.clientY, e.timeStamp] : null; spd = 0; try { e?.target.setPointerCapture?.(e.pointerId); } catch { /* fine */ } }
 function lift() { held = false; last = null; scratchOn(false); }
-function moved(e) { if (!held || !last) return; const dt = Math.max(8, e.timeStamp - last[2]), dx = e.clientX - last[0], dy = e.clientY - last[1], d = Math.hypot(dx, dy); spd = spd * .65 + d / dt * 1000 * .35; if (d > .5) dir = [dx / d, dy / d]; last = [e.clientX, e.clientY, e.timeStamp]; }
+function moved(e) {   // every raw move counts, even when the browser merges several into one event on a slow frame
+  if (!held || !last) return; const list = e.getCoalescedEvents?.() ?? []; let path = 0, dx = 0, dy = 0;
+  for (const m of list.length ? list : [e]) { const ax = m.clientX - last[0], ay = m.clientY - last[1]; path += Math.hypot(ax, ay); dx += ax; dy += ay; last = [m.clientX, m.clientY, last[2]]; }
+  const dt = clamp(e.timeStamp - last[2], 8, 150), d = Math.hypot(dx, dy); /* a hand that jumped between two slow frames still counts */ spd = spd * .65 + path / dt * 1000 * .35; if (d > .5) dir = [dx / d, dy / d]; last = [e.clientX, e.clientY, e.timeStamp]; }
 for (const el of [$('hand'), $('stage')]) { el.addEventListener('pointerdown', e => { e.preventDefault(); grab(e); }); el.addEventListener('pointermove', moved); el.addEventListener('pointerup', lift); el.addEventListener('pointercancel', lift); el.addEventListener('lostpointercapture', lift); }
 $('hand').addEventListener('click', e => e.preventDefault());
 addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'Enter') && mode === 'play' && document.activeElement === $('hand')) { e.preventDefault(); if (!e.repeat) grab(null); } if (e.code === 'Escape') toggleMenu(mode !== 'menu'); });
@@ -66,17 +69,18 @@ addEventListener('blur', lift);
 const cv = $('stage'), cx2 = cv.getContext('2d'); let W = 0, H = 0, R = null;
 function size() { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx2.setTransform(dpr, 0, 0, dpr, 0, 0); layout(); }
 function layout() {
+  const sheet0 = [...document.querySelectorAll('.sheet')].find(s => !s.hidden); view?.fit(sheet0 ? Math.min(sheet0.offsetHeight, H * .55) : 0);
   const sheet = [...document.querySelectorAll('.sheet')].find(s => !s.hidden), low = H - (sheet ? Math.min(sheet.offsetHeight, H * .55) : 0) + 10, top = 64 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
   const free = Math.max(160, low - top), rx = Math.min(W * .62, free * .95, 560), cy = top + free * .56;
   R = { cx: W / 2, cy, rx, ry: rx * .55, rt: rx * .62, top, free };
 }
 addEventListener('resize', size);
 const plates = {};   // one picture per sitting, drawn once
-function plate(i) {
-  if (plates[i]) return plates[i]; const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), t = G.SITTINGS[i], [r, gg, b] = RGB[t.hue];
+function plate(i, S = 128) {
+  const key = i + ':' + S; if (plates[key]) return plates[key]; const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), t = G.SITTINGS[i], [r, gg, b] = RGB[t.hue];
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const X = x / S * 2 - 1, Y = y / S * 2 - 1, d = Math.hypot(X, Y), k = (y * S + x) * 4; if (d > .98) continue; const u = height('chladni', X, Y, t.mode, 0), line = clamp(1 - Math.abs(u) / .2, 0, 1), fill = u > 0 ? .55 : .08, edge = clamp((.98 - d) * 30, 0, 1);
     im.data[k] = r * (1 - line) + 255 * line; im.data[k + 1] = gg * (1 - line) + 140 * line; im.data[k + 2] = b * (1 - line) + 220 * line; im.data[k + 3] = 255 * Math.max(fill, line) * edge; }
-  g.putImageData(im, 0, 0); return plates[i] = c;
+  g.putImageData(im, 0, 0); return plates[key] = c;
 }
 function arch(ctx, x, y, w, h, hue, a) {   // one tall rounded arch with a curl on top, iridescent glass
   const gr = ctx.createLinearGradient(x - w / 2, y - h, x + w / 2, y); gr.addColorStop(0, `hsla(${hue},95%,72%,${.42 * a})`); gr.addColorStop(.5, `hsla(${hue + 70},95%,70%,${.22 * a})`); gr.addColorStop(1, `hsla(${hue + 140},95%,68%,${.36 * a})`);
@@ -156,7 +160,8 @@ function frame(now) {
     if (mode === 'play' && !st.done) { if (!held) spd = 0; spd *= Math.exp(-dt * 5); cool = Math.max(0, cool - dt); const [n, ev] = G.step(st, dt, { held, push: cool > 0 ? 0 : spd }); st = n; heard(ev); scratchOn(held && st.stage === 'draw' && spd <= G.PUSH); }
     if (flash && (flash.until -= dt) <= 0) flash = null;
     if (mode === 'play' || mode === 'menu') { words(); hud(); }
-    st.done && upAt >= 0 ? canopy(clock) : room(clock);
+    if (view) { view.frame(dt, { st, held, push: spd > G.PUSH, mode, up: st.done && upAt >= 0 }); cx2.clearRect(0, 0, W, H); if (st.stage === 'draw' && mode === 'play') page(clock); }
+    else st.done && upAt >= 0 ? canopy(clock) : room(clock);
   }
   requestAnimationFrame(frame);
 }
@@ -181,8 +186,10 @@ $('mute').onclick = () => { st = { ...st, mute: !st.mute }; G.save(st); if (st.m
 $('restart').onclick = () => { st = { ...G.start(), mute: st.mute }; G.save(st); inkSit = -1; upAt = -1; toggleMenu(false); show('play'); };
 addEventListener('pagehide', () => G.save(st));
 if (st.done) put($('sit'), 'Look up again');
+let view = null;   // the 3D room; until it loads, or where WebGL can't run, the flat drawing stands in
 size(); show('title'); requestAnimationFrame(frame);
+(async () => { try { const T = await import('three'); view = await (await import('./edelweiss-scene.js?v=5')).buildScene(T, $('room3d'), { still, letters: G.LETTERS, plate }); layout(); } catch (e) { console.warn('3D unavailable, drawing the room flat', e); view = null; } })();
 
 // ?debug lets the headless tests play by the clock instead of by hand.
-if (new URLSearchParams(location.search).has('debug')) window.__ew = { state: () => st, mode: () => mode, sit: () => $('sit').click(),
+if (new URLSearchParams(location.search).has('debug')) window.__ew = { state: () => st, mode: () => mode, three: () => !!view, hand: () => ({ held, spd: Math.round(spd), cool }), sit: () => $('sit').click(),
   run(sec, { push = 0, hold = true } = {}) { const evs = []; for (let i = 0; i < sec * 30; i++) { const [n, ev] = G.step(st, 1 / 30, { held: hold, push }); st = n; heard(ev); evs.push(...ev.map(e => e.e)); } return evs; } };
