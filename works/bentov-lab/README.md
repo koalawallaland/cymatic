@@ -1,11 +1,12 @@
 # Bentov Resonance Laboratory
 
-Seven instruments in the browser. No accounts, no uploads, no purchases. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
+Eight instruments in the browser. No accounts, no uploads, no purchases. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
 
 | File | Holds |
 |---|---|
 | `math.js` | Every model and estimator. No DOM. Also swings the pendulums in `mall-world/bentov-game.js`. |
 | `head.js` | Instrument 03, The Head. |
+| `phonon.js`, `phonon-math.js` | Instrument 05, The Phonon Lattice, and its physics. |
 | `lab.js`, `ui.js` | The instruments, and the knobs, screens, audio and ledger they share. |
 | `archive.js` | The archive records and the notes on the 1983 Gateway report. Paraphrase only, each with its limit. |
 
@@ -18,6 +19,12 @@ Seven instruments in the browser. No accounts, no uploads, no purchases. Results
 - **The Head, Bentov's route:** sound at 1,500 m/s in a head-sized box, so the lowest standing wave is speed / (2 × length); and the brain as one spring at 15 Hz with Q = 5, fitted from Laksari et al. 2015 (k = 83.59, c = 0.18). The heartbeat is a smooth 0.28 s push. Real beats have sharper edges and valve sounds up to a few hundred Hz, still far below 5,000. His kHz pitch and billionth-of-a-gauss field were read in a later summary, not in the 1976 paper.
 - **Head motion test:** the chest test with the phone on the forehead. Same estimator, same limits.
 - **Plate, drum, string:** ideal shapes and idealised edges. Pitch comes from normalised autocorrelation.
+- **The Phonon Lattice:** one row of equal atoms on equal springs, held at both ends. Real crystals are three-dimensional, with more kinds of pattern. The row's top speed is set to each crystal's measured fastest motion (diamond 1332, silicon 520.2, germanium 300.7 waves per centimetre); the patterns below it follow from the springs, not from data. In these crystals that fastest motion really is neighbouring layers moving opposite ways.
+  - *Swings:* drawn huge and slow. A state with an exact number of packets has no definite place in its swing, so the moving picture in "Count the packets" is a stand-in; the size (square root of 2n + 1) is right. The leftover motion at zero packets is real.
+  - *Sound:* the true pitch lowered by whole octaves (35 for diamond).
+  - *Light:* 532 nm in. Peak positions are exact. Brightness is not: shifted light is made common (really about one photon in millions), peak widths are our choice, and the blue-to-yellow ratio is the plain heat factor without the small color correction. Germanium absorbs green, so a real measurement reads its surface.
+  - *Bentov's number:* 10^15 vibrations a second for an atom at room temperature, pages 45-46 of *Stalking the Wild Pendulum*, read in a blog's quotation and not yet in the book.
+  - *Teaching:* after Liz Howard's Reclaim City: do the real task, report back in your own words, "not sure yet" is an answer, and a wrong try explains itself. Ideas only, no code or text.
 - **Blind session:** binaural beat or plain tone, chosen with `crypto.getRandomValues`, hidden until the ratings are in. A listener may hear the difference, so the guess is saved too.
 - **Sound opens a gap:** a standard Haldane honeycomb. The bands, gap and Chern number are computed. The step from sound wave to second-neighbour hopping is one line of ours, not the calculation in arXiv:2612.16299.
 - **Time sense:** interval production, mean of actual / target, and its scatter.
@@ -26,4 +33,4 @@ Seven instruments in the browser. No accounts, no uploads, no purchases. Results
 
 The 1978 interview and Bentov's original recordings have not been found. The Gateway paragraph numbers came from a machine-read copy and need checking against the scan. The chest and head tests have only been tried with simulated motion.
 
-Tests: `node --test tests/bentov-lab.test.mjs`
+Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`
