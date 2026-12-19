@@ -14,6 +14,8 @@ const save=(beat,depths={},opening={},restored=false)=>checkpoint(k=>({
 
 test('Story route has nine unique stops and lists mapped districts separately from Hillsdale',()=>{
   assert.equal(stops.length,9);
+  const ids=Array.from(page.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,"The map art and mission panel must have distinct IDs");
   assert.equal(new Set(stops.map(s=>s[0])).size,9);
   assert.equal(stops[4][0],'night-run');
   assert.equal(stops[8][0],'phone');

@@ -320,7 +320,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 <div id="pins"></div></div>
 <div class="sidebar">
 <div class="row"><small id="place"></small><small id="number"></small></div>
-<div aria-live="polite"><h2 id="name"></h2><p id="line"></p><div class="goal"><small>Objective</small><p id="goal"></p></div></div>
+<div aria-live="polite"><h2 id="name"></h2><p id="storyCopy"></p><div class="goal"><small>Objective</small><p id="goal"></p></div></div>
 <details id="clue"><summary id="hintTitle">Show a hint</summary><p id="hint"></p></details>
 <div id="entry"><a class="launch" id="play" href="index.html">Open Mall World ↗</a>
 <span id="handoff"></span><button id="jump" hidden></button></div>
@@ -401,7 +401,7 @@ let index=0;
 function choose(i){
  index=i;const [id,place,name,line,goal,hint,page,label]=stops[i];
  $('place').textContent=place;$('number').textContent=num(i)+' / 09';$('name').textContent=name;
- $('line').textContent=line;$('goal').textContent=goal;$('hint').textContent=hint;
+ $('storyCopy').textContent=line;$('goal').textContent=goal;$('hint').textContent=hint;
  $('clue').open=false;$('hintTitle').textContent=i===8?'Reveal the call':'Show a hint';
  pins.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  $('prev').disabled=!i;$('next').disabled=i===8;
