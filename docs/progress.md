@@ -1,5 +1,11 @@
 # Progress (newest first)
 
+- 2026-12-19 · Three prints (KT: "all of the above", from an astrology app she sent). They share five papers drawn in code: Night, Blueprint, Banknote, Opal, Star map (`kwl-assets/print-looks.js`).
+  - Room Portrait prints on any of them, with a small proof on the page.
+  - Your Chapter I (`mall-world/keepsake.html`): a dial and a short past-tense reading made only from the player's save, which it never changes. A quiet link on the END OF CHAPTER I card opens it (`dream-depths.js?v=keep1`). With no save it shows a labelled sample.
+  - Sky Reading (`works/sky-reading/`): planet positions for any date, time and place, a wheel you can touch, your own words, and two sheets to save. Measured and tradition are kept apart. Nothing typed is stored.
+  - Tests: `tests/sky-reading.test.mjs`, `tests/mall-world-keepsake.test.mjs`, `mall-world/tests/print_pages.py`.
+- 2026-12-19 · Agents work as lead, worker and reviewer (KT, from a post crediting Peter Steinberger): `.claude/agents/reviewer.md`, "Work orders" in `.claude/agents/README.md`, and a section in `AGENTS.md` for Codex.
 - 2026-12-19 · Receiving Level: three additions from KT's references (`hillsdale-extra.js`). All three are original designs in code.
   - **OCULUS**, an after-hours club through a doorway at the mall's far end. It has raw concrete, round portholes into curtained booths, a ceiling grid of light panels that pulse with a synthesized beat, lit floor squares, tiled cubes and a bar with porthole mirrors. The DJ booth changes the record (three patterns and tempos), and you can sit in a booth. Mood after Duro, Milan (Velvet Studio).
   - **YOZAKURA 夜桜**, a sushi bar in a ground-floor shop. Its glass walls are etched with blossoms and dew, the glass floor is lit, petals fall, and a lit amber private room sits in the corner. Sit at the counter and the chef serves pieces. Mood after Omakase, Shanghai (Hip-Pop Design).

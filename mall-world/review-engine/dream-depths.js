@@ -16,7 +16,7 @@ export const DEPTHS_COPY = {
   phone: ['Someone takes a breath on the other end. I wait for my name.', "There isn't a cord."], ringing: 'A telephone is ringing nearby.',
   call: 'You can stop looking for the way out now.', entry: 'I thought I was trying to leave. I think I was being brought somewhere.',
   chapter: ['END OF CHAPTER I', 'AFTER CLOSING'], tease: 'Next · Chapter II · The Wakeful. Your place in the mall is saved on this device.',   // [ph] tease for Astra
-  go: 'Continue', stay: 'Not yet',
+  go: 'Continue', stay: 'Not yet', keep: 'Keep a print of your run',   // [ph] keep
   signs: ['CASSETTES', 'PHOTO · 1 HR', 'SOFT WARES', 'PRETZEL TIME?', 'SHOES SHOES', 'THE GLOBE ROOM'],
 };
 const AT = [-3, 23.3], HOME = [870.5, 5.25], CAB = [1120, 40], LX = 1120, LZ = 0, TOP = [1180, 0];
@@ -120,19 +120,20 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   // ---- the ending (Astra, 2 Dec 2026): after the third time the exit returns you inside, the payphone rings. One sentence. The Book opens. ----
   const ringing = () => st.exits >= 3 && !st.ended;
   const endEl = document.createElement('div'); endEl.id = 'chapter-end'; endEl.hidden = true; endEl.setAttribute('role', 'dialog'); endEl.setAttribute('aria-label', 'End of chapter one');
-  endEl.innerHTML = '<p class="entry"></p><p class="title"><b></b><span></span></p><p class="tease"></p><p class="pick"><button type="button" class="go"></button><button type="button" class="stay"></button></p>';
+  endEl.innerHTML = '<p class="entry"></p><p class="title"><b></b><span></span></p><p class="tease"></p><p class="pick"><button type="button" class="go"></button><button type="button" class="stay"></button></p><p class="keep"><a href="./keepsake.html" target="_blank" rel="noopener"></a></p>';
   const endCss = document.createElement('style'); endCss.textContent = `#chapter-end{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:28px;opacity:0;transition:opacity 2.4s}#chapter-end.on{opacity:1}#chapter-end[hidden]{display:none}
   #chapter-end p{margin:0;text-align:center;opacity:0;transition:opacity 1.8s}#chapter-end p.on{opacity:1}
   #chapter-end .entry{max-width:440px;padding:26px 28px;background:#f3ead8;color:#2a2219;font:italic 22px/1.55 "Snell Roundhand","Segoe Script","Bradley Hand","Apple Chancery",cursive;border-radius:3px;box-shadow:0 0 60px #f3ead822;transform:rotate(-1.2deg)}
   #chapter-end .title b{display:block;font:500 13px ui-monospace,Menlo,monospace;letter-spacing:.42em;color:#fff6eecc}#chapter-end .title span{display:block;margin-top:10px;font:italic 26px Georgia,serif;color:#fff6ee;letter-spacing:.06em}
   #chapter-end .tease{max-width:420px;font:12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#fff6ee99}#chapter-end .pick{display:flex;gap:14px}#chapter-end button{min-height:44px;padding:10px 20px;border-radius:99px;border:1px solid #fff6;background:none;color:#fff6ee;font:14px Georgia,serif;cursor:pointer}#chapter-end button.go{background:#fff6ee;color:#17121f}
+  #chapter-end .keep{margin-top:-14px}#chapter-end .keep a{display:inline-block;padding:12px;color:#fff6eecc;font:14px Georgia,serif;text-underline-offset:.25em}#chapter-end p:not(.on){pointer-events:none;visibility:hidden}
   @media (prefers-reduced-motion:reduce){#chapter-end,#chapter-end p{transition:none}}`; document.head.append(endCss); document.body.append(endEl);
-  endEl.querySelector('.entry').textContent = DEPTHS_COPY.entry; endEl.querySelector('.title b').textContent = DEPTHS_COPY.chapter[0]; endEl.querySelector('.title span').textContent = DEPTHS_COPY.chapter[1]; endEl.querySelector('.tease').textContent = DEPTHS_COPY.tease; endEl.querySelector('.go').textContent = DEPTHS_COPY.go; endEl.querySelector('.stay').textContent = DEPTHS_COPY.stay;
+  endEl.querySelector('.entry').textContent = DEPTHS_COPY.entry; endEl.querySelector('.title b').textContent = DEPTHS_COPY.chapter[0]; endEl.querySelector('.title span').textContent = DEPTHS_COPY.chapter[1]; endEl.querySelector('.tease').textContent = DEPTHS_COPY.tease; endEl.querySelector('.go').textContent = DEPTHS_COPY.go; endEl.querySelector('.stay').textContent = DEPTHS_COPY.stay; endEl.querySelector('.keep a').textContent = DEPTHS_COPY.keep;
   let endTimers = [];
   const closeEnd = next => { for (const t of endTimers) clearTimeout(t); endTimers = []; if (next) st.next = true; save(); musicStop = 0; endEl.classList.remove('on'); setTimeout(() => { endEl.hidden = true; for (const q of endEl.querySelectorAll('p')) q.classList.remove('on'); }, 900); morning.sound.duck(1, 2); player.frozen = false; enter(); };
   endEl.querySelector('.go').onclick = () => closeEnd(true); endEl.querySelector('.stay').onclick = () => closeEnd(false);
   const chapterEnd = again => { calling = false; st.ended = true; save(); player.frozen = true; pause(); const intro = document.getElementById('intro'); if (intro) intro.hidden = true; endEl.hidden = false; requestAnimationFrame(() => endEl.classList.add('on')); morning.sound.duck(0, 1.2); cutMusic();
-    const show = (sel, ms) => endTimers.push(setTimeout(() => endEl.querySelector(sel).classList.add('on'), ms)); show('.entry', again ? 400 : 2600); show('.title', again ? 1200 : 8200); show('.tease', again ? 1400 : 9600); show('.pick', again ? 1600 : 11000); };
+    const show = (sel, ms) => endTimers.push(setTimeout(() => endEl.querySelector(sel).classList.add('on'), ms)); show('.entry', again ? 400 : 2600); show('.title', again ? 1200 : 8200); show('.tease', again ? 1400 : 9600); show('.pick', again ? 1600 : 11000); show('.keep', again ? 1600 : 11000); };
   let calling = false;   // between answering and the chapter card the phone offers nothing
   const answer = () => { calling = true; const s = sound(); if (s) { const t = s.ac.currentTime; tone(480, t, .09, .03, 'square'); } cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 60; morning.say('“' + DEPTHS_COPY.call + '”', 6);
     setTimeout(() => { tone(350, now(), .5, .02, 'sine'); }, 5200); setTimeout(() => chapterEnd(false), 6400); st.ended = true; save(); };

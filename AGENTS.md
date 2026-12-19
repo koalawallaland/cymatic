@@ -20,6 +20,10 @@ Claude (in the cloud) and Pico (Codex on KT's Mac mini) share this repo, so the 
 5. **Leave a trail.** Add one dated line to `docs/progress.md` (and `docs/issues.md` / `docs/decisions.md` when they change), newest first.
 6. **Hand-offs:** if you stop mid-job, say so in your draft PR: what's done, what's left, how to check it.
 
+## Lead, worker, reviewer
+
+KT asked every agent to work this way (19 Dec 2026). The full rules are in `.claude/agents/README.md` under "Work orders". In Codex: you are the lead; a fresh worker takes one written work order; a reviewer who never edits checks the result; you verify each finding before calling it done. Talk to KT in plain, warm sentences with the conclusion first. Destructive git commands need her explicit yes. House rules in `CLAUDE.md` win if anything clashes.
+
 ## KT as a Codex pet
 
 `pets/kt/` holds a Codex pet made from KT's own 3D avatar (the KT Live model): `pet.json` and an
