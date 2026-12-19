@@ -1,0 +1,67 @@
+"""Headless playtest of the real-map districts: load, walk to a piece of public art and read it, drive, map view.
+Run from the repo root with a server on 8769: THREE_DIR=/path/to/node_modules python3 mall-world/tests/districts.py
+AREAS (comma list) and SIZES (phone,desk) narrow it. Screenshots go to OUT (default /tmp/district-shots)."""
+import asyncio, os, re, sys
+from playwright.async_api import async_playwright
+
+NM = os.environ.get('NODE_MODULES') or os.environ.get('THREE_DIR')
+OUT = os.environ.get('OUT', '/tmp/district-shots')
+AREAS = os.environ.get('AREAS', 'shibuya,beverly-hills,nagasaki-peace').split(',')
+SIZES = {'phone': (390, 844), 'desk': (1280, 720)}
+SIZES = {k: v for k, v in SIZES.items() if k in os.environ.get('SIZES', 'phone,desk').split(',')}
+fails = []
+
+def C(name, ok, info=''):
+    print(('ok   ' if ok else 'FAIL ') + name + (f'  [{info}]' if info != '' else '')); ok or fails.append(name)
+
+async def local(route):
+    m = re.search(r'npm/(three|postprocessing)@[^/]+/(.*)$', route.request.url.split('?')[0])
+    if not m: return await route.continue_()
+    await route.fulfill(path=f'{NM}/{m[1]}/{m[2]}', content_type='text/javascript', headers={'access-control-allow-origin': '*'})
+
+async def run(b, tag, size, area):
+    pg = await b.new_page(viewport={'width': size[0], 'height': size[1]}, has_touch=tag == 'phone')
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    if NM: await pg.route('**/cdn.jsdelivr.net/**', local)
+    await pg.goto(f'http://127.0.0.1:8769/mall-world/district.html?debug&a={area}')
+    await pg.wait_for_function('window.__dt', timeout=120000)
+    C(f'{tag} {area} title shows', await pg.is_visible('#title'))
+    await pg.click('#start'); await pg.evaluate('__dt.step(2)')
+    n = await pg.evaluate('__dt.map.art.length')
+    C(f'{tag} {area} has public art', n > 0, n)
+    # walk up to the first artwork and read it
+    await pg.evaluate('(()=>{const a=__dt.map.art[0]; __dt.place(a.x+2, a.z+2); __dt.step(2);})()')
+    C(f'{tag} {area} art is in reach', 'art' in await pg.evaluate('__dt.near().map(n=>n.kind)'))
+    # on a desk the pointer is locked to the view, so read with E; on a phone tap the button
+    if tag == 'phone': await pg.click('#use')
+    else: await pg.keyboard.press('e')
+    await pg.wait_for_timeout(200)
+    C(f'{tag} {area} the art card opens with its source', await pg.is_visible('#art') and (await pg.get_attribute('#artLink', 'href')).startswith('https://'))
+    await pg.screenshot(path=f'{OUT}/{tag}-{area}-1-art.jpg', type='jpeg', quality=78, timeout=90000)
+    await pg.click('#artClose')
+    C(f'{tag} {area} the find is counted', '1 of' in await pg.inner_text('#goal'))
+    # the car: back to it, drive forward
+    await pg.evaluate('(()=>{__dt.place(__dt.carS.x+1.5, __dt.carS.z); __dt.toggleCar();})()')
+    x0 = await pg.evaluate('[__dt.carS.x,__dt.carS.z]')
+    await pg.evaluate("__dt.keys.add('KeyW')"); await pg.evaluate('__dt.step(90, 1/30)'); await pg.evaluate("__dt.keys.delete('KeyW')")
+    x1 = await pg.evaluate('[__dt.carS.x,__dt.carS.z]')
+    C(f'{tag} {area} the car drives', ((x1[0] - x0[0]) ** 2 + (x1[1] - x0[1]) ** 2) ** .5 > 5, round(((x1[0] - x0[0]) ** 2 + (x1[1] - x0[1]) ** 2) ** .5, 1))
+    await pg.screenshot(path=f'{OUT}/{tag}-{area}-2-drive.jpg', type='jpeg', quality=78, timeout=90000)
+    await pg.evaluate('__dt.overview(true)'); await pg.evaluate('__dt.step(1)')
+    await pg.screenshot(path=f'{OUT}/{tag}-{area}-3-map.jpg', type='jpeg', quality=78, timeout=90000)
+    await pg.evaluate('__dt.overview(false)')
+    await pg.evaluate('document.exitPointerLock()'); await pg.click('#menuBtn')
+    C(f'{tag} {area} the menu lists every place', await pg.evaluate("document.querySelectorAll('#places a').length") >= 24)
+    C(f'{tag} {area} no page errors', not errs, errs[:2])
+    await pg.close()
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        for tag, size in SIZES.items():
+            for area in AREAS: await run(b, tag, size, area)
+        await b.close()
+    print('all ok' if not fails else f'{len(fails)} failed'); sys.exit(1 if fails else 0)
+
+asyncio.run(main())

@@ -1,5 +1,10 @@
 # Progress (newest first)
 
+- 2026-12-19 · Receiving Level refined and real places added to the game (KT asked for both at a higher level of finish, right away).
+  - Receiving Level: scanned Poly Haven surfaces (CC0) on the drive, ramp, ceiling, sidewalks, mall floor (marble), outside walls, the club's velvet booths and marble bar, and the sushi bar's parquet ceiling; 20 scanned props (boxes, crates, carts, hand trucks, barrels, bins, hanging lamps, hydrants, street lamps, utility boxes, planters, a covered car, court seating, bar chairs and stools) placed by `hillsdale-props.js` as instanced batches; the real USGS aerial of the neighbourhood under the OpenStreetMap layer.
+  - Real places: `district.html?a=<id>` draws any of 23 districts from OpenStreetMap at night (Tokyo, Osaka, Nagasaki, Taipei and Jiufen, Beverly Hills, the Mojave bases, San Diego), with USGS aerials under the US ones, scanned street lamps, neon in the Asian districts, a car, a map view (M) and the public art that stands there (OSM and Wikidata, 500+ pieces) to find and read.
+  - In the main game: every real place is in the destination picker and the atlas as Real · Region · Place; picking one opens its page (`main.js?v=real1`).
+  - Tools: `mall-world/tools/osm_district.py`, `tools/stitch_aerial.py`. Tests: `tests/mall-world-districts.test.mjs`, `mall-world/tests/districts.py`; `mall-world/tests/hillsdale.py` passes with the props.
 - 2026-12-19 · Three prints (KT: "all of the above", from an astrology app she sent). They share five papers drawn in code: Night, Blueprint, Banknote, Opal, Star map (`kwl-assets/print-looks.js`).
   - Room Portrait prints on any of them, with a small proof on the page.
   - Your Chapter I (`mall-world/keepsake.html`): a dial and a short past-tense reading made only from the player's save, which it never changes. A quiet link on the END OF CHAPTER I card opens it (`dream-depths.js?v=keep1`). With no save it shows a labelled sample.

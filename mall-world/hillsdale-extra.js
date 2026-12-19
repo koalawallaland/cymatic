@@ -6,7 +6,7 @@
 //    an amber counter where you can sit. (Reference: the mood of Omakase, Shanghai, by Hip-Pop Design, 2019.)
 //  · The vision: when the drive under the mall opens, a field of seated, glowing figures with crown lights, eye glyphs and
 //    a spine of light, reflected in a dark floor. (Reference: an uncredited reel KT sent.)
-import { MALL } from './hillsdale-world.js?v=2';
+import { MALL } from './hillsdale-world.js?v=3';
 
 const rnd = (seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
 const L = MALL.len;
@@ -26,6 +26,9 @@ export function buildClub(T, W) {
   const S = W.mallScene, M = W.M, G = new T.Group(); G.name = 'club'; S.add(G); const r = rnd(5);
   const { x0, x1, z0, z1, h } = CLUB, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
   const concrete = M.wall.clone(); concrete.color.set('#8c8784');
+  const ph = n => W.tex.named(n), vel = ph('velour_velvet'), mar = ph('marble_01');
+  const velvet = new T.MeshPhysicalMaterial({ map: vel.map, normalMap: vel.normalMap, roughnessMap: vel.roughnessMap, color: '#a3405a', sheen: 1, sheenColor: new T.Color('#ff9ab0'), sheenRoughness: .5 });
+  const marble = new T.MeshPhysicalMaterial({ map: mar.map, normalMap: mar.normalMap, roughness: .15, clearcoat: 1, clearcoatRoughness: .05, color: '#d8d2e8' });
   const box = (m, sx, sy, sz, x, y, z, ry = 0) => { const o = new T.Mesh(new T.BoxGeometry(sx, sy, sz), m); o.position.set(x, y, z); o.rotation.y = ry; G.add(o); return o; };
   // shell: floor (dark oak strips with lit squares), concrete walls, black ceiling
   const oak = canvasTex(T, 512, 512, (x, W2) => { for (let i = 0; i < 16; i++) { x.fillStyle = `hsl(18,${28 + r() * 12}%,${16 + r() * 8}%)`; x.fillRect(0, i * 32, W2, 32); x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, i * 32 + 31, W2, 1); for (let k = 0; k < 3; k++) x.fillRect(r() * W2, i * 32, 1, 32); } }, { rep: [w / 6, d / 6] });
@@ -43,7 +46,7 @@ export function buildClub(T, W) {
   const sq = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { if ((i + j) % 2) continue; const m = new T.MeshStandardMaterial({ color: '#222', emissive: '#d9cfff', emissiveIntensity: .5, roughness: .3 }); const s = new T.Mesh(new T.PlaneGeometry(2.2, 2.2), m); s.rotation.x = -Math.PI / 2; s.position.set(CLUB.floor[0][0] + i * 2.8, .01, CLUB.floor[0][1] + j * 2.8); G.add(s); sq.push({ m, i, j }); }
   // a raised bar with porthole mirrors behind it, along the left wall
   const bar = box(new T.MeshStandardMaterial({ color: '#c9bfe8', roughness: .55 }), 2.2, 1.15, 12, x0 + 2.6, .575, z0 + 14); bar.userData.solid = true;
-  box(new T.MeshStandardMaterial({ color: '#2a2630', roughness: .3, metalness: .4 }), 2.4, .06, 12.2, x0 + 2.6, 1.18, z0 + 14);
+  box(marble, 2.4, .06, 12.2, x0 + 2.6, 1.18, z0 + 14);
   box(new T.MeshStandardMaterial({ color: '#000', emissive: '#ff6a3d', emissiveIntensity: 1.2 }), 2.25, .04, 12, x0 + 2.6, .04, z0 + 14);
   const mirror = new T.MeshPhysicalMaterial({ color: '#d7d9e0', metalness: 1, roughness: .05 });
   for (let k = 0; k < 3; k++) { const ring = new T.Mesh(new T.TorusGeometry(.75, .12, 12, 40), new T.MeshStandardMaterial({ color: '#c3c7cf', metalness: 1, roughness: .2 })); ring.position.set(x0 + .3, 2.6, z0 + 9 + k * 5); ring.rotation.y = Math.PI / 2; G.add(ring); const disc = new T.Mesh(new T.CircleGeometry(.72, 40), mirror); disc.position.copy(ring.position); disc.position.x += .02; disc.rotation.y = Math.PI / 2; G.add(disc); }
@@ -56,7 +59,7 @@ export function buildClub(T, W) {
   const curtainTex = canvasTex(T, 256, 64, (x, w2, h2) => { for (let i = 0; i < w2; i++) { const v = 90 + 70 * Math.sin(i * .35) ** 2; x.fillStyle = `rgb(${v * .55 | 0},${v * .12 | 0},${v * .16 | 0})`; x.fillRect(i, 0, 1, h2); } }, { rep: [4, 1] });
   const curtainM = new T.MeshStandardMaterial({ map: curtainTex, roughness: .9, side: T.DoubleSide });
   for (let k = 0; k < 3; k++) { const c = new T.Mesh(new T.PlaneGeometry(4.2, 4.6, 24, 1), curtainM); const p = c.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 4) * .12); c.position.set(x0 + 9 + k * 4.4, 2.3, z1 - .4); G.add(c); }
-  for (let k = 0; k < 3; k++) { const seat = box(new T.MeshStandardMaterial({ color: '#5b1d2a', roughness: .8 }), 3.4, .5, 1.2, x0 + 9 + k * 4.4, .25, z1 - 1.6); seat.userData.solid = true; }
+  for (let k = 0; k < 3; k++) { const seat = box(velvet, 3.4, .5, 1.2, x0 + 9 + k * 4.4, .25, z1 - 1.6); seat.userData.solid = true; box(velvet, 3.4, 1.1, .3, x0 + 9 + k * 4.4, .85, z1 - .35); }
   // tiled cubes with light coming out from under them
   const tile = canvasTex(T, 256, 256, (x, w2) => { x.fillStyle = '#e8d9b8'; x.fillRect(0, 0, w2, w2); x.strokeStyle = '#3a2f22'; x.lineWidth = 3; for (let i = 0; i <= w2; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, w2); x.moveTo(0, i); x.lineTo(w2, i); x.stroke(); } });
   const cubes = [];
@@ -106,7 +109,8 @@ export function buildSushi(T, W) {
   // backlit glass floor tiles
   const floorTex = canvasTex(T, 512, 512, (x, W2) => { const t = W2 / 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const g = x.createRadialGradient(i * t + t / 2, j * t + t / 2, 4, i * t + t / 2, j * t + t / 2, t * .7); g.addColorStop(0, '#ffd2ea'); g.addColorStop(1, '#c4457f'); x.fillStyle = g; x.fillRect(i * t + 3, j * t + 3, t - 6, t - 6); } }, { rep: [w / 3, d / 3] });
   const floor = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ color: '#2a0d1a', emissive: '#ffffff', emissiveMap: floorTex, emissiveIntensity: .75, roughness: .15 })); floor.rotation.x = -Math.PI / 2; floor.position.set(cx, .012, cz); G.add(floor);
-  const ceil = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ color: '#0d0609', roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(cx, h, cz); G.add(ceil);
+  const hb = W.tex.named('herringbone_parquet'); for (const t of [hb.map, hb.normalMap, hb.roughnessMap]) t.repeat.set(2, 2);
+  const ceil = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ map: hb.map, normalMap: hb.normalMap, roughnessMap: hb.roughnessMap, color: '#4a2a1c' })); ceil.rotation.x = Math.PI / 2; ceil.position.set(cx, h, cz); G.add(ceil);
   // etched glass walls: back, sides, and two standing partitions you can see through
   const pane = (pw, x, z, ry) => { const p = new T.Mesh(new T.PlaneGeometry(pw, h - .05), glassM); p.position.set(x, h / 2, z); p.rotation.y = ry; G.add(p); return p; };
   pane(d, x1 - .02, cz, -Math.PI / 2); pane(w, cx, z0 + .02, 0); pane(w, cx, z1 - .02, Math.PI);
@@ -116,8 +120,7 @@ export function buildSushi(T, W) {
   const counter = new T.Mesh(new T.BoxGeometry(1.0, 1.05, 7.4), amber); counter.position.set(x0 + 4.2, .525, cz); G.add(counter);
   const top = new T.Mesh(new T.BoxGeometry(1.3, .08, 7.6), new T.MeshStandardMaterial({ color: '#e7b572', roughness: .25 })); top.position.set(x0 + 4.2, 1.09, cz); G.add(top);
   const plates = [];
-  for (let k = 0; k < 4; k++) { const z = z0 + 2.6 + k * 1.6; const pl = new T.Mesh(new T.CylinderGeometry(.24, .24, .02, 28), new T.MeshStandardMaterial({ color: '#7d1022', roughness: .3 })); pl.position.set(x0 + 3.85, 1.15, z); G.add(pl); plates.push(pl);
-    const stool = new T.Mesh(new T.CylinderGeometry(.22, .18, .7, 16), new T.MeshStandardMaterial({ color: '#3a2216', roughness: .6 })); stool.position.set(x0 + 3.1, .35, z); G.add(stool); }
+  for (let k = 0; k < 4; k++) { const z = z0 + 2.6 + k * 1.6; const pl = new T.Mesh(new T.CylinderGeometry(.24, .24, .02, 28), new T.MeshStandardMaterial({ color: '#7d1022', roughness: .3 })); pl.position.set(x0 + 3.85, 1.15, z); G.add(pl); plates.push(pl); } // the stools are scanned bar chairs (hillsdale-props.js)
   // the amber private room in the corner
   const room = new T.Mesh(new T.BoxGeometry(3.2, 2.6, 3.2), new T.MeshStandardMaterial({ color: '#d79a4a', emissive: '#ffb75e', emissiveIntensity: .8, roughness: .5 })); room.position.set(x1 - 2.2, 1.3, cz); G.add(room);
   const grid = canvasTex(T, 256, 256, (x, W2) => { x.strokeStyle = '#4a2a12'; x.lineWidth = 6; for (let i = 0; i <= W2; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, W2); x.moveTo(0, i); x.lineTo(W2, i); x.stroke(); } });
