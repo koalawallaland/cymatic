@@ -2,7 +2,7 @@
 // OpenStreetMap, the USGS aerial under the US ones, scanned street furniture, and the place's public art to find.
 // One file draws any district: district.html?a=shibuya. Static geometry is merged per 160 m cell and material.
 import * as D from './district-data.js?v=1';
-import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=3';
+import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
 
@@ -178,6 +178,7 @@ async function boot() {
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   $('attr').textContent = `${map.attribution}.${map.aerial ? ' Aerial: USGS (public domain).' : ''} Public art: OpenStreetMap and Wikidata. ${PROP_CREDIT}.`;
+  if (!map.art.length) $('placeHow').textContent = 'The streets, buildings, parks and water here are real, from OpenStreetMap. No public art is mapped here yet, so there are no rings to find: walk or drive and look around.';
   buildPlaces(); hud();
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__dt = { map, me, carS, st: () => st, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => Object.assign(me, { x, z, inCar: false }), look: (y, p) => { me.yaw = y; me.pitch = p; }, near, use, toggleCar, keys, overview: v => { overview = v; } };

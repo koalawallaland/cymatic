@@ -26,9 +26,14 @@ async def run(b, tag, size, area):
     await pg.goto(f'http://127.0.0.1:8769/mall-world/district.html?debug&a={area}')
     await pg.wait_for_function('window.__dt', timeout=120000)
     C(f'{tag} {area} title shows', await pg.is_visible('#title'))
-    await pg.click('#start'); await pg.evaluate('__dt.step(2)')
     n = await pg.evaluate('__dt.map.art.length')
-    C(f'{tag} {area} has public art', n > 0, n)
+    if not n: C(f'{tag} {area} says there is no art to find', 'No public art' in await pg.inner_text('#placeHow'))
+    await pg.click('#start'); await pg.evaluate('__dt.step(2)')
+    if n: await art(pg, tag, area)
+    else: C(f'{tag} {area} goal says to explore', 'Explore' in await pg.inner_text('#goal'))
+    await drive(pg, tag, area, errs)
+
+async def art(pg, tag, area):
     # walk up to the first artwork and read it
     await pg.evaluate('(()=>{const a=__dt.map.art[0]; __dt.place(a.x+2, a.z+2); __dt.step(2);})()')
     C(f'{tag} {area} art is in reach', 'art' in await pg.evaluate('__dt.near().map(n=>n.kind)'))
@@ -40,6 +45,8 @@ async def run(b, tag, size, area):
     await pg.screenshot(path=f'{OUT}/{tag}-{area}-1-art.jpg', type='jpeg', quality=78, timeout=90000)
     await pg.click('#artClose')
     C(f'{tag} {area} the find is counted', '1 of' in await pg.inner_text('#goal'))
+
+async def drive(pg, tag, area, errs):
     # the car: back to it, drive forward
     await pg.evaluate('(()=>{__dt.place(__dt.carS.x+1.5, __dt.carS.z); __dt.toggleCar();})()')
     x0 = await pg.evaluate('[__dt.carS.x,__dt.carS.z]')

@@ -6,7 +6,7 @@
 //    an amber counter where you can sit. (Reference: the mood of Omakase, Shanghai, by Hip-Pop Design, 2019.)
 //  · The vision: when the drive under the mall opens, a field of seated, glowing figures with crown lights, eye glyphs and
 //    a spine of light, reflected in a dark floor. (Reference: an uncredited reel KT sent.)
-import { MALL } from './hillsdale-world.js?v=3';
+import { MALL } from './hillsdale-world.js?v=4';
 
 const rnd = (seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
 const L = MALL.len;
