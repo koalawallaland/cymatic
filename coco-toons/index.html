@@ -167,6 +167,7 @@ const dims=()=>SHAPES[P.shape];
 
 // ---------- storage (IndexedDB, on this iPad only) ----------
 let dbp=null;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function db(){return dbp??=new Promise((res,rej)=>{const r=indexedDB.open('coco-toons',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('projects',{keyPath:'id'});d.createObjectStore('videos',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function tx(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
