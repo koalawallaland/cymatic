@@ -3,7 +3,7 @@
 // Static geometry is merged by material so a phone can draw it. Collision is 2D: circles against wall segments.
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { parse, heightOf, ATTRIBUTION } from './hillsdale-osm.js?v=1';
-import { DRIVE, ORIGIN } from './hillsdale-game.js?v=1';
+import { DRIVE, ORIGIN } from './hillsdale-game.js?v=2';
 
 export { ATTRIBUTION };
 const rnd = (seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });

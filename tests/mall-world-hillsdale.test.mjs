@@ -69,3 +69,18 @@ test('the OpenStreetMap data parses into the real mall, its anchors and its gara
   for (const b of d.buildings) { assert.ok(b.pts.length >= 3); assert.ok(heightOf(b) > 0); }
   assert.match(ATTRIBUTION, /OpenStreetMap/);
 });
+
+test('reading the directory before the drive is perceived changes nothing, and stuck saves recover', async () => {
+  const G = await import('../mall-world/hillsdale-game.js');
+  const s = G.start(); G.enter(s, 'mall');
+  const r = G.readDirectory(s);
+  assert.equal(r.early, true); assert.equal(r.found, 0); assert.notEqual(s.step, 'done'); assert.equal(s.done, false);
+  assert.match(G.EARLY.en(0), /0 of 7/);
+  // a save written by the old bug: finished with nothing perceived
+  const mem = new Map(), store = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  G.save(store, { ...G.start(), step: 'done', done: true, drove: true });
+  const back = G.load(store); assert.equal(back.step, 'drive'); assert.equal(back.done, false);
+  // once enough is perceived, the directory finishes the run
+  const t = G.start(); G.enter(t, 'drive'); t.got = G.IMPRESSIONS.map(i => i.id);
+  const f = G.readDirectory(t); assert.equal(f.early, false); assert.equal(t.step, 'done'); assert.equal(f.impressions.length, 7);
+});

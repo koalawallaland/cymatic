@@ -54,6 +54,8 @@ export function load(store) {
     s.loops = Math.max(0, s.loops | 0); s.dockBase = 1 + s.loops * PER_LOOP;
     s.seen = s.seen && typeof s.seen === 'object' ? s.seen : {}; s.coins = Math.max(0, s.coins | 0);
     s.doors = Array.isArray(s.doors) ? s.doors.filter(n => Number.isInteger(n)).slice(0, 64) : [];
+    // a run saved as finished before the drive was perceived (the early-directory bug) goes back to the drive
+    if ((s.step === 'done' || s.step === 'directory') && !open(s)) { s.step = s.got.length || s.drove ? 'drive' : 'lot'; s.done = false; }
     return s;
   } catch { return start(); }
 }
@@ -99,6 +101,17 @@ export function enter(s, where) {
 }
 
 export function finish(s) { s.step = 'done'; s.done = true; return summary(s); }
+
+// Reading the directory ends the run only once the drive has been perceived; before that it is an early look that
+// changes nothing (Astra's catch on issue #5: an early read used to save a finished run with 0 of 7).
+export function readDirectory(s) {
+  if (!open(s)) return { early: true, found: s.got.length };
+  enter(s, 'directory'); return { early: false, ...finish(s) };
+}
+export const EARLY = {
+  en: f => `Receiving is downstairs. You have ${f} of ${IMPRESSIONS.length} impressions. Take the parking lot ramp down and look around on foot.`,
+  zh: f => `收貨區在樓下。你找到了 ${f} / ${IMPRESSIONS.length} 個印象。從停車場的坡道走下去，下車四處看看。`,
+};
 
 export function summary(s) {
   return {

@@ -1,8 +1,8 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
-import * as G from './hillsdale-game.js?v=1';
-import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=2';
-import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=3';
+import * as G from './hillsdale-game.js?v=2';
+import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=3';
+import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=4';
 import { propSpots, placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
 
 const $ = id => document.getElementById(id);
@@ -302,7 +302,7 @@ function use() {
   if (it.kind === 'mallDoor') return go(() => { me.level = 'mall0'; me.x = 0; me.z = MALL.len - 3; me.yaw = 0; me.pitch = 0; if (st.step === 'lot' || st.step === 'drive') say(zh ? '商場已經打烊。收貨區在下面。' : 'The mall is closed. Receiving is below it.', 4); });
   if (it.kind === 'svc') return go(() => { const [x, z] = toWorld(0, END - 3); me.level = 'under'; me.x = x; me.z = z; me.y = floorAt(END - 3); me.yaw = FRAME.yaw; me.pitch = 0; });
   if (it.kind === 'coin') { st.coins++; W.coins.count = Math.min(160, W.coins.count + 1); audio.coin(); say(zh ? '你丟了一枚硬幣。' : `You tossed a coin. (${st.coins})`, 2); return; }
-  if (it.kind === 'directory') { G.enter(st, 'directory'); return feedback(); }
+  if (it.kind === 'directory') { if (!G.open(st)) { const f = st.got.length; say(zh ? G.EARLY.zh(f) : G.EARLY.en(f), 6); return; } return feedback(); }
   if (it.kind === 'dj') { W.club.pattern = (W.club.pattern + 1) % 3; W.club.bpm = [122, 128, 96][W.club.pattern]; audio.scratch(); say(zh ? '換了一張唱片。' : ['Record one: slow sweep.', 'Record two: four on the floor.', 'Record three: half time.'][W.club.pattern], 2); return; }
   if (it.kind === 'booth') { me.x = CLUB.x0 + 13.4; me.z = CLUB.z1 - 1.8; me.yaw = 0; me.pitch = -.05; say(zh ? '你在包廂裡，從圓窗看出去。' : 'You sit in the booth and watch the floor through the round windows.', 3); return; }
   if (it.kind === 'sushi') { me.x = SUSHI.x0 + 2.45; me.z = SUSHI.z0 + 2.6 + (W.sushi.served % 4) * 1.6; me.yaw = -Math.PI / 2; me.pitch = -.2; const n = W.sushi.serve(); audio.koto(true, 1, true); say(zh ? '師傅放下一貫壽司。' : `The chef sets down a piece. (${n})`, 2.2); return; }
@@ -335,7 +335,7 @@ function say(t, sec = 2.5) { $('say').textContent = t; toastT = sec; }
 
 // The directory is the feedback: the real target, what you perceived, and the source.
 function feedback() {
-  const s = G.finish(st); G.save(store, st);
+  const r = G.readDirectory(st); if (r.early) return; const s = r; G.save(store, st);
   $('fbGot').innerHTML = G.IMPRESSIONS.map(i => `<li class="${st.got.includes(i.id) ? 'hit' : ''}"><b>${i.word}</b> <span>${zh ? i.zh : i.line}</span></li>`).join('');
   $('fbLoops').textContent = zh ? `你在車道裡繞了 ${st.loops} 圈。` : `You looped the drive ${st.loops} time${st.loops === 1 ? '' : 's'}.`;
   $('feedback').hidden = false; paused = true; document.exitPointerLock?.();

@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-19 · Receiving Level: reading the directory before the drive is perceived no longer ends the run (it used to save a finished run with 0 of 7); it says how many impressions you have and to go down the ramp on foot, and saves stuck by the old bug go back to the drive. Astra found it and wrote the early card on issue #5. Districts with no mapped art (Helendale, George AFB, Edwards AFB, Plant 42, Sweetwater) now say there are no rings to find.
 - 2026-12-19 · Site link pass (Astra's brief, issue #5): 142 pages, 1,529 internal links (none broken; the 25 flagged fragments are hash routes the pages handle in script) and 642 external links checked from KT's Mac. Fixed: the Lifshitz–Petrich citation on Time Quasicrystals (it pointed at a DOI that does not exist; now Phys. Rev. Lett. 79, 1261) and two renamed NOAA SWPC product pages on the Observatory's Pulse. The rest are listed on issue #5.
 - 2026-12-19 · Desk: the Talking board's Digital séance link now opens the game's séance archive (`mall-world/archive.html#seance`); Explore Mall World still opens the launcher. Found by Astra's source review (issue #5).
 - 2026-12-19 · Receiving Level refined and real places added to the game (KT asked for both at a higher level of finish, right away).
