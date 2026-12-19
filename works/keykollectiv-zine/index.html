@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KeyKollectiv · Issue 00: The Archives</title>
+<meta name="description" content="A zine of the old KeyKollectiv blog, by KT and Joey. The relaunch is coming soon.">
+<style>
+:root{--ink:#0f0e11;--paper:#f4efe6;--pink:#e84c88;--desk:#17141c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--desk);color:var(--paper);font:16px/1.55 Georgia,"Times New Roman",serif;display:flex;flex-direction:column;min-height:100dvh;
+  background-image:radial-gradient(#ffffff0d 1px,transparent 1.4px);background-size:7px 7px}
+a{color:inherit}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left));font:600 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+.bar a,.bar button{color:var(--paper);background:none;border:1px solid #f4efe655;border-radius:99px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font:inherit;letter-spacing:inherit;cursor:pointer}
+.bar a:hover,.bar button:hover{border-color:var(--pink);color:var(--pink)}
+main{flex:1;display:grid;place-items:center;padding:8px 12px 4px}
+.zine{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(1040px,100%,calc((100dvh - 168px)*1.42));aspect-ratio:1.42;filter:drop-shadow(0 18px 26px #000a)}
+.page{position:relative;background:var(--paper);color:var(--ink);padding:6.5% 7.5%;overflow:hidden;display:flex;flex-direction:column;
+  background-image:radial-gradient(#0f0e1114 .7px,transparent 1px);background-size:4px 4px}
+.page.l{border-radius:3px 0 0 3px;box-shadow:inset -22px 0 26px -20px #0006}
+.page.r{border-radius:0 3px 3px 0;box-shadow:inset 22px 0 26px -20px #0006}
+.page.blank{background:transparent;box-shadow:none;background-image:none}
+.zine:before,.zine:after{content:"";position:absolute;left:calc(50% - 2px);width:4px;height:7%;background:linear-gradient(#ddd,#8e8e94);border-radius:2px;z-index:3;top:22%}
+.zine:after{top:71%}
+.zine.closed:before,.zine.closed:after{left:calc(50% + 6px)}
+.no{position:absolute;bottom:3.2%;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;opacity:.6}.l .no{left:7.5%}.r .no{right:7.5%}
+h1,h2,h3,p{margin:0}
+.kicker{font:700 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+.riso{font:900 clamp(26px,5.2cqw,58px)/.95 "Arial Black",Impact,Haettenschweiler,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-shadow:.06em .05em 0 var(--pink)}
+.page{container-type:inline-size}
+.body p{font-size:clamp(13px,3.1cqw,17px);margin-top:.85em;hyphens:auto}
+.body p:first-child:first-letter{float:left;font:900 3.1em/.8 "Arial Black",Impact,sans-serif;padding:.06em .1em 0 0;color:var(--pink)}
+.rule{height:5px;background:var(--ink);margin:4% 0 3%}.rule.p{background:var(--pink);height:3px}
+.stamp{align-self:flex-start;border:3px solid var(--pink);color:var(--pink);font:900 clamp(11px,2.6cqw,15px)/1 "Arial Black",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .7em;transform:rotate(-5deg);margin-top:5%}
+.cover{background:var(--ink);color:var(--paper);align-items:center;justify-content:center;text-align:center;gap:3%;background-image:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px)}
+.cover svg{width:44%;height:auto}
+.cover .riso{font-size:clamp(22px,8.4cqw,46px);text-shadow:.07em .06em 0 var(--pink)}
+.cover .kicker{color:var(--paper)}
+.cover .pulse{margin-top:3%;border:2px solid var(--pink);color:var(--pink);border-radius:99px;padding:.5em 1em;font:700 clamp(10px,2.6cqw,13px) ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #e84c8822}}
+.toc{list-style:none;padding:0;margin:4% 0 0}.toc li{display:flex;gap:.6em;align-items:baseline;border-bottom:1px dashed #0f0e1155;padding:.55em 0;font-size:clamp(13px,3.2cqw,17px)}
+.toc button{all:unset;cursor:pointer;flex:1;font-weight:700}.toc button:hover,.toc button:focus-visible{color:var(--pink);text-decoration:underline}.toc small{font:600 11px ui-monospace,Menlo,monospace;opacity:.7}
+.tape{position:relative;margin-top:6%;padding:9% 7%;border:2px dashed #0f0e1166;text-align:center;font:italic clamp(13px,3.1cqw,16px)/1.5 Georgia,serif;transform:rotate(1.2deg)}
+.tape:before,.tape:after{content:"";position:absolute;top:-9px;width:64px;height:20px;background:#e84c8866}.tape:before{left:-18px;transform:rotate(-32deg)}.tape:after{right:-18px;transform:rotate(32deg)}
+.link{display:inline-block;margin-top:6%;font:700 clamp(12px,2.9cqw,15px) ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--ink);border-bottom:3px solid var(--pink);text-decoration:none;padding-bottom:2px}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 12px max(14px,env(safe-area-inset-bottom));font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.14em}
+.nav button{min-width:96px;min-height:46px;border-radius:99px;border:1px solid #f4efe655;background:none;color:var(--paper);font:inherit;letter-spacing:inherit;text-transform:uppercase;cursor:pointer}
+.nav button:hover:not(:disabled){border-color:var(--pink);color:var(--pink)}.nav button:disabled{opacity:.3;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media(max-width:720px){.zine{grid-template-columns:1fr;aspect-ratio:.71;width:min(460px,100%,calc((100dvh - 168px)*.71))}.zine:before,.zine:after{left:5px}.zine.closed:before,.zine.closed:after{left:5px}.page.l,.page.r{border-radius:3px;box-shadow:inset 18px 0 22px -18px #0006}.page.blank{display:none}}
+@media(prefers-reduced-motion:reduce){.cover .pulse{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar"><a href="../../home.html" data-t="back">← The desk</a><button type="button" id="lang" aria-label="Switch language">中文</button></header>
+<main><div class="zine" id="zine" aria-live="polite"></div></main>
+<nav class="nav" aria-label="Pages"><button type="button" id="prev" data-t="prev">Prev</button><span id="count"></span><button type="button" id="next" data-t="next">Next</button></nav>
+<script src="posts.js?v=1"></script>
+<script>
+const T = {
+  en: { back: '← The desk', prev: 'Prev', next: 'Next', issue: 'Issue 00 · The Archives', soon: 'Relaunch · coming soon', by: 'Artisan keycaps by KT and Joey',
+    hello: 'We are coming back.', helloP: ['KeyKollectiv is KT and Joey, and the keycaps the two of us make by hand.', 'The shop is being rebuilt. While it is, this zine collects the posts from the old keykollectiv.com blog, one issue at a time.'],
+    board: 'Try a cap on the 65% board →', contents: 'In this issue', printer: 'This page is still at the printer. The words of this post are being brought over from the old site, exactly as they were written.',
+    none: 'No posts are in yet.', end: 'More soon.', endP: 'Issue 00 grows as each post is recovered.', stamp: 'From the archives', lang: '中文' },
+  zh: { back: '← 回到書桌', prev: '上一頁', next: '下一頁', issue: '第 00 期 · 檔案庫', soon: '重新開張 · 即將推出', by: 'KT 與 Joey 的手作鍵帽',
+    hello: '我們要回來了。', helloP: ['KeyKollectiv 是 KT 和 Joey，以及我們兩人親手做的鍵帽。', '商店正在重建。在那之前，這本小誌會把舊站 keykollectiv.com 的文章一期一期收進來。'],
+    board: '在 65% 鍵盤上試一顆鍵帽 →', contents: '本期內容', printer: '這一頁還在印刷廠。這篇文章的原文正從舊站一字不改地搬過來。',
+    none: '目前還沒有文章。', end: '很快還有更多。', endP: '每找回一篇文章，第 00 期就多一頁。', stamp: '來自檔案庫', lang: 'EN' } };
+let lang = 'en'; try { lang = localStorage.getItem('kk-zine-lang') === 'zh' ? 'zh' : 'en'; } catch {}
+const LOGO = '<svg viewBox="0 0 120 112" aria-hidden="true"><path fill="#e84c88" transform="translate(4 4)" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z"/><path fill="#f4efe6" fill-rule="evenodd" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z M47 41l27 1-1 27-27-1z M59 26l-9 10 22 1z M31 55l11 8 1-17z M79 47l-1 17 12-9z M49 75l12 11 11-10z"/></svg>';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const posts = (window.ZINE_POSTS || []).filter(p => p && p.title);
+// Split a post into pages of roughly equal reading length, never inside a paragraph.
+const chunk = body => { const out = [[]]; let n = 0; for (const para of body) { if (n && n + para.length > 950) { out.push([]); n = 0; } out.at(-1).push(para); n += para.length; } return out; };
+function build() { const t = T[lang], pages = [];
+  pages.push(p => { p.classList.add('cover'); p.innerHTML = LOGO; p.append(el('h1', 'riso', 'KeyKollectiv'), el('p', 'kicker', t.issue), el('p', 'pulse', t.soon)); });
+  pages.push(p => { p.append(el('p', 'kicker', t.by), el('div', 'rule'), el('h2', 'riso', t.hello)); const b = el('div', 'body'); t.helloP.forEach(x => b.append(el('p', '', x))); p.append(b);
+    const a = el('a', 'link', t.board); a.href = '../keykollectiv-65/'; p.append(a); });
+  const firstPost = 3, starts = []; let at = firstPost;
+  const postPages = posts.map(post => { const parts = post.body && post.body.length ? chunk(post.body) : [null]; starts.push(at); at += parts.length; return parts.map((part, i) => p => {
+    if (i === 0) { p.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ')), el('div', 'rule p'), el('h2', 'riso', post.title)); }
+    if (part) { const b = el('div', 'body'); part.forEach(x => b.append(el('p', '', x))); p.append(b); } else { p.append(el('p', 'stamp', t.stamp), el('p', 'tape', t.printer)); } }); }).flat();
+  pages.push(p => { p.append(el('p', 'kicker', t.issue), el('div', 'rule'), el('h2', 'riso', t.contents)); if (!posts.length) { p.append(el('p', 'tape', t.none)); return; }
+    const ul = el('ul', 'toc'); posts.forEach((post, i) => { const li = el('li'), b = el('button', '', post.title); b.type = 'button'; b.onclick = () => go(starts[i]); li.append(b, el('small', '', post.date || '')); ul.append(li); }); p.append(ul); });
+  pages.push(...postPages);
+  pages.push(p => { p.classList.add('cover'); p.innerHTML = LOGO; p.append(el('h2', 'riso', t.end), el('p', 'kicker', t.endP)); });
+  return pages; }
+let pages = build(), at = 0;
+const wide = () => matchMedia('(min-width:721px)').matches;
+// On a wide screen the cover sits alone on the right, then pages pair up left and right.
+const spreadOf = i => wide() ? (i === 0 ? [null, 0] : [i % 2 ? i : i - 1, i % 2 ? i + 1 : i]) : [i];
+function show() { const z = document.getElementById('zine'); z.replaceChildren(); const s = spreadOf(at); z.classList.toggle('closed', wide() && (s[0] === null || s[1] >= pages.length));
+  s.forEach((i, k) => { const side = wide() ? (k ? 'r' : 'l') : 'r', p = el('section', 'page ' + side); if (i === null || i >= pages.length) p.classList.add('blank'); else { pages[i](p); if (i > 0 && i < pages.length - 1) p.append(el('span', 'no', String(i).padStart(2, '0'))); } z.append(p); });
+  const last = pages.length - 1, shown = s.filter(i => i !== null && i <= last);
+  document.getElementById('prev').disabled = shown[0] <= 0; document.getElementById('next').disabled = shown.at(-1) >= last;
+  document.getElementById('count').textContent = (shown.at(-1) + 1) + ' / ' + pages.length; }
+function go(i) { at = Math.max(0, Math.min(pages.length - 1, i)); show(); }
+const step = d => { const s = spreadOf(at).filter(i => i !== null); go(d > 0 ? s.at(-1) + 1 : s[0] - 1); };
+function words() { const t = T[lang]; document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'; for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t]; document.getElementById('lang').textContent = t.lang; }
+document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
+document.getElementById('lang').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; try { localStorage.setItem('kk-zine-lang', lang); } catch {} words(); pages = build(); show(); };
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+addEventListener('resize', show);
+words(); show();
+</script>
+</body>
+</html>
