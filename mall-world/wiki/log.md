@@ -216,3 +216,6 @@ Ingested docs/decisions.md, progress.md and issues.md: a seventh instrument outs
 Ingested docs/decisions.md, progress.md and issues.md: the original 3D pavilion, the ribbed dome, why KT's generated model isn't used. Updated systems/council-room.md.
 ## [2026-12-18] ingest | docs/ (Phonon Lattice)
 The Bentov lab has an eighth instrument, The Phonon Lattice, on the site only. Nothing in Mall World changes: the Pendulum Room still walks to the first six (the Head and the lattice are not in it). Kept for later: KT wants photoacoustics and sonoluminescence in the lab too.
+
+## [2026-12-19] ingest | Council Room mandalas
+Ingested docs/progress.md: floor mandala, rosette windows, table mandala, solids. Updated systems/council-room.md.

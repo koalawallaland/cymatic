@@ -4,7 +4,7 @@
 // It only draws. Rules: edelweiss-game.js. Screen and hands: edelweiss.js.
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ARC0 = 120, ARC = 300;   // the letters run from 120° round to 420°, leaving a gap on the near side where you sit
-export async function buildScene(T, host, { still = false, letters, plate, hues }) {
+export async function buildScene(T, host, { still = false, letters, plate, words = [6, 4, 4] }) {
   const R = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; host.append(R.domElement);
   const S = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 60); S.background = new T.Color(0x140a1a); S.fog = new T.Fog(0x140a1a, 9, 22);
@@ -15,22 +15,39 @@ export async function buildScene(T, host, { still = false, letters, plate, hues 
   const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
   const mesh = (g, m, p = S) => { const a = new T.Mesh(g, m); a.castShadow = a.receiveShadow = true; p.add(a); return a; };
   const brass = new T.MeshStandardMaterial({ color: 0xd6a65a, roughness: .26, metalness: 1 });
+  // sacred geometry, drawn on canvases: rings, petals, a seed of life, star polygons {n/k}. All generic forms, nothing copied.
+  const star = (g, c, r, n, k, rot = 0) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = rot + (i * k % n) / n * TAU; i ? g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r) : g.moveTo(c + Math.cos(a) * r, c + Math.sin(a) * r); } g.stroke(); };
+  const ringAt = (g, c, r) => { g.beginPath(); g.arc(c, c, r, 0, TAU); g.stroke(); };
+  const petals = (g, c, r0, r1, n, rot = 0, fill = null) => { for (let i = 0; i < n; i++) { const a = rot + i / n * TAU, w = Math.PI / n * .9; g.beginPath(); g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0);
+    g.quadraticCurveTo(c + Math.cos(a - w) * (r0 + r1) * .62, c + Math.sin(a - w) * (r0 + r1) * .62, c + Math.cos(a) * r1, c + Math.sin(a) * r1); g.quadraticCurveTo(c + Math.cos(a + w) * (r0 + r1) * .62, c + Math.sin(a + w) * (r0 + r1) * .62, c + Math.cos(a) * r0, c + Math.sin(a) * r0); if (fill) { g.fillStyle = fill; g.fill(); } g.stroke(); } };
+  const seed = (g, c, r) => { ringAt(g, c, r); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, r, 0, TAU); g.stroke(); } ringAt(g, c, r * 2); };
+  const dots = (g, c, r, n, d) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, d, 0, TAU); g.fill(); } };
 
   // the pearl floor and a dark rim beyond it
   const floor = mesh(new T.CircleGeometry(5.2, 96), new T.MeshPhysicalMaterial({ color: 0xa996c4, roughness: .3, metalness: .05, envMapIntensity: .55, iridescence: .7, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 620], clearcoat: .6 }));
   floor.rotation.x = -Math.PI / 2; mesh(new T.RingGeometry(5.2, 14, 96), new T.MeshStandardMaterial({ color: 0x1c1024, roughness: .9 })).rotation.x = -Math.PI / 2;
 
   // the ring of arches
+  // the floor mandala: a 14-fold brass inlay, one ray for each arch
+  const inlay = tex(2048, 2048, (g, w) => { const c = w / 2, u = w / 2 / 5.2; g.clearRect(0, 0, w, w); g.strokeStyle = '#f2d08a'; g.fillStyle = '#f2d08a'; g.lineCap = g.lineJoin = 'round';
+    g.lineWidth = 6; for (const r of [1.7, 1.82, 3.15, 3.25, 4.05, 4.12]) ringAt(g, c, r * u); g.lineWidth = 4; petals(g, c, 1.82 * u, 3.1 * u, 14, 0); petals(g, c, 1.82 * u, 2.6 * u, 14, Math.PI / 14);
+    g.lineWidth = 3; star(g, c, 4.05 * u, 14, 5, -Math.PI / 2); star(g, c, 3.25 * u, 7, 3, -Math.PI / 2); petals(g, c, 3.25 * u, 4.0 * u, 28, 0); dots(g, c, 3.62 * u, 14, 9); dots(g, c, 4.5 * u, 28, 6);
+    g.lineWidth = 2; for (let i = 0; i < 56; i++) { const a = i / 56 * TAU; g.beginPath(); g.moveTo(c + Math.cos(a) * 4.12 * u, c + Math.sin(a) * 4.12 * u); g.lineTo(c + Math.cos(a) * 4.9 * u, c + Math.sin(a) * 4.9 * u); g.stroke(); } ringAt(g, c, 4.9 * u); });
+  const inlayM = new T.MeshStandardMaterial({ map: inlay, emissiveMap: inlay, emissive: 0xffd38a, emissiveIntensity: .35, transparent: true, metalness: .85, roughness: .3, depthWrite: false });
+  const ink = mesh(new T.CircleGeometry(5.2, 96), inlayM); ink.rotation.x = -Math.PI / 2; ink.position.y = .004; ink.castShadow = false;
   const N = 14, RAD = 4.3, AW = 1.25, AH = 3.6, arches = new T.Group(); S.add(arches);
   const shape = (w, h) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); s.lineTo(-w / 2, 0); return s; };
   const outline = (w, h) => { const pts = shape(w, h).getPoints(40).slice(0, -1).map(p => new T.Vector3(p.x, p.y, 0)); return new T.CatmullRomCurve3(pts, false, 'catmullrom', .02); };
   const panelG = new T.ShapeGeometry(shape(AW, AH), 24), frameG = new T.TubeGeometry(outline(AW, AH), 120, .035, 8), innerG = new T.TubeGeometry(outline(AW * .62, AH * .8), 100, .016, 6), beadG = new T.SphereGeometry(.13, 28, 20);
+  const rose = tex(512, 512, (g, w) => { const c = w / 2; g.clearRect(0, 0, w, w); g.strokeStyle = '#fff4d8'; g.fillStyle = '#fff4d8'; g.lineWidth = 7; ringAt(g, c, w * .46); g.lineWidth = 4; ringAt(g, c, w * .4);
+    star(g, c, w * .4, 8, 3, -Math.PI / 2); petals(g, c, w * .08, w * .3, 8, Math.PI / 8); g.lineWidth = 3; seed(g, c, w * .08); dots(g, c, w * .43, 16, 5); });
+  const roseM = new T.MeshBasicMaterial({ map: rose, transparent: true, opacity: .8, depthWrite: false, blending: T.AdditiveBlending, color: 0xffe2a8, side: T.DoubleSide }), roseG = new T.CircleGeometry(AW * .34, 48);
   const glass = []; for (let i = 0; i < N; i++) {
     const a = i / N * TAU, g = new T.Group(); g.position.set(Math.cos(a) * RAD, 0, Math.sin(a) * RAD); g.lookAt(0, 0, 0); arches.add(g);
     const hue = (i / N + .78) % 1, m = new T.MeshPhysicalMaterial({ color: new T.Color().setHSL(hue, .75, .72), transparent: true, opacity: .34, roughness: .04, metalness: .1, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 900], side: T.DoubleSide, depthWrite: false, emissive: new T.Color().setHSL(hue, .9, .55), emissiveIntensity: .12 });
     const p = mesh(panelG, m, g); p.castShadow = false; glass.push({ m, hue });
     mesh(frameG, brass, g); const inner = mesh(innerG, brass, g); inner.position.z = .01;
-    const bead = mesh(beadG, new T.MeshPhysicalMaterial({ color: new T.Color().setHSL((hue + .33) % 1, .9, .7), roughness: .05, iridescence: 1, iridescenceIOR: 1.8, clearcoat: 1, emissive: new T.Color().setHSL((hue + .33) % 1, .9, .5), emissiveIntensity: .4 }), g); bead.position.y = AH + .16; }
+    const bead = mesh(beadG, new T.MeshPhysicalMaterial({ color: new T.Color().setHSL((hue + .33) % 1, .9, .7), roughness: .05, iridescence: 1, iridescenceIOR: 1.8, clearcoat: 1, emissive: new T.Color().setHSL((hue + .33) % 1, .9, .5), emissiveIntensity: .4 }), g); bead.position.y = AH + .16; const rw = mesh(roseG, roseM, g); rw.position.set(0, AH - AW / 2, .02); rw.castShadow = false; }
   const ring = mesh(new T.TorusGeometry(RAD, .045, 10, 160), brass); ring.rotation.x = Math.PI / 2; ring.position.y = AH - AW / 2;
   // the dome: a glass rib rises from each arch to a brass ring round the opening, where the plates appear in "Look up"
   const OR = 1.2, OY = AH + 1.35; { const oc = mesh(new T.TorusGeometry(OR, .05, 10, 96), brass); oc.rotation.x = Math.PI / 2; oc.position.y = OY;
@@ -48,6 +65,10 @@ export async function buildScene(T, host, { still = false, letters, plate, hues 
   const face = tex(1024, 1024, (g, w) => { g.clearRect(0, 0, w, w); const c = w / 2, r = w / 2 * (RAIL / TR); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${Math.round(w * .052)}px "Inter Tight",system-ui,sans-serif`; g.fillStyle = '#f1dcae';
     letters.forEach((L, i) => { const a = (ARC0 + i * ARC / (letters.length - 1)) * Math.PI / 180; g.fillText(L, c + Math.cos(a) * r, c + Math.sin(a) * r); }); });
   const top = mesh(new T.CircleGeometry(TR * .98, 96), new T.MeshStandardMaterial({ map: face, transparent: true, roughness: .6 }), table); top.rotation.x = -Math.PI / 2; top.position.y = TOP + .003; top.castShadow = false;
+  // the table's own mandala, inside the rail: three layers that light up as the word is spelled, and turn slowly
+  const layerDraw = [(g, c, r) => { seed(g, c, r * .22); dots(g, c, r * .52, 12, 6); }, (g, c, r) => { petals(g, c, r * .46, r * .8, 12, 0); petals(g, c, r * .46, r * .7, 12, Math.PI / 12); ringAt(g, c, r * .82); }, (g, c, r) => { star(g, c, r * .97, 12, 5, 0); ringAt(g, c, r * .99); dots(g, c, r * .9, 24, 4); }];
+  const tableLayers = layerDraw.map((fn, i) => { const t2 = tex(1024, 1024, (g, w) => { g.clearRect(0, 0, w, w); g.strokeStyle = ['#c9a3ff', '#8affd6', '#ffc56b'][i]; g.fillStyle = g.strokeStyle; g.lineWidth = 5; g.lineCap = 'round'; fn(g, w / 2, w / 2 * .96); });
+    const m = new T.MeshBasicMaterial({ map: t2, transparent: true, opacity: .12, depthWrite: false, blending: T.AdditiveBlending }), d = mesh(new T.CircleGeometry(RAIL - .3, 96), m, table); d.rotation.x = -Math.PI / 2; d.position.y = TOP + .004 + i * .001; d.castShadow = false; return { d, m, on: 0 }; });
   const glow = mesh(new T.CircleGeometry(.09, 32), new T.MeshBasicMaterial({ color: 0x8affd6, transparent: true, opacity: 0, depthWrite: false }), table); glow.rotation.x = -Math.PI / 2; glow.position.y = TOP + .006; glow.castShadow = false;
   const trolley = new T.Group(); table.add(trolley);
   { const body = mesh(new T.BoxGeometry(.3, .07, .18), brass, trolley); body.position.y = .07; const rest = mesh(new T.SphereGeometry(.1, 24, 16), new T.MeshStandardMaterial({ color: 0xf6e7c4, roughness: .45 }), trolley); rest.scale.set(1.25, .45, .85); rest.position.y = .12;
@@ -55,6 +76,11 @@ export async function buildScene(T, host, { still = false, letters, plate, hues 
     const tip = mesh(new T.ConeGeometry(.022, .12, 10), brass, trolley); tip.rotation.z = -Math.PI / 2; tip.position.set(.2, .06, 0); trolley.userData.tip = tip; }
   const handM = new T.MeshBasicMaterial({ color: 0x8affd6, transparent: true, opacity: 0, depthWrite: false }), hand = mesh(new T.RingGeometry(.2, .26, 40), handM, trolley); hand.rotation.x = -Math.PI / 2; hand.position.y = .02; hand.castShadow = false;
 
+  // a floating golden solid for each sitting: a star tetrahedron, an octahedron, a dodecahedron
+  const solidM = new T.MeshPhysicalMaterial({ color: 0xffe7b0, transparent: true, opacity: .22, roughness: .05, iridescence: 1, iridescenceIOR: 1.8, side: T.DoubleSide, depthWrite: false }), edgeM = new T.LineBasicMaterial({ color: 0xffd38a, transparent: true, opacity: .95 });
+  const solid = geos => { const g = new T.Group(); for (const [geo, rot] of geos) { const m = new T.Mesh(geo, solidM), e = new T.LineSegments(new T.EdgesGeometry(geo), edgeM); m.rotation.copy(rot); e.rotation.copy(rot); g.add(m, e); } S.add(g); return g; };
+  const solids = [solid([[new T.TetrahedronGeometry(.28), new T.Euler(0, 0, 0)], [new T.TetrahedronGeometry(.28), new T.Euler(0, Math.PI / 2, Math.PI)]]), solid([[new T.OctahedronGeometry(.26), new T.Euler()]]), solid([[new T.DodecahedronGeometry(.24), new T.Euler()]])]
+    .map((g, i) => ({ g, on: 0, a: i / 3 * TAU }));
   // the plates of finished sittings, hung in the far arches; and the opening above for "Look up"
   const hung = [0, 1, 2].map(i => { const a = (-90 + (i - 1) * 26) * Math.PI / 180, m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(plate(i, 256)), transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }); m.map.colorSpace = T.SRGBColorSpace;
     const d = mesh(new T.CircleGeometry(.5, 48), m); d.castShadow = false; d.position.set(Math.cos(a) * (RAD - .35), 2.1, Math.sin(a) * (RAD - .35)); d.lookAt(0, 2.1, 0); return { d, m, on: 0 }; });
@@ -89,6 +115,13 @@ export async function buildScene(T, host, { still = false, letters, plate, hues 
       sky.forEach((s, i) => { s.m.opacity = up * .7; if (!still) s.d.rotation.z = t * .05 * (i % 2 ? -1 : 1) + i; });
       if (!still) glass.forEach((g, i) => { g.m.emissiveIntensity = .1 + .06 * Math.sin(t * .7 + i * .6); });
       lamp.intensity = st.stage === 'draw' ? 7 : 4;
+      // the table mandala: inner, middle, outer ring light as a third of the word is spelled each; all bright once the page is drawn
+      const word = st.stage === 'board' ? (st.got + st.dwell / 1.1) / (words[Math.min(st.sit, 2)] || 4) : 1;
+      tableLayers.forEach((L, i) => { const want = st.stage === 'done' ? 1 : clamp(word * 3 - i, 0, 1); L.on += (want - L.on) * Math.min(1, dt * 4); L.m.opacity = .12 + L.on * .78; if (!still) L.d.rotation.z = t * (i % 2 ? -.05 : .07) * (1 + L.on); });
+      inlayM.emissiveIntensity = .3 + .12 * st.pages.length + (still ? 0 : .05 * Math.sin(t * .6));
+      // the solids: one rises for each finished page and circles over the table; in "Look up" they hang between you and the dome
+      solids.forEach((q, i) => { const want = i < st.pages.length ? 1 : 0; q.on += (want - q.on) * Math.min(1, dt * 1.2); q.g.visible = q.on > .01; const a = q.a + (still ? 0 : t * .18), r = .55 + up * 1.1;
+        q.g.position.set(Math.cos(a) * r, 1.75 + q.on * .25 + up * 1.2 + (still ? 0 : Math.sin(t * .9 + i) * .05), Math.sin(a) * r); q.g.scale.setScalar(Math.max(.001, q.on) * (1 + up * .6)); if (!still) { q.g.rotation.y = t * (.4 + i * .1); q.g.rotation.x = t * .23; } });
       // camera: where you sit at the table, drifting a little; "Look up" lies down on the floor and looks into the arches
       const sit = slim ? [0, 3.55, 3.75] : [0, 3.25, 3.7], drift = still ? 0 : Math.sin(t * .12) * .25, idle = o.mode === 'title' && !still ? Math.sin(t * .08) * .9 : 0;
       wp.set(sit[0] + drift + idle, sit[1], sit[2]); wl.set(0, slim ? 1.3 : 1.25, slim ? -1.3 : -1.5);
