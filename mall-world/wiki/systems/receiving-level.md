@@ -13,6 +13,12 @@
 3. If you reach the far end before all seven land, the drive loops and the dock numbers keep counting up.
 4. Once all seven land, a stair opens at the far end and takes you into the mall after closing. It has two levels, a court with working escalators, a fountain that takes coins, and a directory with the real footprint. Reading the directory is the feedback.
 
+## Additions (19 Dec)
+- **OCULUS** (club): through the doorway at the far end of the concourse. Light panels pulse to the beat; the DJ booth changes the record; you can sit in a booth.
+- **YOZAKURA 夜桜** (sushi bar): a ground-floor shop with etched glass, a lit floor and falling petals. Sit at the counter to be served.
+- **The vision:** plays when the drive opens (rows of seated, glowing figures). Skip with the button, Space, E or Esc.
+- Code: `hillsdale-extra.js`. The references (Duro, Milan; Omakase, Shanghai) set the mood only.
+
 ## Notes
 - The drive's content repeats every 12 docks, so the loop is seamless (`DRIVE.len` 144 m in the rules; 240 m is built).
 - Lights: about 10 real point lights follow you to the nearest fixtures; everything else glows by emission and bloom.
