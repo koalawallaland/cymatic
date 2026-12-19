@@ -231,3 +231,6 @@ Ingested docs: OCULUS, YOZAKURA and the vision. Updated systems/receiving-level.
 
 ## [2026-12-19] ingest | the Chapter I keepsake
 Added systems/keepsake.md from docs/progress.md and docs/decisions.md, and listed it in the index.
+
+## [2026-12-19] build | Receiving Level refined; real places
+Scanned Poly Haven surfaces and props and the USGS aerial in the Receiving Level; 23 OpenStreetMap districts playable at district.html with their public art; all of them in the main game's destination picker. See [real places](systems/real-places.md).

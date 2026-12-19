@@ -1,9 +1,9 @@
 // The Receiving Level's world: the real streets and buildings around Hillsdale Shopping Center (OpenStreetMap), the truck
 // ramp in the south lot, the long drive under the mall lined with lighted loading docks, and the mall itself after closing.
 // Static geometry is merged by material so a phone can draw it. Collision is 2D: circles against wall segments.
-import { makeTex, label } from './hillsdale-tex.js?v=2';
+import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { parse, heightOf, ATTRIBUTION } from './hillsdale-osm.js?v=1';
-import { DRIVE } from './hillsdale-game.js?v=1';
+import { DRIVE, ORIGIN } from './hillsdale-game.js?v=1';
 
 export { ATTRIBUTION };
 const rnd = (seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
@@ -19,6 +19,11 @@ export const floorAt = z => z <= 0 ? 0 : z >= RAMP ? DRIVE.y : DRIVE.y * smooth(
 function smooth(t) { return t * t * (3 - 2 * t) * .35 + t * .65; }
 export function toLocal(x, z) { const dx = x - FRAME.x, dz = z - FRAME.z, c = Math.cos(FRAME.yaw), s = Math.sin(FRAME.yaw); return [dx * c - dz * s, dx * s + dz * c]; }
 export function toWorld(lx, lz) { const c = Math.cos(FRAME.yaw), s = Math.sin(FRAME.yaw); return [FRAME.x + lx * c + lz * s, FRAME.z - lx * s + lz * c]; }
+
+// The stitched aerial photo's exact corners (tools/stitch_aerial.py) and the same local metres the OSM data uses.
+export const AERIAL = { img: 'assets/aerial/hillsdale.jpg', bounds: [37.53150992479081, -122.310791015625, 37.54457732085582, -122.288818359375] };
+export const llToXZ = (lat, lon) => [(lon - ORIGIN.lon) * 111320 * Math.cos(ORIGIN.lat * Math.PI / 180), -(lat - ORIGIN.lat) * 110574];
+export const DIM = { HW: DRIVE.width / 2, PLAT: DRIVE.platform, BACK: DRIVE.width / 2 + 4, CEIL: 5.6 };
 
 // ---------- merged geometry ----------
 class Kit {
@@ -170,15 +175,16 @@ export function buildWorld(T, { renderer, mobile, merge }) {
 
 function mats(T, tex) {
   const cf = tex.concreteFloor(), cw = tex.concreteWall(), yp = tex.yellowPaint(), hz = tex.hazard(), rd = tex.rollDoor(), as = tex.asphalt(), tz = tex.terrazzo();
-  const st = tex.stucco(), stD = tex.stucco('#9b9184');
+  const st = tex.stucco(), stD = tex.named('precast_concrete_wall'), pv = tex.named('concrete_pavement'), cl = cw;
+  for (const t of [tz.map, tz.normalMap, tz.roughnessMap]) t.repeat.set(1.5, 1.5);
   const std = (o) => new T.MeshStandardMaterial(o);
   return {
     floor: std({ map: cf.map, normalMap: cf.normalMap, roughnessMap: cf.roughnessMap, color: '#d4d3cf', normalScale: new T.Vector2(.6, .6) }),
     wall: std({ map: cw.map, normalMap: cw.normalMap, roughnessMap: cw.roughnessMap, color: '#d0cec8' }),
-    ceil: std({ map: cw.map, normalMap: cw.normalMap, color: '#77756f', roughness: .95 }),
+    ceil: std({ map: cl.map, normalMap: cl.normalMap, roughnessMap: cl.roughnessMap, color: '#6d6b66' }),
     yellow: std({ map: yp.map, normalMap: yp.normalMap, roughnessMap: yp.roughnessMap }),
     hazard: std({ map: hz.map, roughnessMap: hz.roughnessMap }),
-    door: std({ map: rd.map, normalMap: rd.normalMap, roughnessMap: rd.roughnessMap, metalness: .75 }),
+    door: std({ map: rd.map, normalMap: rd.normalMap, roughnessMap: rd.roughnessMap, metalness: .6, color: '#c9ccd0' }),
     steel: std({ color: '#7d8187', roughness: .45, metalness: .85 }),
     darkSteel: std({ color: '#33363a', roughness: .5, metalness: .7 }),
     rubber: std({ color: '#151515', roughness: .92 }),
@@ -193,13 +199,13 @@ function mats(T, tex) {
     paintWhite: std({ color: '#e8e6df', roughness: .6, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
     paintYellow: std({ color: '#e0b42a', roughness: .6, transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
     asphalt: std({ map: as.map, normalMap: as.normalMap, roughnessMap: as.roughnessMap, color: '#9a9aa2' }),
-    sidewalk: std({ map: cf.map, normalMap: cf.normalMap, color: '#b9b6ae', roughness: .9 }),
+    sidewalk: std({ map: pv.map, normalMap: pv.normalMap, roughnessMap: pv.roughnessMap, color: '#c9c6be' }),
     grass: std({ color: '#2f3d26', roughness: 1 }),
-    stucco: std({ map: st.map, normalMap: st.normalMap, roughnessMap: st.roughnessMap }),
-    stuccoDark: std({ map: stD.map, normalMap: stD.normalMap, roughnessMap: stD.roughnessMap }),
+    stucco: std({ map: st.map, normalMap: st.normalMap, roughnessMap: st.roughnessMap, color: '#d9ccb6' }),
+    stuccoDark: std({ map: stD.map, normalMap: stD.normalMap, roughnessMap: stD.roughnessMap, color: '#a39886' }),
     garage: std({ map: cw.map, normalMap: cw.normalMap, color: '#b9b7b0', roughness: .9 }),
     roof: std({ color: '#55575a', roughness: .95 }),
-    terrazzo: new T.MeshPhysicalMaterial({ map: tz.map, roughnessMap: tz.roughnessMap, roughness: .35, clearcoat: .6, clearcoatRoughness: .12 }),
+    terrazzo: new T.MeshPhysicalMaterial({ map: tz.map, normalMap: tz.normalMap, normalScale: new T.Vector2(.3, .3), color: '#e6ddd0', roughness: .35, clearcoat: .8, clearcoatRoughness: .08 }),
     glassRail: new T.MeshPhysicalMaterial({ color: '#cfe3e6', roughness: .05, metalness: 0, transparent: true, opacity: .18, side: T.DoubleSide, depthWrite: false }),
     brass: std({ color: '#b08a4a', roughness: .3, metalness: 1 }),
     chrome: std({ color: '#d4d8dd', roughness: .12, metalness: 1 }),
@@ -218,7 +224,12 @@ function buildExterior(T, W, osm, merge, mobile) {
   const S = W.scene, M = W.M, kit = new Kit(T), r = rnd(19);
   const ext = new T.Group(); ext.name = 'exterior'; S.add(ext); W.exterior = ext;
   // Ground: grass base, then lots and roads as flat shapes slightly above it.
-  const ground = new T.Mesh(new T.PlaneGeometry(1600, 1600), M.grass); ground.rotation.x = -Math.PI / 2; ground.position.y = -.02; ext.add(ground);
+  const ground = new T.Mesh(new T.PlaneGeometry(3200, 3200), M.grass); ground.rotation.x = -Math.PI / 2; ground.position.y = -.06; ext.add(ground);
+  // The real neighbourhood from above (USGS orthoimagery, public domain), darkened to night, under everything OSM draws.
+  { const [s0, w0, n0, e0] = AERIAL.bounds, [ax0, az0] = llToXZ(n0, w0), [ax1, az1] = llToXZ(s0, e0);
+    const t = new T.TextureLoader().load(new URL('./assets/aerial/hillsdale.jpg', import.meta.url).href); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    const air = new T.Mesh(new T.PlaneGeometry(ax1 - ax0, az1 - az0), new T.MeshStandardMaterial({ map: t, color: '#59606c', roughness: .95 }));
+    air.rotation.x = -Math.PI / 2; air.position.set((ax0 + ax1) / 2, -.03, (az0 + az1) / 2); ext.add(air); W.aerial = air; }
   const flat = (pts, y = 0) => { const sh = new T.Shape(pts.map(p => new T.Vector2(p[0], -p[1]))); const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); worldUV(g, 8); return g; };
   for (const l of osm.land) kit.add(l.tag === 'retail' ? 'asphalt' : l.tag === 'railway' ? 'sidewalk' : 'grass', flat(l.pts, .005));
   for (const p of osm.parking) if (p.tag !== 'multi-storey') { kit.add('asphalt', flat(p.pts, .02)); stripes(T, kit, p.pts, r); }
@@ -245,6 +256,16 @@ function buildExterior(T, W, osm, merge, mobile) {
   for (const [x, z] of lamps) { kit.add('darkSteel', poleG, x, 4.5, z); kit.add('darkSteel', headG, x, 9, z + .2); kit.add('sodium', lensG, x, 8.89, z + .2); W.lightSpots.push({ x, y: 8.6, z, kind: 'sodium', level: 'surface' }); W.surface.add(x - .15, z, x + .15, z, 'pole'); }
   const trunkG = new T.CylinderGeometry(.14, .22, 3.4, 7), crownG = new T.IcosahedronGeometry(2.2, 1);
   for (const rd of osm.roads) if (['primary', 'secondary'].includes(rd.tag)) alongPath(rd.pts, 24, (x, z, nx, nz) => { for (const s of [-1, 1]) { const tx = x + nx * s * 10.5, tz = z + nz * s * 10.5; if (osm.buildings.some(b => inPoly(tx, tz, b.pts))) continue; kit.add('trunk', trunkG, tx, 1.7, tz); kit.add('leaf', crownG, tx, 4.6, tz, r() * 6, 0, 0, 1 + r() * .4, .9 + r() * .3, 1 + r() * .4); } });
+  // Street furniture from scanned models (placed later by hillsdale-props.js): hydrants and lamps along the real roads,
+  // utility boxes at the ramp mouth, planters and shrubs at the mall entrance, a car under a cover in the south lot.
+  W.frame = FRAME; const ES = W.extSpots = [], blocked = (x, z) => osm.buildings.some(b => inPoly(x, z, b.pts));
+  for (const rd of osm.roads) { const w = roadW[rd.tag] || 6; if (w < 10) continue;
+    alongPath(rd.pts, 140, (x, z, nx, nz) => { const tx = x + nx * (w / 2 + 1.1), tz = z + nz * (w / 2 + 1.1); if (!blocked(tx, tz)) { ES.push({ name: 'fire_hydrant', x: tx, y: 0, z: tz, ry: Math.atan2(nx, nz) }); W.surface.add(tx - .2, tz, tx + .2, tz, 'hydrant'); } });
+    alongPath(rd.pts, 36, (x, z, nx, nz) => { for (const s of [-1, 1]) { const tx = x + nx * s * (w / 2 + 1.6), tz = z + nz * s * (w / 2 + 1.6); if (!blocked(tx, tz) && Math.hypot(tx - FRAME.x, tz - FRAME.z) < 420) { ES.push({ name: 'street_lamp_01', x: tx, y: 0, z: tz, ry: Math.atan2(-nx * s, -nz * s), s: 1.25 }); W.surface.add(tx - .15, tz, tx + .15, tz, 'pole'); } } }); }
+  for (const [lx, lz, n] of [[-6.6, -4, 'utility_box_01'], [-6.6, -2.4, 'utility_box_02'], [6.8, -3.5, 'utility_box_01']]) { const [x, z] = toWorld(lx, lz); ES.push({ name: n, x, y: 0, z, ry: FRAME.yaw + Math.PI / 2 }); W.surface.add(x - .5, z, x + .5, z, 'box'); }
+  { const a = [42, 159], b = [105, 102], mx = (a[0] + b[0]) / 2 + 2.6, mz = (a[1] + b[1]) / 2 + 2.6, dx = (b[0] - a[0]) / 85, dz = (b[1] - a[1]) / 85;
+    for (const t of [-9, -5, 5, 9]) { const x = mx + dx * t + 3.4 * .7, z = mz + dz * t + 3.4 * .7; ES.push({ name: 'planter_box_01', x, y: 0, z, ry: -Math.atan2(dz, dx) }); ES.push({ name: 'potted_plant_01', x, y: .35, z, ry: t, s: .8 }); W.surface.add(x - .8, z, x + .8, z, 'planter'); } }
+  { let n = 0; for (const p of osm.parking) if (p.tag !== 'multi-storey' && n < 3) { const [x0, z0, x1, z1] = bbox(p.pts), x = (x0 + x1) / 2 + 9, z = (z0 + z1) / 2 + 5; if (inPoly(x, z, p.pts) && Math.hypot(x - FRAME.x, z - FRAME.z) > 30) { ES.push({ name: 'covered_car', x, y: 0, z, ry: n * 2.1 }); W.surface.add(x - 1, z - 2, x + 1, z + 2, 'car'); n++; } } }
   // Parked cars scattered in the lots near the mall (simple massing, instanced).
   const parkedPos = [];
   for (const p of osm.parking) if (p.tag !== 'multi-storey') { const [x0, z0, x1, z1] = bbox(p.pts); for (let i = 0; i < 26; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (inPoly(x, z, p.pts) && Math.hypot(x - FRAME.x, z - FRAME.z) > 26 && r() < .55) parkedPos.push([x, z, r() < .5 ? 0 : Math.PI]); } }

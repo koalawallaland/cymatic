@@ -1,5 +1,6 @@
-// Procedural PBR textures for the Receiving Level: concrete, asphalt, painted steel, corrugated doors, terrazzo.
-// Every texture is drawn on a canvas at load, so the page ships no image files. Height maps become normal maps.
+// PBR textures for the Receiving Level. The main surfaces are scanned Poly Haven materials (CC0, polyhaven.com), shrunk to
+// 1k colour and normal maps and 512 px roughness in assets/polyhaven/tex/. Signs, stripes, doors' numbers and window grids
+// are still drawn on canvases at load; if a photo texture fails to load, the procedural canvas version is used instead.
 
 const rnd = (seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
 
@@ -44,9 +45,16 @@ export function makeTex(T, renderer, { mobile = false } = {}) {
     oc.putImageData(img, 0, 0); return wrap(out, rep, false);
   }
   const set = (key, fn) => { if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
+  // A scanned material: colour, OpenGL normal and roughness. Returned at once; the images fill in when they arrive.
+  const loader = new T.TextureLoader(), PH = new URL('./assets/polyhaven/tex/', import.meta.url).href;
+  const photo = (name, fallback) => set('ph:' + name, () => {
+    const one = (k, color) => { const t = loader.load(`${PH}${name}/${k}.jpg`, undefined, () => { const f = fallback(); const src = { diff: f.map, nor: f.normalMap, rough: f.roughnessMap }[k]; if (src?.image) { t.image = src.image; t.needsUpdate = true; } });
+      t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; if (color) t.colorSpace = T.SRGBColorSpace; return t; };
+    return { c: null, map: one('diff', true), normalMap: one('nor', false), roughnessMap: one('rough', false), photo: true };
+  });
 
   // Garage floor: gray concrete, saw-cut joints, tyre streaks, oil drips.
-  const concreteFloor = () => set('cfloor', () => {
+  const pConcreteFloor = () => set('cfloor', () => {
     const c = canvas(S, S), x = c.getContext('2d'); x.fillStyle = '#7b7a76'; x.fillRect(0, 0, S, S); noise(x, S, S, 11, { alpha: .12, scale: 1.4 });
     const r = rnd(4);
     x.strokeStyle = 'rgba(30,30,30,.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 1); x.lineTo(S, 1); x.moveTo(1, 0); x.lineTo(1, S); x.stroke();
@@ -56,7 +64,7 @@ export function makeTex(T, renderer, { mobile = false } = {}) {
     return { c, map: wrap(c), normalMap: normalFrom(c, 1.6), roughnessMap: rough(c, 205) };
   });
   // Board-formed concrete wall with drip stains.
-  const concreteWall = () => set('cwall', () => {
+  const pConcreteWall = () => set('cwall', () => {
     const c = canvas(S, S), x = c.getContext('2d'); x.fillStyle = '#8d8b86'; x.fillRect(0, 0, S, S); noise(x, S, S, 21, { alpha: .06, size: .6 });
     const r = rnd(9);
     for (let y = 0; y < S; y += S / 8) { x.fillStyle = `rgba(0,0,0,${.04 + r() * .05})`; x.fillRect(0, y, S, 3); x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(0, y + 3, S, 2); }
@@ -77,20 +85,20 @@ export function makeTex(T, renderer, { mobile = false } = {}) {
     noise(x, w, w, 41, { alpha: .25 }); return { c, map: wrap(c), roughnessMap: rough(c, 170) };
   });
   // Corrugated roll-up door.
-  const rollDoor = () => set('door', () => {
+  const pRollDoor = () => set('door', () => {
     const w = 512, c = canvas(w, w), x = c.getContext('2d');
     for (let y = 0; y < w; y += 16) { const g = x.createLinearGradient(0, y, 0, y + 16); g.addColorStop(0, '#8e9196'); g.addColorStop(.45, '#c3c6ca'); g.addColorStop(.55, '#a3a6ab'); g.addColorStop(1, '#6b6e73'); x.fillStyle = g; x.fillRect(0, y, w, 16); }
     noise(x, w, w, 51, { alpha: .1 }); const r = rnd(3); for (let i = 0; i < 10; i++) { x.fillStyle = `rgba(90,60,30,${r() * .25})`; x.fillRect(r() * w, w * .7 + r() * w * .3, 30 + r() * 80, 4 + r() * 40); }
     return { c, map: wrap(c), normalMap: normalFrom(c, 3), roughnessMap: rough(c, 120) };
   });
   // Exterior asphalt.
-  const asphalt = () => set('asphalt', () => {
+  const pAsphalt = () => set('asphalt', () => {
     const c = canvas(S, S), x = c.getContext('2d'); x.fillStyle = '#34343a'; x.fillRect(0, 0, S, S); noise(x, S, S, 61, { alpha: .14, scale: 2 }); noise(x, S, S, 62, { alpha: .05, dark: false, scale: 2 });
     const r = rnd(7); for (let i = 0; i < 18; i++) { x.strokeStyle = `rgba(10,10,10,${.2 + r() * .3})`; x.lineWidth = 1 + r() * 2; x.beginPath(); let px = r() * S, py = r() * S; x.moveTo(px, py); for (let k = 0; k < 8; k++) { px += (r() - .5) * 60; py += (r() - .5) * 60; x.lineTo(px, py); } x.stroke(); }
     return { c, map: wrap(c), normalMap: normalFrom(c, .7), roughnessMap: rough(c, 225) };
   });
   // Polished terrazzo for the mall floor.
-  const terrazzo = () => set('terrazzo', () => {
+  const pTerrazzo = () => set('terrazzo', () => {
     const c = canvas(S, S), x = c.getContext('2d'); x.fillStyle = '#d9d2c6'; x.fillRect(0, 0, S, S); const r = rnd(71);
     const chips = ['#a89f92', '#6e665c', '#efe9df', '#b9a08a', '#8d9a9f', '#c9b8a8', '#4f4a45'];
     for (let i = 0; i < S * S / 70; i++) { x.fillStyle = chips[(r() * chips.length) | 0]; x.beginPath(); const s = .6 + r() ** 2 * 5; x.ellipse(r() * S, r() * S, s, s * (.5 + r() * .6), r() * 3, 0, 6.3); x.fill(); }
@@ -98,7 +106,7 @@ export function makeTex(T, renderer, { mobile = false } = {}) {
     return { c, map: wrap(c), roughnessMap: rough(c, 70) };
   });
   // Stucco / precast panel for the mall's outside walls.
-  const stucco = (tint = '#c8bba7') => set('stucco' + tint, () => {
+  const pStucco = (tint = '#c8bba7') => set('stucco' + tint, () => {
     const c = canvas(S / 2, S / 2), x = c.getContext('2d'), w = S / 2; x.fillStyle = tint; x.fillRect(0, 0, w, w); noise(x, w, w, 81, { alpha: .08, scale: 2 });
     x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, w - 3, w, 3); x.fillRect(w - 3, 0, 3, w);
     return { c, map: wrap(c), normalMap: normalFrom(c, 1.4), roughnessMap: rough(c, 230) };
@@ -114,7 +122,12 @@ export function makeTex(T, renderer, { mobile = false } = {}) {
     }
     return { c, map: wrap(c), emissive: wrap(c) };
   });
-  return { concreteFloor, concreteWall, yellowPaint, hazard, rollDoor, asphalt, terrazzo, stucco, windows, canvas, wrap, normalFrom };
+  const concreteFloor = () => photo('garage_floor', pConcreteFloor), concreteWall = () => photo('concrete_wall_008', pConcreteWall);
+  const rollDoor = () => photo('painted_metal_shutter', pRollDoor), asphalt = () => photo('asphalt_02', pAsphalt), terrazzo = () => photo('marble_01', pTerrazzo);
+  const stucco = (tint = '#c8bba7') => photo('white_plaster_02', () => pStucco(tint));
+  // more scanned surfaces for the club, the sushi bar, sidewalks and the ceiling
+  const named = n => photo(n, pConcreteWall);
+  return { concreteFloor, concreteWall, yellowPaint, hazard, rollDoor, asphalt, terrazzo, stucco, windows, canvas, wrap, normalFrom, photo, named };
 }
 
 // A sign or stencil drawn on a canvas.

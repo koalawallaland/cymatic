@@ -1,8 +1,9 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=1';
-import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=1';
-import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=2';
+import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=2';
+import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=3';
+import { propSpots, placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
 
 const $ = id => document.getElementById(id);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
@@ -71,6 +72,8 @@ async function boot() {
   cam = new T.PerspectiveCamera(mobile ? 72 : 68, innerWidth / innerHeight, .08, 900); cam.rotation.order = 'YXZ';
   W = buildWorld(T, { renderer: R3, mobile, merge: mergeGeometries });
   scene = W.scene; buildClub(T, W); buildSushi(T, W); W.vision = buildVision(T, mergeGeometries);
+  // scanned props stream in after the first frame; their collision is in place now
+  if (!/noprops/.test(location.search)) W.props = placeProps(T, propSpots(W, { DIM, DRIVE: G.DRIVE, RAMP, SPAN, MALL, CLUB, SUSHI, mobile })).then(n => { W.propCount = n; }, e => console.warn(e));
   // night sky, moon, environment for reflections
   scene.background = new T.Color('#05070d'); scene.fog = new T.FogExp2('#14121a', .0042);
   W.mallScene.background = new T.Color('#06070b'); W.mallScene.fog = new T.FogExp2('#0d0c10', .014);
@@ -103,7 +106,7 @@ async function boot() {
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   updateDockNumbers(); setStair(); hud(true);
-  $('attr').textContent = `Map: ${ATTRIBUTION}. Target sheet: CIA ${G.DOC.id}.`;
+  $('attr').textContent = `Map: ${ATTRIBUTION}. Aerial: USGS. ${PROP_CREDIT}. Target sheet: CIA ${G.DOC.id}.`;
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__hd = { state: () => st, me, carS, W, G, warp, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, look: (yaw, pitch) => { me.yaw = yaw; me.pitch = pitch; }, use, toggleCar, render,
     place: (lx, lz) => { const [x, z] = toWorld(lx, lz); Object.assign(me, { x, z, y: floorAt(lz), level: lz < 0 ? 'surface' : 'under', inCar: false }); },

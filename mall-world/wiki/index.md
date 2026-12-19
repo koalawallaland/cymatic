@@ -40,6 +40,7 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 - [The Council Room](systems/council-room.md): the Edelweiss circle's rainbow room: the Psychorette, automatic drawing, the notebook.
 - [Your Chapter I](systems/keepsake.md): the printable sheet a player gets at the end, drawn from their save.
 - [The Receiving Level](systems/receiving-level.md): a real CIA remote-viewing target, the loading-dock drive under Hillsdale mall, with the mall above it.
+- [Real places](systems/real-places.md): 23 real districts from OpenStreetMap, at night, with their public art to find.
 - [Everyday actions and the screen](systems/everyday-actions.md): jump, sit, step-by-step chores, the desk, the quiet frame, the quest journal.
 
 ## Making it

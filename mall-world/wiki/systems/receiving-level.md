@@ -23,3 +23,6 @@
 - The drive's content repeats every 12 docks, so the loop is seamless (`DRIVE.len` 144 m in the rules; 240 m is built).
 - Lights: about 10 real point lights follow you to the nearest fixtures; everything else glows by emission and bloom.
 - See [places](../world/places.md).
+
+## Refinement (19 Dec)
+Scanned Poly Haven surfaces (CC0) replace most procedural ones; 20 scanned props are placed by `hillsdale-props.js` as instanced batches (dock clutter, hanging lamps, bins, seating, hydrants, street lamps, a covered car, bar chairs and stools); the real USGS aerial lies under the OpenStreetMap layer. The menu links to the [real places](real-places.md).
