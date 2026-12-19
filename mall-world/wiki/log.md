@@ -219,3 +219,6 @@ The Bentov lab has an eighth instrument, The Phonon Lattice, on the site only. N
 
 ## [2026-12-19] ingest | Council Room mandalas
 Ingested docs/progress.md: floor mandala, rosette windows, table mandala, solids. Updated systems/council-room.md.
+
+## [2026-12-18] ingest | the lower floor's wings
+Ingested STATUS and docs: `world/places.md`, `questions.md`.

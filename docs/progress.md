@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-18 · Mall World's lower floor is a mall now (KT: "no real mall stuff aside from one measly room"). Two wings open off the concourse through doorways either side of the dry fountain: a food court to the south (four stalls with lit menu boards, twelve tables, a palm under a skylight with daylight in it, a turning mobile, bins, gumball machines) and to the north an arcade (twenty cabinets still running, a prize counter) with a department store front, a coin rocket that still rocks, a photo booth and benches. A floor directory in each wing. Nothing there is a task. New `review-engine/dream-depths-mall.js?v=1`; `dream-depths.js?v=wings1` (walls, `where()`); the potted plants everywhere are a bush of leaves instead of one oval (`world.js?v=plant1`).
 - 2026-12-19 · Council Room: more mandalas and geometry (KT). It has four layers:
   - a 14-fold brass mandala inlaid in the pearl floor (rings, two rows of petals, a {14/5} and a {7/3} star, dots), glowing a little more with each finished page;
   - an etched rosette window at the top of every arch;

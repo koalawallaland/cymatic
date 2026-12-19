@@ -66,7 +66,7 @@ this.sign('TOKYO TOWER',-12,4,-59,0,5);this.sign('TOKYO SKYTREE',13,4,-59,0,5);
 for(let i=0;i<18;i++){const head=new THREE.Mesh(new THREE.SphereGeometry(.35,12,10),this.pink);head.scale.set(1,1.5,.5);head.position.set(41.7,.8+(i%3)*.95,-9+Math.floor(i/3)*4.5);head.visible=false;scene.add(head);this.nightmares.push(head)}
 }
 sign(text,x,y,z,rotation,width){const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');g.fillStyle='#2a2530';g.fillRect(0,0,1024,128);g.fillStyle='#d3dda7';g.font='42px sans-serif';g.textAlign='center';g.fillText(text,512,80);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(width,width/8),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rotation;this.scene.add(m)}
-plant(x,z){this.box(x,.4,z,.85,.8,.85,this.walnut,true);const leaf=new THREE.Mesh(new THREE.SphereGeometry(.75,10,8),this.chartreuse);leaf.scale.set(.7,1.5,.7);leaf.position.set(x,1.6,z);this.scene.add(leaf)}
+plant(x,z){this.box(x,.4,z,.85,.8,.85,this.walnut,true);for(let i=0;i<9;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),this.chartreuse);leaf.scale.set(.2,.05,.62);leaf.position.set(x,.95+(i%3)*.16,z);leaf.rotation.set(-.75+(i%3)*.3,i*.7,0);leaf.translateZ(.5);this.scene.add(leaf)}}  // a bush of leaves, not one oval (KT, 15 Dec: "what's the blob")
 toilet(x,z){this.box(x,.28,z,.7,.56,.85,this.cream,true);const bowl=new THREE.Mesh(new THREE.TorusGeometry(.39,.11,10,24),this.cream);bowl.rotation.x=Math.PI/2;bowl.scale.y=1.25;bowl.position.set(x,.6,z);this.scene.add(bowl);this.box(x,.85,z-.55,.78,.9,.3,this.cream,true)}
 isCellBlocked(){return false}
 update(){}

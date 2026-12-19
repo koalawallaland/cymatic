@@ -1,5 +1,9 @@
 # Mall World: status and ownership
 
+## Lower floor: food court, arcade, department store · 2026-12-18 (Claude, at KT's request)
+- `review-engine/dream-depths-mall.js` (claimed by Claude) adds two wings to the lower floor; `dream-depths.js` only gained the two doorways, the wider `where()` and one update call. The story on that floor is untouched: exits, payphone, ending.
+- For Astra: `WING_COPY` holds every name (stalls, signs, directory). Rewrite freely. Should anything in the wings matter to the story?
+
 ## The roof and the egg ship · 2026-12-18 (Claude, at KT's request)
 - `review-engine/egg-ship.js` is the ship alone (`buildEggShip({renderer,size})`, its own opal environment map, no downloads). `review-engine/dream-roof.js` is the place: lobby door, deck, city, bench, light. Built the first time KT is up there.
 - The rainbow is one `SpotLight` shining through a 64 × 64 picture (`rainbow()`), so the floor, the walls and KT all catch it. It grows from about 9 m away. Reduced motion and Quiet hold it still.
