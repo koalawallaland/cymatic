@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-19 · Site link pass (Astra's brief, issue #5): 142 pages, 1,529 internal links (none broken; the 25 flagged fragments are hash routes the pages handle in script) and 642 external links checked from KT's Mac. Fixed: the Lifshitz–Petrich citation on Time Quasicrystals (it pointed at a DOI that does not exist; now Phys. Rev. Lett. 79, 1261) and two renamed NOAA SWPC product pages on the Observatory's Pulse. The rest are listed on issue #5.
 - 2026-12-19 · Desk: the Talking board's Digital séance link now opens the game's séance archive (`mall-world/archive.html#seance`); Explore Mall World still opens the launcher. Found by Astra's source review (issue #5).
 - 2026-12-19 · Receiving Level refined and real places added to the game (KT asked for both at a higher level of finish, right away).
   - Receiving Level: scanned Poly Haven surfaces (CC0) on the drive, ramp, ceiling, sidewalks, mall floor (marble), outside walls, the club's velvet booths and marble bar, and the sushi bar's parquet ceiling; 20 scanned props (boxes, crates, carts, hand trucks, barrels, bins, hanging lamps, hydrants, street lamps, utility boxes, planters, a covered car, court seating, bar chairs and stools) placed by `hillsdale-props.js` as instanced batches; the real USGS aerial of the neighbourhood under the OpenStreetMap layer.
