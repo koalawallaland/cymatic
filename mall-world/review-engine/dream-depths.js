@@ -3,6 +3,7 @@
 // with the stores closed and the merchandise still there — an escalator that goes on too long, and an exit that
 // lets you back in. None of it is on the atlas. Words and sound direction are Astra's (2 Dec 2026).
 import * as T from 'three';
+import { mountDepthsMall, inWings } from './dream-depths-mall.js?v=1';
 import { EYE } from '@mall/world';
 
 export const DEPTHS_COPY = {
@@ -47,7 +48,8 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
 
   // ---- the lower floor ----
   B(LX, -.12, LZ, 44, .24, 12, new T.MeshStandardMaterial({ map: carpet, roughness: 1 })); B(LX, 3.5, LZ, 44, .2, 12, mat('#3a2a20'));
-  B(LX, 1.75, LZ - 6, 44, 3.5, .2, wallM, true); B(LX, 1.75, LZ + 6, 44, 3.5, .2, wallM, true); B(LX - 22, 1.75, LZ, .2, 3.5, 12, wallM, true); B(LX + 22, 1.75, LZ, .2, 3.5, 12, wallM, true);
+  for (const s of [-1, 1]) { B(LX - 10.7, 1.75, LZ + s * 6, 22.6, 3.5, .2, wallM, true); B(LX + 13.2, 1.75, LZ + s * 6, 17.6, 3.5, .2, wallM, true); }   // a doorway each side, to the wings (dream-depths-mall.js)
+  const mall = mountDepthsMall({ scene, world, LX, LZ }); B(LX - 22, 1.75, LZ, .2, 3.5, 12, wallM, true); B(LX + 22, 1.75, LZ, .2, 3.5, 12, wallM, true);
   const grille = tex(64, 64, g => { g.clearRect(0, 0, 64, 64); g.strokeStyle = '#b9bec6'; g.lineWidth = 2; for (let y = 4; y < 64; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke(); } for (let x = 4; x < 64; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); } }, 5, 4);
   const grilleM = new T.MeshBasicMaterial({ map: grille, transparent: true, side: T.DoubleSide }), goods = ['#e0457f', '#3fc7c0', '#f3c56b', '#8a5fd0', '#ff8a5c', '#7fd66f'].map(c => mat(c, { roughness: .5 })), signCol = ['#ff5fa2', '#3fe0d0', '#ffd24a', '#b48cff', '#ff8a5c', '#7fd6ff'];
   DEPTHS_COPY.signs.forEach((name, i) => { const side = i % 2 ? 1 : -1, x = LX - 14 + Math.floor(i / 2) * 11, z = LZ + side * 5.85;
@@ -85,7 +87,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   const flashEl = document.createElement('div'); flashEl.style.cssText = 'position:fixed;inset:0;z-index:8;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s'; document.body.append(flashEl);
   const flash = (col = '#fff') => { flashEl.style.background = col; flashEl.style.transition = 'none'; flashEl.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { flashEl.style.transition = 'opacity 1.1s'; flashEl.style.opacity = 0; })); };
   const go = (x, z, yaw) => { player.pos.set(x, EYE, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = 0; };
-  const where = () => Math.abs(player.pos.x - CAB[0]) < 1.6 && Math.abs(player.pos.z - CAB[1]) < 1.6 ? 'cab' : Math.abs(player.pos.x - LX) < 22.5 && Math.abs(player.pos.z - LZ) < 6.5 ? 'lower' : Math.abs(player.pos.x - TOP[0]) < 4.5 && Math.abs(player.pos.z - TOP[1]) < 3.5 ? 'top' : '';
+  const where = () => Math.abs(player.pos.x - CAB[0]) < 1.6 && Math.abs(player.pos.z - CAB[1]) < 1.6 ? 'cab' : (Math.abs(player.pos.x - LX) < 22.5 && Math.abs(player.pos.z - LZ) < 6.5) || inWings(player.pos.x - LX, player.pos.z - LZ) ? 'lower' : Math.abs(player.pos.x - TOP[0]) < 4.5 && Math.abs(player.pos.z - TOP[1]) < 3.5 ? 'top' : '';
 
   // ---- sound (layers and rules by Astra, 2 Dec 2026): quiet enough that you wonder whether you are hearing anything.
   // Electrical hum 60 + 120 Hz · ventilation, filtered noise 180–650 Hz · forgotten mall music 220 / 277 / 330 / 415 Hz ·
@@ -155,7 +157,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
 
   return { storySpot, setMusicActive, state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, get ended() { return st.ended; }, get next() { return st.next; }, get ringing() { return ringing(); }, get handsetTilt() { return handset.rotation.z; }, get heard() { return rings > 0 && ringing(); }, get doorShown() { return homeDoor.visible; }, get falling() { return falling; }, get riding() { return riding; }, get still() { return stillT; }, where, descend, get sound() { return A && { floor: A.floor.gain.value, cab: A.cab.gain.value, esc: A.esc.gain.value, note: noteI, held: heldAt, falling }; },
     update(dt, time, quiet) { const w = where(), limbo = morning.phase === 'limbo';
-      cabLight.visible = w === 'cab'; cabLight.intensity = falling ? 6 * Math.max(.15, 1 - falling / 3) : 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14;
+      cabLight.visible = w === 'cab'; cabLight.intensity = falling ? 6 * Math.max(.15, 1 - falling / 3) : 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14; mall.update(w === 'lower', time, quiet);
       { const z = document.getElementById('zone'); if (z && w) { z.textContent = w === 'cab' ? 'ELEVATOR' : w === 'lower' ? 'LOWER LEVEL · NOT LISTED' : 'EXIT'; z.dataset.over = '1'; } else if (z && z.dataset.over === '1' && lastW) z.dataset.over = '0'; lastW = w; }
       homeDoor.visible = limbo && (st.arrived || (bloom?.healed ?? 0) >= 1);
       if (w === 'lower' && ringing() && !riding) ring(dt);

@@ -21,6 +21,7 @@ Every place in the web game, in the order you meet them, then the ones off the p
 
 ## Off the path
 
+- **The lower floor's wings** (`dream-depths-mall.js`). South of the concourse a food court, north an arcade and a department store front; no tasks, placeholder names (STATUS, 18 Dec). **KT decided** Chapter I needs more mall; the layout is **Claude's choice** (decisions, 18 Dec).
 - **The Atrium fountain** (`dream-fountain.js`). KT's avatar, head bowed, in plaster like her "Never Alone Again / Tender Forever" relief, crying into a round basin by the north-east bench; the basin carries the relief's two lines (STATUS, 17 Dec). **KT decided** the fountain is her avatar crying; where it stands and the pose are **Claude's choice** (decisions, 15 Dec).
 - **Mall atrium and wings**, including the Night Gallery, Sunset Terminal and Dream Lobby (Roblox; CONTEXT). Live wind blows in the web atrium (STATUS).
 - **Toilet World**, and **Mall World Premium™**, a privacy-draining "free trial" wing you walk into through a neon frame (STATUS, Premium handoff). See [villains](villains.md).

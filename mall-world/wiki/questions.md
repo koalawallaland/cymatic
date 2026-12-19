@@ -66,3 +66,4 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 
 - **Does feeding people change anything outside the condo?** Right now it doesn't: no teeth, no healed ground. It could light the Tooth Jar's clinic or bring neighbors into the lobby. For KT. (STATUS, 18 Dec)
 - **Should Limbo's light be weaker?** The earlier garden gave no sun there at all (decisions, 18 Dec).
+- Lower-floor wings (18 Dec): the stall and shop names are placeholders; does anything there matter to the story? For Astra and KT. (STATUS, 18 Dec)
