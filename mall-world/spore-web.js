@@ -13,6 +13,7 @@ export const PLACES = [
   { id: 'relay', label: 'Moon Block Relay', group: 'Chapter I scenes', kind: 'page', url: 'moon-relay.html', x: 710, y: 195 },
   { id: 'lantern', label: 'Lantern Lane', group: 'Chapter I scenes', kind: 'page', url: 'lantern-lane-preview.html', x: 215, y: 655 },
   { id: 'bentov', label: 'The Pendulum Room', group: 'Chapter I scenes', kind: 'page', url: 'bentov-room.html', x: 835, y: 120 },
+  { id: 'edelweiss', label: 'The Council Room', group: 'Chapter I scenes', kind: 'page', url: 'edelweiss.html', x: 945, y: 62 },
   { id: 'condo', label: 'My place', group: 'Home', kind: 'world', x: 165, y: 545 },
   { id: 'workshop', label: 'Séance workshop', group: 'Home', kind: 'world', x: 55, y: 620 },
   { id: 'atrium', label: 'The Atrium', group: 'The mall', kind: 'world', x: 520, y: 205 },
@@ -42,7 +43,7 @@ export const PLACES = [
 // A tree, rooted at the trail, so there is always one way through.
 export const ROOTS = [['trail', 'tokyo'], ['trail', 'angel'], ['trail', 'night'], ['trail', 'missionbeach'], ['night', 'condo'], ['condo', 'workshop'], ['condo', 'lantern'],
   ['condo', 'standard'], ['standard', 'ahwahnee'], ['tokyo', 'atrium'], ['tokyo', 'jiufen'], ['jiufen', 'shrine'], ['atrium', 'hotel'], ['atrium', 'toilets'], ['hotel', 'plaza'],
-  ['toilets', 'pools'], ['angel', 'relay'], ['relay', 'bentov'], ['angel', 'airport'], ['airport', 'aircraft'], ['missionbeach', 'missionmarket'], ['missionmarket', 'belmont'], ['missionbeach', 'catalinabay'],
+  ['toilets', 'pools'], ['angel', 'relay'], ['relay', 'bentov'], ['bentov', 'edelweiss'],['angel', 'airport'], ['airport', 'aircraft'], ['missionbeach', 'missionmarket'], ['missionmarket', 'belmont'], ['missionbeach', 'catalinabay'],
   ['catalinabay', 'catalina'], ['missionbeach', 'delgrounds'], ['delgrounds', 'victorian'], ['victorian', 'cabanas'], ['delgrounds', 'views'], ['views', 'village'], ['delgrounds', 'shore']];
 export const byId = Object.fromEntries(PLACES.map(p => [p.id, p]));
 

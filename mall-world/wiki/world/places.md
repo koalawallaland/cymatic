@@ -34,6 +34,7 @@ Every place in the web game, in the order you meet them, then the ones off the p
 - **Poolrooms flowers.** Floating flowers to scoop, float or set down, and a stir that turns a basin into a whirlpool. Reference: the flower-pool post, made backrooms-esque (KT decided, 6 Dec; STATUS, 6 Dec).
 
 - **The Pendulum Room** (`bentov-room.html`). A jade-tiled laboratory behind the Moon Block Relay, on its own page. Three pendulum locks: match the others to the gold one, then hold the lever. The third is under a W4TCHERS camera, the Eye, that punishes movement. Opening all three restores the power and five cases, each leading to a real instrument in the Bentov Resonance Laboratory (STATUS, 17 Dec). **KT decided** the lab should be reachable in Mall World (decisions, 17 Dec); the place and the puzzle are **Claude's choice**.
+- **The Council Room** (`edelweiss.html`). A round room of rainbow arches behind the Pendulum Room, where the Edelweiss circle sat. Its door is in the Pendulum Room and it is the 32nd place on the mushroom map (progress, 18 Dec). **KT decided** the circle's room is the round rainbow pavilion from her reference (decisions, 18 Dec); that it is an optional side room is **Claude's choice**. See [The Council Room](../systems/council-room.md).
 
 ## Requested, not placed
 

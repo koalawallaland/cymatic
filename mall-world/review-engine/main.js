@@ -46,7 +46,7 @@ Object.assign(destinations,coastDestinations);
 import {mountWilshireFlight} from './wilshire-flight.js?v=follow1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
-import {mountSpores} from './dream-spores.js?v=web3';
+import {mountSpores} from './dream-spores.js?v=cr1';
 import {mountReaperAlly} from './dream-reaper-ally.js?v=2';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=1';
