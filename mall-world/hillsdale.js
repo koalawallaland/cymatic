@@ -1,7 +1,7 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=2';
-import { mountHud } from './mw-hud.js?v=1';
+import { mountHud } from './mw-hud.js?v=2';
 let mwHud;
 import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=3';
 import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=4';
@@ -109,7 +109,7 @@ async function boot() {
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   updateDockNumbers(); setStair(); hud(true);
   $('attr').textContent = `Map: ${ATTRIBUTION}. Aerial: USGS. ${PROP_CREDIT}. Target sheet: CIA ${G.DOC.id}.`;
-  mwHud = mountHud({ here: 'the Receiving Level', hidden: true, onOpen: () => { paused = true; }, onClose: () => { if ($('feedback').hidden && $('menu').hidden) paused = false; } });
+  mwHud = mountHud({ here: 'the Receiving Level', hidden: true, avoid: ['.top'], onOpen: () => { paused = true; }, onClose: () => { if ($('feedback').hidden && $('menu').hidden) paused = false; } });
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__hd = { state: () => st, me, carS, W, G, warp, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, look: (yaw, pitch) => { me.yaw = yaw; me.pitch = pitch; }, use, toggleCar, render,
     place: (lx, lz) => { const [x, z] = toWorld(lx, lz); Object.assign(me, { x, z, y: floorAt(lz), level: lz < 0 ? 'surface' : 'under', inCar: false }); },

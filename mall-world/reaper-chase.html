@@ -224,8 +224,11 @@ import * as T from 'three';
 import {resetDrive, pace, steer, startTraffic, advanceDriver, bankPass} from './night-run-drive.js?v=rain1';
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=3';
 import { makeReaperAngel } from './reaper-angel.js?v=1';
-import { mountHud } from './mw-hud.js?v=1'; // shared Seen meter (Claude, issue #5)
-const mwHud = mountHud({ here: 'the Night Run', top: matchMedia('(max-width:560px)').matches ? 'calc(176px + env(safe-area-inset-top))' : '' });
+import { mountHud } from './mw-hud.js?v=2'; // shared Seen meter (Claude, issue #5)
+let mwPaused = false; // the progress panel holds the chase still while it's open, without the Paused card
+const mwHud = mountHud({ here: 'the Night Run', hidden: true, avoid: ['.row1', '#obj'],
+  onOpen: () => { if (S.mode === 'play' && !S.paused) { mwPaused = true; S.paused = true; releaseControls(); A.ctx?.suspend(); } },
+  onClose: () => { if (mwPaused) { mwPaused = false; S.paused = false; A.ctx?.resume(); } } });
 const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search),TEST=Q.has('test')||Q.has('film'),FILM=Q.has('film');let G=0,filmDt=1/30;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -683,7 +686,7 @@ let drag=null;
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.card'))return;audio();drag={id:e.pointerId,x:e.clientX,tx:S.tx};try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;S.tx=clamp(drag.tx+(e.clientX-drag.x)/stage.clientWidth*17,-XMAX,XMAX)});
 const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
-$('#go').onclick=()=>{audio();M.on=true;$('#intro').hidden=true;if(Q.has('noopen'))startAct(1),showHint();else playCine(CINE.open())};
+$('#go').onclick=()=>{audio();M.on=true;$('#intro').hidden=true;mwHud.show();if(Q.has('noopen'))startAct(1),showHint();else playCine(CINE.open())};
 function togglePause(force){const p=force??!S.paused;if(p===S.paused)return;S.paused=p;releaseControls();if(A.ctx){p?A.ctx.suspend():A.ctx.resume()}
   if(p){end('Paused','Engine idling','The Reaper waits too. It is very patient.',[['Keep driving','main',()=>{closeCard();togglePause(false)}],[`Restart this act`,'',()=>{closeCard();S.paused=false;A.ctx&&A.ctx.resume();startAct(S.act)}],['Leave','', './']]);
     const link=$('#intro a[target="_blank"]').cloneNode(true);link.className='btn link';$('#endRow').append(link);

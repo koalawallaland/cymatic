@@ -2,7 +2,7 @@
 // wall. Rooms are built 32 m at a time around you from a seed (backrooms-rules.js) and dropped behind you.
 import * as B from './backrooms-rules.js?v=2';
 import * as W from './mw-state.js?v=1';
-import { mountHud } from './mw-hud.js?v=1';
+import { mountHud } from './mw-hud.js?v=2';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -205,7 +205,7 @@ async function boot() {
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   $('fromName').textContent = from ? `You pushed through a wall in ${D.NAMES[from]}.` : 'You pushed through a wall.';
   $('wake').href = $('wakeUp').href = from ? D.urlFor(from) : 'index.html'; $('levelName').textContent = B.LEVELS[level].name; $('levelNote').textContent = B.LEVELS[level].note;
-  mwHud = mountHud({ here: 'the Backrooms', hidden: true, onOpen: () => { paused = true; }, onClose: () => { if (![...document.querySelectorAll('.card')].some(c => !c.hidden)) { paused = false; lock(); } } });
+  mwHud = mountHud({ here: 'the Backrooms', hidden: true, avoid: ['.top'], onOpen: () => { paused = true; }, onClose: () => { if (![...document.querySelectorAll('.card')].some(c => !c.hidden)) { paused = false; lock(); } } });
   $('loading').hidden = true; card('title');
   if (debug) window.__br = { me, watcher, st: () => st, B, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => { me.x = x; me.z = z; updateChunks(); }, near, use, keys, setLevel, chunks: () => chunks.size, look: (y, p = 0) => { me.yaw = y; me.pitch = p; } };
   let last = performance.now();

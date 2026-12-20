@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-20 · The Seen eye, toasts and panel are English only, so Hillsdale's Traditional Chinese mode shows them in English. The chase HUD's violet pills and the shared eye still use different palettes (Astra's call which one wins). (Claude)
 - 2026-12-20 · #82 resolved: KT chose a page visitors can see. Project 3i-ATLAS now has a Reading room tab on the story map (#387), marked as a story from outside the game.
 - 2026-12-20 · #82 (Project 3i-ATLAS reading-room entry) is held: mall-world/archive.html hides everything but the séance, so the panel is invisible there, and the story's original source is unknown. Waiting on KT: where it should live, or park it until a source turns up.
 - 2026-12-19 · Shared state: the main game (`index.html` and the review engine) doesn't show the eye or move Seen yet, and neither do Lantern Lane, the Mushroom Trail or the Angel Machine. Seen's numbers are first guesses, untested on a real player.
