@@ -38,3 +38,6 @@
 @media(prefers-reduced-motion:reduce){#meter *{transition:none!important}}
 #arrival .spore-open{background:transparent;color:#fff;border:1px solid #8dffd0}#arrival:has(#spore-play) [data-again]{display:none}
 #arrival{max-height:calc(100% - 100px);overflow-y:auto;overscroll-behavior:contain}
+
+.in-mall .identity{display:none}.in-mall header{justify-content:flex-end}
+.in-mall #arrival .next{border:0;font:inherit;font-weight:700;cursor:pointer}
