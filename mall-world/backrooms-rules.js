@@ -72,8 +72,8 @@ export function receiptText(seed, id) {
 
 // The Watcher: something tall at the end of a corridor. It passes through walls. It closes in slowly while you watch
 // it, and fast while you don't; standing near a working light keeps it further off. It reaches you at 1.4 m.
-export function watcherStep(w, me, dt, { looking, lit, level }) {
-  if (!w.on) { w.t += dt; if (w.t > (level === 2 ? 25 : 45)) { w.on = true; const a = w.spawnAngle ?? me.yaw + Math.PI; w.x = me.x + Math.sin(a) * 34; w.z = me.z + Math.cos(a) * 34; } return { d: Infinity, caught: false }; }
+export function watcherStep(w, me, dt, { looking, lit, level, delay }) {
+  if (!w.on) { w.t += dt; if (w.t > (delay ?? (level === 2 ? 25 : 45))) { w.on = true; const a = w.spawnAngle ?? me.yaw + Math.PI; w.x = me.x + Math.sin(a) * 34; w.z = me.z + Math.cos(a) * 34; } return { d: Infinity, caught: false }; }
   const dx = me.x - w.x, dz = me.z - w.z, d = Math.hypot(dx, dz) || 1e-6;
   let v = looking ? .45 : 2.6; if (lit) v *= .55; v *= 1 + level * .2;
   if (d > 60) { w.x = me.x - dx / d * 40; w.z = me.z - dz / d * 40; }        // never drifts too far behind

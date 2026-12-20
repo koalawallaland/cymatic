@@ -224,6 +224,8 @@ import * as T from 'three';
 import {resetDrive, pace, steer, startTraffic, advanceDriver, bankPass} from './night-run-drive.js?v=rain1';
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=3';
 import { makeReaperAngel } from './reaper-angel.js?v=1';
+import { mountHud } from './mw-hud.js?v=1'; // shared Seen meter (Claude, issue #5)
+const mwHud = mountHud({ here: 'the Night Run', top: matchMedia('(max-width:560px)').matches ? 'calc(176px + env(safe-area-inset-top))' : '' });
 const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search),TEST=Q.has('test')||Q.has('film'),FILM=Q.has('film');let G=0,filmDt=1/30;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -551,7 +553,7 @@ function hud(){let K,H,P,E='',bar;
   const key=K+H+P+E+bar.toFixed(2);if(key===lastHud)return;lastHud=key;
   $('#objK').textContent=K;$('#objH').textContent=H;$('#objP').textContent=P;$('#objE').textContent=E;$('#objE').classList.toggle('hot',S.act===1&&S.eta<20);$('#objBar').style.width=(clamp(bar,0,1)*100).toFixed(1)+'%'}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-function hurt(why){if(S.invuln>0||S.god)return;S.hearts--;S.runDents++;S.clean=0;S.invuln=1.4;S.shake=1;stage.classList.remove('hit');void stage.offsetWidth;if(!RM)stage.classList.add('hit');buzz(80);hearts();
+function hurt(why){if(S.invuln>0||S.god)return;S.hearts--;mwHud.bump('hurtInChase',why||'hit in the chase');S.runDents++;S.clean=0;S.invuln=1.4;S.shake=1;stage.classList.remove('hit');void stage.offsetWidth;if(!RM)stage.classList.add('hit');buzz(80);hearts();
   if(S.hearts<=0){lose(why);return}say(why,`${S.hearts} heart${S.hearts>1?'s':''} left`,1500)}
 function flashWhite(v=.8,dur=500){if(RM)return;const f=$('#flashW');f.style.transition='none';f.style.opacity=v;requestAnimationFrame(()=>{f.style.transition=`opacity ${dur}ms ease-out`;f.style.opacity=0})}
 
@@ -641,7 +643,7 @@ function canRepel(r){
 function fire(){if(S.mode!=='play'||S.paused)return;audio();
   if(S.act===4||S.pendingBlackout>0||(S.act===2&&!canRepel(S.reaper)))return;if(S.charge<1){if(S.act!==2)say('Charging','',600);return}
   S.charge=0;S.beamFlash=1;SFX.flash();
-  if(S.act===1){const c=lockTarget();if(c){killCam(c);S.cams++;say(S.cams>=CAMS_NEED?'Last camera down':'LOCK camera down',S.cams>=CAMS_NEED?'':`${CAMS_NEED-S.cams} to go`,1200);if(S.cams>=CAMS_NEED)S.pendingBlackout=.9}}
+  if(S.act===1){const c=lockTarget();if(c){killCam(c);S.cams++;mwHud.bump('camBlind','blinded a LOCK camera');say(S.cams>=CAMS_NEED?'Last camera down':'LOCK camera down',S.cams>=CAMS_NEED?'':`${CAMS_NEED-S.cams} to go`,1200);if(S.cams>=CAMS_NEED)S.pendingBlackout=.9}}
   else if(S.act===2){const R=S.reaper;if(canRepel(R)){SFX.hitR();mothBurst(R.x,R.y,R.z,50,6);S.atk=null;ZONES.forEach(z=>{z.m.visible=false;z.arc.visible=false});Object.assign(R,{mode:'retreat',t:0,fx:R.x,fy:R.y,fz:R.z});S.gap=.75;say('Blinded it','Now run',1200)}}
   else if(S.act===3){const R=S.reaper;if(R.mode==='front'&&Math.abs(R.x-S.x)<1.9){S.hits++;SFX.hitR();buzz(40);mothBurst(R.x,R.y,R.z,120,9);sparkBurst(R.x,R.y,R.z,40,8,[3,2.4,1.6]);Object.assign(R,{mode:'shattered',t:0});reaper.visible=false;S.atk=null;ZONES.forEach(z=>{z.m.visible=false;z.arc.visible=false});
       if(S.hits>=REAPER_HITS){say('It let you go','The W4TCHERS are pulling it back. Keep driving.',2400);S.envSwitch={at:S.dist+250,env:'lot',cine:'lot'};R.mode='away'}else say(S.hits===1?'It flickered':S.hits===2?'Something in there remembers':'One more',`${S.hits} / ${REAPER_HITS}`,1400)}
@@ -691,7 +693,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.mode===
 
 /* ---------- win ---------- */
 function win(){S.mode='won';S.won=true;M.on=false;
-  try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';pr.reaperFreed=true;pr.reaperAlly=true;localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
+  try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';mwHud.bump('chaseCleared','cleared the Night Run');mwHud.flag('reaperAlly');pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';pr.reaperFreed=true;pr.reaperAlly=true;localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
   const trail = chapterHandoff('drive', 'trail', 'unreal/mushroom-trail/'),next=['Follow the glow into Mushroom Trail','main',trail];
   const car=(S.runDents===0?'Not a scratch on the car.':S.runDents===1?'One dent the neighbour will notice.':'The neighbour is going to have questions.')+
     ' · Clean passes '+S.runPasses+' · Near misses '+S.runClose;
