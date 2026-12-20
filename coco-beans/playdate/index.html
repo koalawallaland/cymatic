@@ -49,6 +49,7 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 #btns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
 #btns button{min-height:58px;min-width:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 12px #0003;color:var(--ink)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+#wake{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5}
 #err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:18px 22px;border-radius:22px;max-width:86%;text-align:center;font-size:18px;box-shadow:0 8px 24px #0003;display:none}
 dialog{border:0;border-radius:24px;padding:22px;font-family:inherit;color:var(--ink);text-align:center}
 dialog::backdrop{background:#3a1f4d88}
@@ -80,6 +81,7 @@ dialog::backdrop{background:#3a1f4d88}
  <div id="btns"><button id="mus" aria-label="Change the music">🎵</button><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
  <div id="flash"></div>
  <div id="err"></div>
+ <button id="wake" class="big" hidden>📷 Tap to wake the camera</button>
 </section>
 
 <dialog id="dlgGate"><h2 style="margin:0 0 6px">Grown-up check</h2><p id="gateQ" style="font-size:20px;margin:0"></p><div id="gateAns"></div><div class="keys" id="keys"></div>
@@ -330,7 +332,7 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ac
 /* ---------- start / stop ---------- */
 let running=false,stream=null,last=0,lostT=0;
 function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
- aimCamera();cam.updateMatrixWorld();
+ aimCamera();cam.updateMatrixWorld();watchCamera();
  if(src.tagName==='VIDEO'&&src.readyState>=2||src.tagName==='IMG')detect(now);
  found=found.filter(o=>now-o.seen<1500||!onScreen(o.p)&&now-o.seen<60000);manual=manual.filter(m=>now-m.at<120000);
  for(const c of cats)update(c,dt);drawMarks();
@@ -339,28 +341,61 @@ function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/10
  if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').textContent=targets().length?'Tap a baby to pick it up… if you dare 😼':'Tap your Beanies so the cats can find them 🧸'}
  renderer.render(scene,cam);requestAnimationFrame(loop)}
 function fail(msg){const e=$('#err');e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',7000)}
+
+/* ---------- keeping the camera picture alive ----------
+   iPads sometimes give a black picture: from the Home Screen icon, after switching apps or a call,
+   or when sound starts. The page checks the picture keeps moving; if it stops, it tries again, pauses
+   the music, and then offers a big "wake the camera" button (a tap lets the iPad restart it). */
+let camStall=0,lastCT=-1,camTries=0,musicHeld=false;
+async function openCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;src.srcObject=null;
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+ src.muted=true;src.setAttribute('playsinline','');src.srcObject=stream;
+ const tr=stream.getVideoTracks()[0];if(tr){tr.onunmute=()=>src.play().catch(()=>{});tr.onended=()=>{camStall=9}}
+ await Promise.race([src.play().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);camStall=0;lastCT=-1;$('#wake').hidden=true;watchFrames();
+ src.addEventListener('loadedmetadata',resize,{once:true})}
+// counts real new pictures (a stalled camera can still look like it's playing) and spots an all-black picture
+let frames=0,seenFrames=-1,rvfc=false,darkT=0,lumaT=0;const lumaC=document.createElement('canvas');lumaC.width=lumaC.height=8;const lumaG=lumaC.getContext('2d',{willReadFrequently:true});
+function watchFrames(){if(rvfc||!('requestVideoFrameCallback' in HTMLVideoElement.prototype))return;rvfc=true;const tick=()=>{frames++;if(src.tagName==='VIDEO')src.requestVideoFrameCallback(tick)};src.requestVideoFrameCallback(tick)}
+function looksBlack(){try{lumaG.drawImage(src,0,0,8,8);const d=lumaG.getImageData(0,0,8,8).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];return t/(64*3)<4}catch(e){return false}}
+let lastWatch=0;
+function watchCamera(){const now=performance.now(),dt=lastWatch?Math.min(1,(now-lastWatch)/1000):0;lastWatch=now;if(src.tagName!=='VIDEO'||!stream||!$('#wake').hidden)return;
+ const tr=stream.getVideoTracks()[0],live=tr&&tr.readyState==='live'&&!tr.muted;
+ if((lumaT+=dt)>1){lumaT=0;darkT=src.readyState>=2&&looksBlack()?darkT+1:0}
+ const fresh=rvfc?frames!==seenFrames:src.currentTime!==lastCT;
+ if(live&&src.readyState>=2&&fresh&&darkT<3){seenFrames=frames;lastCT=src.currentTime;camStall=0;return}
+ seenFrames=frames;lastCT=src.currentTime;
+ camStall+=dt;
+ if(camStall>1.2&&camStall-dt<=1.2)src.play().catch(()=>{});
+ if(camStall>2.5&&!musicHeld&&drone){musicHeld=true;stopMusic();if(musicBus&&AC)musicBus.gain.setTargetAtTime(0,AC.currentTime,.2);hint('Music paused so the camera keeps working. Tap 🎵 to bring it back',6)}
+ if(camStall>3.5&&camTries<1){camTries++;camStall=1.3;openCamera().catch(()=>{})}
+ else if(camStall>5)$('#wake').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running&&src.tagName==='VIDEO'){camTries=0;camStall=0;
+ const tr=stream&&stream.getVideoTracks()[0];if(!tr||tr.readyState!=='live')openCamera().catch(()=>{$('#wake').hidden=false});else src.play().catch(()=>{})}});
 $('#go').onclick=async()=>{ac();
  const ask=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission?DeviceOrientationEvent.requestPermission().catch(()=>'denied'):null;
  $('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();
  const img=Q.get('img');
  if(img){const i=new Image();i.crossOrigin='anonymous';i.id='src';i.src=img;await i.decode().catch(()=>{});src.replaceWith(i);src=i}
- else{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});src.srcObject=stream;await src.play().catch(()=>{})}
+ else{try{camTries=0;musicHeld=false;await openCamera()}
   catch(e){fail('The camera didn\'t open. A grown-up can allow the camera for this site in Settings. You can still play: tap the floor to make a pretend Beanie.')}}
  if(ask&&await ask!=='granted')hint('Tip: allow "motion" so the cats stay on the floor when you move the iPad',6);else hint('Point at your Beanies on the floor 🧸',4);
- resize();if(src.tagName==='VIDEO')src.addEventListener('loadedmetadata',resize,{once:true});
+ resize();
  await new Promise(r=>setTimeout(r,ori?150:400));for(let i=0;i<10;i++)aimCamera();cam.updateMatrixWorld();
  home=toFloor(W/2,H*.5)||camFloor().pos.addScaledVector(camFloor().fwd,1.2);
  const tpls={};await Promise.all([...chosen].map(async id=>tpls[id]=await template(id).catch(()=>null)));
  for(const def of CATS){if(!chosen.has(def.id)||!tpls[def.id])continue;const m=makeCat(def,tpls[def.id],false);if($('#babies').checked)makeCat(def,tpls[def.id],true,m)}
- running=true;last=0;requestAnimationFrame(loop);startDetector();startMusic()};
-function stop(){running=false;stopMusic();stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
+ running=true;last=0;requestAnimationFrame(loop);startDetector();
+ const t0=performance.now();while(src.tagName==='VIDEO'&&stream&&!(src.readyState>=2&&src.currentTime>0)&&performance.now()-t0<4000)await new Promise(r=>setTimeout(r,150));
+ if(running&&!musicHeld)startMusic()};
+function stop(){running=false;stopMusic();$('#wake').hidden=true;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false}
 $('#stop').onclick=stop;
+$('#wake').onclick=async()=>{$('#wake').hidden=true;camTries=0;try{await openCamera();hint(musicHeld?'Camera\'s back! Music is off so the camera keeps working. Tap 🎵 to try it again':'Camera\'s back! 🐾',5)}catch(e){$('#wake').hidden=false;fail('The camera still won\'t start. Close this page and open it again, from Safari (not the Home Screen icon).')}};
 for(const b of document.querySelectorAll('#musicPick button'))b.onclick=()=>{musicMode=b.dataset.m;for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x===b)};
 $('#fxOn').onchange=e=>{fxOn=e.target.checked;if(fxBus)fxBus.gain.value=fxOn?1:0};
-$('#mus').onclick=()=>{const order=['calm','focus','off'];musicMode=order[(order.indexOf(musicMode)+1)%3];startMusic();if(musicMode==='off'&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.4);hint(MUSIC[musicMode].label,2.5);
+$('#mus').onclick=()=>{musicHeld=false;const order=['calm','focus','off'];musicMode=order[(order.indexOf(musicMode)+1)%3];startMusic();if(musicMode==='off'&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.4);hint(MUSIC[musicMode].label,2.5);
  for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x.dataset.m===musicMode)};
-window.__playdate={sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
+window.__playdate={cam2:{stall:()=>camStall,wakeShown:()=>!$('#wake').hidden,music:()=>!!drone,held:()=>musicHeld},sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
 
 /* ---------- photo, saved after a grown-up check ---------- */
 $('#snap').onclick=()=>{const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});
