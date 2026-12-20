@@ -2,6 +2,7 @@ import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './fac
 import {createTracker} from './face-engine.js?v=live4';
 import {createPace} from './pace.js?v=pace1';
 import {createIdleSong} from './idle-song.js?v=song2';
+import {moodFromText,reactionTo,IDLE_FACES,FACE_BUTTONS} from './moods.js?v=moods1';
 // Private visit totals. Loaded on the side, so the page works the same if it can't.
 const visits=import('./visits.js?v=visits1').catch(()=>null),count=e=>visits.then(v=>v?.countVisit(e));visits.then(v=>v?.countOpen());
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
@@ -74,7 +75,7 @@ function rigFailure(e){renderReady=false;$('fallback').hidden=false;$('fallbackT
 async function openRig(kind){
   const token=++rigToken;setStatus('rigStatus','Loading '+kind.toUpperCase()+'…');$('retryRig').hidden=true;try{
     const {createKTRig,createKoalaRig}=await prepareRenderer();if(token!==rigToken)return;
-    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (5 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt15');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
+    let next;if(kind==='kt3d'){setStatus('rigStatus','Loading KT 3D model (5 MB)…');const {loadKTModel}=await import('./kt-model.js?v=kt16');next=await loadKTModel();if(token!==rigToken){disposeRig(next);return}}
     else next=kind==='kt'?createKTRig():createKoalaRig();next.root.updateMatrixWorld(true);
     disposeRig(rig);rig=next;rigKind=kind;scene.add(rig.root);resize();rig.update(pose);renderer.render(scene,camera);renderCount=0;applied=0;
     renderReady=true;$('avatarCanvas').style.visibility='visible';$('fallback').hidden=true;
@@ -94,7 +95,7 @@ $('zoom').oninput=()=>{zoom=+$('zoom').value/100;$('zoomVal').textContent=$('zoo
 let look={x:0,y:0,at:0};
 stage.addEventListener('pointermove',e=>{const b=stage.getBoundingClientRect();look={x:clamp((e.clientX-b.left)/b.width*2-1,-1,1),y:clamp((e.clientY-b.top)/b.height*2-1,-1,1),at:performance.now()}});
 stage.addEventListener('pointerleave',()=>{look.at=0});
-function doReact(name){if(!rig?.react||!renderReady)return;const done=rig.react(name);setStatus('rigStatus','KT · '+({wave:'waves hi',hop:rig.desk?'cheers':'hops',twirl:rig.desk?'spins her chair':'twirls',walk:'gets up for a walk',run:'gets up for a run'}[done]||done)+' ♡')}
+function doReact(name){if(!rig?.react||!renderReady)return;const done=rig.react(name);faceOn({wave:'hi_chat',hop:'victory',twirl:'laugh',walk:'happy',run:'victory'}[done],2.4);setStatus('rigStatus','KT · '+({wave:'waves hi',hop:rig.desk?'cheers':'hops',twirl:rig.desk?'spins her chair':'twirls',walk:'gets up for a walk',run:'gets up for a run'}[done]||done)+' ♡')}
 stage.addEventListener('click',e=>{if(watching||e.target.closest('button'))return;doReact()});
 $('reactions').querySelectorAll('button').forEach(b=>b.onclick=()=>doReact(b.dataset.react));
 function rehearsalPose(t){const p=neutralPose(),w=Math.sin(t/700);
@@ -257,7 +258,8 @@ function tick(t){
   if(!capturing&&!loading)target=rehearsalPose(t);
   if(watching&&!capturing&&!loading)target=watchPose(t);
   if(voice){const v=voice.level();if(v>target.jaw)target.jaw=v}
-  hum.tick();if(hum.singing)Object.assign(target,humPose(t,target));else if(performance.now()<caughtUntil)for(const k in MOODS.shy)target[k]+=MOODS.shy[k];
+  hum.tick();if(hum.singing)Object.assign(target,humPose(t,target));else if(performance.now()<caughtUntil&&!rig?.face)for(const k in MOODS.shy)target[k]+=MOODS.shy[k];
+  idleFace(t,talking);
   filterPose(pose,target,dt,+$('smooth').value/100);
   // Beside a game she needs only half the frames: the game gets the rest of the phone.
   skip=!skip;const draw=onScreen&&!((pace.half||watching)&&skip);if(onScreen&&renderReady&&!talking)watchSpeed(dt);
@@ -285,7 +287,7 @@ function humPose(t,now){
   const s=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1,sway=Math.sin(t/1150),lift=hum.level(),shut=Math.sin(t/1700)>-.72?.96:0;
   return {jaw:lift,roll:now.roll+sway*.085*s,yaw:now.yaw+Math.sin(t/2300)*.07*s,pitch:now.pitch+.03+lift*.07,leanX:now.leanX+sway*.22*s,blinkL:shut,blinkR:shut,brow:.3,browL:.3,browR:.3,smile:.25,mouthL:.25,mouthR:.25};
 }
-const humBack=e=>{hum.touch();if(hum.singing&&!e.target.closest?.('#hum')){hum.hush();caughtUntil=performance.now()+1600}};
+const humBack=e=>{hum.touch();if(hum.singing&&!e.target.closest?.('#hum')){hum.hush();caughtUntil=performance.now()+1600;faceOn('fluster',1.8)}};
 for(const e of ['pointerdown','keydown'])addEventListener(e,humBack,{capture:true});
 for(const e of ['pointerup','click','keydown'])addEventListener(e,v=>{if(v.isTrusted)hum.unlock()},{capture:true});   // the page taps its own Wave button as a hello; that isn't a visitor
 for(const e of ['pointermove','wheel','scroll'])addEventListener(e,()=>hum.touch(),{capture:true,passive:true});
@@ -335,7 +337,7 @@ async function getOracle(){if(!oracle){const {createOracle}=await import('./orac
 $('pullTarot').onclick=async()=>(await getOracle()).tarot();
 $('castIching').onclick=async()=>(await getOracle()).iching();
 function showDraws(d){getOracle().then(o=>o.setKTDraw(d));const el=$('talkDraws');el.hidden=false;el.textContent='KT\'s draw for you · Tarot: '+d.tarot.join(' / ')+' · I Ching: '+d.iching+' · Ask her for a reading, a science lesson or the news, or tap Pull tarot / Cast I Ching to see it.'}
-$('typeForm').onsubmit=e=>{e.preventDefault();const t=$('typeText').value.trim();if(t&&talk?.say(t)){$('typeText').value='';captionEl.dataset.live='';showCaption('You: '+t+'  ')}};
+$('typeForm').onsubmit=e=>{e.preventDefault();const t=$('typeText').value.trim();if(t&&talk?.say(t)){const r=reactionTo(t);faceOn(r.name,r.secs,r.strength);$('typeText').value='';captionEl.dataset.live='';showCaption('You: '+t+'  ')}};
 function talkUI(s,m){
   watchButtons(s==='live'||s==='connecting');
   const on=s==='live'||s==='connecting';$('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;
@@ -358,7 +360,7 @@ $('talkConsent').onchange=talkReady;
 $('talkStart').onclick=async()=>{
   if(watching||!$('talkConsent').checked)return;
   try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice3')]);
-    voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:showCaption,onDraws:showDraws});await talk.start(haruURL,{library:$('libraryMode').checked})}
+    voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:t=>{showCaption(t);hearKT(t)},onDraws:d=>{showDraws(d);faceOn('wow',2.5)}});await talk.start(haruURL,{library:$('libraryMode').checked})}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
 $('talkStop').onclick=()=>{talk?.stop();talkUI('ended',{})};
@@ -380,12 +382,22 @@ function sizePlay(){const f=$('play');if(!watching){f.style.cssText='';return}
   const phone=matchMedia('(max-width:780px)').matches,w=stage.clientWidth-(phone?0:250),h=stage.clientHeight-(phone?150:0),[rw,rh]=ROOM[watching.id],s=Math.min(2.4,Math.max(1,rw/w,rh/h));
   f.style.cssText=`width:${w*s}px;height:${h*s}px;transform-origin:0 0;transform:scale(${1/s})`}
 new ResizeObserver(sizePlay).observe(stage);
+// Her face follows what she says: each finished bit of speech picks a face from her sheet (moods.js).
+function faceOn(name,secs=3,strength=1){return !!(name&&rig?.face?.express(name,secs,strength))}
+let heardBuf='';
+function hearKT(t){heardBuf=(heardBuf+t).slice(-240);if(!/[.!?…♡~)]["')\s]*$|[\u{1F300}-\u{1FAFF}]\s*$/u.test(heardBuf)&&heardBuf.length<120)return;
+  const m=moodFromText(heardBuf);heardBuf='';if(m)faceOn(m.name,m.secs,m.strength)}
+// Between visitors (no camera, not talking or playing) she pulls a small face now and then.
+let idleAt=0;
+function idleFace(t,talking){if(capturing||talking||watching||!rig?.face||rig.face.mood!=='soft'){idleAt=Math.max(idleAt,t+6000);return}if(!idleAt)idleAt=t+5000;
+  if(t<idleAt)return;idleAt=t+7000+Math.random()*7000;faceOn(IDLE_FACES[Math.floor(Math.random()*IDLE_FACES.length)],2.6,.65)}
+{const row=$('faces');if(row)for(const [id,emoji,label] of FACE_BUTTONS){const b=document.createElement('button');b.type='button';b.dataset.face=id;b.textContent=emoji+' '+label;b.onclick=()=>{if(!faceOn(id,4))setStatus('rigStatus','Faces need KT 3D.')};row.append(b)}}
 const MOODS={soft:{},happy:{smile:.8,mouthL:.8,mouthR:.8},wink:{blinkL:.99,smile:.6,mouthL:.6,mouthR:.6},wow:{brow:1,browL:1,browR:1,jaw:.35,pucker:.3},shy:{smile:.4,mouthL:.4,mouthR:.4,pitch:-.14,roll:.1},laugh:{smile:1,mouthL:1,mouthR:1,jaw:.3,brow:.4,browL:.4,browR:.4},sad:{brow:-.5,browL:-.5,browR:-.5,pitch:-.12},pout:{pucker:.6,brow:-.6,browL:-.6,browR:-.6}};
 function watchPose(t){
   // She watches the game (beside her on a computer, above her on a phone) and turns to you when she talks.
   const p=neutralPose(),above=matchMedia('(max-width:780px)').matches,away=voice?.speaking()?.25:1,sway=Math.sin(t/1900)*.05;
   if(above){p.pitch=.2*away;p.gazeY=.5*away}else{p.yaw=-.34*away;p.gazeX=-.6*away}
-  p.yaw+=sway;p.roll=sway*.6;const m=performance.now()<playMood.until?MOODS[playMood.face]||{}:{};
+  p.yaw+=sway;p.roll=sway*.6;const m=!rig?.face&&performance.now()<playMood.until?MOODS[playMood.face]||{}:{};
   for(const k in m)p[k]+=m[k];return p;
 }
 async function watchKT(id){
@@ -405,8 +417,8 @@ async function watchKT(id){
     run.stage=frame.contentWindow.haruStage;
     run.stage.play(id,{voice:v,url,
       status:m=>{if(watching===run)setStatus('watchStatus',m)},
-      face:(f,s)=>{playMood={face:f,until:performance.now()+s*1000}},
-      text:showCaption,game:m=>{captionEl.dataset.live='';showCaption(m)},
+      face:(f,s)=>{playMood={face:f,until:performance.now()+s*1000};faceOn(f,s)},
+      text:t=>{showCaption(t);hearKT(t)},game:m=>{captionEl.dataset.live='';showCaption(m)},
       done:({finished,why,qa})=>{const t=qa?` KT's test pass: ${qa.pass?'passed':'found problems'}, ${qa.passed} of ${qa.of} checks.`:'';end((finished?'That\'s a wrap!'+t+' Try it yourself in Mall World.':why+t),!finished&&why!=='Stopped.');if(finished)doReact('wave')}});
   }catch(e){end('Couldn\'t start: '+String(e.message||e).slice(0,120),true)}
 }

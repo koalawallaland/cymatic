@@ -5,6 +5,7 @@
 // voice drive blinks, gaze, brows, smiles and a talking mouth as well as her head and body.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EXPRESSIONS } from './moods.js?v=moods1';
 import { createDeskSet, loadGripHands, makeController, makeMic, makeCuff, CM, WRIST, WRIST_END } from './desk-set.js?v=desk3';
 
 export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt6', import.meta.url).href;
@@ -17,7 +18,7 @@ const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v || 0;
 
 // Face: every mesh that carries morph targets (a two-material mesh loads as two meshes that
 // share one dictionary). Returns null when the model has no face shapes.
-export function makeFace(model) {
+export function makeFace(model, marks = null) {
   const meshes = [];
   model.traverse(o => { if (o.isMesh && o.morphTargetDictionary && o.morphTargetInfluences) meshes.push(o); });
   if (!meshes.length || meshes[0].morphTargetDictionary.jawOpen === undefined) return null;
@@ -25,9 +26,34 @@ export function makeFace(model) {
   const want = Object.fromEntries(names.map(n => [n, 0]));
   let blinkT = 2 + Math.random() * 3, blinkK = 0, talkPhase = 0, lastJaw = 0;
   function set(name, v) { if (name in want) want[name] = Math.max(want[name], c01(v)); }
+  // Expressions from her painted sheet (moods.js). The newest one eases in while the one
+  // before eases out; each holds for its seconds, then lets go.
+  let moods = [];
+  function express(name, secs = 3, strength = 1) {
+    const ex = EXPRESSIONS[name]; if (!ex) return false;
+    for (const m of moods) m.left = Math.min(m.left, .01);
+    moods.push({ name, ex, k: 0, left: secs, strength: c01(strength) });
+    if (moods.length > 3) moods.shift();
+    return true;
+  }
+  const markLevel = {};
   // pose: the face-solver keys (0..1, brows and gaze -1..1). dt in seconds.
   function update(p, dt) {
     for (const n of names) want[n] = 0;
+    for (const k in markLevel) markLevel[k] = 0;
+    // While she talks, the mouth half of an expression gives way to the words; eyes and brows stay.
+    const talking = c01((p.jaw || 0) * 4), mouthy = /^(mouth|jaw|cheekPuff|tongue|aa$|ih$|ou$|ee$|oh$)/;
+    moods = moods.filter(m => {
+      m.left -= dt;
+      m.k += ((m.left > 0 ? 1 : 0) - m.k) * Math.min(1, dt * (m.left > 0 ? 9 : 4));
+      return m.left > 0 || m.k > .01;
+    });
+    for (const m of moods) {
+      const w = m.k * m.strength;
+      for (const [n, v] of Object.entries(m.ex.shapes)) set(n, v * w * (mouthy.test(n) ? 1 - .7 * talking : 1));
+      for (const k of m.ex.marks) markLevel[k] = Math.max(markLevel[k] || 0, w);
+    }
+    marks?.update(markLevel, dt);
     // Idle blink every few seconds, on top of tracked blinks.
     blinkT -= dt; if (blinkT < 0) { blinkK = .16; blinkT = 2.5 + Math.random() * 4; }
     const idle = blinkK > 0 ? Math.sin(Math.PI * (1 - (blinkK -= dt) / .16)) : 0;
@@ -72,9 +98,156 @@ export function makeFace(model) {
       for (const n of names) if (d[n] !== undefined) f[d[n]] = inf[dict[n]];
     }
   }
-  return { names, update, meshes };
+  return { names, update, meshes, express, get mood() { const m = moods.at(-1); return m && m.left > 0 ? m.name : 'soft'; } };
 }
 
+
+// ---- Anime marks over her face, as her expression sheet draws them ----
+// Small painted cards carried by the head bone: heart, star and spiral eyes, blush, sparkles,
+// tears, sweat drops, the anger mark, "!!" and "z z". Placed from her own face shapes: the iris
+// shapes give the eye centres, and the skin's frontmost points give the cheeks and forehead.
+const INK = '#4a2a2e';
+function paint(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; draw(g, w, h);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function heartPath(g, x, y, s) {
+  g.beginPath(); g.moveTo(x, y + s * .9);
+  g.bezierCurveTo(x - s * 1.25, y + s * .05, x - s * .95, y - s * .85, x, y - s * .3);
+  g.bezierCurveTo(x + s * .95, y - s * .85, x + s * 1.25, y + s * .05, x, y + s * .9); g.closePath();
+}
+function starPath(g, x, y, r, inner = .45, n = 5) {
+  g.beginPath();
+  for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, R = i % 2 ? r * inner : r; g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); }
+  g.closePath();
+}
+const MARK_ART = {
+  heart: () => paint(128, 128, g => {
+    heartPath(g, 64, 62, 50); g.fillStyle = '#ff4f9a'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    heartPath(g, 64, 62, 34); g.fillStyle = '#ff8cc0'; g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(42, 44, 10, 7, -.6, 0, 7); g.fill();
+  }),
+  star: () => paint(128, 128, g => {
+    starPath(g, 64, 66, 56); g.fillStyle = '#ffd84a'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    starPath(g, 64, 66, 30); g.fillStyle = '#fff6b8'; g.fill();
+  }),
+  spiral: () => paint(128, 128, g => {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill();
+    g.lineWidth = 7; g.strokeStyle = '#e8457f'; g.beginPath();
+    for (let a = 0; a < Math.PI * 7; a += .1) { const r = 3 + a * 2.5; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); }
+    g.stroke(); g.lineWidth = 5; g.strokeStyle = INK; g.beginPath(); g.arc(64, 64, 59, 0, 7); g.stroke();
+  }),
+  blush: () => paint(128, 64, g => {
+    const r = g.createRadialGradient(64, 32, 4, 64, 32, 60); r.addColorStop(0, '#ff6f9fcc'); r.addColorStop(.6, '#ff8fb066'); r.addColorStop(1, '#ff8fb000');
+    g.fillStyle = r; g.beginPath(); g.ellipse(64, 32, 62, 30, 0, 0, 7); g.fill();
+    g.strokeStyle = '#e0457acc'; g.lineWidth = 5; for (const x of [44, 62, 80]) { g.beginPath(); g.moveTo(x + 6, 20); g.lineTo(x - 6, 44); g.stroke(); }
+  }),
+  sparkle: () => paint(64, 64, g => {
+    starPath(g, 32, 32, 30, .22, 4); g.fillStyle = '#fff3a0'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#f2b81c'; g.stroke();
+  }),
+  tear: () => {
+    const t = paint(32, 128, g => {
+      const l = g.createLinearGradient(0, 0, 32, 0); l.addColorStop(0, '#7cc4ffaa'); l.addColorStop(.5, '#d8f0ffee'); l.addColorStop(1, '#7cc4ffaa');
+      g.fillStyle = l; for (let y = 0; y < 128; y += 32) { g.beginPath(); g.ellipse(16, y + 16, 11, 15, 0, 0, 7); g.fill(); }
+      g.fillRect(6, 0, 20, 128);
+    });
+    t.wrapT = T.RepeatWrapping; return t;
+  },
+  drop: () => paint(64, 96, g => {
+    g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(52, 40, 58, 58, 58, 66); g.arc(32, 66, 26, 0, Math.PI); g.bezierCurveTo(6, 58, 12, 40, 32, 6); g.closePath();
+    g.fillStyle = '#8fd0ff'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#3d7fbf'; g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(24, 64, 6, 10, .3, 0, 7); g.fill();
+  }),
+  anger: () => paint(96, 96, g => {
+    g.strokeStyle = '#ff3355'; g.lineWidth = 11;
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      g.beginPath(); g.moveTo(48 + sx * 10, 48 + sy * 38); g.quadraticCurveTo(48 + sx * 12, 48 + sy * 12, 48 + sx * 38, 48 + sy * 10); g.stroke();
+    }
+  }),
+  exclaim: () => paint(128, 96, g => {
+    g.font = '900 84px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 10; g.strokeStyle = '#fff'; g.strokeText('!!', 64, 52); g.fillStyle = '#ff2d55'; g.fillText('!!', 64, 52);
+  }),
+  zzz: () => paint(64, 64, g => {
+    g.font = '900 50px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 7; g.strokeStyle = '#fff'; g.strokeText('z', 32, 34); g.fillStyle = '#8a74e8'; g.fillText('z', 32, 34);
+  })
+};
+export function makeMarks(model, B, height) {
+  let parts = null, skin = null;
+  model.traverse(o => { if (!o.isMesh || !o.morphTargetDictionary) return; if (o.material?.name === 'M_KT_FaceParts') parts ??= o; else if (!/outline/.test(o.name)) skin ??= o; });
+  if (!parts || !skin || !B.head) return null;
+  // Eye centres: where the iris moves when she looks outward (bind space, then to the world).
+  const eye = side => {
+    const g = parts.geometry, d = g.morphAttributes.position?.[parts.morphTargetDictionary['eyeLookOut' + side]], P = g.attributes.position;
+    if (!d) return null;
+    let mx = 0; for (let i = 0; i < d.count; i++) mx = Math.max(mx, Math.hypot(d.getX(i), d.getY(i), d.getZ(i)));
+    const c = new T.Vector3(); let w = 0;
+    for (let i = 0; i < d.count; i++) { const l = Math.hypot(d.getX(i), d.getY(i), d.getZ(i)); if (l > mx * .3) { c.x += P.getX(i) * l; c.y += P.getY(i) * l; c.z += P.getZ(i) * l; w += l; } }
+    return w ? c.divideScalar(w) : null;
+  };
+  const eL = eye('Left'), eR = eye('Right'); if (!eL || !eR) return null;
+  // Bind space to the posed world: the rest pose only moved her (grounding), so one vertex tells us.
+  const vb = new T.Vector3().fromBufferAttribute(parts.geometry.attributes.position, 0), vw = new T.Vector3();
+  parts.getVertexPosition(0, vw); parts.localToWorld(vw); const shift = vw.sub(vb);
+  const D = eL.distanceTo(eR), mid = eL.clone().add(eR).multiplyScalar(.5);
+  // The frontmost point of skin or hair at (x, y): cheeks, forehead and temples.
+  // (The painted face is its own fine mesh over a coarse head, so both are searched.)
+  const front = (x, y, r = D * .15) => {
+    let z = -1e9;
+    for (const P of [skin.geometry.attributes.position, parts.geometry.attributes.position])
+      for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - x) < r && Math.abs(P.getY(i) - y) < r) z = Math.max(z, P.getZ(i));
+    return z > -1e9 ? z : mid.z;
+  };
+  const group = new T.Group(); group.name = 'KT-marks';
+  const tex = {}, art = n => tex[n] ??= MARK_ART[n]();
+  const mat = (n, extra = {}) => new T.MeshBasicMaterial({ map: art(n), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, ...extra });
+  const card = (n, w, h, x, y, z, yaw = 0) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat(n)); m.position.set(x, y, z).add(shift); m.rotation.y = yaw; m.renderOrder = 5; m.userData.home = m.position.clone(); group.add(m); return m; };
+  const sprite = (n, s, x, y, z) => { const m = new T.Sprite(new T.SpriteMaterial({ map: art(n), transparent: true, depthWrite: false, toneMapped: false })); m.scale.setScalar(s); m.position.set(x, y, z).add(shift); m.renderOrder = 6; m.userData.home = m.position.clone(); m.userData.s = s; group.add(m); return m; };
+  const iris = D * .42, eyes = e => card(e, iris, iris, 0, 0, 0);
+  const onEyes = n => [eL, eR].map(p => { const m = eyes(n); m.position.set(p.x, p.y, p.z + D * .07).add(shift); m.userData.home = m.position.clone(); return m; });
+  const side = x => Math.sign(x - mid.x);
+  const cheek = p => card('blush', D * .55, D * .28, p.x + side(p.x) * D * .08, p.y - D * .38, front(p.x + side(p.x) * D * .08, p.y - D * .38, D * .1) + D * .05, side(p.x) * .4);
+  const set = {
+    hearts: onEyes('heart'), starEyes: onEyes('star'), spiral: onEyes('spiral'),
+    blush: [cheek(eL), cheek(eR)],
+    tears: [eL, eR].map(p => { const m = card('tear', D * .13, D * .55, p.x + side(p.x) * D * .2, p.y - D * .4, front(p.x + side(p.x) * D * .2, p.y - D * .4) + D * .03, side(p.x) * .5); m.material.map = art('tear').clone(); m.material.map.needsUpdate = true; return m; }),
+    sparkle: [sprite('sparkle', D * .32, eR.x - D * .75, eR.y + D * .55, mid.z + D * .3), sprite('sparkle', D * .22, eL.x + D * .8, eL.y + D * .9, mid.z + D * .2)],
+    floatHearts: [0, 1, 2].map(i => sprite('heart', D * .32, mid.x + (i - 1) * D * .75, mid.y + D * .6, mid.z + D * .35)),
+    droplets: [eL, eR].map(p => sprite('drop', D * .16, p.x + side(p.x) * D * .45, p.y + D * .1, p.z + D * .15)),
+    sweat: [sprite('drop', D * .3, eL.x + D * .7, eL.y + D * .55, front(eL.x + D * .55, eL.y + D * .55) + D * .1)],
+    anger: [sprite('anger', D * .42, eR.x - D * .55, eR.y + D * 1.05, front(eR.x - D * .45, eR.y + D * .95) + D * .12)],
+    exclaim: [sprite('exclaim', D * .55, eL.x + D * .85, eL.y + D * 1.15, mid.z + D * .3)],
+    stars: [0, 1, 2].map(() => sprite('star', D * .3, mid.x, mid.y + D * 1.2, mid.z)),
+    zzz: [0, 1, 2].map(() => sprite('zzz', D * .42, eL.x + D * .7, eL.y + D * .9, mid.z + D * .2))
+  };
+  for (const c of group.children) c.visible = false;
+  B.head.parent.updateMatrixWorld(true); model.parent?.add(group); group.updateMatrixWorld(true); B.head.attach(group);
+  let t = 0;
+  function update(level, dt) {
+    t += dt;
+    for (const [k, list] of Object.entries(set)) {
+      const v = level[k] || 0, on = v > .02;
+      list.forEach((m, i) => {
+        m.visible = on; if (!on) return;
+        const h = m.userData.home, op = Math.min(1, v * 1.4); m.material.opacity = op;
+        if (k === 'hearts' || k === 'starEyes') { m.scale.setScalar(v * (1 + .1 * Math.sin(t * 9 + i))); m.rotation.z = k === 'starEyes' ? Math.sin(t * 3) * .15 : 0; }
+        else if (k === 'spiral') { m.scale.setScalar(v); m.rotation.z = (i ? -1 : 1) * t * 5; }
+        else if (k === 'blush') m.material.opacity = op * .9;
+        else if (k === 'tears') { m.scale.set(1, v, 1); m.position.y = h.y + (1 - v) * D * .27; m.material.map.offset.y = (t * 1.6) % 1; }
+        else if (k === 'sparkle') m.scale.setScalar(m.userData.s * v * (.6 + .4 * Math.abs(Math.sin(t * 4 + i * 1.7))));
+        else if (k === 'floatHearts') { const u = (t * .45 + i / 3) % 1; m.position.set(h.x + Math.sin(t * 2 + i) * D * .1, h.y + u * D * .8, h.z); m.material.opacity = op * Math.sin(Math.PI * u); m.scale.setScalar(m.userData.s * v); }
+        else if (k === 'droplets') { const u = (t * 1.6 + i * .5) % 1, s = h.x > mid.x + shift.x ? 1 : -1; m.position.set(h.x + s * u * D * .3, h.y + Math.sin(Math.PI * u) * D * .25, h.z); m.material.opacity = op * (1 - u); m.scale.setScalar(m.userData.s * v); }
+        else if (k === 'sweat') { const u = (t * .3) % 1; m.position.y = h.y - u * D * .3; m.material.opacity = op * Math.min(1, (1 - u) * 3); m.scale.set(m.userData.s * .66 * v, m.userData.s * v, 1); }
+        else if (k === 'anger' || k === 'exclaim') m.scale.setScalar(m.userData.s * v * (1 + .18 * Math.abs(Math.sin(t * 7))));
+        else if (k === 'stars') { const a = t * 2.4 + i * Math.PI * 2 / 3; m.position.set(h.x + Math.cos(a) * D * .9, h.y + Math.sin(a * 2) * D * .08, h.z + Math.sin(a) * D * .6); m.scale.setScalar(m.userData.s * v); }
+        else if (k === 'zzz') { const u = (t * .35 + i / 3) % 1; m.position.set(h.x + u * D * .45, h.y + u * D * .9, h.z); m.material.opacity = op * Math.sin(Math.PI * u); m.scale.setScalar(m.userData.s * v * (.6 + u * .6)); }
+      });
+    }
+  }
+  return { group, update, set, D };
+}
 
 // Three tones with soft edges, sampled by light: shadow, half, lit.
 let ramp = null;
@@ -376,7 +549,7 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
     const led = mic.userData.led; led.color.set('#5d8f85').lerp(LED_ON, c01((p.jaw || 0) * 2.5));
   }
 
-  const face = makeFace(model);
+  const face = makeFace(model, makeMarks(model, B, height));
   const skeleton = model.getObjectByProperty('type', 'SkinnedMesh')?.skeleton;
   return {
     root, skeleton, height, faceY, headName: 'head', update, react, face, kind: 'kt3d', desk, pad, mic,
