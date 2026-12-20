@@ -1,6 +1,6 @@
 // KeyKollectiv zine · Issue 00: The Archives.
 // The posts of the old keykollectiv.com blog (2015 to 2017), recovered word for word from the Wayback Machine in December 2026.
-// Eight lines that were only an old web address, a link label or a page header are left out.
+// Eight lines that only led to an old link, or were a page header, are left out.
 // Written by KT (Koala-T) and Joey (Kudos). One entry per post: { title, date, by, body: [paragraphs], imgs: [{src,w,h}], video: [links] }.
 window.ZINE_POSTS = [
  {
