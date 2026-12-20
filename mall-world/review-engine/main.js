@@ -31,7 +31,7 @@ import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=drones2';
-import {mountTags} from './dream-tags.js?v=reaper1';
+import {mountTags} from './dream-tags.js?v=interval2';
 import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2472';
