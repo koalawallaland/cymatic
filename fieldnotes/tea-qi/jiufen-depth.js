@@ -38,6 +38,13 @@
     }
   };
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  // Where each walk-in heads (image UV), and whether the scene has lantern light to breathe.
+  const LOOK = {
+    'tea-table.webp': {focus:[.5,.6], glow:0},
+    'lantern-teahouse.webp': {focus:[.48,.42], glow:1},
+    'hill-at-night.webp': {focus:[.55,.45], glow:1},
+    default: {focus:[.5,.5], glow:0}
+  };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let enabled = !reduced.matches;
   const views = [];
@@ -84,29 +91,41 @@
       precision mediump float;
       varying vec2 vUv;
       uniform sampler2D uPhoto, uDepth;
-      uniform vec2 uScale,uOffset,uShift;
+      uniform vec2 uScale,uOffset,uShift,uFocus;
+      uniform float uDolly,uTime,uGlow;
       void main(){
         vec2 uv=uOffset+(vUv-.5)*uScale+.5;
         // March from the near layer toward the far layer. The first depth
         // intersection approximately preserves foreground occlusion.
         float layer=1.;
         float previous=1.;
-        vec2 p=uv+uShift;
+        // Side-to-side parallax plus a slow walk toward the focus: near layers move and grow more than far ones.
+        vec2 dir=uShift+(uFocus-uv)*uDolly;
+        vec2 p=uv+dir;
         for(int i=0;i<16;i++){
           float z=1.-float(i)/15.;
-          vec2 candidate=uv+uShift*z;
+          vec2 candidate=uv+dir*z;
           float depth=texture2D(uDepth,clamp(candidate,0.,1.)).r;
           float gap=z-depth;
           if(gap<=0.){
             float f=clamp(previous/max(previous-gap,.0001),0.,1.);
             layer=z+(1.-f)/15.;
-            p=uv+uShift*clamp(layer,0.,1.);
+            p=uv+dir*clamp(layer,0.,1.);
             break;
           }
           previous=gap;
           p=candidate;
         }
-        gl_FragColor=texture2D(uPhoto,clamp(p,0.,1.));
+        p=clamp(p,0.,1.);
+        vec4 col=texture2D(uPhoto,p);
+        // Night scenes: each lantern's light breathes on its own; far air holds a faint warm haze that drifts.
+        float lum=dot(col.rgb,vec3(.299,.587,.114));
+        float warm=smoothstep(.12,.35,col.r-col.b)*smoothstep(.35,.75,lum)*uGlow;
+        float cell=fract(sin(dot(floor(p*vec2(36.,28.)),vec2(12.9898,78.233)))*43758.5453);
+        col.rgb*=1.+warm*(.07*sin(uTime*(2.3+cell*3.1)+cell*6.283)+.03*sin(uTime*11.+cell*40.));
+        float far=1.-texture2D(uDepth,p).r;
+        col.rgb+=vec3(.06,.035,.02)*uGlow*far*far*(.55+.45*sin(p.x*7.+p.y*3.+uTime*.21));
+        gl_FragColor=col;
       }`);
     const program = gl.createProgram();
     gl.attachShader(program,vert); gl.attachShader(program,frag); gl.linkProgram(program);
@@ -117,7 +136,7 @@
     const position=gl.getAttribLocation(program,'aPos');
     gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
     const locations={};
-    ['uPhoto','uDepth','uScale','uOffset','uShift'].forEach(n => locations[n]=gl.getUniformLocation(program,n));
+    ['uPhoto','uDepth','uScale','uOffset','uShift','uFocus','uDolly','uTime','uGlow'].forEach(n => locations[n]=gl.getUniformLocation(program,n));
     const textures=[gl.createTexture(),gl.createTexture()];
     const upload=(i,src)=>{
       gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,textures[i]);
@@ -130,10 +149,12 @@
     gl.uniform1i(locations.uPhoto,0); gl.uniform1i(locations.uDepth,1);
     return {
       load(img,map){upload(0,img); upload(1,map);},
-      render(scale,offset,x,y){
+      render(scale,offset,x,y,look){
         gl.viewport(0,0,canvas.width,canvas.height);
         gl.uniform2f(locations.uScale,...scale); gl.uniform2f(locations.uOffset,...offset);
         gl.uniform2f(locations.uShift,x,y);
+        gl.uniform2f(locations.uFocus,...look.focus); gl.uniform1f(locations.uDolly,look.dolly);
+        gl.uniform1f(locations.uTime,look.time); gl.uniform1f(locations.uGlow,look.glow);
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
       }
     };
@@ -177,7 +198,7 @@
       const pixelScale=Math.min(devicePixelRatio||1,1.5,1200/Math.max(width,height));
       canvas.width=Math.max(1,Math.round(width*pixelScale));
       canvas.height=Math.max(1,Math.round(height*pixelScale));
-      view.scale=[sx*.95,sy*.95]; view.offset=[ox,oy]; // 2.5% edge reserve for camera sway.
+      view.scale=[sx*.88,sy*.88]; view.offset=[ox,oy]; // 6% edge reserve for the walk-in and sway.
       view.aspect=aspect;
     }
     function sync(){
@@ -251,9 +272,12 @@
       v.x+=((v.active?v.tx:idleX)-v.x)*ease;
       v.y+=((v.active?v.ty:idleY)-v.y)*ease;
       // Shift is in original-image UV, not CSS pixels. Keep it inside the overscan.
-      const x=v.x*.022*Math.min(1,1/v.aspect)*v.scale[0];
-      const y=v.y*.022*Math.min(1,v.aspect)*v.scale[1];
-      v.renderer.render(v.scale,v.offset,x,y);
+      const x=v.x*.05*Math.min(1,1/v.aspect)*v.scale[0];
+      const y=v.y*.05*Math.min(1,v.aspect)*v.scale[1];
+      // A slow step in and back, about 22 s each way, like standing there and drifting toward what you're looking at.
+      const look=LOOK[v.key]||LOOK.default;
+      const dolly=(.5-.5*Math.cos(now*2*Math.PI/44000))*.05;
+      v.renderer.render(v.scale,v.offset,x,y,{focus:look.focus,glow:look.glow,dolly,time:now/1000});
       v.canvas.hidden=false;
     }
   }

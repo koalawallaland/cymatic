@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-20 · Jiufen living photos: with Reduce Motion on, the photos stay still until 'Enable movement' is pressed. The walk-in is bigger than the 15 Dec sway, so edge stretching on a real phone still needs a look.
 - 2026-12-20 · #82 resolved: KT chose a page visitors can see. Project 3i-ATLAS now has a Reading room tab on the story map (#387), marked as a story from outside the game.
 - 2026-12-20 · #82 (Project 3i-ATLAS reading-room entry) is held: mall-world/archive.html hides everything but the séance, so the panel is invisible there, and the story's original source is unknown. Waiting on KT: where it should live, or park it until a source turns up.
 - 2026-12-19 · Shared state: the main game (`index.html` and the review engine) doesn't show the eye or move Seen yet, and neither do Lantern Lane, the Mushroom Trail or the Angel Machine. Seen's numbers are first guesses, untested on a real player.
