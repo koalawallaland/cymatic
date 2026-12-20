@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Sonny's room: a kid-safe cartoon friend to talk to, learn from and play with. Everything she says was written ahead of time."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Sonny's room"><meta property="og:description" content="Talk, learn and play with Sonny in her sunny gaming room."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/sonny/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/sonny.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<title>Sonny's room</title>
+<meta name="claude:search" content="A kid-safe talking cartoon companion. Sonny, an anime girl in a gaming headset, sits at a sunny 3D desk and chats, answers why questions, teaches one-minute lessons with quizzes, and plays jokes, riddles and stories. Every line is written ahead, with a grown-ups area, question jar and break timer. Like a learning buddy or VTuber for kids.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"../studio-room/vendor/three.module.min.js","three/addons/":"../studio-room/vendor/addons/"}}</script>
+<style>
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-600.woff2)}@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-700.woff2)}@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-600.woff2)}@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-800.woff2)}
+/* Sunset room: bow yellow, coral wall, dress blue, hair brown for words */
+:root{color-scheme:light;--ink:#4a2a22;--soft:#7a5144;--bg:#ffd773;--card:#fff6e2;--blue:#256a88;--coral:#c9412c;--line:#e9c98e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,button,.f{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600}p{margin:0}
+button{font-size:18px;line-height:1.2;min-height:52px;padding:10px 20px;border:0;border-radius:26px;background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}button:disabled{cursor:default}button.yes{background:var(--blue);color:#fff}button.plain{background:none;text-decoration:underline}
+:is(button,input,textarea,select,summary):focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+input,textarea,select{font:600 18px/1.3 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:11px 14px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-rows:auto 1fr;min-height:100dvh}
+#stage{position:relative;height:46dvh;min-height:270px;background:#f29a86;overflow:hidden;touch-action:pan-y}
+#view,#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.no3d,#load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:20px}
+#top{position:absolute;inset:12px 12px auto;display:flex;gap:8px;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}#top>*{pointer-events:auto}
+h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1;background:var(--card);padding:9px 18px;border-radius:24px}#top div{display:flex;gap:8px}#top button{min-height:44px;font-size:16px;padding:8px 14px;white-space:nowrap;background:var(--card)}
+.cover{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:18px;text-align:center}.cover button{font-size:22px;padding:15px 30px;border-radius:34px;background:var(--coral);color:#fff}
+#rest{background:#4a2a22b8;color:#fff;justify-content:center}#rest h2{margin:0;font-size:30px}#rest button{background:var(--card);color:var(--ink);font-size:17px}
+@media(max-width:400px){#top button{font-size:15px;padding:8px 11px}h1{font-size:24px;padding:9px 14px}}@media(min-width:860px){main{grid-template:1fr/minmax(0,1.45fr) minmax(380px,1fr)}#stage{height:100dvh}#panel{height:100dvh;overflow-y:auto}}
+</style>
+<main>
+<section id="stage" aria-label="Sonny's gaming room"><div id="view"></div><p id="load" class="f">Turning on the lights…</p>
+<div id="top"><h1>Sonny</h1><div><button id="sound" type="button">Sound on</button><button id="grownBtn" type="button">Grown-ups</button></div></div>
+<div class="cover" id="hello"><button id="start" type="button">Say hi to Sonny</button></div>
+<div class="cover" id="rest" hidden><h2>Sonny is taking a break</h2><p>She'll be back in about half an hour. Go stretch!</p><button id="wake" type="button">Grown-up: wake her up</button></div>
+</section>
+<style>
+.ways{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.ways .kwl-home{margin:0}.hub{background:#fff;border-radius:24px;padding:8px 18px;color:var(--ink);font-size:17px;min-height:46px;display:flex;align-items:center;text-decoration:none}#panel{padding:14px 16px 20px;display:grid;gap:14px;align-content:start;background:var(--bg)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#f6bd50;border-radius:28px;padding:5px}.tabs button{background:none;padding:8px;font-size:19px;min-height:48px}.tabs [aria-selected=true]{background:var(--card)}
+#bubble{background:var(--card);border-radius:26px;padding:18px 20px;min-height:112px;display:grid;align-content:center;gap:6px;position:relative}
+#words{font-size:clamp(20px,2.3vw,25px);line-height:1.35;font-weight:800}#about{font-size:17px;color:var(--blue)}
+#you{justify-self:end;background:var(--blue);color:#fff;border-radius:20px 20px 6px 20px;padding:10px 16px;max-width:85%;overflow-wrap:anywhere}
+#alert{background:var(--coral);color:#fff;border-radius:22px;padding:16px 20px;font-size:21px}#alert a{color:#fff}
+.picks{display:flex;flex-wrap:wrap;gap:10px}.picks.stack{display:grid}.picks.stack button{text-align:left}.picks.grid{display:grid;grid-template-columns:1fr 1fr}.picks .big{min-height:62px;border-radius:22px;font-size:19px}
+.picks.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.picks .num{padding:6px;font-size:21px}.picks .num:disabled{opacity:.28}
+.picks .ok,.picks .ok:disabled{background:#2f7a3d;color:#fff}.picks .no{background:#f3d9c4;color:var(--soft);text-decoration:line-through}
+.topics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.topics button{display:grid;gap:2px;padding:0 0 12px;border-radius:22px;overflow:hidden;text-align:left}.topics canvas{width:100%;height:auto;display:block;margin-bottom:7px}.topics b,.topics span{padding:0 15px;font-weight:600}.topics span{font:600 16px Nunito,system-ui,sans-serif;color:var(--soft)}
+#ask{display:flex;gap:8px;align-items:center}#ask input{flex:1;border-radius:26px;min-height:54px}#mic{background:var(--coral);color:#fff;min-width:96px}#mic.on{animation:pulse 1s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 9px #c9412c44}}
+#breath{width:150px;height:150px;border-radius:50%;background:#8fd0ea;justify-self:center;margin:24px;transform:scale(.7);transition:transform 4s ease-in-out}#breath.in{transform:scale(1.25)}#breath.out{transform:scale(.7);transition-duration:5s}
+</style>
+<section id="panel" inert>
+<div class="tabs" role="tablist" aria-label="What to do"><button id="tab-talk" type="button" role="tab" aria-selected="true">Talk</button><button id="tab-learn" type="button" role="tab" aria-selected="false">Learn</button><button id="tab-play" type="button" role="tab" aria-selected="false">Play</button></div>
+<div id="alert" class="f" role="alert" hidden>Go find a grown-up now. In an emergency, call <a href="tel:911">911</a>.<span id="line988" hidden> To talk to someone kind any time, call or text <a href="tel:988">988</a>.</span></div>
+<p id="you" hidden></p>
+<div id="bubble"><p id="about" class="f" hidden></p><p id="words" aria-live="polite">Sonny is waiting for you!</p></div>
+<div id="breath" hidden></div>
+<form id="ask"><button id="mic" type="button" hidden><span id="micText">Talk</span></button><input id="type" maxlength="160" autocomplete="off" placeholder="Ask Sonny anything" aria-label="Type to Sonny"><button class="yes">Send</button></form>
+<div id="picks" class="picks"></div>
+<nav class="ways"><a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a><a class="hub f" href="../furby-hub/">🐾 Furby Hub</a></nav>
+
+</section></main>
+<style>
+dialog{border:0;border-radius:28px;background:var(--card);color:var(--ink);padding:24px;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}dialog::backdrop{background:#4a2a22a8}
+dialog h2{margin:0 0 8px;font-size:28px;line-height:1.1}dialog h3{margin:22px 0 6px;font-size:21px}dialog h4{margin:16px 0 4px}dialog p,dialog li{font-size:17px}dialog form{display:grid;gap:14px;margin-top:14px}dialog label{display:grid;gap:5px}
+.check{display:grid!important;grid-template-columns:30px 1fr;align-items:start;gap:10px}.check input{width:26px;height:26px;margin:0;accent-color:var(--blue)}.note{color:var(--soft)}.err{color:var(--coral)}.row{display:flex;flex-wrap:wrap;gap:8px}
+#jar{list-style:none;padding:0;margin:0;display:grid;gap:16px}#jar li{display:grid;gap:8px}#jar label{font-weight:800}#allList ul{padding-left:20px;margin:0}#allList li{margin:6px 0}.sides{display:flex;justify-content:space-between;align-items:center;gap:10px}summary{cursor:pointer;min-height:44px;font-size:19px;padding:8px 0}
+</style>
+<dialog id="setup" aria-labelledby="su"><h2 id="su">Grown-up first</h2><p>Sonny is a cartoon, not an AI. Everything she says was written ahead of time, and you can read all of it. Her voice is computer-made. There are no accounts or ads, and nothing is recorded as sound. Jar questions, progress, your PIN and a note of any serious moment are saved on this device only.</p>
+<form id="setupForm"><label>Make a 4-digit PIN for the grown-ups area<input id="newPin" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+<label class="check"><input id="setMic" type="checkbox"><span>Let your child talk to Sonny with the microphone. The browser turns speech into words, and some browsers send the sound to their maker to do that. With it off, your child can type or tap.</span></label>
+<label>Time before Sonny takes a break<select id="setLimit"><option value="10">10 minutes</option><option value="20" selected>20 minutes</option><option value="30">30 minutes</option><option value="0">No timer</option></select></label><p class="err" id="setupMsg" role="alert"></p><button class="yes">Open Sonny's room</button></form></dialog>
+<dialog id="lock" aria-labelledby="lo"><h2 id="lo">Grown-up PIN</h2><form id="lockForm"><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p class="err" id="pinMsg" role="alert"></p><p class="note">Forgot it? Clearing this site's data in your browser settings starts Sonny over.</p><div class="row"><button class="yes">Open</button><button type="button" class="plain" data-close>Cancel</button></div></form></dialog>
+<dialog id="grown" aria-labelledby="gr"><div class="sides"><h2 id="gr">Grown-ups</h2><button type="button" data-close>Done</button></div>
+<h3 id="jarHead">Question jar</h3><ul id="jar"></ul><p class="note" style="margin-top:8px">Sonny reads your answers in this device's own voice, so they'll sound a bit different.</p>
+<h3>Safety</h3><p id="flags"></p>
+<h3>Settings</h3><form onsubmit="return false"><label class="check"><input id="gMic" type="checkbox"><span>Microphone</span></label><label>Time before a break<select id="gLimit"><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="0">No timer</option></select></label></form>
+<h3>Learning</h3><p id="prog"></p>
+<details id="all"><summary class="f">Read everything Sonny can say</summary><div id="allList"></div></details>
+<p class="note" style="margin:14px 0">All of this stays on this device. Sonny can miss things, so she's no replacement for checking in with your child. Sonny is Coco's character. Her voice is Kokoro, a free open-source voice.</p><button type="button" id="erase">Erase everything on this device</button></dialog>
+<script type="module" src="app.js?v=2"></script>
+</body></html>
