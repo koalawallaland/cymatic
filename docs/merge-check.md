@@ -19,7 +19,7 @@ Each score needs one line of evidence: a test, a screenshot you looked at, or th
 |---|---|---|
 | **Works** | Opened and used at phone and desktop size. Saves survive, links work, no page errors. | a real browser run |
 | **Style** | Colors, type, spacing, motion and voice match the pages or rooms next to it. Nothing looks like a placeholder or a different site. | screenshots beside its neighbors; the latest style calls in `docs/decisions.md` |
-| **Story** | Agrees with canon, names, timeline and what the player knows by that point. Adds no new fact that KT or Astra hasn't decided. No spoilers outside the game. | the Mall World wiki (`premise`, `story`, `watchers`, `villains`, `places`), `ONE-PATH.md`, `docs/decisions.md` |
+| **Story** | Agrees with canon, names, timeline and what the player knows by that point. Adds no new fact that KT or Astra hasn't decided. No spoilers outside the game. | the private notes: the Mall World wiki (`premise`, `story`, `watchers`, `villains`, `places`) and `ONE-PATH.md`; then `docs/decisions.md` |
 | **Asked for** | It's what KT asked for, with nothing extra and nothing she likes removed. | her request and `docs/decisions.md` |
 
 Story doesn't apply to some changes, such as a keycap page or a data fix. Write "n/a" and say why.

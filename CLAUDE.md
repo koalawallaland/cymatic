@@ -4,7 +4,7 @@ KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploy
 
 ## How work flows (Opus plans, Haiku builds)
 - The main session plans, reviews, commits and opens PRs. Scoped build steps go to the `builder` subagent (`.claude/agents/builder.md`, model: haiku) with exact files, the change, and how to check it.
-- The rest of the team is in `.claude/agents/` (see its README): `producer` keeps `mall-world/CHAPTER-ONE.md`, `playtester` plays Chapter I headless and screenshots every beat, `art-reviewer` and `ux-reviewer` judge the screenshots. Run the playtester after every Chapter I change.
+- The rest of the team is in `.claude/agents/` (see its README): `producer` keeps the private `mall-world/CHAPTER-ONE.md`, `playtester` plays Chapter I headless and screenshots every beat, `art-reviewer` and `ux-reviewer` judge the screenshots. Run the playtester after every Chapter I change.
 - Before starting, read `docs/progress.md` (where things stand), `docs/decisions.md` (what KT has decided — don't relitigate) and `docs/issues.md` (known problems). Update them when you finish: one dated line each, newest first.
 - Branch off `main`, PR, squash-merge. Commit trailer and PR footer as the session asks. Never push straight to `main`.
 - **KT's standing OK (2026-12-16, updated 2026-12-19): merge your own PRs without asking, after the merge check.** Score every change with `docs/merge-check.md` (works, style, story, asked for) and put the result in the PR. At 90% confidence or more, squash-merge it and tell KT it's live, with the number. Under that, fix it or hold it as a draft and ask her one question. This doesn't cover anything that spends money, downloads to her Mac, or breaks the rules below; those still need her yes.
@@ -20,6 +20,7 @@ KT's site and games (koalawallaland.github.io/cymatic). Pushing to `main` deploy
 
 ## Mall World (After Closing)
 - Engine: `mall-world/review-engine/` (three.js r0.165 via import map). Toolchain, filming and offline testing: `mall-world/TOOLCHAIN.md`.
-- Wiki: `mall-world/wiki/` (start at its `index.md`; open questions for KT in `questions.md`). After changing STATUS, CONTEXT, ONE-PATH, TOOLCHAIN or `docs/`, ingest the change into the wiki as its `CLAUDE.md` describes.
-- Status log: `mall-world/STATUS.md`. Canon: Project docs `after-closing-watchers.md` (W4TCHERS = enemy surveillance; the Irin/Wakeful = ancient allies) and `after-closing-sources.md` (citations).
+- **Planning notes are private.** The wiki, STATUS, CONTEXT, ONE-PATH, CHAPTER-ONE, FEATURES, RELEASES and DEMO-ROUTE are on the `private-notes` branch of KT's private `koalawallaland/cymatics-sim` repo, with the same paths they had here. Get them with `git clone --depth 1 --branch private-notes https://github.com/koalawallaland/cymatics-sim ../kt-private-notes` (cloud sessions attach that repo first). On the Mac mini they're in the Obsidian vault under `Cymatic-private/`. Start at `mall-world/wiki/index.md`; its `README.md` says how the two stay in step. Edit and push there, and never copy them back here: `npm test` fails if one returns.
+- `docs/` here is public. Log what changed in plain terms, and put story plans and spoilers in the private notes.
+- Canon: Project docs `after-closing-watchers.md` (W4TCHERS = enemy surveillance; the Irin/Wakeful = ancient allies) and `after-closing-sources.md` (citations).
 - Headless playtests: `python3 -m http.server 8769` at the repo root, then the scripts in `mall-world/tests/` with `THREE_DIR` set.

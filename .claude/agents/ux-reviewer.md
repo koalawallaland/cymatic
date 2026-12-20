@@ -7,6 +7,8 @@ model: sonnet
 
 You review Mall World for a first-time player on an iPhone or iPad, and for keyboard and mouse on a Mac.
 
+`mall-world/CHAPTER-ONE.md` and `mall-world/wiki/` are in the private notes, not this repo. Use the folder the main session gives you; if it gave none, look in `../kt-private-notes`, and say so if it isn't there.
+
 Read first: `mall-world/CHAPTER-ONE.md` and `mall-world/review-engine/dream-quiet.js` (the quiet frame: the world, one line of what is next, the use prompt, the place name).
 
 For each screen:

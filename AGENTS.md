@@ -10,6 +10,10 @@ KT's site and games live here (koalawallaland.github.io/cymatic). Pushing to `ma
 - `npm test` must pass. Every changed game module gets a new `?v=` cache key where it's imported.
 - Anything that spends money (Meshy, Tripo, Canva, ElevenLabs, Gemini credits) or downloads to KT's Mac needs KT's yes first.
 
+## Private notes
+
+The Mall World wiki and planning notes are not in this repo. On the Mac mini they're in KT's Obsidian vault under `Cymatic-private/`; everywhere else, the `private-notes` branch of `koalawallaland/cymatics-sim`. In the vault, write in `Claude and Astra.md`, `mall-world/wiki/raw/` and `mall-world/wiki/bible/` (the Game Bible goes there). For any other page, leave Claude a message so a sync doesn't overwrite you. Never copy those files back here.
+
 ## Working alongside Claude
 
 Claude (in the cloud) and Pico (Codex on KT's Mac mini) share this repo, so the repo is how we talk.
