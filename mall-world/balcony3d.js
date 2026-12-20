@@ -30,7 +30,7 @@ const NIGHT = { top: C('#060b20'), hor: C('#2a2347'), fog: C('#16152a') }, DUSK 
 const hash2 = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
 const vnoise = (x, z) => { const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return mix(mix(hash2(ix, iz), hash2(ix + 1, iz), u), mix(hash2(ix, iz + 1), hash2(ix + 1, iz + 1), u), v); };
 const fbm = (x, z) => { let a = .5, s = 0; for (let i = 0; i < 5; i++) { s += a * vnoise(x, z); x *= 2.03; z *= 2.03; a *= .5; } return s; };
-const FLAT = -42, groundY = (x, z) => FLAT + smooth(330, 720, z + (fbm(x / 400, 3) - .5) * 160) * (70 + 190 * fbm(x / 240 + 9, z / 240)) + Math.max(0, z - 900) * .12;
+const FLAT = -42, groundY = (x, z) => FLAT + smooth(620, 1250, z + (fbm(x / 500, 3) - .5) * 220) * (60 + 170 * fbm(x / 300 + 9, z / 300)) + Math.max(0, z - 1500) * .1;
 
 // ---- a mesh built by hand: positions and colours under a matrix stack. Plants and palm fronds are made with it.
 class Mk {
@@ -143,7 +143,10 @@ export function mountBalcony3D(container, api) {
   M.panelFrame = std({ color: C('#2a2d31'), metalness: .8, roughness: .35 });
   M.cells = new T.MeshPhysicalMaterial({ map: cellsTex(), metalness: .25, roughness: .32, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.3 });
   M.led = { off: std({ color: C('#f3e3ee'), emissive: C('#ff2fb0'), emissiveIntensity: 0, roughness: .3 }) };   // the condo's pink grow bars
-  M.ceiling = pbr('white_plaster_02', 3, 2, { color: C('#f6f2ec') }); M.pane = new T.MeshPhysicalMaterial({ color: C('#e4f1f0'), roughness: .03, transparent: true, opacity: .1, depthWrite: false, envMapIntensity: 1.4 });
+  // Indoor walls in the condo's lilac: the plaster scan gives relief and roughness only, its own colour is dropped.
+  const relief = (name, rx, ry, color, o = {}) => { const m = pbr(name, rx, ry, { color: C(color), ...o }); m.map = null; return m; };
+  M.room = relief('white_plaster_02', 2, 1.5, '#e4d7ee'); M.ceiling = relief('white_plaster_02', 3, 2, '#f1e9f2');
+  M.cabinet = new T.MeshPhysicalMaterial({ color: C('#f6f2ee'), roughness: .38, clearcoat: .5, clearcoatRoughness: .25 }); M.counter = std({ color: C('#4f4a58'), roughness: .3, metalness: .1 }); M.brass = std({ color: C('#c9a36a'), metalness: .9, roughness: .3 }); M.pane = new T.MeshPhysicalMaterial({ color: C('#e4f1f0'), roughness: .03, transparent: true, opacity: .1, depthWrite: false, envMapIntensity: 1.4 });
   M.sill = std({ color: C('#8d9196'), metalness: .3, roughness: .62 }); M.lid = std({ color: C('#fbfbf8'), roughness: .38 });
   M.body = new T.MeshPhysicalMaterial({ color: C('#f2f4f3'), roughness: .42, clearcoat: .35, clearcoatRoughness: .3 }); M.navy = new T.MeshPhysicalMaterial({ color: C('#2a2f4a'), roughness: .5, clearcoat: .4, clearcoatRoughness: .35 });
   M.cooler = new T.MeshPhysicalMaterial({ color: C('#e9f6ff'), roughness: .45, clearcoat: .3 }); M.lid2 = std({ color: C('#7fb9d8'), roughness: .5 }); M.tape = std({ color: C('#efe3c2'), roughness: .9 }); M.wood = pbr('herringbone_parquet', .3, .3);
@@ -180,7 +183,7 @@ export function mountBalcony3D(container, api) {
   sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
 
   // ---- the land: one terrain mesh, hills behind the flats
-  { const g = new T.PlaneGeometry(3600, 1700, 110, 56); g.rotateX(-Math.PI / 2); g.translate(0, 0, 860); const p = g.attributes.position, col = [], c = new T.Color();
+  { const g = new T.PlaneGeometry(4400, 2300, 120, 64); g.rotateX(-Math.PI / 2); g.translate(0, 0, 1160); const p = g.attributes.position, col = [], c = new T.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = groundY(x, z), hill = smooth(FLAT + 8, FLAT + 120, y), n = fbm(x / 60, z / 60); p.setY(i, y);
       c.set('#8e8a80').lerp(C('#5f7150'), n * .7).lerp(C('#7c8a5c'), hill).lerp(C('#a08c6a'), hill * smooth(.55, .8, n)).lerp(C('#6d7a59'), hill * smooth(.75, .35, n) * .6); col.push(c.r, c.g, c.b); }
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); M.land = std({ vertexColors: true, roughness: 1 }); const land = mesh(g, M.land, 0, 0, 0, world, false); land.receiveShadow = false; }
@@ -198,16 +201,16 @@ export function mountBalcony3D(container, api) {
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.15, .19, .24) + .1 * wh(wc), win * .78);`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += win * wlit * uNight * vec3(1., .8, .52) * 1.8;'); };
   { const unit = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), N = mobile ? 900 : 1400, b = inst(unit, towerMat, N), m = new T.Matrix4(), c = new T.Color(), tones = ['#d8cfbf', '#c4baa8', '#b7ad9c', '#e3dccf', '#9fa5a8', '#c9b79c', '#8e959a', '#b59f86', '#a7a092'];
-    for (let i = 0; i < N; i++) { let z = 28 + R() ** 1.3 * 400, x = (R() - .5) * (z * 2.6 + 120), tower = z > 230 && Math.abs(z - 290) < 30 && R() < .45, w = tower ? 14 + R() * 18 : 7 + R() * 16, d = tower ? 14 + R() * 16 : 7 + R() * 14, h = tower ? 22 + R() * 48 : z < 90 ? 3 + R() * 7 : 4 + R() ** 2 * 13;
+    for (let i = 0; i < N; i++) { let z = 28 + R() ** 1.3 * 560, x = (R() - .5) * (z * 2.6 + 120), tower = z > 230 && Math.abs(z - 290) < 30 && R() < .45, w = tower ? 14 + R() * 18 : 7 + R() * 16, d = tower ? 14 + R() * 16 : 7 + R() * 14, h = tower ? 22 + R() * 48 : z < 90 ? 3 + R() * 7 : 4 + R() ** 2 * 13;
       const y = groundY(x, z); if (y > FLAT + 20) { i--; continue; } m.compose(V1.set(x, y, z), Q.setFromEuler(E.set(0, (R() - .5) * .08, 0)), S1.set(w, h, d)); b.setMatrixAt(i, m); b.setColorAt(i, c.set(tones[i % tones.length]));
       for (let k = 0, nl = tower ? 18 : R() < .4 ? 2 : 0; k < nl; k++) lights.push(x + (R() - .5) * w, y + 2 + R() * (h - 3), z - d / 2 - .3, R() < .7 ? 1 : 0); }
     const trees = inst(new T.IcosahedronGeometry(1, 1), std({ roughness: 1, flatShading: true }), mobile ? 700 : 1100);
-    for (let i = 0; i < trees.count; i++) { const z = 22 + R() ** 1.15 * 520, x = (R() - .5) * (z * 2.7 + 100), y = groundY(x, z), s = 2.5 + R() * 3.5; m.compose(V1.set(x, y + s * .7, z), Q.identity(), S1.set(s, s * .85, s)); trees.setMatrixAt(i, m); trees.setColorAt(i, c.set('#3f5a35').lerp(C('#6d7f45'), R() * .8)); }
+    for (let i = 0; i < trees.count; i++) { const z = 22 + R() ** 1.15 * 650, x = (R() - .5) * (z * 2.7 + 100), y = groundY(x, z), s = 2.5 + R() * 3.5; m.compose(V1.set(x, y + s * .7, z), Q.identity(), S1.set(s, s * .85, s)); trees.setMatrixAt(i, m); trees.setColorAt(i, c.set('#3f5a35').lerp(C('#6d7f45'), R() * .8)); }
     const fr = new Mk(), green = C('#3e5a34'); for (let f = 0; f < 9; f++) { fr.push(place(0, 0, 0, f * .698, 1.2 + (f % 2) * .35)); leaf(fr, { len: 4.2, wid: .75, curl: 1.4, fold: -.2, serr: .4, n: 8, c1: green, c2: C('#58704a') }); fr.pop(); }
     const NP = mobile ? 90 : 150, trunks = inst(new T.CylinderGeometry(.18, .32, 1, 5).translate(0, .5, 0), std({ color: C('#6e6253'), roughness: 1 }), NP), crowns = inst(fr.geo(), std({ vertexColors: true, side: T.DoubleSide, roughness: .9 }), NP);
     for (let i = 0; i < NP; i++) { const row = i % 3, z = [46, 92, 170][row] + R() * 6, x = (R() - .5) * (z * 2.4 + 80), y = groundY(x, z), h = 14 + R() * 12, lean = (R() - .5) * .08; m.compose(V1.set(x, y, z), Q.setFromEuler(E.set(lean, 0, lean)), S1.set(1, h, 1)); trunks.setMatrixAt(i, m); m.compose(V1.set(x + lean * h, y + h, z - lean * h), Q.setFromEuler(E.set(0, R() * 6, 0)), S1.set(1, 1, 1)); crowns.setMatrixAt(i, m); }
     const houses = inst(unit, std({ roughness: .9 }), mobile ? 260 : 420);
-    for (let i = 0; i < houses.count; i++) { const z = 420 + R() * 520, x = (R() - .5) * (z * 2.3), y = groundY(x, z); if (y < FLAT + 30) { i--; continue; } const s = 6 + R() * 8; m.compose(V1.set(x, y - 1, z), Q.setFromEuler(E.set(0, R() * 3, 0)), S1.set(s, 4 + R() * 4, s * .8)); houses.setMatrixAt(i, m); houses.setColorAt(i, c.set(R() < .7 ? '#ece7de' : '#c9b49a')); lights.push(x, y + 3, z - s * .4 - .3, 1); }
+    for (let i = 0; i < houses.count; i++) { const z = 700 + R() * 700, x = (R() - .5) * (z * 2.3), y = groundY(x, z); if (y < FLAT + 30) { i--; continue; } const s = 6 + R() * 8; m.compose(V1.set(x, y - 1, z), Q.setFromEuler(E.set(0, R() * 3, 0)), S1.set(s, 4 + R() * 4, s * .8)); houses.setMatrixAt(i, m); houses.setColorAt(i, c.set(R() < .7 ? '#ece7de' : '#c9b49a')); lights.push(x, y + 3, z - s * .4 - .3, 1); }
     for (let gx = -900; gx <= 900; gx += 46) for (let z = 30; z < 400; z += 7 + R() * 5) { if (R() < .55) continue; const x = gx + (R() - .5) * 3; if (Math.abs(x) > z * 1.3 + 60) continue; lights.push(x, groundY(x, z) + 5, z, 0); }
     for (let z = 40; z < 400; z += 38) for (let x = -(z * 1.3 + 60); x < z * 1.3 + 60; x += 6 + R() * 6) lights.push(x, groundY(x, z) + 5, z, 0); }
   const glowTex = (() => { const c = cvs(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.25, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
@@ -222,15 +225,43 @@ export function mountBalcony3D(container, api) {
   const X = s => -s, D = 2.1, W = 2.75, RAIL = 2.05, RH = 1.08, CEIL = 2.62, IN = 3.6;
   const solid = (w, h, d, m, s, y, z, cast = true) => { const o = box(w, h, d, m, X(s), y, z, root, cast); hit(null, 0, w, h, d, X(s), y, z); return o; };
   { const f = mesh(new T.PlaneGeometry(5.2, IN), M.parquet, X(.25), .001, -IN / 2, root, false); f.rotation.x = -Math.PI / 2; }
-  solid(5.2, .1, IN, M.ceiling, .25, CEIL + .05, -IN / 2, false); solid(.12, CEIL, IN, M.plaster, -2.2, CEIL / 2, -IN / 2, false); solid(.12, CEIL, IN, M.plaster, 2.72, CEIL / 2, -IN / 2, false);
+  solid(5.2, .1, IN, M.ceiling, .25, CEIL + .05, -IN / 2, false); solid(.12, CEIL, IN, M.room, -2.2, CEIL / 2, -IN / 2, false); solid(.12, CEIL, IN, M.room, 2.72, CEIL / 2, -IN / 2, false);
   box(5.2, .08, .02, M.white, X(.25), .04, -.2, root, false);   // skirting along the front wall
   // the front wall: the kitchen window on the left, a pier, the sliding door on the right
-  solid(.4, CEIL, .2, M.plaster, -2.0, CEIL / 2, -.1); solid(1.3, .95, .2, M.plaster, -1.15, .475, -.1); solid(1.3, CEIL - 2.1, .2, M.plaster, -1.15, (CEIL + 2.1) / 2, -.1);
-  solid(.45, CEIL, .2, M.plaster, -.275, CEIL / 2, -.1); solid(2.0, CEIL - 2.3, .2, M.plaster, .95, (CEIL + 2.3) / 2, -.1); solid(.8, CEIL, .2, M.plaster, 2.35, CEIL / 2, -.1);
+  solid(.4, CEIL, .2, M.room, -2.0, CEIL / 2, -.1); solid(1.3, .95, .2, M.room, -1.15, .475, -.1); solid(1.3, CEIL - 2.1, .2, M.room, -1.15, (CEIL + 2.1) / 2, -.1);
+  solid(.45, CEIL, .2, M.room, -.275, CEIL / 2, -.1); solid(2.0, CEIL - 2.3, .2, M.room, .95, (CEIL + 2.3) / 2, -.1); solid(.8, CEIL, .2, M.room, 2.35, CEIL / 2, -.1);
   for (const [w, h, s, y] of [[1.3, .05, -1.15, .95], [1.3, .05, -1.15, 2.1], [.05, 1.15, -1.8, 1.52], [.05, 1.15, -.5, 1.52], [.035, 1.15, -1.15, 1.52]]) box(w, h, .08, M.bronze, X(s), y, -.06);
   box(1.26, 1.1, .01, M.pane, X(-1.15), 1.52, -.06, root, false); box(1.4, .03, .16, M.white, X(-1.15), .94, -.25, root, false);
   for (const s of [-.05, 1.95]) box(.06, 2.3, .14, M.bronze, X(s), 1.15, -.04); box(2.06, .06, .14, M.bronze, X(.95), 2.3, -.04); box(2.04, .025, .22, M.sill, X(.95), .012, -.04, root, false);
   for (const [z, s] of [[-.03, 1.45], [-.12, 1.43]]) { box(.98, 2.24, .01, M.pane, X(s), 1.14, z, root, false); for (const e of [-.48, .48]) box(.035, 2.24, .035, M.bronze, X(s + e), 1.14, z); }
+  // ---- the condo's own look (dream-morning.js, dream-condo.js, textures.js): lilac walls, the dark wallpaper with arcs on the
+  // pier, pink-striped sheers either side of the kitchen window, white kitchen cabinets with a dark counter along the kitchen
+  // wall, a pink pendant, and the hexagon runner on the floor.
+  const art = (w, h, draw, rx = 1, ry = 1) => { const c = cvs(w, h); draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = maxAniso; return t; };
+  const paperT = art(256, 256, (g, w) => { g.fillStyle = '#2b1f2b'; g.fillRect(0, 0, w, w); for (let row = -1; row < 4; row++) for (let col = -1; col < 4; col++) { const x = col * 96 + (row % 2) * 48, y = row * 80 + 52;
+    for (let r = 40; r >= 16; r -= 8) { g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.strokeStyle = r % 16 === 8 ? '#a684c2' : '#a39e66'; g.lineWidth = r % 16 === 8 ? 6 : 3; g.stroke(); }
+    g.strokeStyle = '#9d80bd'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 8, y + 30); g.lineTo(x - 8, y); g.arc(x, y, 8, Math.PI, 0); g.lineTo(x + 8, y + 30); g.stroke(); } }, 1.4, 5.2);
+  const rugT = art(256, 256, (g, w) => { g.fillStyle = '#35202f'; g.fillRect(0, 0, w, w); const r = rnd(7);
+    for (let y = -64; y < 320; y += 74) for (let x = -64; x < 320; x += 128) for (const dx of [0, 64]) { const cx = x + dx, cy = y + (dx ? 37 : 0), hexa = (rad, fill, line, lw) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = lw; g.stroke(); } };
+      hexa(36, null, '#9a9560', 4); hexa(28, null, '#b48fc0', 5); hexa(18, '#ead0e6', null); }
+    for (let i = 0; i < 6000; i++) { g.fillStyle = r() > .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)'; g.fillRect(r() * w, r() * w, 1, 1); } }, 1, 3);
+  const plasterRelief = (k, rx, ry) => { const e = tex('white_plaster_02', k), t = e.t.clone(); t.version = 0; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); if (e.ready) t.needsUpdate = true; else e.users.push(t); disposers.push(t); return t; };
+  const paper = (w, h) => { const t = paperT.clone(); t.repeat.set(w / .34, h / .34); t.needsUpdate = true; disposers.push(t); return new T.MeshStandardMaterial({ map: t, normalMap: plasterRelief('nor', w / .6, h / .6), roughness: .82 }); };
+  const sheer = (stripe) => new T.MeshPhysicalMaterial({ color: C(stripe ? '#efc0d3' : '#f6dbe6'), roughness: .9, sheen: 1, sheenColor: C('#ffe3ef'), transparent: true, opacity: stripe ? .95 : .82, side: T.DoubleSide, depthWrite: !!stripe });
+  // the pier between the kitchen window and the door, and the strip right of the door, papered
+  for (const [s, w] of [[-.275, .45], [2.35, .8]]) mesh(new T.PlaneGeometry(w, CEIL), paper(w, CEIL), X(s), CEIL / 2, -.201, root, false).rotation.y = Math.PI;
+  // sheers either side of the kitchen window, each with three pink stripes, on a rod
+  for (const s of [-1.9, -.58]) { mesh(new T.BoxGeometry(.26, 2.2, .02), sheer(false), X(s), 1.37, -.26, root, false); for (let i = 0; i < 3; i++) box(.05, 2.2, .026, sheer(true), X(s - .08 + i * .08), 1.37, -.262, root, false); }
+  box(1.8, .025, .025, M.metal, X(-1.2), 2.5, -.27, root, false);
+  // the kitchen run along the left wall: white doors, brass pulls, a dark counter, the papered splash above it
+  { const K0 = -.75, K1 = -3.3, KS = -1.86, kz = (K0 + K1) / 2, kl = K0 - K1, kitchen = new T.Group(); root.add(kitchen);
+    mesh(rbox(.6, .86, kl, .015), M.cabinet, X(KS), .43, kz, kitchen); mesh(rbox(.64, .04, kl + .02, .01), M.counter, X(KS), .88, kz, kitchen); hit(null, 0, .6, .9, kl, X(KS), .45, kz);
+    for (let z = K0 - .3; z > K1 + .2; z -= .6) { box(.012, .8, .58, M.cabinet, X(KS + .301), .43, z, kitchen, false); box(.02, .14, .014, M.brass, X(KS + .32), .72, z + .2, kitchen, false); }
+    mesh(new T.PlaneGeometry(kl, 1.4), paper(kl, 1.4), X(-2.135), 1.6, kz, kitchen, false).rotation.y = -Math.PI / 2;
+    const bulb = std({ color: C('#fff3dc'), emissive: C('#ffe7c4'), emissiveIntensity: 1.4 }); mesh(new T.CylinderGeometry(.006, .006, .55, 5), M.metal, X(-1.75), CEIL - .28, -1.2, kitchen, false);
+    mesh(new T.SphereGeometry(.1, 16, 12), bulb, X(-1.75), CEIL - .72, -1.2, kitchen, false); mesh(new T.ConeGeometry(.16, .13, 20, 1, true), std({ color: C('#f3c9da'), roughness: .5, side: T.DoubleSide }), X(-1.75), CEIL - .6, -1.2, kitchen, false); }
+  // the hexagon runner, from the shelf back into the room
+  { const rug = mesh(new T.PlaneGeometry(.92, 2.3), new T.MeshStandardMaterial({ map: rugT, roughness: 1 }), X(-1.0), .009, -1.85, root, false); rug.rotation.x = -Math.PI / 2; box(.95, .006, 2.33, std({ color: C('#2a1b30'), roughness: 1 }), X(-1.0), .003, -1.85, root, false); }
   // outdoors: the slab, the floor above, a side wall on the left, the glass rail
   box(W * 2, .2, D + .1, M.floor, 0, -.1, D / 2, root, false); hit(null, 0, W * 2, .3, IN + D, 0, -.15, (D - IN) / 2);
   solid(.22, 2.95, D + .2, M.wall, -2.9, 1.47, D / 2);
@@ -331,7 +362,7 @@ export function mountBalcony3D(container, api) {
   const pmrem = new T.PMREMGenerator(renderer), envScene = new T.Scene(), envSky = new T.Mesh(sky.geometry, sky.material); envScene.add(envSky); let envRT = null, envKey = '';
 
   // ---- state from the save
-  let s = null, f = null, wx = 'clear', sunA = null, night = 0, lightsTo = 0, lightsNow = 0, levelB = 0, levelT = 0, wantB = 0, wantT = 0, sing = -1, focus = -1, hover = null, tagUntil = 0, seen = true, raf = 0;
+  let lastType = matchMedia('(pointer:fine)').matches ? 'mouse' : 'touch', s = null, f = null, wx = 'clear', sunA = null, night = 0, lightsTo = 0, lightsNow = 0, levelB = 0, levelT = 0, wantB = 0, wantT = 0, sing = -1, focus = -1, hover = null, tagUntil = 0, seen = true, raf = 0;
   const plants = Array.from({ length: 12 }, () => ({ mesh: null, sig: '', hop: 0 })), look = { top: C('#000'), hor: C('#000'), fog: C('#000') };
   const LIGHT = { off: 0, dim: .45, full: 1 };
   function drawBattery() { const { x } = bat, p = clamp(s.charge / G.gear(s).cell), lit = Math.ceil(p * 4 - .08); x.fillStyle = '#1f2338'; x.fillRect(0, 0, 256, 160); x.strokeStyle = '#3c4363'; x.lineWidth = 4; x.strokeRect(6, 6, 244, 148);
@@ -381,7 +412,7 @@ export function mountBalcony3D(container, api) {
   // ---- camera: standing in the room by the door, a little drag to look around. On a narrow screen it stands closer to the
   // shelf so each pot is a thumb wide (44 px or more); on a wide one it steps back to take in the door and the balcony.
   // (World x is screen right; world z runs back into the room.)
-  const EYE = [new T.Vector3(-.66, 1.6, 2.45), new T.Vector3(-.3, 1.5, 2.6)], AIM = [new T.Vector3(-.5, .9, -.45), new T.Vector3(-.32, .62, -.5)], HFOV = [55, 66];
+  const EYE = [new T.Vector3(-.92, 1.6, 2.45), new T.Vector3(-.42, 1.5, 2.6)], AIM = [new T.Vector3(-.72, .9, -.45), new T.Vector3(-.44, .62, -.5)], HFOV = [57, 66];
   const eye = new T.Vector3(), aim = new T.Vector3(); let base = new T.Spherical(), yaw = 0, pitch = 0, w0 = 0, h0 = 0;
   function frame() { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; if (w !== w0 || h !== h0) { w0 = w; h0 = h; renderer.setSize(w, h, false); const t = clamp((w - 400) / 200), hf = mix(HFOV[0], HFOV[1], t); eye.lerpVectors(EYE[0], EYE[1], t); aim.lerpVectors(AIM[0], AIM[1], t); base = new T.Spherical().setFromVector3(aim.clone().sub(eye)); rackKey = ''; poke(); camera.aspect = w / h; camera.fov = clamp(2 * Math.atan(Math.tan(hf / 2 * Math.PI / 180) / camera.aspect) * 180 / Math.PI, 48, 78); camera.updateProjectionMatrix(); } }
   function aimCam(t) { const sp = base.clone(); sp.theta += yaw + (calm.matches ? 0 : Math.sin(t * .00021) * .006); sp.phi -= pitch + (calm.matches ? 0 : Math.sin(t * .00017) * .004); camera.position.copy(eye); camera.lookAt(new T.Vector3().setFromSpherical(sp).add(eye)); }
@@ -396,10 +427,10 @@ export function mountBalcony3D(container, api) {
   // label says what the next tap will do. A second tap within 4 s does it.
   let armed = { key: '', t: 0 }; const isArmed = o => armed.key === o.kind + o.i && performance.now() - armed.t < 4000;
   const NEXT_LIGHT = { off: 'dim', dim: 'full', full: 'off' };
-  function say(o) {   // [ph] every line here is a placeholder for Astra
-    const { kind, i } = o, g = G.gear(s);
-    if (kind === 'pod') { const p = s.pods[i], c = p && CROPS[p.crop]; return !p ? 'Empty pot · tap to plant' : G.ripe(p) ? `${c.name} · ready, tap to pick` : G.needsBuzz(p) ? `${c.name} in flower · tap to buzz` : `${c.name} · ${many(G.left(p), 'day')} left${p.dry ? ', thirsty' : ''}`; }
-    const again = isArmed(o) ? 'tap again' : 'tap';
+  function say(o) {   // [ph] every line here is a placeholder for Astra. A mouse clicks, a finger taps.
+    const { kind, i } = o, g = G.gear(s), v = lastType === 'mouse' ? 'click' : 'tap', V = v[0].toUpperCase() + v.slice(1);
+    if (kind === 'pod') { const p = s.pods[i], c = p && CROPS[p.crop]; return !p ? `Empty pot · ${v} to plant` : G.ripe(p) ? `${c.name} · ready, ${v} to pick` : G.needsBuzz(p) ? `${c.name} in flower · ${v} to buzz` : `${c.name} · ${many(G.left(p), 'day')} left${p.dry ? ', thirsty' : ''}`; }
+    const again = isArmed(o) ? `${v} again` : v;
     if (kind === 'lights') return `Grow lights: ${LIGHTS[s.lights].name} · ${again} for ${LIGHTS[NEXT_LIGHT[s.lights]].name}`;
     if (kind === 'maker') return s.make >= G.MAKER_MAX ? `Water from air: ${n2(s.make)} L, the most · ${again} to turn it off` : `Water from air: ${n2(s.make)} L · ${again} for ${n2(s.make + G.STEP)} L`;
     if (kind === 'tank') return `Tank ${n2(s.tank)} of ${g.tank} L · tonight ${n2(f.tank)}`;
@@ -408,7 +439,7 @@ export function mountBalcony3D(container, api) {
     if (kind === 'hydro') return `Hydropanel · ${n2(f.hydro)} L today`;
     if (kind === 'ask') { const a = G.ask(s); return a ? G.canGive(s) ? `${a.who} · hand it over` : `${a.who} is asking` : 'Nobody waiting'; }
     if (kind === 'box') return 'The box with no label';
-    if (kind === 'day') return api.busy() ? 'The day is running' : isArmed(o) ? `Tap again to let day ${s.day} run` : `Day ${s.day} · tap the sky twice to let it run`;
+    if (kind === 'day') return api.busy() ? 'The day is running' : isArmed(o) ? `${V} again to let day ${s.day} run` : `Day ${s.day} · ${v} the sky twice to let it run`;
     return '';
   }
   const centerOf = o => o.kind === 'day' ? null : (o.kind === 'pod' ? podHits : hits.filter(h => h.userData.kind === o.kind))[o.kind === 'pod' ? o.i : Math.min(o.i, hits.filter(h => h.userData.kind === o.kind).length - 1)];
@@ -416,19 +447,20 @@ export function mountBalcony3D(container, api) {
   const sel = mesh(new T.RingGeometry(.9, 1, 40).rotateX(-Math.PI / 2), M.sel, 0, -9, 0, root, false); sel.renderOrder = 5;
   function showTag(o, flash = true, at = null) { if (!o) { tag.classList.remove('on'); sel.visible = false; return; } tag.textContent = say(o); tag.dataset.k = o.kind; tag.classList.add('on'); tag._o = o; tag._at = at; if (flash) tagUntil = performance.now() + 1800; }
   const half = () => Math.min(w0 / 2, tag.offsetWidth / 2 + 8);
+  const top = () => (container.querySelector('.askline')?.offsetHeight ? 96 : 40);   // keep labels clear of the ask strip on phones
   function placeTag() { const o = tag._o; if (!o || !tag.classList.contains('on')) { sel.visible = false; return; } const h = centerOf(o);
-    if (h) { const b = h.geometry.parameters; sel.visible = true; sel.position.set(h.position.x, h.position.y - b.height / 2 + .006, h.position.z); sel.scale.setScalar(Math.max(b.width, b.depth) * .55); const p = toScreen(W2(new T.Vector3(h.position.x, h.position.y + b.height / 2, h.position.z))); tag.style.transform = `translate(${clamp(p.x, half(), w0 - half())}px,${clamp(p.y - 6, 40, h0)}px)`; }
-    else { sel.visible = false; const p = tag._at ?? { x: w0 / 2, y: 60 }; tag.style.transform = `translate(${clamp(p.x, half(), w0 - half())}px,${clamp(p.y - 10, 40, h0)}px)`; } }
+    if (h) { const b = h.geometry.parameters; sel.visible = true; sel.position.set(h.position.x, h.position.y - b.height / 2 + .006, h.position.z); sel.scale.setScalar(Math.max(b.width, b.depth) * .55); const p = toScreen(W2(new T.Vector3(h.position.x, h.position.y + b.height / 2, h.position.z))); tag.style.transform = `translate(${clamp(p.x, half(), w0 - half())}px,${clamp(p.y - 6, top(), h0)}px)`; }
+    else { sel.visible = false; const p = tag._at ?? { x: w0 / 2, y: 60 }; tag.style.transform = `translate(${clamp(p.x, half(), w0 - half())}px,${clamp(p.y - 10, top(), h0)}px)`; } }
 
   // ---- pointer: tap acts, drag looks, mouse hovers
   let down = null; const pt = e => ({ x: e.clientX, y: e.clientY });
-  const onDown = e => { poke(); if (e.button > 0) return; down = { ...pt(e), id: e.pointerId, yaw, pitch, moved: false, type: e.pointerType }; };
+  const onDown = e => { poke(); lastType = e.pointerType || lastType; if (e.button > 0) return; down = { ...pt(e), id: e.pointerId, yaw, pitch, moved: false, type: e.pointerType }; };
   const onMove = e => { poke(); if (down && down.id === e.pointerId) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) > 7) { down.moved = true; cv.setPointerCapture?.(e.pointerId); cv.classList.add('drag'); } if (down.moved) { yaw = clamp(down.yaw + dx * .0035, -.5, .5); if (down.type === 'mouse') pitch = clamp(down.pitch - dy * .0025, -.14, .16); } return; }
-    if (e.pointerType === 'mouse') { const o = under(e.clientX, e.clientY); cv.style.cursor = o ? 'pointer' : ''; const r = cv.getBoundingClientRect(); if (o?.kind !== hover?.kind || o?.i !== hover?.i) { hover = o; showTag(o, false, o?.kind === 'day' ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); } } };
+    if (e.pointerType === 'mouse') { lastType = 'mouse'; const o = under(e.clientX, e.clientY); cv.style.cursor = o ? 'pointer' : ''; const r = cv.getBoundingClientRect(); if (o?.kind !== hover?.kind || o?.i !== hover?.i) { hover = o; showTag(o, false, o?.kind === 'day' ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); } } };
   // The action waits for the click that follows pointerup: a sheet opened on pointerup would catch that click on its backdrop and close.
-  let dragged = false, lastType = 'mouse';
-  const onUp = e => { if (!down || down.id !== e.pointerId) return; dragged = down.moved; lastType = down.type; down = null; cv.classList.remove('drag'); };
-  const onClick = e => { poke(); if (dragged) { dragged = false; return; } const type = e.pointerType || lastType, o = under(e.clientX, e.clientY), r = cv.getBoundingClientRect(), at = { x: e.clientX - r.left, y: e.clientY - r.top }; if (!o) { armed.key = ''; showTag(null); return; }
+  let dragged = false;
+  const onUp = e => { if (!down || down.id !== e.pointerId) return; dragged = down.moved; down = null; cv.classList.remove('drag'); };
+  const onClick = e => { poke(); if (dragged) { dragged = false; return; } const type = e.pointerType || lastType; lastType = type; const o = under(e.clientX, e.clientY), r = cv.getBoundingClientRect(), at = { x: e.clientX - r.left, y: e.clientY - r.top }; if (!o) { armed.key = ''; showTag(null); return; }
     if (o.kind === 'day' && api.busy()) return; const ask = o.kind === 'day' || type !== 'mouse' && (o.kind === 'lights' || o.kind === 'maker');
     if (ask && !isArmed(o)) { armed = { key: o.kind + o.i, t: performance.now() }; showTag(o, true, o.kind === 'day' ? at : null); return; }
     if (o.kind === 'day') { armed.key = ''; showTag(null); api.act('day'); return; }
@@ -471,7 +503,11 @@ export function mountBalcony3D(container, api) {
     sing(i) { sing = i ?? -1; }, hop(i) { if (plants[i]) plants[i].hop = 1; },
     // where an object is, in px inside the scene (or in the window with page=true): for the "+1" pop and for tests
     where(kind, i = 0, page = false) { frame(); aimCam(performance.now()); camera.updateMatrixWorld(); const r = cv.getBoundingClientRect(), off = page ? { x: r.left, y: r.top } : { x: 0, y: 0 };
-      if (kind === 'day') { const sky = []; for (let y = h0 * .03; y < h0 * .7; y += 6) for (let x = w0 * .05; x < w0 * .95; x += 10) if (under(r.left + x, r.top + y)?.kind === 'day' && under(r.left + x, r.top + y - 5)?.kind === 'day' && under(r.left + x, r.top + y + 5)?.kind === 'day' && under(r.left + x - 8, r.top + y)?.kind === 'day' && under(r.left + x + 8, r.top + y)?.kind === 'day') sky.push([x, y]); if (!sky.length) return null; const [x, y] = sky[sky.length >> 1]; return { x: off.x + x, y: off.y + y }; } const h = centerOf({ kind, i }); if (!h || h.position.y < -5) return null; const p = toScreen(W2(h.position)); return { x: off.x + p.x, y: off.y + p.y }; },
+      if (kind === 'day') { const sky = []; for (let y = h0 * .03; y < h0 * .7; y += 6) for (let x = w0 * .05; x < w0 * .95; x += 10) if (document.elementFromPoint(r.left + x, r.top + y) === cv && under(r.left + x, r.top + y)?.kind === 'day' && under(r.left + x, r.top + y - 5)?.kind === 'day' && under(r.left + x, r.top + y + 5)?.kind === 'day' && under(r.left + x - 8, r.top + y)?.kind === 'day' && under(r.left + x + 8, r.top + y)?.kind === 'day') sky.push([x, y]); if (!sky.length) return null; const [x, y] = sky[sky.length >> 1]; return { x: off.x + x, y: off.y + y }; } const h = centerOf({ kind, i }); if (!h || h.position.y < -5) return null; const b = h.geometry.parameters;
+      // the first point on the object a tap would really reach (not hidden behind something, not under the page's own overlays)
+      for (const [dx, dy] of [[0, 0], [0, .3], [0, .42], [-.3, .3], [.3, .3], [-.3, 0], [.3, 0], [0, -.3]]) { const p = toScreen(W2(new T.Vector3(h.position.x + dx * b.width, h.position.y + dy * b.height, h.position.z))); if (p.x < 0 || p.y < 0 || p.x > w0 || p.y > h0) continue;
+        const hitKind = under(r.left + p.x, r.top + p.y); if (hitKind?.kind === kind && hitKind.i === i && document.elementFromPoint(r.left + p.x, r.top + p.y) === cv) return { x: off.x + p.x, y: off.y + p.y }; }
+      const p = toScreen(W2(h.position)); return { x: off.x + p.x, y: off.y + p.y }; },
     kindAt: (x, y) => under(x, y)?.kind ?? null,
     frames: () => renderer.info.render.frame,   // what a tap at this window point would reach (for tests)
     stats: () => (renderer.render(scene, camera), { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),

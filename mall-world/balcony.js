@@ -24,7 +24,7 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   root.classList.add('bal');
   root.innerHTML = `<header class="bar">${onExit ? `<button type="button" class="ico" data-x aria-label="${exitLabel}">${ICON.x}</button>` : ''}<div><h1>The Balcony</h1><p class="zh" lang="zh-Hant">陽台菜園</p></div><button type="button" class="ico" data-listen hidden aria-pressed="false" aria-label="Listen to the garden">${ICON.ear}</button><button type="button" class="ico" data-mute></button><button type="button" class="ico" data-help aria-label="How it works">${ICON.help}</button></header>
   ${note ? `<p class="note">${note}</p>` : ''}<section class="wx" aria-label="Weather"></section>
-  <section class="scene" aria-label="The garden">${VIEW}<div class="rack"></div><p class="pop" aria-hidden="true"></p></section>
+  <section class="scene" aria-label="The garden">${VIEW}<div class="rack"></div><p class="pop" aria-hidden="true"></p><button type="button" class="askline" data-askline></button></section>
   <div class="side"><section class="ask" aria-label="Who it’s for"></section>
   <div class="two"><section class="card power"><h2>${ICON.bolt}Battery<span></span></h2><div class="tube"><i></i><b></b></div><dl></dl><div class="seg" role="group" aria-label="Lights">${Object.entries(LIGHTS).map(([k, l]) => `<button type="button" data-light="${k}">${l.name}</button>`).join('')}</div><p class="cap"></p></section>
   <section class="card water"><h2>${ICON.drop}Tank<span></span></h2><div class="tube"><i></i><b></b></div><dl></dl><div class="seg step" role="group" aria-label="Water from air"><button type="button" data-make="-1" aria-label="Make less water">−</button><output></output><button type="button" data-make="1" aria-label="Make more water">+</button></div><p class="cap"></p></section></div>
@@ -69,6 +69,9 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
     $('.ask').className = 'ask' + (ok ? ' ready' : ''); $('.ask').innerHTML = a ? `<h2>${a.who}</h2><p>${a.line}</p><div class="need${Object.keys(a.need).length > 3 ? ' many' : ''}">${Object.entries(a.need).map(([k, n]) => `<span role="img" aria-label="${CROPS[k].name}, ${Math.min(n, s.pantry[k] ?? 0)} of ${n}" class="${(s.pantry[k] ?? 0) >= n ? 'has' : ''}" title="${CROPS[k].name}">${icon(k, 34)}<b>${Math.min(n, s.pantry[k] ?? 0)}/${n}</b><em>${CROPS[k].name}</em></span>`).join('')}</div>${ok ? '<button type="button" data-give>Hand it over</button>' : ''}${G.hasBox(s) ? `<button type="button" class="quiet" data-box>${G.solved(s) ? 'The box, and what you found' : s.nights.length ? 'Back to the box with no label' : 'Someone left a box with no label'}</button>` : ''}` : `<h2>The garden runs itself now</h2><p>${many(s.picked, 'harvest')} so far. Keep growing for whoever knocks.</p>`;
     if (!busy) { const [t, c] = said ? [said, ''] : tipNow(f); tip.textContent = t; tip.className = 'tip ' + c; }
     $('[data-go]').textContent = busy ? 'The day is running' : `Let day ${s.day} run`; $('[data-go]').disabled = busy; $('[data-go]').classList.toggle('wait', f.cut);
+    // the ask in one line, for phones with the 3D garden, where the full card sits below the switches  [ph]
+    const al = $('.askline'), need = a ? Object.entries(a.need).filter(([k, n]) => (s.pantry[k] ?? 0) < n).map(([k, n]) => `${CROPS[k].name.toLowerCase()} ${Math.min(n, s.pantry[k] ?? 0)}/${n}`) : [];
+    al.hidden = !a; al.classList.toggle('ready', ok); al.innerHTML = a ? ok ? `<b>${a.who}</b><span>Hand it over</span>` : `<b>${a.who}</b><span>${need.join(', ')}</span>` : '';
     v3?.update(s);
     const m = $('[data-mute]'); m.innerHTML = s.mute ? ICON.off : ICON.on; m.setAttribute('aria-label', s.mute ? 'Turn sound on' : 'Turn sound off'); $('[data-listen]').hidden = !g.ears;
   }
@@ -150,7 +153,7 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
     else if ('box' in d) bench(); else if (d.test) { tone(d.on ? 440 : 392, 0, .15, .04); s = G.setTest(s, d.test, d.on === '1'); G.save(s, storage); bench(); } else if ('watch' in d) watchNight(); else if ('plan' in d) planner(); else if ('mine' in d) planner(true);
     else if (d.seed) { let i = +d.at; const every = sheet.querySelector('[data-all]')?.checked; for (const k of every ? s.pods.keys() : [i]) s = G.plant(s, k, d.seed); said = ''; tone(330, 0, .3); sheet.close(); keep(s); }
     else if (d.pull) { sheet.close(); said = ''; keep(G.pull(s, +d.pull)); } else if (d.light) setLight(d.light);
-    else if (d.make) setMake(s.make + d.make * G.STEP); else if ('go' in d) runDay(); else if ('give' in d) askTap(); else if ('help' in d) help();
+    else if (d.make) setMake(s.make + d.make * G.STEP); else if ('go' in d) runDay(); else if ('give' in d) askTap(); else if ('askline' in d) { if (G.canGive(s)) handOver(); else { $('.ask').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); flash('.ask'); } } else if ('help' in d) help();
     else if ('mute' in d) { keep({ ...s, mute: !s.mute }); if (s.mute && timer) listen(false); } else if ('listen' in d) listen(!timer);
     else if ('reset' in d) { if (d.sure) { sheet.close(); listen(false); said = ''; keep({ ...G.start(), mute: s.mute }); } else { d.sure = 1; b.textContent = 'Really? This clears the garden.'; } }
   });
@@ -161,7 +164,7 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   let mounting = null, late = false;
   const flat2d = why => { if (why) console.warn('The Balcony: 2D view.', why); v3?.dispose?.(); v3 = null; scene.querySelectorAll('canvas.b3,.tag,.credit').forEach(e => e.remove()); scene.classList.remove('v3'); root.classList.remove('b3on'); scene.dataset.view = '2d'; };
   const mount3d = () => { if (v3 || mounting || !gl || late) return; const clock = setTimeout(() => { if (!v3) { late = true; flat2d('3D took too long to load'); } }, 4000);
-    mounting = import('./balcony3d.js?v=2').then(m => { mounting = null; clearTimeout(clock); if (late || asleep || !root.isConnected) return;
+    mounting = import('./balcony3d.js?v=3').then(m => { mounting = null; clearTimeout(clock); if (late || asleep || !root.isConnected) return;
       v3 = m.mountBalcony3D(scene, { rack, busy: () => busy, act: (k, i) => { if (busy && k !== 'battery' && k !== 'tank') return; ACT[k]?.(i); } }); scene.classList.add('v3'); root.classList.add('b3on'); v3.update(s); scene.dataset.view = '3d'; })
       .catch(e => { mounting = null; clearTimeout(clock); flat2d(e); }); };
   if (gl) new IntersectionObserver(([e]) => { if (e.isIntersecting) { asleep = false; mount3d(); } }).observe(scene); else flat2d();

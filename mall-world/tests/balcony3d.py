@@ -47,6 +47,8 @@ async def run(b, tag, size):
         C(f'{tag} pots are a thumb apart', gap >= 44, round(gap, 1))
         fit = await pg.evaluate("(() => { const go = document.querySelector('.go').getBoundingClientRect().top; return ['[data-light=off]', '[data-light=full]', '[data-make=\"-1\"]', '[data-make=\"1\"]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= go; }); })()")
         C(f'{tag} Off/Dim/Full and the water +/- sit above the day button', all(fit), fit)
+        ask = await pg.evaluate("(() => { const go = document.querySelector('.go').getBoundingClientRect().top, a = document.querySelector('.askline'), r = a.getBoundingClientRect(); return { shown: !!a.offsetParent, inside: r.top >= 0 && r.bottom <= go, text: a.textContent }; })()")
+        C(f'{tag} who is asking shows on first load, above the day button', ask['shown'] and ask['inside'] and 'night clerk' in ask['text'], ask)
     # plant: tap the first pot, pick microgreens
     await tap(pg, 'pod', 0, touch); await pg.wait_for_selector('[data-seed=micro]', timeout=5000); await pg.click('[data-seed=micro]')
     C(f'{tag} tapping an empty pot plants it', await pg.evaluate('window.__b.state.pods[0]?.crop') == 'micro')
@@ -63,7 +65,7 @@ async def run(b, tag, size):
         for _ in range(2): await (pg.touchscreen.tap(x, y) if touch else pg.mouse.click(x, y)); await pg.wait_for_timeout(80)
     C(f'{tag} taps on walls, ceilings, city or hills never run the day', len(spots) >= 3 and await pg.evaluate('window.__b.state.day') == 1, len(spots))
     await tap(pg, 'day', 0, touch); await pg.wait_for_timeout(200)
-    C(f'{tag} one tap on the sky only asks', await pg.evaluate('window.__b.state.day') == 1 and 'Tap again' in await pg.inner_text('.scene .tag')); await shot('2-ask-day'); await tap(pg, 'day', 0, touch)
+    C(f'{tag} one tap on the sky only asks, in the right words', await pg.evaluate('window.__b.state.day') == 1 and ('Tap again' if touch else 'Click again') in await pg.inner_text('.scene .tag'), await pg.inner_text('.scene .tag')); await shot('2-ask-day'); await tap(pg, 'day', 0, touch)
     if await pg.evaluate("!document.querySelector('[data-go]').disabled && window.__b.state.day === 1"): await tap(pg, 'day', 0, touch)   # a slow screenshot can outlast the 4 s confirm window
     await pg.wait_for_function('window.__b.state.day === 2', timeout=15000); C(f'{tag} tapping the sky runs the day', True)
     # a tap on something that only informs shows its label and moves nothing
@@ -82,6 +84,8 @@ async def run(b, tag, size):
     late['pods'][11]['set'] = True
     for name, day in [('4-late', 28), ('5-fog', days['marine']), ('6-rain', days['rain']), ('7-santa', days['santa'])]:
         await pg.evaluate(SET, {**late, 'day': day}); await pg.wait_for_timeout(1800 if name == '4-late' else 900); await shot(name)
+    edge = await pg.evaluate("(() => { const v = window.__b.view, w = v.canvas.clientWidth; return Math.min(...[...Array(12).keys()].map(i => { const p = v.where('pod', i); return Math.min(p.x, w - p.x); })); })()")
+    C(f'{tag} every pot has room from the edge of the picture', edge >= 34, round(edge, 1))
     C(f'{tag} the late garden draws every crop', await pg.evaluate("window.__b.view.stats().calls") <= 150, await pg.evaluate('window.__b.view.stats()'))
     await pg.evaluate(SET, {**late, 'day': 28}); await pg.evaluate("window.__b.view.time(0.12, 1)"); await pg.wait_for_timeout(400); await shot('8-night'); await pg.evaluate("window.__b.view.time(null, 0)")
     C(f'{tag} no page errors', not errs, errs[:3]); await ctx.close()
