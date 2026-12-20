@@ -5,8 +5,8 @@ import * as D from './district-data.js?v=2';
 import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
-import { mountHud } from './mw-hud.js?v=2';
-import { SEEN } from './mw-state.js?v=1';
+import { mountHud } from './mw-hud.js?v=3';
+import { SEEN } from './mw-state.js?v=2';
 let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);
@@ -183,7 +183,7 @@ async function boot() {
   $('attr').textContent = `${map.attribution}.${map.aerial ? ' Aerial: USGS (public domain).' : ''} Public art: OpenStreetMap and Wikidata. ${PROP_CREDIT}.`;
   if (!map.art.length) $('placeHow').textContent = 'The streets, buildings, parks and water here are real, from OpenStreetMap. No public art is mapped here yet, so there are no rings to find: walk or drive and look around.';
   buildPlaces(); hud();
-  mwHud = mountHud({ here: D.NAMES[id] || map.name, hidden: true, avoid: ['.top', '#say'], onOpen: () => { paused = true; }, onClose: () => { if ($('art').hidden && $('menu').hidden) { paused = false; lock(); } } });
+  mwHud = mountHud({ here: D.NAMES[id] || map.name, hidden: true, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { if ($('art').hidden && $('menu').hidden) { paused = false; lock(); } } });
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__dt = { map, me, carS, st: () => st, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => Object.assign(me, { x, z, inCar: false }), look: (y, p) => { me.yaw = y; me.pitch = p; }, near, use, toggleCar, keys, overview: v => { overview = v; } };
   let last = performance.now();

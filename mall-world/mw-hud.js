@@ -1,7 +1,7 @@
 // The shared HUD: a small eye in the corner that every page can mount. It shows the Seen meter (mw-state.js), says
 // when the W4TCHERS notice you more or lose you, and opens a panel with where KT is across the whole game.
 // Usage: const hud = mountHud({ onOpen, onClose, avoid: ['.top'] }); hud.bump('noclip'); hud.give('receipt'). J or a tap opens the panel.
-import * as S from './mw-state.js?v=1';
+import * as S from './mw-state.js?v=2';
 const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
 
 const CSS = `
@@ -34,7 +34,7 @@ const ZH = {
 const HOW = 'Seen rises when you noclip, get hit in the Night Run, get caught in the Backrooms, speed in a real place or pick up a receipt. It falls when you blind a LOCK camera, perceive an impression, read public art or the directory, find an EXIT or clear the Night Run. It cools while you\'re away.';
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 
-export function mountHud({ store = (() => { try { return localStorage; } catch { return null; } })(), onOpen, onClose, here = '', hidden = false, top = '', avoid = [], zh = false } = {}) {
+export function mountHud({ store = (() => { try { return localStorage; } catch { return null; } })(), onOpen, onClose, here = '', hidden = false, top = '', avoid = [], minTop = 0, zh = false } = {}) {
   const tn = name => zh ? ZH.tiers[name] || name : name.toUpperCase();
   const st = { s: S.load(store) }, read = S.reader(store);
   if (!document.getElementById('mwHudCss')) { const c = document.createElement('style'); c.id = 'mwHudCss'; c.textContent = CSS; document.head.append(c); }
@@ -45,25 +45,26 @@ export function mountHud({ store = (() => { try { return localStorage; } catch {
   eye.hidden = hidden; if (top) eye.style.top = top; document.body.append(eye, toast, panel);
   let tt = 0;
   const place = () => {
-    if (eye.hidden) return; eye.style.top = top || ''; const e = eye.getBoundingClientRect(); let y = e.top;
+    if (eye.hidden) return; eye.style.top = top || ''; const e = eye.getBoundingClientRect(); let y = Math.max(e.top, typeof minTop === 'function' ? minTop() : minTop);
     for (let pass = 0; pass < 2; pass++) for (const sel of avoid) for (const el of document.querySelectorAll(sel)) {
       if (el.hidden || el.closest('[hidden]')) continue; const r = el.getBoundingClientRect();
       if (!r.width || r.bottom < y || r.top > y + e.height || r.right < e.left || r.left > e.right) continue; y = Math.max(y, r.bottom + 8);
     }
     if (y !== e.top) eye.style.top = `${Math.round(y)}px`;
+    toast.style.top = `${Math.round(y + e.height + 10)}px`;   // the toast sits just under the eye, never on it
   };
-  if (avoid.length) { addEventListener('resize', place); setInterval(place, 1000); }
+  addEventListener('resize', place); if (avoid.length) setInterval(place, 1000);
   const draw = () => {
     const t = S.tierOf(st.s.seen); eye.dataset.t = t.index; eye.querySelector('.tn').textContent = tn(t.name);
     const lit = Math.ceil(st.s.seen / 20); eye.querySelectorAll('.bars i').forEach((b, i) => b.classList.toggle('on', i < lit));
     eye.title = `Seen ${Math.round(st.s.seen)} / 100`; place();
   };
-  const say = (a, b, c) => { toast.innerHTML = `${a}${b ? `<small>${b}</small>` : ''}`; toast.style.setProperty('--c', c || '#fff3'); toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 3200); };
+  const say = (a, b, c) => { place(); toast.innerHTML = `${a}${b ? `<small>${b}</small>` : ''}`; toast.style.setProperty('--c', c || '#fff3'); toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 3200); };
   const open = () => {
     const p = S.progress(read, st.s), inv = Object.entries(p.inventory);
     const stop = p.chapter.ended ? (zh ? '已到結局' : 'Ending reached') : `${String(p.chapter.stop + 1).padStart(2, '0')} · ${p.chapter.name}`;
     const rows = zh ? [['被看見', `${tn(p.seen.tier)} · ${p.seen.value} / 100`], ['第一章', stop], ['收割者', ZH.reaper[p.reaper] || p.reaper],
-      ['接收層', `${p.receiving.impressions} / 7 個印象${p.receiving.done ? ' · 已讀' : ''}`], ['真實地點', `去過 ${p.places.visited} 處 · 讀過 ${p.places.art} 件藝術品`],
+      ['收貨區', `${p.receiving.impressions} / 7 個印象${p.receiving.done ? ' · 已讀' : ''}`], ['真實地點', `去過 ${p.places.visited} 處 · 讀過 ${p.places.art} 件藝術品`],
       ['後室', `${p.backrooms.receipts} 張收據 · 最深第 ${p.backrooms.deepest} 層 · 被抓 ${p.backrooms.caught} 次`], ['攜帶', inv.length ? inv.map(([k, v]) => `${k} × ${v}`).join('、') : '還沒有']]
       : [['Seen', `${p.seen.tier} · ${p.seen.value} / 100`], ['Chapter I', stop], ['The Reaper', p.reaper],
       ['Receiving Level', `${p.receiving.impressions} of 7 impressions${p.receiving.done ? ' · read' : ''}`], ['Real places', `${p.places.visited} visited · ${n(p.places.art, 'artwork')} read`],
