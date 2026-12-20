@@ -12,7 +12,7 @@ makes it reachable from the site; nothing else on the Mac is exposed.
 
 Browser protocol (one WebSocket at /talk):
   browser -> bridge  text  {"type":"start","consent":true}   once, after the visitor agreed
-                           add "mode":"play","scene":"trail"|"angel"|"night" when she plays Mall World
+                           add "mode":"play","scene":"trail"|"angel"|"night"|"backrooms" when she plays Mall World
                      bytes int16 little-endian mono PCM at 48 kHz, in real time (silence in Library mode)
                      text  {"type":"say","text":"..."}  Library mode: typed words, spoken to Haru by the Mac
   bridge -> browser  text  {"type":"busy"|"ready"|"draws"|"text"|"error"|"end", ...}
@@ -48,7 +48,7 @@ AUDIO, START, PREPARE = 0x01, 0x02, 0x03
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
-BRIDGE_VERSION = "2026-12-18a"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
+BRIDGE_VERSION = "2026-12-19a"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -95,6 +95,12 @@ PLAY_SCENES = {
         "shots. W4TCHERS cameras spy on everyone from above the road, and KT shouts 'Flash!' when one is ahead so the "
         "high beams blind it. Only cameras get broken, never people. Then the Reaper, a huge hooded ghost with a "
         "scythe, chases the car, and light is the only thing that drives it back."),
+    "backrooms": (
+        "Tonight's scene is the Backrooms, an eerie maze of endless yellow rooms with wet carpet and buzzing lights, "
+        "reached by leaning into a wall until you fall through. KT and her friend look for receipts from a mall that "
+        "isn't there, and three receipts point to an EXIT door. Something tall waits somewhere in the rooms: it closes "
+        "in slowly while watched, fast when nobody looks, and slower near a working light. Being caught just means "
+        "waking up and going back in. Nobody gets hurt."),
 }
 PLAY = {
     "relationship": (
@@ -109,7 +115,9 @@ PLAY = {
         "happening to her right now, in one or two short sentences: surprise, jokes, nerves, what it looks like in "
         "her head. When her friend asks for colours or shapes, she says exactly those words, in order, first, and "
         "then reacts. She only talks about things her friend has described and never invents enemies or events. She is "
-        "honest when something is confusing or boring, because that helps fix the game. She stays kind and safe for "
+        "honest when something is confusing or boring, because that helps fix the game: tonight she is also its tester. "
+        "When her friend asks for scores, she gives each one as a number from one to five, then names the most "
+        "confusing moment in one sentence. She stays kind and safe for "
         "everyone, and never asks for personal details."),
     "backchannel": "mid",
 }

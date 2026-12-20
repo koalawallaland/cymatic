@@ -1,10 +1,13 @@
 // A real-map district of Mall World at night: the streets, buildings, parks and water of one real place from
 // OpenStreetMap, the USGS aerial under the US ones, scanned street furniture, and the place's public art to find.
 // One file draws any district: district.html?a=shibuya. Static geometry is merged per 160 m cell and material.
-import * as D from './district-data.js?v=1';
-import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=3';
+import * as D from './district-data.js?v=2';
+import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
+import { mountHud } from './mw-hud.js?v=1';
+import { SEEN } from './mw-state.js?v=1';
+let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search), debug = qs.has('debug');
@@ -178,7 +181,9 @@ async function boot() {
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   $('attr').textContent = `${map.attribution}.${map.aerial ? ' Aerial: USGS (public domain).' : ''} Public art: OpenStreetMap and Wikidata. ${PROP_CREDIT}.`;
+  if (!map.art.length) $('placeHow').textContent = 'The streets, buildings, parks and water here are real, from OpenStreetMap. No public art is mapped here yet, so there are no rings to find: walk or drive and look around.';
   buildPlaces(); hud();
+  mwHud = mountHud({ here: D.NAMES[id] || map.name, hidden: true, onOpen: () => { paused = true; }, onClose: () => { if ($('art').hidden && $('menu').hidden) { paused = false; lock(); } } });
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__dt = { map, me, carS, st: () => st, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => Object.assign(me, { x, z, inCar: false }), look: (y, p) => { me.yaw = y; me.pitch = p; }, near, use, toggleCar, keys, overview: v => { overview = v; } };
   let last = performance.now();
@@ -194,12 +199,20 @@ function frame(dt) {
   if (joy.on) { f = -joy.y; s = joy.x; }
   if (me.inCar) driveCar(dt, f, s);
   else { const sp = (k('ShiftLeft') || k('ShiftRight') || Math.hypot(joy.x, joy.y) > .9 ? 6.2 : 3.4) * dt, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
-    const p = { x: me.x + (-sin * f + cos * s) * sp, z: me.z + (-cos * f - sin * s) * sp }; walls.resolve(p, R); clampIn(p); me.x = p.x; me.z = p.z; }
+    const p = { x: me.x + (-sin * f + cos * s) * sp, z: me.z + (-cos * f - sin * s) * sp }, want = Math.hypot(p.x - me.x, p.z - me.z); walls.resolve(p, R); clampIn(p); noclip(dt, want, Math.hypot(p.x - me.x, p.z - me.z)); me.x = p.x; me.z = p.z; }
   // lights follow you to the nearest lamps
   if ((lightT -= dt) < 0) { lightT = .25; const near = lamps.map(l => [l, (l.x - me.x) ** 2 + (l.z - me.z) ** 2]).sort((a, b) => a[1] - b[1]); lights.forEach((pl, i) => { const l = near[i]?.[0]; if (!l) { pl.intensity = 0; return; } pl.position.set(l.x, 3.8, l.z); pl.intensity = 26; }); }
   for (const o of artObjs) { const d = Math.hypot(o.a.x - me.x, o.a.z - me.z); o.sp.visible = d < 140; o.ring.rotation.y += dt * .6; }
   hud();
 }
+// Noclip: lean into a wall long enough and you fall through into the Backrooms (backrooms.html).
+let clipT = 0;
+function noclip(dt, want, got) {
+  clipT = want > .005 && got < want * .25 ? clipT + dt : Math.max(0, clipT - dt * 2);
+  if (clipT > 1.2 && clipT - dt <= 1.2) toast('The wall feels thin.');
+  if (clipT > 3) { clipT = -99; mwHud?.bump('noclip', `noclipped out of ${D.NAMES[id] || id}`); document.body.classList.add('noclip'); setTimeout(() => { location.href = `backrooms.html?from=${encodeURIComponent(id)}`; }, 650); }
+}
+function toast(t) { const el = $('say'); if (!el) return; el.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { el.textContent = ''; }, 2200); }
 function clampIn(p) { const [w, h] = map.size; p.x = Math.max(-w / 2 - 150, Math.min(w / 2 + 150, p.x)); p.z = Math.max(-h / 2 - 150, Math.min(h / 2 + 150, p.z)); }
 function driveCar(dt, f, s) {
   const acc = f > 0 ? 10 : f < 0 ? (carS.v > .5 ? -18 : -7) : -Math.sign(carS.v) * Math.min(Math.abs(carS.v), 3 * dt) / dt;
@@ -207,6 +220,7 @@ function driveCar(dt, f, s) {
   const p = { x: carS.x - Math.sin(carS.yaw) * carS.v * dt, z: carS.z - Math.cos(carS.yaw) * carS.v * dt }, ox = carS.x, oz = carS.z;
   walls.resolve(p, 1.3, s => s[4] === 'pole'); clampIn(p); carS.x = p.x; carS.z = p.z;
   if (Math.hypot(carS.x - ox, carS.z - oz) < Math.abs(carS.v) * dt * .5 && Math.abs(carS.v) > 2) carS.v *= .5;
+  if (carS.v > 25) { speedAcc += SEEN.speeding * dt; if (speedAcc >= 2) { mwHud?.bump(speedAcc, 'speeding past a LOCK camera'); speedAcc = 0; } }
   me.x = carS.x; me.z = carS.z; car.userData.tail.emissiveIntensity = f < 0 ? 3 : .9;
   for (const w of car.userData.wheels) w.children.forEach(c => c.rotation.x -= carS.v * dt / .36);
 }
@@ -235,7 +249,7 @@ function toggleCar() {
   if (Math.hypot(carS.x - me.x, carS.z - me.z) < 3.6) { me.inCar = true; document.body.classList.add('driving'); }
 }
 function readArt(o) {
-  const fresh = D.see(st, id, o.i); D.save(store, st);
+  const fresh = D.see(st, id, o.i); D.save(store, st); if (fresh) mwHud?.bump('readArt', `read ${o.a.name}`);
   if (fresh) { o.ring.material.color.set('#7dffb0'); o.sp.material.map = label(T, o.a.name, { w: 1024, h: 160, fg: '#7dffb0', glow: 18, font: '600 84px "Inter Tight",system-ui,sans-serif' }); }
   $('artName').textContent = o.a.name; $('artNote').textContent = o.a.note || 'Public art at this spot.';
   const ll = D.toLatLon(map.origin, o.a.x, o.a.z); $('artWhere').textContent = `${ll.lat.toFixed(5)}°, ${ll.lon.toFixed(5)}° · ${D.NAMES[id] || map.name}`;
@@ -272,7 +286,7 @@ addEventListener('mousemove', e => { if (document.pointerLockElement) lookBy(e.m
   const lend = e => { if (lookTouch?.id === e.pointerId) lookTouch = null; }; v.addEventListener('pointerup', lend); v.addEventListener('pointercancel', lend); }
 function menu(show) { $('menu').hidden = !show; paused = show; if (show) document.exitPointerLock?.(); }
 const lock = () => { if (!mobile) R3?.domElement.requestPointerLock?.(); };
-$('start').onclick = () => { $('title').hidden = true; started = true; $('hud').hidden = false; lock(); };
+$('start').onclick = () => { $('title').hidden = true; started = true; $('hud').hidden = false; mwHud?.show(); lock(); };
 $('use').onclick = () => use(); $('carBtn').onclick = () => toggleCar(); $('mapBtn').onclick = () => { overview = !overview; };
 $('menuBtn').onclick = () => menu(true); $('resume').onclick = () => { menu(false); lock(); };
 $('artClose').onclick = () => { $('art').hidden = true; paused = false; lock(); };

@@ -49,6 +49,8 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
 #places h3{font:700 13px/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:8px 0 0}
 .plist{display:flex;flex-wrap:wrap;gap:8px}.plist .btn{min-height:44px;font-size:15px;padding:8px 12px}.plist .here{border-color:var(--mint);color:var(--mint)}
 #mapBtn{background:var(--glass)}
+@keyframes clipflash{0%{opacity:0}20%{opacity:.9;background:#d9c46a}40%{opacity:.2}60%{opacity:1;background:#c8b45a}100%{opacity:1;background:#c8b45a}}
+body.noclip #view{animation:clipflash .65s steps(5) forwards}body.noclip #view::after{content:'';position:fixed;inset:0;background:#c8b45a;animation:clipflash .65s steps(5) forwards}
 </style>
 </head>
 <body>
@@ -60,7 +62,7 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
 <div id="hud" hidden>
   <div class="top"><button class="ico" id="menuBtn" aria-label="Menu">☰</button>
     <div class="goalbox"><b id="goal"></b><span id="coords"></span></div><button class="ico" id="mapBtn" aria-label="Map view (M)">⌖</button></div>
-  <div id="dot"></div>
+  <div id="dot"></div><p id="say" aria-live="polite"></p>
   <div id="pad" aria-label="Move"><div id="knob"></div></div>
   <div class="bottom"><div class="drivekeys"><button data-hold="KeyS">Brake</button><button data-hold="KeyW" class="go">Gas</button></div><button id="carBtn">Car</button><button id="use" hidden>Use</button></div>
   <p id="attr"></p>
@@ -70,7 +72,7 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
   <span id="placeName"></span>
   <p id="placeNote"></p>
   <p class="kbd" id="placeFull"></p>
-  <p>The streets, buildings, parks and water here are real, from OpenStreetMap; the glowing rings are real public artworks standing at these spots. Find them and read what they are.</p>
+  <p id="placeHow">The streets, buildings, parks and water here are real, from OpenStreetMap; the glowing rings are real public artworks standing at these spots. Find them and read what they are.</p>
   <p class="kbd">Walk with <b>WASD</b> or the stick, look with the mouse or by dragging, <b>Shift</b> to run, <b>E</b> to read, <b>F</b> for the car, <b>M</b> for the map view.</p>
   <div class="row"><button class="go" id="start">Start</button><a class="btn" href="index.html">Mall World</a></div>
 </div></section>
@@ -91,6 +93,6 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
 <noscript><p style="padding:20px">This page needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
 </main>
 <script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
-<script type="module" src="district.js?v=1"></script>
+<script type="module" src="district.js?v=4"></script>
 </body>
 </html>

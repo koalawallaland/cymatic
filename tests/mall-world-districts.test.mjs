@@ -53,3 +53,22 @@ test('the Receiving Level ships every scanned prop and surface it loads, small e
   const credit = await readFile(new URL('assets/polyhaven/README.md', MW), 'utf8'); assert.match(credit, /CC0/);
   assert.ok((await readdir(new URL('assets/aerial/', MW))).includes('hillsdale.jpg'));
 });
+
+test('the Backrooms are the same rooms for the same seed, never sealed at the spawn, and leave by real exits', async () => {
+  const B = await import('../mall-world/backrooms-rules.js');
+  assert.deepEqual(B.wallsOf(7, 0, 3, -2), B.wallsOf(7, 0, 3, -2));
+  assert.notDeepEqual(B.wallsOf(7, 0, 3, -2), B.wallsOf(8, 0, 3, -2));
+  for (const lv of [0, 1, 2]) { const w = B.wallsOf(1, lv, 0, 0); assert.ok(!w.some(([x0, z0, x1, z1]) => Math.max(x0, x1) <= 8 && Math.min(x0, x1) >= -4 && Math.max(z0, z1) <= 8 && Math.min(z0, z1) >= -4 && (x0 > 0 || z0 > 0)), 'a wall by the spawn'); }
+  // things: unique cells per chunk, no exits right at the spawn, exits within reach somewhere
+  let exits = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const it = B.itemsOf(0x5eed, 0, i, j); const cells = new Set(it.map(o => `${o.x},${o.z}`)); assert.equal(cells.size, it.length); for (const o of it) if (o.kind === 'exit') { exits++; assert.ok(Math.max(Math.abs(i), Math.abs(j)) >= 2); } }
+  assert.ok(exits > 0); assert.ok(B.nearestExit(0x5eed, 0, 2, 2));
+  const r = B.receiptText(0x5eed, '0:3:4'); assert.match(r.time, /:\d\d:6\d$/); assert.equal(r.items.length, 2);
+  // the Watcher: slow while watched, faster unwatched, slower near a light, and it reaches you
+  const me = { x: 0, z: 0, yaw: 0 }, a = { on: true, x: 20, z: 0, t: 0 }, b = { on: true, x: 20, z: 0, t: 0 };
+  B.watcherStep(a, me, 1, { looking: true, lit: false, level: 0 }); B.watcherStep(b, me, 1, { looking: false, lit: false, level: 0 }); assert.ok(b.x < a.x);
+  const c = { on: true, x: 3, z: 0, t: 0 }; let got = false; for (let k = 0; k < 10 && !got; k++) got = B.watcherStep(c, me, .5, { looking: false, lit: false, level: 0 }).caught; assert.ok(got);
+  // saves
+  const mem = new Map(), store = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) }; const s = B.fresh(); B.take(s, '0:1:1'); assert.equal(B.take(s, '0:1:1'), false); B.descend(s); B.save(store, s);
+  const t = B.load(store); assert.equal(t.level, 1); assert.equal(t.deepest, 1); assert.equal(B.receiptsHere(t, 0), 1); assert.equal(B.load({ getItem: () => '{' }).level, 0);
+  const places = D.allIds().filter(i => i !== 'backrooms'); assert.equal(B.exitTo(places, 'x0:3:3'), B.exitTo(places, 'x0:3:3')); assert.ok(places.includes(B.exitTo(places, 'x1:-2:5')));
+});
