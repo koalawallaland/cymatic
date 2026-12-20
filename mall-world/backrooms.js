@@ -223,7 +223,8 @@ addEventListener('mousemove', e => { if (document.pointerLockElement) lookBy(e.m
   v.addEventListener('pointerdown', e => { v.setPointerCapture(e.pointerId); lookTouch = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
   v.addEventListener('pointermove', e => { if (!lookTouch || e.pointerId !== lookTouch.id) return; lookBy((e.clientX - lookTouch.x) * 1.5, (e.clientY - lookTouch.y) * 1.5); lookTouch.x = e.clientX; lookTouch.y = e.clientY; });
   const lend = e => { if (lookTouch?.id === e.pointerId) lookTouch = null; }; v.addEventListener('pointerup', lend); v.addEventListener('pointercancel', lend); }
-const lock = () => { if (!mobile) R3?.domElement.requestPointerLock?.(); };
+// A lock asked for without a click (a card closed by a key, or by KT's autopilot) is refused; that's fine, so say nothing.
+const lock = () => { if (!mobile) { try { R3?.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch {} } };
 $('start').onclick = () => { closeCards(); started = true; $('hud').hidden = false; try { audio ||= makeAudio(); audio.A.resume(); } catch {} $('fade').style.transition = 'opacity 1.2s'; $('fade').style.opacity = 0; };
 $('use').onclick = () => use(); $('menuBtn').onclick = () => card('menu');
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => closeCards();

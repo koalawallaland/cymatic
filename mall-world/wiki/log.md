@@ -243,3 +243,6 @@ Noclip from any real place into endless procedural rooms (three levels, receipts
 
 ## [2026-12-19] ingest | decisions.md
 Merging changed: no go-ahead needed, but every change is scored first. Updated making/how-we-work.md and the wiki rules.
+
+## [2026-12-19] ingest | KT the game tester
+Ingested docs/progress.md and docs/decisions.md: KT's play-tests now end in a bug report (checklist, errors, frame rate, soft locks, her scores), and the Backrooms is a fourth scene she plays. No change to canon.

@@ -39,7 +39,9 @@ a{color:var(--pink)}p{margin:8px 0}
 button,.btn{font:700 16px/1.2 "Inter Tight",system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:#2a2050;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 button.main{background:var(--pink);border-color:var(--pink);color:#3a0a26}button:disabled{opacity:.42;cursor:not-allowed}:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #stop{display:none}[data-mode=playing] #stop{display:inline-flex}[data-mode=playing] .setup{display:none}
-#snags{padding-left:20px;margin:8px 0}
+#snags,#checks{list-style:none;padding:0;margin:8px 0}#snags li,#checks li{padding:6px 0;border-bottom:1px solid #2c2350}#checks .ok{color:var(--mint)}#checks .no{color:#ff8f8f}#checks .skip{color:var(--dim)}
+#snags b{display:inline-block;min-width:64px;font-size:12px;letter-spacing:.06em}#snags .blocker,#snags .major{color:#ff8f8f}#snags .minor{color:#ffd08a}#snags .polish{color:var(--dim)}#snags img{display:block;max-width:min(100%,360px);margin-top:6px;border-radius:8px}
+h3{font-size:15px;margin:20px 0 0;color:var(--dim)}@media(max-width:600px){#snags b{min-width:52px}}#summary[data-pass=true]{color:var(--mint)}#summary[data-pass=false]{color:#ffd08a}
 @media(max-width:900px){main{padding:10px 16px 40px}.stage{grid-template-columns:minmax(0,1fr)}.screen{aspect-ratio:auto;height:min(64svh,560px)}.cam{display:grid;grid-template-columns:128px minmax(0,1fr)}.booth{height:auto;min-height:128px}#face{width:150px;bottom:-38px}#caption{font-size:16px;border:0;align-self:center}#log{grid-column:1/-1;max-height:230px;border-top:1px solid var(--line)}}
 /* Inside KT Live: only the game */
 .stage-only{overflow:hidden}.stage-only main{padding:0;max-width:none}.stage-only main>:not(.stage),.stage-only .cam{display:none!important}.stage-only .stage{display:block;margin:0}.stage-only .screen{height:100dvh;aspect-ratio:auto;border:0;border-radius:0}
@@ -49,19 +51,19 @@ button.main{background:var(--pink);border-color:var(--pink);color:#3a0a26}button
 <main id="haru-plays">
 <nav class="bar" style="margin:0"><a class="back" href="./">← Mall World</a><a class="back" href="../home.html">Desk</a></nav>
 <h1>Haru plays Mall World</h1>
-<p class="lede">KT, voiced by Haru, tries a scene and says what she thinks. Haru can hear but not see, so the page describes the game to her. When there’s time to think, her answer presses the buttons. The autopilot handles the driving.</p>
+<p class="lede">KT, voiced by Haru, test-plays a scene and says what she thinks. Haru can hear but not see, so the page describes the game to her and watches it for her: script errors, failed files, frame rate, soft locks and a checklist for each scene. When there’s time to think, her answer presses the buttons; the autopilot handles the driving. Each run ends with a bug report.</p>
 <div class="stage">
   <div class="screen"><iframe id="game" title="Mall World scene being played" src="about:blank" allow="autoplay"></iframe><div id="poster"><div><h2 id="now">Pick a scene below</h2><p id="wait"></p></div></div></div>
   <section class="cam" aria-label="KT’s reactions"><div class="booth"><div id="face" role="img" aria-label="KT"></div></div><p id="caption" aria-live="polite"></p><ol id="log" tabindex="0" aria-label="What happened, in order"></ol></section>
 </div>
 <div class="bar"><p id="status" role="status">Checking if KT is awake…</p><button type="button" id="stop">Stop</button></div>
-<section class="setup" id="result" hidden><h2>Play-test notes</h2><p id="summary"></p><ul id="snags"></ul><a class="btn" id="save" href="#">Save the notes</a></section>
+<section class="setup" id="result" hidden><h2>KT’s test pass</h2><p id="summary"></p><h3>Checklist</h3><ul id="checks"></ul><h3>What she found</h3><ul id="snags"></ul><div class="bar"><a class="btn" id="save" href="#">Save the bug report</a><a class="btn" id="saveJson" href="#">Save everything (with screenshots)</a></div></section>
 <section class="setup"><h2>Choose a scene</h2><p class="on" id="online">Checking…</p>
 <label><input type="checkbox" id="consent"><span>I understand this session is recorded on KT’s Mac for 30 days: what the page tells her and what she says. My microphone stays off.</span></label>
 <label><input type="checkbox" id="silent"><span>Play without her voice. Nothing is sent or recorded.</span></label>
-<div class="bar"><button type="button" class="main" data-scene="trail" disabled>Mushroom Trail</button><button type="button" class="main" data-scene="angel" disabled>The Angel Machine</button><button type="button" class="main" data-scene="night" disabled>The Night Run</button></div>
+<div class="bar"><button type="button" class="main" data-scene="trail" disabled>Mushroom Trail</button><button type="button" class="main" data-scene="angel" disabled>The Angel Machine</button><button type="button" class="main" data-scene="night" disabled>The Night Run</button><button type="button" class="main" data-scene="backrooms" disabled>The Backrooms</button></div>
 <p class="lede">Each run lasts up to five minutes, and KT talks with one person at a time. Your own Mall World progress is set aside and put back afterwards.</p></section>
 </main>
-<script type="module" src="haru-plays.js?v=haru11"></script>
+<script type="module" src="haru-plays.js?v=haru15"></script>
 </body>
 </html>

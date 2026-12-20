@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 from quest_log import ARGS
 from spores import routes
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
-ONLY = sys.argv[2:] or ['silent', 'trail', 'angel', 'night']
+ONLY = sys.argv[2:] or ['silent', 'trail', 'angel', 'night', 'backrooms']
 ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); fails = []; heard = []
 def check(n, ok, got=''):
     print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  -> {got}'), flush=True)
@@ -21,7 +21,7 @@ def reply(t):
         if wrong['n'] == 1: words = words[::-1]          # the first answer is wrong on purpose
         if wrong['n'] == 3: return 'Hmm. I am thinking about the moon.'    # and one is no answer at all
         return 'Ooh, okay. ' + ', '.join(words) + '!'
-    if 'Honestly' in t: return 'I loved the singing lights. The waiting was a little confusing.'
+    if 'Tester time' in t: return 'Fun, four out of five! Clear, three. I loved the singing lights. The waiting was a little confusing.'
     return 'Flash! Oh wow, I love that.'
 cards = []; seat = {'taken': None}
 async def engine(inbox, r, w):
@@ -89,10 +89,15 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                 C('no sideways scroll', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
                 if scene == 'silent': C('nothing was sent to Haru', not heard, heard[:2])
                 else:
-                    C('she is told what happens, within the bridge limit', len(heard) > 4 and max(map(len, heard)) <= 280, len(heard)); C('her words are on the page', 'Oh wow' in log); C('her verdict is asked for', any('Honestly' in h for h in heard) and 'singing lights' in log)
+                    C('she is told what happens, within the bridge limit', len(heard) > 4 and max(map(len, heard)) <= 280, len(heard)); C('her words are on the page', 'Oh wow' in log); C('her verdict is asked for', any('Tester time' in h for h in heard) and 'singing lights' in log)
+                    qa = await pg.evaluate('__haru.last'); C('her scores are heard', (qa.get('scores') or {}) == {'fun': 4, 'clear': 3}, qa.get('scores')); C('what she found confusing is in the bug report', any(b['sev'] == 'polish' and 'confusing' in b['title'] for b in qa['bugs']), [b['title'] for b in qa['bugs']])
                 if scene == 'trail': C('her wrong answer really fails, and her right one works', 'Wrong notes' in log and 'Played back mint, lilac and amber' in log)
                 if scene in ('trail', 'angel'): C('when she wanders off the autopilot steps in', 'No clear answer' in log)
                 if scene == 'night': C('her call fires the beams', 'on her call' in log)
+                qa = await pg.evaluate('__haru.last'); print('    QA: ' + json.dumps({k: qa[k] for k in ('verdict', 'perf', 'helped')}) + ' bugs: ' + '; '.join(f"{b['sev']} {b['title']}" for b in qa['bugs'])[:900])
+                C('the test pass has a verdict, and no check she reached failed', qa['verdict']['of'] >= 3 and len(qa['checks']) >= 1 and all(c['ok'] for c in qa['checks'].values()), qa['checks'])
+                if len(qa['checks']) < qa['verdict']['of']: print(f"    note: {qa['verdict']['of'] - len(qa['checks'])} check(s) not reached in this run")
+                C('no script errors or blockers found by her probe', not any(b['sev'] == 'blocker' or b['title'].startswith('Script error') for b in qa['bugs']), [b['title'] for b in qa['bugs']])
                 C('no script errors', not errs, errs[:3]); await c.close()
             await b.close()
         br.terminate(); await br.wait()
