@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-19 · Playdate fix: cats were sideways on an iPad held in landscape (the page read the screen as upright). The screen turn now comes from which edge of the iPad points up; checked landscape both ways, portrait both ways, and steep tilts.
 - 2026-12-19 · Coco Beans Playdate: cats now stand on the floor in 3D with shadows and stay put when the iPad turns or tilts (motion sensors aim the 3D camera; floor assumed 0.8 m below). Beanies and taps are placed on the floor; the angry mom walks after you; the taken baby is held at the bottom of the screen.
 - 2026-12-19 · Coco Beans Playdate (`coco-beans/playdate/`): camera mode where the cats find her real Beanie Bellies (MediaPipe EfficientDet-Lite0 sees them as "teddy bear", or tap to mark) and sniff, head-bonk, pounce, snuggle. Each cat has a baby; take one and mom growls and follows you until you tap her. Linked from the AR Room.
 - 2026-12-20 · Merged #259 (KT's 12 Dec plans for after Chapter I; the details are in the private notes) at 90% and #272 (moon-blocks aside on the tea qi note, linked from No. 019) at 92%, each scored with docs/merge-check.md. Independent reviewers scored #272's style and story, and their fixes are in. #82 is held.

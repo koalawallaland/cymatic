@@ -141,9 +141,16 @@ let ori=null;
 addEventListener('deviceorientation',e=>{if(e.beta==null)return;ori={a:e.alpha||0,b:e.beta,g:e.gamma||0}});
 const zee=new THREE.Vector3(0,0,1),eul=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),qT=new THREE.Quaternion();
 const FIXED=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.62,0,0,'YXZ'));
-const screenAngle=()=>((screen.orientation&&screen.orientation.angle)??window.orientation??0)*Math.PI/180;
+// Which way the screen is turned. Some iPads don't report it to the page, so it is worked out
+// from which edge of the iPad points up, then kept to the screen's shape (wide = landscape).
+let turn=innerWidth>innerHeight?Math.PI/2:0;const qDev=new THREE.Quaternion(),upDev=new THREE.Vector3();
+function screenTurn(){upDev.set(0,1,0).applyQuaternion(qDev.clone().invert());
+ // in this frame the screen's up edge is (sin t, 0, -cos t) for a screen turned by t
+ if(Math.hypot(upDev.x,upDev.z)>.1){const wide=W>H;
+  turn=wide?(upDev.x>=0?Math.PI/2:-Math.PI/2):(-upDev.z>=0?0:Math.PI)}
+ return turn}
 function aimCamera(){if(!ori){cam.quaternion.copy(FIXED);return}const d=Math.PI/180;
- eul.set(ori.b*d,ori.a*d,-ori.g*d,'YXZ');qT.setFromEuler(eul).multiply(q1).multiply(q0.setFromAxisAngle(zee,-screenAngle()));cam.quaternion.slerp(qT,.6)}
+ eul.set(ori.b*d,ori.a*d,-ori.g*d,'YXZ');qDev.setFromEuler(eul);qT.copy(qDev).multiply(q1).multiply(q0.setFromAxisAngle(zee,-screenTurn()));cam.quaternion.slerp(qT,.6)}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),FLOOR=new THREE.Plane(new THREE.Vector3(0,1,0),0),tmp=new THREE.Vector3();
 function toFloor(sx,sy){ndc.set(sx/W*2-1,1-sy/H*2);ray.setFromCamera(ndc,cam);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(FLOOR,p))return null;return p.distanceTo(cam.position)<7?p:null}
 function toScreen(v){tmp.copy(v).project(cam);return{x:(tmp.x+1)/2*W,y:(1-tmp.y)/2*H,ok:tmp.z>-1&&tmp.z<1}}
