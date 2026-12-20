@@ -1,6 +1,8 @@
 // The Backrooms: an endless back-of-house under every real place in Mall World. You arrive by noclipping through a
 // wall. Rooms are built 32 m at a time around you from a seed (backrooms-rules.js) and dropped behind you.
-import * as B from './backrooms-rules.js?v=1';
+import * as B from './backrooms-rules.js?v=2';
+import * as W from './mw-state.js?v=1';
+import { mountHud } from './mw-hud.js?v=1';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -15,7 +17,7 @@ let T, R3, scene, cam, comp, tex, st = B.load(store), level = st.level, seed = s
 const me = { x: 2, z: 2, yaw: Math.PI * .75, pitch: 0, t: 0 };
 const watcher = { on: false, t: 0, x: 0, z: 0 };
 const chunks = new Map(), keys = new Set(); let joy = { x: 0, y: 0, on: false }, lookTouch = null, started = false, paused = false, mats, watcherSprite, lights = [], audio;
-const places = D.allIds().filter(id => id !== 'backrooms');
+let mwHud; const places = D.allIds().filter(id => id !== 'backrooms');
 
 // ---------- textures ----------
 function canvasTex(w, h, draw, color = true, rep = [1, 1]) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; return t; }
@@ -123,7 +125,7 @@ function frame(dt) {
   // the Watcher
   const lookDir = { x: -Math.sin(me.yaw) * Math.cos(me.pitch), z: -Math.cos(me.yaw) * Math.cos(me.pitch) }; const wx = watcher.x - me.x, wz = watcher.z - me.z, wd = Math.hypot(wx, wz) || 1;
   const looking = watcher.on && (lookDir.x * wx + lookDir.z * wz) / (Math.hypot(lookDir.x, lookDir.z) * wd) > .9 && wd < 45;
-  const r = B.watcherStep(watcher, me, dt, { looking, lit: panelLit, level });
+  const r = B.watcherStep(watcher, me, dt, { looking, lit: panelLit, level, delay: W.watcherDelay(level === 2 ? 25 : 45, mwHud?.seen || 0) });
   watcherSprite.visible = watcher.on; watcherSprite.position.set(watcher.x, 1.35, watcher.z);
   audio?.dread(watcher.on ? Math.max(0, 1 - r.d / 30) : 0);
   if (r.caught || dead) return caught();
@@ -137,13 +139,13 @@ function near() {
 }
 function use() {
   const it = near(); if (!it) return;
-  if (it.kind === 'receipt') { B.take(st, it.id); B.save(store, st); it.o.parent?.remove(it.o); for (const c of chunks.values()) c.items = c.items.filter(x => x !== it); audio?.chime(); showReceipt(it.id); return; }
+  if (it.kind === 'receipt') { B.take(st, it.id); B.save(store, st); mwHud?.give('receipt'); mwHud?.bump('receipt', 'picked up a receipt'); it.o.parent?.remove(it.o); for (const c of chunks.values()) c.items = c.items.filter(x => x !== it); audio?.chime(); showReceipt(it.id); return; }
   if (it.kind === 'stairs') { audio?.door(); B.descend(st); B.save(store, st); return setLevel(st.level, true); }
-  if (it.kind === 'exit') { audio?.door(); st.exits++; B.save(store, st); const to = B.exitTo(places, it.id); card('exitCard'); $('exitWhere').textContent = D.NAMES[to]; $('exitGo').href = D.urlFor(to); }
+  if (it.kind === 'exit') { audio?.door(); st.exits++; B.save(store, st); mwHud?.bump('exit', 'found an EXIT in the Backrooms'); const to = B.exitTo(places, it.id); card('exitCard'); $('exitWhere').textContent = D.NAMES[to]; $('exitGo').href = D.urlFor(to); }
 }
 let dead = false;
 function caught() {
-  if (dead) return; dead = true; st.caught++; st.best = Math.max(st.best, Math.round(me.t)); B.save(store, st); paused = true; document.exitPointerLock?.(); audio?.dread(0); audio?.slam();
+  if (dead) return; dead = true; mwHud?.bump('caught', 'the Watcher reached you'); st.caught++; st.best = Math.max(st.best, Math.round(me.t)); B.save(store, st); paused = true; document.exitPointerLock?.(); audio?.dread(0); audio?.slam();
   $('fade').style.transition = 'none'; $('fade').style.opacity = 1; setTimeout(() => { card('caughtCard'); $('caughtTime').textContent = `You lasted ${fmt(me.t)} on ${B.LEVELS[level].name}.`; }, 700);
 }
 function setLevel(lv, announce) {
@@ -203,6 +205,7 @@ async function boot() {
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   $('fromName').textContent = from ? `You pushed through a wall in ${D.NAMES[from]}.` : 'You pushed through a wall.';
   $('wake').href = $('wakeUp').href = from ? D.urlFor(from) : 'index.html'; $('levelName').textContent = B.LEVELS[level].name; $('levelNote').textContent = B.LEVELS[level].note;
+  mwHud = mountHud({ here: 'the Backrooms', hidden: true, onOpen: () => { paused = true; }, onClose: () => { if (![...document.querySelectorAll('.card')].some(c => !c.hidden)) { paused = false; lock(); } } });
   $('loading').hidden = true; card('title');
   if (debug) window.__br = { me, watcher, st: () => st, B, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => { me.x = x; me.z = z; updateChunks(); }, near, use, keys, setLevel, chunks: () => chunks.size, look: (y, p = 0) => { me.yaw = y; me.pitch = p; } };
   let last = performance.now();
@@ -225,7 +228,7 @@ addEventListener('mousemove', e => { if (document.pointerLockElement) lookBy(e.m
   const lend = e => { if (lookTouch?.id === e.pointerId) lookTouch = null; }; v.addEventListener('pointerup', lend); v.addEventListener('pointercancel', lend); }
 // A lock asked for without a click (a card closed by a key, or by KT's autopilot) is refused; that's fine, so say nothing.
 const lock = () => { if (!mobile) { try { R3?.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch {} } };
-$('start').onclick = () => { closeCards(); started = true; $('hud').hidden = false; try { audio ||= makeAudio(); audio.A.resume(); } catch {} $('fade').style.transition = 'opacity 1.2s'; $('fade').style.opacity = 0; };
+$('start').onclick = () => { closeCards(); started = true; $('hud').hidden = false; mwHud?.show(); try { audio ||= makeAudio(); audio.A.resume(); } catch {} $('fade').style.transition = 'opacity 1.2s'; $('fade').style.opacity = 0; };
 $('use').onclick = () => use(); $('menuBtn').onclick = () => card('menu');
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => closeCards();
 $('again').onclick = () => { st.level = 0; B.save(store, st); setLevel(0, true); $('fade').style.transition = 'opacity 1.2s'; $('fade').style.opacity = 0; closeCards(); };

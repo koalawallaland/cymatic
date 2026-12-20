@@ -1,6 +1,8 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=2';
+import { mountHud } from './mw-hud.js?v=1';
+let mwHud;
 import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=3';
 import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=4';
 import { propSpots, placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
@@ -107,6 +109,7 @@ async function boot() {
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   updateDockNumbers(); setStair(); hud(true);
   $('attr').textContent = `Map: ${ATTRIBUTION}. Aerial: USGS. ${PROP_CREDIT}. Target sheet: CIA ${G.DOC.id}.`;
+  mwHud = mountHud({ here: 'the Receiving Level', hidden: true, onOpen: () => { paused = true; }, onClose: () => { if ($('feedback').hidden && $('menu').hidden) paused = false; } });
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__hd = { state: () => st, me, carS, W, G, warp, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, look: (yaw, pitch) => { me.yaw = yaw; me.pitch = pitch; }, use, toggleCar, render,
     place: (lx, lz) => { const [x, z] = toWorld(lx, lz); Object.assign(me, { x, z, y: floorAt(lz), level: lz < 0 ? 'surface' : 'under', inCar: false }); },
@@ -141,7 +144,7 @@ function frame(dt) {
   // perception (under the mall only)
   if (me.level === 'under' && st.step === 'drive') {
     lookId = whatAmILookingAt(); const ev = G.perceive(st, lookId, dt);
-    for (const e of ev) { if (e.type === 'impression') impression(e); if (e.type === 'open') { setStair(); audio.open(); playVision(); } }
+    for (const e of ev) { if (e.type === 'impression') { impression(e); mwHud?.bump('perceive', `perceived ${e.imp?.word || 'an impression'} in the drive`); } if (e.type === 'open') { setStair(); audio.open(); playVision(); } }
     $('ring').style.setProperty('--p', G.progress(st, lookId)); $('ring').classList.toggle('on', G.progress(st, lookId) > 0);
   } else $('ring').classList.remove('on');
   // the loop
@@ -175,7 +178,7 @@ let clipT = 0;
 function noclip(dt, want, got) {
   clipT = want > .01 && got < want * .25 ? clipT + dt : Math.max(0, clipT - dt * 2);
   if (clipT > 1.2 && clipT - dt <= 1.2) say(zh ? '牆好像變薄了。' : 'The wall feels thin.', 2);
-  if (clipT > 3) { clipT = -99; G.save(store, st); document.body.classList.add('noclip'); go(() => { location.href = 'backrooms.html?from=hillsdale'; }); }
+  if (clipT > 3) { clipT = -99; G.save(store, st); mwHud?.bump('noclip', 'noclipped out of the Receiving Level'); document.body.classList.add('noclip'); go(() => { location.href = 'backrooms.html?from=hillsdale'; }); }
 }
 function walk(dt, f, s, run) {
   const sp = (run ? RUN : WALK) * Math.min(1, Math.hypot(f, s));
@@ -343,7 +346,7 @@ function say(t, sec = 2.5) { $('say').textContent = t; toastT = sec; }
 
 // The directory is the feedback: the real target, what you perceived, and the source.
 function feedback() {
-  const r = G.readDirectory(st); if (r.early) return; const s = r; G.save(store, st);
+  const r = G.readDirectory(st); if (r.early) return; const s = r; G.save(store, st); mwHud?.bump('directory', 'read the directory: the target named');
   $('fbGot').innerHTML = G.IMPRESSIONS.map(i => `<li class="${st.got.includes(i.id) ? 'hit' : ''}"><b>${i.word}</b> <span>${zh ? i.zh : i.line}</span></li>`).join('');
   $('fbLoops').textContent = zh ? `你在車道裡繞了 ${st.loops} 圈。` : `You looped the drive ${st.loops} time${st.loops === 1 ? '' : 's'}.`;
   $('feedback').hidden = false; paused = true; document.exitPointerLock?.();
@@ -372,7 +375,7 @@ function bindTouch() {
 function menu(show) { $('menu').hidden = !show; paused = show; if (show) document.exitPointerLock?.(); }
 
 // ---------- buttons ----------
-$('start').onclick = () => { audio.on(); $('title').hidden = true; started = true; $('hud').hidden = false; if (!mobile) R3.domElement.requestPointerLock?.(); if (st.step === 'lot') say(zh ? '找到收貨區的坡道。車就在你身邊。' : 'Find the truck ramp. Your car is right here.', 4); };
+$('start').onclick = () => { audio.on(); $('title').hidden = true; started = true; $('hud').hidden = false; mwHud?.show(); if (!mobile) R3.domElement.requestPointerLock?.(); if (st.step === 'lot') say(zh ? '找到收貨區的坡道。車就在你身邊。' : 'Find the truck ramp. Your car is right here.', 4); };
 $('use').onclick = () => use();
 $('carBtn').onclick = () => toggleCar();
 $('menuBtn').onclick = () => menu(true);

@@ -246,3 +246,6 @@ Merging changed: no go-ahead needed, but every change is scored first. Updated m
 
 ## [2026-12-19] ingest | KT the game tester
 Ingested docs/progress.md and docs/decisions.md: KT's play-tests now end in a bug report (checklist, errors, frame rate, soft locks, her scores), and the Backrooms is a fourth scene she plays. No change to canon.
+
+## [2026-12-19] build | Shared state and the Seen meter
+`mw-state.js` and `mw-hud.js` connect the Night Run, the Receiving Level, the real places and the Backrooms through one wanted level, Seen. See [seen](systems/seen.md).

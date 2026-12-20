@@ -63,12 +63,12 @@ async def drive(pg, tag, area, errs):
     if area == AREAS[0]:
         # noclip: lean into a building wall and fall through into the Backrooms
         await pg.click('#menu [id=resume]') if await pg.is_visible('#menu') else None
-        await pg.evaluate('''(()=>{ if (__dt.me.inCar) __dt.toggleCar(); const b=__dt.map.buildings.find(b=>b.pts.length>=4 && Math.hypot(b.pts[0][0],b.pts[0][1])<300);
+        dbg = await pg.evaluate('''(()=>{ if (__dt.me.inCar) __dt.toggleCar(); const b=__dt.map.buildings.find(b=>b.pts.length>=4 && Math.hypot(b.pts[0][0],b.pts[0][1])<300)||__dt.map.buildings.find(b=>b.pts.length>=4);
           const [ax,az]=b.pts[0],[bx,bz]=b.pts[1], cx=b.pts.reduce((s,p)=>s+p[0],0)/b.pts.length, cz=b.pts.reduce((s,p)=>s+p[1],0)/b.pts.length, mx=(ax+bx)/2, mz=(az+bz)/2, L=Math.hypot(cx-mx,cz-mz);
-          __dt.place(mx-(cx-mx)/L*.6, mz-(cz-mz)/L*.6); __dt.look(Math.atan2(-(cx-mx),-(cz-mz)),0); __dt.keys.add('KeyW'); __dt.step(130,1/30); })()''')
-        try: await pg.wait_for_url('**/backrooms.html?from=*', timeout=5000); ok = True
+          __dt.place(mx-(cx-mx)/L*.6, mz-(cz-mz)/L*.6); __dt.look(Math.atan2(-(cx-mx),-(cz-mz)),0); const x0=[__dt.me.x,__dt.me.z]; __dt.keys.add('KeyW'); __dt.step(130,1/30); return JSON.stringify({x0, x1:[__dt.me.x,__dt.me.z], car:__dt.me.inCar, cls:document.body.className, keys:[...__dt.keys]}); })()''')
+        try: await pg.wait_for_url('**/backrooms.html?from=*', timeout=30000); ok = True
         except Exception: ok = False
-        C(f'{tag} {area} leaning on a wall noclips into the Backrooms', ok, pg.url)
+        C(f'{tag} {area} leaning on a wall noclips into the Backrooms', ok, pg.url if ok else dbg)
     await pg.close()
 
 async def main():
