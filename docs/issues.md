@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-20 · Zeptoverse photoreal pass: checked in headless Chromium only (standalone page and inside Mall World, phone and desktop). The koala's fur and the quartz's refraction cost more GPU time; check frame rate on KT's iPhone. Shadows only show on the standalone page (Mall World's renderer doesn't draw shadows). (Claude)
 - 2026-12-20 · KT wants the July 2018 Seattle panel with her and Joey in the zine ("ArTEAsan Party: The Shift from Hobby to Profession", SMKmeetup, 28 Jul 2018, hosted by tinymakesthings). The only public copy, twitch.tv/videos/290441453, is gone, and no YouTube copy turned up. It needs the file from Tiny.
 - 2026-12-20 · Night Run: `tests/reaper_chase.py` fails one check at desktop size in slow software rendering, "a lined-up LOCK camera is targetable", the same on main before this change; phone size passes. Try it on a real computer before calling it a bug. (Claude)
 - 2026-12-20 · Seen: the Traditional Chinese for the six levels is Claude's translation of Astra's English, not yet read by a native speaker. (Claude)

@@ -38,11 +38,11 @@ $('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 addEventListener('storage',e=>{if(e.key==='crynet.zeptoverse.v1'&&dialog.open)panel.render();});
 function fallback(){webgl=false;view.classList.remove('live');canvas.tabIndex=-1;canvas.style.pointerEvents='none';$('view-mode').hidden=false;still.src='renders/'+(current||'arrival')+'.webp';describe(current);}
 async function init(){
- const [T,{buildRefugeRoom},{createKoalaRig}]=await Promise.all([import('three'),import('./room.js?v=z2472'),import('@mall/dream-models')]);
+ const [T,{buildRefugeRoom},{createKoalaRig}]=await Promise.all([import('three'),import('./room.js?v=z2473'),import('@mall/dream-models')]);
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene();scene.background=new T.Color('#191629');scene.fog=new T.Fog('#39334e',20,38);
- scene.add(new T.HemisphereLight('#e7deff','#414258',1.9));const fill=new T.DirectionalLight('#fff0dc',1.15);fill.position.set(1,5,3);scene.add(fill);
+ scene.add(new T.HemisphereLight('#d9d0f5','#2a2738',.55));const fill=new T.DirectionalLight('#fff0dc',.35);fill.position.set(1,5,3);scene.add(fill);
  const colliders=[];room=buildRefugeRoom({scene,colliders,koalaFactory:createKoalaRig});
  const camera=new T.PerspectiveCamera(65,1,.05,45);camera.rotation.order='YXZ';const goalQ=new T.Quaternion(),lookMat=new T.Matrix4();let route=[],done=null;
  const orient=(look,p=camera.position)=>{lookMat.lookAt(p,new T.Vector3(...look),camera.up);goalQ.setFromRotationMatrix(lookMat);};
