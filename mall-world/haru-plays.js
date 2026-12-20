@@ -19,18 +19,23 @@ export function heard(kind, text) {
 }
 // She may chat first and then answer, so the last full run of the right length counts.
 export const answer = (kind, n) => text => { const h = heard(kind, text); return h.length >= n ? h.slice(-n) : null; };
-export const calls = text => /\b(flash|lights?|beams?|now|shoot|fire|hit it|get it)\b/i.test(text) || null;
+export const calls = text => /\b(flash(?:ing|ed)?|lights?|beams?|now|shoot|fire|hit it|get it)\b/i.test(text) || null;
 export const clip = (t, n = 280) => { t = String(t).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); const end = c.lastIndexOf('. ') + 1; return c.slice(0, end > n / 2 ? end : c.lastIndexOf(' ')).trim(); };
 
 // ---- what to say next: never talk over her, never more than the bridge accepts, drop news that went stale ----
-export function createTeller({ send, speaking, now = () => performance.now(), gap = 6200, stale = 7000, patience = 9000 }) {
-  let q = [], last = -1e9;
+// The bridge speaks at most 12 typed messages a minute, so the teller keeps to 11. An urgent cue ("camera on the left!")
+// goes first, needs only a short gap, waits for her to finish a sentence for at most a moment, and goes stale fast.
+export function createTeller({ send, speaking, now = () => performance.now(), gap = 6200, stale = 7000, patience = 9000, urgentGap = 3200, perMinute = 11 }) {
+  let q = [], last = -1e9; const times = [];
   return {
-    add(text, { must = false } = {}) { const item = { text: clip(text), must, at: now(), sent: 0 }; if (!must && q.filter(i => !i.must).length >= 2) q.splice(q.findIndex(i => !i.must), 1); q.push(item); return item; },
+    add(text, { must = false, urgent = false, ttl = 0 } = {}) { const item = { text: clip(text), must: must || urgent, urgent, ttl, at: now(), sent: 0 }; if (!item.must && q.filter(i => !i.must).length >= 2) q.splice(q.findIndex(i => !i.must), 1); if (urgent) q = q.filter(i => !i.urgent); q.push(item); return item; },
     tick() {
-      const t = now(); q = q.filter(i => i.must || t - i.at < stale); if (!q.length || t - last < gap) return null;
-      const i = q.findIndex(x => x.must), item = q[i < 0 ? 0 : i]; if (speaking() && !(item.must && t - item.at > patience)) return null;
-      if (!send(item.text)) return null; item.sent = t; last = t; q.splice(q.indexOf(item), 1); return item;
+      const t = now(); q = q.filter(i => i.ttl ? t - i.at < i.ttl : i.must || t - i.at < stale); while (times.length && t - times[0] > 60000) times.shift();
+      if (!q.length || times.length >= perMinute) return null;
+      const u = q.findIndex(x => x.urgent), i = u >= 0 ? u : q.findIndex(x => x.must), item = q[i < 0 ? 0 : i];
+      if (t - last < (item.urgent ? urgentGap : gap)) return null;
+      if (speaking() && !(item.must && t - item.at > (item.urgent ? 1200 : patience))) return null;
+      if (!send(item.text)) return null; item.sent = t; last = t; times.push(t); q.splice(q.indexOf(item), 1); return item;
     },
     clear() { q = []; }, get size() { return q.length; },
   };
@@ -98,19 +103,23 @@ export const SCENES = {
     progress: w => { try { const s = w.__chase(); return [s.mode, s.act, s.cams, s.hits, s.cine, s.passes, s.hearts, Math.round(s.eta), Math.round(s.x), Math.round(s.rz), Math.round(s.gap * 10), Math.round(s.fuel * 10)].join('|'); } catch { return ''; } },
     async play(g) {
       await g.until(() => g.win.__chase, 60); await g.sleep(1.5); g.$('#go').click(); const C = g.win.__chase;
-      g.tell('It is raining and the city is all purple neon. Six watcher cameras hang over the road. Shout flash and I will blind them.', 'happy');
-      let was = C(), held = 0, aimed = 0, calledAt = 0, crash = 0, t0 = g.ran(); const told = new Set(), once = (k, ...a) => { if (!told.has(k)) { told.add(k); g.tell(...a); } };
+      g.tell('It is raining and the city is all purple neon. Six watcher cameras hang over the road. Every time I say camera, shout flash and I will blind it with the high beams.', 'happy');
+      let was = C(), held = 0, aimed = 0, calledAt = 0, crash = 0, t0 = g.ran(), result = '', calls1 = 0, dove = 0; const cued = {}; const told = new Set(), once = (k, ...a) => { if (!told.has(k)) { told.add(k); g.tell(...a); } };
       const off = g.onWords(t => { if (calls(t)) calledAt = g.ran(); });
       try { while (g.ran() - t0 < 235) {
         await g.sleep(.05); const s = C(), t = g.ran();
         if (s.mode === 'lost' || s.hearts < was.hearts) { if (s.mode === 'lost' && was.mode !== 'lost') { crash++; g.beat(`Lost in act ${s.act}`, true); g.tell('We crashed! The screen went dark. Trying that part again.', 'sad'); await g.sleep(3.5); g.$('#endRow .main, #endRow button')?.click(); } else if (s.mode === 'play') { g.beat(`Took a hit in act ${s.act}, ${s.hearts} of 3 hearts left`, true); g.tell('Ouch, we got hit! The whole car shook.', 'sad'); } }
         if (s.mode === 'won') { g.check(3, true); g.beat('Finished the Night Run'); break; }
         if (s.mode === 'play') {
-          if (s.act === 1) { const x = C.camX(); if (x !== null) C.steer(x); if (s.target !== null) { aimed ||= t; const by = calledAt > aimed - 1.5; if (by || t - aimed > 2.6) { const before = s.cams; C.fire(); await g.sleep(.1); if (C().cams > before) { g.beat(`Camera ${before + 1} blinded${by ? ', on her call' : ''}`); if (before === 0) g.tell(by ? 'You called it! The camera exploded in sparks.' : 'Got one! It exploded in sparks. Shout flash for the next.', 'laugh'); if (before === 3) g.tell('Four cameras down. But something is coming, there is a countdown.', 'wow'); } aimed = 0; calledAt = 0; } } else aimed = 0; }
-          if (s.act === 2) { C.boost(s.gap < .6 && s.fuel > .08); if (s.reaper === 'strike' || s.reaper === 'swoop') { C.steer(s.rx); if (Math.abs(s.rx - s.x) < 1.4) { held ||= t; if (calledAt > held - 1.5 || t - held > .75) { C.fire(); held = 0; calledAt = 0; } } } else { held = 0; if (was.reaper === 'strike' && s.reaper === 'retreat') { g.beat('Drove the Reaper back'); g.check(1, true); once('back', 'We blinded it and it flew off screaming! Keep going!', 'laugh'); } } once('run', 'It is right behind us, a drone like an angel, six wings made of blades and one red camera eye. I am flooring it!', 'wow'); }
+          // Act 1: she can't see the cameras, so each one is called out the moment it shows up far down the road, about
+          // five seconds before it's in reach. Any "flash" from her after that cue fires the beams as soon as it locks on.
+          // Without her call the autopilot waits until the camera is about to slip past, so she always gets the chance.
+          if (s.act === 1) { const x = C.camX(); if (x !== null) { C.steer(x); const n = s.cams + 1; if (n <= 6 && !cued[n]) { const side = x - s.x < -1 ? 'on the left' : x - s.x > 1 ? 'on the right' : 'dead ahead'; cued[n] = t; g.cue(`${result}Camera ${n} ${side}! Say flash!`, 'wow'); result = ''; } }
+            if (s.target !== null) { aimed ||= t; const n = s.cams + 1, by = cued[n] && calledAt >= cued[n]; if (by || t - aimed > 1.9 * g.slow()) { const before = s.cams; C.fire(); await g.sleep(.1); if (C().cams > before) { calls1 += by ? 1 : 0; g.beat(`Camera ${before + 1} blinded${by ? ', on her call' : ', by the autopilot'}`); result = by ? (before === 0 ? 'You got it! Sparks everywhere. ' : 'Got it! ') : 'Missed your call, I hit it. '; if (before === 5) { g.tell(by ? 'That was the last one! You got it!' : 'That was the last one.', 'laugh'); result = ''; } } aimed = 0; } } else aimed = 0; }
+          if (s.act === 2) { C.boost(s.gap < .6 && s.fuel > .08); if (s.reaper === 'strike' || s.reaper === 'swoop') { if (was.reaper !== 'strike' && was.reaper !== 'swoop') { dove = t; g.cue('It is diving at us! Say flash!', 'wow'); } C.steer(s.rx); if (Math.abs(s.rx - s.x) < 1.4) { held ||= t; if ((dove && calledAt >= dove) || t - held > 1.6 * g.slow()) { C.fire(); held = 0; calledAt = 0; dove = 0; } } } else { held = 0; if (was.reaper === 'strike' && s.reaper === 'retreat') { g.beat('Drove the Reaper back'); g.check(1, true); once('back', 'We blinded it and it flew off screaming! Keep going!', 'laugh'); } } once('run', 'It is right behind us, a drone like an angel, six wings made of blades and one red camera eye. I am flooring it!', 'wow'); }
           if (s.act === 3) { const z = C.zones(), bad = z.find(([x, w]) => Math.abs(s.x - x) < w / 2 + 1); if (bad) { const [x, w] = bad, d = w / 2 + 1.5, a = x - d, b = x + d; C.steer(a < -5.4 ? b : b > 5.4 ? a : Math.abs(s.x - a) < Math.abs(s.x - b) ? a : b); } else if (!z.length) { C.steer(s.rx); if (s.reaper === 'front' && Math.abs(s.rx - s.x) < 1.4) C.fire(); } once('tunnel', 'We are in a tunnel and it is flying in front of us now. Red marks on the road show where its wings cut.', 'wow'); if (s.hits > was.hits) { g.beat(`Hit the Reaper, ${s.hits} of 4`); if (s.hits >= 4) g.check(2, true); if (s.hits === 1) g.tell('It burst into white moths and came back, and some of its red lights turned gold! I think it remembers something.', 'wow'); } }
           if (s.act === 4) { C.steer(s.rx); C.hold(true); once('lot', 'There is the mall! The Reaper is a giant now, hovering over the parking lot. The watchers reprogrammed it, so I am holding the beams on it to turn it back.', 'wow'); }
-        } else if (s.mode === 'cine' && s.act === 1 && s.cams >= 6) { if (!told.has('dark')) { g.beat('All six cameras blinded'); g.check(0, true); } once('dark', 'All the cameras are dead. Wait. The street lights are going out one by one, and something is dropping out of the sky behind us.', 'wow'); }
+        } else if (s.mode === 'cine' && s.act === 1 && s.cams >= 6) { if (!told.has('dark')) { g.beat(`All six cameras blinded, ${calls1} on her call`); g.check(0, true); } once('dark', 'All the cameras are dead. Wait. The street lights are going out one by one, and something is dropping out of the sky behind us.', 'wow'); }
         was = s;
       } } finally { off(); try { C.hold(false); C.boost(false); } catch {} }
       if (C().mode !== 'won') g.beat(`Time ran out in act ${C().act}`, true); else g.tell('Its lights turned from red to mint! It was a captured angel, and now it is on our side. The mall doors just opened for us.', 'laugh'); await g.sleep(7);
@@ -218,7 +227,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
       sleep: s => new Promise((ok, no) => setTimeout(() => { try { alive(); ok(); } catch (e) { no(e); } }, s * 1000)),
       async until(f, s) { const end = performance.now() + s * 1000; for (;;) { alive(); let v; try { v = f(); } catch {} if (v) return v; if (performance.now() > end) throw Error('The game did not respond in time'); await new Promise(k => setTimeout(k, 100)); } },
       face: feel, helped: t => { r.helped++; log('game', r.voice ? `No clear answer, so the autopilot ${t}` : `The autopilot ${t}`, r.voice); }, beat: (t, flag) => log('game', t, flag), onWords(f) { r.ears.add(f); return () => r.ears.delete(f); },
-      tell(t, f) { if (f) feel(f, 6); return r.teller.add(t); },
+      tell(t, f) { if (f) feel(f, 6); return r.teller.add(t); }, cue(t, f) { if (f) feel(f, 3); return r.teller.add(t, { urgent: true, ttl: 4500 }); },
       // A slow device runs game time slower than the clock (most scenes step at most 50 ms a frame); give it that much longer.
       slow() { const p = r.probe?.stats(); return p?.frames > 30 ? Math.min(3, Math.max(1, p.p50 / 50)) : 1; }, once(k, t, f) { if (r.told.has(k)) return; r.told.add(k); this.tell(t, f); },
       // A checklist line: the first result stands, except that a later pass can't undo a failure already written down.
@@ -260,7 +269,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   function found(r, e) { if (r.over) return; e.t = stamp(); e.steps = steps(r); r.events.push(e); log('game', `Bug noted: ${e.text}${e.where ? ` (${e.where})` : ''}`, true); feel('shy', 4); if (r.probe) r.shots.push(r.probe.shot().then(x => { e.shot = x; })); }
   function report(r) {
     const bugs = findBugs({ ...r, said: r.notes.filter(n => n.who === 'kt' && n.text) }), v = r.qa = verdict(r, bugs), said = r.notes.filter(n => n.who === 'kt' && n.text);
-    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru15' };
+    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru16' };
     $('result').hidden = false;
     $('summary').textContent = `${v.pass ? 'PASS' : 'FAIL'} · ${v.passed} of ${v.of} checks · ${v.blocker} blocker, ${v.major} major, ${v.minor} minor, ${v.polish} polish${r.perf?.frames && !/swiftshader|llvmpipe|software/i.test(r.gpu || '') ? ` · ${r.perf.fps} fps` : ''}${r.scores ? ` · KT gave it ${r.scores.fun}/5 for fun${r.scores.clear ? `, ${r.scores.clear}/5 for clarity` : ''}` : ''}${r.helped ? ` · the autopilot stepped in ${r.helped} time${r.helped === 1 ? '' : 's'}` : ''}.`;
     $('summary').dataset.pass = v.pass;
