@@ -117,7 +117,7 @@ export function reportMd(run, bugs, env) {
 
 ${env.date} · ${v.pass ? '**PASS**' : '**FAIL**'} · checklist ${v.passed} of ${v.of} · ${v.blocker} blocker, ${v.major} major, ${v.minor} minor, ${v.polish} polish
 
-Device: ${env.device} · ${env.viewport} at ${env.dpr}x · GPU ${run.gpu || 'unknown'} · build ${env.build} · ${run.voice ? 'with her voice (Haru)' : 'without her voice'}${run.helped ? `\n\nThe autopilot stepped in ${run.helped} time${run.helped === 1 ? '' : 's'}; checks marked “autopilot” passed only with its help.` : ''}
+Device: ${env.device} · ${env.viewport} at ${env.dpr}x · GPU ${run.gpu || 'unknown'} · build ${env.build} · ${run.voice ? 'with her voice (Haru)' : 'without her voice'}${env.plan ? ` · her plan: ${env.plan}` : ''}${run.helped ? `\n\nThe autopilot stepped in ${run.helped} time${run.helped === 1 ? '' : 's'}; checks marked “autopilot” passed only with its help.` : ''}
 ${run.voice ? '\nKT hears the game described and cannot see it. Her scores and quotes are a first reaction; the checks and numbers are measured.\n' : ''}
 ## Checklist
 

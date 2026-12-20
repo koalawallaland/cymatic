@@ -1,0 +1,70 @@
+name: KT's test pass
+# KT plays every Mall World scene a pull request touches and posts her test pass on it (KT, 20 Dec).
+# She plays through her real voice when it's on; otherwise a stand-in plays her part and the game's own checks still run.
+on:
+  pull_request:
+    paths:
+      - 'mall-world/**'
+      - 'studio/rig-lab/haru-bridge/**'
+      - 'studio/rig-lab/haru-talk.js'
+      - '.github/workflows/kt-test-pass.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: kt-test-pass   # her voice talks with one visitor at a time
+  cancel-in-progress: false
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Which of her scenes changed
+        id: pick
+        run: |
+          if [ -n "${{ github.event.pull_request.base.sha }}" ]; then git diff --name-only ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }} > changed.txt; else echo mall-world/haru-plays.js > changed.txt; fi
+          echo "scenes=$(python3 mall-world/tests/kt_ci.py scenes changed.txt)" >> "$GITHUB_OUTPUT"
+      - if: steps.pick.outputs.scenes != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Browser
+        if: steps.pick.outputs.scenes != ''
+        run: pip install playwright==1.63.0 numpy && python -m playwright install --with-deps chromium
+      - name: KT plays
+        id: play
+        if: steps.pick.outputs.scenes != ''
+        env:
+          SCENES: ${{ steps.pick.outputs.scenes }}
+        run: |
+          python3 -m http.server 8769 >/dev/null 2>&1 &
+          sleep 1; who=kt; code=0
+          KT_REAL=1 REPORT=kt-report python3 mall-world/tests/haru_plays.py http://localhost:8769/mall-world/ $SCENES || code=$?
+          if [ "$code" = 3 ]; then who=stand-in; code=0; rm -rf kt-report; REPORT=kt-report python3 mall-world/tests/haru_plays.py http://localhost:8769/mall-world/ $SCENES || code=$?; fi
+          python3 mall-world/tests/kt_ci.py comment kt-report $who > kt-comment.md
+          cat kt-comment.md >> "$GITHUB_STEP_SUMMARY"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pick.outputs.scenes != ''
+        with:
+          name: kt-test-pass
+          path: kt-report/
+          if-no-files-found: ignore
+      - name: Post her test pass on the pull request
+        if: always() && steps.play.outcome == 'success' && github.event.pull_request
+        continue-on-error: true   # a pull request from a fork can't be commented on from here; the run summary has it
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = require('fs').readFileSync('kt-comment.md', 'utf8').trim(); if (!body) return;
+            const { owner, repo } = context.repo, issue_number = context.payload.pull_request.number;
+            const old = (await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number })).find(c => c.body.startsWith('<!-- kt-test-pass -->'));
+            if (old) await github.rest.issues.updateComment({ owner, repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: Her checks passed
+        if: steps.pick.outputs.scenes != ''
+        run: test "${{ steps.play.outputs.code }}" = 0

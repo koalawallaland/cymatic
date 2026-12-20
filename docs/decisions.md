@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-20 · KT: yes to KT testing every Mall World change on her own and planning her own moves; no to a paid vision model for now. **Claude's choices** (pending KT): her plans come from each scene's public checklist, since the Chapter I plan is private; the PR check fails only when the game breaks a check (not on her opinions); when her voice is off a stand-in plays and the comment says so.
 - 2026-12-20 · KT chose to keep Selene's name on the sealed 330 Hz chamber in the Zeptoverse. The door's sign and its inspect card now both name her, on the standalone page and inside Mall World. Who she is stays unrevealed.
 - 2026-12-20 · KT confirmed the Dream Archive's frames hold the player's own records (Claude's choice from the line below, now decided). The fourth level and the name, credited, stand with it.
 - 2026-12-20 · KT asked for the Dream Archive reel (Naomi Katz, Antiques of 2095) to be found and added in detail. **Claude's choices** (pending KT): a fourth Backrooms level rather than a new page, so it shares the save, the Seen meter and the HUD; the level keeps the reel's name, credited; the frames hold auras that record the player's own deeds instead of copies of the artist's works; the water rises with Seen.

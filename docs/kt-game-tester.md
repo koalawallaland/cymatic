@@ -23,6 +23,12 @@ KT asked on 19 Dec 2026 to update the gameplay and research how KT (voiced by Ha
 
 Tests: `tests/kt-qa.test.mjs` (the instruments), `tests/haru-plays.test.mjs` (every scene has a hook, a checklist and a progress signal, and KT Live lists it), and `mall-world/tests/haru_plays.py` (all four scenes and the silent run end to end, with the real bridge and a stand-in engine, checking her scores and the report).
 
+## On her own (20 Dec)
+
+**She tests every change.** A pull request that touches one of her scenes runs *KT's test pass* (`.github/workflows/kt-test-pass.yml`). It picks the scenes the change touches (`mall-world/tests/kt_ci.py`), opens the test page, and lets her play each one through her public voice endpoint. If her voice is off, a stand-in plays her part and the comment says so, so the game's own checks still run. Her test pass goes on the pull request as one comment, updated on each push, and the full reports are in the run's artifact. Her voice talks with one visitor at a time, so the runs queue.
+
+**She plans her moves.** Before a scene starts she hears what it should do and picks what to try, like a tester exploring: play it straight, or try to break it (a wrong tune, the wrong shapes, letting a camera through, an EXIT without receipts, letting the Watcher catch her). The page carries out her plan and writes down what the game did, including when it took something it should have refused. With no answer she plays it straight. `?plan=<id>` picks one for a run without her voice.
+
 ## What the research says
 
 1. **Measured game state beats pixels.** TITAN (NetEase Fuxi and others, 2025) tested two commercial MMORPGs with an LLM agent. It turned raw state into a few buckets, offered about 5 candidate actions at a time, reflected after 20 actions with no progress, and used crash, stuck-task and slow-step oracles. It completed about 95% of tasks and found 15 bugs, against 9 for the best other automated tester. Four of the bugs were new. Removing the state abstraction dropped success from 96% to 72%. Its false alarm rate was 30%, mostly from imperfect state. Varying the route (a button instead of the inventory) exposed a hang that a fixed route missed. [arXiv 2509.22170](https://arxiv.org/abs/2509.22170v1)
