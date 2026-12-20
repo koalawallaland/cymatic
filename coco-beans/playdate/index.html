@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coco Beans · Playdate</title>
+<meta name="description" content="Coco Beans Playdate: the 3D cats come out in your camera and play with your real Beanie plush. They have babies too, and the moms want them back.">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Coco Beans · Playdate"><meta property="og:description" content="The Coco Beans cats come out in your camera and play with your real Beanies.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/coco-beans/playdate/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff5fa8;--mint:#58d6b8;--lilac:#c9b6ff;--ink:#3a1f4d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#fde7f1;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+/* start screen */
+#start{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 18px 90px;text-align:center;background:radial-gradient(circle at 30% 20%,#fff6fb,#fde7f1 55%,#efe2ff)}
+#start h1{margin:0;font-size:clamp(30px,6vw,48px);color:var(--pink);line-height:1.05}
+#start p{margin:0;max-width:560px;font-size:19px;line-height:1.4}
+.pick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pick button{width:132px;padding:8px 8px 10px;border-radius:22px;background:#fff;box-shadow:0 4px 14px #3a1f4d14;border:3px solid #fff;font-weight:600;font-size:15px;color:var(--ink);opacity:.6}
+.pick button[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 3px #ff5fa833,0 4px 14px #ff5fa833;opacity:1}
+.pick button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;margin-bottom:6px}
+.toggle{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;background:#fff;padding:12px 18px;border-radius:99px;box-shadow:0 4px 12px #0001}
+.toggle input{width:26px;height:26px;accent-color:var(--pink)}
+.big{min-height:64px;padding:0 30px;border-radius:99px;font-size:24px;font-weight:700;color:#fff;background:linear-gradient(180deg,#ff86bd,#ff5fa8);box-shadow:0 8px 20px #ff5fa855,inset 0 -5px 0 #e04590}
+.small{font-size:15px;opacity:.75;max-width:520px}
+a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:99px;box-shadow:0 4px 12px #0002}
+/* play screen */
+#stage{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#fff6fb,#fde7f1 55%,#efe2ff);overflow:hidden;touch-action:none;display:none}
+#stage.on{display:block}
+#src,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-size:34px;animation:up 1.6s ease-out forwards;white-space:nowrap}
+@keyframes up{0%{opacity:0;margin-top:0}12%{opacity:1}100%{opacity:0;margin-top:-120px}}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:700;font-size:19px;padding:7px 14px;border-radius:18px;box-shadow:0 4px 10px #0003;white-space:nowrap;transition:opacity .2s}
+.bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.bub.mad{background:#ff4d6d;color:#fff;font-size:22px}.bub.mad::after{border-top-color:#ff4d6d}
+.anger{position:absolute;transform:translate(-50%,-50%);font-size:40px;animation:shake .25s infinite}
+@keyframes shake{0%,100%{rotate:-8deg}50%{rotate:8deg}}
+.mark{position:absolute;transform:translate(-50%,-50%);border:4px dashed #ff5fa8cc;border-radius:40%;transition:all .25s linear}
+.mark span{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);background:#ff5fa8;color:#fff;font-weight:700;font-size:15px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.mark.manual{border-style:dotted;border-color:#58d6b8cc}.mark.manual span{background:#3fbf9f}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 70px 0;pointer-events:none}
+#hint{background:#ffffffe6;padding:10px 18px;border-radius:99px;font-weight:600;font-size:18px;box-shadow:0 4px 12px #0002;text-align:center}
+#btns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
+#btns button{min-height:58px;min-width:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 12px #0003;color:var(--ink)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+#err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:18px 22px;border-radius:22px;max-width:86%;text-align:center;font-size:18px;box-shadow:0 8px 24px #0003;display:none}
+dialog{border:0;border-radius:24px;padding:22px;font-family:inherit;color:var(--ink);text-align:center}
+dialog::backdrop{background:#3a1f4d88}
+.keys{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:10px}
+.keys button{height:58px;border-radius:16px;background:#f3eaff;font-size:24px;font-weight:700;color:var(--ink)}
+#gateAns{font-size:28px;font-weight:700;min-height:40px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<a class="kwl-home" href="../../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<a class="back" href="../">← Coco Beans</a>
+
+<main id="start">
+ <h1>Playdate with my real Beanies</h1>
+ <p>The cats come out in your camera and play with your real Beanie Bellies. Point the iPad at your Beanies on the floor. Tap a Beanie to show the cats where it is.</p>
+ <div class="pick" id="pick" aria-label="Which cats come to the playdate"></div>
+ <label class="toggle"><input type="checkbox" id="babies" checked> 🍼 Bring their babies</label>
+ <p class="small">Babies follow their mom. Pick one up and mom gets MAD. She growls and follows you until you give it back (tap mom or the baby).</p>
+ <button class="big" id="go">📷 Open camera</button>
+ <p class="small">The camera picture stays on this iPad. Nothing is uploaded.</p>
+</main>
+
+<section id="stage" aria-label="Playdate camera">
+ <video id="src" playsinline muted autoplay></video>
+ <div id="fx"></div>
+ <div id="hud"><div id="hint">Point at your Beanies</div></div>
+ <div id="btns"><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
+ <div id="flash"></div>
+ <div id="err"></div>
+</section>
+
+<dialog id="dlgGate"><h2 style="margin:0 0 6px">Grown-up check</h2><p id="gateQ" style="font-size:20px;margin:0"></p><div id="gateAns"></div><div class="keys" id="keys"></div>
+ <p style="margin:12px 0 0"><button id="gateNo" style="background:none;color:var(--ink);text-decoration:underline;font-size:17px">Cancel</button></p></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const T=window.PLAYDATE_TEST||{};
+const MP=T.mp||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+const MODEL=T.model||'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite';
+const Q=new URLSearchParams(location.search);
+const $=s=>document.querySelector(s);
+const CATS=[
+ {id:'miso',name:'Miso',hi:['mrrp!','hi Beanie!','pet me!']},
+ {id:'sherbet',name:'Sherbet',hi:['boop!','sweet!','yum yum']},
+ {id:'gray_cat',name:'Emerald',hi:['purrr','sparkle!','meow?']},
+ {id:'cotton_candy',name:'Cotton Candy',hi:['la la la!','fluffy!','hehe']}];
+const chosen=new Set(CATS.map(c=>c.id));
+for(const c of CATS){const b=document.createElement('button');b.setAttribute('aria-pressed','true');b.innerHTML=`<img src="../assets/${c.id}.jpg" alt=""><span>${c.name}</span>`;
+ b.onclick=()=>{if(chosen.has(c.id)){if(chosen.size>1)chosen.delete(c.id)}else chosen.add(c.id);b.setAttribute('aria-pressed',chosen.has(c.id))};$('#pick').append(b)}
+
+/* ---------- sound (made on the iPad, no files) ---------- */
+let AC=null,noise=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=n}return AC}
+function env(g,t,a,peak,len){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+len-0.15);g.gain.linearRampToValueAtTime(0,t+len)}
+function noiseSrc(a){const s=a.createBufferSource();s.buffer=noise;s.loop=true;return s}
+function purr(len=1.8){try{const a=ac(),t=a.currentTime,s=noiseSrc(a),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+ lp.type='lowpass';lp.frequency.value=160;m.gain.value=.35;l.frequency.value=23;lg.gain.value=.3;l.connect(lg).connect(m.gain);env(e,t,.2,.9,len);
+ s.connect(lp).connect(m).connect(e).connect(a.destination);s.start(t);l.start(t);s.stop(t+len);l.stop(t+len)}catch(x){}}
+function growl(len=1.1){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),s=noiseSrc(a),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain(),ng=a.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(62,t);o.frequency.linearRampToValueAtTime(85,t+len*.6);o.frequency.linearRampToValueAtTime(70,t+len);
+ lp.type='lowpass';lp.frequency.value=520;lp.Q.value=4;m.gain.value=.4;l.frequency.value=11;lg.gain.value=.35;l.connect(lg).connect(m.gain);ng.gain.value=.25;
+ env(e,t,.08,.55,len);o.connect(lp);s.connect(ng).connect(lp);lp.connect(m).connect(e).connect(a.destination);o.start(t);s.start(t);l.start(t);o.stop(t+len);s.stop(t+len);l.stop(t+len)}catch(x){}}
+function hiss(){try{const a=ac(),t=a.currentTime,s=noiseSrc(a),hp=a.createBiquadFilter(),e=a.createGain();hp.type='highpass';hp.frequency.value=2800;env(e,t,.03,.35,.7);s.connect(hp).connect(e).connect(a.destination);s.start(t);s.stop(t+.7)}catch(x){}}
+function meow(baby){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),bp=a.createBiquadFilter(),e=a.createGain(),f=baby?1.7:1,len=baby?.38:.6;
+ o.type='triangle';o.frequency.setValueAtTime(520*f,t);o.frequency.linearRampToValueAtTime(820*f,t+len*.35);o.frequency.linearRampToValueAtTime(470*f,t+len);
+ bp.type='bandpass';bp.frequency.value=1300*f;bp.Q.value=1.2;env(e,t,.04,.5,len);o.connect(bp).connect(e).connect(a.destination);o.start(t);o.stop(t+len)}catch(x){}}
+
+/* ---------- stage ---------- */
+const stage=$('#stage'),fx=$('#fx');
+let src=$('#src'),W=innerWidth,H=innerHeight,S=200;
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);
+stage.insertBefore(renderer.domElement,fx);
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-40000,40000);cam.position.z=20000;
+scene.add(new THREE.HemisphereLight(0xffffff,0xffd2e8,2.4));const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(.4,1,1.2);scene.add(sun);
+function resize(){W=innerWidth;H=innerHeight;S=Math.max(118,Math.min(260,Math.min(W,H)*.24));renderer.setSize(W,H);cam.left=-W/2;cam.right=W/2;cam.top=H/2;cam.bottom=-H/2;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const srcDims=()=>src.tagName==='VIDEO'?[src.videoWidth,src.videoHeight]:[src.naturalWidth,src.naturalHeight];
+function cover(){const[sw,sh]=srcDims();if(!sw)return null;const k=Math.max(W/sw,H/sh);return{k,ox:(W-sw*k)/2,oy:(H-sh*k)/2}}
+
+/* ---------- cats ---------- */
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const templates={};
+async function template(id){if(templates[id])return templates[id];
+ const g=await loader.loadAsync(`../assets/${id}.glb`),m=g.scene,box=new THREE.Box3().setFromObject(m),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+ m.position.set(-c.x,-box.min.y,-c.z);const n=new THREE.Group();n.add(m);n.scale.setScalar(1/sz.y);return templates[id]=n}
+const cats=[];
+function makeCat(def,tpl,baby,mom){
+ const root=new THREE.Group(),tilt=new THREE.Group(),yaw=new THREE.Group(),body=new THREE.Group();
+ tilt.rotation.x=.32;root.add(tilt);tilt.add(yaw);yaw.add(body);body.add(tpl.clone(true));scene.add(root);
+ const bub=document.createElement('div');bub.className='bub';bub.style.opacity=0;fx.append(bub);
+ const ang=document.createElement('div');ang.className='anger';ang.textContent='💢';ang.hidden=true;fx.append(ang);
+ const c={def,name:baby?`${def.name}'s baby`:def.name,baby,mom,root,yaw,body,bub,ang,x:W*(.2+.6*Math.random()),y:H*(.6+.3*Math.random()),size:S,want:S,
+  state:baby?'follow':'wander',t:0,dest:null,face:0,bubT:0,walk:0,tgt:null,side:1,act:null,actT:0,nextSay:2+Math.random()*4,growlT:0};
+ if(mom){c.x=mom.x+S*.6;c.y=mom.y+S*.1;mom.kid=c}
+ cats.push(c);return c}
+function say(c,text,sec=1.8,mad=false){c.bub.textContent=text;c.bub.classList.toggle('mad',mad);c.bub.style.opacity=1;c.bubT=sec}
+function pop(text,x,y,size){const e=document.createElement('div');e.className='pop';e.textContent=text;e.style.left=x+'px';e.style.top=y+'px';if(size)e.style.fontSize=size+'px';fx.append(e);setTimeout(()=>e.remove(),1700)}
+function hearts(x,y,n=3,ch='💗'){for(let i=0;i<n;i++)setTimeout(()=>pop(ch,x+(Math.random()-.5)*60,y+(Math.random()-.5)*30),i*160)}
+function walkTo(c,x,y,dt,speed){const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d<6){c.walk=0;return true}
+ const v=Math.min(d,speed*dt);c.x+=dx/d*v;c.y+=dy/d*v;c.walk+=dt;c.face=Math.abs(dx)>12?Math.sign(dx)*1.25:(dy>0?0:Math.PI);return false}
+const rnd=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Beanies the cats can see ---------- */
+let found=[],manual=[];
+const targets=()=>[...found,...manual];
+const markEls=new Map();
+function drawMarks(){const live=new Set();
+ for(const t of targets()){live.add(t);let e=markEls.get(t);if(!e){e=document.createElement('div');e.className='mark'+(t.manual?' manual':'');e.innerHTML=`<span>${t.manual?'🧸 here!':'🧸 Beanie!'}</span>`;fx.prepend(e);markEls.set(t,e)}
+  Object.assign(e.style,{left:t.x+'px',top:t.y+'px',width:t.w+'px',height:t.h+'px'})}
+ for(const[t,e]of markEls)if(!live.has(t)){e.remove();markEls.delete(t)}}
+let detector=null,detecting=false,lastDet=0,everFound=false;
+const KINDS=['teddy bear','cat','dog','bird','sheep','bear','horse','cow'];
+async function startDetector(){try{const v=await import(MP+'/vision_bundle.mjs');const files=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
+ detector=await v.ObjectDetector.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',scoreThreshold:.3,maxResults:6,categoryAllowlist:KINDS})}
+ catch(e){console.warn('detector',e);detector=null;hint('Tap your Beanies so the cats can find them 🧸')}}
+function detect(now){if(!detector||detecting||now-lastDet<260)return;const cv=cover();if(!cv)return;detecting=true;lastDet=now;
+ try{const r=detector.detectForVideo(src,now),next=[];
+  for(const d of r.detections||[]){const b=d.boundingBox,w=b.width*cv.k,h=b.height*cv.k;if(w>W*.85&&h>H*.85)continue;
+   const t={x:(b.originX+b.width/2)*cv.k+cv.ox,y:(b.originY+b.height/2)*cv.k+cv.oy,w,h,seen:now,label:d.categories?.[0]?.categoryName};
+   const old=found.find(o=>Math.hypot(o.x-t.x,o.y-t.y)<Math.max(o.w,t.w)*.6&&!next.includes(o));
+   if(old){for(const k of['x','y','w','h'])old[k]+=(t[k]-old[k])*.55;old.seen=now;next.push(old)}else next.push(t)}
+  for(const o of found)if(!next.includes(o)&&now-o.seen<1400)next.push(o);
+  found=next;if(found.length&&!everFound){everFound=true;hint('Found a Beanie! 🧸 Watch the cats go play')}}
+ catch(e){console.warn(e)}detecting=false}
+let hintT=0;function hint(t,sec=5){$('#hint').textContent=t;hintT=sec}
+
+/* ---------- what cats do ---------- */
+const ACTS=['sniff','bonk','groom','pounce','snuggle','friend'];
+function beside(c,t){return{x:t.x+c.side*(t.w/2+c.size*.32),y:t.y+t.h/2-c.size*.04}}
+function startAct(c){c.act=pickOne(ACTS);c.actT=0;const t=c.tgt;c.face=-c.side*1.35;
+ if(c.act==='sniff')say(c,'sniff sniff…');if(c.act==='bonk'){say(c,'*head bonk*');}if(c.act==='groom')say(c,'lick lick 👅');
+ if(c.act==='pounce')say(c,'POUNCE!');if(c.act==='snuggle'){say(c,'so soft… 💤',2.6);purr(2.4)}if(c.act==='friend'){say(c,pickOne(['this is my friend!','best friends!','you\'re so squishy!']));meow()}}
+const ACT_LEN={sniff:2.6,bonk:2.8,groom:3,pounce:3.6,snuggle:4.2,friend:2.4};
+function doAct(c,dt){const t=c.tgt;c.actT+=dt;const k=c.actT,b=c.body;b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.set(1,1,1);
+ const home=beside(c,t);c.x=home.x;c.y=home.y;
+ switch(c.act){
+  case'sniff':b.rotation.x=.25+Math.sin(k*14)*.05;break;
+  case'bonk':{const p=Math.max(0,Math.sin(k*5));c.x-=c.side*p*c.size*.14;b.rotation.z=-c.side*p*.15;if(Math.sin(k*5)>.97&&!c._h){c._h=1;hearts(t.x,t.y-t.h*.3,1)}if(Math.sin(k*5)<.5)c._h=0;break}
+  case'groom':b.position.y=Math.abs(Math.sin(k*9))*.03;b.rotation.x=.15;break;
+  case'pounce':{if(k<.5){b.scale.set(1.08,.82,1.08)}else if(k<1.1){const u=(k-.5)/.6;c.x=home.x+(t.x-home.x)*u;c.y=home.y+(t.y-t.h*.38-home.y)*u-Math.sin(u*Math.PI)*c.size*.6}
+   else if(k<2.9){c.x=t.x;c.y=t.y-t.h*.38;c.face=0;if(!c._s){c._s=1;say(c,'I\'m on top! 👑');hearts(c.x,c.y-c.size,2,'✨')}}
+   else{const u=Math.min(1,(k-2.9)/.6);c.x=t.x+(home.x-t.x)*u;c.y=t.y-t.h*.38+(home.y-t.y+t.h*.38)*u-Math.sin(u*Math.PI)*c.size*.4;if(u>=1)c._s=0}break}
+  case'snuggle':b.scale.set(1.12,.72,1.12);b.rotation.z=-c.side*.25;c.x-=c.side*c.size*.12;if(Math.random()<dt*1.2)pop('💤',c.x,c.y-c.size*.7,26);break;
+  case'friend':b.position.y=Math.abs(Math.sin(k*6))*.08;if(Math.random()<dt*2.5)pop('💗',(c.x+t.x)/2,t.y-t.h*.4,28);break}
+ return k>=ACT_LEN[c.act]}
+
+function madSpot(c){const moms=cats.filter(m=>m.state==='mad');const i=moms.indexOf(c),n=moms.length;return{x:W/2+(i-(n-1)/2)*S*1.3,y:H-150}}
+function update(c,dt,now){
+ c.t+=dt;if(c.bubT>0){c.bubT-=dt;if(c.bubT<=0)c.bub.style.opacity=0}
+ const b=c.body;let speed=S*1.1;
+ if(c.baby){const m=c.mom;
+  if(c.state==='carried'){const kids=cats.filter(k=>k.state==='carried'),i=kids.indexOf(c);c.x=W/2+(i-(kids.length-1)/2)*S*1.1;c.y=H-92;c.want=S*.95;c.face=Math.sin(c.t*2)*.6;
+   b.rotation.z=Math.sin(c.t*7)*.18;b.position.y=0;if((c.nextSay-=dt)<0){c.nextSay=rnd(1.4,2.6);say(c,pickOne(['mew! mew!','mama!','😿 mew…']),1.2);meow(true)}}
+  else{const tx=m.x+(m.state==='act'?-m.side:1)*m.size*.62,ty=m.y+m.size*.08;c.want=m.size*.48;b.rotation.z=0;
+   const there=walkTo(c,tx,ty,dt,S*1.6);b.position.y=there?Math.max(0,Math.sin(c.t*3))*.05:Math.abs(Math.sin(c.walk*16))*.12;
+   if(there)c.face=m.state==='act'?-m.side*1.2:0.4;if((c.nextSay-=dt)<0){c.nextSay=rnd(5,10);say(c,pickOne(['mew!','hi!','*tiny purr*']),1.2);if(Math.random()<.5)meow(true)}}}
+ else switch(c.state){
+  case'wander':{if(!c.dest){c.dest={x:rnd(.12,.88)*W,y:rnd(.5,.9)*H}}c.want=S*(.7+.5*c.y/H);
+   if(walkTo(c,c.dest.x,c.dest.y,dt,speed)){c.face*=.9;c.idle=(c.idle||rnd(1,2.5))-dt;
+    if(c.idle<=0){c.idle=0;c.dest=null;const ts=targets();if(ts.length&&Math.random()<.8){c.tgt=pickOne(ts);c.side=Math.random()<.5?-1:1;c.state='toPlush'}}}
+   if((c.nextSay-=dt)<0){c.nextSay=rnd(6,12);say(c,targets().length?pickOne(c.def.hi):'where are your Beanies?')}break}
+  case'toPlush':{if(!targets().includes(c.tgt)){c.state='wander';break}const p=beside(c,c.tgt);c.want=Math.min(S*1.5,Math.max(S*.45,c.tgt.h*.8));
+   if(walkTo(c,p.x,p.y,dt,speed*1.2)){c.state='act';startAct(c)}break}
+  case'act':{if(!targets().includes(c.tgt)){c.state='wander';break}if(doAct(c,dt)){b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.set(1,1,1);
+   if(Math.random()<.55)startAct(c);else{c.state='wander';c.dest=null}}break}
+  case'mad':{const p=madSpot(c);c.want=S*1.9;const there=walkTo(c,p.x,p.y,dt,S*2.2);c.ang.hidden=false;
+   if(there){c.face=Math.sin(c.t*3)*.25;b.position.y=0;b.rotation.z=Math.sin(c.t*30)*.03;b.scale.set(1+Math.sin(c.t*4)*.03,1-Math.sin(c.t*4)*.03,1)}
+   if((c.growlT-=dt)<0){c.growlT=rnd(1.6,2.6);growl();say(c,pickOne(['GRRRR!','Give my baby back!','HISSSS!','That\'s MY baby!','grrr… 😾']),1.5,true);if(Math.random()<.3)setTimeout(hiss,500)}break}
+  case'happy':{c.actT+=dt;c.ang.hidden=true;c.want=S*1.1;c.face=0;b.position.y=Math.abs(Math.sin(c.actT*8))*.1;b.scale.set(1,1,1);b.rotation.z=0;
+   if(Math.random()<dt*3)pop('💗',c.x+rnd(-40,40),c.y-c.size*.9,30);if(c.actT>3){c.state='wander';c.dest=null}break}}
+ if(c.state!=='act'&&c.state!=='mad'&&c.state!=='happy'&&!c.baby){b.rotation.set(0,0,c.walk?Math.sin(c.walk*14)*.07:0);b.position.y=c.walk?Math.abs(Math.sin(c.walk*14))*.06:0;b.scale.set(1,1,1)}
+ c.size+=(c.want-c.size)*Math.min(1,dt*2.5);
+ c.yaw.rotation.y+=(c.face-c.yaw.rotation.y)*Math.min(1,dt*8);
+ c.root.position.set(c.x-W/2,H/2-c.y,c.y*8+(c.baby?4:0));c.root.scale.setScalar(c.size);
+ c.bub.style.left=c.x+'px';c.bub.style.top=(c.y-c.size*1.02)+'px';
+ if(!c.ang.hidden){c.ang.style.left=(c.x+c.size*.32)+'px';c.ang.style.top=(c.y-c.size*.95)+'px'}}
+
+/* ---------- taps ---------- */
+function hit(x,y){let best=null,bs=-1e9;for(const c of cats){const w=Math.max(34,c.size*.45),top=Math.min(c.y-68,c.y-c.size*1.05);if(x>c.x-w&&x<c.x+w&&y>top&&y<c.y+Math.max(20,c.size*.1)){const back=c.baby?c.state==='carried':c.kid&&c.kid.state==='carried',sc=(back?2e5:c.baby?1e5:0)+c.y;if(sc>bs){bs=sc;best=c}}}return best}
+function giveBack(kid){const m=kid.mom;kid.state='follow';kid.y=H*.95;m.state='happy';m.actT=0;m.ang.hidden=true;say(m,pickOne(['my baby!! 💗','thank you!','*happy purr*']),2);purr(2.2);hearts(m.x,m.y-m.size*.8,5)}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ac();const x=e.clientX,y=e.clientY,c=hit(x,y);
+ if(c&&c.baby&&c.state==='carried'){giveBack(c);return}
+ if(c&&c.baby){c.state='carried';c.nextSay=0;const m=c.mom;m.state='mad';m.growlT=.2;m.dest=null;m.ang.hidden=false;
+  for(const k of['act'])if(m.state===k)m.state='mad';m.body.position.set(0,0,0);m.body.rotation.set(0,0,0);m.body.scale.set(1,1,1);
+  hint(`You took ${m.name}'s baby! She's coming for you… tap her to give it back`,6);return}
+ if(c&&!c.baby&&c.kid&&c.kid.state==='carried'){giveBack(c.kid);return}
+ if(c&&!c.baby){say(c,pickOne(['purrrr 💗','mrrp!','more pets!']));purr();hearts(c.x,c.y-c.size*.8,3);if(c.state==='wander')c.face=0;return}
+ manual.push({x,y:y,w:S*.95,h:S*.95,manual:true,at:performance.now()});if(manual.length>3)manual.shift();
+ for(const k of cats)if(!k.baby&&k.state==='wander'&&Math.random()<.7){k.tgt=manual[manual.length-1];k.side=Math.random()<.5?-1:1;k.state='toPlush'}
+ pop('🧸',x,y)});
+
+/* ---------- start / stop ---------- */
+let running=false,stream=null,last=0;
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+ if(src.tagName==='VIDEO'&&src.readyState>=2||src.tagName==='IMG')detect(now);
+ found=found.filter(o=>now-o.seen<1400);manual=manual.filter(m=>now-m.at<90000);
+ for(const c of cats)update(c,dt,now);drawMarks();
+ if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').textContent=targets().length?'Tap a baby to pick it up… if you dare 😼':'Tap your Beanies so the cats can find them 🧸'}
+ renderer.render(scene,cam);requestAnimationFrame(loop)}
+function fail(msg){const e=$('#err');e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',7000)}
+$('#go').onclick=async()=>{ac();$('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();
+ const img=Q.get('img');
+ if(img){const i=new Image();i.crossOrigin='anonymous';i.id='src';i.src=img;await i.decode().catch(()=>{});src.replaceWith(i);src=i}
+ else{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});src.srcObject=stream;await src.play().catch(()=>{})}
+  catch(e){fail('The camera didn\'t open. A grown-up can allow the camera for this site in Settings. You can still play: tap anywhere to make a pretend Beanie.')}}
+ hint('Point at your Beanies 🧸',4);
+ const tpls={};await Promise.all([...chosen].map(async id=>tpls[id]=await template(id).catch(()=>null)));
+ for(const def of CATS){if(!chosen.has(def.id)||!tpls[def.id])continue;const m=makeCat(def,tpls[def.id],false);if($('#babies').checked)makeCat(def,tpls[def.id],true,m)}
+ running=true;last=0;requestAnimationFrame(loop);startDetector()};
+function stop(){running=false;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
+ stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false}
+$('#stop').onclick=stop;
+window.__playdate={cats,targets,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true}))};
+
+/* ---------- photo, saved after a grown-up check ---------- */
+$('#snap').onclick=()=>{const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),cc=cover();
+ if(cc){const[sw,sh]=srcDims();try{g.drawImage(src,cc.ox,cc.oy,sw*cc.k,sh*cc.k)}catch(e){}}else{g.fillStyle='#fde7f1';g.fillRect(0,0,W,H)}
+ g.drawImage(renderer.domElement,0,0,W,H);
+ cv.toBlob(blob=>blob&&gate(async()=>{const file=new File([blob],'beanie-playdate.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click()}}),'image/jpeg',.9)};
+let gateDo=null,gateA=0,gateIn='';
+function gate(fn){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);gateA=a*b;gateIn='';gateDo=fn;$('#gateQ').textContent=`To save the photo: what is ${a} × ${b}?`;$('#gateAns').textContent='';$('#dlgGate').showModal()}
+for(const n of[1,2,3,4,5,6,7,8,9,0]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{gateIn+=n;$('#gateAns').textContent=gateIn;
+ if(gateIn.length>=String(gateA).length){if(+gateIn===gateA){$('#dlgGate').close();gateDo&&gateDo()}else{gateIn='';setTimeout(()=>$('#gateAns').textContent='',300)}}};$('#keys').append(b)}
+$('#gateNo').onclick=()=>$('#dlgGate').close();
+</script>
+</body>
+</html>
