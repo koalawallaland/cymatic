@@ -53,3 +53,7 @@
 .bal .askline{display:none}
 @media(max-width:859px){.bal.b3on .askline:not([hidden]){display:flex;align-items:baseline;gap:7px;position:absolute;left:8px;top:8px;max-width:62%;z-index:3;min-height:44px;padding:8px 12px;border:0;border-radius:14px;background:#fffffff0;box-shadow:0 3px 12px #0002;color:var(--ink);font:400 15px/1.25 "Inter Tight",system-ui,sans-serif;text-align:left;white-space:nowrap;overflow:hidden}
 .bal.b3on .askline b{font-weight:700;flex:none}.bal.b3on .askline span{overflow:hidden;text-overflow:ellipsis;color:var(--dim)}.bal.b3on .askline.ready{background:var(--ink);color:#fff}.bal.b3on .askline.ready span{color:#b9f3d3;font-weight:700}}
+/* Limbo, after the event (the 2D view): the same view, pastel. The grid is down, so the town's windows stay dark. */
+.bal.limbo .view .s1{stop-color:#c3aee6}.bal.limbo .view .s2{stop-color:#f7cfc5}.bal.limbo [data-w=marine] .view .s1,.bal.limbo [data-w=rain] .view .s1{stop-color:#b8abd0}.bal.limbo [data-w=marine] .view .s2,.bal.limbo [data-w=rain] .view .s2{stop-color:#e2d1de}.bal.limbo [data-w=santa] .view .s2{stop-color:#fbccb0}
+.bal.limbo .view .hill1{fill:#cfe6d9}.bal.limbo .view .hill2{fill:#e9cfe1}.bal.limbo .view .town{fill:#dccbee}.bal.limbo .view .lit{opacity:0}.bal.limbo .view .sun circle:last-child{fill:#fff4f0}.bal.limbo .view .palm path{fill:#b7a6cf;stroke:#b7a6cf}.bal.limbo .view .fog{fill:#f4e3ef}.bal.limbo .view .wet{stroke:#f7e9f3}
+.bal.limbo .scene:not(.v3){background:#e9dcf1}.bal.limbo .scene.v3{background:linear-gradient(#c3aee6,#f7cfc5 62%,#e4d7ee)}

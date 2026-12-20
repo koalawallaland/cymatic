@@ -19,7 +19,7 @@ const VIEW = `<svg class="view" viewBox="0 0 400 230" preserveAspectRatio="xMidY
 <g class="fog" fill="#fff"><ellipse cx="90" cy="168" rx="170" ry="17"/><ellipse cx="310" cy="144" rx="190" ry="15"/><ellipse cx="180" cy="120" rx="220" ry="12"/></g><g class="wet" stroke="#dcecff" stroke-width="1.5">${Array.from({ length: 40 }, (_, i) => `<path d="M${(i * 61) % 420} ${(i * 37) % 190}l-5 16"/>`).join('')}</g><g class="dust" stroke="#fff1d6" stroke-width="2" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => `<path d="M${(i * 97) % 380} ${24 + (i * 31) % 150}h${18 + (i * 7) % 24}"/>`).join('')}</g>
 <rect y="205" width="400" height="5" fill="#f7f1fb"/>${Array.from({ length: 17 }, (_, i) => `<rect x="${i * 25}" y="208" width="3" height="22" fill="#e9dff2"/>`).join('')}<g class="gear" transform="translate(0 205)"></g></svg>`;
 
-export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChange = () => {}, storage = globalThis.localStorage, note = '', flat = false } = {}) {
+export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChange = () => {}, storage = globalThis.localStorage, note = '', flat = false, phase = null } = {}) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)'); let s = G.load(storage), busy = false, said = '', ac = null, hum = 0, timer = 0, last = null, v3 = null, asleep = false;
   root.classList.add('bal');
   root.innerHTML = `<header class="bar">${onExit ? `<button type="button" class="ico" data-x aria-label="${exitLabel}">${ICON.x}</button>` : ''}<div><h1>The Balcony</h1><p class="zh" lang="zh-Hant">陽台菜園</p></div><button type="button" class="ico" data-listen hidden aria-pressed="false" aria-label="Listen to the garden">${ICON.ear}</button><button type="button" class="ico" data-mute></button><button type="button" class="ico" data-help aria-label="How it works">${ICON.help}</button></header>
@@ -30,6 +30,10 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   <section class="card water"><h2>${ICON.drop}Tank<span></span></h2><div class="tube"><i></i><b></b></div><dl></dl><div class="seg step" role="group" aria-label="Water from air"><button type="button" data-make="-1" aria-label="Make less water">−</button><output></output><button type="button" data-make="1" aria-label="Make more water">+</button></div><p class="cap"></p></section></div>
   <div class="go"><p class="tip" role="status"></p><button type="button" data-go></button></div></div><dialog class="sheet"></dialog>`;
   const $ = q => root.querySelector(q), rack = $('.rack'), sheet = $('.sheet'), tip = $('.tip');
+  const L0 = 'mw-balcony-limbo0', ownStore = storage === globalThis.localStorage; let limbo0 = null;
+  const inLimbo = () => { let q = null; try { q = new URLSearchParams(location.search); } catch {} if (q?.has('limbo')) return true; if (q?.has('day')) return false; if (phase) return phase() === 'limbo'; try { return globalThis.localStorage?.getItem('mw-opening') != null; } catch { return false; } };
+  const readL0 = () => { if (!ownStore) return null; try { const v = parseInt(storage.getItem(L0), 10); return Number.isFinite(v) && v > 0 ? v : null; } catch { return null; } };
+  const writeL0 = v => { if (ownStore && v !== null) try { storage.setItem(L0, String(v)); } catch {} };
   const tone = (hz, at = 0, len = .5, vol = .07, type = 'triangle') => { if (s.mute) return; try { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime + .02 + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .05); } catch {} };
   const keep = next => { s = next; G.save(s, storage); onChange(s); paint(); };
 
@@ -72,7 +76,11 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
     // the ask in one line, for phones with the 3D garden, where the full card sits below the switches  [ph]
     const al = $('.askline'), need = a ? Object.entries(a.need).filter(([k, n]) => (s.pantry[k] ?? 0) < n).map(([k, n]) => `${CROPS[k].name.toLowerCase()} ${Math.min(n, s.pantry[k] ?? 0)}/${n}`) : [];
     al.hidden = !a; al.classList.toggle('ready', ok); al.innerHTML = a ? ok ? `<b>${a.who}</b><span>Hand it over</span>` : `<b>${a.who}</b><span>${need.join(', ')}</span>` : '';
-    v3?.update(s);
+    // Limbo (after the event): the condo passes its phase; on its own page a saved opening (mw-opening) means Limbo, the way
+    // the condo reads it. ?limbo and ?day override, for testing. How long you've gardened in Limbo is kept apart from the save.
+    const lim = inLimbo(); if (lim) { const was = readL0(); limbo0 = was ?? limbo0 ?? s.day; if (limbo0 > s.day) limbo0 = s.day; if (was !== limbo0) writeL0(limbo0); }
+    root.classList.toggle('limbo', lim);
+    v3?.update(s); v3?.setLimbo(lim, lim ? Math.max(0, s.day - limbo0) : 0);
     const m = $('[data-mute]'); m.innerHTML = s.mute ? ICON.off : ICON.on; m.setAttribute('aria-label', s.mute ? 'Turn sound on' : 'Turn sound off'); $('[data-listen]').hidden = !g.ears;
   }
 
@@ -164,8 +172,8 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   let mounting = null, late = false;
   const flat2d = why => { if (why) console.warn('The Balcony: 2D view.', why); v3?.dispose?.(); v3 = null; scene.querySelectorAll('canvas.b3,.tag,.credit').forEach(e => e.remove()); scene.classList.remove('v3'); root.classList.remove('b3on'); scene.dataset.view = '2d'; };
   const mount3d = () => { if (v3 || mounting || !gl || late) return; const clock = setTimeout(() => { if (!v3) { late = true; flat2d('3D took too long to load'); } }, 4000);
-    mounting = import('./balcony3d.js?v=3').then(m => { mounting = null; clearTimeout(clock); if (late || asleep || !root.isConnected) return;
-      v3 = m.mountBalcony3D(scene, { rack, busy: () => busy, act: (k, i) => { if (busy && k !== 'battery' && k !== 'tank') return; ACT[k]?.(i); } }); scene.classList.add('v3'); root.classList.add('b3on'); v3.update(s); scene.dataset.view = '3d'; })
+    mounting = import('./balcony3d.js?v=4').then(m => { mounting = null; clearTimeout(clock); if (late || asleep || !root.isConnected) return;
+      v3 = m.mountBalcony3D(scene, { rack, busy: () => busy, act: (k, i) => { if (busy && k !== 'battery' && k !== 'tank') return; ACT[k]?.(i); } }); scene.classList.add('v3'); root.classList.add('b3on'); paint(); scene.dataset.view = '3d'; })
       .catch(e => { mounting = null; clearTimeout(clock); flat2d(e); }); };
   if (gl) new IntersectionObserver(([e]) => { if (e.isIntersecting) { asleep = false; mount3d(); } }).observe(scene); else flat2d();
   paint(); if (s.day === 1 && !s.pods.some(Boolean) && !s.done) said = '';
