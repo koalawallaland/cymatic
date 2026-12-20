@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-20 · KT: add a sixth level to Seen so Astra's wording fits as written. Astra wrote the level names, the second lines and the Dream Archive lines, and asked for silent falls and a minimal resting HUD. **Claude's choices** (pending KT): even steps of 20; the Traditional Chinese versions, for Astra to check; the violet for the top level.
 - 2026-12-20 · KT chose to keep Selene's name on the sealed 330 Hz chamber in the Zeptoverse. The door's sign and its inspect card now both name her, on the standalone page and inside Mall World. Who she is stays unrevealed.
 - 2026-12-20 · KT confirmed the Dream Archive's frames hold the player's own records (Claude's choice from the line below, now decided). The fourth level and the name, credited, stand with it.
 - 2026-12-20 · KT asked for the Dream Archive reel (Naomi Katz, Antiques of 2095) to be found and added in detail. **Claude's choices** (pending KT): a fourth Backrooms level rather than a new page, so it shares the save, the Seen meter and the HUD; the level keeps the reel's name, credited; the frames hold auras that record the player's own deeds instead of copies of the artist's works; the water rises with Seen.

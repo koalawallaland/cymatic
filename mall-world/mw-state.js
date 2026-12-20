@@ -9,7 +9,8 @@
 // No three.js and no DOM, so node tests run it. The HUD that shows it is mw-hud.js.
 
 export const KEY = 'mw-world';
-export const TIERS = [[0, 'Unseen'], [25, 'Noticed'], [50, 'Watched'], [75, 'Tracked'], [100, 'Found']];
+// Six levels, named by Astra (KT, 19 Dec).
+export const TIERS = [[0, 'Unobserved'], [20, 'Trace detected'], [40, 'Pattern recognized'], [60, 'Presence registered'], [80, 'You are remembered'], [100, 'It knows you']];
 export const COOL_PER_MIN = 1;            // Seen lost per real minute
 // How much each thing moves Seen. Positive: the W4TCHERS notice. Negative: you slip out of the model.
 export const SEEN = {
@@ -19,7 +20,8 @@ export const SEEN = {
 const LOG = 12;
 
 export function fresh(now = Date.now()) { return { v: 1, seen: 0, at: now, inv: {}, flags: {}, log: [] }; }
-export function tierOf(seen) { let t = TIERS[0]; for (const x of TIERS) if (seen >= x[0]) t = x; return { at: t[0], name: t[1], index: TIERS.indexOf(t) }; }
+// Rounded, like the number the panel shows, so the pop-up, the bars and the panel always agree.
+export function tierOf(seen) { let t = TIERS[0]; seen = Math.round(seen); for (const x of TIERS) if (seen >= x[0]) t = x; return { at: t[0], name: t[1], index: TIERS.indexOf(t) }; }
 
 // Read the shared save, cooling Seen for the time since it was last written.
 export function load(store, now = Date.now()) {
@@ -43,7 +45,7 @@ export function give(s, item, n = 1) { s.inv[item] = Math.max(0, (s.inv[item] ||
 export function has(s, item, n = 1) { return (s.inv[item] || 0) >= n; }
 export function flag(s, k, v = true) { s.flags[k] = v; return v; }
 
-// How long until the Watcher comes, scaled by Seen: 100% of the base when Unseen, a fifth of it when Found.
+// How long until the Watcher comes, scaled by Seen: 100% of the base at 0, a fifth of it at 100.
 export function watcherDelay(base, seen) { return base * (1 - .8 * clamp(seen) / 100); }
 
 // ---- read-through: every page's own save, summarised. `read(key)` returns that key's parsed JSON or {}. ----
