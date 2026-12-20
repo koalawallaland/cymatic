@@ -52,6 +52,6 @@ test('the probe only listens, catches errors once each, and gives the console ba
 });
 test('a software renderer never counts as a slow game', () => {
   const run = { scene, finished: true, events: [], checks: { 0: { ok: true }, 1: { ok: true }, 2: { ok: true } }, perf: frameStats(Array(200).fill(120)), gpu: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', said: [], notes: [] };
-  const bugs = findBugs(run); assert.deepEqual(bugs.map(b => b.sev), ['polish']); assert.match(bugs[0].title, /software renderer/); assert.equal(verdict(run, bugs).pass, true);
+  const bugs = findBugs(run); assert.deepEqual(bugs.map(b => b.sev), ['polish']); assert.match(bugs[0].title, /draws in software/); assert.equal(verdict(run, bugs).pass, true);
   assert.equal(findBugs({ ...run, gpu: 'Apple M4' })[0].sev, 'major');
 });

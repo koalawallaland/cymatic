@@ -93,7 +93,7 @@ export function findBugs(run) {
   }
   (run.scene.checks || []).forEach((label, i) => { const c = run.checks[i]; if (c && !c.ok) B('major', `Failed: ${label}`, { at: c.t, expected: label, actual: c.info || 'It did not happen.', steps: c.steps, shot: c.shot }); });
   const p = run.perf, soft = /swiftshader|llvmpipe|software/i.test(run.gpu || '');
-  if (p?.frames > 60 && soft) B('polish', `Frame rate not judged: drawn by a software renderer (${run.gpu}), ${p.fps} fps`, { expected: 'A real GPU for performance numbers.', actual: `median ${p.p50} ms, 95th percentile ${p.p95} ms` });
+  if (p?.frames > 60 && soft) B('polish', 'Frame rate not judged: this browser draws in software, without a GPU', { expected: 'A real GPU for performance numbers.', actual: `${run.gpu}: ${p.fps} fps, median ${p.p50} ms, 95th percentile ${p.p95} ms` });
   else if (p?.frames > 60) {
     if (p.p95 > 50) B('major', `Runs slowly: 1 frame in 20 takes ${p.p95} ms or more (${p.fps} fps on average)`, { expected: 'Under 33 ms nearly always (30 fps or better).', actual: `median ${p.p50} ms, 95th percentile ${p.p95} ms, worst ${p.worst} ms` });
     else if (p.p95 > 34) B('minor', `Dips below 30 fps: 1 frame in 20 takes ${p.p95} ms or more`, { expected: 'Under 33 ms nearly always.', actual: `median ${p.p50} ms, 95th percentile ${p.p95} ms` });
