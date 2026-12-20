@@ -1,11 +1,59 @@
 # Mall World: status and ownership
 
+## Lower floor: food court, arcade, department store · 2026-12-18 (Claude, at KT's request)
+- `review-engine/dream-depths-mall.js` (claimed by Claude) adds two wings to the lower floor; `dream-depths.js` only gained the two doorways, the wider `where()` and one update call. The story on that floor is untouched: exits, payphone, ending.
+- For Astra: `WING_COPY` holds every name (stalls, signs, directory). Rewrite freely. Should anything in the wings matter to the story?
+
+## The roof and the egg ship · 2026-12-18 (Claude, at KT's request)
+- `review-engine/egg-ship.js` is the ship alone (`buildEggShip({renderer,size})`, its own opal environment map, no downloads). `review-engine/dream-roof.js` is the place: lobby door, deck, city, bench, light. Built the first time KT is up there.
+- The rainbow is one `SpotLight` shining through a 64 × 64 picture (`rainbow()`), so the floor, the walls and KT all catch it. It grows from about 9 m away. Reduced motion and Quiet hold it still.
+- Optional. It reads `mw-balcony` to see whether she has the egg and writes nothing. Not in the teaser.
+- Open for Astra: the `[ph]` lines in `dream-roof.js`. A Tripo or Meshy model can replace the code-made ship later.
+
+## The Balcony · 2026-12-18 (Claude, at KT's request)
+- The condo garden is a full game: `balcony-game.js` (rules, no page), `balcony-plants.js` (SVG plants), `balcony.js` + `balcony.css` (the screen), `balcony.html` (its own page), `review-engine/condo-eco.js` (the 3D shelf, battery, water maker and panels; opens the same screen). One save: `mw-balcony`.
+- One press is one day. Power is watts × sun hours × .75. The water maker's price per liter follows the weather. A flat battery stops the pump and nothing grows that day; nothing ever dies. One note a plant once the sensors arrive.
+- Added 18 Dec: buzzing tomato flowers, the box with no label (`TESTS`, `moved`, `finding` in the rules), eight later asks (`KNOCKS`), and a real-units planner (`plan`). `balcony.html?look` is a late garden that never saves.
+- Optional. It never touches `mw-opening`, the car, the deck or Lantern Lane's relay.
+- Open for Astra: every `[ph]` line in `balcony-game.js` and `balcony.js`.
+
+## The Reaper, recruited, and found teeth · 2026-12-18 (Claude, at KT's request)
+- `reaper-angel.js` is the one Reaper model: `update(t,{good,strike,heat,wind})`, `good` 0 is the W4TCHERS' program, 1 is its own. Both drives and `review-engine/dream-reaper-ally.js` use it.
+- `review-engine/dream-found-teeth.js`: twelve teeth, the claims window at the Atrium's far left wall, the Tooth Jar at the far right. Twelve teeth minus three claims always leaves the nine the clinic needs. Limbo only; nothing on Chapter I's path changed.
+- Teeth buy five upgrades at Night Repair (Atrium, behind where you arrive) and capsules. `morning.purse` is how the capsule machines take payment. The three story parts never cost a tooth.
+- Open for Astra: every `[ph]` line in both, and the Reaper's own voice.
+
+## Atrium fountain · 2026-12-17 (Claude, at KT's request)
+- KT's avatar, weeping, in plaster on a pedestal in a round basin at (9.6, 10.9) in the Atrium; tears fall from her eyes into the water. Basin wall reads NEVER ALONE AGAIN ✦ TENDER FOREVER, from her relief. `review-engine/dream-fountain.js` (claimed by Claude). The plant that stood there is gone (`world.js`).
+- Open for Astra: whether it gets a Use line or a sound, and whether it means anything in the story.
+
 ## Lantern Lane · Eyes Above relay
 - One fictional neighborhood circuit, not a city grid unlock. After the condo has backup power and the scout is fitted, open Eyes Above at the west window. Steer the scout over the dark street, compare radio bands, scan the relay, and land on the balcony. The shared battery cannot serve both the empty sign and the homes; shed the sign to restore the residential circuit. One window lights in the balcony view and on the street. The result saves separately.
 - Separate, replayable `lantern-lane-preview.html` starts after the outage, ready for takeoff. It uses the same flight, load-balancing puzzle, and isometric balcony view without reading or changing saves. The public 8-bit teaser and full-build access gate retain their existing behavior.
 
 Updated 2026-12-06. Read this before touching `mall-world/` or the Roblox place. Update it in every PR.
 Background that replaces reading old chats: `CONTEXT.md` in this folder. Full write-up for KT: "Mall World — Source of Truth" (Claude Docs). Creative vision: "Mall World — Game Pitch".
+
+## The Pendulum Room · 2026-12-17 (Claude, KT's lab)
+- `bentov-room.html`, a tiled laboratory behind the Moon Block Relay, now a full-screen game (KT: clearer, more like an actual game). Three locks. Each: match every pendulum's speed to the gold one by dragging it longer or shorter, then hold the lever until the beam pulls them into step. Lock 2 hangs the hooks at different heights; lock 3 adds the W4TCHERS' Eye, which warns, opens, and knocks a pendulum loose if it sees you move one. No game over. `bentov-game.js` holds the rules, `bentov-scene.js` the 3D, `bentov-room.js` the screens, sound and hands; the swinging is the coupled-oscillator maths of `works/bentov-lab/math.js`. Saves `mw-bentov` (solved, level, best, mute). Winning lights five cases, each opening its instrument in the Bentov Resonance Laboratory. Place `bentov` on the mushroom map.
+- Standalone page, like the shrines: nothing in the 3D world or Chapter I's one path changed. No dialogue is written for Itzhak Bentov. The on-screen lines are Claude's placeholders for Astra.
+- Not built: the other five instruments as puzzles, and any link to Insanity. Tests `tests/bentov_room.py` and `../tests/bentov-room.test.mjs`.
+
+## Chapter I boss, shrine and polish · 2026-12-17 (Claude, KT's notes)
+- `reaper-chase.html`: the full-production chase (KT); `reaper-drive.html` stays as the mini. Act I: flash six W4TCHERS LOCK cameras before the Reaper's ETA runs out (KT). Then blackout, a rear-view chase with boost, the Overpass tunnel fight and holding the beams at the mall lot. Win saves `reaperChase` (+ `reaperBoss`). Test `tests/reaper_chase.py` (`?test`, `window.__chase`), clip `tools/film_chase.py` (`?film`, `window.__step`).
+- `haru-plays.html`: Haru play-tests a scene through its `?test` hooks (`__spores`, `__angel`, `__chase`). Changing those hooks breaks it; `tests/haru_plays.py` catches that. Unlisted on purpose. KT Live (`studio/rig-lab/`) runs the same page with `?stage` for "Watch KT play live"; `tests/kt_watch.py` covers that.
+- Mushroom network: `?spore=<place>` on `index.html` ports in (only to a place already unlocked). `mountSpores` mounts after `mountResume` so a port wins over the saved spot. The network's objects ignore raycasts, because spray paint casts at the whole scene. Draft #306's paper map is separate and untouched.
+- `reaper-drive.html`: the Reaper on the drive to the mall, Chapter I's boss. Three lanes, telegraphed scythe sweeps, high beams when lined up; three phases, three hearts. Win saves `reaperBoss` in `mallworld-progress` and links to the Mushroom Trail. Test hook `?test` (`window.__reaper`).
+- `angel-machine.html`: shrine, not boss; Zener-style note symbols in the sand and on the keys; animated backdrop.
+- Quest log restyle in `dream-morning-experience.js` (`?v=polish3`).
+
+## Release gate item 6, polish · 2026-12-16 (Claude, KT's go-ahead)
+- Subtitles, shortcut letters, camera, neon, title cards, morning objective, payphone, glowing patch and duvet. The duvet is now a night-blooming flower print with crescents (`bedding` in `dream-condo.js`), replacing the round-petalled print below. (Undone 18 Dec at KT's word: the round-petalled print is back.)
+- Test: `tests/polish.py`. Details in `CHAPTER-ONE.md` and `docs/progress.md`.
+
+## Release gate items 3, 4 and 5 · 2026-12-16 (Claude, KT's go-ahead)
+- `body.mw-chapter` (set in `dream-modes.js`, rule in `chapterOne()`) folds the side-quest counters in the quiet frame until Continue has led you off the lower floor. `depths.storySpot()` keeps the stencil prompt away from the lift, the front door and the payphone; cameras can still be tagged.
+- Test: `tests/gate345.py`. Details in `CHAPTER-ONE.md`.
 
 ## Playtest 1 and the LISTEN fix · 2026-12-06 (Claude)
 - The playtester agent played Chapter I at phone and desktop sizes: no blockers; findings are in `CHAPTER-ONE.md`.
@@ -257,8 +305,8 @@ Pictures: Astra counts 39 reference images in her ChatGPT project. Named files: 
 1. Claim files here before building. Claude and Astra never edit the same file.
 2. One branch per system, started from the latest main.
 3. Every PR states which engine it targets.
-4. Nothing merges until KT has played it on her own device. Everything so far was tested only in headless Chrome.
-5. Do not push or merge without KT's go-ahead.
+4. Score every change with `docs/merge-check.md` before merging (KT, 2026-12-19). Say in the PR what was tested only in headless Chrome.
+5. Merge at 90% confidence or more; below that, hold it and ask KT.
 
 ## Not built yet (from KT's brief)
 
@@ -361,3 +409,5 @@ Quantum weirdness and timeline warping, sonar ping, light and field sensors, cyb
 - transformers.js (`dream-ai.js`): "+ Your photo" in the stencil picker cuts a stencil from your own photo, on your device.
 - Film mode (`film-time.js` + `tools/film.py`): `?film` freezes time until a script steps it, so recorded footage walks properly.
 - Vite dev server (`npm run dev`). Full notes in `TOOLCHAIN.md`.
+- 2026-12-16 · The desk's left monitor (home.html) now plays an Angel Machine preview (`desk/desk-angel-feed.mp4`, cut from the trailer) and opens `mall-world/angel-machine.html`. The old `desk/mall-world-feed.*` files stay for when the mushroom trail is ready to join the feed.
+- 2026-12-16 · The desk's left monitor now loops the Mushroom Trail walk, then the Angel Machine (`desk/desk-game-feed.mp4`); its link follows the clip on screen.

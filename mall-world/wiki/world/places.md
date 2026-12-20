@@ -1,7 +1,7 @@
 ---
 title: Places
 type: place
-updated: 2026-12-06
+updated: 2026-12-17
 sources: [STATUS.md, ONE-PATH.md, CONTEXT.md]
 ---
 
@@ -21,6 +21,8 @@ Every place in the web game, in the order you meet them, then the ones off the p
 
 ## Off the path
 
+- **The lower floor's wings** (`dream-depths-mall.js`). South of the concourse a food court, north an arcade and a department store front; no tasks, placeholder names (STATUS, 18 Dec). **KT decided** Chapter I needs more mall; the layout is **Claude's choice** (decisions, 18 Dec).
+- **The Atrium fountain** (`dream-fountain.js`). KT's avatar, head bowed, in plaster like her "Never Alone Again / Tender Forever" relief, crying into a round basin by the north-east bench; the basin carries the relief's two lines (STATUS, 17 Dec). **KT decided** the fountain is her avatar crying; where it stands and the pose are **Claude's choice** (decisions, 15 Dec).
 - **Mall atrium and wings**, including the Night Gallery, Sunset Terminal and Dream Lobby (Roblox; CONTEXT). Live wind blows in the web atrium (STATUS).
 - **Toilet World**, and **Mall World Premium™**, a privacy-draining "free trial" wing you walk into through a neon frame (STATUS, Premium handoff). See [villains](villains.md).
 - **The workshop and Chamber 019.** A tone-locked door (110, 220, 330 Hz) opens to the workshop bench where the Spiritoscope is assembled; door 019 leads to Chamber 019 and the receiver (playthrough test). Astra's full design for Chamber 019, a Victorian séance parlour meets physics lab with six stations and three modes, is in [ideas](../ideas.md).
@@ -32,6 +34,11 @@ Every place in the web game, in the order you meet them, then the ones off the p
 - **The Plaza and the Concourse** (708, -230). An open escalator down to a level built from one room list: escalator bay, lower concourse, food court, service corridor, ramp, and P2, which is yellow backrooms with a gap to Level 0. A minimap fills in as rooms are walked. Built from KT's escalator reel; loosely after LA's 1970s plaza malls, not a copy of one (STATUS, 6 Dec; decisions, 6 Dec).
 - **Poolrooms flowers.** Floating flowers to scoop, float or set down, and a stir that turns a basin into a whirlpool. Reference: the flower-pool post, made backrooms-esque (KT decided, 6 Dec; STATUS, 6 Dec).
 
+- **The Pendulum Room** (`bentov-room.html`). A jade-tiled laboratory behind the Moon Block Relay, on its own page. Three pendulum locks: match the others to the gold one, then hold the lever. The third is under a W4TCHERS camera, the Eye, that punishes movement. Opening all three restores the power and five cases, each leading to a real instrument in the Bentov Resonance Laboratory (STATUS, 17 Dec). **KT decided** the lab should be reachable in Mall World (decisions, 17 Dec); the place and the puzzle are **Claude's choice**. The lab outside the game has a seventh instrument, The Head, that isn't in this room yet (decisions, 18 Dec).
+- **The Council Room** (`edelweiss.html`). A round room of rainbow arches behind the Pendulum Room, where the Edelweiss circle sat. Its door is in the Pendulum Room and it is the 32nd place on the mushroom map (progress, 18 Dec). **KT decided** the circle's room is the round rainbow pavilion from her reference (decisions, 18 Dec); that it is an optional side room is **Claude's choice**. See [The Council Room](../systems/council-room.md).
+
 ## Requested, not placed
 
 Astra's story order adds Park Hyatt, Flight 220, Hotel del Coronado, The Standard and the poolrooms, the Ahwahnee Great Lounge, Jiufen and the Sanctuary of Light, and a Tokyo/Mori gallery. Also requested: Pompidou, Bradbury, Grand Central Market, Amtrak, Mission Beach and Market, Belmont Park, SeaWorld, Catalina (STATUS). See [story](story.md).
+- **The Receiving Level** (Hillsdale Shopping Center, San Mateo). A real CIA STARGATE remote-viewing target: the underground receiving drive under the mall. It has the real streets and buildings from OpenStreetMap, a drive you can take your car down, and the mall upstairs after closing. See [receiving level](../systems/receiving-level.md) (built 19 Dec).
+- **Real places** (built 19 Dec). Shibuya, Harajuku, Shimokitazawa, Akihabara, Roppongi Hills, Namba, Umeda, Nagasaki and its Peace Park, Ximending, Taipei 101, Jiufen, Beverly Hills, Helendale, George AFB, Edwards AFB, Plant 42, downtown San Diego, Mission Beach, Poway, Chula Vista, Sweetwater and Camp Pendleton: the real streets and buildings at night, and the public art standing there. See [real places](../systems/real-places.md).

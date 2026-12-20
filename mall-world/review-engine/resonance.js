@@ -1,3 +1,4 @@
+import { keyLabel } from './key-label.js?v=1';
 const stepSeconds = 60 / 84 / 4;
 const sounds = {
   latch: { frequency: 540, name: 'Latch', shape: 'triangle', length: .07 },
@@ -8,7 +9,7 @@ const sounds = {
 
 export function mountResonance({ pause, enter, travel, room, unlockStall }) {
   const trigger = document.createElement('button');
-  trigger.textContent = 'Listen · E';
+  trigger.textContent = keyLabel('Listen · E');
   trigger.hidden = true;
   document.querySelector('#hud').append(trigger);
 

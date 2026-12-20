@@ -61,7 +61,7 @@ export class Player {
     };
     this.onKeyUp = (e) => this.keys.delete(e.code);
     this.onMouseMove = (e) => {
-      if (!this.locked) return;
+      if (!this.locked || (this.dragLook && !(e.buttons & 1))) return;
       this.yaw -= e.movementX * MOUSE_SENS;
       this.pitch -= e.movementY * MOUSE_SENS;
       this.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, this.pitch));

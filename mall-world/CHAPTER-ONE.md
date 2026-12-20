@@ -32,17 +32,19 @@ Proposed order, with what the repo has today (Claude checked 7 Dec; ladder: coll
 |---|---|---|---|
 | 1 | Morning: coffee, breakfast, Boba's walk | Beat 1 above | tested (headless) |
 | 2 | Salvage: parts from downed drones | Three trays, ten modules (`dream-morning-experience.js`) | tested (`tests/drone_bench.py`) |
-| 3 | Assembly at KT's bench, with her drone.glb | Bench UI (`drone-bench.js`); KT's Meshy `models/props/drone.glb` sits on the desk but the bench doesn't use it yet | integrated; model collected only |
-| 4 | First flight from the balcony over Lantern Lane | `dream-first-flight.js` (#208): a 5×4 grid survey from the west-window terminal that logs Lantern Lane | prototyped: not a flown 3D flight, no pin on the map yet |
+| 3 | Assembly at KT's bench, with her drone.glb | Bench UI (`drone-bench.js`) still builds its own parts; once finished, the scout that follows and flies is KT's Meshy `drone.glb` (`scout-model.js`) | integrated; bench model still to swap |
+| 4 | First flight over Lantern Lane | Two ways, one save: a flown 3D flight over KT's street from where the scout hovers (`wilshire-flight.js`, since 9 Dec), and the older grid survey at the west window (`dream-first-flight.js`) | tested (`tests/scout_follow.py`); no map pin yet |
 | 5 | The Event | Beat 2 above | tested (headless) |
 | 6 | Emergency power from the car | `dream-modes.js` wire → powered, but it comes after Continue, not before the descent | integrated, wrong place |
-| 7 | Eyes Above again over the changed street | nothing | missing |
+| 7 | Eyes Above again over the changed street | The Lantern Lane relay flight over the dark street (`lantern-mission.js`), from the west window once home has power | integrated; flown on a panel, not in the 3D street, and optional |
 | 8 | The drone finds the anomaly | nothing | missing |
 | 9 | After Closing: elevator, lower floor, escalator, payphone | Beats 5–9 above | tested (headless) |
 
+Rows 3, 4 and 7 re-checked against the code on 18 Dec.
+
 What Claude found that differs from the recovered evidence:
 - Both recovered bugs are already fixed on main (462d431): the elevator call beats an optional tray pickup, and damaged Concourse map data no longer stops the map.
-- The Eyes Above broadcast from 4c204da was taken out on purpose an hour later (599d94b, "Remove Eyes Above animation from the playable Mall World web build"). It stays out unless KT says otherwise.
+- The Eyes Above broadcast (4c204da) was taken out an hour after it went in (599d94b), and **came back on 7 Dec at KT's word**: the desk computer's music page has "Watch broadcast" (`broadcast/`).
 - The November 14 ZIP and the original reference images have not been compared with the repo; Claude can do that once they're in `wiki/raw/`.
 
 The build order is Astra's: drone.glb into the bench → a real launch, flight and landing from the balcony → the flight puts Lantern Lane on the map → the Event and emergency power move before the descent → a second flight over the changed street → the drone finds the way down and loses signal on the descent → radio, patch tuning and the HHKB become optional quests → `npm test`, `tests/playthrough.py` and screenshots of the flight, assembly, map reveal and the changed street before KT approves.
@@ -53,10 +55,10 @@ The one checklist for shipping Chapter I (Astra's release order, 6 Dec; KT appro
 
 1. [x] Save and reload restore location, story phase, objective and inventory together (9 Dec, headless: `tests/resume.py`; still to try on a real phone under item 7)
 2. [x] Payphone: handset animation and the caption *A telephone is ringing nearby.*, also when muted; objective *Answer the telephone.* (12 Dec, headless: `tests/payphone.py`; how the rattle and ringer lamp read on a real screen is still to check under item 7)
-3. [ ] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath)
-4. [ ] Elevator cab: *Use elevator controls* instead of the tag prompt
-5. [ ] After Continue: the right objective for where Continue actually goes
-6. [ ] The polish items below
+3. [x] Unrelated quest counters collapse while a Chapter I objective is showing (nothing deleted underneath) (16 Dec, headless: `tests/gate345.py`; ☰ and the quest log still show them, and they return after Continue, once you leave the lower floor)
+4. [x] Elevator cab: *Use elevator controls* instead of the tag prompt (16 Dec, headless: `tests/gate345.py`; tags are also off at the front door and the payphone)
+5. [x] After Continue: the right objective for where Continue actually goes (16 Dec, headless: `tests/gate345.py`; it leaves you on the lower floor, so *Find a familiar place.*, Astra's line; far from home, the objective now says so and names the map)
+6. [x] The polish items below (16 Dec, headless: `tests/polish.py` plus before/after screenshots; still to see on a real phone under item 7)
 7. [ ] Unscripted play on a phone and a Mac, a controller test, and the full regression suite (`npm test`, `tests/features.py`, `tests/playthrough.py`)
 8. [ ] The dev build checked
 9. [ ] Release candidate shown to KT with known issues and test results; KT approves; tag `mall-world-v0.1`
@@ -74,7 +76,7 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 6. The ▦▦▦ dialogue box from LISTEN sits mid-screen into the elevator ride. Check on a device; it hides itself after about 13 s.
 7. After Continue on the chapter card there is no objective at all.
 
-**Polish**
+**Polish** (all done 16 Dec)
 - Phone: subtitles run under the Jump button; keyboard shortcut letters show on touch ("Use computer · O"); the camera fills with KT's hair in the cab and at the kerb.
 - Neon signs at dusk double letters ("LAUNDRRY"); "Oh. An exit." is white on a near-white floor; title-card subtitle overlaps "TAP / ANY KEY TO SKIP".
 - The morning objective doesn't move on after Boba and coffee; the desktop alert says "tap to dismiss".
@@ -87,9 +89,15 @@ No blockers: every beat is reachable at both sizes. Screenshots were taken in th
 2. **Sound by ear.** Tuning by beating and unison, the elevator silence, the lower-floor layers: all checked by state only.
 3. **Boba's walk.** Already on main: #146 (Samoyed build) and #155 (speed-matched walk). PR #147 was the same work and is closed (KT, 8 Dec; Astra agreed). If it still looks stiff in play, that is a new fix on top of main.
 4. **Eyes Above drone.** Since #208 (6 Dec) the bench build carries through to a short survey flight from the balcony. #203 makes the build button show whenever you open the desk computer at the desk. It's a morning side quest, not part of the chapter's path. **14 Dec:** the build now walks you through it (a Next line, a glowing control, rings at the desk and the west window), after KT couldn't tell what to do.
-5. **Boss.** Chapter I has none by design (ONE-PATH: it ends on the payphone). The nearest thing in the repo is Server Hall 019-B (stall four racks with the instrument), which comes after Continue. The pitch leaves the villains open (how many, which zones, AI or the human behind it). If boss mechanics and assets exist elsewhere (Astra's projects, a doc, a chat), they need to land in `wiki/raw/` before Chapter II planning.
+5. **Boss.** **17 Dec (KT):** Chapter I's boss is the Reaper on the drive to the mall (`reaper-drive.html`, standalone for now). The Angel Machine stays as a shrine right after the Mushroom Trail, with Zener-style note symbols. Path: the drive → Mushroom Trail → Angel Machine. **17 Dec (KT):** the drive comes in two cuts: the lofi mini (`reaper-drive.html`) and the full chase (`reaper-chase.html`), where you burn out LOCK cameras on the boulevard before the Reaper shows up. Before this (15 Dec) the Angel Machine was the first boss, and before that Chapter I had none (ONE-PATH ends on the payphone).
 6. **Placeholder words.** 48 `[ph]` lines remain in the engine; the ones on the Chapter I path are in `dream-bloom.js` and `dream-modes.js`. Astra rewrites or KT approves as-is.
 7. **Look.** Much of the world is flat-colour boxes. Polish after 1–3, not before.
+
+**18 Dec (KT):** the route in item 5 is now linked in the game, starting at the parked car after the blackout (`DEMO-ROUTE.md`, test `tests/chapter_demo.py`). Gate item 7's play covers it and the elevator and payphone path.
+
+**18 Dec, later:** one ending. The route now reads as one story: car → chase → trail → shrine ("go back down") → atrium (its elevator named) → lower floor → payphone → END OF CHAPTER I, which hands on to Chapter II. Before, the shrine said Chapter II was unlocked and the atrium sent you home by the map. Test `tests/chapter_end.py`.
+
+**19 Dec:** drones first is the main path in the quiet frame: trays → bench → first flight → (desk, breakfast) → Event → radio → capsule parts → wire the car → relay flight (the scout finds the mall) → drive → … → payphone. Rows 2–4, 6 and 7 of the proposed order are now led by the objective; row 8 (the drone finds the anomaly) is the relay flight's last line. Test `tests/chapter_drones.py`.
 
 ## Parked until this list is done
 

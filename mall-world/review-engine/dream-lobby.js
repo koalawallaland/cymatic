@@ -8,6 +8,7 @@ import { EYE } from '@mall/world';
 
 const LB = [1300, 40], W = 9, D = 12, H = 3.3;                 // centre of the room; the glass doors are on +z, the lift on -z
 const FRONT = LB[1] + D / 2, BACK = LB[1] - D / 2;
+export const LOBBY = { x: LB[0], back: BACK };                     // dream-roof.js hangs its door on the back wall
 
 export function mountLobby({ scene, world, player, morning }) {
   const root = new T.Group(); scene.add(root);

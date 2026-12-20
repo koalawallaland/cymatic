@@ -1,0 +1,19 @@
+# Shrine fonts
+
+Self-hosted fonts for `angel-machine.html` and `moon-relay.html`, so the shrines make no requests to Google Fonts (a visitor's IP address no longer goes to Google, and the fonts work offline).
+
+- Michroma, Inter Tight (400, 600, 700), DotGothic16, Noto Serif TC (700)
+- Source: the @fontsource npm packages (michroma 5.3.1, inter-tight 5.3.1, dotgothic16 5.3.2, noto-serif-tc 5.3.2)
+- License: SIL Open Font License 1.1, copies in `licenses/`
+- Only the subsets whose characters appear in the two pages are kept. A browser downloads only the subsets it needs for the text on screen.
+
+## Rebuild after adding new Chinese or Japanese text
+
+New characters may fall in a subset that isn't here. From the repo root:
+
+```
+npm i --no-save @fontsource/michroma @fontsource/inter-tight @fontsource/dotgothic16 @fontsource/noto-serif-tc
+python3 mall-world/fonts/build-fonts.py mall-world/ node_modules
+```
+
+Then bump the `?v=` on `fonts/shrines.css` in both pages.
