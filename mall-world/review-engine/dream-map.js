@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { material, mesh, models } from '@mall/dream-models';
-import { BHH, mountBHH } from './dream-bhh.js?v=arrival4';
+import { BHH, mountBHH } from './dream-bhh.js?v=arrival7';
 
 export const destinations = {
   airport: ['Sunset Terminal',150,0], aircraft: ['Flight 220',150,78],

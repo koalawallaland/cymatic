@@ -3,7 +3,7 @@ import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
 import {buildDreamMap,destinations} from '@mall/dream-map';
-import { BHH, containsBHH } from './dream-bhh.js?v=arrival4';
+import { BHH, containsBHH } from './dream-bhh.js?v=arrival7';
 import {mountDreamLoop} from '@mall/dream-loop';
 import {mountResonance} from '@mall/resonance';
 import {mountCoast,coastDestinations} from '@mall/dream-coast';
@@ -182,6 +182,7 @@ const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // Reload puts KT back where she was standing (Chapter I release gate, item 1).
 const resume=mountResume({player,morning,travel,eye:EYE,teaser:isTeaser,busy:()=>coast.driving||!!wilshire?.active||refuge.inside||aquarium.inside||premium.contains(player.pos)||studioFramed||!!depths.falling||!!depths.riding});
+if(resume.restored==='saved'&&containsBHH(player.pos))dreamMap.loadBeverlyHillsHotel();   // a reload at the hotel brings the hotel back too
 if(resume.restored==='saved'){const r=room();if([...$('destination').options].some(o=>o.value===r))$('destination').value=r;}   // the place picker agrees with where she came back
 if(roof&&new URLSearchParams(location.search).has('roof'))roof.up();   // ?roof opens on the roof
 // The mushroom network: built only once the Mushroom Trail has woken it. Mounted after resume, so a port in from another scene wins.
