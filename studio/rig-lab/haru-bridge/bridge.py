@@ -98,8 +98,9 @@ PLAY_SCENES = {
     "backrooms": (
         "Tonight's scene is the Backrooms, an eerie maze of endless yellow rooms with wet carpet and buzzing lights, "
         "reached by leaning into a wall until you fall through. KT and her friend look for receipts from a mall that "
-        "isn't there, and three receipts point to an EXIT door. Something tall called the Watcher moves only when "
-        "nobody looks at it. Being caught just means waking up and going back in. Nobody gets hurt."),
+        "isn't there, and three receipts point to an EXIT door. Something tall waits somewhere in the rooms: it closes "
+        "in slowly while watched, fast when nobody looks, and slower near a working light. Being caught just means "
+        "waking up and going back in. Nobody gets hurt."),
 }
 PLAY = {
     "relationship": (

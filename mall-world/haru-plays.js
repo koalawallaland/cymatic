@@ -123,12 +123,12 @@ export const SCENES = {
       await g.until(() => g.win.__br && g.$('#start'), 90); await g.sleep(1); g.$('#start').click(); await g.sleep(1.5);
       const R = () => g.win.__br, card = id => !g.$('#' + id)?.hidden, keys = () => R().keys;
       g.check(0, R().chunks() >= 9, `${R().chunks()} chunks of rooms`); g.beat('Fell through into Level 0');
-      g.tell('It is a maze of yellow wallpaper and wet carpet, with fluorescent lights buzzing. It goes on forever. The sign says: find an EXIT.', 'wow');
+      g.tell('It is a maze of yellow wallpaper and wet carpet, with fluorescent lights buzzing. It goes on forever. The card says: find an EXIT.', 'wow');
       let caught = 0, carried = 0, carriedR = 0;
       const nearestOf = kind => { const b = R(), st = b.st(), B = b.B, cx = Math.floor(b.me.x / B.SPAN), cz = Math.floor(b.me.z / B.SPAN); let best = null, bd = 1e9;
         for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const it of B.itemsOf(st.seed, st.level, cx + i, cz + j)) if (it.kind === kind && !(kind === 'receipt' && st.receipts.includes(it.id))) { const d = Math.hypot(it.x - b.me.x, it.z - b.me.z); if (d < bd) { bd = d; best = it; } }
         return best; };
-      const wake = async () => { caught++; keys().clear(); g.beat('The Watcher caught us; we woke up and went back in'); g.tell(caught > 1 ? 'It got us again! I looked away for too long.' : 'Something tall was right behind us. Everything went black. It said: it found you. We are going back in.', 'sad'); await g.sleep(3); g.$('#again')?.click(); await g.sleep(1.5); };
+      const wake = async () => { caught++; keys().clear(); g.beat('The Watcher caught us; we woke up and went back in'); g.tell(caught > 1 ? 'It got us again! I looked away for too long.' : 'Something tall was right behind us. Everything went black and the words came up: It found you. We are going back in.', 'sad'); await g.sleep(3); g.$('#again')?.click(); await g.sleep(1.5); };
       // Plan a route through the rooms the way a player reads a maze: cell to cell through the gaps in the walls, around
       // pillars and doors. Built from the same rules the game builds its rooms from, so it sees no more than a map would.
       function route(from, it) {
@@ -160,7 +160,7 @@ export const SCENES = {
           await g.sleep(.1); if (card('caughtCard')) { await wake(); it = nearestOf(kind); if (!it) return null; pts = route(R().me, it); best = 1e9; bestAt = g.ran(); continue; }
           const b = R(), t = g.ran();
           if (b.near()?.id === it.id) return it;
-          const w = b.watcher; if (w.on && Math.hypot(w.x - b.me.x, w.z - b.me.z) < 10) { b.look(Math.atan2(-(w.x - b.me.x), -(w.z - b.me.z))); keys().clear(); keys().add('KeyS'); g.once('watcher', 'Wait, there is something tall at the end of the hall. It moves when we look away, so I am backing off and staring right at it.', 'wow'); await g.sleep(.6); pts = route(R().me, it); bestAt = g.ran(); continue; }
+          const w = b.watcher; if (w.on && Math.hypot(w.x - b.me.x, w.z - b.me.z) < 10) { b.look(Math.atan2(-(w.x - b.me.x), -(w.z - b.me.z))); keys().clear(); keys().add('KeyS'); g.once('watcher', 'Something tall is close, I think through the wall. It comes faster when we look away, so I am backing off and staring right at it.', 'wow'); await g.sleep(.6); pts = route(R().me, it); bestAt = g.ran(); continue; }
           while (pts?.length > 1 && Math.hypot(pts[0].x - b.me.x, pts[0].z - b.me.z) < .7) pts.shift();
           const aim = pts?.[0] || it, dx = aim.x - b.me.x, dz = aim.z - b.me.z, d = Math.hypot(dx, dz) + (pts ? pts.length * B_CELL : 0);
           if (d < best - .3) { best = d; bestAt = t; }
@@ -260,7 +260,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   function found(r, e) { if (r.over) return; e.t = stamp(); e.steps = steps(r); r.events.push(e); log('game', `Bug noted: ${e.text}${e.where ? ` (${e.where})` : ''}`, true); feel('shy', 4); if (r.probe) r.shots.push(r.probe.shot().then(x => { e.shot = x; })); }
   function report(r) {
     const bugs = findBugs({ ...r, said: r.notes.filter(n => n.who === 'kt' && n.text) }), v = r.qa = verdict(r, bugs), said = r.notes.filter(n => n.who === 'kt' && n.text);
-    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru14' };
+    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru15' };
     $('result').hidden = false;
     $('summary').textContent = `${v.pass ? 'PASS' : 'FAIL'} · ${v.passed} of ${v.of} checks · ${v.blocker} blocker, ${v.major} major, ${v.minor} minor, ${v.polish} polish${r.perf?.frames && !/swiftshader|llvmpipe|software/i.test(r.gpu || '') ? ` · ${r.perf.fps} fps` : ''}${r.scores ? ` · KT gave it ${r.scores.fun}/5 for fun${r.scores.clear ? `, ${r.scores.clear}/5 for clarity` : ''}` : ''}${r.helped ? ` · the autopilot stepped in ${r.helped} time${r.helped === 1 ? '' : 's'}` : ''}.`;
     $('summary').dataset.pass = v.pass;
