@@ -1,7 +1,7 @@
 ---
 title: Builds, engines and the lock
 type: process
-updated: 2026-12-07
+updated: 2026-12-20
 sources: [STATUS.md, CONTEXT.md, ONE-PATH.md, progress.md]
 ---
 
@@ -20,7 +20,7 @@ Every version of Mall World that exists, which engine it runs on, and who can se
 | Surface shelter | `mall-world-home/` | standalone | Locked; not wired into any build (STATUS, 2 Dec) |
 
 - **Build in `review-engine/`.** The old `engine/` is kept only for `classic.html`; main stopped loading it on 29 Nov. Two engines at once is what lost work before (STATUS).
-- Draft PRs still open: #95 pixel dream, drones, Dew Engine, mycelium (old engine; port, don't merge), #113 coast, car, flood and atlas (closest to mergeable), #82 3i-ATLAS reading room (CONTEXT; STATUS).
+- Draft PRs still open: #95 pixel dream, drones, Dew Engine, mycelium (old engine; port, don't merge), #113 coast, car, flood and atlas (closest to mergeable), #82 3i-ATLAS reading room (CONTEXT; STATUS). #82 is held: `archive.html` now shows only the séance, so the entry needs a page visitors can see, and its source is unknown (issues, 20 Dec).
 - Which build is the working build right now is unclear: see [questions](../questions.md).
 
 ## The lock (KT decided, 3 Dec)

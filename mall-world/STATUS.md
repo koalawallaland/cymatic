@@ -298,7 +298,7 @@ Pictures: Astra counts 39 reference images in her ChatGPT project. Named files: 
 | Pixel-dream look, VN dialogue, pixel HUD, portraits, drones, Dew Engine mission, mycelium, boot-style loader | PR #95 `feat/mall-world-pixel-dream` | Draft. Built on old `engine/`. Port to `review-engine/`, do not merge as is |
 | Mission Beach coast, drivable Model Y, flood, resonance (Chladni) map, KT's-place opening, first seance, three parts, powering from the car, street, capsule machines, denpa styling, 7.83 Hz base, FIELD readout from observatory Schumann reading | PR #113 `feat/mall-world-coast-resonance-map` | Draft, on `review-engine/`. Closest to mergeable. Placeholders: car model, Mission Market |
 | Live wind in the atrium (`review-engine/atmosphere.js`) | main (PR #118) | Live. The hum has not been heard on a real device yet |
-| 3i-ATLAS reading room entry | PR #82 | Draft, `archive.html` only |
+| 3i-ATLAS reading room entry | PR #82 | Held 20 Dec: `archive.html` shows only the séance, so it needs a visible home; source unknown |
 
 ## Rules
 

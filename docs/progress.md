@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-20 · Merged #259 (KT's 12 Dec decisions: who Mall World is for, four pillars, reference games, combat in Chapter II) at 90% and #272 (moon-blocks aside on the tea qi note, linked from No. 019) at 92%, each scored with docs/merge-check.md. #272's style and story were scored by independent reviewers and their fixes are in. #82 is held.
 - 2026-12-19 · Shared state (KT approved the consolidation split on issue #5). `mall-world/mw-state.js` reads every page's own save where it lives, with no migration, and keeps one shared save, `mw-world`. That save holds **Seen**, the W4TCHERS' wanted level from 0 to 100 in five tiers: Unseen, Noticed, Watched, Tracked, Found. It also holds a shared inventory and flags. `mw-hud.js` adds an eye in the corner that shows Seen, announces tier changes and opens a progress panel across the whole game. Connected so far:
   - Night Run: blinding a LOCK camera lowers Seen; getting hit raises it; clearing the run lowers it and marks the Reaper as an ally.
   - Receiving Level: perceiving and reading the directory lower Seen; noclipping raises it.

@@ -262,3 +262,6 @@ Ingested docs/progress.md and docs/decisions.md: KT's play-tests now end in a bu
 
 ## [2026-12-19] build | Shared state and the Seen meter
 `mw-state.js` and `mw-hud.js` connect the Night Run, the Receiving Level, the real places and the Backrooms through one wanted level, Seen. See [seen](systems/seen.md).
+
+## [2026-12-20] ingest | docs/progress.md, docs/issues.md, STATUS.md
+#259 and #272 merged after the merge check; #82 held because archive.html shows only the séance and the story's source is unknown. Updated making/builds.
