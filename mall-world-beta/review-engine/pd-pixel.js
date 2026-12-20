@@ -1,6 +1,6 @@
 // Optional "pixel dream" look: render the mall at a low resolution, upscale with
-// nearest-neighbour, then snap it to a dithered lavender ramp (a hint of the original
-// colour is kept so the pinks and chartreuse still read).
+// nearest-neighbour, then tint it with a gently quantized lavender ramp. Preserve colour and
+// silhouettes; ordered dithering is a small texture, not a screen-wide checkerboard.
 import * as THREE from 'three';
 
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -26,11 +26,16 @@ void main(){
   vec3 c=gl_FragColor.rgb;
   float t=bayer(vUv*res);
   float lum=dot(c,vec3(.299,.587,.114));
-  vec3 base=ramp(floor(lum*5.+t)/5.);
-  vec3 keep=floor(c*4.+t)/4.;
-  vec3 col=mix(base,keep,.28);
+  // The old five-level ramp + full-amplitude Bayer threshold made broad,
+  // high-contrast checkerboards (especially on walls, skin and white fur).
+  // Subtle ordered noise only at band boundaries; retain source chroma and detail.
+  float grain=(t-.5)*.20;
+  float tone=clamp(floor(lum*12.+.5+grain)/12.,0.,1.);
+  vec3 base=ramp(tone);
+  vec3 keep=clamp(floor(c*16.+.5+grain)/16.,0.,1.);
+  vec3 col=mix(base,mix(c,keep,.48),.62);
   float v=length(vUv-.5)*1.25;
-  col*=1.-.38*v*v;
+  col*=1.-.15*v*v;
   gl_FragColor=vec4(mix(c,col,smoothstep(0.,.85,amt)),1.);
 }`;
 
@@ -53,8 +58,8 @@ export function createPixelDream(renderer, scene, camera, { mobile = false } = {
   const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   function resize() {
-    // One low-res pixel is roughly 1/200 (phones) or 1/260 (desktop) of the short side.
-    const full = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 200 : 260)));
+    // One low-res pixel is roughly 1/300 (phones) or 1/370 (desktop) of the short side.
+    const full = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 300 : 370)));
     const size = Math.max(1, Math.round(1 + (full - 1) * amount)); lastSize = size;   // partway there, the pixels are smaller
     const w = Math.max(64, Math.ceil(innerWidth / size));
     const h = Math.max(64, Math.ceil(innerHeight / size));
@@ -75,7 +80,7 @@ export function createPixelDream(renderer, scene, camera, { mobile = false } = {
     set enabled(value) { on = Boolean(value); },
     get amount() { return amount; },
     set amount(v) { v = Math.max(0, Math.min(1, v)); if (v === amount) return; amount = v; material.uniforms.amt.value = v; on = v > 0;
-      const full = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 200 : 260))); if (Math.max(1, Math.round(1 + (full - 1) * v)) !== lastSize) resize(); },
+      const full = Math.max(2, Math.round(Math.min(innerWidth, innerHeight) / (mobile ? 300 : 370))); if (Math.max(1, Math.round(1 + (full - 1) * v)) !== lastSize) resize(); },
     resize,
     render() {
       if (!on) { renderer.render(scene, camera); return; }

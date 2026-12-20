@@ -1,8 +1,10 @@
+import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
 import { material, mesh } from '@mall/dream-models';
 import { destinations } from '@mall/dream-map';
 
 const memories = {
+  zeptoverse:['A room between worlds','Nothing follows you into the refuge.'],
   atrium:['Offline','The stream ended an hour ago. The chair is still warm.'],
   premium:['Complimentary sanitation','The fixtures worked in every wing. By the end, I was the only thing with a privacy setting.'],
   hotel:['Do not disturb','Someone put the cup down on the other side of the door. It was already cold.'],
@@ -29,7 +31,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   hud.innerHTML=`
     <div><label for="insanity">Insanity</label> <output>0%</output></div>
     <meter id="insanity" min="0" max="100" value="0"></meter>
-    <button id="dream-open">Field notes · J</button>`;
+    <button id="dream-open">${keyLabel('Field notes · J')}</button>`;
   document.body.append(hud);
   const panel=document.createElement('dialog');
   panel.id='dream-panel';
@@ -64,6 +66,8 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   const dreamTint=new T.Color('#e8a9d4'), horrorTint=new T.Color('#422330');
   const premiumTint=new T.Color('#ece0fa');
 
+  // The Irin (the Wakeful): the shadow and the wheel of eyes. Ancient and on the player's side, though nothing here says so
+  // yet (KT, 5 Dec 2026). They are not the W4TCHERS, the surveillance drones and cameras, who are the enemy.
   const shadow=new T.Group(), wheel=new T.Group();
   scene.add(shadow,wheel);
   const soot=material('#1b1827',{emissive:'#080610'});
@@ -87,6 +91,9 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   shadow.visible=wheel.visible=false;
   const behind=new T.Vector3(), beside=new T.Vector3();
 
+  const radioVoices = new Set();
+  let radioActive = false;
+  function setMusicActive(on) { if (radioActive === on) return; radioActive = on; clearInterval(soundtrack); if (!audio) return; if (!on) { volume.gain.cancelScheduledValues(audio.currentTime); volume.gain.setValueAtTime(0,audio.currentTime); for (const v of radioVoices) { v.gain.disconnect(); try { v.voice.stop(); } catch {} } radioVoices.clear(); } else if (enabled) { nextChord = audio.currentTime + .08; soundtrack=setInterval(schedule,45); } }
   function tone(frequency, when, duration, level, wave='sine') {
     const voice=audio.createOscillator(), gain=audio.createGain();
     voice.type=wave;
@@ -97,10 +104,10 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     voice.connect(gain).connect(filter);
     voice.start(when);
     voice.stop(when+duration);
-    voice.onended=()=>{voice.disconnect();gain.disconnect();};
+    const v = {voice,gain}; radioVoices.add(v); voice.onended=()=>{radioVoices.delete(v);voice.disconnect();gain.disconnect();};
   }
   function schedule() {
-    if(!enabled||audio.state!=='running')return;
+    if(!radioActive||!enabled||audio.state!=='running')return;
     const mode=room();
     const isHotel=['hotel','standard','ahwahnee','victorian','cabanas','views','village','shore'].includes(mode);
     const dread=document.querySelector('#nightmare').checked;
@@ -133,12 +140,11 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
         filter.connect(volume).connect(audio.destination);
       }
       if(enabled){
+        setMusicActive(false);
         await audio.suspend();
-        clearInterval(soundtrack);
       }else{
         await audio.resume();
-        nextChord=audio.currentTime+.03;
-        soundtrack=setInterval(schedule,45);
+
       }
       enabled=!enabled;
       button.textContent=enabled?'Mute hotel radio':'Enable hotel radio';
@@ -251,7 +257,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     sync();
   }
   function open(){
-    if(panel.open||hud.hidden)return;
+    if(panel.open||hud.hidden||room()==='zeptoverse')return;
     pause();
     showRoom();
     panel.showModal();
@@ -268,18 +274,19 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     if(event.code==='KeyJ'&&!event.repeat&&!hud.hidden&&!panel.open)open();
   });
   return {
+    setMusicActive, get radioRequested(){return enabled;},
     suspend(){if(panel.open)dismiss(false);},
     update(dt,camera,active,horror,premiumRisk){
-      const here=room();
+      const here=room(),sanctuary=here==='zeptoverse';
       const quiet=motion.matches||document.querySelector('#dream-quiet').checked;
-      hud.hidden=!active;
+      hud.hidden=!active||sanctuary;
       if(active){
         elapsed+=dt;
         const safety=elapsed<closedUntil;
         const refuge=['atrium','ahwahnee','shrine'].includes(here);
         const risk=here==='premium'?premiumRisk:here==='pools'||here==='aircraft'?1.85:1.12;
         const pursuit=shadow.visible&&shadow.position.distanceTo(camera.position)<3?.8:0;
-        insanity=clamp(insanity+dt*(safety?-.48:refuge?-.52:risk*(horror?1.37:1)+pursuit),0,100);
+        insanity=clamp(insanity+dt*(sanctuary?-3.8:safety?-.48:refuge?-.52:risk*(horror?1.37:1)+pursuit),0,100);
         if(here!==seenRoom){record(here);seenRoom=here;}
       }
       const amount=insanity/100;
@@ -290,11 +297,11 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
       scene.fog.color.copy(here==='premium'?premiumTint:horizon);
       scene.fog.near=horror?25-amount*23:34-amount*10;
       scene.fog.far=horror?108-amount*91:130-amount*27;
-      renderer.domElement.style.filter=horror
+      renderer.domElement.style.filter=sanctuary?'none':horror
         ?`saturate(${1-amount*.45}) contrast(${1+amount*.25})`
         :`saturate(${1+amount*.48}) hue-rotate(${quiet?0:amount*12*Math.sin(elapsed*.32)}deg)`;
-      world.setNightmare(horror&&insanity>=64);
-      const canFollow=elapsed>=closedUntil&&here!=='atrium'&&here!=='shrine'&&here!=='ahwahnee';
+      world.setNightmare(!sanctuary&&horror&&insanity>=64);
+      const canFollow=!sanctuary&&elapsed>=closedUntil&&here!=='atrium'&&here!=='shrine'&&here!=='ahwahnee';
       camera.getWorldDirection(behind);
       behind.y=0;
       behind.normalize().negate();

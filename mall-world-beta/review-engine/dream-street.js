@@ -12,16 +12,17 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
 const shadeHex = (hex, k) => { const c = new T.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); };
 
-export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day' }) {
+export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day', getDusk = () => false }) {
   const shade = !mobile && !!renderer?.shadowMap.enabled, R = rng(7), root = new T.Group(); scene.add(root);
   const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
-  // ---- A morning sky for glass and paint to reflect, and a dome to stand under ----
+  // ---- A morning sky for glass and paint to reflect, and a dome to stand under. Day is a flat silver overcast (KT's footage, 3 Dec 2026). ----
   const skyFace = (a, b, c) => canvas(64, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, a); gr.addColorStop(.6, b); gr.addColorStop(1, c); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   const env = new T.CubeTexture([skyFace('#8fb6e8', '#ffe2c0', '#8a8f9a'), skyFace('#7ea4dc', '#e9d6d0', '#8a8f9a'), skyFace('#9cc0f0', '#b9d2f2', '#dfe8f5'), skyFace('#55585f', '#55585f', '#55585f'), skyFace('#86acE2', '#f6dcc4', '#8a8f9a'), skyFace('#80a6dc', '#e2d4d6', '#8a8f9a')]);
   env.colorSpace = T.SRGBColorSpace; env.needsUpdate = true;
   const domeTex = (stops) => tex(canvas(8, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); for (const [o, c] of stops) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }));
-  const skyDay = domeTex([[0, '#6f9fe0'], [.38, '#a9c8ee'], [.5, '#f3ddc6'], [.56, '#f7e9da'], [1, '#f7e9da']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]);
+  const skyDay = domeTex([[0, '#b9bec6'], [.3, '#d3d6db'], [.47, '#e9eaec'], [.52, '#f1f1ef'], [1, '#ecebe7']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]),
+    skyDusk = domeTex([[0, '#1c1638'], [.28, '#3d2a66'], [.4, '#8a3f7a'], [.47, '#e0607a'], [.51, '#f59a55'], [.56, '#3a2738'], [1, '#2a2030']]);   // violet overhead, a coral-orange band on the horizon
   const dome = new T.Mesh(new T.SphereGeometry(140, 24, 16), new T.MeshBasicMaterial({ map: skyDay, side: T.BackSide, fog: false, depthWrite: false })); dome.position.set(CX, 0, 12); dome.renderOrder = -1; dome.visible = false; scene.add(dome);
 
   // ---- Generated surfaces. Each returns a colour map and a matching bump map. ----
@@ -79,6 +80,23 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const stripes = (a, b) => tex(canvas(64, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * 8, 0, 8, 64); } }));
   const grime = new T.MeshBasicMaterial({ map: tex(canvas(8, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(30,24,20,0)'); gr.addColorStop(1, 'rgba(30,24,20,.5)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64); })), transparent: true, depthWrite: false });
 
+  // ---- Dusk (3 Dec 2026): the real street at its most beautiful, once the ground has been held. Neon tubes over the
+  // shop signs in three chosen colours, a glow on the wet ground under each, cool white lamps, one big sign over the street.
+  // Our own art and names; the idea of a sunset-and-neon city is the only thing borrowed. ----
+  const NEON = ['#ff4fa3', '#3ff0e0', '#ff8a5c'], neon = [], wet = [];
+  const glowTex = (text, colour, w = 512, h = 96, font = 54) => tex(canvas(w, h, (g) => {
+    g.font = `600 ${font}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const t = text.split('').join(' ');
+    for (const [blur, a] of [[22, .9], [10, 1], [0, 1]]) { g.shadowColor = colour; g.shadowBlur = blur; g.globalAlpha = a; g.fillStyle = blur ? colour : '#fff6fb'; g.fillText(t, w / 2, h / 2 + 2, w - 40); }
+  }));
+  const streak = (colour) => tex(canvas(16, 128, (g) => { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, colour); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = .9; g.fillRect(0, 0, 16, 128); }));
+  const additive = (map, opacity = 1) => new T.MeshBasicMaterial({ map, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
+  let neonN = 0;
+  function addNeon(g, text, w, far) {
+    const c = NEON[neonN++ % 3], face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), additive(glowTex(text, c)));
+    face.position.set(w / 2, 3.33, .2); face.visible = false; g.add(face); neon.push(face);
+    const pool = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.6, 4.6), 7), additive(streak(c), .32)); pool.rotation.x = -Math.PI / 2; pool.position.set(w / 2, .18, 3.6); pool.visible = false; g.add(pool); wet.push(pool);   // the sign smeared across wet pavement and kerb
+  }
+
   // ---- One building. Local space: facade faces +z at z = 0, x runs 0..w. ----
   function building({ x, w, floors, wall, trim = '#efe7da', sign, signBg = '#2b3a34', signFg = '#f1e6cf', awning, fireEscape, home, far }) {
     const g = new T.Group(), G = 3.8, F = 3.1, H = G + (floors - 1) * F + .7, tm = M({ color: trim }), dark = M({ color: shadeHex(trim, -.45) });
@@ -95,15 +113,15 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     if (home) {                                                                             // KT's building: a quiet residential ground floor
       const dx = home.door - x; box(g, 1.05, 2.25, .08, M({ color: '#6b4a3a', roughness: .5 }), dx, 1.125, .05); for (const sx of [-1, 1]) box(g, .12, 2.4, .16, tm, dx + sx * .59, 1.2, .08);
       box(g, 1.5, .12, .16, tm, dx, 2.42, .08); box(g, 2.2, .1, 1.1, tm, dx, 2.75, .55); box(g, .16, .22, .12, mats.glassLit, dx + .95, 1.9, .1);        // door, canopy, porch lamp
-      for (const wx of [3.2, 6.2, 9.4, 12.2]) { if (Math.abs(wx - dx) < 1.6) continue; box(g, 1.5, 1.6, .04, mats.glass, wx, 1.9, .02); for (const sx of [-1, 1]) box(g, .09, 1.78, .14, tm, wx + sx * .795, 1.9, .07); box(g, 1.7, .09, .14, tm, wx, 2.75, .07); box(g, 1.8, .09, .24, mats.stone, wx, 1.05, .12); }
-      box(g, 1.7, .75, .7, mats.hedge, 1.15, .38, .55); box(g, 9.2, .75, .7, mats.hedge, 9, .38, .55);                         // the hedges he stops at
+      for (const wx of [3.2, 6.2, 9.4, 12.2]) { if (Math.abs(wx - dx) < 1.6 || wx > w - 1) continue; box(g, 1.5, 1.6, .04, mats.glass, wx, 1.9, .02); for (const sx of [-1, 1]) box(g, .09, 1.78, .14, tm, wx + sx * .795, 1.9, .07); box(g, 1.7, .09, .14, tm, wx, 2.75, .07); box(g, 1.8, .09, .24, mats.stone, wx, 1.05, .12); }
+      if (!home.bare) { box(g, 1.7, .75, .7, mats.hedge, 1.15, .38, .55); box(g, 9.2, .75, .7, mats.hedge, 9, .38, .55); }                         // the hedges he stops at
     } else {                                                                                // a shopfront
       const frame = M({ color: shadeHex(signBg, .05), roughness: .5 }), sw = w - 1.2, doorX = w - 1.5;
       box(g, sw, .55, .16, dark, w / 2, .28, .08); box(g, sw, 2.35, .04, mats.glass, w / 2, 1.73, .03);
       for (let mx = .6; mx <= w - .59; mx += sw / Math.max(2, Math.round(sw / 1.5))) box(g, .08, 2.4, .12, frame, mx, 1.73, .08);
       box(g, sw, .09, .12, frame, w / 2, 2.92, .08); box(g, sw, .09, .12, frame, w / 2, .58, .08); box(g, .95, 2.3, .06, M({ color: '#0b0d10', roughness: .2, metalness: .6 }), doorX, 1.15, .06);
       const board = box(g, w - .8, .72, .1, M({ color: signBg }), w / 2, 3.33, .07), face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), new T.MeshStandardMaterial({ map: signTex(sign, signBg, signFg), roughness: .7 }));
-      face.position.set(w / 2, 3.33, .125); g.add(face); board.castShadow = shade;
+      face.position.set(w / 2, 3.33, .125); g.add(face); board.castShadow = shade; addNeon(g, sign, w, far);
       if (awning) { const a = new T.Mesh(new T.BoxGeometry(w - 1.4, .05, 1.25), new T.MeshStandardMaterial({ map: stripes(awning, '#f4eee2'), roughness: .9 })); a.material.map.repeat.set((w - 1.4) / 1.2, 1); a.position.set(w / 2, 2.78, .6); a.rotation.x = .42; g.add(a); for (const sx of [-1, 1]) box(g, .03, .03, 1.1, mats.iron, w / 2 + sx * (w - 1.5) / 2, 2.62, .55); }
     }
     if (fireEscape && floors > 2) {
@@ -132,8 +150,42 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     { x: 876, w: 8, floors: 3, wall: 'stuccoCream', sign: 'DELI', signBg: '#31563a', awning: '#31563a' },
     { x: 884, w: 9, floors: 2, wall: 'brickTan', sign: 'RECORDS', signBg: '#43305c' },
   ];
-  for (const b of near) building(b); for (const b of farSide) building({ ...b, far: true });
-  for (const [x, ry, wall] of [[X0, Math.PI / 2, 'stuccoSage'], [X1, -Math.PI / 2, 'brickDark']]) { const g = building({ x: 0, w: 15, floors: 4, wall, sign: x === X0 ? 'HOTEL' : 'CINEMA', signBg: '#2c2c33' }); g.position.set(x, 0, ry > 0 ? ZF + .2 : ZN - .2); g.rotation.y = ry; }
+  const shops = [], houses = [];   // shops: the remembered and dusk street. houses: KT's real street (her footage, 3 Dec 2026)
+  for (const b of near) { const g = building(b); if (!b.home) shops.push(g); } for (const b of farSide) shops.push(building({ ...b, far: true }));
+  for (const [x, ry, wall] of [[X0, Math.PI / 2, 'stuccoSage'], [X1, -Math.PI / 2, 'brickDark']]) { const g = building({ x: 0, w: 15, floors: 4, wall, sign: x === X0 ? 'HOTEL' : 'CINEMA', signBg: '#2c2c33' }); g.position.set(x, 0, ry > 0 ? ZF + .2 : ZN - .2); g.rotation.y = ry; shops.push(g); }
+
+  // ---- KT's real street: the same lots as low two-storey houses set back behind lawns and hedges, terracotta roofs,
+  // and the road running on past both ends of the block, under the palms, into the haze. Shown in the ordinary morning. ----
+  const lawnMat = M({ ...surface(256, (g, b, sz) => { g.fillStyle = '#5f8a46'; g.fillRect(0, 0, sz, sz); b.fillStyle = '#777'; b.fillRect(0, 0, sz, sz); speckle(g, 9000, sz, '#7aa257', .2, .7, 2); speckle(g, 7000, sz, '#3f6a32', .2, .7, 2); speckle(g, 600, sz, '#9a8f5a', .2, .6, 3); speckle(b, 9000, sz, '#fff', .2, .6, 2); }), bumpScale: .5, roughness: 1 });
+  const roofMat = M({ color: '#a4583c', roughness: .9 }), SET = 6;
+  const roof = (parent, w, d, x, y, z) => { const r = new T.Mesh(new T.ConeGeometry(1, 1, 4, 1), roofMat); r.rotation.y = Math.PI / 4; r.scale.set(w * .74, 2.1, d * .74); r.position.set(x, y + 1.05, z); parent.add(r); return r; };
+  const lawn = (parent, w, d, x, z) => { const g = new T.PlaneGeometry(w, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 3, uv.getY(i) * d / 3); const o = new T.Mesh(g, lawnMat); o.rotation.x = -Math.PI / 2; o.position.set(x, .17, z); parent.add(o); return o; };
+  const HOUSE = ['stuccoCream', 'stuccoWhite', 'stuccoSage', 'stuccoPink', 'stuccoWhite', 'stuccoCream'];
+  [...near.filter(b => !b.home), ...farSide.map(b => ({ ...b, far: true }))].forEach((b, i) => {
+    const g = building({ x: b.x, w: b.w, floors: 2, wall: HOUSE[i % HOUSE.length], trim: '#f4efe6', home: { door: b.x + b.w / 2, bare: true }, far: b.far });
+    g.position.z = b.far ? ZF + SET : ZN - SET; roof(g, b.w, 7, b.w / 2, 3.8 + 3.1 + .7, -3.5);
+    lawn(g, b.w, SET, b.w / 2, SET / 2);                                                                                  // lawn in front (local +z is toward the street)
+    if (i % 3 !== 1) box(g, b.w - .4, 1.05, .6, mats.hedge, b.w / 2, .55, SET - .3);                                      // a hedge on most lots, open lawn on some
+    box(g, 1.1, .02, SET, mats.walk, b.w / 2, .18, SET / 2); houses.push(g);                                              // the path to the door
+  });
+  { // the road and lawns carry on past both ends, with plain houses, so the palm rows have somewhere to go
+    const ext = new T.Group(); root.add(ext); houses.push(ext); const run = 90, body = M({ color: '#e8e0d2' }), win = M({ color: '#2a2f36', roughness: .3 }), yel = M({ color: '#d9b23a', roughness: .7 });
+    for (const [a, sgn] of [[X0, -1], [X1, 1]]) {
+      const cx = a + sgn * run / 2;
+      slab(ext, run, ZC2 - ZC1, 'road', cx, .005, (ZC1 + ZC2) / 2, -Math.PI / 2); slab(ext, run, ZC1 - ZN, 'walk', cx, .16, (ZN + ZC1) / 2, -Math.PI / 2); slab(ext, run, ZF - ZC2, 'walk', cx, .16, (ZC2 + ZF) / 2, -Math.PI / 2);
+      for (const dz of [-.09, .09]) box(ext, run, .006, .1, yel, cx, .012, (ZC1 + ZC2) / 2 + dz);
+      lawn(ext, run, 14, cx, ZN - 7); lawn(ext, run, 14, cx, ZF + 7);
+      for (let k = 0; k < 6; k++) for (const far of [0, 1]) {
+        const x = a + sgn * (8 + k * 14 + (far ? 5 : 0)), w = 9 + R() * 3, z = far ? ZF + 9 : ZN - 9, f = far ? 1 : -1;
+        box(ext, w, 6.4, 7, body, x, 3.2, z + f * 3.5); roof(ext, w, 7, x, 6.4, z + f * 3.5);
+        for (const wx of [-w / 3, 0, w / 3]) for (const wy of [1.9, 5]) box(ext, 1.3, 1.4, .05, win, x + wx, wy, z - f * .02);
+        box(ext, w, .9, .6, mats.hedge, x, .5, z - f * 2.5);
+      }
+    }
+  }
+  let realShown = null;
+  const showReal = (on) => { realShown = on; for (const g of houses) g.visible = on; for (const g of shops) g.visible = !on; mats.road.emissive.set(on ? '#3c3d40' : '#000000'); };   // her road reads pale grey under cloud
+
 
   // ---- Ground ----
   const L = X1 - X0, mx = (X0 + X1) / 2;
@@ -175,6 +227,40 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   for (const x of [853, 889]) { box(root, 1.6, .06, .45, M({ color: '#6b4a3a' }), x, .62, ZC2 + 1.9); box(root, 1.6, .5, .05, M({ color: '#6b4a3a' }), x, .92, ZC2 + 2.12); for (const sx of [-.7, .7]) box(root, .06, .46, .4, mats.iron, x + sx, .39, ZC2 + 1.9); }   // benches
   for (const [x, z] of [[859, ZF - .6], [879.5, ZF - .6], [850, ZN + .55]]) { box(root, .9, .5, .5, M({ color: '#8a5a44' }), x, .41, z); box(root, .8, .4, .4, mats.hedge, x, .8, z); }                                 // planters
 
+  // ---- KT's real street (her footage, 3 Dec 2026): very tall, thin fan palms in long rows down both kerbs,
+  // carrying on past the ends of the block so their heads show over the roofs, and a STOP painted on the road. ----
+  {
+    const N = [], seg = 7, rows = [];
+    for (let x = X0 - 70; x <= X1 + 70; x += seg) for (const z of [ZC1 - .35, ZC2 + .35]) { const xx = x + (z > 12 ? seg / 2 : 0) + (R() - .5) * 1.2; if (xx > X0 + 1 && xx < X1 - 1 && Math.abs(xx - STREET.doorOut[0]) < 2.2) continue; rows.push([xx, z, 17 + R() * 6]); }
+    const trunkG = new T.CylinderGeometry(.11, .17, 1, 7); trunkG.translate(0, .5, 0);
+    const trunks = new T.InstancedMesh(trunkG, M({ color: '#8f8576', roughness: 1 }), rows.length);
+    const skirtG = new T.ConeGeometry(.55, 1.6, 9, 1, true); skirtG.translate(0, -.8, 0);
+    const skirts = new T.InstancedMesh(skirtG, M({ color: '#8a7a5c', roughness: 1, side: T.DoubleSide }), rows.length);          // the dead fronds hanging under the head
+    const pos = [], idx = []; let v = 0;
+    for (let i = 0; i < 13; i++) {                                                                              // a small head of stiff fan fronds
+      const a = i / 13 * Math.PI * 2, up = .25 + R() * .35, len = 1.3 + R() * .3, c = Math.cos(a), sn = Math.sin(a), w = .42;
+      const tip = [c * len * Math.cos(up), Math.sin(up) * len - .25, sn * len * Math.cos(up)];
+      pos.push(0, 0, 0, tip[0] - sn * w, tip[1], tip[2] + c * w, tip[0] + sn * w, tip[1], tip[2] - c * w); idx.push(v, v + 1, v + 2); v += 3;
+    }
+    const headG = new T.BufferGeometry(); headG.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); headG.setIndex(idx); headG.computeVertexNormals();
+    const heads = new T.InstancedMesh(headG, M({ color: '#4f6b3c', side: T.DoubleSide }), rows.length), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler();
+    rows.forEach(([x, z, h], i) => {
+      e.set((R() - .5) * .05, 0, (R() - .5) * .05); q.setFromEuler(e);
+      m4.compose(new T.Vector3(x, .16, z), q, new T.Vector3(1, h, 1)); trunks.setMatrixAt(i, m4);
+      const top = new T.Vector3(0, h, 0).applyQuaternion(q).add(new T.Vector3(x, .16, z)); e.set(0, R() * 7, 0); q.setFromEuler(e);
+      m4.compose(top, q, new T.Vector3(1, 1, 1)); heads.setMatrixAt(i, m4); m4.compose(top, q, new T.Vector3(1, 1, 1)); skirts.setMatrixAt(i, m4);
+      if (x > X0 && x < X1) world.colliders.push({ minX: x - .2, maxX: x + .2, minZ: z - .2, maxZ: z + .2 });
+    });
+    for (const o of [trunks, heads, skirts]) { o.castShadow = shade; root.add(o); }
+    const stopTex = tex(canvas(256, 96, (g) => { g.fillStyle = '#f2f0ea'; g.font = '700 86px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 128, 52); }));
+    const stop = new T.Mesh(new T.PlaneGeometry(2.6, 1.4), new T.MeshStandardMaterial({ map: stopTex, transparent: true, roughness: .8, depthWrite: false }));
+    stop.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); stop.position.set(X1 - 7.5, .014, ZC2 - 2.1); root.add(stop);               // reads to a driver heading for the end of the block
+    box(root, .35, .006, 3.4, M({ color: '#f2f0ea', roughness: .7 }), X1 - 6, .013, ZC2 - 2.1);                                       // the stop line
+    const signTx = tex(canvas(128, 128, (g) => { g.fillStyle = '#b8231f'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; g.lineTo(64 + 62 * Math.cos(a), 64 + 62 * Math.sin(a)); } g.fill(); g.strokeStyle = '#f2f0ea'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#f2f0ea'; g.font = '700 34px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 64, 66); }));
+    box(root, .06, 2.4, .06, mats.iron, X1 - 5.4, 1.36, ZC2 + .45);
+    const sign = new T.Mesh(new T.CircleGeometry(.4, 8), new T.MeshStandardMaterial({ map: signTx, roughness: .6, side: T.DoubleSide })); sign.rotation.set(0, -Math.PI / 2, Math.PI / 8); sign.position.set(X1 - 5.45, 2.5, ZC2 + .45); root.add(sign);
+  }
+
   // ---- Cars: KT's Model Y at the kerb outside her door, two neighbours ----
   let playerCar = null;
   if (carModel) {
@@ -194,16 +280,46 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   if (shade) { sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 110; sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; }
   const fill = new T.DirectionalLight('#9fc0ff', .55); fill.visible = false; scene.add(fill, fill.target);
   const ember = new T.PointLight('#ff6a2a', 0, 60, 1.4); ember.position.set(X0 + 2, 6, 12); scene.add(ember);
-  const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#f1e3d4'), smoke = new T.Color('#1d1c1f');
+  // the big sign: on the roof across the street from KT's door, facing her. A ring over the word, like a halo.
+  const mark = new T.Group(); mark.position.set(STREET.doorOut[0] + 4, 10.7, ZF - 1.2); mark.visible = false; scene.add(mark);
+  for (const sx of [-2.2, 2.2]) box(mark, .12, 2.4, .12, mats.iron, sx, 1.2, 0); box(mark, 5.2, .1, .1, mats.iron, 0, .9, 0);
+  const word = new T.Mesh(new T.PlaneGeometry(6.4, 1.3), additive(glowTex('ALWAYS OPEN', NEON[0], 1024, 192, 104))); word.position.set(0, 1.6, .1); word.rotation.y = Math.PI; mark.add(word);
+  const ring = new T.Mesh(new T.TorusGeometry(.62, .05, 8, 48), new T.MeshBasicMaterial({ color: NEON[1], toneMapped: false, fog: false })); ring.position.set(0, 2.85, .1); ring.rotation.x = -.35; mark.add(ring);
+  const markPool = new T.Mesh(new T.PlaneGeometry(9, 14), additive(streak(NEON[0]), .18)); markPool.rotation.x = -Math.PI / 2; markPool.position.set(STREET.doorOut[0] + 4, .02, 12); markPool.visible = false; scene.add(markPool);
+  const lamp = new T.PointLight('#dfe8ff', 0, 16, 1.6); lamp.position.set(STREET.doorOut[0] + 4.7, 4.4, ZC1 - .5); scene.add(lamp);   // one cool white lamp near the door: speculars on the wet road
+  const dusk = { fog: new T.Color('#3b2a4c'), sun: new T.Color('#ff8a4a'), fill: new T.Color('#6a5aa8'), road: { r: mats.road.roughness, m: mats.road.metalness } };
+  const bulbDay = new T.Color('#ffd9a0'), bulbDusk = new T.Color('#e8f0ff');
+  let wasDusk = null;
+  const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#e6e7e8'), smoke = new T.Color('#1d1c1f');
 
+  function setDusk(on) {
+    if (renderer) { if (on) { dusk.exposure = renderer.toneMappingExposure; renderer.toneMappingExposure = dusk.exposure * .68; } else if (dusk.exposure) { renderer.toneMappingExposure = dusk.exposure; dusk.exposure = 0; } }   // the lit world darkens; neon is not tone-mapped, so it stays bright
+    wasDusk = on; for (const o of neon) o.visible = on; for (const o of wet) o.visible = on; mark.visible = markPool.visible = on;
+    mats.road.roughness = on ? .32 : dusk.road.r; mats.road.metalness = on ? .15 : dusk.road.m; mats.walk.roughness = on ? .55 : .9;   // wet
+    mats.glassLit.emissiveIntensity = on ? 1.1 : .55; for (const b of bulbs) { b.material.emissive.copy(on ? bulbDusk : bulbDay); b.material.emissiveIntensity = on ? 2.4 : 0; }
+  }
   return {
+    get dusk() { return !!wasDusk; }, get real() { return !!realShown; },
     playerCar,
     update(dt, time, amount, active, quiet) {
-      const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, limbo = getPhase() === 'limbo';
-      dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; return; }
-      dome.material.map = limbo ? skyLimbo : skyDay; sun.visible = !limbo; fill.intensity = limbo ? .18 : .55;
-      sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x + 26, 25, 12 - 10);          // low and raking along the street, so palms, lamps and cars throw long shadows fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x - 20, 18, -10);
-      if (hemi) hemi.intensity = hemiBase * (limbo ? .22 : .62);
+      const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;
+      const real = getPhase() !== 'limbo' && !getDusk(); if (real !== realShown) showReal(real);   // the real street by day; the shop block is how it is remembered
+      dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; lamp.intensity = 0; if (wasDusk) setDusk(false); return; }
+      if (d !== wasDusk) setDusk(d);
+      if (d) {
+        dome.material.map = skyDusk; sun.visible = true; sun.color.copy(dusk.sun); sun.intensity = .9; fill.color.copy(dusk.fill); fill.intensity = .35;
+        sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x - 40, 7, 12 + 6);                       // nearly down, at the end of the street
+        fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x + 20, 30, 30);
+        if (hemi) hemi.intensity = hemiBase * .2;
+        if (scene.fog) { scene.fog.color.copy(dusk.fog); scene.fog.near = 22; scene.fog.far = 120; }
+        ember.color.set(NEON[0]); ember.position.set(STREET.doorOut[0] + 4, 11.5, ZF - 2); ember.intensity = quiet ? 26 : 26 + 3 * Math.sin(time * 9) * Math.sin(time * 2.3);   // the big sign hums a little
+        lamp.intensity = 14; ring.rotation.z = time * .15;
+        return;
+      }
+      sun.color.set('#f4f1ea'); sun.intensity = 1.25; fill.color.set('#e3e8ef');   // overcast: soft, nearly shadowless (KT's footage) ember.color.set('#ff6a2a'); ember.position.set(X0 + 2, 6, 12); lamp.intensity = 0;
+      dome.material.map = limbo ? skyLimbo : skyDay; sun.visible = !limbo; fill.intensity = limbo ? .18 : 1.1;
+      sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x + 10, 60, 12 - 6);   // high behind the cloud: short, soft shadows          // low and raking along the street, so palms, lamps and cars throw long shadows fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x - 20, 18, -10);
+      if (hemi) hemi.intensity = hemiBase * (limbo ? .22 : .85);
       if (scene.fog) { scene.fog.color.copy(limbo ? smoke : haze); scene.fog.near = limbo ? 6 : 30; scene.fog.far = limbo ? 55 : 150; }
       ember.intensity = limbo ? 55 + (quiet ? 0 : 18 * Math.sin(time * 6) * Math.sin(time * 1.7)) : 0;
       mats.glassLit.emissiveIntensity = limbo ? 0 : .55; for (const b of bulbs) b.material.emissiveIntensity = 0;

@@ -19,3 +19,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---------------------------------------------------------------------------
+Third-party models
+
+models/boba.glb ("White Samoyed Dog", Boba) and models/tender-forever.glb
+("Tender Forever") were made by KT with Meshy (https://www.meshy.ai) from her
+own images, 3 December 2026. Model created with Meshy. If they were made on
+Meshy's free plan they are licensed CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/); on a paid plan they are KT's.

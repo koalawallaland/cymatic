@@ -212,6 +212,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
 
   // ---- UI: one prompt/button + a tide readout, only on the coast ----
   const ui = document.createElement('button');
+  ui.id = 'coast-drive';
   ui.style.cssText = 'position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui';
   ui.hidden = true; ui.onclick = () => { wantToggle = true; }; document.body.append(ui);
   const tide = document.createElement('div');

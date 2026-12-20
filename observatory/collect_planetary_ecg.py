@@ -18,6 +18,7 @@ def iso(t):
 def collect(raw, previous, now):
     result = {"source": "Schumann Monitor / Tomsk SOS70 (digitized)",
               "sourceUrl": API, "sourceStatus": "unavailable",
+              "sourceCheckedAt": iso(now), "sourceObservedAt": None,
               "samples": previous.get("samples", [])}
     try:
         stamp = parse_time(raw["timestamp"])
@@ -28,6 +29,7 @@ def collect(raw, previous, now):
         if any(not math.isfinite(v) or not MODES[k][0] <= v <= MODES[k][1] for k, v in values.items()):
             raise ValueError("Invalid mode estimate")
         result["sourceStatus"] = "current" if raw.get("data_current") is True else "last available"
+        result["sourceObservedAt"] = iso(stamp)
         sample = {"observedAt": iso(stamp), "frequencies": values}
         rows = {s["observedAt"]: s for s in result["samples"] if isinstance(s, dict) and "observedAt" in s}
         rows[sample["observedAt"]] = sample

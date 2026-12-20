@@ -1,0 +1,299 @@
+{
+  "source": "GSE241132",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE241nnn/GSE241132/suppl/GSE241132_cell_metadata.txt.gz",
+  "sha256": "59f216e582d1e06c049eb9fe676aa1a693298c0160769ff324ffcc4ab72b3d22",
+  "cell_count": 58823,
+  "donors": 3,
+  "timepoints": [
+    "Skin",
+    "Wound1",
+    "Wound7",
+    "Wound30"
+  ],
+  "paired_donors_all_timepoints": 3,
+  "keratinocytes": 27908,
+  "cell_type_count": 10,
+  "rows": [
+    {
+      "condition": "Skin",
+      "cell_type": "Endothelial",
+      "cells": 543,
+      "donor_mean_fraction": 0.04751,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Fibroblast",
+      "cells": 2152,
+      "donor_mean_fraction": 0.18413,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Hair follicle",
+      "cells": 200,
+      "donor_mean_fraction": 0.01682,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Keratinocyte",
+      "cells": 5194,
+      "donor_mean_fraction": 0.45186,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Lymphoid",
+      "cells": 914,
+      "donor_mean_fraction": 0.07774,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Mast",
+      "cells": 630,
+      "donor_mean_fraction": 0.05385,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Melanocyte",
+      "cells": 103,
+      "donor_mean_fraction": 0.00895,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Myeloid",
+      "cells": 1417,
+      "donor_mean_fraction": 0.12181,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Pericyte & Smooth muscle",
+      "cells": 428,
+      "donor_mean_fraction": 0.03653,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Skin",
+      "cell_type": "Schwann",
+      "cells": 9,
+      "donor_mean_fraction": 0.00079,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Endothelial",
+      "cells": 246,
+      "donor_mean_fraction": 0.01572,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Fibroblast",
+      "cells": 1012,
+      "donor_mean_fraction": 0.0625,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Hair follicle",
+      "cells": 542,
+      "donor_mean_fraction": 0.03608,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Keratinocyte",
+      "cells": 11129,
+      "donor_mean_fraction": 0.70724,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Lymphoid",
+      "cells": 1008,
+      "donor_mean_fraction": 0.06184,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Mast",
+      "cells": 252,
+      "donor_mean_fraction": 0.01583,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Melanocyte",
+      "cells": 264,
+      "donor_mean_fraction": 0.01625,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Myeloid",
+      "cells": 1172,
+      "donor_mean_fraction": 0.07483,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Pericyte & Smooth muscle",
+      "cells": 142,
+      "donor_mean_fraction": 0.00909,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound1",
+      "cell_type": "Schwann",
+      "cells": 11,
+      "donor_mean_fraction": 0.00063,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Endothelial",
+      "cells": 496,
+      "donor_mean_fraction": 0.03086,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Fibroblast",
+      "cells": 3821,
+      "donor_mean_fraction": 0.22683,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Hair follicle",
+      "cells": 323,
+      "donor_mean_fraction": 0.02129,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Keratinocyte",
+      "cells": 6447,
+      "donor_mean_fraction": 0.39481,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Lymphoid",
+      "cells": 2011,
+      "donor_mean_fraction": 0.12401,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Mast",
+      "cells": 272,
+      "donor_mean_fraction": 0.01723,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Melanocyte",
+      "cells": 165,
+      "donor_mean_fraction": 0.01003,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Myeloid",
+      "cells": 2535,
+      "donor_mean_fraction": 0.15749,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Pericyte & Smooth muscle",
+      "cells": 265,
+      "donor_mean_fraction": 0.01609,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound7",
+      "cell_type": "Schwann",
+      "cells": 24,
+      "donor_mean_fraction": 0.00137,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Endothelial",
+      "cells": 617,
+      "donor_mean_fraction": 0.04196,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Fibroblast",
+      "cells": 5274,
+      "donor_mean_fraction": 0.33553,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Hair follicle",
+      "cells": 394,
+      "donor_mean_fraction": 0.02762,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Keratinocyte",
+      "cells": 5138,
+      "donor_mean_fraction": 0.34064,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Lymphoid",
+      "cells": 1147,
+      "donor_mean_fraction": 0.08178,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Mast",
+      "cells": 480,
+      "donor_mean_fraction": 0.03276,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Melanocyte",
+      "cells": 219,
+      "donor_mean_fraction": 0.01488,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Myeloid",
+      "cells": 1402,
+      "donor_mean_fraction": 0.09532,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Pericyte & Smooth muscle",
+      "cells": 294,
+      "donor_mean_fraction": 0.02114,
+      "donors_detected": 3
+    },
+    {
+      "condition": "Wound30",
+      "cell_type": "Schwann",
+      "cells": 131,
+      "donor_mean_fraction": 0.00837,
+      "donors_detected": 3
+    }
+  ],
+  "limits": "Author-provided cell labels and dataset sampling proportions, not tissue composition or gene expression validation. No individual age, sex, barcode or donor metadata exported."
+}

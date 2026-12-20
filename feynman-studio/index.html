@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Feynman Studio: learn matrices by multiplying, transforming space, wiring a tiny neural network and applying a quantum gate.">
+  <meta property="og:site_name" content="koalawallaland">
+  <meta property="og:title" content="Feynman Studio · Cymatic">
+  <meta property="og:description" content="A browser-native laboratory for learning matrices by seeing what they do.">
+  <meta property="og:url" content="https://koalawallaland.github.io/cymatic/feynman-studio/">
+  <meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Feynman Studio · Cymatic</title>
+  <link rel="icon" href="../favicon.svg">
+  <link rel="stylesheet" href="../kwl-assets/kwl-shared.css">
+  <link rel="stylesheet" href="studio.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to lesson</a>
+  <header class="topbar">
+    <a href="../home.html" class="back">← desk</a>
+    <div class="wordmark"><span aria-hidden="true">✦</span> 矩陣研究室 <small>CYMATIC · FEYNMAN STUDIO</small></div>
+    <div class="progress-chip" aria-label="Course progress"><span id="progressCount">0</span>/4 LABS</div>
+  </header>
+
+  <main id="lesson">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">練習簿 01 · FIELD LECTURE · MATRICES</p>
+        <h1>Don’t memorize the grid.<br><em>Watch what it does.</em></h1>
+        <p class="lede">A matrix is a small machine: numbers go in, the machine mixes them, and something new comes out. We will use the same little machine four ways.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#multiply">Begin with two rows · 開始</a>
+          <button type="button" id="resetCourse" class="quiet">Reset progress · 重設</button>
+        </div>
+      </div>
+      <div class="hero-machine" aria-label="A green educational CRT showing a matrix transforming a square into a glowing parallelogram">
+        <div class="crt-label"><span>教育電視 / CHANNEL 04</span><i aria-hidden="true"></i></div>
+        <svg viewBox="0 0 420 320" role="img">
+          <defs><linearGradient id="beam" x1="0" x2="1"><stop stop-color="#ff86bf"/><stop offset=".55" stop-color="#8be9ff"/><stop offset="1" stop-color="#d8ff64"/></linearGradient></defs>
+          <g class="grid-lines" opacity=".36">
+            <path d="M20 60H400M20 110H400M20 160H400M20 210H400M20 260H400M70 20V300M120 20V300M170 20V300M220 20V300M270 20V300M320 20V300M370 20V300"/>
+          </g>
+          <path class="before-shape" d="M95 210V110H195V210Z"/>
+          <path class="arrow" d="M205 160H273m-15-14 15 14-15 14"/>
+          <path class="after-shape" d="M277 218 306 94 389 126 360 250Z"/>
+          <text x="145" y="238">before</text><text x="334" y="277">after</text>
+        </svg>
+        <p><strong>費曼規則 / THE FEYNMAN RULE</strong><br>If you cannot explain what changed in ordinary words, touch the machine again.</p>
+      </div>
+    </section>
+
+    <aside class="corridor-sign" aria-label="Physics room wayfinding">
+      <span class="sign-fan" aria-hidden="true">✣</span><b>物理教室 / PHYSICS ROOM · 4F</b><span>手扶梯 ESCALATOR ↓</span><span class="wc">WC →</span>
+    </aside>
+    <nav class="course-path" aria-label="Lab path">
+      <a href="#multiply" data-path="multiply"><b>01</b><span>Multiply</span><small>row meets column</small></a>
+      <a href="#transform" data-path="transform"><b>02</b><span>Transform</span><small>bend the grid</small></a>
+      <a href="#network" data-path="network"><b>03</b><span>Network</span><small>mix signals</small></a>
+      <a href="#quantum" data-path="quantum"><b>04</b><span>Quantum</span><small>change basis</small></a>
+    </nav>
+
+    <section class="lab" id="multiply" data-lab="multiply">
+      <div class="lab-copy">
+        <p class="eyebrow">第一課 · LAB 01 · ROW MEETS COLUMN</p>
+        <h2>Multiplication is four tiny conversations.</h2>
+        <p>Pick one <mark class="row-mark">row</mark> from the first matrix and one <mark class="column-mark">column</mark> from the second. Multiply the pairs, add them, and you have one answer cell.</p>
+        <blockquote>“Row one asks column one: how much do our matching positions make together?”</blockquote>
+        <div class="formula-note"><span>pair</span> × <span>pair</span> + <span>pair</span> × <span>pair</span> = <strong>one cell</strong></div>
+      </div>
+      <div class="lab-card multiplication-card">
+        <div class="card-head"><span>Guided example</span><small id="multiplyStepLabel">CELL 1 OF 4</small></div>
+        <div class="matrix-equation" id="matrixEquation" aria-label="Two by two matrix multiplication example">
+          <div class="matrix" id="matrixA" aria-label="Matrix A">
+            <button type="button" data-r="0" data-c="0">2</button><button type="button" data-r="0" data-c="1">1</button>
+            <button type="button" data-r="1" data-c="0">1</button><button type="button" data-r="1" data-c="1">3</button>
+          </div>
+          <span class="operator">×</span>
+          <div class="matrix" id="matrixB" aria-label="Matrix B">
+            <button type="button" data-r="0" data-c="0">3</button><button type="button" data-r="0" data-c="1">1</button>
+            <button type="button" data-r="1" data-c="0">4</button><button type="button" data-r="1" data-c="1">2</button>
+          </div>
+          <span class="operator">=</span>
+          <div class="matrix result" id="matrixResult" aria-label="Product matrix">
+            <button type="button" data-r="0" data-c="0">?</button><button type="button" data-r="0" data-c="1">?</button>
+            <button type="button" data-r="1" data-c="0">?</button><button type="button" data-r="1" data-c="1">?</button>
+          </div>
+        </div>
+        <div class="calculation" id="calculation" aria-live="polite"></div>
+        <div class="controls">
+          <button type="button" id="multiplyBack" class="quiet">← 上一步 · Previous</button>
+          <button type="button" id="multiplyReveal" class="primary">揭曉 · Reveal this cell</button>
+          <button type="button" id="multiplyNext" class="quiet">下一步 · Next →</button>
+        </div>
+        <button type="button" id="multiplyComplete" class="complete" hidden>Mark lab complete ✓</button>
+      </div>
+    </section>
+
+    <section class="lab reverse" id="transform" data-lab="transform">
+      <div class="lab-copy">
+        <p class="eyebrow">第二課 · LAB 02 · MATRICES MOVE SPACE</p>
+        <h2>The columns tell the axes where to go.</h2>
+        <p>The first column moves the horizontal basis arrow. The second moves the vertical one. Every other point follows their new directions.</p>
+        <div class="preset-list" role="group" aria-label="Transformation presets">
+          <button type="button" data-transform="identity" aria-pressed="true">No change</button>
+          <button type="button" data-transform="rotate">Rotate 45°</button>
+          <button type="button" data-transform="stretch">Stretch</button>
+          <button type="button" data-transform="shear">Shear</button>
+          <button type="button" data-transform="reflect">Reflect</button>
+        </div>
+        <div class="vector-controls">
+          <label>Vector x <output id="vectorXValue">1.0</output><input id="vectorX" type="range" min="-2" max="2" step=".1" value="1"></label>
+          <label>Vector y <output id="vectorYValue">1.0</output><input id="vectorY" type="range" min="-2" max="2" step=".1" value="1"></label>
+        </div>
+        <p id="transformWords" class="plain-explanation" aria-live="polite"></p>
+      </div>
+      <div class="lab-card canvas-card">
+        <div class="card-head"><span>Transformation viewer</span><small id="transformMatrix">[ 1 0 ; 0 1 ]</small></div>
+        <canvas id="transformCanvas" width="720" height="560" aria-label="Coordinate grid before and after the selected matrix transformation"></canvas>
+        <div class="legend"><span class="before-key">original</span><span class="after-key">transformed</span><span class="vector-key">your vector</span></div>
+        <button type="button" class="complete" data-complete="transform">I can explain what changed ✓</button>
+      </div>
+    </section>
+
+    <section class="lab" id="network" data-lab="network">
+      <div class="lab-copy">
+        <p class="eyebrow">第三課 · LAB 03 · A TINY NEURAL NETWORK</p>
+        <h2>A layer is matrix multiplication with a job.</h2>
+        <p>Two input signals arrive. Each connection has a weight: positive passes a signal along, negative pushes against it. Each output adds its two weighted inputs, then a simple gate removes negative values.</p>
+        <div class="network-presets" role="group" aria-label="Network weight presets">
+          <button type="button" data-network="friendly" aria-pressed="true">Cooperate</button>
+          <button type="button" data-network="contrast">Contrast</button>
+          <button type="button" data-network="swap">Cross-wire</button>
+        </div>
+        <div class="network-sliders">
+          <label>Signal A <output id="inputAValue">0.70</output><input id="inputA" type="range" min="0" max="1" step=".01" value=".7"></label>
+          <label>Signal B <output id="inputBValue">0.30</output><input id="inputB" type="range" min="0" max="1" step=".01" value=".3"></label>
+        </div>
+      </div>
+      <div class="lab-card network-card">
+        <div class="card-head"><span>Signal mixer</span><small>ReLU gate</small></div>
+        <div class="network-visual" aria-label="Two inputs connected to two output neurons">
+          <div class="nodes input-nodes"><span id="nodeA">A</span><span id="nodeB">B</span></div>
+          <svg id="networkLines" viewBox="0 0 320 220" aria-hidden="true">
+            <line data-weight="0" x1="48" y1="55" x2="272" y2="55"/><line data-weight="1" x1="48" y1="165" x2="272" y2="55"/>
+            <line data-weight="2" x1="48" y1="55" x2="272" y2="165"/><line data-weight="3" x1="48" y1="165" x2="272" y2="165"/>
+          </svg>
+          <div class="nodes output-nodes"><span id="nodeOne">1</span><span id="nodeTwo">2</span></div>
+        </div>
+        <div class="weight-grid" aria-label="Weight matrix">
+          <label>A → 1<input data-weight-input="0" type="number" min="-2" max="2" step=".1" value=".9"></label>
+          <label>B → 1<input data-weight-input="1" type="number" min="-2" max="2" step=".1" value=".2"></label>
+          <label>A → 2<input data-weight-input="2" type="number" min="-2" max="2" step=".1" value=".2"></label>
+          <label>B → 2<input data-weight-input="3" type="number" min="-2" max="2" step=".1" value=".9"></label>
+        </div>
+        <div class="network-result" id="networkResult" aria-live="polite"></div>
+        <button type="button" class="complete" data-complete="network">I understand the signal mix ✓</button>
+      </div>
+    </section>
+
+    <section class="lab reverse" id="quantum" data-lab="quantum">
+      <div class="lab-copy">
+        <p class="eyebrow">第四課 · LAB 04 · ONE QUANTUM GATE</p>
+        <h2>Hadamard changes the question you ask.</h2>
+        <p>A qubit is described by two amplitudes. Square each amplitude’s size to get the probability of measuring <code>|0⟩</code> or <code>|1⟩</code>. The Hadamard matrix mixes those amplitudes—it does not “peek” at the answer.</p>
+        <div class="state-picker" role="group" aria-label="Initial qubit state">
+          <button type="button" data-state="zero" aria-pressed="true">|0⟩</button>
+          <button type="button" data-state="one">|1⟩</button>
+          <button type="button" data-state="plus">|+⟩</button>
+          <button type="button" data-state="minus">|−⟩</button>
+        </div>
+        <p id="quantumWords" class="plain-explanation"></p>
+      </div>
+      <div class="lab-card quantum-card">
+        <div class="card-head"><span>Hadamard bench</span><small>H = 1/√2 [ 1 1 ; 1 −1 ]</small></div>
+        <div class="qubit-flow">
+          <div><small>STATE IN</small><strong id="stateIn">|0⟩</strong></div>
+          <button type="button" id="applyHadamard" class="gate" aria-label="Apply Hadamard gate">H</button>
+          <div><small>STATE OUT</small><strong id="stateOut">|0⟩</strong></div>
+        </div>
+        <div class="probabilities">
+          <div><span>measure |0⟩</span><div class="prob-track"><i id="probZeroBar"></i></div><output id="probZero">100%</output></div>
+          <div><span>measure |1⟩</span><div class="prob-track"><i id="probOneBar"></i></div><output id="probOne">0%</output></div>
+        </div>
+        <div class="amplitude" id="amplitudeText" aria-live="polite">amplitudes: [1, 0]</div>
+        <button type="button" class="complete" data-complete="quantum">I can predict H on these states ✓</button>
+      </div>
+    </section>
+
+    <section class="mastery" id="mastery">
+      <div>
+        <p class="eyebrow">小考 · FEYNMAN CHECK · TEACH IT BACK</p>
+        <h2>Now do one without the guide.</h2>
+        <p>Your work stays on this device. A wrong answer is useful: it tells us exactly which row-column conversation to replay.</p>
+      </div>
+      <div class="challenge-card">
+        <div class="mastery-status"><span>Problems solved</span><strong id="solvedCount">0</strong></div>
+        <div class="matrix-equation small" id="challengeEquation" aria-label="Matrix multiplication challenge"></div>
+        <fieldset>
+          <legend>Enter the four result cells</legend>
+          <div class="answer-matrix matrix">
+            <input inputmode="text" pattern="-?[0-9]*" aria-label="Result row 1 column 1"><input inputmode="text" pattern="-?[0-9]*" aria-label="Result row 1 column 2">
+            <input inputmode="text" pattern="-?[0-9]*" aria-label="Result row 2 column 1"><input inputmode="text" pattern="-?[0-9]*" aria-label="Result row 2 column 2">
+          </div>
+        </fieldset>
+        <div class="controls"><button type="button" id="checkChallenge" class="primary">檢查 · Check my matrix</button><button type="button" id="newChallenge" class="quiet">下一題 · New problem</button></div>
+        <p id="challengeFeedback" class="feedback" aria-live="polite">Take it one cell at a time.</p>
+      </div>
+    </section>
+
+    <section class="takeaway">
+      <p class="eyebrow">THE WHOLE LECTURE IN FOUR LINES</p>
+      <ol>
+        <li><strong>Multiply:</strong> one row and one column make one output.</li>
+        <li><strong>Geometry:</strong> the same multiplication moves every point in space.</li>
+        <li><strong>AI:</strong> weights decide how strongly each input contributes to each output.</li>
+        <li><strong>Quantum:</strong> gates mix amplitudes, whose squared sizes become measurement probabilities.</li>
+      </ol>
+      <p>If those feel like one idea now, the machine worked.</p>
+    </section>
+  </main>
+
+  <footer><a href="../home.html">← back to the desk</a><span>CYMATIC FIELD LECTURES · LOCAL PROGRESS ONLY</span></footer>
+  <script src="studio.js?v=1" defer></script>
+</body>
+</html>

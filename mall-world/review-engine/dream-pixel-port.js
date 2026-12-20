@@ -2,12 +2,14 @@
 // written for the old engine/ folder (pd-drones, pd-mission, pd-mycelium, pd-pixel, pd-portraits, pd-sprites), unchanged
 // apart from two key bindings. This file gives them what the old page gave them: the elements they look up by id,
 // a visual-novel dialogue box behind speak(who, lines), and the two toggles (Pixel dream look, Drones).
-import { createPixelDream } from './pd-pixel.js?v=live25';
+import { keyLabel } from './key-label.js?v=1';
+import { createPixelDream } from './pd-pixel.js?v=soft-memory1';
 import { mountPortraits } from './pd-portraits.js';
-import { mountDrones } from './pd-drones.js';
+import { mountDrones } from './pd-drones.js?v=reaper1';
 import { mountMission } from './pd-mission.js';
-import { mountMycelium } from './pd-mycelium.js';
+import { mountMycelium } from './pd-mycelium.js?v=notes1';
 import { KOALA, spriteCanvas } from './pd-sprites.js';
+import { createPost } from '@mall/post';
 
 export function mountPixelPort({ renderer, scene, camera, world, player, room, travel, mobile, getPhase = () => 'limbo' }) {
   const $ = id => document.getElementById(id);
@@ -31,14 +33,14 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   #alert-vig{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 160px 40px #ff3b6bcc}
   @keyframes pdflash{0%{opacity:.95}100%{opacity:0}}body.flash #flash{animation:pdflash .6s ease-out}body.jam #flash{background:#a98bff;animation:pdflash .7s ease-out}
   body.cam-cctv::after{content:'';position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0004 3px 4px);box-shadow:inset 0 0 120px #000a}
-  body.pixel-dream #view canvas{image-rendering:pixelated}
+  body.pixel-dream #view canvas{image-rendering:pixelated}body.mw-refuge #view canvas,body.mw-aquarium #view canvas{image-rendering:auto}
   @media (pointer:coarse){#vn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 360px)}#vn-box{font-size:14px}#pd-dock{right:8px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 240px)}#mission{width:min(180px,46vw);font-size:11px}}
   @media (prefers-reduced-motion:reduce){#vn-more{animation:none}body.flash #flash,body.jam #flash{animation:none;opacity:.3}}`;
   document.head.append(css);
   const holder = document.createElement('div');
   holder.innerHTML = `<section id="vn" aria-label="Dialogue" hidden><span id="vn-name"></span><div id="vn-box"><div id="vn-face" aria-hidden="true"></div><div id="vn-line"><span id="vn-text" aria-hidden="true"></span><span id="vn-more" aria-hidden="true">▼</span><span id="vn-sr" role="status" style="position:absolute;left:-9999px"></span></div></div></section>
     <div id="pd-dock"><button id="mission" type="button" aria-expanded="false"><b id="mission-title">Mission · Dew Engine</b><span id="mission-sub"></span><i class="bar"><i id="mission-bar"></i></i><ul id="mission-list" hidden></ul></button>
-      <div id="vn-pack" role="img" aria-label="Pack">◈ <span id="pack-n">0/3</span></div><button id="dock-cam" type="button" aria-label="Drone camera" aria-pressed="false" hidden>CAM · X</button><button id="dock-jam" type="button" aria-label="Signal jammer" hidden>JAM · G</button></div>
+      <div id="vn-pack" role="img" aria-label="Pack">◈ <span id="pack-n">0/3</span></div><button id="dock-cam" type="button" aria-label="Drone camera" aria-pressed="false" hidden>${keyLabel('CAM · X')}</button><button id="dock-jam" type="button" aria-label="Signal jammer" hidden>${keyLabel('JAM · G')}</button></div>
     <button id="drone-prompt" type="button" hidden></button><div id="drone-toast" role="status" aria-live="polite" hidden></div><div id="cam-tag" hidden></div><div id="alert-vig" aria-hidden="true"></div>`;
   document.body.append(...holder.children);
   if (!$('flash')) { const f = document.createElement('div'); f.id = 'flash'; f.style.cssText = 'position:fixed;inset:0;z-index:7;pointer-events:none;background:#fff;opacity:0'; document.body.append(f); }
@@ -64,6 +66,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   const dronesBox = box('drones', 'Drones', 'mall-drones', true), pixelBox = box('pixel', 'Pixel dream look', 'mall-pixel', false);
 
   const pixel = createPixelDream(renderer, scene, camera, { mobile }); mountPortraits(scene);
+  const post = createPost({ renderer, scene, camera, mobile });
   const syncPixel = () => { pixel.enabled = pixelBox.checked; document.body.classList.toggle('pixel-dream', pixelBox.checked); }; pixelBox.addEventListener('change', syncPixel); syncPixel();
   addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.target.matches?.('input,textarea,select') && !document.querySelector('dialog[open]')) { pixelBox.checked = !pixelBox.checked; pixelBox.dispatchEvent(new Event('change')); } });
 
@@ -76,11 +79,12 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
     speak, drones, mission, pixel,
     resize() { pixel.resize(); },
     update(active, dt, time) {
-      const limbo = getPhase() === 'limbo';                       // none of this belongs to the normal morning
-      $('pd-dock').hidden = !limbo; drones.setEnemies(limbo && dronesBox.checked && !document.body.classList.contains('mw-quiet'));
+      const limbo = getPhase() === 'limbo'&&!(document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium'));                       // none of this belongs to the normal morning
+      $('pd-dock').hidden = !limbo; if(!limbo){$('drone-prompt').hidden=true;$('drone-toast').hidden=true;$('cam-tag').hidden=true;} drones.setEnemies(limbo && dronesBox.checked && !document.body.classList.contains('mw-quiet'));
       drones.update(active && limbo, dt, time); mission.update(active && limbo, dt, time); myc.update(active && limbo, dt, time);
     },
-    applyCamera() { drones.applyCamera(); },
-    render() { pixel.render(); },
+    applyCamera() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))drones.resetCamera();else drones.applyCamera(); },
+    post,
+    render() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))renderer.render(scene,camera);else if(!pixel.enabled&&post.ready)post.render();else pixel.render(); },
   };
 }

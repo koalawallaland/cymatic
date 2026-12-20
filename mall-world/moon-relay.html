@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Throw the moon blocks (jiaobei) and ask the dead engineers. Links to a real AirPod through the Moon Relay iOS app. The W4TCHERS' Feed forecasts every throw and gets it wrong."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Throw the moon blocks (jiaobei) and ask the dead engineers. Links to a real AirPod through the Moon Relay iOS app. The W4TCHERS' Feed forecasts every throw and gets it wrong."><meta property="og:title" content="Moon Block Relay · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/moon-relay.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moon Block Relay · Mall World</title>
+<meta name="claude:search" content="A 3D moon-block (jiaobei) oracle shrine from the game Mall World. You pick an engineer to reach, hold and release to throw two lacquered crescent blocks onto a floating chrome altar under a night sky and crescent moon, and get three holy throws before the incense burns out to receive a real invention fact. A surveillance drone forecasts every throw and keeps getting it wrong. Y3K chrome and holographic look, with real rigid-body physics.">
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5","https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs":"sha384-oPyJtSnZbl4qLdnQQ+3vWOQFLDFyMOcSgLr1xxtO2B2JUahMwj6wRA6I7pbueGxx"}}</script>
+<style>
+/* VOICE: a shrine in Mall World's lower concourse after closing; dry, a little eerie, satire aimed at the W4TCHERS.
+   IDEA: a floating lacquer-and-chrome altar under a Y3K night sky, watched by a W4TCHERS drone that can't predict the gods.
+   PICTURE: the 3D altar (three.js, Rapier physics, bloom): crescent moon, drifting lanterns, a sonar floor, the blocks really tumbling.
+   COLOUR and TYPE: near-black violet night, lacquer red, chrome with a holo edge, mint sonar. Michroma chrome titles, Noto Serif TC verdicts.
+   LAYOUT: nav pills, title lockup, the altar big, a glass console, then the log and how-to-read in glass cards. */
+:root{color-scheme:dark;--bg:#07040f;--deep:#0d0819;--ink:#f6f1ff;--dim:#bcb0db;--red:#ff2e55;--pink:#ff7ac8;--mint:#8affd6;--amber:#ffc06a;
+  --holo:conic-gradient(from 200deg,#ff9ad5,#a9e9ff,#c9b6ff,#8affd6,#ffe7a8,#ff9ad5);
+  --chrome:linear-gradient(180deg,#fff 0%,#f1ecff 36%,#8d85b5 50%,#fdfcff 60%,#cdbfff 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(80% 46% at 50% -8%,#3b1352 0%,#14082200 70%),var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Michroma,system-ui,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px,env(safe-area-inset-left))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+a{color:var(--mint)}
+.chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{position:relative;background:linear-gradient(160deg,#ffffff14,#ffffff03 45%),#0d0819c4;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-radius:18px;box-shadow:0 12px 40px #0009,inset 0 1px 0 #ffffff22}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--holo);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.5;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+
+<style>
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding-top:max(14px,env(safe-area-inset-top));font-size:14px}
+.nav a{text-decoration:none;color:var(--dim);border:1px solid #ffffff1f;border-radius:999px;padding:7px 14px;background:#ffffff08}
+.nav a:hover{color:var(--ink);border-color:#8affd680}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:16px 14px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 12px #ff7ac866)}
+.top h1{font-size:clamp(24px,3.6vw,40px);letter-spacing:.01em}
+.top p{margin:6px 0 0;color:var(--dim);font-size:15px;max-width:58ch}
+.link{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--dim);border-radius:999px;padding:8px 14px 8px 10px}
+.link i{width:10px;height:10px;border-radius:50%;background:#5b4a6e;flex:none}
+.link.on{color:var(--ink)}.link.on i{background:var(--mint);box-shadow:0 0 12px var(--mint)}
+</style>
+<nav class="wrap nav"><a href="./">← Mall World</a><a href="angel-machine.html">Next shrine: the Angel Machine</a><a href="bentov-room.html">Behind this: the Pendulum Room</a></nav>
+<header class="wrap top">
+  <div class="brand">
+    <svg viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".5" stop-color="#c9b6ff"/><stop offset="1" stop-color="#8affd6"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9d95c4"/><stop offset="1" stop-color="#f3eeff"/></linearGradient></defs>
+      <path d="M29 19c4-10 13-15 22-14-3 4-7 6-11 7 5 0 8 1 10 4-5 1-9 2-13 1 4 2 6 5 6 8-6-1-10-3-14-6z" fill="url(#cg)"/>
+      <circle cx="21" cy="31" r="16" fill="url(#hg)"/><circle cx="27" cy="26" r="13" fill="#07040f"/>
+      <circle cx="13" cy="38" r="2" fill="#fff"/></svg>
+    <div>
+      <h1 class="chrome">Moon Block Relay</h1>
+      <p>Lower concourse, after closing. Ask the dead engineers, then throw. The Feed can model you. It can't call the throw.</p>
+    </div>
+  </div>
+  <div class="link glass" id="link"><i></i><span>No AirPod: blocks fall by real physics</span></div>
+</header>
+
+<style>
+.stage{position:relative;height:clamp(420px,68vh,680px);border-radius:26px;overflow:hidden;background:#07040f;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px #ffffff1a,0 30px 80px #000c,0 0 120px #ff2e5522}
+.stage::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--holo);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.45;pointer-events:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-size:13px;align-items:flex-start}
+.chip{padding:9px 13px;color:var(--dim);border-radius:14px}
+.chip b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+.ok{color:var(--mint)}.no{color:#ff8ea4}
+.pips{display:flex;gap:8px;margin-top:6px;justify-content:flex-end}
+.pips i{width:16px;height:16px;border-radius:50%;box-shadow:inset 5px -4px 0 0 #ff2e5555;transition:box-shadow .3s}
+.pips i.on{box-shadow:inset 5px -4px 0 0 var(--red),0 0 14px #ff2e55aa}
+.verdict{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:max-content;max-width:min(92%,560px);padding:12px 26px 14px;text-align:center;pointer-events:none;border-radius:20px}
+.verdict .zh{font-family:"Noto Serif TC",serif;font-size:clamp(36px,5.4vw,52px);line-height:1;color:#fff;text-shadow:0 0 22px #ff2e55,0 0 2px #fff}
+.verdict .en{font-size:17px;font-weight:700;margin-top:7px}
+.verdict .sub{font-size:14px;color:var(--dim)}
+.verdict.pop .zh{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.55);opacity:0;filter:blur(6px)}}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none}
+.stagebox{position:relative}
+.inc{display:flex;gap:4px;justify-content:flex-end;margin-top:5px}
+.inc i{width:4px;height:18px;border-radius:2px;background:#ffffff1f;position:relative}
+.inc i.on{background:linear-gradient(#ffd9a0,#c9773a)}
+.inc i.on::before{content:"";position:absolute;left:-2px;top:-6px;width:8px;height:8px;border-radius:50%;background:radial-gradient(#fff6c8,#ff8a3c 55%,transparent 70%);animation:ember 1.4s ease-in-out infinite alternate}
+@keyframes ember{to{opacity:.55;transform:scale(.8)}}
+#incBox{margin-top:6px}
+.charge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:12px 16px 10px;border-radius:16px;text-align:center;font-size:13px;color:var(--dim);pointer-events:none;width:min(80%,300px)}
+.cb{position:relative;height:14px;border-radius:14px;background:linear-gradient(90deg,#ffffff14,#ffffff2a);margin-bottom:7px;overflow:hidden}
+.cb .zone{position:absolute;left:64%;width:20%;top:0;bottom:0;background:linear-gradient(90deg,#ffd77a,#ffeab0,#ffd77a);box-shadow:0 0 14px #ffd77a}
+.cb .needle{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff,0 0 20px #ff2e55;left:0}
+.result{position:absolute;left:50%;bottom:clamp(12px,3%,24px);transform:translateX(-50%);width:min(94%,460px);padding:20px 22px 16px;text-align:center;z-index:5;animation:rise .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{from{opacity:0;transform:translate(-50%,20px) scale(.92)}}
+.result .kick{margin:0;color:var(--dim);font-size:14px}
+.result h3{font-family:Michroma,system-ui,sans-serif;font-weight:400;font-size:clamp(20px,2.8vw,28px);margin:6px 0 8px}
+.result .cp{margin:0 0 8px;text-align:left}
+.result .part{margin:0 0 14px;color:var(--amber);font-weight:700}
+.result .part:empty{display:none}
+.result .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:48px;border-radius:999px;border:0;padding:0 20px;cursor:pointer;font-weight:700;background:linear-gradient(180deg,#ffffff1c,#ffffff08);box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff22}
+.btn.main{background:linear-gradient(180deg,#ff7d95,#ff2e55 48%,#b00c33);color:#fff;box-shadow:inset 0 1px 0 #ffd3dc,0 0 0 1px #ff9aae66,0 10px 30px #ff2e5566}
+.result.lose h3{background:linear-gradient(180deg,#fff,#ffd0a0 50%,#ff8a3c);-webkit-background-clip:text;background-clip:text}
+@media(max-width:600px){.hud{left:10px;right:10px;top:10px}.chip{padding:7px 10px}.chip b{font-size:13px}.verdict{bottom:10px;padding:10px 18px 12px}}
+</style>
+<main class="wrap">
+  <div class="stagebox">
+  <div class="stage" id="stage" tabindex="0" role="button" aria-label="The altar. Hold, then release to throw the moon blocks. Enter or Space works too.">
+    <div class="load" id="load">Lighting the lanterns…</div>
+    <div class="hud">
+      <div class="chip glass" id="fc"><span>Feed forecast</span><b>Standing by</b><span id="rec">Record 0 / 0</span></div>
+      <div class="chip glass" style="text-align:right"><span>Holy throws</span><div class="pips" id="pips"><i></i><i></i><i></i></div><div id="incBox"><span>Incense</span><div class="inc" id="inc"></div></div></div>
+    </div>
+    <div class="verdict glass" id="vd" aria-live="polite">
+      <div class="zh">擲筊</div>
+      <div class="en">Ask, then throw.</div>
+      <div class="sub">Hold on the altar, release in the gold.</div>
+    </div>
+    <div class="charge glass" id="charge" hidden><div class="cb"><i class="zone"></i><i class="needle" id="needle"></i></div><span>Release in the gold for a steady throw</span></div>
+  </div>
+  <div class="result glass" id="card" hidden aria-live="assertive">
+    <p class="kick" id="cardK"></p><h3 class="chrome" id="cardH"></h3><p class="cp" id="cardP"></p><p class="part" id="cardPart"></p>
+    <div class="row"><button type="button" class="btn main" id="cardA"></button><button type="button" class="btn" id="cardB"></button></div>
+  </div>
+  </div>
+  <div class="coach glass" id="coach" aria-live="polite"><span class="cstep" id="cStep"></span><p id="cText"></p><div class="crow"><button type="button" class="btn main" id="cNext" hidden>Next</button><button type="button" class="lnk" id="cSkip">Hide tips</button></div></div>
+  <button type="button" class="lnk" id="tipsBtn" hidden>Show tips again</button>
+
+<style>
+.coach{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;background:linear-gradient(160deg,#ffffff18,#ffffff06 45%),#0d0819ee;margin-top:12px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;border-radius:16px}
+.coach .cstep{grid-column:1/-1;font-size:13px;color:var(--mint);font-weight:700}
+.coach p{margin:0;font-size:16px;line-height:1.45}
+.coach .crow{display:flex;gap:6px;align-items:center}
+.coach[hidden]{display:none}
+.lnk{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px;font-size:14px}
+.guide{position:relative;z-index:3;outline:3px solid #fff;outline-offset:3px;animation:gd 1.1s ease-in-out infinite}
+.stage.guide{outline-offset:-4px}
+@keyframes gd{50%{outline-color:#8affd6;box-shadow:0 0 28px #8affd6}}
+@media(max-width:560px){.coach{grid-template-columns:minmax(0,1fr)}.coach .crow{justify-content:space-between}}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px) auto auto;gap:10px;align-items:end;margin-top:14px;padding:14px}
+.ask label{display:grid;gap:5px;font-size:13px;color:var(--dim)}
+.ask input,.ask select{height:50px;border-radius:14px;border:1px solid #ffffff1f;background:#05030bcc;padding:0 14px;font-size:16px;box-shadow:inset 0 2px 8px #0008}
+.ask input:focus,.ask select:focus{border-color:#8affd699}
+.ask button{height:50px;border-radius:999px;border:0;padding:0 22px;cursor:pointer;font-weight:700}
+#go{background:linear-gradient(180deg,#ff7d95,#ff2e55 48%,#b00c33);color:#fff;box-shadow:inset 0 1px 0 #ffd3dc,inset 0 -2px 6px #6a0420,0 0 0 1px #ff9aae66,0 10px 30px #ff2e5566;text-shadow:0 1px 2px #7a0322}
+#go:hover{filter:brightness(1.08)}
+#go:disabled{opacity:.55;cursor:wait}
+#snd{background:linear-gradient(180deg,#ffffff1c,#ffffff08);color:var(--ink);box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff22}
+@media(max-width:760px){.ask{grid-template-columns:minmax(0,1fr) auto}.ask label:first-child{grid-column:1/-1}#go{grid-column:1/-1}}
+</style>
+<form class="ask glass" id="ask">
+  <label>Your question<input id="q" maxlength="140" autocomplete="off" placeholder="Should I restore power to the food court first?"></label>
+  <label>Who to reach
+    <select id="ch">
+      <option value="mall">The Mall itself</option>
+      <option value="tesla">Nikola Tesla · power</option>
+      <option value="lamarr">Hedy Lamarr · signals</option>
+      <option value="lovelace">Ada Lovelace · engines</option>
+      <option value="hopper">Grace Hopper · code</option>
+      <option value="free">Your ancestors · just ask</option>
+    </select>
+  </label>
+  <button type="button" id="snd" aria-pressed="true">Sound on</button>
+  <button type="submit" id="go">Quick throw</button>
+</form>
+</main>
+
+<style>
+.low{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,2.4vw,28px);padding-block:22px 56px}
+.card{padding:20px}
+.low h2{font-size:17px;margin-bottom:14px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:#ffffff08;border:1px solid #ffffff14;border-radius:14px;padding:10px 12px}
+.log .r{font-family:"Noto Serif TC",serif;font-size:20px;line-height:1;padding:8px 9px;border-radius:12px;background:#ff2e5522;color:#ffd0da;box-shadow:inset 0 0 0 1px #ff2e5566}
+.log .r.sheng{background:#8affd61f;color:#d4fff0;box-shadow:inset 0 0 0 1px #8affd666}
+.log .r.xiao{background:#ffc06a1f;color:#ffe6c0;box-shadow:inset 0 0 0 1px #ffc06a66}
+.log .q{overflow-wrap:anywhere}.log .q small{display:block;color:var(--dim);font-size:13px}
+.log time{color:var(--dim);font-size:13px;white-space:nowrap}
+.empty{color:var(--dim);margin:0}
+.read{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.read li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center}
+.pair{display:flex;gap:6px}
+.m{width:40px;height:19px;border-radius:40px 40px 6px 6px;box-shadow:inset 0 1px 0 #fff8,0 4px 10px #0008}
+.flat{background:linear-gradient(#ffe1c8,#e7a37f)}
+.round{background:radial-gradient(circle at 35% 25%,#ffb0b8,#e3143f 50%,#6a0418)}
+.read b{font-family:"Noto Serif TC",serif;margin-right:6px}
+.note{color:var(--dim);font-size:14px;margin:16px 0 0;border-top:1px solid #ffffff17;padding-top:14px}
+#clr{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;padding:8px 0 0;font-size:14px;min-height:44px}
+@media(max-width:760px){.low{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.txs{padding-top:22px}
+.txs>h2{font-size:18px;margin-bottom:4px}
+.txs>p{margin:0 0 14px;color:var(--dim)}
+.txg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tx{padding:16px;display:grid;gap:6px;align-content:start}
+.tx b{font-family:Michroma,system-ui,sans-serif;font-weight:400;font-size:14px}
+.tx .pt{color:var(--amber);font-size:14px;font-weight:700}
+.tx p{margin:0;font-size:14px;color:var(--dim)}
+.tx.off{opacity:.6}
+.tx.off b::after{content:" · not reached"}
+@media(max-width:1000px){.txg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.txg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap txs">
+  <h2 class="chrome">Transmissions received <span id="txN"></span></h2>
+  <p>Reach someone with three holy throws before your six sticks of incense burn out. Each one sends a real piece of what they made, and a part for your cyberdeck. A laughing throw keeps the line; a no drops it to zero. A steady throw burns no incense.</p>
+  <div class="txg" id="txg"></div>
+</section>
+<section class="wrap low">
+  <div class="card glass">
+    <h2 class="chrome">Tonight's relay log</h2>
+    <ul class="log" id="log"></ul>
+    <button id="clr" type="button">Clear log</button>
+  </div>
+  <div class="card glass">
+    <h2 class="chrome">How the blocks read</h2>
+    <ul class="read">
+      <li><span class="pair"><i class="m flat"></i><i class="m round"></i></span><span><b>聖筊</b>One flat, one round: yes. Three in a row confirms it and opens the line.</span></li>
+      <li><span class="pair"><i class="m flat"></i><i class="m flat"></i></span><span><b>笑筊</b>Both flat: they're laughing. Ask plainer, or you already know.</span></li>
+      <li><span class="pair"><i class="m round"></i><i class="m round"></i></span><span><b>陰筊</b>Both round: no. Not this way.</span></li>
+    </ul>
+    <p class="note"><b>With a real AirPod:</b> open this shrine in the Moon Relay iOS app (in the repo at <code>apps/moon-relay-ios</code>). The near block mirrors your AirPod live; throw it onto a soft surface and the side it lands on is the block's side. Apple only streams motion from one bud, so you throw it twice. Turn off Automatic Ear Detection first, or the stream stops when the bud leaves your ear.</p>
+    <p class="note">After yetone's 博杯 (Bo Bei) app, which reads AirPods by motion and an inaudible sonar ping (<a href="https://www.4gamers.com.tw/news/detail/83710/airpods-buabei-app">4Gamers report</a>). In a browser the blocks fall by real rigid-body physics (Rapier), so where they land is decided by the throw, not a coin.</p>
+  </div>
+</section>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const NAMES={sheng:'聖筊',xiao:'笑筊',yin:'陰筊'};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let busy=false,pending=null,streak=0,lastQ=null,hits=0,total=0,sound=true;
+/* the séance game: reach each engineer with three holy throws before six sticks of incense burn out */
+const CONTACTS={
+  mall:{name:'The Mall itself',part:'Service-tunnel map, Wing B',tx:'The floor plan breathes through the dead speakers: under Wing B a service tunnel runs from the fountain pump room to the Dark Overpass. It was never on the public directory.'},
+  tesla:{name:'Nikola Tesla',part:'Induction coil',tx:'US Patent 381,968 (1888), his AC induction motor. Two currents out of step make a magnetic field that turns, and the rotor follows it with no brushes touching. Wind a coil like that and the dead escalators can turn again.'},
+  lamarr:{name:'Hedy Lamarr',part:'Frequency-hopping card',tx:'US Patent 2,292,387 (1942), with composer George Antheil: a radio link that hops among 88 frequencies in step, kept in sync by matching paper rolls, so it can’t be jammed. The W4TCHERS can’t follow a signal that never stays put.'},
+  lovelace:{name:'Ada Lovelace',part:'Note G',tx:'Note G (1843), from her notes on Babbage’s Analytical Engine: a step-by-step method for the engine to work out Bernoulli numbers, often called the first published computer program. Every cyberdeck still runs on her idea that a machine can follow a plan.'},
+  hopper:{name:'Grace Hopper',part:'A-0 compiler tape',tx:'A-0 (1952), one of the first compilers: you write in symbols and the machine writes its own code. In 1947 her Harvard Mark II team taped a moth into the logbook as the “first actual case of bug being found.”'}};
+const ORDER=['mall','tesla','lamarr','lovelace','hopper'],INC=6;
+let got={};try{got=JSON.parse(localStorage.getItem('moon-relay-contacts')||'{}')||{}}catch(e){got={}}
+const saveGot=()=>{try{localStorage.setItem('moon-relay-contacts',JSON.stringify(got))}catch(e){}};
+let incense=INC,seance=null,forced=null;
+const chId=()=>$('#ch').value,cname=id=>CONTACTS[id]?.name||'Your ancestors';
+function renderInc(){$('#inc').innerHTML=Array.from({length:INC},(_,i)=>`<i class="${i<incense?'on':''}"></i>`).join('');$('#incBox').hidden=chId()==='free'}
+function renderTx(){$('#txN').textContent=`${ORDER.filter(k=>got[k]).length} / 5`;
+  $('#txg').innerHTML=ORDER.map(k=>{const c=CONTACTS[k];return got[k]?`<div class="tx glass"><b>${c.name}</b><span class="pt">${c.part}</span><p>${c.tx}</p></div>`:`<div class="tx glass off"><b>${c.name}</b><p>Three holy throws before the incense burns out.</p></div>`}).join('')}
+function showCard(kind,id){const c=$('#card'),C=CONTACTS[id];c.hidden=false;c.classList.toggle('lose',kind==='lose');
+  if(kind==='win'){const nxt=ORDER.find(k=>!got[k]);
+    $('#cardK').textContent=`Line open · ${incense} incense left`;$('#cardH').textContent=`${C.name} answers`;$('#cardP').textContent=C.tx;$('#cardPart').textContent=`Part received: ${C.part}`;
+    $('#cardA').textContent=nxt?`Reach ${CONTACTS[nxt].name}`:'All five reached';$('#cardA').dataset.next=nxt||'';$('#cardB').textContent='Close'}
+  else{$('#cardK').textContent=`The line to ${cname(id)} closes`;$('#cardH').textContent='The incense is out';$('#cardP').textContent='Throw again to light six new sticks. Hold on the altar and let go when the needle is in the gold: a steady throw burns nothing.';$('#cardPart').textContent='';
+    $('#cardA').textContent='Light new incense';$('#cardA').dataset.next=id;$('#cardB').textContent='Close'}
+  $('#cardA').focus({preventScroll:true});mguide()}
+const hideCard=()=>{$('#card').hidden=true;if(typeof mguide==='function')mguide()};
+$('#cardA').onclick=()=>{const n=$('#cardA').dataset.next;if(n){$('#ch').value=n;seance=null;incense=INC;streak=0;renderInc();document.querySelectorAll('#pips i').forEach(p=>p.classList.remove('on'));setVerdict('擲筊',`Reach ${cname(n)}.`,'Hold on the altar, release in the gold.',false)}hideCard();stage.focus({preventScroll:true})};
+$('#cardB').onclick=hideCard;
+$('#ch').onchange=()=>{seance=null;lastRes=null;incense=INC;streak=0;renderInc();document.querySelectorAll('#pips i').forEach(p=>p.classList.remove('on'));hideCard();
+  setVerdict('擲筊',chId()==='free'?'Ask your ancestors anything.':`Reach ${cname(chId())}.`,chId()==='free'?'No incense needed. Three in a row confirms.':(got[chId()]?'Already reached. Reach them again for the record.':'Three holy throws before six sticks burn out.'),false)};
+
+/* ---------- audio ---------- */
+let ac=null;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+let lastClack=0;
+function clack(v){if(!ac||!sound)return;const now=performance.now();if(now-lastClack<55)return;lastClack=now;const n=Math.floor(ac.sampleRate*.06),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1200+Math.random()*900;f.Q.value=5;const g=ac.createGain();g.gain.value=Math.min(1.3,.25+v);s.connect(f).connect(g).connect(ac.destination);s.start()}
+function ping(){if(!ac||!sound)return;const t=ac.currentTime;[[1760,0,.2],[2637,.14,.09],[3520,.3,.04]].forEach(([fr,dl,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(fr,t+dl);o.frequency.exponentialRampToValueAtTime(fr*.97,t+dl+.9);g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(v,t+dl+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dl+1.1);o.connect(g).connect(ac.destination);o.start(t+dl);o.stop(t+dl+1.2)})}
+
+/* ---------- UI ---------- */
+function setVerdict(zh,en,sub,pop){const v=$('#vd');v.classList.remove('pop');v.querySelector('.zh').textContent=zh||' ';v.querySelector('.en').textContent=en;v.querySelector('.sub').textContent=sub||' ';if(pop){void v.offsetWidth;v.classList.add('pop')}}
+function forecast(){const r=Math.random(),k=r<.4?'sheng':r<.7?'yin':'xiao';return{k,conf:(97+Math.random()*2.9).toFixed(1)}}
+function startRound(){
+  const q=$('#q').value.trim(),ch=$('#ch').value;hideCard();
+  if(ch==='free'){if(q!==lastQ||streak>=3){streak=0;lastQ=q}}
+  else if(seance!==ch){seance=ch;incense=INC;streak=0;renderInc()}
+  const fc=forecast();
+  $('#fc').innerHTML='<span>Feed forecast</span><b></b><span>Watching the throw…</span>';
+  $('#fc b').textContent=`${NAMES[fc.k]} · ${fc.conf}% sure`;
+  pending={q,ch,fc,faces:[null,null],steady:false};
+}
+function resolve(){
+  const{q,ch,fc,steady}=pending;let{faces}=pending;if(forced){faces=forced;forced=null}pending=null;busy=false;$('#go').disabled=false;
+  const n=faces[0]+faces[1],res=n===1?'sheng':n===2?'xiao':'yin',free=ch==='free';
+  if(free)streak=res==='sheng'?streak+1:0;else{streak=res==='sheng'?streak+1:res==='xiao'?streak:0;if(!steady)incense=Math.max(0,incense-1);renderInc()}
+  total++;const hit=fc.k===res;if(hit)hits++;
+  ping();world3d?.celebrate(res);
+  document.querySelectorAll('#pips i').forEach((p,i)=>p.classList.toggle('on',i<streak));
+  $('#fc').innerHTML='<span>Feed forecast</span><b></b><span id="rec"></span>';
+  $('#fc b').innerHTML=hit?'<span class="ok">Matched, by luck</span>':'<span class="no">Prediction failed</span>';
+  $('#rec').textContent=`Record ${hits} / ${total}`;
+  const left=free?'':` ${incense} incense left.`,st=steady?' Steady hands: no incense burned.':'';
+  const copy=free?{sheng:['Yes. The line is open.',streak>=3?'Three in a row. The answer stands.':`Holy throw ${streak} of 3. Throw again to confirm.`],
+    xiao:['They’re laughing.','Ask it plainer, or you already know.'],
+    yin:['No.','Not this way. Rethink it, then ask again.']}[res]
+   :{sheng:[streak>=3?`${cname(ch)} answers.`:`Holy throw ${streak} of 3.`,(streak>=3?'The line is open.':`${cname(ch)} is listening.`)+st+(streak>=3?'':left)],
+    xiao:['They’re laughing.','The line holds at '+streak+'. Throw again.'+st+left],
+    yin:['No.','The line drops back to zero.'+st+left]}[res];
+  setVerdict(NAMES[res],copy[0],copy[1],true);
+  if(!free){
+    if(streak>=3){const first=!got[ch];got[ch]=Math.max(got[ch]||0,incense+1);saveGot();renderTx();world3d?.celebrate('sheng');world3d?.celebrate('sheng');
+      if(ac&&sound){const t=ac.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,j)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+j*.12);g.gain.linearRampToValueAtTime(.12,t+j*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+j*.12+1.4);o.connect(g).connect(ac.destination);o.start(t+j*.12);o.stop(t+j*.12+1.5)})}
+      showCard('win',ch);seance=null}
+    else if(incense<=0){if(ac&&sound){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(110,t+.8);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.95)}
+      showCard('lose',ch);seance=null}}
+  lastRes=res;if(!free&&!seen){seen=true;try{localStorage.setItem('moon-tut-done','1')}catch(e){}}if(streak>=3||(!free&&incense<=0))lastRes=null;
+  log.unshift({t:Date.now(),q:q||'(silent question)',ch:cname(ch),res,c:streak>=3,air:airpod.linked});log.length=Math.min(log.length,30);save();renderLog();
+  if(airpod.linked)airpod.next=0;
+  mguide();
+}
+let log=[];try{log=JSON.parse(localStorage.getItem('crynet-moonblocks')||'[]')}catch(e){log=[]}
+function save(){try{localStorage.setItem('crynet-moonblocks',JSON.stringify(log))}catch(e){}}
+function renderLog(){const ul=$('#log');ul.innerHTML='';
+  if(!log.length){const li=document.createElement('li');li.className='empty';li.style.cssText='background:none;border:0;padding:0;display:block';li.textContent='No throws yet tonight. The altar is listening.';ul.append(li);return}
+  for(const e of log){const li=document.createElement('li'),r=document.createElement('span'),q=document.createElement('span'),s=document.createElement('small'),tm=document.createElement('time');
+    r.className='r '+(NAMES[e.res]?e.res:'');r.textContent=NAMES[e.res]||'?';q.className='q';q.textContent=e.q;s.textContent=e.ch+(e.air?' · AirPod':'')+(e.c?' · confirmed':'');q.append(s);
+    tm.textContent=new Date(e.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});li.append(r,q,tm);ul.append(li)}}
+renderLog();
+$('#clr').onclick=()=>{log=[];save();renderLog()};
+$('#snd').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',sound)};
+
+/* ---------- AirPod bridge (driven by the Moon Relay iOS app) ---------- */
+const airpod={linked:false,next:0,att:null,holding:false};
+function setLink(on,msg){airpod.linked=on;const l=$('#link');l.classList.toggle('on',on);l.querySelector('span').textContent=msg||(on?'AirPod linked':'No AirPod: blocks fall by real physics');
+  $('#go').textContent=on?'Start a question':'Quick throw';
+  if(on&&!busy)setVerdict('擲筊','Throw your AirPod.','Block 1 of 2. It lands as your AirPod lands.',false);if(typeof mguide==='function'&&document.readyState!=='loading')queueMicrotask(()=>{try{mguide()}catch(e){}})}
+window.MoonRelay={
+  linked(on,msg){setLink(!!on,msg)},
+  attitude(x,y,z,w){airpod.att=[x,y,z,w];if(!airpod.linked)setLink(true)},
+  holding(on){airpod.holding=!!on;if(on&&!airpod.linked)setLink(true)},
+  landed(face){ /* face: 'flat' or 'round', the side of the AirPod facing up */
+    if(!airpod.linked)setLink(true);audio();
+    if(!pending){busy=true;$('#go').disabled=true;startRound()}
+    const i=airpod.next;airpod.next=(i+1)%2;
+    pending.faces[i]=face==='flat'?1:0;airpod.holding=false;
+    world3d?.placeLanded(i,face==='flat');
+    if(i===0)setVerdict('','Block 1 landed '+(face==='flat'?'flat side up.':'round side up.'),'Pick up your AirPod and throw it again for block 2.',false);
+    else setTimeout(resolve,700);
+  }
+};
+if(new URLSearchParams(location.search).has('airpod'))setLink(true,'Waiting for the AirPod…');
+
+/* ---------- input ---------- */
+let world3d=null;
+function throwBlocks(power=.6,dir=0,steady=false){
+  audio();
+  if(airpod.linked){if(!busy){busy=true;startRound();setVerdict('擲筊','Throw your AirPod.','Block 1 of 2. It lands as your AirPod lands.',false)}return}
+  if(busy||!world3d)return;busy=true;$('#go').disabled=true;
+  startRound();pending.steady=steady;lastSteady=steady;queueMicrotask(()=>mguide());setVerdict('',steady?'Steady hands.':'The blocks are in the air.',steady?'A clean throw burns no incense.':'',false);
+  world3d.throwBoth(power,dir,faces=>{pending.faces=faces;resolve()});
+}
+$('#ask').addEventListener('submit',e=>{e.preventDefault();throwBlocks(.5+Math.random()*.4,0)});
+/* hold to swing the needle, let go in the gold for a steady throw */
+let charging=null,down=null;
+const chargeVal=()=>{const t=(performance.now()-charging.t0)/1050%2;return t<1?t:2-t};
+function chargeLoop(){if(!charging)return;$('#needle').style.left=(chargeVal()*100)+'%';requestAnimationFrame(chargeLoop)}
+function startCharge(){if(charging||busy||airpod.linked||!world3d)return false;audio();charging={t0:performance.now()};$('#charge').hidden=false;requestAnimationFrame(chargeLoop);mguide();return true}
+function release(dir=0){if(!charging)return;const v=chargeVal();charging=null;$('#charge').hidden=true;throwBlocks(.35+v*.65,dir,v>=.64&&v<=.84)}
+stage.addEventListener('pointerdown',e=>{if(airpod.linked){throwBlocks();return}if(startCharge()){down={x:e.clientX};stage.setPointerCapture(e.pointerId)}});
+stage.addEventListener('pointerup',e=>{const dx=down?e.clientX-down.x:0;down=null;release(Math.max(-1,Math.min(1,dx/Math.max(1,stage.clientWidth))))});
+stage.addEventListener('pointercancel',()=>{down=null;charging=null;$('#charge').hidden=true;mguide()});
+const holdKey=e=>(e.key==='Enter'||e.key===' ')&&!['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName);
+addEventListener('keydown',e=>{if(!holdKey(e))return;e.preventDefault();if(!e.repeat)startCharge()});
+addEventListener('keyup',e=>{if(!holdKey(e))return;e.preventDefault();release(0)});
+renderInc();renderTx();
+
+/* the guide: the first visit walks through each step; after that it explains every throw and says what to do next */
+let tips=true,seen=false,intro=0,lastRes=null,lastSteady=false,cAct=null,lastTarget=null;
+try{tips=localStorage.getItem('moon-tips')!=='off';seen=localStorage.getItem('moon-tut-done')==='1'}catch(e){}
+function coach(step,text,targets=[],act=null){$('#coach').hidden=false;$('#cStep').textContent=step;$('#cText').textContent=text;cAct=act;$('#cNext').hidden=!act;if(act)$('#cNext').textContent=act.label;
+  document.querySelectorAll('.guide').forEach(e=>e.classList.remove('guide'));targets=targets.filter(Boolean);targets.forEach(e=>e.classList.add('guide'));
+  const t=targets[0];if(t&&t!==lastTarget){const r=t.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)t.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}lastTarget=t||null}
+function mguide(){
+  if(!tips){$('#coach').hidden=true;document.querySelectorAll('.guide').forEach(e=>e.classList.remove('guide'));$('#tipsBtn').hidden=false;return}
+  $('#tipsBtn').hidden=true;const ch=chId(),free=ch==='free',name=cname(ch),hold='Press and hold on the altar (or hold Space). A needle swings: let go when it’s in the gold.';
+  if(airpod.linked)return coach('AirPod',busy?'Block 1 is down. Pick up your AirPod and throw it again for block 2.':'Throw your AirPod onto something soft. Its side facing up is the block’s side.',[]);
+  if(!$('#card').hidden){const a=$('#cardA');return coach($('#card').classList.contains('lose')?'Out of incense':'Line open',$('#card').classList.contains('lose')?'The incense burned out before three holy throws. Light six new sticks and try again: steady throws (let go in the gold) save incense.':`${name} answered, and the part is in your Transmissions below.`+(a.dataset.next?` Next, reach ${cname(a.dataset.next)}.`:' You reached all five.'),[],{label:a.textContent,fn:()=>a.click()})}
+  if(charging)return coach('Let go in the gold','Let go when the white needle is inside the gold band. That’s a steady throw: it burns no incense.',[$('#charge')]);
+  if(busy)return coach('Watching','The blocks are in the air. One flat and one round means yes.',[]);
+  if(!seen&&!free){
+    if(intro===0)return coach('Step 1 of 3',`Choose who to reach. You’re set to ${name}. Each one you reach sends a real invention and a part for your cyberdeck.`,[$('#ch')],{label:'Next',fn:()=>{intro++;mguide()}});
+    if(intro===1)return coach('Step 2 of 3','To reach them you need three holy throws (one flat block, one round block) before your six sticks of incense burn out. They’re counted in the top right.',[$('#pips').closest('.chip')],{label:'Next',fn:()=>{intro++;mguide()}});
+    if(lastRes===null)return coach('Step 3 of 3',hold,[stage]);
+  }
+  if(free)return coach('Just asking',`Type a question if you like. ${hold} Three yes in a row confirms the answer.`,[stage]);
+  if(lastRes===null)return coach(`Reach ${name}`,`You need 3 holy throws before 6 sticks of incense burn out. ${hold}`,[stage]);
+  const left=3-streak,inc=`${incense} incense left.`,save=lastSteady?' Steady throw, so no incense burned.':' Tip: let go in the gold to keep your incense.';
+  const what={sheng:`聖筊 means yes: holy throw ${streak} of 3. ${left} more to go.`,xiao:`笑筊: they’re laughing. It doesn’t count, but your streak stays at ${streak}.`,yin:'陰筊 means no, so the streak goes back to 0.'}[lastRes];
+  return coach(`Reach ${name}`,`${what} ${inc}${save} Hold on the altar to throw again.`,[stage]);
+}
+$('#cNext').onclick=()=>cAct?.fn();
+$('#cSkip').onclick=()=>{tips=false;try{localStorage.setItem('moon-tips','off')}catch(e){}mguide()};
+$('#tipsBtn').onclick=()=>{tips=true;seen=false;intro=0;lastRes=null;try{localStorage.setItem('moon-tips','on')}catch(e){}mguide()};
+mguide();
+if(new URLSearchParams(location.search).has('test')){window.__moon=()=>({incense,streak,seance,busy,got:{...got},card:!$('#card').hidden});window.__moonForce=f=>{forced=f};window.__moonRelease=v=>{charging={t0:performance.now()-v*1050};release(0)}}   // test hooks for the headless playtest
+
+try{
+  const T=await import('three');
+  world3d=await buildAltar(T);
+  $('#load').remove();
+}catch(e){console.error(e);$('#load').textContent='The altar needs WebGL and a network connection to load. Reload to try again.'}
+
+/* ---------- shared Y3K kit: holo environment, night sky, sonar floor, sparkles ---------- */
+function canvasTex(T,w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+function holoEnv(T,renderer,panels){const s=new T.Scene();s.add(new T.Mesh(new T.SphereGeometry(10,32,16),new T.MeshBasicMaterial({color:0x0a0618,side:T.BackSide})));
+  for(const [c,i,x,y,z,w,h] of panels){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)}
+  const pm=new T.PMREMGenerator(renderer),t=pm.fromScene(s,.03).texture;pm.dispose();return t}
+function nightSky(T,top,mid,hor,glow){
+  const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T.Color(top)},mid:{value:new T.Color(mid)},hor:{value:new T.Color(hor)},glow:{value:new T.Color(glow)}},
+    vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vp;uniform vec3 top,mid,hor,glow;void main(){float y=vp.y;vec3 c=mix(hor,mid,smoothstep(-.02,.2,y));c=mix(c,top,smoothstep(.2,.7,y));c+=glow*exp(-abs(y-.02)*18.)*.7;c=mix(c,top*.5,smoothstep(0.,-.25,y));gl_FragColor=vec4(c,1.);}'});
+  return new T.Mesh(new T.SphereGeometry(45,48,24),m)}
+function starField(T,n,starTex){const p=new Float32Array(n*3),c=new Float32Array(n*3),pal=[[1,1,1],[1,.8,.95],[.8,.9,1],[.75,1,.9]];
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,e=.08+Math.random()*1.2,r=40;p.set([Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r],i*3);c.set(pal[i%4],i*3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+  return new T.Points(g,new T.PointsMaterial({size:.55,map:starTex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}))}
+function starSprite(T){return canvasTex(T,64,64,(g,w,h)=>{const cx=w/2;const gr=g.createRadialGradient(cx,cx,0,cx,cx,cx);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='#fff';g.beginPath();for(let k=0;k<8;k++){const a=k/8*Math.PI*2,r=k%2?3:cx;g.lineTo(cx+Math.cos(a)*r,cx+Math.sin(a)*r)}g.fill()})}
+function sonarFloor(T,scene,col){
+  const floor=new T.Mesh(new T.CircleGeometry(40,96),new T.MeshStandardMaterial({color:0x0b0616,metalness:.85,roughness:.3}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const grid=canvasTex(T,1024,1024,(g,w,h)=>{const c=w/2;g.strokeStyle=col;g.lineWidth=2;for(let r=40;r<c;r+=40){g.globalAlpha=.55*(1-r/c);g.beginPath();g.arc(c,c,r,0,7);g.stroke()}
+    g.lineWidth=1.5;for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const gr=g.createLinearGradient(c,c,c+Math.cos(a)*c,c+Math.sin(a)*c);gr.addColorStop(0,col);gr.addColorStop(1,'transparent');g.strokeStyle=gr;g.globalAlpha=.35;g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*c,c+Math.sin(a)*c);g.stroke()}});
+  const gm=new T.Mesh(new T.PlaneGeometry(26,26),new T.MeshBasicMaterial({map:grid,transparent:true,opacity:.32,depthWrite:false,blending:T.AdditiveBlending}));gm.rotation.x=-Math.PI/2;gm.position.y=.004;scene.add(gm);
+  const sweepT=canvasTex(T,512,512,(g,w,h)=>{const c=w/2;if(!g.createConicGradient)return;const gr=g.createConicGradient(0,c,c);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.72,'rgba(0,0,0,0)');gr.addColorStop(.995,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(c,c,c,0,7);g.fill()});
+  const sweep=new T.Mesh(new T.PlaneGeometry(26,26),new T.MeshBasicMaterial({map:sweepT,transparent:true,opacity:.12,depthWrite:false,blending:T.AdditiveBlending}));sweep.rotation.x=-Math.PI/2;sweep.position.y=.006;scene.add(sweep);
+  return sweep}
+function sparkles(T,scene,n,box,starTex,size){const p=new Float32Array(n*3),c=new Float32Array(n*3),pal=[[1,.75,.92],[.8,.72,1],[.6,1,.88],[1,.95,.8]];
+  for(let i=0;i<n;i++){p.set([(Math.random()-.5)*box[0],Math.random()*box[1],(Math.random()-.5)*box[2]+box[3]],i*3);c.set(pal[i%4],i*3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+  const pts=new T.Points(g,new T.PointsMaterial({size,map:starTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending}));scene.add(pts);return pts}
+async function addPost(T,renderer,scene,camera,opts){
+  const Pp=await import('postprocessing');const mobile=matchMedia('(max-width:700px)').matches;
+  renderer.toneMapping=T.NoToneMapping;
+  const c=new Pp.EffectComposer(renderer,{multisampling:0,frameBufferType:T.HalfFloatType});c.addPass(new Pp.RenderPass(scene,camera));
+  const bloom=new Pp.BloomEffect({intensity:opts.bloom*(mobile?.85:1),luminanceThreshold:opts.threshold,luminanceSmoothing:.25,mipmapBlur:true,radius:.75,resolutionScale:mobile?.4:.5});
+  const tm=new Pp.ToneMappingEffect({mode:Pp.ToneMappingMode.ACES_FILMIC});
+  const noise=new Pp.NoiseEffect({premultiply:true});noise.blendMode.opacity.value=.22;
+  c.addPass(new Pp.EffectPass(camera,bloom,tm,new Pp.VignetteEffect({offset:.28,darkness:.55}),noise));
+  if(!mobile)c.addPass(new Pp.EffectPass(camera,new Pp.ChromaticAberrationEffect({offset:new T.Vector2(.0007,.0005),radialModulation:true,modulationOffset:.35})));
+  return c}
+
+/* ---------- the altar ---------- */
+async function buildAltar(T){
+  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.info.autoReset=false;
+  const diag=()=>{const i=renderer.info;window.__THREE_GAME_DIAGNOSTICS__={renderer:{calls:i.render.calls,triangles:i.render.triangles,geometries:i.memory.geometries,textures:i.memory.textures}}};
+  stage.prepend(renderer.domElement);
+  const scene=new T.Scene();scene.fog=new T.Fog(0x2a0b32,9,26);
+  scene.environment=holoEnv(T,renderer,[[0xff7ac8,3,-5,2.5,2,4,6],[0x8affd6,2.4,5,2,-1,3,5],[0xb9a6ff,2,0,6,-3,9,2],[0xffffff,4,0,8,4,6,1.5],[0xffb45a,1.6,3,1,5,3,2],[0xff2e55,1.4,-3,0,-5,4,2]]);scene.environmentIntensity=.85;
+  scene.add(nightSky(T,0x04020a,0x160626,0x3a0d3a,0x0e3a3a));
+  const starTex=starSprite(T);scene.add(starField(T,RM?120:340,starTex));
+  const camera=new T.PerspectiveCamera(36,1,.1,90);const look=new T.Vector3(0,1.55,-1.6);
+  const tex=(w,h,draw)=>canvasTex(T,w,h,draw);
+
+  /* crescent moon with orbit rings */
+  const moonTex=tex(512,512,(g,w,h)=>{const cx=w/2,R=150;const glow=g.createRadialGradient(cx,cx,R*.7,cx,cx,cx);glow.addColorStop(0,'rgba(255,190,235,.22)');glow.addColorStop(1,'rgba(255,190,235,0)');g.fillStyle=glow;g.fillRect(0,0,w,h);
+    const m=document.createElement('canvas');m.width=w;m.height=h;const k=m.getContext('2d');const gr=k.createLinearGradient(cx-R,cx-R,cx+R,cx+R);gr.addColorStop(0,'#fffaff');gr.addColorStop(.5,'#ffd4ef');gr.addColorStop(1,'#c3b2ff');k.fillStyle=gr;k.beginPath();k.arc(cx,cx,R,0,7);k.fill();
+    k.globalCompositeOperation='destination-out';k.beginPath();k.arc(cx+70,cx-46,R*.92,0,7);k.fill();g.drawImage(m,0,0)});
+  const moon=new T.Group();moon.position.set(-6.2,5.6,-20);scene.add(moon);
+  moon.add(new T.Mesh(new T.PlaneGeometry(7,7),new T.MeshBasicMaterial({map:moonTex,transparent:true,fog:false,depthWrite:false,color:new T.Color(1.25,1.18,1.35)})));
+  const orbits=[[3.4,0xff7ac8,1.1],[4.1,0x8affd6,-.8]].map(([r,c,tilt])=>{const o=new T.Mesh(new T.TorusGeometry(r,.018,8,160),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.7,fog:false,blending:T.AdditiveBlending,depthWrite:false}));o.rotation.set(1.25,tilt*.3,tilt);moon.add(o);return o});
+
+  /* sonar floor */
+  const sweep=sonarFloor(T,scene,'rgba(138,255,214,.9)');
+
+  /* neon sign */
+  await document.fonts?.ready?.catch?.(()=>{});
+  const neon=tex(1024,320,(g,w,h)=>{g.textAlign='center';g.textBaseline='middle';
+    g.font='700 190px "Noto Serif TC", "Songti TC", serif';g.shadowColor='#ff3b7b';g.shadowBlur=44;g.fillStyle='#ffe0ea';g.fillText('擲筊',w/2,h*.44);g.shadowBlur=16;g.fillText('擲筊',w/2,h*.44);
+    g.font='600 40px Michroma, system-ui, sans-serif';g.shadowColor='#3dffd0';g.shadowBlur=24;g.fillStyle='#d2fff3';g.fillText('MOON  BLOCK  RELAY',w/2,h*.88)});
+  const sign=new T.Mesh(new T.PlaneGeometry(4.2,1.31),new T.MeshBasicMaterial({map:neon,transparent:true,depthWrite:false,color:new T.Color(1.5,1.4,1.5)}));sign.position.set(.3,3.0,-4.6);scene.add(sign);
+
+  /* materials */
+  const chromeIri=new T.MeshPhysicalMaterial({color:0xf2eefc,metalness:1,roughness:.12,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[180,620]});
+  const gold=new T.MeshPhysicalMaterial({color:0xffcf7a,metalness:1,roughness:.18,clearcoat:1,iridescence:.35});
+  const grain=tex(256,256,(g,w,h)=>{g.fillStyle='#5a0a1c';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`rgba(255,120,130,${.03+Math.random()*.05})`;g.lineWidth=1+Math.random()*2;g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+Math.random()*20-10,w*.7,y+Math.random()*20-10,w,y);g.stroke()}});
+  const lac=new T.MeshPhysicalMaterial({map:grain,roughness:.25,clearcoat:1,clearcoatRoughness:.06});
+
+  /* the floating altar: chrome pedestal, round lacquer tray, gold rim with lights */
+  const TY=1.0,TR=1.45;
+  const prof=[[0,0],[1.1,0],[1.12,.05],[.78,.12],[.46,.26],[.32,.52],[.36,.7],[.86,.8],[1.02,.86],[0,.86]].map(([x,y])=>new T.Vector2(x,y));
+  const ped=new T.Mesh(new T.LatheGeometry(prof,96),chromeIri);ped.castShadow=ped.receiveShadow=true;scene.add(ped);
+  const under=new T.Mesh(new T.TorusGeometry(1.08,.02,8,160),new T.MeshBasicMaterial({color:0xff5aa8,toneMapped:false,color:new T.Color(3,.7,2)}));under.rotation.x=Math.PI/2;under.position.y=.03;scene.add(under);
+  const pool=tex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,90,170,.55)');gr.addColorStop(1,'rgba(255,90,170,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  const glowDisc=new T.Mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({map:pool,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));glowDisc.rotation.x=-Math.PI/2;glowDisc.position.y=.01;scene.add(glowDisc);
+  const top=new T.Mesh(new T.CylinderGeometry(TR,TR-.06,.12,128),lac);top.position.y=TY-.06;top.castShadow=top.receiveShadow=true;scene.add(top);
+  const clothTex=tex(1024,1024,(g,w,h)=>{const c=w/2;const gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'#6a0a22');gr.addColorStop(1,'#2e0410');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(255,205,120,.7)';g.lineWidth=5;g.beginPath();g.arc(c,c,c-26,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(c,c,c-48,0,7);g.stroke();g.beginPath();g.arc(c,c,c*.36,0,7);g.stroke();
+    g.save();g.translate(c,c);g.fillStyle='rgba(255,215,130,.16)';g.font='bold 58px serif';g.textAlign='center';g.textBaseline='middle';for(let k=0;k<16;k++){g.save();g.rotate(k/16*Math.PI*2);g.fillText('福',0,-(c-96));g.restore()}
+    g.strokeStyle='rgba(138,255,214,.18)';g.lineWidth=2;for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(0,c*.36);g.lineTo(0,c-140);g.stroke()}g.restore();
+    g.globalAlpha=.07;for(let i=0;i<4000;i++){g.fillStyle=i%2?'#ffb0c0':'#000';g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+  const cloth=new T.Mesh(new T.CircleGeometry(TR-.08,128),new T.MeshStandardMaterial({map:clothTex,roughness:.85}));cloth.rotation.x=-Math.PI/2;cloth.position.y=TY+.002;cloth.receiveShadow=true;scene.add(cloth);
+  const rim=new T.Mesh(new T.TorusGeometry(TR,.06,20,180),gold);rim.rotation.x=Math.PI/2;rim.position.y=TY+.035;rim.castShadow=true;scene.add(rim);
+  const NL=32,leds=new T.InstancedMesh(new T.SphereGeometry(.022,10,8),new T.MeshBasicMaterial({toneMapped:false}),NL);
+  const mtx=new T.Matrix4(),ledCol=new T.Color();
+  for(let k=0;k<NL;k++){const a=k/NL*Math.PI*2;mtx.makeTranslation(Math.cos(a)*(TR+.002),TY-.04,Math.sin(a)*(TR+.002));leds.setMatrixAt(k,mtx);leds.setColorAt(k,ledCol.set(k%2?0x8affd6:0xff7ac8).multiplyScalar(2.2))}
+  scene.add(leds);
+
+  /* drifting paper lanterns */
+  const ribs=tex(256,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,20,40,.45)';for(let x=0;x<w;x+=16)g.fillRect(x,0,3,h);g.fillStyle='rgba(255,240,210,.45)';g.font='bold 52px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('福',w/4,h/2);g.fillText('福',w*3/4,h/2)});
+  const lprof=[[0,-.42],[.13,-.42],[.15,-.38],[.31,-.24],[.36,0],[.31,.24],[.15,.38],[.13,.42],[0,.42]].map(([x,y])=>new T.Vector2(x,y));
+  const lgeo=new T.LatheGeometry(lprof,40),capGeo=new T.CylinderGeometry(.14,.14,.05,24),tasGeo=new T.CylinderGeometry(.012,.03,.32,8);
+  const lanterns=[];
+  const spots=[[-3.6,3.1,-3.2,1],[3.7,2.7,-2.9,.9],[-2.2,4.6,-6,.8],[2.6,5,-7,.85],[-6,5.4,-8.5,.9],[6.2,4.2,-7.5,.8],[-.8,5.8,-9.5,.7],[4.8,3.6,-4.8,.7],[-4.9,2.4,-5.2,.75]];
+  spots.forEach(([x,y,z,s],i)=>{const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(s);
+    const hue=i%3===0?0xff6a2a:i%3===1?0xff2e6a:0xff9a3a;
+    const body=new T.Mesh(lgeo,new T.MeshStandardMaterial({color:hue,map:ribs,emissive:hue,emissiveMap:ribs,emissiveIntensity:1.05,roughness:.7,side:T.DoubleSide}));g.add(body);
+    for(const y of [-.43,.43]){const cap=new T.Mesh(capGeo,gold);cap.position.y=y;g.add(cap)}
+    const tas=new T.Mesh(tasGeo,new T.MeshBasicMaterial({color:0xff2e55}));tas.position.y=-.62;g.add(tas);
+    scene.add(g);lanterns.push({g,y0:y,ph:Math.random()*6,sp:.05+Math.random()*.05})});
+
+  /* W4TCHERS drone, always looking at the blocks, with its scan cone */
+  const drone=new T.Group();drone.position.set(2.8,2.55,-1.5);scene.add(drone);
+  const head=new T.Group();drone.add(head);
+  const shell=new T.Mesh(new T.SphereGeometry(.21,40,24),new T.MeshPhysicalMaterial({color:0xffffff,metalness:.2,roughness:.18,clearcoat:1,iridescence:.6}));shell.castShadow=true;head.add(shell);
+  const lens=new T.Mesh(new T.SphereGeometry(.105,32,16),new T.MeshPhysicalMaterial({color:0x05050a,roughness:.04,clearcoat:1}));lens.position.z=.13;head.add(lens);
+  const iris=new T.Mesh(new T.TorusGeometry(.105,.013,10,48),new T.MeshBasicMaterial({color:new T.Color(4,.3,.5),toneMapped:false}));iris.position.z=.165;head.add(iris);
+  for(const s of [-1,1]){const fin=new T.Mesh(new T.BoxGeometry(.24,.02,.12),chromeIri);fin.position.set(s*.27,.02,-.02);fin.rotation.z=s*.25;head.add(fin)}
+  const coneL=3.6,coneGeo=new T.ConeGeometry(.55,coneL,40,1,true);coneGeo.translate(0,-coneL/2,0);coneGeo.rotateX(-Math.PI/2);
+  const scan=new T.Mesh(coneGeo,new T.MeshBasicMaterial({color:0xff2e55,transparent:true,opacity:.06,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));scan.position.z=.15;head.add(scan);
+  const led=new T.Mesh(new T.SphereGeometry(.02,12,8),new T.MeshBasicMaterial({color:new T.Color(4,.4,.5),toneMapped:false}));led.position.set(0,.2,.05);head.add(led);
+
+  /* lights */
+  scene.add(new T.HemisphereLight(0x8a64e0,0x0a0410,.55));
+  const key=new T.SpotLight(0xffe6d0,46,16,.48,.6,1.5);key.position.set(-1.4,6.4,3.4);key.target.position.set(0,TY,0);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0004;key.shadow.normalBias=.02;scene.add(key,key.target);
+  const warmL=new T.PointLight(0xff8a4a,7,7,2);warmL.position.set(-2.4,2.6,-1.6);scene.add(warmL);
+  const warmR=new T.PointLight(0xff5a8a,6,7,2);warmR.position.set(2.4,2.4,-1.4);scene.add(warmR);
+  const trayLight=new T.PointLight(0xffc27a,3.5,3,2);trayLight.position.set(0,2.0,.4);scene.add(trayLight);
+  const rimL=new T.DirectionalLight(0x9f7bff,.6);rimL.position.set(2,3,-5);scene.add(rimL);
+
+  const motes=sparkles(T,scene,RM?0:150,[9,5,7,-1.5],starTex,.07);
+
+  /* moon blocks: crescents with a flat face and a domed face */
+  function blockGeo(){
+    const s=new T.Shape();s.absarc(0,0,.46,-.521,Math.PI+.521,false);s.absarc(0,-.2,.40,Math.PI+.0725,-.0725,true);
+    const depth=.1,g=new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:.022,bevelSize:.02,bevelSegments:4,curveSegments:48,steps:1});
+    const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(z>depth*.5){const t1=.46-Math.hypot(x,y),t2=Math.hypot(x,y+.2)-.40,w=Math.max(0,Math.min(1,Math.min(t1,t2)/.12));p.setZ(i,z+.11*Math.sin(w*Math.PI/2))}}
+    g.computeVertexNormals();g.center();g.computeVertexNormals();
+    const n=g.attributes.normal,col=new Float32Array(p.count*3),flatC=new T.Color(0xf6d2b0),redC=new T.Color(0xc40c2c);
+    for(let i=0;i<p.count;i++){const c=n.getZ(i)<-.6?flatC:redC;col.set([c.r,c.g,c.b],i*3)}
+    g.setAttribute('color',new T.BufferAttribute(col,3));return g}
+  const bgeo=blockGeo();
+  const bmat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.26,clearcoat:1,clearcoatRoughness:.06,iridescence:.3,iridescenceIOR:1.4,sheen:.4,sheenColor:new T.Color(0xff9aa8)});
+  const FLAT_UP=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,0)),ROUND_UP=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0));
+  const blocks=[0,1].map(i=>{const m=new T.Mesh(bgeo,bmat);m.castShadow=m.receiveShadow=true;m.position.set(i?.55:-.55,TY+.12,.1);m.quaternion.copy(i?ROUND_UP:FLAT_UP).premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),i?-.5:.35));scene.add(m);return{m,body:null}});
+
+  /* landing effects: sonar ring and a star burst */
+  const rings=[],bursts=[];
+  function sonar(x,z,col=0x8affd6){if(RM)return;const r=new T.Mesh(new T.RingGeometry(.2,.235,64),new T.MeshBasicMaterial({color:new T.Color(col).multiplyScalar(2),transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}));r.rotation.x=-Math.PI/2;r.position.set(x,TY+.012,z);scene.add(r);rings.push({r,t0:performance.now()})}
+  function burst(x,y,z,col,n=26){if(RM)return;const p=new Float32Array(n*3),v=[];for(let i=0;i<n;i++){p.set([x,y,z],i*3);const a=Math.random()*Math.PI*2,u=.6+Math.random()*1.6;v.push([Math.cos(a)*u*.6,1+Math.random()*1.8,Math.sin(a)*u*.6])}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));const pts=new T.Points(g,new T.PointsMaterial({size:.11,map:starTex,color:new T.Color(col).multiplyScalar(2),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));scene.add(pts);bursts.push({pts,v,t0:performance.now()})}
+  function celebrate(res){const c=res==='sheng'?0x8affd6:res==='xiao'?0xffc06a:0xff2e55;blocks.forEach(b=>{burst(b.m.position.x,b.m.position.y+.1,b.m.position.z,c,res==='sheng'?40:18);sonar(b.m.position.x,b.m.position.z,c)})}
+
+  /* physics */
+  let world=null,events=null;
+  const physicsReady=import('@dimforge/rapier3d-compat').then(async mod=>{const R=mod.default??mod;await R.init();
+    world=new R.World({x:0,y:-9.81,z:0});events=new R.EventQueue(true);
+    world.createCollider(R.ColliderDesc.cuboid(20,.5,20).setTranslation(0,-.5,0));
+    world.createCollider(R.ColliderDesc.cylinder(.06,TR).setTranslation(0,TY-.06,0).setFriction(.7));
+    for(let k=0;k<24;k++){const a=k/24*Math.PI*2,th=-(a+Math.PI/2);   // the rim plus an invisible glass wall, so a block stays on the tray
+      world.createCollider(R.ColliderDesc.cuboid(.21,.8,.05).setTranslation(Math.cos(a)*(TR+.03),TY+.8,Math.sin(a)*(TR+.03)).setRotation({x:0,y:Math.sin(th/2),z:0,w:Math.cos(th/2)}).setRestitution(.3))}
+    const verts=new Float32Array(bgeo.attributes.position.array);
+    for(const b of blocks){const q=b.m.quaternion,p=b.m.position;
+      b.body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y+.05,p.z).setRotation({x:q.x,y:q.y,z:q.z,w:q.w}).setCcdEnabled(true).setAngularDamping(.15).setLinearDamping(.05));
+      const cd=R.ColliderDesc.convexHull(verts)??R.ColliderDesc.cuboid(.46,.23,.1);
+      world.createCollider(cd.setDensity(600).setFriction(.55).setRestitution(.28).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS),b.body)}
+  }).catch(e=>console.warn('Rapier unavailable, scripted fall instead',e));
+
+  let throwing=null,acc=0,last=performance.now();
+  const flatUp=q=>new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(q.x,q.y,q.z,q.w)).y;
+  const randQ=()=>new T.Quaternion().setFromEuler(new T.Euler(Math.random()*6.28,Math.random()*6.28,Math.random()*6.28));
+
+  async function throwBoth(power,dir,done){
+    await physicsReady;
+    if(!world){/* no physics: scripted fall with a fair draw */
+      const faces=[Math.random()<.5?1:0,Math.random()<.5?1:0];
+      blocks.forEach((b,i)=>{b.m.quaternion.copy(faces[i]?FLAT_UP:ROUND_UP);b.m.position.set(i?.5:-.5,TY+.12,.1);sonar(b.m.position.x,b.m.position.z)});clack(.8);setTimeout(()=>done(faces),400);return}
+    blocks.forEach((b,i)=>{const s=i?1:-1,q=randQ();
+      b.body.setTranslation({x:s*.28+dir*.4,y:TY+1.0+Math.random()*.15,z:.95},true);b.body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},true);
+      b.body.setLinvel({x:s*(.25+Math.random()*.5)+dir*.8,y:1.6+power*1.2,z:-(.7+power*1.1+Math.random()*.3)},true);
+      b.body.setAngvel({x:(Math.random()-.5)*26,y:(Math.random()-.5)*10,z:(Math.random()-.5)*26},true);b.body.setGravityScale(1,true)});
+    throwing={t0:performance.now(),calm:0,nudges:0,landed:[false,false],done};
+  }
+  function settle(now){
+    if(!throwing)return;
+    const still=blocks.every(b=>{const v=b.body.linvel(),w=b.body.angvel();return b.body.isSleeping()||(Math.hypot(v.x,v.y,v.z)<.03&&Math.hypot(w.x,w.y,w.z)<.08)});
+    throwing.calm=still?throwing.calm+1:0;
+    blocks.forEach((b,i)=>{if(!throwing.landed[i]&&b.body.translation().y<TY+.3&&now-throwing.t0>350){throwing.landed[i]=true;const p=b.body.translation();sonar(p.x,p.z)}});
+    if(throwing.calm>24||now-throwing.t0>7000){
+      const ups=blocks.map(b=>flatUp(b.body.rotation()));
+      const edge=ups.findIndex(u=>Math.abs(u)<.55);
+      if(edge>=0&&throwing.nudges<3){throwing.nudges++;throwing.calm=0;const b=blocks[edge].body;const M=b.mass();b.wakeUp();b.applyImpulse({x:0,y:M*1.3,z:0},true);b.applyTorqueImpulse({x:(Math.random()-.5)*M*.4,y:0,z:(Math.random()-.5)*M*.4},true);return}
+      const faces=ups.map(u=>u>0?1:0),d=throwing.done;throwing=null;d(faces)}
+  }
+
+  /* AirPod: the next block hovers and mirrors the AirPod, then lands with the AirPod's side up */
+  const hover={on:false,i:0};
+  function placeLanded(i,flat){
+    hover.on=false;const b=blocks[i];const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),(Math.random()-.5)*1.2);
+    const q=(flat?FLAT_UP:ROUND_UP).clone().premultiply(yaw),x=i?.55:-.55,z=.15+(Math.random()-.5)*.3;
+    if(b.body){b.body.setTranslation({x,y:TY+.55,z},true);b.body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},true);b.body.setLinvel({x:0,y:-.5,z:0},true);b.body.setAngvel({x:0,y:(Math.random()-.5)*2,z:0},true);b.body.setGravityScale(1,true)}
+    else{b.m.position.set(x,TY+.12,z);b.m.quaternion.copy(q)}
+    setTimeout(()=>{sonar(x,z);clack(.7)},260);
+  }
+
+  /* render loop, with bloom, grain and a touch of chromatic edge when postprocessing loads */
+  let composer=null;
+  addPost(T,renderer,scene,camera,{bloom:1.35,threshold:.7}).then(c=>{composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
+  function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=a;
+    if(a<.85){camera.fov=56;camera.position.set(0,3.2,7.6)}else{camera.fov=40;camera.position.set(0,2.65,5.2)}camera.updateProjectionMatrix();camera.lookAt(look)}
+  new ResizeObserver(resize).observe(stage);resize();
+
+  const tmpV=new T.Vector3(),tmpQ=new T.Quaternion(),tmpM=new T.Matrix4(),up=new T.Vector3(0,1,0),dronePos=new T.Vector3();
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt=Math.min(.1,(now-last)/1000);last=now;
+    if(world){
+      if(airpod.linked&&airpod.holding&&airpod.att){hover.on=true;hover.i=airpod.next}
+      if(hover.on){const b=blocks[hover.i],[x,y,z,w]=airpod.att||[0,0,0,1];tmpQ.set(x,y,z,w).normalize();const q=FLAT_UP.clone().multiply(tmpQ);
+        b.body.setGravityScale(0,true);b.body.setLinvel({x:0,y:0,z:0},true);b.body.setAngvel({x:0,y:0,z:0},true);
+        b.body.setTranslation({x:hover.i?.4:-.4,y:TY+1.15+Math.sin(now/600)*.04,z:.5},true);b.body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},true)}
+      acc+=dt;world.timestep=1/60;
+      while(acc>=1/60){world.step(events);acc-=1/60}
+      events.drainCollisionEvents((h1,h2,started)=>{if(!started)return;let v=0;for(const b of blocks){const l=b.body.linvel();v=Math.max(v,Math.hypot(l.x,l.y,l.z))}if(v>.35)clack(Math.min(1,v/4))});
+      for(const b of blocks){const p=b.body.translation(),q=b.body.rotation();b.m.position.set(p.x,p.y,p.z);b.m.quaternion.set(q.x,q.y,q.z,q.w)}
+      settle(now);
+    }
+    if(!RM)drone.position.y=2.55+Math.sin(now/700)*.06;
+    tmpV.copy(blocks[0].m.position).add(blocks[1].m.position).multiplyScalar(.5);
+    tmpM.lookAt(tmpV,drone.getWorldPosition(dronePos),up);tmpQ.setFromRotationMatrix(tmpM);head.quaternion.slerp(tmpQ,RM?1:.08);
+    led.visible=Math.sin(now/280)>-.2;scan.material.opacity=throwing?.05:.025;
+    if(!RM){
+      sweep.rotation.z=-now/2600;
+      for(const L of lanterns){L.g.position.y=L.y0+Math.sin(now/1900+L.ph)*.12;L.g.rotation.y+=dt*L.sp}
+      orbits[0].rotation.z+=dt*.05;orbits[1].rotation.z-=dt*.04;
+      motes.rotation.y+=dt*.02;motes.material.opacity=.7+Math.sin(now/600)*.2;
+      warmL.intensity=7*(1+Math.sin(now/310)*.06);
+    }
+    for(let i=rings.length-1;i>=0;i--){const R=rings[i],k=(now-R.t0)/1300;if(k>1){scene.remove(R.r);R.r.geometry.dispose();R.r.material.dispose();rings.splice(i,1);continue}R.r.scale.setScalar(1+k*7);R.r.material.opacity=.95*(1-k)}
+    for(let i=bursts.length-1;i>=0;i--){const B=bursts[i],k=(now-B.t0)/1200;if(k>1){scene.remove(B.pts);B.pts.geometry.dispose();B.pts.material.dispose();bursts.splice(i,1);continue}
+      const a=B.pts.geometry.attributes.position;for(let j=0;j<B.v.length;j++){const v=B.v[j];v[1]-=dt*3.2;a.setXYZ(j,a.getX(j)+v[0]*dt,a.getY(j)+v[1]*dt,a.getZ(j)+v[2]*dt)}a.needsUpdate=true;B.pts.material.opacity=1-k*k}
+    renderer.info.reset();if(composer)composer.render(dt);else renderer.render(scene,camera);diag();
+  }
+  requestAnimationFrame(frame);
+  return{throwBoth,placeLanded,celebrate};
+}
+</script>
+<script type="module" src="spore-root.js?scene=relay&amp;into=nav.nav&amp;v=cr3"></script>
+</body>
+</html>

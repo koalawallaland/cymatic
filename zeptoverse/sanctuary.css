@@ -1,0 +1,57 @@
+/* Shared with the in-game crystal terminal. Scoped to zv- names. */
+.zv-panel{--zv-ink:#f4eefc;--zv-muted:#c2bacd;--zv-line:#766b91;--zv-accent:#c2f2de;color:var(--zv-ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;min-width:0;text-align:left}
+.zv-panel *{box-sizing:border-box}
+.zv-panel .zv-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 15px;margin:0 0 15px;border-bottom:1px solid #635e78}
+.zv-panel h2{font:400 clamp(25px,4vw,36px)/1.12 Georgia,serif;margin:3px 0 0;color:#fff7ff}
+.zv-panel h3{font:600 15px system-ui;margin:0;color:#f4eaf9}
+.zv-kicker{font:10px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;color:#b9f2dd;margin:0 0 5px}
+.zv-station-glyph{color:#c4f2dc;font:38px Georgia,serif;text-shadow:0 0 22px #d4e9d966}
+.zv-subtitle,.zv-status{font-size:12px;color:var(--zv-muted);margin:12px 0}
+.zv-status{color:#b8f3da;min-height:1.3em;font:11px/1.4 ui-monospace,monospace}
+.zv-panel button{font:600 12px/1.3 system-ui;cursor:pointer;color:#f6edf8;background:#3a304a;border:1px solid #86749a;border-radius:10px;min-height:42px;padding:9px 13px;box-shadow:none;text-transform:none;text-align:center;touch-action:manipulation}
+.zv-panel button:hover,.zv-panel button:focus-visible{border-color:#baf3dc;outline-offset:2px}.zv-panel button:disabled{opacity:.55;cursor:default}
+.zv-panel button.zv-primary,.zv-primary{background:#c2f2de;color:#233c3c;border-color:#e3ffed;font-weight:750}
+.zv-shelf{display:grid;grid-template-columns:1fr auto;gap:8px;margin:14px 0}.zv-shelf h3{align-self:center}.zv-count{font:10px ui-monospace,monospace;color:var(--zv-muted);align-self:center}
+.zv-list{grid-column:1/-1;display:grid;gap:6px}
+.zv-item{display:flex;align-items:center;gap:10px;background:#171d32b8;border:1px solid #605a76;border-radius:12px;padding:9px;min-width:0}
+.zv-item-icon{flex:none;width:38px;height:38px;display:grid;place-items:center;font:26px Georgia,serif;color:#c2f2de;border:1px solid #636780;border-radius:10px;background:radial-gradient(#56677f,#26283d)}
+.zv-item-text{flex:1;min-width:0;overflow-wrap:anywhere}.zv-item-text strong{display:block;font-size:13px}.zv-item-text small{display:block;font:11px/1.4 system-ui;color:#c6bcd0}
+.zv-chip{font:9px/1.3 monospace;color:#f1cfe9;border:1px solid #8b718f;border-radius:9px;padding:5px;text-align:center}
+.zv-empty{margin:0;padding:15px;border:1px dashed #6c647d;border-radius:10px;font-size:12px;color:var(--zv-muted)}
+.zv-seed{display:grid;gap:9px}.zv-seed label{display:grid;gap:6px;color:#eee0ed;font-size:12px}
+.zv-seed input,.zv-seed textarea{box-sizing:border-box;width:100%;min-width:0;background:#121729;color:#fff3fc;border:1px solid #82738e;border-radius:9px;padding:10px;font:inherit}
+.zv-guide{display:flex;gap:14px;align-items:center;padding:16px;border:1px solid #9681a4;background:linear-gradient(145deg,#443950b0,#2a314bcc);border-radius:17px;margin-bottom:14px}
+.zv-dialogue{flex:1;min-width:0}.zv-quote{font:italic clamp(17px,2.4vw,21px)/1.45 Georgia,serif;color:#fff0fc;margin:6px 0}
+.zv-koala{position:relative;flex:none;width:88px;height:86px;display:block;filter:drop-shadow(0 2px 10px #fff3);}.zv-koala i{position:absolute;top:6px;width:33px;height:36px;background:#fbf5f2;border:5px solid #eee4ea;box-shadow:inset 0 0 0 5px #d3b9d3;border-radius:50%}.zv-koala i:first-child{left:0}.zv-koala i:nth-child(2){right:0}.zv-koala b{position:absolute;left:15px;top:15px;width:58px;height:55px;background:#fff7ee;border-radius:47% 47% 43% 43%;box-shadow:inset 0 -5px 10px #d5c1d6;}.zv-koala b:after,.zv-koala b:before{content:'';position:absolute;top:24px;width:7px;height:9px;background:#4b3a54;border-radius:50%;}.zv-koala b:before{left:12px}.zv-koala b:after{right:12px}.zv-koala em{position:absolute;left:37px;top:38px;width:15px;height:21px;background:#67526b;border-radius:45%;box-shadow:0 3px 0 #d8c6d9}
+.zv-choices{display:grid;gap:8px}.zv-choices button{text-align:left}
+.zv-sealed{border:1px solid #dca4d073;background:linear-gradient(145deg,#302745,#181d32);padding:23px;border-radius:12px;text-align:center;color:#edbbd9;font:12px/1.6 monospace;letter-spacing:.09em}
+.zv-breathe{width:80px;height:80px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#fff5e8,#c6f3e1 20%,#ae99df66 52%,transparent 75%);font:44px Georgia,serif;color:#fff9ee;margin:16px auto;text-shadow:0 0 18px white}
+@media(max-width:480px){.zv-guide{padding:12px;gap:9px}.zv-koala{transform:scale(.76);transform-origin:center;margin:0 -10px}.zv-panel .zv-item{gap:7px}.zv-item-icon{width:30px;height:30px;font-size:22px}.zv-item button{padding:8px 9px}}
+/* Prism organ: clear glass and a tactile circle of fifths, with static light. */
+.zv-prism-stage{position:relative;overflow:hidden;border:1px solid #74668b;border-radius:17px;background:radial-gradient(ellipse at 50% 75%,#3b2d53,#161625 70%);margin:10px 0}
+.zv-prism-glass{width:100%;max-height:300px;display:block}.zv-prism-read{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;padding:0 9px 10px}.zv-prism-read span{color:#f3edf8;font:10px monospace;border:1px solid var(--note,#74668b);border-radius:20px;padding:5px 8px;background:#211d35}
+.zv-prism-action{display:flex;flex-wrap:wrap;gap:6px}.zv-prism-action button{flex:1}
+.zv-prism-split{display:grid;grid-template-columns:minmax(220px,1fr) 1fr;gap:16px;align-items:center;margin:14px 0}
+.zv-wheel{position:relative;aspect-ratio:1;max-width:310px;width:100%;margin:auto}.zv-wheel>svg{width:100%;height:100%;display:block}.zv-panel button.zv-fifth{position:absolute;transform:translate(-50%,-50%);padding:0;width:39px;height:39px;min-height:0;border-radius:50%;border:1px solid var(--note);background:#28223a;color:var(--note);font-size:12px}.zv-panel button.zv-fifth[aria-pressed=true]{background:var(--note);color:#211c2c;box-shadow:0 0 12px color-mix(in srgb,var(--note) 50%,transparent)}
+.zv-prism-info{padding:12px;background:#191a30;border-radius:12px;border:1px solid #675976}.zv-prism-intervals p{font:12px/1.5 monospace;margin:4px 0;color:#f0def8}
+.zv-prism-lessons{display:flex;flex-wrap:wrap;gap:6px}.zv-prism-lessons button[aria-pressed=true]{border-color:#b8f3da;background:#50445f}.zv-prism button[hidden]{display:none}
+@media(max-width:510px){.zv-prism-split{grid-template-columns:1fr;gap:6px}.zv-wheel{max-width:262px}.zv-prism-action button{padding:7px;font-size:11px}}
+/* Actual built-in FM-1 instrument; the same page and synth used on the desk. */
+.zv-fm1-wrap{margin:12px 0;padding:12px 8px;border:1px solid #8d779b;border-radius:14px;background:linear-gradient(130deg,#382d46,#292238)}
+.zv-fm1-wrap>.zv-kicker,.zv-fm1-wrap>.zv-subtitle{margin:2px 6px 5px}
+.zv-fm1{display:block;width:100%;height:440px;border:0;background:transparent;border-radius:9px}
+.zv-prism-live{text-align:center;color:#b2f2e0;font:11px/1.45 monospace;margin:2px 10px 10px;min-height:1.5em}
+.zv-panel button.zv-fifth[data-sounding=true]{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 15px var(--note)}
+
+/* 247: a calm, tactile optical study, not extra ambient audio. */
+.zv-247{border:1px solid #8b809e;border-radius:15px;padding:13px;background:linear-gradient(150deg,#302841,#192236);margin:12px 0;min-width:0}
+.zv-247-heading h3{font:25px Georgia,serif;color:#f4edf7}.zv-247-heading .zv-subtitle{margin:6px 0 10px}
+.zv-247-stage{background:radial-gradient(ellipse at 50% 35%,#343650,#12182b 76%);border:1px solid #666680;border-radius:12px;overflow:hidden}
+.zv-247-stage svg{display:block;width:100%;max-height:300px}
+.zv-247-meters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+.zv-247-meters div{display:grid;gap:2px;background:#151b2c;border:1px solid #635c76;border-radius:9px;padding:8px;min-width:0}
+.zv-247-meters strong{font:clamp(19px,4vw,29px) ui-monospace,monospace;color:#c8f5e1;font-variant-numeric:tabular-nums}
+.zv-247-meters small,.zv-247-meters span{font:10px/1.4 system-ui;color:#d4c9dc}.zv-247-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:15px}.zv-247-label output{font:14px monospace;color:#c2f2de}.zv-247 input[type=range]{display:block;width:100%;height:40px;margin:0;accent-color:#c2f2de;touch-action:pan-y}
+.zv-247-buttons,.zv-247-marks{display:flex;gap:6px;flex-wrap:wrap}.zv-247-buttons button{flex:1}.zv-247-marks{margin:8px 0}
+.zv-247-marks span{border:1px solid #74698a;border-radius:20px;padding:4px 9px;color:#c5bbd1;font:11px monospace}.zv-247-marks .observed{border-color:#b6e7cf;color:#ccf7e1;background:#2d4845}
+.zv-247>button{display:block;width:100%;margin:6px 0}.zv-247-science{margin-top:9px;font-size:12px;color:#d1c9dc}.zv-247-science summary{cursor:pointer;color:#c2f2de;padding:7px 0}.zv-247-science a{color:#c2f2de;text-decoration:underline;overflow-wrap:anywhere}

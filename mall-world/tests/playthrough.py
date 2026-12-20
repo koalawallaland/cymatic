@@ -1,4 +1,5 @@
-import asyncio, sys
+import asyncio, sys, os, re
+THREE_DIR = os.environ.get('THREE_DIR')  # serve three.js from a local package when the CDN is out of reach
 from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
@@ -12,12 +13,32 @@ async def label(pg): return await pg.evaluate("document.getElementById('use').hi
 async def at(pg, x, z, wait=900):
     await pg.evaluate(f"(()=>{{__t.player.pos.x={x};__t.player.pos.z={z};__t.player.vel.set(0,0,0)}})()"); await pg.wait_for_timeout(wait); return await label(pg)
 async def use(pg, wait=700): await pg.evaluate("document.getElementById('use').click()"); await pg.wait_for_timeout(wait)
+async def chore(pg, name, task, x, z, tries=80):
+    """Do one morning task the way a player does: walk to it, then keep pressing Use (sit down, each step, each wait) until it is done."""
+    if await pg.evaluate(f"__t.morning.done.includes('{task}')"): check(name, True); return ['(already done from the chair)']
+    if not await pg.evaluate("!!__t.player.seat?.desk && ['pc','speaker','news','sculpts','eat'].includes('" + task + "')"): await pg.evaluate("__t.player.stand()")
+    first = await at(pg, x, z); seen = [first]
+    for _ in range(tries):
+        if await pg.evaluate(f"__t.morning.done.includes('{task}')"): break
+        if await pg.evaluate("document.getElementById('desk-terminal')?.open"): await pg.click("#desk-close"); await pg.wait_for_timeout(350)
+        l = await label(pg)
+        if l and l not in seen: seen.append(l)
+        if l and not await pg.evaluate("document.getElementById('use').classList.contains('waiting')"): await use(pg, 250)
+        else: await pg.wait_for_timeout(300)
+    if await pg.evaluate("document.getElementById('desk-terminal')?.open"): await pg.click("#desk-close"); await pg.wait_for_timeout(350)
+    check(name, await pg.evaluate(f"__t.morning.done.includes('{task}')"), seen)
+    return seen
 async def step(pg, name, x, z, expect):
     l = await at(pg, x, z); check(name, expect in l, l)
     if expect in l: await use(pg)
 async def thread(pg): return await pg.evaluate("document.getElementById('thread').textContent")
 async def start(b, url, seed, errs):
     c = await b.new_context(viewport={'width': 430, 'height': 800}, has_touch=True, is_mobile=True); await c.add_init_script(seed)
+    if THREE_DIR:
+        async def route(r):
+            path = os.path.join(THREE_DIR, re.search(r'three@[^/]+/(.*)$', r.request.url).group(1).split('?')[0])
+            await (r.fulfill(path=path, content_type='text/javascript') if os.path.exists(path) else r.abort())
+        await c.route(re.compile(r'three@'), route)
     pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' and 'ERR_' not in m.text and 'Failed to load resource' not in m.text else None)
     await pg.goto(url); await pg.wait_for_function("!document.getElementById('enter').disabled", timeout=120000)
     await pg.click('#enter'); await pg.wait_for_function("window.__t", timeout=60000); await pg.wait_for_timeout(1500); await pg.evaluate("__t.player.locked=true"); return pg
@@ -29,10 +50,19 @@ async def main():
         check('morning: nothing from limbo on screen', await pg.evaluate("document.body.classList.contains('mw-day') && getComputedStyle(document.getElementById('keys-btn')).display==='none' && document.getElementById('pd-dock').hidden && document.getElementById('thread').textContent===''"))
         check('morning: phone top bar is folded', await pg.evaluate("document.getElementById('hud').classList.contains('fold')"))
         check('morning: followers are chatting', await pg.evaluate("document.querySelectorAll('#chatwin li').length>0"))
-        await step(pg, 'morning: walk the dog', 866, 4.3, 'Walk the dog'); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Go back in')
-        for name, x, z in [('kettle', 868.5, -3.9), ('email', 874.6, 3.0), ('playlist', 873.2, 3.0), ('news', 876.1, 3.0), ('sculpts', 872.1, 3.0), ('stove', 866, -3.9)]:
-            l = await at(pg, x, z); check('morning: ' + name, bool(l), l); await use(pg)
-        await step(pg, 'morning: eat', 874.6, 3.0, 'Eat')
+        check('Boba: waits by the door before the leash', await pg.evaluate("(()=>{let d;__t.scene.traverse(o=>{if(o.userData&&o.userData.boba)d=o});return !!d&&d.userData.boba.target.sit===1&&Math.abs(d.position.x-866.7)<.6})()"))
+        await pg.evaluate("__t.morning.sound.ctx"); await pg.wait_for_timeout(1200); check('sound: the ordinary morning has no 8-bit figure', await pg.evaluate("__t.chip.played") == 0, await pg.evaluate("__t.chip.played"))
+        await step(pg, 'morning: walk the dog', 866, 4.3, 'Take Boba out'); check('morning: the front door goes down to the lobby', await pg.evaluate("__t.lobby.inside")); l = await at(pg, 1300, 44.6); check('lobby: the glass doors go outside', 'Out to the street' in l, l); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Head home')
+        steps = await chore(pg, 'morning: make coffee, step by step', 'kettle', 868.5, -3.9); check('morning: coffee is several actions, not one tap', len(steps) >= 6 and 'Fill the kettle' in steps[0], steps)
+        seen = await chore(pg, 'morning: email, seated at the desk', 'pc', 874.6, 3.0); check('morning: the desk asks you to sit first', 'Sit at your desk' in seen[0] and await pg.evaluate("__t.player.seat?.id==='desk-chair'"), seen)
+        for task in ['speaker', 'news', 'sculpts']: await chore(pg, 'morning: ' + task + ' from the chair', task, 874.6, 3.0)
+        check('morning: still seated, low eye line', await pg.evaluate("!!__t.player.seat && __t.player.eye < 1.3"), await pg.evaluate("__t.player.eye"))
+        await chore(pg, 'morning: breakfast, step by step', 'stove', 866, -3.9); check('morning: stood up to cook', await pg.evaluate("!__t.player.seat"))
+        await pg.evaluate("__t.player.jump()"); await pg.wait_for_function("__t.player.lift>.2", timeout=20000); check('body: jump leaves the floor', True); await pg.wait_for_function("__t.player.lift===0", timeout=20000); check('body: and lands', True)
+        await at(pg, 873.7, -3.4); check('body: the bed offers a seat', 'Sit on the bed' in await label(pg), await label(pg)); await use(pg); check('body: seated on the bed', await pg.evaluate("__t.player.seat?.id") == 'bed'); check('body: Use stands you up', 'Stand up' in await label(pg), await label(pg)); await use(pg); check('body: standing again', await pg.evaluate("!__t.player.seat"))
+        await at(pg, 873.35, -3.9); check('the note by the bed', 'Read the note' in await label(pg), await label(pg)); await use(pg)
+        await at(pg, 876.3, 2.4); check('easter egg: the framed photo by the desk', 'Look at the photo' in await label(pg), await label(pg)); await use(pg)
+        await chore(pg, 'morning: eat, seated', 'eat', 874.6, 3.0)
         await pg.wait_for_function("__t.morning.alertOpen", timeout=240000); check('event: tension rose', await pg.evaluate("MallWorldState.tension>50"), await pg.evaluate("MallWorldState.tension"))
         await pg.evaluate("document.getElementById('alert').click()"); await pg.wait_for_function("__t.morning.phase==='limbo'", timeout=120000)
         await pg.wait_for_function("document.querySelectorAll('#chatwin li.them').length>0", timeout=240000); check('limbo: someone who is not a follower speaks', True)
@@ -60,6 +90,7 @@ async def main():
         await pg.evaluate("__t.keys.play((%d+1)%%6)" % pt[3]); await pg.wait_for_timeout(450); check('ground: a wrong note grows nothing', await pg.evaluate("__t.bloom.patches[1].p===0"))
         for i in range(17): await pg.evaluate(f"__t.keys.play({pt[3]})"); await pg.wait_for_timeout(420)
         check('ground: held after steady feeding', await pg.evaluate("__t.bloom.healed===1"), await pg.evaluate("__t.bloom.patches[1].p")); await pg.evaluate("__t.bloom.close()")
+        await at(pg, 866, 10, 1200); check('street: dusk once the ground is held (neon, wet road)', await pg.evaluate("__t.street.dusk"))
         check('thread: velvet case', 'velvet' in await thread(pg), await thread(pg))
         await step(pg, 'tooth: velvet case', 963.6, -2.6, 'Open the velvet case'); await step(pg, 'tooth: fit it', 956.1, -2.9, 'Fit the receiver')
         await step(pg, 'door 019: perceived', 3, 21.6, 'signature')
@@ -73,7 +104,7 @@ async def main():
         # ---------- the places dreamers recognise ----------
         await pg.evaluate("document.querySelector('#teeth .close').click()"); await pg.wait_for_timeout(300); await pg.evaluate("document.getElementById('enter').click()"); await pg.wait_for_timeout(600); await pg.evaluate("__t.player.locked=true")
         await step(pg, 'elevator: call', -3, 21.9, 'Call the elevator')
-        check('elevator: cabin', await pg.evaluate("__t.depths.where()") == 'cab'); await step(pg, 'elevator: press a floor', 1120.8, 39.5, 'Press a floor'); await pg.wait_for_function("__t.depths.where()===''", timeout=120000)
+        check('elevator: cabin', await pg.evaluate("__t.depths.where()") == 'cab'); await step(pg, 'elevator: press a floor', 1120.8, 39.5, 'Use elevator controls'); await pg.wait_for_function("__t.depths.where()===''", timeout=120000)
         check('elevator: it loops back to the atrium', await pg.evaluate("__t.depths.state.loops>=1 && !__t.depths.arrived"))
         await pg.wait_for_timeout(500); check('zone label restored', 'ATRIUM' in await pg.evaluate("document.getElementById('zone').textContent"))
         await at(pg, -3, 21.9); await use(pg); await pg.evaluate("(()=>{__t.player.pos.x=1120;__t.player.pos.z=40.9;__t.player.vel.set(0,0,0)})()"); await pg.wait_for_function("__t.depths.arrived", timeout=240000)
@@ -84,18 +115,22 @@ async def main():
         await pg.wait_for_function("['lower','exit'].every(k=>__t.book.pages.some(p=>p.id===k))", timeout=60000); check('Book: both places are pages', True)
         await step(pg, 'lower floor: elevator back up', 1099.5, 0, 'Call the elevator'); check('back in the atrium', await pg.evaluate("__t.depths.where()") == '')
         # ---------- the one path: the quiet frame ----------
+        # since 4 Dec (cae08ca, 48abd54) the drone dock stays visible in the quiet frame; since 18 Dec, with power on, the first objective names the scout (drones first), then the car
         QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
         await pg.context.close(); pg = await start(b, BASE + '?debug', QUIET, errs); await pg.wait_for_timeout(1500)
-        shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','pd-dock','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
+        shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
         check('quiet frame: the panels are parked', await pg.evaluate("document.body.classList.contains('mw-quiet')") and not shown, shown)
-        check('quiet frame: one line says what is next', 'ground' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
+        check('quiet frame: one line says what is next (power is on, so the scout: drones first)', 'scout' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
         check('street elevator: not there before the ground is held', not await pg.evaluate("__t.depths.doorShown"))
         check('look: limbo is 8-bit until the ground is held', await pg.evaluate("__t.modes.amount") == 1, await pg.evaluate("__t.modes.amount"))
+        await pg.evaluate("__t.morning.sound.ctx"); c0 = await pg.evaluate("__t.chip.played"); await pg.wait_for_timeout(1800); c1 = await pg.evaluate("__t.chip.played"); check('sound: the remembered street plays its 8-bit figure', c1 > c0, (c0, c1))
+        await at(pg, 866, 10, 1000); check('street: no dusk before the ground is held', not await pg.evaluate("__t.street.dusk"))
         hx, hz = await pg.evaluate("(()=>{const p=__t.bloom.patches[0];return [p.x+Math.cos(1.1)*3.1,p.z+Math.sin(1.1)*3.1]})()"); l = await at(pg, hx, hz); check('quiet frame: hailstones wait', 'hail' not in l.lower(), l)
         await pg.evaluate("document.querySelector('#quiet-bar button').click()"); await pg.wait_for_timeout(400); check('quiet frame: ☰ brings every control back', await pg.evaluate("getComputedStyle(document.getElementById('hud')).display!=='none'"))
         await pg.evaluate("document.querySelector('#quiet-bar button').click()"); await pg.wait_for_timeout(300)
         await at(pg, -3, 21.9); await use(pg); await pg.evaluate("(()=>{__t.player.pos.x=1120;__t.player.pos.z=40.9;__t.player.vel.set(0,0,0)})()"); await pg.wait_for_function("__t.depths.arrived", timeout=300000); await pg.wait_for_timeout(600)
         check('look: the lower floor is 8-bit (remembered)', await pg.evaluate("__t.modes.amount") == 1, await pg.evaluate("__t.modes.amount"))
+        c0 = await pg.evaluate("__t.chip.played"); await pg.wait_for_timeout(1500); c1 = await pg.evaluate("__t.chip.played"); check('sound: the lower floor keeps its own music (no 8-bit figure over it)', c1 == c0, (c0, c1))
         check('lower floor: nothing tells you what to do', await pg.evaluate("document.getElementById('obj-text').textContent") == '')
         check('lower floor: sound layers are running', await pg.evaluate("!!__t.depths.sound"))
         await pg.evaluate("__t.depths.state.exits=3"); await pg.wait_for_timeout(400); check('ending: the payphone rings after the third exit', await pg.evaluate("__t.depths.ringing"))
@@ -107,4 +142,4 @@ async def main():
         print('lights on:', await pg.evaluate("__t.polish.lightsOn"), ' pixel ratio:', await pg.evaluate("__t.polish.ratio"))
         check('no script errors', not errs, errs[:4]); await b.close()
     print(f"\n{'ALL PASSED' if not fails else str(len(fails)) + ' FAILED: ' + ', '.join(fails)}"); sys.exit(1 if fails else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

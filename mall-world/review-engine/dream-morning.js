@@ -2,8 +2,11 @@
 // and an explosion, a vague phone alert, and the same room in its limbo version.
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
+import { furnishApartment } from '../../desk/mall-world/apartment.js?v=coffee2';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
+import { STEPS, SEATS } from '@mall/dream-living';
+import { buildBoba } from './dream-boba.js?v=smooth1';   // relative, so a stale import map cannot break the page
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -32,7 +35,7 @@ export const COPY = {
 const PARTS = [['tokyo', 'inverter'], ['airport', 'cable'], ['hotel', 'fuse']];   // not Toilet World: E already means Listen there
 
 const TASKS = [
-  { id: 'door', label: 'Walk the dog', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.' },
+  { id: 'door', label: 'Take Boba out', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.' },
   { id: 'kettle', label: 'Make pour-over', at: [CX - 1.5, -3.9], say: 'Bloom. Wait. Pour in slow circles. The whole place smells like coffee.', after: ['door'] },
   { id: 'pc', label: 'Email and projects', at: [CX + 4.6, 3.0], say: 'Eleven emails. Two that matter. The render finished overnight.', after: ['kettle'] },
   { id: 'speaker', label: 'Put on a playlist', at: [CX + 3.2, 3.0], say: 'Something soft to work to.', after: ['kettle'] },
@@ -49,12 +52,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const lit = (c, i = 1) => mat(c, { emissive: c, emissiveIntensity: i });
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
   let saved = null, step = 'contact', pulls0 = 0, spent0 = 0; const got = new Set();
-  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem('mw-opening'); const raw = localStorage.getItem('mw-opening'); if (raw) { const o = raw === 'limbo' ? {} : JSON.parse(raw); saved = 'limbo'; step = o.step ?? 'contact'; for (const g of o.got ?? []) got.add(g); pulls0 = o.pulls ?? 0; spent0 = o.spent ?? 0; } } catch {}
+  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem('mw-opening'); const raw = localStorage.getItem('mw-opening'); if (raw) { const o = raw === 'limbo' ? {} : JSON.parse(raw); saved = 'limbo'; step = o.step ?? 'contact'; for (const g of o.got ?? []) got.add(g); pulls0 = o.pulls ?? 0; spent0 = o.teeth ?? 0; } } catch {}
   // The site's observatory already records the measured resonance every two hours. Use today's reading when it is there;
   // the tuning of the world stays on the nominal 7.83.
   let fieldNow = FIELD_HZ, fieldLive = false;
   fetch('../observatory/data/planetary-ecg.json').then(r => r.ok ? r.json() : null).then(d => { const f = d?.samples?.at(-1)?.frequencies?.F1; if (f > 6 && f < 10) { fieldNow = f; fieldLive = true; } }).catch(() => {});
-  let gacha = null; const save = () => { try { localStorage.setItem('mw-opening', JSON.stringify({ step, got: [...got], pulls: gacha?.pulls ?? pulls0, spent: gacha?.spent ?? spent0 })); } catch {} };
+  let purse = null, deckLife = 1, gacha = null; const save = () => { try { localStorage.setItem('mw-opening', JSON.stringify({ step, got: [...got], pulls: gacha?.pulls ?? pulls0, teeth: gacha?.spent ?? spent0 })); } catch {} };
   let phase = saved === 'limbo' ? 'limbo' : 'day', eventT = -1, alertShown = false, alertOpen = false, wantUse = false, limboT = saved === 'limbo' ? 99 : 0;
   const done = new Set(), sig = { car: 82, deck: 96, cell: 4, wifi: 1, grid: 1, radio: 'FM 89.9' };
   if (phase === 'limbo') Object.assign(sig, { cell: 0, wifi: 0, grid: 0, radio: 'AM ··· 110 220 330' });   // returning players come back to the dead signals
@@ -66,21 +69,16 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   B(CX - 7.1, .45, CZ, .2, .9, 10.4, wallM, true); B(CX - 7.1, 2.75, CZ, .2, .5, 10.4, wallM); B(CX - 7.1, 1.7, -4.2, .2, 1.6, 2, wallM, true); B(CX - 7.1, 1.7, 4.2, .2, 1.6, 2, wallM, true);
   const windowM = lit('#ffe9c4', .9), pane = B(CX - 7.15, 1.7, CZ, .06, 1.6, 6.4, windowM, true);
   B(CX - 4, 1.05, 5.02, 1, 2.1, .08, mat('#8a6f63'));                                         // front door
-  B(CX + 5.2, .3, -3.4, 2.2, .5, 3, mat('#d9c7d6'), true); B(CX + 5.2, .62, -3.4, 2.1, .16, 2.9, white); B(CX + 5.2, .78, -4.5, 1.6, .2, .6, mat('#f3c9da'));   // bed
+  B(CX + 5.2, .14, -3.4, 2.2, .28, 3, mat('#1d1b20'), true); B(CX + 5.2, .37, -3.4, 2.1, .2, 2.9, white);   // bed: low, like KT's. Bedding, pillows and lamps are in dream-condo.js
   B(CX - 3.4, .45, -4.55, 6.6, .9, .9, white, true); B(CX - 3.4, .92, -4.55, 6.7, .05, 1, mat('#55505c'));                                                     // kitchen counter
   B(CX - 4, .96, -4.55, 1.1, .04, .8, mat('#17171c'));                                                                                                          // cooktop
   const pan = B(CX - 4, 1.0, -4.5, .5, .05, .5, mat('#4a3a3a'));
-  const kettle = add(new T.CylinderGeometry(.09, .11, .2, 14), mat('#1f1f24', { metalness: .6, roughness: .3 }), CX - 1.2, 1.05, -4.5);
-  add(new T.ConeGeometry(.08, .12, 14, 1, true), mat('#f4efe8', { side: T.DoubleSide }), CX - 1.75, 1.14, -4.5).rotation.x = Math.PI;                           // dripper
-  const mug = add(new T.CylinderGeometry(.05, .045, .1, 14), mat('#f3c9da'), CX - 1.75, 1.0, -4.5);
+  const apartment = furnishApartment({ scene, world, cx: CX });
+  const { mug } = apartment;
   // Desk along the south wall, set up the way the photos show it.
   B(CX + 4.25, .72, 4.35, 6, .06, 1.3, wood, true); for (const dx of [-2.8, 2.8]) B(CX + 4.25 + dx, .35, 4.35, .08, .7, 1.2, wood);
-  const screenOn = lit('#bcd6ff', .7), screenNews = lit('#ffd0b0', .7);
-  const monitor = B(CX + 4.6, 1.2, 4.75, 1.1, .62, .05, screenOn); B(CX + 4.6, .85, 4.75, .08, .2, .08, wood);
-  const second = B(CX + 6.1, 1.15, 4.7, .8, .5, .05, screenNews); second.rotation.y = -.35;
   B(CX + 6.9, .45, 4.3, .22, .9, .5, mat('#1b1b22'));                                                                                                          // tower
   B(CX + 3.2, .9, 4.7, .22, .3, .2, mat('#2a2a33'));                                                                                                           // speaker
-  B(CX + 4.6, .77, 4.15, .5, .03, .16, mat('#e9e3da'));                                                                                                        // keyboard
   for (const [dx, c] of [[0, '#f0b9cf'], [.22, '#cfe3b0'], [.42, '#f7d9a8']]) add(new T.DodecahedronGeometry(.08), mat(c), CX + 1.95 + dx, .84, 4.55);          // sculpts
   B(CX + 2.2, .765, 4.15, .3, .03, .22, mat('#d8c6ee')); B(CX + 2.55, .765, 4.2, .24, .03, .2, mat('#f3e2a8'));                                                // notebooks
   const drum = add(new T.CylinderGeometry(.09, .09, .26, 16), white, CX + 1.6, .86, 4.75); drum.rotation.z = Math.PI / 2;
@@ -108,14 +106,9 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const plate = new T.Group(); plate.visible = false; plate.position.set(CX + 4.05, .77, 4.05); scene.add(plate);
   add(new T.CylinderGeometry(.13, .12, .015, 20), mat('#f3b8cc'), 0, .008, 0, plate); add(new T.BoxGeometry(.12, .02, .1), toast, -.03, .025, .01, plate);
   for (let i = 0; i < 5; i++) add(new T.ConeGeometry(.018, .035, 8), mat('#d9263b'), .05 + (i % 2) * .035, .03, -.05 + i * .022, plate).rotation.z = Math.PI;
-  // The dog: a Samoyed, so mostly white fluff.
-  const dog = new T.Group(); scene.add(dog); const fur = mat('#fbfaf6', { roughness: 1 });
-  add(new T.SphereGeometry(.26, 14, 10), fur, 0, .36, 0, dog).scale.set(1, .85, 1.5); add(new T.SphereGeometry(.17, 14, 10), fur, 0, .6, -.36, dog);
-  add(new T.SphereGeometry(.07, 8, 6), fur, 0, .56, -.5, dog); add(new T.SphereGeometry(.022, 6, 6), mat('#111'), 0, .57, -.565, dog);
-  for (const s of [-1, 1]) { add(new T.ConeGeometry(.045, .1, 6), fur, s * .09, .76, -.34, dog); add(new T.SphereGeometry(.016, 6, 6), mat('#111'), s * .06, .64, -.5, dog); }
-  for (const [x, z] of [[-.12, -.22], [.12, -.22], [-.12, .24], [.12, .24]]) add(new T.CylinderGeometry(.045, .045, .24, 8), fur, x, .12, z, dog);
-  add(new T.SphereGeometry(.12, 10, 8), fur, 0, .56, .36, dog);
-  dog.position.set(CX - 3, 0, 3.4); dog.rotation.y = Math.PI * .8;
+  // The dog: Boba, a Samoyed. Built and posed in dream-boba.js; what he pays attention to is decided below (bobaTick).
+  const dog = new T.Group(); scene.add(dog); const boba = buildBoba(dog, mat); dog.userData.boba = boba;
+  dog.position.set(CX - 2.75, 0, 4.15); dog.rotation.y = Math.PI;
   B(CX + 1.2, .06, 2.2, 1, .12, .8, mat('#d8c6ee'));                                                                                                          // dog bed
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1;
 
@@ -129,10 +122,13 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   #said.denpa{font:13px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em}#said.denpa span{background:#1b2be0;color:#fff;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:1px 0 #ff2d6f,-1px 0 #36e0ff}
   #sig b{font-weight:600}#sig .off{color:#7d7f73}#sig .warn{color:#ff9d6b}#sig ul{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px dashed #5d6b1c}#sig li.done{opacity:.45;text-decoration:line-through}
   #said{position:fixed;z-index:4;left:50%;bottom:max(118px,calc(env(safe-area-inset-bottom) + 96px));transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:15px/1.5 Georgia,serif;color:#fff6ee;text-shadow:0 1px 6px #000c;pointer-events:none;transition:opacity .6s}
+  #said span{background:#17121fa6;padding:2px 8px;border-radius:7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  @media (pointer:coarse) and (orientation:portrait){#said{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 172px)}}/* above the Jump button */
   #use{position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui}
   #alert{position:fixed;z-index:8;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,380px);background:#2b2b2fee;color:#fff;border-radius:18px;padding:14px 16px;font:14px/1.45 system-ui;box-shadow:0 12px 40px #000a;border:0;text-align:left}
   #alert b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}#alert small{display:block;margin-top:8px;opacity:.6}
-  #flash{position:fixed;inset:0;z-index:7;background:#fff3e0;opacity:0;pointer-events:none}`;
+  #flash{position:fixed;inset:0;z-index:7;background:#fff3e0;opacity:0;pointer-events:none}
+  #use.waiting{opacity:.6;font-style:italic;border-style:dashed}`;
   document.head.append(css);
   const el = (tag, id) => { const e = document.createElement(tag); e.id = id; document.body.append(e); return e; };
   const strip = el('div', 'sig'), said = el('div', 'said'), use = el('button', 'use'), alertEl = el('button', 'alert'), flash = el('div', 'flash');
@@ -206,31 +202,77 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   $s('#s1-close').onclick = seanceClose; dlg.addEventListener('cancel', e => { e.preventDefault(); seanceClose(); });
 
   // ---- Sound: everything is synthesised, nothing is downloaded ----
-  let ac = null, master = null, music = 0, hiss = null;
+  let ac = null, master = null, music = 0, hiss = null, hissGate = null, playlistRequested = false; const voices = new Map();
   const audio = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); master = ac.createGain(); master.connect(ac.destination); } } ac?.resume(); return ac; };
   const noise = (secs = 2) => { const b = ac.createBuffer(1, ac.sampleRate * secs, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s; };
-  const tone = (hz, t0, dur, vol = .05, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .05); };
+  const tone = (hz, t0, dur, vol = .05, type = 'triangle', owner = null) => { if (!hz || vol <= 0) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .05); if (owner) { const set = voices.get(owner) ?? new Set(); voices.set(owner, set); const v = { o, g }; set.add(v); o.onended = () => { set.delete(v); o.disconnect(); g.disconnect(); }; } };
+  const stopMusic = owner => { for (const v of voices.get(owner) ?? []) { v.g.disconnect(); try { v.o.stop(); } catch {} } voices.get(owner)?.clear(); };
   // Everything that comes through the field carries the 7.83 Hz pulse as a tremor.
   const breathe = (gainNode, depth) => { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = fieldNow; d.gain.value = depth; l.connect(d).connect(gainNode.gain); l.start(); return l; };
-  function playlist(on) {
-    clearInterval(music); music = 0; if (!on || !audio()) return;
+  function playlist(on) { playlistRequested = on; if (!on) setPlaylistActive(false); }
+  function setPlaylistActive(on) {
+    if (!!music === on) return; clearInterval(music); music = 0; stopMusic("playlist"); if (!on || !audio()) return;
     const chords = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 392]]; let step = 0;
-    music = setInterval(() => { const c = chords[(step >> 3) % 4]; tone(c[step % 4] * (step % 8 > 3 ? 2 : 1), ac.currentTime, 1.4, .035); if (step % 8 === 0) tone(c[0] / 2, ac.currentTime, 3.6, .05, 'sine'); step++; }, 420);
+    music = setInterval(() => { const c = chords[(step >> 3) % 4]; tone(c[step % 4] * (step % 8 > 3 ? 2 : 1), ac.currentTime, 1.4, .035, "triangle", "playlist"); if (step % 8 === 0) tone(c[0] / 2, ac.currentTime, 3.6, .05, 'sine', 'playlist'); step++; }, 420);
   }
   function rumble(secs, vol, cutoff) { if (!audio()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.linearRampToValueAtTime(0, t + secs); s.connect(f).connect(g).connect(master); s.start(); s.stop(t + secs + .1); }
   function alertTone() { if (!audio()) return; for (let i = 0; i < 4; i++) { tone(620, ac.currentTime + i * .5, .38, .05, 'square'); tone(930, ac.currentTime + i * .5, .38, .04, 'square'); } }
-  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hiss.connect(f).connect(g).connect(master); hiss.start(); }
+  function staticOn() { if (!audio() || hiss) return; hiss = noise(); const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = .012; breathe(g, .009); hissGate=ac.createGain();hiss.connect(f).connect(g).connect(hissGate).connect(master); hiss.start(); }
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
-  const goOut = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
-  const goIn = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
+  const outside = () => { player.stand?.(); player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
+  const inside = () => { player.stand?.(); player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
+  // Boba's attention (Astra, 3 Dec 2026): wait by the door before the leash; stop at the same hedge every morning; look back
+  // if KT falls behind; settle under the desk while she works; raise his ears before the earthquake alert.
+  let hedgeT = 0, hedgeDone = false, waiting = false; const bv = { x: 0, z: 0 };   // bv: Boba's velocity, so he speeds up and slows down instead of starting and stopping dead
+  const HEDGE = [CX + 7, 5.7], DOOR_SPOT = [CX - 2.75, 4.15], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
+  function bobaTick(dt, time) {
+    const t = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0, speed: 0 }, P = player.pos;
+    const turnTo = yaw => { const d = Math.atan2(Math.sin(yaw - dog.rotation.y), Math.cos(yaw - dog.rotation.y)); dog.rotation.y += d * Math.min(1, dt * 7); };
+    const yawTo = (x, z) => Math.atan2(-(x - dog.position.x), -(z - dog.position.z));
+    const headTo = (x, z) => { const r = yawTo(x, z) - dog.rotation.y; return clamp(Math.atan2(Math.sin(r), Math.cos(r)), -.9, .9); };
+    // KT, 4 Dec: "His walking is very choppy". He used to jump to full speed, stop dead a step from the target, then go again
+    // as soon as she moved: stop-start every few frames. Now he has a velocity that eases toward where he wants to be,
+    // slows down as he arrives, and turns toward where he is actually going. The gait is driven by that speed (dream-boba.js).
+    const moveTo = (x, z, speed = 3.4) => { const dx = x - dog.position.x, dz = z - dog.position.z, d = Math.hypot(dx, dz);
+      if (d > 8) { dog.position.x = x; dog.position.z = z; bv.x = bv.z = 0; return 0; }
+      const want = d < .15 ? 0 : Math.min(speed, (d - .1) * 2.4), k = 1 - Math.exp(-5 * dt);
+      bv.x += ((d > 1e-4 ? dx / d : 0) * want - bv.x) * k; bv.z += ((d > 1e-4 ? dz / d : 0) * want - bv.z) * k;
+      const sp = Math.hypot(bv.x, bv.z); t.speed = sp;
+      if (d < .15 && sp < .12) { bv.x = bv.z = 0; t.speed = 0; return 0; }
+      dog.position.x += bv.x * dt; dog.position.z += bv.z * dt; if (sp > .08) turnTo(Math.atan2(-bv.x, -bv.z));
+      return Math.max(.05, Math.min(1, sp / 1.2)); };
+    if (walk > 0) {
+      const lobbyNow = P.x > 1000; dog.position.y = lobbyNow ? 0 : .16;
+      if (walk === 1 && !lobbyNow && !hedgeDone && dog.position.x > HEDGE[0] - .4 && Math.abs(P.x - dog.position.x) < 6) {   // the same hedge, every morning
+        hedgeT += dt; t.walk = moveTo(HEDGE[0], HEDGE[1], 2) * .6; if (hedgeT > .4) { turnTo(Math.PI); t.sniff = 1; t.wag = .7; } if (hedgeT > 3.2) hedgeDone = true;
+      } else if (walk === 1 && !lobbyNow) {                                                              // out: he leads, a step ahead
+        waiting = dog.position.x - P.x > (waiting ? 2 : 3.2);                                            // two thresholds, so he does not flicker between waiting and going
+        if (waiting) { t.walk = moveTo(dog.position.x, dog.position.z) * .5; turnTo(yawTo(P.x, P.z)); t.wag = .9; t.ears = .6; }   // she has fallen behind: he eases to a stop and looks back
+        else t.walk = moveTo(P.x + 1.4, P.z + .3, 3.8);
+      } else t.walk = moveTo(P.x - 1.1, P.z + .5, 4.2);                                                 // home, and in the lobby: just behind her
+      t.wag = Math.max(t.wag, .6);
+    } else if (phase === 'event' || phase === 'limbo') {
+      t.ears = phase === 'event' && eventT < .15 ? 0 : 1; t.look = headTo(CX - 4, 5.3); t.wag = .05;   // he hears it before anyone does
+    } else if (player.seat?.desk) {                                                                       // she works; he settles under the desk
+      t.walk = moveTo(UNDER_DESK[0], UNDER_DESK[1], 2.2); if (!t.walk) { t.lie = 1; t.look = headTo(P.x, P.z) * .5; } dog.position.y = 0;
+    } else if (phase === 'day' && !done.has('door')) {                                                    // before the leash: waiting by the door
+      t.walk = moveTo(DOOR_SPOT[0], DOOR_SPOT[1], 2.6); dog.position.y = 0;
+      if (!t.walk) { turnTo(Math.PI); t.sit = 1; const near = Math.hypot(P.x - dog.position.x, P.z - dog.position.z) < 3.2; t.look = near ? headTo(P.x, P.z) : 0; t.wag = near ? 1 : .4; t.ears = near ? .7 : .3; }
+    } else {                                                                                              // after the walk: his bed
+      t.walk = moveTo(BED[0], BED[1], 2.4); if (!t.walk) { t.lie = 1; dog.position.y = .08; } else dog.position.y = 0;
+    }
+    boba.set(t).update(dt, time);
+  }
+  let lobby = null;   // dream-lobby.js (3 Dec 2026): between the flat and the street there is a lobby and a lift, as in KT's building
+  const goOut = () => lobby ? lobby.down() : outside(), goIn = () => lobby ? lobby.up() : inside();
   function finish(task) {
     done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
-    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .8; }
-    if (task.id === 'kettle') { mug.position.set(CX + 3.05, .82, 4.05); }
+    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; }
+    // The coffee interaction now owns the mug's world position.
     if (task.id === 'speaker') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
     if (task.id === 'stove') food.visible = true;
     if (task.id === 'eat') { plate.visible = true; food.visible = false; eventT = 0; phase = 'event'; }
@@ -241,17 +283,21 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   }
   const open = t => !done.has(t.id) && (t.after ?? []).every(a => done.has(a));
   const hooks = [];   // other modules add things to do here: ctx => ({ label, run }) or null
+  const DESK_TASKS = new Set(['pc', 'speaker', 'news', 'sculpts', 'eat']), DESK_SEAT = SEATS.find(s => s.desk), stepAt = {}; let stepWait = 0;
+  let deskOpen = null;
   let shownStrip = '';
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
-    update(dt, time, amount, active, quiet) {
+    set purse(p) { purse = p; }, set deckLife(k) { deckLife = k; }, outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
+    get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { stopMusic, musicTone: (owner, hz, t, dur, vol, type) => { if (audio()) tone(hz,t,dur,vol,type,owner); }, tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, get tasks() { return TASKS.map(t=>({id:t.id,label:t.label,done:done.has(t.id),ready:open(t)})); }, gacha, parts,
+    update(dt, time, amount, active, quiet, refuge=false) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
       if (active && isDriving()) sig.car = Math.max(0, sig.car - dt / 15);
-      if (active && phase === 'limbo') sig.deck = Math.max(0, sig.deck - dt / 120);
-      if (active && step === 'powered') sig.car = Math.max(0, sig.car - dt / 40);          // the place now drinks from the car
+      if (hissGate) hissGate.gain.setTargetAtTime(refuge?0:1,ac.currentTime,.1);
+      if (active && !refuge && phase === 'limbo') sig.deck = Math.max(0, sig.deck - dt / (120 * deckLife));
+      if (active && !refuge && step === 'powered') sig.car = Math.max(0, sig.car - dt / 40);          // the place now drinks from the car
       if (phase === 'limbo' && step === 'powered') sig.grid = 2;
 
       // ---- The event ----
@@ -259,7 +305,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'event') {
         if (active) eventT += dt; const t = eventT;
         needle.rotation.y = t < 1.5 ? Math.sin(t * 60) * .25 * t : Math.sin(t * 43) * .6;
-        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.scale.y = 1; dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
+        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
         if (t > 1.5 && t - dt <= 1.5) rumble(6.5, .9, 70);
         if (t > 1.5 && t < 8) shake = quiet ? 0 : Math.sin(clamp((t - 1.5) / 6.5, 0, 1) * Math.PI) * .07;
         if (t > 5 && t - dt <= 5) {                                                         // the explosion, somewhere outside the window
@@ -269,7 +315,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         }
         if (t > 7 && t - dt <= 7) sig.wifi = 0;
         if (t > 8 && sig.cell > 0) sig.cell = Math.max(0, 4 - Math.floor((t - 8) / .9));
-        if (t > 9 && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · tap to dismiss</small>'; alertEl.hidden = false; }
+        if (t > 9 && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · ' + (mobile ? 'tap' : 'press E') + ' to dismiss</small>'; alertEl.hidden = false; }
         if (t > 13 && !alertOpen) {
           phase = 'limbo'; save();
           // Insanity is Astra's: announce the transition and let dream-loop decide what to do with it (it asked for a one-time rise to 12).
@@ -285,7 +331,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         for (const l of ceil) l.intensity = fed ? 4.5 : 8 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
         if (hemi) hemi.intensity = hemiBase * (phase === 'day' ? 1 : phase === 'event' ? (eventT > 5 ? .45 : 1) : .45 - .25 * dark);
         const lightsOut = phase !== 'day' && (phase === 'limbo' || eventT > 5);
-        screenOn.emissiveIntensity = screenNews.emissiveIntensity = lightsOut ? 0 : .7; if (lightsOut) { screenOn.color.set('#0c0c10'); screenNews.color.set('#0c0c10'); }
+        apartment.setPower(!lightsOut);
         windowM.emissive.set(lightsOut ? '#c2542a' : '#ffe9c4'); windowM.color.set(lightsOut ? '#3a2a2a' : '#ffe9c4');
         windowM.emissiveIntensity = lightsOut ? .35 + (quiet ? 0 : .2 * Math.sin(time * 7) * Math.sin(time * 2.3)) : .9;
         fire.intensity = lightsOut ? 6 + (quiet ? 0 : 3 * Math.sin(time * 9)) : 0;
@@ -297,27 +343,42 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
       // ---- Interactions ----
       const dist = (x, z) => Math.hypot(player.pos.x - x, player.pos.z - z);
-      const near = home && phase === 'day' ? TASKS.filter(open).map(t => [dist(t.at[0], t.at[1]), t]).filter(a => a[0] < 1.7).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
-      let act = near ? { label: near.label, run: () => finish(near) } : null;
+      // Sitting in the desk chair puts the whole desk within reach; sitting anywhere else, nothing is.
+      const seated = player.seat, inReach = t => seated ? !!seated.desk && DESK_TASKS.has(t.id) : !DESK_TASKS.has(t.id) && dist(t.at[0], t.at[1]) < 1.7;
+      const near = home && phase === 'day' ? TASKS.filter(open).filter(inReach).map(t => [dist(t.at[0], t.at[1]), t]).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
+      // A chore with steps is done one small action at a time; some need a moment before the next.
+      let act = null; stepWait = Math.max(0, stepWait - (active ? dt : 0));
+      if (near) {
+        const steps = STEPS[near.id], i = stepAt[near.id] ?? 0, st = steps?.[i];
+        if (!st) act = { label: near.label, run: () => { if (deskOpen && ["pc","news","sculpts"].includes(near.id)) deskOpen(near.id); else finish(near); } };
+        else if (stepWait > 0) act = { label: steps[i - 1]?.waiting ?? '…', wait: true, run() {} };
+        else act = { label: st.label, run: () => {
+          audio(); dispatchEvent(new CustomEvent('mallworld:step', { detail: { id: near.id, step: i, fx: st.fx } }));
+          if (i === steps.length - 1) { delete stepAt[near.id]; finish(near); } else { stepAt[near.id] = i + 1; stepWait = st.wait ?? 0; if (st.say) say(st.say, Math.max(3, (st.wait ?? 0) + 1.5)); }
+        } };
+      }
+      // Desk work is done sitting down: standing at the desk with something to do there, the offer is the chair.
+      else if (home && phase === 'day' && !seated && TASKS.some(t => open(t) && DESK_TASKS.has(t.id) && dist(t.at[0], t.at[1]) < 1.7)) act = { label: DESK_SEAT.label, run: () => player.sit(DESK_SEAT) };
+      bobaTick(dt, time);
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
-        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Walk the dog', run: () => { walk = 1; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
-        if (walk === 1 && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
-        if (walk > 0) {                                                                    // he trots a little behind you
-          const tx = player.pos.x - 1.1, tz = player.pos.z + .5, dx = tx - dog.position.x, dz = tz - dog.position.z, d = Math.hypot(dx, dz);
-          if (d > 6) dog.position.set(tx, 0, tz); else if (d > .25) { const v = Math.min(d, 4.2 * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; dog.rotation.y = Math.atan2(-dx, -dz); }
-          dog.position.y = .16; dog.scale.y = 1;
-          if (atOut) act = walk === 2 ? { label: 'Go back in', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
+        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; hedgeDone = false; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
+        // The lobby is a separate scene at a higher world x than the sidewalk.
+        if (walk === 1 && !lobby?.inside && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
+        if (walk > 0) {
+          if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
         } else if (phase !== 'day' || done.has('door')) {
-          if (atIn && !act) act = { label: 'Go outside', run: goOut }; else if (!home && atOut) act = { label: 'Go in', run: goIn };
+          if (atIn && !act) act = { label: 'Out to the street', run: goOut }; else if (!home && atOut) act = { label: 'Into the lobby', run: goIn };
         }
       }
       if (phase === 'limbo' && !alertOpen) {
         if (home && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
         for (const p of parts) {
-          const needs = step === 'parts' && !got.has(p.name), on = step !== 'contact'; p.machine.setLit(on);   // once you know about them, the machines never stop taking your dollar
-          if (on && dist(p.x, p.z) < 2.2 && !gacha.busy) act = { label: 'Turn the handle · $1', run: () => {
-            const r = gacha.pull(p.machine, quiet, needs); if (!r) return;
+          const needs = step === 'parts' && !got.has(p.name), on = step !== 'contact'; p.machine.setLit(on);   // the part you need is free; after that a turn costs one found tooth (KT, 18 Dec)
+          const price = needs || !purse ? 0 : 1, broke = price > (purse?.held ?? 0);
+          if (on && dist(p.x, p.z) < 2.2 && !gacha.busy) act = { label: broke ? 'Capsule · needs 1 tooth' : price ? 'Turn the handle · 1 tooth' : 'Turn the handle', run: () => {
+            if (broke) { say('It takes teeth now. People keep losing them somewhere in this mall.', 5); return; }   // [ph]
+            const r = gacha.pull(p.machine, quiet, needs, null, price); if (!r) return; if (price) purse.pay(price);
             if (audio()) { const t = ac.currentTime; tone(180, t, .07, .04, 'square'); tone(140, t + .16, .07, .04, 'square'); tone(90, t + .4, .25, .05, 'sine');
               for (let i = 0; i < 14; i++) tone(520 + i * 22, t + .1 + (1 - Math.pow(1 - i / 14, 2)) * (r.lockMs / 1000), .05, .018, 'triangle');   // the wheel ticking down
               if (r.lockMs) { const rare = { uncommon: 1, rare: 2, epic: 3, mythic: 4 }[r.tier] ?? 0; for (let i = 0; i <= rare; i++) tone(330 * (1 + i * .5), t + r.lockMs / 1000 + i * .09, .9, .05, 'sine'); }
@@ -329,9 +390,23 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         const carAt = street ? street.carSpot : [CX - 4, 4.3];
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
-      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (a && !act) act = a; }
+      let spare = null;                                                                  // a hook marked `low` (sitting down) only gets the button when nothing else wants it
+      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act || (a.chapterGate && act.optionalPickup)) act = a; }
+      act ??= spare;
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
-      use.hidden = !(active && act); if (act) use.textContent = (mobile ? '' : 'E · ') + act.label;
+      use.hidden = !(active && act);
+      if (act) {
+        const key = !mobile && !act.wait;
+        // A single keycap, with the actual action as accessible button text.
+        if (use.dataset.action !== act.label || use.dataset.key !== String(key)) {
+          use.dataset.action = act.label; use.dataset.key = String(key);
+          use.replaceChildren();
+          if (key) { const cap = document.createElement('kbd'); cap.textContent = 'E'; cap.setAttribute('aria-hidden', 'true'); use.append(cap, ' '); }
+          use.append(document.createTextNode(act.label));
+          use.setAttribute('aria-label', act.label + (key ? ' (E)' : ''));
+        }
+      }
+      use.classList.toggle('waiting', !!act?.wait);
       if (performance.now() > saidUntil) said.style.opacity = 0;
       gacha.update(dt, quiet); said.classList.toggle('denpa', phase !== 'day'); strip.classList.toggle('live', phase === 'limbo'); strip.classList.toggle('still', !!quiet);
 
@@ -341,7 +416,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'day' && home) html += '<ul>' + TASKS.map(t => `<li class="${done.has(t.id) ? 'done' : open(t) ? '' : 'off'}">${done.has(t.id) ? '■' : '□'} ${t.label}</li>`).join('') + '</ul>';
       if (phase === 'limbo') {
         const lines = step === 'contact' ? ['▶ ' + COPY.objective, 'The radio on your desk is not just static.']
-          : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz'), 'capsule machines · pulls ' + gacha.pulls + ' · −$' + gacha.spent]
+          : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz'), 'capsule machines · pulls ' + gacha.pulls]
           : step === 'wire' ? ['▶ WIRE THE CAR TO YOUR PLACE', 'Your car is at the kerb outside your door.']
           : ['■ YOUR PLACE HAS POWER', 'Under 2 kW, from the car. The block is next.'];
         html += '<ul>' + lines.map((l, i) => `<li class="${i && l[0] !== '□' && l[0] !== '■' ? 'off' : l[0] === '■' && i ? 'done' : ''}">${l}</li>`).join('') + '</ul>';

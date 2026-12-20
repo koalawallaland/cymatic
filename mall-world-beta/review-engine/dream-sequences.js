@@ -1,15 +1,18 @@
 // dream-sequences.js — authored 8-bit sequences. A sequence is a small script: a trigger, a title card, some lines in the
 // visual-novel box, and an exit. While one plays the picture is forced to 8-bit and KT stands still; any key or tap on the
 // card skips it. Each plays once (stored under mw-seq) and can be replayed from the Book later. Wording is [ph] for Astra.
-// The villains are invented composites, never real people: the Feed (attention as a drug), the Grid Barons, the Watchers.
+// The villains are invented composites, never real people: the Feed (attention as a drug), the Grid Barons, the W4TCHERS
+// (the surveillance state: drones, CCTV, cameras). Not to be confused with the Irin, the Wakeful: the ancient wheel of
+// eyes and the shadow, who are on the player's side, though the game keeps that unclear until later (KT, 5 Dec 2026;
+// see the project doc "after-closing-watchers").
 export const SEQUENCES = {
   collapse: {   // limbo arrives: the stream dies and the Listeners start
     title: 'THE FEED GOES QUIET', sub: 'CHANNEL_01 · 0 VIEWERS',
-    lines: [['KT', ['The numbers stopped.', 'For the first time in years nobody is watching me.']], ['░░░', ['you can still hear us', 'we are not your followers']]],
+    lines: [['KT', ["Everybody's gone.", 'Why is the little red light still on?']], ['▦▦▦', ['we were here before you went live']]],   // Astra, 3 Dec 2026
   },
   firstlisten: {   // the first note on the pocket instrument
     title: 'LISTEN', sub: '7.83 HZ · THE INSTRUMENT IS NOT THE SOURCE',
-    lines: [['░░░', ['count the intervals between the disturbances', 'every time you listen, the picture gives a little']]],
+    lines: [['▦▦▦', ['again', 'listen to what happens between the notes']]],   // Astra, 3 Dec 2026
   },
   keep: {   // the elevator goes down (words by Astra, 2 Dec 2026)
     title: 'THE THINGS WE KEEP', sub: '',
@@ -17,7 +20,7 @@ export const SEQUENCES = {
   },
   door019: {   // the tooth opens the door that is not on the atlas
     title: 'DOOR 019', sub: 'THE DOORS WERE ONLY EVER LISTENING',
-    lines: [['h.', ['teeth do not grant access', 'each one carries a signature. the doors were only ever listening for one']], ['KT', ['Then somebody built the locks to listen for us.']]],
+    lines: [['h.', ['every tooth remembers a voice']], ['KT', ['Whose voice did I just use?']]],   // Astra, 3 Dec 2026
   },
 };
 

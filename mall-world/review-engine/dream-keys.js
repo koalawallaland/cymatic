@@ -1,6 +1,7 @@
 // dream-keys.js — instruments as keys. A pocket instrument whose six pads are whole multiples of the 7.83 Hz
 // fundamental (the same family as 110 / 220 / 330), and tone locks: things in the world that open when the right
 // notes are played near them, in order. K opens the instrument; 1–6 play the pads while it is open.
+import { keyLabel } from './key-label.js?v=1';
 export const PADS = [[14, 110], [21, 164], [28, 219], [35, 274], [42, 329], [56, 438]].map(([n]) => ({ n, hz: Math.round(7.83 * n * 100) / 100 }));
 
 export function mountKeys({ morning, player, mobile }) {
@@ -10,9 +11,9 @@ export function mountKeys({ morning, player, mobile }) {
   #keys button b{font-size:15px}#keys button.on{background:linear-gradient(160deg,#fff,#fff3a8 40%,var(--k,#ffc2e0));transform:scale(1.12);filter:drop-shadow(0 0 8px #fff)}#keys small{position:absolute;left:10px;top:-18px;font:10px ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 3px #000}
   @media (pointer:coarse){body.keys-open #pd-dock{display:none}#keys{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 300px);gap:4px;padding:6px}#keys button{width:42px;height:52px}}`;
   document.head.append(css);
-  const btn = document.createElement('button'); btn.id = 'keys-btn'; btn.textContent = '♪ · K'; btn.setAttribute('aria-label', 'Pocket instrument'); btn.setAttribute('aria-expanded', 'false');
+  const btn = document.createElement('button'); btn.id = 'keys-btn'; btn.textContent = keyLabel('♪ · K'); btn.setAttribute('aria-label', 'Pocket instrument'); btn.setAttribute('aria-expanded', 'false');
   (document.getElementById('view-mode') ?? document.getElementById('characters'))?.after(btn);
-  if (mobile) { btn.textContent = '♪'; btn.style.cssText = 'position:fixed;right:12px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 140px);z-index:4;min-width:44px;min-height:40px'; }   // beside the thumb, off the top bar
+  if (mobile) { btn.textContent = '♪'; btn.style.cssText = 'position:fixed;right:92px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 126px);z-index:4;min-width:44px;min-height:40px'; }   // beside the thumb, off the top bar
   const panel = document.createElement('div'); panel.id = 'keys'; panel.hidden = true; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Pocket instrument: six notes, each a multiple of 7.83 hertz');
   const hint = document.createElement('small'); panel.append(hint); document.body.append(panel);
   const played = [], locks = [];
@@ -24,10 +25,11 @@ export function mountKeys({ morning, player, mobile }) {
       const want = lock.seq, got = played.slice(-want.length); if (got.length === want.length && got.every((n, k) => n === want[k])) { played.length = 0; lock.onOpen(); for (const [k, n] of want.entries()) morning.sound.tone(7.83 * n * 2, morning.sound.now + .5 + k * .12, 1.4, .04, 'sine'); } } };
   PADS.forEach((pad, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<b>${i + 1}</b>${Math.round(pad.hz)}`; b.style.setProperty('--k', ['#ffc2e0', '#ffd9a8', '#fff3a8', '#c8f2d8', '#b9e6ff', '#d9c8ff'][i]); b.setAttribute('aria-label', `Note ${i + 1}, ${Math.round(pad.hz)} hertz, ${pad.n} times the fundamental`); b.addEventListener('pointerdown', e => { e.preventDefault(); play(i); }); panel.append(b); });
   const toggle = () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); document.body.classList.toggle('keys-open', !panel.hidden); };
-  btn.onclick = toggle;
+  btn.onclick = () => { reopen = false; toggle(); };
   addEventListener('keydown', e => { if (e.repeat || document.querySelector('dialog[open]') || e.target.matches?.('input,textarea,select')) return;
     if (e.code === 'KeyK') toggle(); else if (!panel.hidden && /^Digit[1-6]$/.test(e.code)) play(+e.code.slice(5) - 1); });
-  const hide = () => { if (!panel.hidden) toggle(); }; addEventListener('mallworld:hush', hide);   // put the instrument away for title cards and when you leave a patch
+  const hide = () => { if (!panel.hidden) toggle(); }; let reopen = false;   // a title card puts the instrument away and gives it back after (playtest 6 Dec: LISTEN closed it mid-tuning)
+  addEventListener('mallworld:hush', e => { reopen = !!e.detail?.seq && !panel.hidden; hide(); }); addEventListener('mallworld:seq-end', () => { if (reopen && panel.hidden) toggle(); reopen = false; });   // put the instrument away for title cards and when you leave a patch
   return { hide,
     play, get open() { return !panel.hidden; }, show() { if (panel.hidden) toggle(); },
     addLock(lock) { locks.push(lock); return lock; },            // { at:[x,z], seq:[multiples], open:()=>bool, onOpen:()=>void, range?, hint? }

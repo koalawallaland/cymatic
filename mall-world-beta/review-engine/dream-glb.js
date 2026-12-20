@@ -14,7 +14,7 @@ async function cloneModel(source) {
   const {clone} = await import('three/addons/utils/SkeletonUtils.js');
   return clone(source);
 }
-const readManifest = () => manifest ??= fetch('./models/manifest.json?v=kt-walk1').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const readManifest = () => manifest ??= fetch('./models/manifest.json?v=kt-shared1').then(r => r.ok ? r.json() : {}).catch(() => ({}));
 
 // fit: 'height' matches the built-in's height (characters); 'length' matches its longest ground dimension (vehicles).
 export async function modelSlot(root, slot, { fit = 'height', yaw = 0 } = {}) {

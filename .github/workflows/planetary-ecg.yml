@@ -5,7 +5,7 @@ on:
       - 'observatory/collect_planetary_ecg.py'
       - '.github/workflows/planetary-ecg.yml'
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

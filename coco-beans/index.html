@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Coco Beans: plush cats to play with in 3D, mix a beat with, and place in your room with AR."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Coco Beans"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/coco-beans/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coco Beans</title>
+<meta name="claude:search" content="Coco Beans is a playful 3D world of plush cat collectibles. Visitors spin around a pastel meadow where the cats wander, tap them to make them hop and squeak, mix a beat by tapping cats on and off, and place a cat in their room with AR. Candy-pink and lilac toybox look, like a virtual pet garden.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fde7f1,#2a1636);--card:light-dark(#fff,#3b2150);--ink:light-dark(#3a1f4d,#fbeaff);--pink:#ff5fa8;--mint:#58d6b8;--lilac:light-dark(#c9b6ff,#7d5bd6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px clamp(14px,3vw,28px)}
+h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.05;color:var(--pink);font-weight:700}
+nav{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:99px}
+nav button{min-height:44px;padding:0 18px;border-radius:99px;background:none;font-weight:600}
+nav button[aria-selected=true]{background:var(--pink);color:#fff}
+.view{display:none}.view.on{display:block}
+</style>
+<header><h1>Coco Beans</h1>
+<nav role="tablist"><button role="tab" data-v="world" aria-selected="true">Bean World</button><button role="tab" data-v="beat" aria-selected="false">Beat Hub</button><button role="tab" data-v="ar" aria-selected="false">AR Room</button></nav></header>
+
+<style>
+#world{position:relative}
+#stage{display:block;width:100%;height:min(74vh,700px);touch-action:none;background:linear-gradient(#ffd6ec,#d9ccff)}
+.hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
+.hud>*{pointer-events:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0002}
+.big{min-height:48px;padding:0 20px;border-radius:99px;background:var(--pink);color:#fff;font-weight:700;box-shadow:0 4px 14px #ff5fa866}
+.big.alt{background:var(--mint);color:#173a33;box-shadow:0 4px 14px #58d6b866}
+.big:disabled{opacity:.45;box-shadow:none}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#3a1f4d;padding:5px 13px;border-radius:16px;font-weight:600;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;box-shadow:0 3px 10px #0002}
+.bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+#card{position:absolute;left:12px;top:12px;background:var(--card);border-radius:18px;padding:10px 14px;width:190px;box-shadow:0 4px 14px #0002;font-size:14px}
+#card b{display:block;font-size:17px;margin-bottom:4px}
+.bar{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:8px;margin-top:3px}
+.bar i{height:9px;border-radius:9px;background:light-dark(#f1e6f7,#4c2f63);overflow:hidden}
+.bar em{display:block;height:100%;width:50%;border-radius:9px;background:var(--pink);transition:width .3s}
+.bar:nth-of-type(2) em{background:#ffb14a}.bar:nth-of-type(3) em{background:#a98bff}.bar:nth-of-type(4) em{background:#38bdf8}
+#tidy{margin-top:6px;font-size:13px;opacity:.8}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:600;pointer-events:none}
+#stage.night{background:linear-gradient(#171038,#3b2a72)}
+#side{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(230px,52vw)}
+#stars{min-height:44px;text-align:right;line-height:1.25;border-radius:18px}
+#stars small{display:block;font-weight:500;font-size:13px;opacity:.8}
+.list{background:var(--card);border-radius:18px;padding:10px 14px;box-shadow:0 4px 14px #0002;font-size:14px;width:100%}
+.list b{display:block;font-size:16px;margin-bottom:2px}
+.list ul{list-style:none;margin:0;padding:0}.list li{display:flex;gap:8px;align-items:baseline;padding:2px 0}.list li.done{opacity:.6;text-decoration:line-through}
+.list li span{margin-left:auto;font-weight:600;white-space:nowrap}
+#toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);background:var(--card);color:var(--ink);border:4px solid var(--pink);border-radius:26px;padding:14px 24px;font-size:22px;font-weight:700;text-align:center;box-shadow:0 8px 30px #0004;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:86%}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast small{display:block;font-size:15px;font-weight:600;opacity:.8}
+.big.moon{background:#6b4fd8;box-shadow:0 4px 14px #6b4fd866}
+.big.aqua{background:#38bdf8;color:#06283d;box-shadow:0 4px 14px #38bdf866}
+@media(max-width:560px){#card{width:150px;padding:8px 10px}.big{padding:0 14px}#side{max-width:46vw}.list{font-size:13px;padding:8px 10px}#toast{font-size:19px}}
+</style>
+<section id="world" class="view on">
+<canvas id="stage" aria-label="3D meadow with plush cats, a food bowl, a litter box, a plant, a bath tub with water, toys you earn and beds for bedtime"></canvas>
+<div id="load">Waking up the beans…</div>
+<div id="bubs"></div>
+<div id="card" aria-live="polite"><b id="cname">Tap a bean to pet it</b>
+<div class="bar"><span>Tummy</span><i><em id="b1"></em></i></div>
+<div class="bar"><span>Happy</span><i><em id="b2"></em></i></div>
+<div class="bar"><span>Potty</span><i><em id="b3"></em></i></div>
+<div class="bar"><span>Clean</span><i><em id="b4"></em></i></div>
+<div id="tidy"></div></div>
+<div id="side"><button class="pill" id="stars" aria-expanded="false" aria-controls="shelf">⭐ 0<small id="next"></small></button>
+<div class="list" id="shelf" hidden><b>Toy shelf</b><ul id="toylist"></ul></div>
+<div class="list" id="night" hidden aria-live="polite"><b>Bedtime list</b><ul><li id="n1">Clean up every mess</li><li id="n2">Fill their tummies</li><li id="n3">Brush each bean <span id="n3c"></span></li><li id="n4">Tuck each bean in <span id="n4c"></span></li></ul></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="hud"><span class="pill" id="hearts">♥ 0</span><div class="btns"><button class="big" id="fill">Fill bowl</button><button class="big alt" id="scoop" disabled>Scoop litter</button><button class="big aqua" id="bath">Bath 🛁</button><button class="big moon" id="bed">Bedtime 🌙</button></div></div>
+</section>
+
+<style>
+#beat{padding:8px clamp(14px,3vw,28px) 32px}
+#beat p{margin:0 0 14px}
+.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:900px}
+.pad{background:var(--card);border-radius:22px;padding:12px;text-align:center;font-weight:600;box-shadow:0 4px 14px #0001;transition:transform .15s}
+.pad img{width:100%;aspect-ratio:240/270;object-fit:cover;border-radius:16px;filter:grayscale(1) opacity(.55);transition:filter .2s}
+.pad span{display:block;font-size:14px;opacity:.75;font-weight:500}
+.pad[aria-pressed=true]{outline:4px solid var(--pink);animation:bop .43s infinite alternate ease-in-out}
+.pad[aria-pressed=true] img{filter:none}
+@keyframes bop{to{transform:translateY(-6px) scale(1.03)}}
+.tempo{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.tempo input{width:200px;accent-color:var(--pink)}
+</style>
+<section id="beat" class="view">
+<p>Tap a bean to add its sound to the beat. Tap again to stop it.</p>
+<div class="pads" id="pads"></div>
+<div class="tempo"><label for="bpm">Speed</label><input id="bpm" type="range" min="80" max="150" value="110"><span id="bpmv">110</span><button class="big" id="stopall">Stop all</button></div>
+</section>
+
+<style>
+#ar{padding:8px clamp(14px,3vw,28px) 32px}
+model-viewer{width:100%;height:min(62vh,560px);background:radial-gradient(#fff,#e9dcff);border-radius:24px;--poster-color:transparent}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pick button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);font-weight:600}
+.pick button[aria-pressed=true]{background:var(--mint);color:#173a33}
+.pick h3{flex-basis:100%;margin:6px 0 0;font-size:15px;font-weight:600;opacity:.75}
+#tip{font-weight:600;font-size:16px;margin:10px 0 4px;max-width:60ch}
+#arbtn{position:absolute;bottom:16px;left:50%;transform:translateX(-50%)}
+.note{font-size:14px;opacity:.8;max-width:60ch}
+</style>
+<section id="ar" class="view">
+<a class="big" href="playdate/" style="display:flex;width:fit-content;margin:0 0 14px;align-items:center;gap:8px;text-decoration:none">🧸 Playdate with my real Beanies</a>
+<div class="pick" id="pick"></div>
+<model-viewer id="mv" camera-controls touch-action="pan-y" autoplay shadow-intensity="1" camera-orbit="0deg 55deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" alt="A Coco Bean in 3D">
+<button slot="ar-button" class="big" id="arbtn">See it in my room</button>
+</model-viewer>
+<p id="tip"></p>
+<p class="note">In AR the messes fade away by themselves after a few seconds, because Apple's AR viewer can't take taps. Back in Bean World you get to clean them up. The AR viewer finds your floor and tables, but it can't tell what your real things are, so for the "With your real stuff" tricks you set the cat on the thing yourself. On an iPad or iPhone this opens Apple's AR viewer; on Android it opens Google's.</p>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script type="module">
+// Rename your beans here!
+// Preview copy: models load from the artifact's stored files. On GitHub Pages, MODELS is empty and they load from assets/.
+const MODELS={};
+const glb=id=>MODELS[id]?'/_blob/'+MODELS[id]:`assets/${id}.glb`;
+const BEANS=[
+ {id:'miso',name:'Miso',sound:'kick',says:['mrrp!','hi Coco!','pet me!']},
+ {id:'sherbet',name:'Sherbet',sound:'bass',says:['sweet!','boop!','yum yum']},
+ {id:'gray_cat',name:'Emerald',sound:'hats',says:['purrr','sparkle!','meow?']},
+ {id:'cotton_candy',name:'Cotton Candy',sound:'melody',says:['la la la!','fluffy!','hehe']}
+];
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=s=>document.querySelector(s);
+// tabs
+const tabs=[...document.querySelectorAll('nav button')];
+function show(v){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));if(v==='world')resize()}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+// audio
+let ac;const A=()=>{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function squeak(p=1){const c=A(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(700*p,t);o.frequency.exponentialRampToValueAtTime(1400*p,t+.08);o.frequency.exponentialRampToValueAtTime(900*p,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.25)}
+
+// ---------- Bean World ----------
+const cv=$('#stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputColorSpace=THREE.SRGBColorSpace;R.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;scene.fog=new THREE.Fog(0xe7d6ff,14,30);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100);cam.position.set(0,5,10.5);
+const ctl=new OrbitControls(cam,cv);ctl.target.set(0,.5,0);ctl.enableDamping=true;ctl.maxPolarAngle=1.42;ctl.minDistance=4;ctl.maxDistance=16;ctl.enablePan=false;
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});scene.add(sun,new THREE.HemisphereLight(0xffe6f4,0xb8f0d8,.8));
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,...o});
+const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o};
+const ground=mesh(new THREE.CircleGeometry(7,64),M(0x7fd9a4,{roughness:1}));ground.rotation.x=-Math.PI/2;ground.castShadow=false;scene.add(ground);
+const fc=[0xff7eb6,0xffd36e,0xb99bff,0x7fd8ff,0xffffff];
+for(let i=0;i<60;i++){const a=Math.random()*6.28,r=1.8+Math.random()*5,f=mesh(new THREE.SphereGeometry(.07+Math.random()*.05,10,8),M(fc[i%5]),Math.cos(a)*r,.06,Math.sin(a)*r);f.castShadow=false;scene.add(f)}
+for(let i=0;i<8;i++){const a=i/8*6.28+.3,m=mesh(new THREE.SphereGeometry(.9,24,16),M([0xffc4e1,0xd6c8ff,0xc6f2e0][i%3],{roughness:.9}),Math.cos(a)*7.4,.2,Math.sin(a)*7.4);m.scale.y=.6;scene.add(m)}
+
+// food bowl + water bowl
+const bowl=new THREE.Group();bowl.position.set(-2.7,0,2.3);bowl.userData.kind='bowl';scene.add(bowl);
+bowl.add(mesh(new THREE.CylinderGeometry(.5,.38,.24,32,1,true),M(0xff6fae,{side:THREE.DoubleSide}),0,.12,0),mesh(new THREE.CircleGeometry(.38,32).rotateX(-Math.PI/2),M(0xff6fae),0,.02,0),mesh(new THREE.TorusGeometry(.5,.045,10,40).rotateX(Math.PI/2),M(0xff9fcb),0,.24,0));
+const kib=[];for(let i=0;i<22;i++){const a=Math.random()*6.28,r=Math.random()*.32,k=mesh(new THREE.SphereGeometry(.06,8,6),M(0xa8683a),Math.cos(a)*r,.08+Math.floor(i/8)*.05,Math.sin(a)*r);k.scale.y=.7;bowl.add(k);kib.push(k)}
+const water=new THREE.Group();water.position.set(-1.8,0,2.9);scene.add(water);water.add(mesh(new THREE.CylinderGeometry(.38,.3,.2,28),M(0x8fd3ff),0,.1,0),mesh(new THREE.CircleGeometry(.32,28).rotateX(-Math.PI/2),M(0x5ab8ff,{roughness:.1,metalness:.1}),0,.205,0));
+// litter box
+const box=new THREE.Group();box.position.set(3,0,-2.3);box.rotation.y=-.5;box.userData.kind='box';scene.add(box);
+const bm=M(0xb9a6ff);box.add(mesh(new THREE.BoxGeometry(1.5,.1,1.1),bm,0,.05,0),mesh(new THREE.BoxGeometry(1.5,.36,.08),bm,0,.18,.51),mesh(new THREE.BoxGeometry(1.5,.36,.08),bm,0,.18,-.51),mesh(new THREE.BoxGeometry(.08,.36,1.1),bm,.71,.18,0),mesh(new THREE.BoxGeometry(.08,.36,1.1),bm,-.71,.18,0),mesh(new THREE.BoxGeometry(1.36,.04,.94),M(0xf2dfb8,{roughness:1}),0,.24,0));
+const clumps=[];
+// plant
+const plant=new THREE.Group();plant.position.set(-3.3,0,-2);plant.userData.kind='plant';scene.add(plant);
+const pot=new THREE.Group();plant.add(pot);pot.add(mesh(new THREE.CylinderGeometry(.3,.22,.45,20),M(0xffa36b),0,.225,0),mesh(new THREE.CylinderGeometry(.27,.27,.03,20),M(0x6b4528),0,.44,0));
+for(let i=0;i<6;i++){const l=mesh(new THREE.SphereGeometry(.2,12,8),M(0x4cc282),Math.cos(i)*.15,.65+(i%3)*.14,Math.sin(i)*.15);l.scale.set(.6,1.3,.6);l.rotation.z=Math.cos(i*2)*.5;pot.add(l)}
+let plantDown=false;
+
+// sprites for hearts, sparkles and stink
+function tex(draw){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');draw(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const TX={
+ heart:tex(x=>{x.fillStyle='#ff4f9a';x.beginPath();x.moveTo(32,56);x.bezierCurveTo(-6,30,10,2,32,20);x.bezierCurveTo(54,2,70,30,32,56);x.fill()}),
+ spark:tex(x=>{x.fillStyle='#fff6a8';x.beginPath();for(let i=0;i<8;i++){const r=i%2?9:30,a=i/8*6.283-1.57;x.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}x.fill()}),
+ drop:tex(x=>{x.fillStyle='#5cc8ff';x.beginPath();x.moveTo(32,6);x.bezierCurveTo(52,34,50,58,32,58);x.bezierCurveTo(14,58,12,34,32,6);x.fill();x.fillStyle='#e8f8ff';x.beginPath();x.arc(25,42,5,0,6.3);x.fill()}),
+ bubble:tex(x=>{x.strokeStyle='#ffffff';x.lineWidth=4;x.beginPath();x.arc(32,32,24,0,6.3);x.stroke();x.fillStyle='#ffffff88';x.fill();x.fillStyle='#fff';x.beginPath();x.arc(23,22,6,0,6.3);x.fill()}),
+ zzz:tex(x=>{x.fillStyle='#cfe0ff';x.font='700 52px Fredoka,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('z',32,34)}),
+ stink:tex(x=>{x.strokeStyle='#8fbf3a';x.lineWidth=6;x.lineCap='round';x.beginPath();for(let y=58;y>6;y-=2)x.lineTo(32+Math.sin(y/7)*10,y);x.stroke()})};
+const fx=[];
+function puff(kind,p,n=1,up=1){for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX[kind],transparent:true,depthWrite:false}));s.position.copy(p).add(new THREE.Vector3((Math.random()-.5)*.5,0,(Math.random()-.5)*.5));const sz=kind==='stink'?.35:.28;s.scale.setScalar(sz);scene.add(s);fx.push({s,vy:(.5+Math.random()*.5)*up,vx:(Math.random()-.5)*(kind==='spark'?1.5:.3),life:1,sz})}}
+
+// messes
+const messes=[];
+function addMess(type,p){const g=new THREE.Group();g.position.set(p.x,0,p.z);g.userData.kind='mess';g.userData.type=type;
+ if(type==='poop'){const m=M(0x7a4a26,{roughness:.5});[[.17,.07],[.13,.17],[.08,.25]].forEach(([r,y])=>{const s=mesh(new THREE.SphereGeometry(r,14,10),m,0,y,0);s.scale.y=.75;g.add(s)})}
+ else if(type==='puddle'){const d=mesh(new THREE.CircleGeometry(.42,24).rotateX(-Math.PI/2),M(0xffe24a,{roughness:.05,transparent:true,opacity:.75}),0,.015,0);d.scale.set(1.2,1,.8);g.add(d)}
+ else if(type==='hairball'){const h=mesh(new THREE.SphereGeometry(.14,12,10),M(0x9a9aa6,{roughness:1}),0,.1,0);h.scale.set(1.5,.8,1);g.add(h)}
+ else if(type==='dirt'){for(let i=0;i<7;i++){const s=mesh(new THREE.SphereGeometry(.12+Math.random()*.08,10,8),M(0x6b4528,{roughness:1}),(Math.random()-.5)*.8,.02,(Math.random()-.5)*.6);s.scale.y=.35;g.add(s)}}
+ else if(type==='kibble'){for(let i=0;i<9;i++){const k=mesh(new THREE.SphereGeometry(.06,8,6),M(0xa8683a),(Math.random()-.5)*1.1,.04,(Math.random()-.5)*.9);k.scale.y=.7;g.add(k)}}
+ scene.add(g);messes.push(g);g.userData.stink=0;return g}
+function clean(g){const i=messes.indexOf(g);if(i<0)return;messes.splice(i,1);g.userData.dying=1;puff('spark',g.position.clone().setY(.3),7,1.2);chime();addHearts(3);earn(1);if(!messes.length&&!clumps.length){earn(2);toast('Sparkling clean!','⭐ +2 bonus')}
+ if(g.userData.type==='dirt'&&plantDown){plantDown=false;pot.rotation.set(0,0,0);pot.position.set(0,0,0)}}
+
+// audio bits
+function noise(len){const c=A(),b=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;const n=c.createBufferSource();n.buffer=b;return n}
+function purr(len=2.4){const c=A(),t=c.currentTime,n=noise(len),f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain(),out=c.createGain();
+ f.type='lowpass';f.frequency.value=260;lfo.frequency.value=26;lg.gain.value=.5;g.gain.value=.5;lfo.connect(lg).connect(g.gain);
+ out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.9,t+.3);out.gain.setValueAtTime(.9,t+len-.5);out.gain.exponentialRampToValueAtTime(.0001,t+len);
+ n.connect(f).connect(g).connect(out).connect(c.destination);n.start(t);lfo.start(t);n.stop(t+len);lfo.stop(t+len)}
+function meow(p=1){const c=A(),t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(480*p,t);o.frequency.linearRampToValueAtTime(760*p,t+.18);o.frequency.linearRampToValueAtTime(560*p,t+.5);f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1600,t+.2);f.frequency.linearRampToValueAtTime(800,t+.5);f.Q.value=3;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+.6)}
+function crunch(){const c=A(),t=c.currentTime,n=noise(.08),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=2500+Math.random()*1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);n.connect(f).connect(g).connect(c.destination);n.start(t)}
+function plop(){const c=A(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.25)}
+function chime(){const c=A(),t=c.currentTime;[1047,1319,1568,2093].forEach((h,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.0001,t+i*.06);g.gain.exponentialRampToValueAtTime(.18,t+i*.06+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.3);o.connect(g).connect(c.destination);o.start(t+i*.06);o.stop(t+i*.06+.32)})}
+function scrape(){const c=A(),t=c.currentTime,n=noise(.35),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1800;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.33);n.connect(f).connect(g).connect(c.destination);n.start(t)}
+
+// cats
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const cats=[];let loaded=0;
+BEANS.forEach((b,i)=>loader.load(glb(b.id),g=>{
+ const o=g.scene,bx=new THREE.Box3().setFromObject(o),sz=bx.getSize(new THREE.Vector3()),s=1.3/sz.y;
+ o.scale.setScalar(s);const c=bx.getCenter(new THREE.Vector3());o.position.set(-c.x*s,-bx.min.y*s,-c.z*s);
+ const mats=[];o.traverse(m=>{if(m.isMesh){m.castShadow=true;[].concat(m.material).forEach(x=>{if(x&&x.color&&!mats.some(q=>q.m===x))mats.push({m:x,col:x.color.clone(),r:x.roughness??.8})})}});
+ const root=new THREE.Group(),bob=new THREE.Group();bob.add(o);root.add(bob);root.userData={kind:'cat',i};const a=i/BEANS.length*6.28+.4;root.position.set(Math.cos(a)*1.8,0,Math.sin(a)*1.8);scene.add(root);
+ const el=document.createElement('div');el.className='bub';$('#bubs').appendChild(el);
+ cats[i]={...b,i,root,bob,el,target:root.position.clone(),st:'idle',t:1+Math.random()*2,hop:0,purr:0,
+  hunger:.45+Math.random()*.3,happy:.6,potty:Math.random()*.5,nag:4+Math.random()*6,bt:0,mats,dirt:.25+Math.random()*.35,wet:0,look:-1,foam:[]};
+ if(++loaded===BEANS.length){$('#load').style.display='none';sel=cats[0];}
+},undefined,()=>{$('#load').textContent='A bean got lost loading. Refresh to try again.'}));
+
+function say(c,t,ms=2000){c.el.textContent=t;c.el.style.opacity=1;c.bt=ms/1000}
+const busy=c=>['eat','potty','purr','goBowl','goBox','goPlant','goToy','play','goBed','inBed','sleep','goTub','inTub','goOut','wet'].includes(c.st);
+function go(c,p,st){c.target.copy(p);c.target.y=0;c.st=st}
+const spot=(o,r,i)=>{const a=i*1.6+.8;return new THREE.Vector3(o.position.x+Math.cos(a)*r,0,o.position.z+Math.sin(a)*r)};
+let food=.6,hearts=0,sel=null,messT=25+Math.random()*20;
+function addHearts(n){hearts+=n;$('#hearts').textContent='♥ '+hearts}
+function accident(c){const behind=new THREE.Vector3(Math.sin(c.root.rotation.y),0,Math.cos(c.root.rotation.y)).multiplyScalar(-.45).add(c.root.position);
+ c.dirt=Math.min(1,c.dirt+.2);addMess(Math.random()<.75?'poop':'puddle',behind);/* Coco: more poop, less pee */plop();c.potty=0;c.happy=Math.max(0,c.happy-.1);say(c,'oops!');c.st='idle';c.t=1.5}
+
+// ---------- stars, toys and bedtime ----------
+// Cleaning up earns stars; stars unlock toys for the beans. Kept on this device so the toys are still there next time.
+const TOYS=[{id:'yarn',name:'Yarn ball',at:3},{id:'mouse',name:'Squeaky mouse',at:8},{id:'cbox',name:'Cardboard box',at:15},{id:'wand',name:'Feather wand',at:24},{id:'tunnel',name:'Rainbow tunnel',at:35},{id:'tree',name:'Cat tree',at:50}];
+let stars=0,nights=0;const owned=new Set(),toys={};
+try{const d=JSON.parse(localStorage.getItem('coco-beans-v1')||'{}');stars=d.stars|0;nights=d.nights|0;(d.toys||[]).forEach(t=>owned.add(t))}catch(e){}
+const keep=()=>{try{localStorage.setItem('coco-beans-v1',JSON.stringify({stars,nights,toys:[...owned]}))}catch(e){}};
+let toastT=0,toastP=0;function toast(big,small='',pri=0){if(toastT>0&&pri<toastP)return;toastP=pri;const t=$('#toast');t.textContent=big;if(small){const s=document.createElement('small');s.textContent=small;t.append(s)}t.classList.add('on');toastT=3.2}
+function makeToy(id){const g=new THREE.Group();g.userData.kind='toy';g.userData.id=id;
+ if(id==='yarn'){g.position.set(1.2,0,2.6);g.add(mesh(new THREE.SphereGeometry(.26,20,14),M(0xff8ac2,{roughness:1}),0,.26,0));for(let i=0;i<4;i++){const r=mesh(new THREE.TorusGeometry(.262,.018,6,28),M(0xffc3df),0,.26,0);r.rotation.set(i*.8,i*1.1,0);g.add(r)}}
+ else if(id==='mouse'){g.position.set(-.6,0,3.4);const b=mesh(new THREE.SphereGeometry(.16,14,10),M(0xb6bccb),0,.13,0);b.scale.set(1,.8,1.5);g.add(b,mesh(new THREE.SphereGeometry(.06,10,8),M(0xffa8c8),.09,.24,.14),mesh(new THREE.SphereGeometry(.06,10,8),M(0xffa8c8),-.09,.24,.14),mesh(new THREE.CylinderGeometry(.012,.012,.34,6).rotateX(1.3),M(0xffa8c8),0,.1,-.36))}
+ else if(id==='cbox'){g.position.set(3.4,0,1.6);g.rotation.y=.4;const m=M(0xd9a86c,{roughness:1});g.add(mesh(new THREE.BoxGeometry(1.1,.06,.9),m,0,.03,0),mesh(new THREE.BoxGeometry(1.1,.6,.05),m,0,.3,.45),mesh(new THREE.BoxGeometry(1.1,.6,.05),m,0,.3,-.45),mesh(new THREE.BoxGeometry(.05,.6,.9),m,.55,.3,0),mesh(new THREE.BoxGeometry(.05,.6,.9),m,-.55,.3,0))}
+ else if(id==='wand'){g.position.set(-3.9,0,.6);g.add(mesh(new THREE.CylinderGeometry(.025,.025,1.5,8),M(0xfff0a8),0,.75,0));const f=new THREE.Group();f.position.y=1.5;g.add(f);g.userData.tip=f;[0xff7eb6,0x7fd8ff,0xb99bff].forEach((c,i)=>{const q=mesh(new THREE.SphereGeometry(.12,10,8),M(c),0,.16,0);q.scale.set(.5,1.6,.2);q.rotation.z=(i-1)*.6;f.add(q)})}
+ else if(id==='tunnel'){g.position.set(0,0,-3.9);[0xff7eb6,0xffd36e,0x9be37a,0x7fd8ff,0xb99bff].forEach((c,i)=>g.add(mesh(new THREE.TorusGeometry(.5,.09,10,28),M(c),(i-2)*.32,.5,0).rotateY(1.57)))}
+ else if(id==='tree'){g.position.set(-4.6,0,-3.6);g.add(mesh(new THREE.CylinderGeometry(.75,.75,.1,24),M(0xffc4e1),0,.05,0),mesh(new THREE.CylinderGeometry(.13,.13,1.9,12),M(0xe8cfa2,{roughness:1}),0,1,0),mesh(new THREE.CylinderGeometry(.6,.6,.1,24),M(0xd6c8ff),0,1.1,0),mesh(new THREE.CylinderGeometry(.5,.5,.1,24),M(0xc6f2e0),0,2,0),mesh(new THREE.SphereGeometry(.1,10,8),M(0xff5fa8),.45,.8,.2))}
+ g.scale.setScalar(.001);g.userData.grow=0;scene.add(g);toys[id]=g;return g}
+owned.forEach(makeToy);
+function shelf(){const nx=TOYS.find(t=>!owned.has(t.id));$('#stars').firstChild.textContent='⭐ '+stars;$('#next').textContent=nx?`${nx.name} in ${nx.at-stars} more`:'All toys earned!';
+ $('#toylist').replaceChildren(...TOYS.map(t=>{const li=document.createElement('li'),sp=document.createElement('span');li.textContent=t.name;sp.textContent=owned.has(t.id)?'✓':'⭐ '+t.at;if(owned.has(t.id))li.className='done';li.append(sp);return li}))}
+function earn(n,why){stars+=n;for(const t of TOYS)if(!owned.has(t.id)&&stars>=t.at){owned.add(t.id);const g=makeToy(t.id);puff('spark',g.position.clone().setY(.6),12,1.4);chime();setTimeout(chime,260);toast('New toy: '+t.name+'!','Tap it and a bean will come play.',2)}
+ keep();shelf();if(why)puff('spark',why.clone().setY(.5),3,1)}
+$('#stars').onclick=()=>{const s=$('#shelf');s.hidden=!s.hidden;$('#stars').setAttribute('aria-expanded',!s.hidden)};
+function useToy(g){const id=g.userData.id;g.userData.bounce=1;id==='mouse'?squeak(1.5):id==='yarn'?plop():id==='wand'?squeak(2):chime();
+ const c=cats.filter(c=>c&&!busy(c)).sort((a,b)=>a.root.position.distanceTo(g.position)-b.root.position.distanceTo(g.position))[0];
+ if(c&&!night){c.toy=g;go(c,spot(g,id==='tree'||id==='tunnel'?1:.7,c.i),'goToy');say(c,'ooh! play!')}}
+
+// Bedtime: tidy up, fill tummies, brush each bean, tuck each one in. All four boxes ticked earns stars.
+let night=false,nightDone=false;const beds=[],bedCols=[0xff9fcb,0xffd36e,0x9fe3c4,0xb9a6ff];
+BEANS.forEach((b,i)=>{const g=new THREE.Group();g.position.set((i-1.5)*1.55,0,-.9-Math.abs(i-1.5)*.25);g.visible=false;   // a row of four beds, centre stage
+
+ const rim=mesh(new THREE.TorusGeometry(.62,.17,12,32).rotateX(Math.PI/2),M(bedCols[i],{roughness:1}),0,.17,0);rim.scale.z=.85;
+ const quilt=mesh(new THREE.SphereGeometry(.62,20,12,0,6.283,0,1.57),M(0xfff3fb,{roughness:1}),0,.2,.12);quilt.scale.set(1,.75,.8);quilt.visible=false;
+ g.add(rim,mesh(new THREE.CircleGeometry(.56,28).rotateX(-Math.PI/2),M(0xfff3fb,{roughness:1}),0,.1,0),quilt);g.userData.quilt=quilt;scene.add(g);beds.push(g)});
+const moon=mesh(new THREE.SphereGeometry(.7,24,16),new THREE.MeshBasicMaterial({color:0xfff4c2}),-4.5,6.2,-8);moon.castShadow=false;moon.visible=false;scene.add(moon);
+const hemi=scene.children.find(o=>o.isHemisphereLight),dayFog=scene.fog.color.clone();
+function lullaby(){const c=A(),t=c.currentTime;[784,659,523,659,523,392].forEach((h,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=h;g.gain.setValueAtTime(.0001,t+i*.32);g.gain.exponentialRampToValueAtTime(.16,t+i*.32+.04);g.gain.exponentialRampToValueAtTime(.0001,t+i*.32+.6);o.connect(g).connect(c.destination);o.start(t+i*.32);o.stop(t+i*.32+.65)})}
+function setNight(on){night=on;nightDone=false;cv.classList.toggle('night',on);sun.intensity=on?.3:1.6;hemi.intensity=on?.4:.8;scene.environmentIntensity=on?.22:1;scene.fog.color.set(on?0x2a1f5c:dayFog);moon.visible=on;
+ beds.forEach(b=>{b.visible=on;b.userData.quilt.visible=false});$('#night').hidden=!on;$('#bed').textContent=on?'Wake up ☀️':'Bedtime 🌙';
+ cats.forEach(c=>{if(!c)return;c.brushed=c.tucked=false;if(['goBed','inBed','sleep'].includes(c.st)){c.st='idle';c.t=.5;if(!on){c.happy=1;c.hop=1;say(c,'good morning!')}}});
+ if(on)toast('Bedtime!','Tidy up, fill tummies, then brush and tuck in each bean.')}
+$('#bed').onclick=()=>{A();setNight(!night)};
+function brush(c){c.brushed=true;squeak(1.8);puff('spark',c.root.position.clone().setY(1.2),8,1.2);addHearts(1);say(c,'so fluffy!')}
+function tuck(c){c.tucked=true;c.st='sleep';beds[c.i].userData.quilt.visible=true;purr(1.6);addHearts(2);say(c,'night night…',2600)}
+function nightList(){const all=cats.filter(Boolean),tidy=!messes.length&&!clumps.length,fed=all.every(c=>c.hunger<=.65),br=all.filter(c=>c.brushed).length,tk=all.filter(c=>c.tucked).length;
+ $('#n1').className=tidy?'done':'';$('#n2').className=fed?'done':'';$('#n3').className=br===all.length?'done':'';$('#n4').className=tk===all.length?'done':'';$('#n3c').textContent=br+'/'+all.length;$('#n4c').textContent=tk+'/'+all.length;
+ if(!nightDone&&tidy&&fed&&all.length===BEANS.length&&tk===all.length){nightDone=true;nights++;lullaby();earn(5);toast('Goodnight, beans!','⭐ +5 for a perfect bedtime',1)}}
+shelf();
+
+// ---------- bath time ----------
+// A plastic tub of real-looking water. Tap Bath (or the tub): a bean hops in with a splash and gets wet.
+// Scrub it four times for bubbles, rinse, then it hops out dripping and shakes. Towel it dry to fluffy and clean.
+const tub=new THREE.Group();tub.position.set(2,0,2.95);tub.userData.kind='tub';scene.add(tub);
+const tubShell=new THREE.Group();tubShell.scale.set(1.3,1,1);tub.add(tubShell);
+const plastic=M(0x8fdcff,{roughness:.35});
+tubShell.add(mesh(new THREE.CylinderGeometry(.72,.6,.46,40,1,true),M(0x8fdcff,{roughness:.35,side:THREE.DoubleSide}),0,.23,0),mesh(new THREE.CircleGeometry(.6,40).rotateX(-Math.PI/2),plastic,0,.03,0),mesh(new THREE.TorusGeometry(.72,.05,10,48).rotateX(Math.PI/2),M(0xffffff,{roughness:.3}),0,.46,0));
+const waterGeo=new THREE.RingGeometry(0,.685,40,10).rotateX(-Math.PI/2),waterBase=waterGeo.attributes.position.array.slice();
+const waterMesh=new THREE.Mesh(waterGeo,new THREE.MeshStandardMaterial({color:0x6fd0ff,roughness:.05,metalness:.15,transparent:true,opacity:.62}));waterMesh.position.y=.33;waterMesh.receiveShadow=true;tubShell.add(waterMesh);
+const duck=new THREE.Group();duck.position.set(.42,.36,-.18);tubShell.add(duck);
+{const body=mesh(new THREE.SphereGeometry(.12,14,10),M(0xffd93d),0,.05,0);body.scale.set(1.25,.85,1);duck.add(body,mesh(new THREE.SphereGeometry(.075,12,10),M(0xffd93d),.08,.16,0),mesh(new THREE.ConeGeometry(.03,.07,8).rotateZ(-Math.PI/2),M(0xff8a3d),.17,.15,0),mesh(new THREE.SphereGeometry(.012,6,6),M(0x222222),.12,.19,.04),mesh(new THREE.SphereGeometry(.012,6,6),M(0x222222),.12,.19,-.04))}
+const bubbles=new THREE.Group();tubShell.add(bubbles);
+const towel=mesh(new THREE.SphereGeometry(.6,20,12,0,6.283,0,1.45),M(0xffb8da,{roughness:1,side:THREE.DoubleSide}));towel.scale.set(1,1.15,1);towel.visible=false;scene.add(towel);
+const ripples=[];let rippleT=0;
+const ripple=(amp=.05)=>ripples.push({age:0,amp});
+function drop(p,n=1,spd=1){for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.drop,transparent:true,depthWrite:false}));s.position.copy(p).add(new THREE.Vector3((Math.random()-.5)*.3,0,(Math.random()-.5)*.3));s.scale.setScalar(.09+Math.random()*.05);scene.add(s);fx.push({s,vy:(1+Math.random()*1.6)*spd,vx:(Math.random()-.5)*1.8*spd,vz:(Math.random()-.5)*1.8*spd,g:6,life:1})}}
+function splashSound(big=1){const c=A(),t=c.currentTime,n=noise(.5),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(500,t+.45);g.gain.setValueAtTime(.5*big,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);n.connect(f).connect(g).connect(c.destination);n.start(t);
+ for(let i=0;i<5;i++){const o=c.createOscillator(),q=c.createGain(),s=t+.05+i*.06+Math.random()*.04;o.frequency.setValueAtTime(500+Math.random()*500,s);o.frequency.exponentialRampToValueAtTime(1400+Math.random()*600,s+.05);q.gain.setValueAtTime(.0001,s);q.gain.exponentialRampToValueAtTime(.12*big,s+.01);q.gain.exponentialRampToValueAtTime(.0001,s+.07);o.connect(q).connect(c.destination);o.start(s);o.stop(s+.09)}}
+function swish(freq=3000,len=.18,vol=.25){const c=A(),t=c.currentTime,n=noise(len),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(f).connect(g).connect(c.destination);n.start(t)}
+const canGo=c=>c&&['idle','wander','purr'].includes(c.st);
+function startBath(c){c.jumped=0;go(c,tub.position.clone(),'goTub');say(c,'bath time!');sel=c}
+function scrubOrRinse(c){setTimeout(bathLabel);
+ if(c.scrub<4){c.scrub++;swish(2800+Math.random()*900);swish(3600,.12,.15);ripple(.015);
+  for(let k=0;k<3;k++){const a=Math.random()*6.283,r=.3+Math.random()*.12,f=mesh(new THREE.SphereGeometry(.07+Math.random()*.06,10,8),M(0xffffff,{roughness:.25}),Math.cos(a)*r,.5+Math.random()*.55,Math.sin(a)*r);f.castShadow=false;c.bob.add(f);c.foam.push(f)}
+  for(let k=0;k<2;k++){const b=mesh(new THREE.SphereGeometry(.05+Math.random()*.05,10,8),M(0xffffff,{roughness:.2,transparent:true,opacity:.9}),(Math.random()-.5)*1,.35,(Math.random()-.5)*1);b.scale.y=.6;b.castShadow=false;bubbles.add(b)}
+  puff('bubble',c.root.position.clone().setY(.9),4,.8);say(c,c.scrub<4?['scrub scrub!','bubbles!','that tickles!','hehe!'][c.scrub-1]:'all soapy! rinse me!');return}
+ // rinse: the bubbles wash off, and out it hops
+ c.foam.forEach(f=>c.bob.remove(f));c.foam=[];bubbles.clear();c.dirt=0;splashSound(.8);ripple(.06);drop(c.root.position.clone().setY(1.2),14,.9);
+ c.hop=1;go(c,tub.position.clone().add(new THREE.Vector3(-1.15,0,.75)),'goOut');   // out onto the grass in front, toward you
+say(c,'whee!')}
+function dry(c){setTimeout(bathLabel);c.wet=Math.max(0,c.wet-.26);c.rubT=.7;swish(900,.35,.3);puff('spark',c.root.position.clone().setY(1),2,.8);
+ if(c.wet>.01){say(c,['rub rub','so warm!','fluffier…'][Math.floor(Math.random()*3)]);return}
+ c.wet=0;c.dirt=0;c.st='idle';c.t=1.5;c.hop=1;c.happy=1;puff('spark',c.root.position.clone().setY(.8),12,1.3);chime();setTimeout(chime,220);addHearts(3);say(c,'squeaky clean!',2600);earn(3);toast('Squeaky clean!','⭐ +3 for a bath',1)}
+function bathStep(){A();const it=cats.find(c=>c&&c.st==='inTub'),wt=cats.find(c=>c&&c.st==='wet');
+ if(it)return scrubOrRinse(it);if(wt)return dry(wt);
+ if(cats.some(c=>c&&(c.st==='goTub'||c.st==='goOut')))return;
+ const c=canGo(sel)?sel:cats.filter(canGo).sort((a,b)=>b.dirt-a.dirt)[0];
+ if(c){startBath(c);bathLabel()}else toast('Everyone is busy!','Try again in a moment.')}
+$('#bath').onclick=bathStep;
+function bathLabel(){const it=cats.find(c=>c&&c.st==='inTub'),wt=cats.find(c=>c&&c.st==='wet'),mv=cats.some(c=>c&&(c.st==='goTub'||c.st==='goOut'));$('#bath').textContent=it?(it.scrub<4?`Scrub 🫧 ${it.scrub}/4`:'Rinse 💦'):wt?'Towel dry 🧺':'Bath 🛁';$('#bath').disabled=mv&&!it&&!wt}
+const mud=new THREE.Color(0x8a6a4a);
+function look(c){const k=Math.round(c.wet*40)*100+Math.round(c.dirt*20);if(k===c.look)return;c.look=k;   // dirt tints a bean brown; water makes it darker and shiny
+ for(const q of c.mats){q.m.color.copy(q.col).lerp(mud,.3*c.dirt).multiplyScalar(1-.33*c.wet);if('roughness' in q.m)q.m.roughness=q.r*(1-c.wet)+.16*c.wet}}
+function waterTick(dt,t){const pos=waterGeo.attributes.position;
+ for(const r of ripples)r.age+=dt;while(ripples.length&&ripples[0].age>3)ripples.shift();
+ if(cats.some(c=>c&&c.st==='inTub')&&(rippleT-=dt)<0){rippleT=.9;ripple(.012)}
+ for(let i=0;i<pos.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2],r=Math.hypot(x,z);let y=.006*Math.sin(t*2.1+x*7)+.006*Math.cos(t*1.7+z*8);
+  for(const q of ripples){const front=q.age*1.6;if(r<front)y+=q.amp*Math.exp(-q.age*1.4)*Math.sin(r*16-q.age*10)*Math.min(1,(front-r)*4)}
+  pos.setY(i,y)}
+ pos.needsUpdate=true;waterGeo.computeVertexNormals();
+ duck.position.y=.36+pos.getY(0)*.8;duck.rotation.y=Math.sin(t*.6)*.6;duck.rotation.z=Math.sin(t*1.7)*.08;
+ bubbles.children.forEach((b,i)=>{b.position.y=.35+Math.sin(t*2+i)*.01})}
+
+// taps
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;A();const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+ const hit=ray.intersectObjects([...cats.filter(Boolean).map(c=>c.root),bowl,box,plant,...messes,...Object.values(toys),tub],true)[0];if(!hit)return;
+ let o=hit.object;while(o&&!o.userData.kind)o=o.parent;if(!o)return;const k=o.userData.kind;
+ if(k==='cat')pet(cats[o.userData.i]);else if(k==='toy')useToy(o);else if(k==='tub'){squeak(1.3);bathStep()}else if(k==='bowl')fill();else if(k==='box')scoop();else if(k==='mess')clean(o);else if(k==='plant'&&plantDown){const d=messes.find(m=>m.userData.type==='dirt');if(d)clean(d)}});
+function pet(c){sel=c;if(c.st==='inTub')return scrubOrRinse(c);if(c.st==='wet')return dry(c);if(c.st==='goTub'||c.st==='goOut')return;
+ if(night){if(c.st==='sleep'){say(c,'zzz…');return}if(!c.brushed){brush(c);return}if(c.st==='inBed'){tuck(c);return}}
+ c.happy=Math.min(1,c.happy+.15);c.purr=2.4;purr();addHearts(1);puff('heart',c.root.position.clone().setY(1.3),4);
+ if(!busy(c)||c.st==='purr'){c.st='purr';c.t=2.4;c.target.copy(c.root.position)}
+ say(c,['purrrr','I love you!','mrrrp','so cozy','hehe'][Math.floor(Math.random()*5)])}
+function fill(){if(food>.95)return;food=1;crunch();setTimeout(crunch,90);addHearts(2);cats.forEach(c=>{if(c&&c.hunger>.4&&!busy(c))c.nag=0})}
+function scoop(){if(!clumps.length)return;scrape();puff('spark',box.position.clone().setY(.5),5);addHearts(2*clumps.length);const n=clumps.length;clumps.splice(0).forEach(m=>box.remove(m));earn(n);if(!messes.length){earn(2);toast('Sparkling clean!','⭐ +2 bonus')}}
+$('#fill').onclick=()=>{A();fill()};$('#scoop').onclick=()=>{A();scoop()};
+
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(cv);
+const clock=new THREE.Clock(),v=new THREE.Vector3();let uiT=0;
+R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ // random messes now and then
+ if(loaded===BEANS.length&&!night&&(messT-=dt)<0){messT=35+Math.random()*30;const free=cats.filter(c=>c&&!busy(c));const c=free[Math.floor(Math.random()*free.length)];
+  if(c&&messes.length<7){const r=Math.random();
+   if(r<.4&&!plantDown){go(c,spot(plant,.55,c.i),'goPlant')}
+   else if(r<.75){addMess('hairball',c.root.position.clone().add(new THREE.Vector3(.4,0,.3)));say(c,'hack hack... blep');}
+   else if(food>.2){go(c,spot(bowl,.75,c.i),'goBowl');c.spill=1}}}
+ for(const c of cats){if(!c)continue;const p=c.root.position;
+  if(!night){c.hunger=Math.min(1,c.hunger+dt*.009);c.potty=Math.min(1,c.potty+dt*.004);c.happy=Math.max(0,c.happy-dt*(.003+messes.length*.002));if(!c.wet&&c.st!=='inTub')c.dirt=Math.min(1,c.dirt+dt*.003)}
+  if(!night&&c.dirt>.75&&c.st==='idle'&&c.bt<=0&&Math.random()<dt*.06){say(c,"I'm stinky! bath?",2600);puff('stink',p.clone().setY(1),2,.6)}
+  if(c.bt>0&&(c.bt-=dt)<=0)c.el.style.opacity=0;
+  if(c.st==='idle'||c.st==='wander'){
+   if(night&&c.brushed&&c.hunger<=.65){go(c,beds[c.i].position,'goBed');say(c,'sleepy…')}
+   else if(c.potty>=1){if(Math.random()<.12)accident(c);else{go(c,spot(box,.2,c.i*.3),'goBox');say(c,'potty time!')}}
+   else if(c.hunger>.65&&food>.05)go(c,spot(bowl,.75,c.i),'goBowl');
+   else if(c.hunger>.8&&(c.nag-=dt)<0){c.nag=8;meow(1+c.i*.08);say(c,'feed me please!')}}
+  if(c.st==='idle'&&(c.t-=dt)<0){const own=Object.values(toys);if(!night&&own.length&&Math.random()<.3){const g=own[Math.floor(Math.random()*own.length)];c.toy=g;go(c,spot(g,g.userData.id==='tree'||g.userData.id==='tunnel'?1:.7,c.i),'goToy')}else{const a=Math.random()*6.28,r=Math.random()*4.4;go(c,new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r),'wander')}}
+  v.subVectors(c.target,p);const walks=['wander','goBowl','goBox','goPlant','goToy','goBed','goTub','goOut'],d=v.length(),moving=walks.includes(c.st)&&d>.06;
+  if(moving&&c.st==='goTub'&&d<.95&&!c.jumped){c.jumped=1;c.hop=1}
+  if(moving){v.normalize();p.addScaledVector(v,Math.min(d,dt*(c.st==='wander'?.7:1)));turn(c,Math.atan2(v.x,v.z),dt*4)}
+  else if(walks.includes(c.st)){
+   if(c.st==='wander'){c.st='idle';c.t=1+Math.random()*3}
+   else if(c.st==='goToy'){c.st='play';c.t=3;c.hop=1;if(c.toy)c.toy.userData.bounce=1;squeak(1+c.i*.1);say(c,['wheee!','got it!','pounce!','so fun!'][Math.floor(Math.random()*4)])}
+   else if(c.st==='goBed'){c.st='inBed';say(c,'tuck me in?',4000)}
+   else if(c.st==='goTub'){p.copy(tub.position);c.st='inTub';c.scrub=0;c.wet=1;splashSound();ripple(.07);drop(tub.position.clone().setY(.45),16);say(c,'splash! scrub me!',2600);bathLabel()}
+   else if(c.st==='goOut'){c.st='wet';c.shake=1.4;say(c,'brrr! towel please!',3000);bathLabel()}
+   else if(c.st==='goBowl'){if(c.spill){c.spill=0;food=Math.max(0,food-.3);addMess('kibble',bowl.position.clone().add(new THREE.Vector3(.8,0,-.4)));crunch();say(c,'whoops! spilled');c.st='idle';c.t=2}else{c.st='eat';c.t=3.5;c.ct=0}}
+   else if(c.st==='goBox'){if(clumps.length>=4){say(c,'too dirty! ew');accident(c)}else{c.st='potty';c.t=2.6}}
+   else if(c.st==='goPlant'){pot.rotation.z=1.45;pot.position.set(.35,.22,0);plantDown=true;addMess('dirt',plant.position.clone().add(new THREE.Vector3(.75,0,.1)));plop();say(c,'it fell!');c.st='idle';c.t=2}}
+  if(c.st==='eat'){turn(c,Math.atan2(bowl.position.x-p.x,bowl.position.z-p.z),dt*5);if((c.ct-=dt)<0){c.ct=.32;if(food>0)crunch()}
+   if((c.t-=dt)<0){const ate=Math.min(food,.3);food-=ate;c.hunger=Math.max(0,c.hunger-ate*2.4);c.potty=Math.min(1,c.potty+ate*1.6);c.happy=Math.min(1,c.happy+.15);c.st='idle';c.t=1.5;say(c,ate>0?'yum!':'bowl is empty!')}}
+  if(c.st==='potty'&&(c.t-=dt)<0){const poo=Math.random()<.7,m=poo?mesh(new THREE.CapsuleGeometry(.055,.16,4,10).rotateZ(1.57),M(0x7a4a26,{roughness:.5}),(Math.random()-.5)*1,.3,(Math.random()-.5)*.7):mesh(new THREE.SphereGeometry(.09,10,8),M(0xb8a07a,{roughness:1}),(Math.random()-.5)*1,.27,(Math.random()-.5)*.7);if(poo)m.rotation.y=Math.random()*3;else m.scale.y=.6;box.add(m);clumps.push(m);plop();c.potty=0;c.st='idle';c.t=1.2;say(c,poo?'I pooped!':'all done!')}
+  if(c.st==='purr'&&(c.t-=dt)<0){c.st='idle';c.t=1}
+  if(c.st==='play'){if(c.hop<=0&&Math.random()<dt*1.4)c.hop=1;if((c.t-=dt)<0){c.happy=Math.min(1,c.happy+.25);c.dirt=Math.min(1,c.dirt+.08);addHearts(2);c.st='idle';c.t=2}}
+  if(c.st==='inBed'&&c.bt<=0&&Math.random()<dt*.25)say(c,'tuck me in?',3000);
+  if(c.st==='sleep'&&Math.random()<dt*.7)puff('zzz',p.clone().setY(1.1),1,.5);
+  if(!moving&&['idle','purr','inTub','wet'].includes(c.st))turn(c,Math.atan2(cam.position.x-p.x,cam.position.z-p.z),dt*2);
+  c.bob.rotation.z=moving?Math.sin(t*9)*.09:c.st==='purr'?Math.sin(t*3)*.06:c.st==='inTub'?Math.sin(t*2.4+c.i)*.04:0;
+  if(c.shake>0){c.shake-=dt;c.bob.rotation.z=Math.sin(t*38)*.22*Math.min(1,c.shake*2);if(Math.random()<dt*35)drop(p.clone().setY(.8),1,1.3)}
+  else if(c.st==='wet'){c.bob.rotation.z=Math.sin(t*30)*.015;if(Math.random()<dt*3*c.wet)drop(p.clone().setY(.5),1,.25)}
+  let y=moving?Math.abs(Math.sin(t*9))*.06:0,sq=1+Math.sin(t*2+c.i)*.015;
+  if(c.st==='purr')sq*=1+Math.sin(t*160)*.008;
+  if(c.st==='potty'){y=-.05;sq*=.88}
+  if(c.st==='inTub'){y=-.14+Math.sin(t*2.4+c.i)*.015}
+  if(c.st==='inBed'||c.st==='sleep'){y=.08;sq*=c.st==='sleep'?.72+Math.sin(t*1.6+c.i)*.02:.86}
+  if(c.st==='eat'){c.bob.rotation.x=.18+Math.sin(t*10)*.04}else c.bob.rotation.x=0;
+  if(c.hop>0){c.hop-=dt*1.6;const k=Math.max(c.hop,0);y+=Math.sin((1-k)*Math.PI)*.7}
+  if(c.purr>0&&(c.purr-=dt)>0&&Math.random()<dt*2.5)puff('heart',p.clone().setY(1.4),1);
+  c.bob.position.y=y;c.bob.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));look(c);
+  if(c.rubT>0){c.rubT-=dt;towel.visible=true;towel.position.set(p.x+Math.sin(t*16)*.06,.12,p.z);towel.rotation.y=Math.sin(t*14)*.3}else if(towel.visible&&!cats.some(q=>q&&q.rubT>0))towel.visible=false;
+  if(c.bt>0){v.copy(p);v.y+=1.6+y;v.project(cam);c.el.style.left=(v.x+1)/2*cv.clientWidth+'px';c.el.style.top=(1-v.y)/2*cv.clientHeight+'px';c.el.style.display=v.z<1?'':'none'}}
+ // bowl and messes
+ kib.forEach((k,i)=>k.visible=i<Math.round(food*kib.length));
+ for(const g of Object.values(toys)){const u=g.userData;if(u.grow<1){u.grow=Math.min(1,u.grow+dt*2);g.scale.setScalar(u.grow)}if(u.bounce>0){u.bounce-=dt*2;g.position.y=Math.sin(Math.max(u.bounce,0)*Math.PI)*.35;if(u.id==='yarn')g.rotation.z+=dt*6}else g.position.y=0;if(u.tip)u.tip.rotation.z=Math.sin(t*2.2)*.35}
+ if(toastT>0&&(toastT-=dt)<=0)$('#toast').classList.remove('on');
+ waterTick(dt,t);
+ if(night)nightList();
+ for(const g of messes){if(g.userData.type==='poop'||g.userData.type==='puddle'){if((g.userData.stink-=dt)<0){g.userData.stink=.9;puff('stink',g.position.clone().setY(.3),1,.6)}}}
+ scene.children.filter(o=>o.userData.dying).forEach(o=>{o.userData.dying-=dt*3.5;o.scale.setScalar(Math.max(o.userData.dying,0.001));if(o.userData.dying<=0)scene.remove(o)});
+ for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt*.8;if(f.g){f.vy-=f.g*dt;if(f.s.position.y<.03)f.life=0}f.s.position.y+=f.vy*dt;f.s.position.x+=f.vx*dt;if(f.vz)f.s.position.z+=f.vz*dt;f.s.material.opacity=Math.min(1,f.life*2);if(f.life<=0){scene.remove(f.s);f.s.material.dispose();fx.splice(i,1)}}
+ // status card
+ if((uiT-=dt)<0&&sel){uiT=.25;$('#cname').textContent=sel.name;$('#b1').style.width=(1-sel.hunger)*100+'%';$('#b2').style.width=sel.happy*100+'%';$('#b3').style.width=sel.potty*100+'%';$('#b4').style.width=(1-sel.dirt)*100+'%';
+  bathLabel();
+  const n=messes.length;$('#tidy').textContent=(n?`${n} mess${n>1?'es':''} to clean`:'All clean!')+` · litter: ${clumps.length?clumps.length+' to scoop':'clean'}`;$('#scoop').disabled=!clumps.length;$('#fill').disabled=food>.95}
+ ctl.update();R.render(scene,cam)});
+if(new URLSearchParams(location.search).has('debug'))window.__beans={tub,bathStep,waterGeo,cats,messes,clumps,toys,owned,beds,addMess,clean,scoop,fill,pet,earn,setNight,useToy,get stars(){return stars},get night(){return night},get nightDone(){return nightDone},get food(){return food}};   // for the headless test
+function turn(c,want,k){let df=want-c.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));c.root.rotation.y+=df*Math.min(1,k)}
+
+// ---------- Beat Hub ----------
+$('#pads').innerHTML=BEANS.map((b,i)=>`<button class="pad" data-i="${i}" aria-pressed="false"><img src="assets/${b.id}.jpg" alt="">${b.name}<span>${b.sound}</span></button>`).join('');
+const on=new Set();let bpm=110,step=0,next=0,timer;
+document.querySelectorAll('.pad').forEach(p=>p.onclick=()=>{const i=+p.dataset.i;on.has(i)?on.delete(i):on.add(i);p.setAttribute('aria-pressed',on.has(i));if(on.size&&!timer){A();step=0;next=ac.currentTime+.05;timer=setInterval(sched,25)}if(!on.size)stop()});
+function stop(){clearInterval(timer);timer=null;on.clear();document.querySelectorAll('.pad').forEach(p=>p.setAttribute('aria-pressed',false))}
+$('#stopall').onclick=stop;$('#bpm').oninput=e=>{bpm=+e.target.value;$('#bpmv').textContent=bpm};
+const MEL=[72,0,76,79,0,76,74,0,72,0,79,81,79,0,76,74],BASS=[48,0,0,48,0,0,55,0,53,0,0,53,0,55,0,0];
+const hz=n=>440*2**((n-69)/12);
+function env(o,g,t,a,d,peak){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+function sched(){const sp=60/bpm/4;while(next<ac.currentTime+.1){const s=step%16,t=next;
+ if(on.has(0)&&s%4===0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);env(o,g,t,.005,.3,.9)}
+ if(on.has(1)&&BASS[s]){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz(BASS[s]-12);const f=ac.createBiquadFilter();f.frequency.value=500;o.connect(f);env(f,g,t,.01,sp*2.5,.22);o.start(t);o.stop(t+sp*2.6)}
+ if(on.has(2)&&s%2===0){const n=ac.createBufferSource(),b=ac.createBuffer(1,2205,44100),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;n.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ac.createGain();n.connect(f);env(f,g,t,.002,s%4===2?.12:.04,.35);n.start(t);n.stop(t+.15)}
+ if(on.has(3)&&MEL[s]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(MEL[s]);env(o,g,t,.01,sp*1.8,.2)}
+ next+=sp;step++}}
+
+// ---------- AR Room ----------
+const mv=$('#mv');
+customElements.whenDefined('model-viewer').then(()=>{customElements.get('model-viewer').meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js'});
+const AR=[
+ {g:'Walk around',id:'all_walk',name:'All four',tip:'Set them on the floor. They walk around, and sometimes one has an accident.'},
+ ...BEANS.map(b=>({g:'Walk around',id:b.id+'_walk',name:b.name,tip:`Set ${b.name} on the floor to watch them walk around.`})),
+ {g:'Trouble time',id:'trouble',name:'Trouble Time',tip:'Set it on the floor. Comes with its own cat tree, couch, table, toilet and drink. Watch them climb, hang, scratch, knock the cup off, use the toilet and cough up a rainbow hairball.'},
+ {g:'With your real stuff',id:'potty_trick',name:'Toilet',tip:'Lift the lid and put Sherbet on your toilet seat, facing you. Then watch the poop drop in!'},
+ {g:'With your real stuff',id:'hang_trick',name:'Table edge',tip:'Put Miso on a table, then slide Miso to the edge until the paws are on the edge. Miso hangs off, climbs up and slips again.'},
+ {g:'With your real stuff',id:'scratch_trick',name:'Couch',tip:'Put Emerald on the floor right in front of your couch, with Emerald\'s back to you. Emerald scratches it until fluff flies.'},
+ {g:'With your real stuff',id:'drink_trick',name:'Drink',tip:'Put Cotton Candy next to your drink and turn her so she faces it. She drinks it, then coughs up a rainbow hairball.'}];
+const arFile=(id,ext)=>{const k=`${id}.${ext}`;return MODELS[k]?'/_blob/'+MODELS[k]:`assets/${k}`};
+$('#pick').innerHTML=AR.map((b,i)=>(i===0||AR[i-1].g!==b.g?`<h3>${b.g}</h3>`:'')+`<button data-i="${i}" aria-pressed="${i===0}">${b.name}</button>`).join('');
+const setAR=i=>{const a=AR[i];mv.src=arFile(a.id,'glb');mv.setAttribute('ios-src',arFile(a.id,'usdz'));$('#tip').textContent=a.tip;document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>setAR(+b.dataset.i));setAR(0);
+</script>
+</body>
+</html>

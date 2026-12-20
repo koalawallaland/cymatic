@@ -2,8 +2,11 @@
 // and an explosion, a vague phone alert, and the same room in its limbo version.
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
+import { furnishApartment } from '../../desk/mall-world/apartment.js';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
+import { STEPS, SEATS } from '@mall/dream-living';
+import { buildBoba } from './dream-boba.js?v=meshy1';   // relative, so a stale import map cannot break the page
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -32,7 +35,7 @@ export const COPY = {
 const PARTS = [['tokyo', 'inverter'], ['airport', 'cable'], ['hotel', 'fuse']];   // not Toilet World: E already means Listen there
 
 const TASKS = [
-  { id: 'door', label: 'Walk the dog', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.' },
+  { id: 'door', label: 'Take Boba out', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.' },
   { id: 'kettle', label: 'Make pour-over', at: [CX - 1.5, -3.9], say: 'Bloom. Wait. Pour in slow circles. The whole place smells like coffee.', after: ['door'] },
   { id: 'pc', label: 'Email and projects', at: [CX + 4.6, 3.0], say: 'Eleven emails. Two that matter. The render finished overnight.', after: ['kettle'] },
   { id: 'speaker', label: 'Put on a playlist', at: [CX + 3.2, 3.0], say: 'Something soft to work to.', after: ['kettle'] },
@@ -66,21 +69,16 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   B(CX - 7.1, .45, CZ, .2, .9, 10.4, wallM, true); B(CX - 7.1, 2.75, CZ, .2, .5, 10.4, wallM); B(CX - 7.1, 1.7, -4.2, .2, 1.6, 2, wallM, true); B(CX - 7.1, 1.7, 4.2, .2, 1.6, 2, wallM, true);
   const windowM = lit('#ffe9c4', .9), pane = B(CX - 7.15, 1.7, CZ, .06, 1.6, 6.4, windowM, true);
   B(CX - 4, 1.05, 5.02, 1, 2.1, .08, mat('#8a6f63'));                                         // front door
-  B(CX + 5.2, .3, -3.4, 2.2, .5, 3, mat('#d9c7d6'), true); B(CX + 5.2, .62, -3.4, 2.1, .16, 2.9, white); B(CX + 5.2, .78, -4.5, 1.6, .2, .6, mat('#f3c9da'));   // bed
+  B(CX + 5.2, .14, -3.4, 2.2, .28, 3, mat('#1d1b20'), true); B(CX + 5.2, .37, -3.4, 2.1, .2, 2.9, white);   // bed: low, like KT's. Bedding, pillows and lamps are in dream-condo.js
   B(CX - 3.4, .45, -4.55, 6.6, .9, .9, white, true); B(CX - 3.4, .92, -4.55, 6.7, .05, 1, mat('#55505c'));                                                     // kitchen counter
   B(CX - 4, .96, -4.55, 1.1, .04, .8, mat('#17171c'));                                                                                                          // cooktop
   const pan = B(CX - 4, 1.0, -4.5, .5, .05, .5, mat('#4a3a3a'));
-  const kettle = add(new T.CylinderGeometry(.09, .11, .2, 14), mat('#1f1f24', { metalness: .6, roughness: .3 }), CX - 1.2, 1.05, -4.5);
-  add(new T.ConeGeometry(.08, .12, 14, 1, true), mat('#f4efe8', { side: T.DoubleSide }), CX - 1.75, 1.14, -4.5).rotation.x = Math.PI;                           // dripper
-  const mug = add(new T.CylinderGeometry(.05, .045, .1, 14), mat('#f3c9da'), CX - 1.75, 1.0, -4.5);
+  const apartment = furnishApartment({ scene, world, cx: CX });
+  const { mug } = apartment;
   // Desk along the south wall, set up the way the photos show it.
   B(CX + 4.25, .72, 4.35, 6, .06, 1.3, wood, true); for (const dx of [-2.8, 2.8]) B(CX + 4.25 + dx, .35, 4.35, .08, .7, 1.2, wood);
-  const screenOn = lit('#bcd6ff', .7), screenNews = lit('#ffd0b0', .7);
-  const monitor = B(CX + 4.6, 1.2, 4.75, 1.1, .62, .05, screenOn); B(CX + 4.6, .85, 4.75, .08, .2, .08, wood);
-  const second = B(CX + 6.1, 1.15, 4.7, .8, .5, .05, screenNews); second.rotation.y = -.35;
   B(CX + 6.9, .45, 4.3, .22, .9, .5, mat('#1b1b22'));                                                                                                          // tower
   B(CX + 3.2, .9, 4.7, .22, .3, .2, mat('#2a2a33'));                                                                                                           // speaker
-  B(CX + 4.6, .77, 4.15, .5, .03, .16, mat('#e9e3da'));                                                                                                        // keyboard
   for (const [dx, c] of [[0, '#f0b9cf'], [.22, '#cfe3b0'], [.42, '#f7d9a8']]) add(new T.DodecahedronGeometry(.08), mat(c), CX + 1.95 + dx, .84, 4.55);          // sculpts
   B(CX + 2.2, .765, 4.15, .3, .03, .22, mat('#d8c6ee')); B(CX + 2.55, .765, 4.2, .24, .03, .2, mat('#f3e2a8'));                                                // notebooks
   const drum = add(new T.CylinderGeometry(.09, .09, .26, 16), white, CX + 1.6, .86, 4.75); drum.rotation.z = Math.PI / 2;
@@ -108,14 +106,9 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const plate = new T.Group(); plate.visible = false; plate.position.set(CX + 4.05, .77, 4.05); scene.add(plate);
   add(new T.CylinderGeometry(.13, .12, .015, 20), mat('#f3b8cc'), 0, .008, 0, plate); add(new T.BoxGeometry(.12, .02, .1), toast, -.03, .025, .01, plate);
   for (let i = 0; i < 5; i++) add(new T.ConeGeometry(.018, .035, 8), mat('#d9263b'), .05 + (i % 2) * .035, .03, -.05 + i * .022, plate).rotation.z = Math.PI;
-  // The dog: a Samoyed, so mostly white fluff.
-  const dog = new T.Group(); scene.add(dog); const fur = mat('#fbfaf6', { roughness: 1 });
-  add(new T.SphereGeometry(.26, 14, 10), fur, 0, .36, 0, dog).scale.set(1, .85, 1.5); add(new T.SphereGeometry(.17, 14, 10), fur, 0, .6, -.36, dog);
-  add(new T.SphereGeometry(.07, 8, 6), fur, 0, .56, -.5, dog); add(new T.SphereGeometry(.022, 6, 6), mat('#111'), 0, .57, -.565, dog);
-  for (const s of [-1, 1]) { add(new T.ConeGeometry(.045, .1, 6), fur, s * .09, .76, -.34, dog); add(new T.SphereGeometry(.016, 6, 6), mat('#111'), s * .06, .64, -.5, dog); }
-  for (const [x, z] of [[-.12, -.22], [.12, -.22], [-.12, .24], [.12, .24]]) add(new T.CylinderGeometry(.045, .045, .24, 8), fur, x, .12, z, dog);
-  add(new T.SphereGeometry(.12, 10, 8), fur, 0, .56, .36, dog);
-  dog.position.set(CX - 3, 0, 3.4); dog.rotation.y = Math.PI * .8;
+  // The dog: Boba, a Samoyed. Built and posed in dream-boba.js; what he pays attention to is decided below (bobaTick).
+  const dog = new T.Group(); scene.add(dog); const boba = buildBoba(dog, mat); dog.userData.boba = boba;
+  dog.position.set(CX - 2.75, 0, 4.15); dog.rotation.y = Math.PI;
   B(CX + 1.2, .06, 2.2, 1, .12, .8, mat('#d8c6ee'));                                                                                                          // dog bed
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1;
 
@@ -132,7 +125,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   #use{position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui}
   #alert{position:fixed;z-index:8;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,380px);background:#2b2b2fee;color:#fff;border-radius:18px;padding:14px 16px;font:14px/1.45 system-ui;box-shadow:0 12px 40px #000a;border:0;text-align:left}
   #alert b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}#alert small{display:block;margin-top:8px;opacity:.6}
-  #flash{position:fixed;inset:0;z-index:7;background:#fff3e0;opacity:0;pointer-events:none}`;
+  #flash{position:fixed;inset:0;z-index:7;background:#fff3e0;opacity:0;pointer-events:none}
+  #use.waiting{opacity:.6;font-style:italic;border-style:dashed}`;
   document.head.append(css);
   const el = (tag, id) => { const e = document.createElement(tag); e.id = id; document.body.append(e); return e; };
   const strip = el('div', 'sig'), said = el('div', 'said'), use = el('button', 'use'), alertEl = el('button', 'alert'), flash = el('div', 'flash');
@@ -223,13 +217,48 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   // Out the front door and back. With the street built, walking the dog is a walk, not a sentence.
   let walk = 0;
-  const goOut = () => { player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
-  const goIn = () => { player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
+  const outside = () => { player.stand?.(); player.pos.set(street.doorOut[0], EYE, street.doorOut[1]); player.vel.set(0, 0, 0); player.yaw = Math.PI; player.pitch = 0; };
+  const inside = () => { player.stand?.(); player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
+  // Boba's attention (Astra, 3 Dec 2026): wait by the door before the leash; stop at the same hedge every morning; look back
+  // if KT falls behind; settle under the desk while she works; raise his ears before the earthquake alert.
+  let hedgeT = 0, hedgeDone = false;
+  const HEDGE = [CX + 7, 5.7], DOOR_SPOT = [CX - 2.75, 4.15], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
+  function bobaTick(dt, time) {
+    const t = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0 }, P = player.pos;
+    const turnTo = yaw => { const d = Math.atan2(Math.sin(yaw - dog.rotation.y), Math.cos(yaw - dog.rotation.y)); dog.rotation.y += d * Math.min(1, dt * 7); };
+    const yawTo = (x, z) => Math.atan2(-(x - dog.position.x), -(z - dog.position.z));
+    const headTo = (x, z) => { const r = yawTo(x, z) - dog.rotation.y; return clamp(Math.atan2(Math.sin(r), Math.cos(r)), -.9, .9); };
+    const moveTo = (x, z, speed = 3.4) => { const dx = x - dog.position.x, dz = z - dog.position.z, d = Math.hypot(dx, dz);
+      if (d > 8) { dog.position.x = x; dog.position.z = z; return 0; }
+      if (d < .15) return 0; const v = Math.min(d, speed * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; turnTo(Math.atan2(-dx, -dz)); return Math.min(1, d / .6); };
+    if (walk > 0) {
+      const lobbyNow = P.x > 1000; dog.position.y = lobbyNow ? 0 : .16;
+      if (walk === 1 && !lobbyNow && !hedgeDone && dog.position.x > HEDGE[0] - .4 && Math.abs(P.x - dog.position.x) < 6) {   // the same hedge, every morning
+        hedgeT += dt; t.walk = moveTo(HEDGE[0], HEDGE[1], 2) * .6; if (hedgeT > .4) { turnTo(Math.PI); t.sniff = 1; t.wag = .7; } if (hedgeT > 3.2) hedgeDone = true;
+      } else if (walk === 1 && !lobbyNow) {                                                              // out: he leads, a step ahead
+        if (dog.position.x - P.x > 3.2) { turnTo(yawTo(P.x, P.z)); t.wag = .9; t.ears = .6; }         // she has fallen behind: he looks back
+        else t.walk = moveTo(P.x + 1.4, P.z + .3, 3.8);
+      } else t.walk = moveTo(P.x - 1.1, P.z + .5, 4.2);                                                 // home, and in the lobby: just behind her
+      t.wag = Math.max(t.wag, .6);
+    } else if (phase === 'event' || phase === 'limbo') {
+      t.ears = phase === 'event' && eventT < .15 ? 0 : 1; t.look = headTo(CX - 4, 5.3); t.wag = .05;   // he hears it before anyone does
+    } else if (player.seat?.desk) {                                                                       // she works; he settles under the desk
+      t.walk = moveTo(UNDER_DESK[0], UNDER_DESK[1], 2.2); if (!t.walk) { t.lie = 1; t.look = headTo(P.x, P.z) * .5; } dog.position.y = 0;
+    } else if (phase === 'day' && !done.has('door')) {                                                    // before the leash: waiting by the door
+      t.walk = moveTo(DOOR_SPOT[0], DOOR_SPOT[1], 2.6); dog.position.y = 0;
+      if (!t.walk) { turnTo(Math.PI); t.sit = 1; const near = Math.hypot(P.x - dog.position.x, P.z - dog.position.z) < 3.2; t.look = near ? headTo(P.x, P.z) : 0; t.wag = near ? 1 : .4; t.ears = near ? .7 : .3; }
+    } else {                                                                                              // after the walk: his bed
+      t.walk = moveTo(BED[0], BED[1], 2.4); if (!t.walk) { t.lie = 1; dog.position.y = .08; } else dog.position.y = 0;
+    }
+    boba.set(t).update(dt, time);
+  }
+  let lobby = null;   // dream-lobby.js (3 Dec 2026): between the flat and the street there is a lobby and a lift, as in KT's building
+  const goOut = () => lobby ? lobby.down() : outside(), goIn = () => lobby ? lobby.up() : inside();
   function finish(task) {
     done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
-    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; dog.scale.y = .8; }
+    if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; }
     if (task.id === 'kettle') { mug.position.set(CX + 3.05, .82, 4.05); }
     if (task.id === 'speaker') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
     if (task.id === 'stove') food.visible = true;
@@ -241,11 +270,13 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   }
   const open = t => !done.has(t.id) && (t.after ?? []).every(a => done.has(a));
   const hooks = [];   // other modules add things to do here: ctx => ({ label, run }) or null
+  const DESK_TASKS = new Set(['pc', 'speaker', 'news', 'sculpts', 'eat']), DESK_SEAT = SEATS.find(s => s.desk), stepAt = {}; let stepWait = 0;
   let shownStrip = '';
 
   if (phase === 'day') travel('condo');
   return {
-    get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
+    outside, inside, set lobby(l) { lobby = l; },
+    get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, gacha, parts,
     update(dt, time, amount, active, quiet) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
@@ -259,7 +290,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'event') {
         if (active) eventT += dt; const t = eventT;
         needle.rotation.y = t < 1.5 ? Math.sin(t * 60) * .25 * t : Math.sin(t * 43) * .6;
-        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.scale.y = 1; dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
+        if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
         if (t > 1.5 && t - dt <= 1.5) rumble(6.5, .9, 70);
         if (t > 1.5 && t < 8) shake = quiet ? 0 : Math.sin(clamp((t - 1.5) / 6.5, 0, 1) * Math.PI) * .07;
         if (t > 5 && t - dt <= 5) {                                                         // the explosion, somewhere outside the window
@@ -285,7 +316,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         for (const l of ceil) l.intensity = fed ? 4.5 : 8 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
         if (hemi) hemi.intensity = hemiBase * (phase === 'day' ? 1 : phase === 'event' ? (eventT > 5 ? .45 : 1) : .45 - .25 * dark);
         const lightsOut = phase !== 'day' && (phase === 'limbo' || eventT > 5);
-        screenOn.emissiveIntensity = screenNews.emissiveIntensity = lightsOut ? 0 : .7; if (lightsOut) { screenOn.color.set('#0c0c10'); screenNews.color.set('#0c0c10'); }
+        apartment.setPower(!lightsOut);
         windowM.emissive.set(lightsOut ? '#c2542a' : '#ffe9c4'); windowM.color.set(lightsOut ? '#3a2a2a' : '#ffe9c4');
         windowM.emissiveIntensity = lightsOut ? .35 + (quiet ? 0 : .2 * Math.sin(time * 7) * Math.sin(time * 2.3)) : .9;
         fire.intensity = lightsOut ? 6 + (quiet ? 0 : 3 * Math.sin(time * 9)) : 0;
@@ -297,19 +328,31 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
       // ---- Interactions ----
       const dist = (x, z) => Math.hypot(player.pos.x - x, player.pos.z - z);
-      const near = home && phase === 'day' ? TASKS.filter(open).map(t => [dist(t.at[0], t.at[1]), t]).filter(a => a[0] < 1.7).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
-      let act = near ? { label: near.label, run: () => finish(near) } : null;
+      // Sitting in the desk chair puts the whole desk within reach; sitting anywhere else, nothing is.
+      const seated = player.seat, inReach = t => seated ? !!seated.desk && DESK_TASKS.has(t.id) : !DESK_TASKS.has(t.id) && dist(t.at[0], t.at[1]) < 1.7;
+      const near = home && phase === 'day' ? TASKS.filter(open).filter(inReach).map(t => [dist(t.at[0], t.at[1]), t]).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
+      // A chore with steps is done one small action at a time; some need a moment before the next.
+      let act = null; stepWait = Math.max(0, stepWait - (active ? dt : 0));
+      if (near) {
+        const steps = STEPS[near.id], i = stepAt[near.id] ?? 0, st = steps?.[i];
+        if (!st) act = { label: near.label, run: () => finish(near) };
+        else if (stepWait > 0) act = { label: steps[i - 1]?.waiting ?? '…', wait: true, run() {} };
+        else act = { label: st.label, run: () => {
+          audio(); dispatchEvent(new CustomEvent('mallworld:step', { detail: { id: near.id, step: i, fx: st.fx } }));
+          if (i === steps.length - 1) { delete stepAt[near.id]; finish(near); } else { stepAt[near.id] = i + 1; stepWait = st.wait ?? 0; if (st.say) say(st.say, Math.max(3, (st.wait ?? 0) + 1.5)); }
+        } };
+      }
+      // Desk work is done sitting down: standing at the desk with something to do there, the offer is the chair.
+      else if (home && phase === 'day' && !seated && TASKS.some(t => open(t) && DESK_TASKS.has(t.id) && dist(t.at[0], t.at[1]) < 1.7)) act = { label: DESK_SEAT.label, run: () => player.sit(DESK_SEAT) };
+      bobaTick(dt, time);
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
-        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Walk the dog', run: () => { walk = 1; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
+        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; hedgeDone = false; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
         if (walk === 1 && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
-        if (walk > 0) {                                                                    // he trots a little behind you
-          const tx = player.pos.x - 1.1, tz = player.pos.z + .5, dx = tx - dog.position.x, dz = tz - dog.position.z, d = Math.hypot(dx, dz);
-          if (d > 6) dog.position.set(tx, 0, tz); else if (d > .25) { const v = Math.min(d, 4.2 * dt); dog.position.x += dx / d * v; dog.position.z += dz / d * v; dog.rotation.y = Math.atan2(-dx, -dz); }
-          dog.position.y = .16; dog.scale.y = 1;
-          if (atOut) act = walk === 2 ? { label: 'Go back in', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
+        if (walk > 0) {
+          if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
         } else if (phase !== 'day' || done.has('door')) {
-          if (atIn && !act) act = { label: 'Go outside', run: goOut }; else if (!home && atOut) act = { label: 'Go in', run: goIn };
+          if (atIn && !act) act = { label: 'Out to the street', run: goOut }; else if (!home && atOut) act = { label: 'Into the lobby', run: goIn };
         }
       }
       if (phase === 'limbo' && !alertOpen) {
@@ -329,9 +372,23 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         const carAt = street ? street.carSpot : [CX - 4, 4.3];
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
-      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (a && !act) act = a; }
+      let spare = null;                                                                  // a hook marked `low` (sitting down) only gets the button when nothing else wants it
+      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act) act = a; }
+      act ??= spare;
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
-      use.hidden = !(active && act); if (act) use.textContent = (mobile ? '' : 'E · ') + act.label;
+      use.hidden = !(active && act);
+      if (act) {
+        const key = !mobile && !act.wait;
+        // A single keycap, with the actual action as accessible button text.
+        if (use.dataset.action !== act.label || use.dataset.key !== String(key)) {
+          use.dataset.action = act.label; use.dataset.key = String(key);
+          use.replaceChildren();
+          if (key) { const cap = document.createElement('kbd'); cap.textContent = 'E'; cap.setAttribute('aria-hidden', 'true'); use.append(cap, ' '); }
+          use.append(document.createTextNode(act.label));
+          use.setAttribute('aria-label', act.label + (key ? ' (E)' : ''));
+        }
+      }
+      use.classList.toggle('waiting', !!act?.wait);
       if (performance.now() > saidUntil) said.style.opacity = 0;
       gacha.update(dt, quiet); said.classList.toggle('denpa', phase !== 'day'); strip.classList.toggle('live', phase === 'limbo'); strip.classList.toggle('still', !!quiet);
 
