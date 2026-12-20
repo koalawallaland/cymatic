@@ -375,7 +375,7 @@ function watchButtons(busy){
   $('watchNote').textContent=up?'KT tries Mall World on her stage and tells you what she thinks. She hears the game described, and an autopilot does the fast parts. About 2 to 5 minutes.'+(need?' Tick the recording box above first. Your microphone stays off.':' Your microphone stays off.'):'KT\'s voice is offline, so she plays quietly: the autopilot runs the game and she reacts without talking. Nothing is recorded.';
 }
 // The scenes are laid out for a whole screen, so the frame is drawn bigger and shrunk to fit: the watcher sees all of it.
-const ROOM={trail:[400,430],angel:[430,640],night:[460,470]};
+const ROOM={trail:[400,430],angel:[430,640],night:[460,470],backrooms:[430,520]};
 function sizePlay(){const f=$('play');if(!watching){f.style.cssText='';return}
   const phone=matchMedia('(max-width:780px)').matches,w=stage.clientWidth-(phone?0:250),h=stage.clientHeight-(phone?150:0),[rw,rh]=ROOM[watching.id],s=Math.min(2.4,Math.max(1,rw/w,rh/h));
   f.style.cssText=`width:${w*s}px;height:${h*s}px;transform-origin:0 0;transform:scale(${1/s})`}
@@ -407,7 +407,7 @@ async function watchKT(id){
       status:m=>{if(watching===run)setStatus('watchStatus',m)},
       face:(f,s)=>{playMood={face:f,until:performance.now()+s*1000}},
       text:showCaption,game:m=>{captionEl.dataset.live='';showCaption(m)},
-      done:({finished,why})=>{end(finished?'That\'s a wrap! Try it yourself in Mall World.':why,!finished&&why!=='Stopped.');if(finished)doReact('wave')}});
+      done:({finished,why,qa})=>{const t=qa?` KT's test pass: ${qa.pass?'passed':'found problems'}, ${qa.passed} of ${qa.of} checks.`:'';end((finished?'That\'s a wrap!'+t+' Try it yourself in Mall World.':why+t),!finished&&why!=='Stopped.');if(finished)doReact('wave')}});
   }catch(e){end('Couldn\'t start: '+String(e.message||e).slice(0,120),true)}
 }
 document.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>watchKT(b.dataset.watch));
