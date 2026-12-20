@@ -14,7 +14,7 @@ export function mesh(group, geometry, surface, x, y, z, scale = [1,1,1]) {
 // Works in Mall World and the face-tracking studio without a separate VRM asset.
 export function createKoalaRig({white=false,fur=false}={}){
   const root=new T.Group();root.name='KOALA-avatar';
-  const sphere=new T.SphereGeometry(1,fur?44:24,fur?30:16);
+  const sphere=new T.SphereGeometry(1,24,16);
   const oval=(g,m,x,y,z,a,b,c)=>mesh(g,sphere,m,x,y,z,[a,b,c]);
   // Colours and face follow the koala drawn on KT's koe instrument: warm taupe fur, cream muzzle,
   // belly and ear lining, pink inner ears and cheeks, a big brown nose, large sparkling brown eyes.
@@ -98,7 +98,7 @@ export function createKoalaRig({white=false,fur=false}={}){
     root.position.y=.03+bounce*.055;
     update({yaw:Math.sin(t*.9)*.08,roll:-Math.sin(t*1.4)*.13,blinkL:blink,blinkR:blink,smile:.22,wave,bounce,brow:wave*.5});
   }
-  // Real fur for close-up characters (the White Koala in the Zeptoverse): seven thin shells over each big furry
+  // Real fur for close-up characters (the White Koala in the Zeptoverse): thin shells over each big furry
   // shape, cut out by a strand pattern that thins toward the tips. Off by default, so the walking companion stays light.
   if(fur){
     // Every texel is one strand with its own length; shell k keeps the strands longer than k/N, so the coat thins
@@ -110,19 +110,20 @@ export function createKoalaRig({white=false,fur=false}={}){
         keep=front?Math.min(1,Math.max(0,(Math.acos(Math.max(-1,Math.min(1,dz)))-front)/.35)):1,v=rand[y*W+x]*keep*255|0,i=(y*W+x)*4;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}}g.putImageData(img,0,0);}
       const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;return t;};
     const allOver=strands(),faceFree=strands(1.0),earFree=strands(1.1);
-    const N=8,shellMats=new Map();
-    const shellMat=(base,map,k)=>{const key=base.uuid+map.uuid+k;if(!shellMats.has(key)){const m=base.clone();m.alphaMap=map;m.alphaTest=k/(N+1);m.bumpMap=null;m.color.copy(base.color).offsetHSL(0,0,.012*k);m.sheen=1;shellMats.set(key,m);}return shellMats.get(key);};
+    // Five shells on computers, three on phones; the shapes that wear them get a rounder sphere so the silhouette is smooth.
+    const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,N=coarse?3:5,round=new T.SphereGeometry(1,28,18),shellMats=new Map();
+    const shellMat=(base,map,k)=>{const key=base.uuid+map.uuid+k;if(!shellMats.has(key)){const m=base.clone();m.alphaMap=map;m.alphaTest=k/(N+1);m.alphaToCoverage=true;m.bumpMap=null;m.color.copy(base.color).offsetHSL(0,0,.012*k);m.sheen=1;shellMats.set(key,m);}return shellMats.get(key);};
     // The scalloped ear rims: 26 little puffs per ear become one shape, so they can wear fur too without 400 draws.
     for(const {ear,side} of ears){
-      const cx=side*.03,cy=.03,puffs=ear.children.filter(o=>o.isMesh&&o.geometry===sphere&&Math.abs(o.scale.x-.052)<1e-3);
+      const cx=side*.03,cy=.03,puffs=ear.children.filter(o=>o.isMesh&&o.geometry===sphere&&Math.abs(o.scale.x-.052)<1e-3),low=new T.SphereGeometry(1,12,8);
       const pos=[],nor=[],uv=[],idx=[];const m4=new T.Matrix4(),n3=new T.Matrix3(),v=new T.Vector3();
-      for(const o of puffs){o.updateMatrix();m4.copy(o.matrix).premultiply(new T.Matrix4().makeTranslation(-cx,-cy,0));n3.getNormalMatrix(m4);const base=pos.length/3,P=sphere.attributes.position,Nn=sphere.attributes.normal,U=sphere.attributes.uv;
+      for(const o of puffs){o.updateMatrix();m4.copy(o.matrix).premultiply(new T.Matrix4().makeTranslation(-cx,-cy,0));n3.getNormalMatrix(m4);const base=pos.length/3,P=low.attributes.position,Nn=low.attributes.normal,U=low.attributes.uv;
         for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m4);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(Nn,i).applyMatrix3(n3).normalize();nor.push(v.x,v.y,v.z);uv.push(U.getX(i),U.getY(i));}
-        for(let i=0;i<sphere.index.count;i++)idx.push(base+sphere.index.getX(i));ear.remove(o);}
+        for(let i=0;i<low.index.count;i++)idx.push(base+low.index.getX(i));ear.remove(o);}
       if(!puffs.length)continue;
       const rim=new T.BufferGeometry();rim.setAttribute('position',new T.Float32BufferAttribute(pos,3));rim.setAttribute('normal',new T.Float32BufferAttribute(nor,3));rim.setAttribute('uv',new T.Float32BufferAttribute(uv,2));rim.setIndex(idx);
       const r=new T.Mesh(rim,gray);r.position.set(cx,cy,-.008);ear.add(r);
-      for(let k=1;k<=N;k++){const sh=new T.Mesh(rim,shellMat(gray,allOver,k));sh.name='koala-fur';sh.position.copy(r.position);sh.position.z-=.002*k;sh.scale.setScalar(1+.0026*k/.19);sh.raycast=()=>{};ear.add(sh);}
+      for(let k=1;k<=N;k++){const sh=new T.Mesh(rim,shellMat(gray,allOver,k));sh.name='koala-fur';sh.position.copy(r.position);sh.position.z-=.003*k;sh.scale.setScalar(1+.0042*k/.19);sh.raycast=()=>{};ear.add(sh);}
     }
     const furry=new Set([gray,grayDark,fluff]),bases=[];
     root.traverse(o=>{if(o.isMesh&&furry.has(o.material)&&o.geometry===sphere&&Math.max(o.scale.x,o.scale.y,o.scale.z)>=.07)bases.push(o);});
@@ -130,10 +131,10 @@ export function createKoalaRig({white=false,fur=false}={}){
       const onHead=o.parent===head,onEar=o.parent.name.startsWith('koala-ear');
       if(onHead&&o.material===fluff)continue;                                   // the cream muzzle stays smooth
       if(onEar&&o.material===fluff)continue;
-      const map=onHead?faceFree:onEar?earFree:allOver;
+      const map=onHead?faceFree:onEar?earFree:allOver;o.geometry=round;
       for(let k=1;k<=N;k++){
-        const sh=new T.Mesh(sphere,shellMat(o.material,map,k));sh.name='koala-fur';sh.position.copy(o.position);sh.rotation.copy(o.rotation);
-        const h=.0026*k;sh.scale.set(o.scale.x+h,o.scale.y+h,o.scale.z+h);sh.raycast=()=>{};o.parent.add(sh);
+        const sh=new T.Mesh(round,shellMat(o.material,map,k));sh.name='koala-fur';sh.position.copy(o.position);sh.rotation.copy(o.rotation);
+        const h=.0042*k;sh.scale.set(o.scale.x+h,o.scale.y+h,o.scale.z+h);sh.raycast=()=>{};o.parent.add(sh);
       }
     }
   }

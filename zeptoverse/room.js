@@ -7,10 +7,12 @@ import {noteColor} from './prism.js?v=room2';
 // reflects that photo, so gold, marble, glass and the koala's eyes show the actual room.
 let TEX='';try{TEX=new URL('../mall-world/assets/polyhaven/tex/',import.meta.url).href;}catch{}   // a page, not a test runner
 const loader=new T.TextureLoader(),texCache=new Map(),canLoad=()=>TEX.startsWith('http')&&typeof document!=='undefined'&&typeof document.createElementNS==='function';
-function scan(name,file,rx,ry,srgb){if(!canLoad())return null;const k=name+file+rx+'x'+ry;if(!texCache.has(k)){const t=loader.load(TEX+name+'/'+file+'.jpg');t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;texCache.set(k,t);}return texCache.get(k);}
-function scanned(name,rx,ry,{physical=false,normal=1,...extra}={}){
+// Each scan is loaded and uploaded once; other repeats are clones that share the same image on the GPU.
+function scan(name,file,rx,ry,srgb){if(!canLoad())return null;const k=name+file;if(!texCache.has(k)){const t=loader.load(TEX+name+'/'+file+'.jpg');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;texCache.set(k,t);}
+ const t=texCache.get(k).clone();t.repeat.set(rx,ry);return t;}
+function scanned(name,rx,ry,{physical=false,normal=1,colorMap=true,...extra}={}){
  const M=physical?T.MeshPhysicalMaterial:T.MeshStandardMaterial;
- return new M({map:scan(name,'diff',rx,ry,true),normalMap:scan(name,'nor',rx,ry),normalScale:new T.Vector2(normal,normal),...(canLoad()?{}:{map:null,normalMap:null,roughnessMap:null}),roughnessMap:scan(name,'rough',rx,ry),...extra});
+ return new M({map:colorMap?scan(name,'diff',rx,ry,true):null,normalMap:scan(name,'nor',rx,ry),normalScale:new T.Vector2(normal,normal),...(canLoad()?{}:{map:null,normalMap:null,roughnessMap:null}),roughnessMap:scan(name,'rough',rx,ry),...extra});
 }
 // A moon photographed through glass: maria, craters and a soft limb, drawn once on a canvas.
 function moonTexture(){try{
@@ -18,21 +20,23 @@ function moonTexture(){try{
  const base=g.createRadialGradient(230,220,40,256,256,256);base.addColorStop(0,'#f6eee2');base.addColorStop(.75,'#ddd3c6');base.addColorStop(1,'#b9ae9f');g.fillStyle=base;g.fillRect(0,0,512,512);
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(const [x,y,r] of [[190,170,95],[300,250,70],[240,330,60],[150,280,45],[330,150,50]]){const m=g.createRadialGradient(x,y,r*.2,x,y,r);m.addColorStop(0,'rgba(120,112,108,.55)');m.addColorStop(1,'rgba(120,112,108,0)');g.fillStyle=m;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
- for(let i=0;i<260;i++){const x=rnd()*512,y=rnd()*512,r=1.5+Math.pow(rnd(),3)*22;g.strokeStyle=`rgba(90,84,80,${.15+rnd()*.25})`;g.lineWidth=1+r*.08;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.fillStyle=`rgba(255,250,240,${.08+rnd()*.12})`;g.beginPath();g.arc(x-r*.18,y-r*.18,r*.7,0,7);g.fill();}
+ for(let i=0;i<220;i++){const x=rnd()*512,y=rnd()*512,r=1.5+Math.pow(rnd(),3)*20,a=.06+rnd()*.12;
+  const d=g.createRadialGradient(x+r*.2,y+r*.2,0,x,y,r);d.addColorStop(0,`rgba(95,88,84,${a*1.4})`);d.addColorStop(.75,`rgba(95,88,84,${a})`);d.addColorStop(1,'rgba(95,88,84,0)');g.fillStyle=d;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  const h=g.createRadialGradient(x-r*.35,y-r*.35,0,x-r*.35,y-r*.35,r*.6);h.addColorStop(0,`rgba(255,250,240,${a})`);h.addColorStop(1,'rgba(255,250,240,0)');g.fillStyle=h;g.beginPath();g.arc(x-r*.35,y-r*.35,r*.6,0,7);g.fill();}
  for(let i=0;i<9000;i++){const v=rnd()*40|0;g.fillStyle=`rgba(${v},${v},${v},.08)`;g.fillRect(rnd()*512,rnd()*512,1,1);}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
 }catch{return null;}}
-export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFactory=null}){
+export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFactory=null,shadows=false}){
  const mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.58,...extra});
- // Polished marble floor laid as 1.5 m slabs (one scan per slab, lined up with the brass grout), lilac plaster walls,
- // marble trim and plinths, waxed velvet on the couch.
- const floor=scanned('marble_01',16/1.5,17/1.5,{physical:true,color:'#c9c3df',roughness:.5,clearcoat:1,clearcoatRoughness:.05,normal:.3});
+ // A polished stone floor (the scan's own stone and joints, darkened to the room's night lilac), lilac plaster walls,
+ // pearl and lilac trim that keeps its colour and takes only the scan's relief and sheen, lilac velvet.
+ const floor=scanned('marble_01',16/3,17/3,{physical:true,color:'#6f6890',roughness:.6,clearcoat:1,clearcoatRoughness:.06,normal:.3});
  const wall=scanned('white_plaster_02',8,2.6,{color:'#8a81a6',roughness:1,normal:1.2});
- const marble=(rx=1,ry=1)=>scanned('marble_01',rx,ry,{color:'#ddd7ec',roughness:.55,normal:.4});
- const soft=marble(2,1),rim=marble(1,1),pearl=marble(.6,1.4);
+ const trim=(color,rx=1,ry=1)=>scanned('marble_01',rx,ry,{physical:true,colorMap:false,color,roughness:.6,normal:.25,clearcoat:.5,clearcoatRoughness:.2});
+ const soft=trim('#d0c5e4',2,1),rim=trim('#b7b6dd'),pearl=trim('#ede4f5',.6,1.4);
  const mint=mat('#a9f4d9',{emissive:'#a9f4d9',emissiveIntensity:.55}),rose=mat('#e4b8e1',{emissive:'#d1a1e5',emissiveIntensity:.3});
- const ink=new T.MeshPhysicalMaterial({color:'#2b2338',roughness:.35,clearcoat:.8,clearcoatRoughness:.15}),cream=mat('#fff4ed',{roughness:.7}),plum=scanned('velour_velvet',2,2,{color:'#9b7fae',roughness:1});
- const velvet=scanned('velour_velvet',3,2,{physical:true,color:'#d9b2d6',roughness:1,sheen:1,sheenColor:'#ffe3f4',sheenRoughness:.45});
+ const ink=new T.MeshPhysicalMaterial({color:'#2b2338',roughness:.35,clearcoat:.8,clearcoatRoughness:.15}),cream=mat('#fff4ed',{roughness:.7}),plum=scanned('velour_velvet',2,2,{colorMap:false,color:'#9b7fae',roughness:1});
+ const velvet=scanned('velour_velvet',3,2,{physical:true,colorMap:false,color:'#d5afd8',roughness:1,sheen:1,sheenColor:'#ffe3f4',sheenRoughness:.45});
  const group=new T.Group();group.name='Zeptoverse · sanctuary';group.position.x=cx;group.visible=visible;scene.add(group);
  const mesh=(geo,m,x,y,z,parent=group)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o;};
  const box=(x,y,z,w,h,d,m,solid=false,parent=group)=>{const o=mesh(new T.BoxGeometry(w,h,d),m,x,y,z,parent);if(solid)colliders.push({minX:cx+x-w/2,maxX:cx+x+w/2,minZ:z-d/2,maxZ:z+d/2});return o;};
@@ -51,8 +55,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  box(-8,2.65,0,.22,5.3,17,wall,true);box(8,2.65,0,.22,5.3,17,wall,true);
  box(0,2.65,-8.5,16,5.3,.22,wall,true);box(0,2.65,8.5,16,5.3,.22,wall,true);
  box(0,5.3,0,16,.12,17,scanned('white_plaster_02',8,8,{color:'#5d5577',roughness:1}));
- const grout=mat('#b7a58a',{metalness:1,roughness:.35});for(let x=-7.5;x<=7.5;x+=1.5)box(x,.005,0,.012,.008,16.5,grout);
- for(let z=-7.5;z<=7.5;z+=1.5)box(0,.006,z,15.5,.008,.012,grout);
+
  for(const side of [-1,1]){
   box(side*7.78,.17,0,.27,.34,16.6,soft);box(side*7.77,4.78,0,.24,.13,16.6,mint);
   for(const z of [-6.8,-2.9,1,4.9,7.5]){
@@ -110,8 +113,8 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  function crystal(x,y,z,scale,m){
   const o=mesh(new T.OctahedronGeometry(.5,0),m,x,y,z);o.scale.set(.6*scale,1.65*scale,.7*scale);o.rotation.y=x*1.3;return o;
  }
- // Cut quartz: real refraction (transmission), a faint inner glow so it still reads in the dim shelves.
- const quartz=(color,glow)=>new T.MeshPhysicalMaterial({color,roughness:.06,metalness:0,transmission:.92,thickness:.5,ior:1.54,attenuationColor:color,attenuationDistance:.8,clearcoat:1,clearcoatRoughness:.04,emissive:glow,emissiveIntensity:.12,flatShading:true});
+ // Cut quartz: glassy facets that mirror the room (no refraction pass, so it stays cheap on phones), a faint inner glow.
+ const quartz=(color,glow)=>new T.MeshPhysicalMaterial({color,roughness:.05,metalness:.1,transparent:true,opacity:.86,clearcoat:1,clearcoatRoughness:.03,iridescence:.35,iridescenceIOR:1.3,envMapIntensity:1.8,emissive:glow,emissiveIntensity:.18,flatShading:true});
  const stone=quartz('#b9ece8','#70bdc7'),lilac=quartz('#d9ccf2','#9780bf');
  shelf(-5.4,-2.3,mint);sign('MATERIAL VAULT','110 · secure index',-5.4,2.89,-1.74,0,1.9);
  shelf(5.4,-2.3,rose);sign('ECHO LIBRARY','220 · memory shelf',5.4,2.89,-1.74,0,1.9);
@@ -196,21 +199,21 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  const backDoor=doorway(0,7.95,Math.PI,'RETURN','same place · same path',mint);
  const future=doorway(-4.5,-7.95,0,'SEALED','330 · SELENE',rose);
  light('#f6dbfe',0,4.6,-5,46,13);light('#b8ffed',-5,3,0,34,11);light('#fbd7e9',5,3,2,38,11);light('#f5e8f4',0,4,5,30,12);light('#ffd6ba',0,2.8,-7.1,30,7);
- const moon=new T.SpotLight('#cfd9ff',220,26,.62,.85,1.6);moon.position.set(.2,3.6,-8.6);moon.target.position.set(.4,0,1.5);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.bias=-.0004;moon.shadow.normalBias=.02;moon.shadow.radius=4;group.add(moon,moon.target);for(const side of [-1,1])for(const z of [-5,1,6.5]){const x=side*7.35;box(x,2.3,z,.23,.85,.24,gold);sphere(x,2.63,z,.16,.31,.16,cream);light('#ffdccc',x,2.65,z,12,4.2);}
+ const moon=new T.SpotLight('#cfd9ff',220,26,.62,.85,1.6);moon.position.set(.2,3.6,-8.6);moon.target.position.set(.4,0,1.5);moon.castShadow=shadows;moon.shadow.mapSize.set(1024,1024);moon.shadow.bias=-.0004;moon.shadow.normalBias=.02;moon.shadow.radius=4;group.add(moon,moon.target);for(const side of [-1,1])for(const z of [-5,1,6.5]){const x=side*7.35;box(x,2.3,z,.23,.85,.24,gold);sphere(x,2.63,z,.16,.31,.16,cream);light('#ffdccc',x,2.65,z,12,4.2);}
  const starGeo=new T.BufferGeometry(),stars=[];for(let i=0;i<130;i++){const a=i*2.399963;const r=6.5*Math.sqrt((i+.5)/130);stars.push(Math.cos(a)*r,5.23,Math.sin(a)*r);}
  starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));const star=new T.Points(starGeo,new T.PointsMaterial({color:'#f5ddfc',size:.043,transparent:true,opacity:.8}));group.add(star);
  
- group.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.name!=='koala-fur'){o.castShadow=true;o.receiveShadow=true;}});
- // Reflections of the room itself: once it has been drawn, photograph it from the middle (twice, so the gold
- // reflects gold) and give every material the result. Nothing outside the room shows, wherever the room stands.
+ if(shadows)group.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.name!=='koala-fur'){o.castShadow=true;o.receiveShadow=true;}});
+ // Reflections of the room itself: once it has been drawn, photograph it once from the middle and give every
+ // material the result. Nothing outside the room shows, wherever the room stands.
  let baked=false;const anchor=pool;
  anchor.onBeforeRender=renderer=>{if(baked)return;baked=true;requestAnimationFrame(()=>bake(renderer));};
  function bake(renderer){
   const rt=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType}),cam=new T.CubeCamera(.1,24,rt),pm=new T.PMREMGenerator(renderer);
-  cam.position.set(cx,1.7,-.5);scene.add(cam);const was=scene.fog;scene.fog=null;let env=null;
-  const mats=new Set();group.traverse(o=>{if(o.isMesh&&o.material&&('envMap' in o.material)&&!o.material.isMeshBasicMaterial)mats.add(o.material);});
-  for(let pass=0;pass<2;pass++){cam.update(renderer,scene);const next=pm.fromCubemap(rt.texture).texture;for(const m of mats){m.envMap=next;m.needsUpdate=true;}env?.dispose();env=next;}
-  scene.fog=was;scene.remove(cam);rt.dispose();pm.dispose();
+  cam.position.set(cx,1.7,-.5);scene.add(cam);cam.update(renderer,scene);
+  const env=pm.fromCubemap(rt.texture);   // kept for the room's lifetime
+  group.traverse(o=>{if(o.isMesh&&o.material&&('envMap' in o.material)&&!o.material.isMeshBasicMaterial&&o.material.envMap!==env.texture){o.material.envMap=env.texture;o.material.needsUpdate=true;}});
+  scene.remove(cam);rt.dispose();pm.dispose();
  }
  return {group,lightOrgan,setRelicAngle,backDoor,future,koala,createEntry:(x,z)=>doorway(x,z,Math.PI/2,'ZEPTOVERSE','quiet threshold',mint,scene),update(time,quiet){if(!quiet){backDoor.diamond.rotation.y=time*.27;future.diamond.rotation.y=-time*.21;if(rig)rig.idle(time,false);else koala.position.y=.15+.013*Math.sin(time*1.4);}}};
 }
