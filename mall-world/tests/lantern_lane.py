@@ -4,20 +4,25 @@ from playwright.async_api import async_playwright
 from quest_log import BASE, ARGS, start, at, use
 
 async def relay(pg):
-    await pg.get_by_role('button',name='Launch from the balcony').click()
+    auto=bool(os.environ.get('AUTO_FLY'))
+    await pg.get_by_role('button',name='Auto-fly' if auto else 'Launch from the balcony',exact=True).click()
     await pg.get_by_role('button',name='220 Hz',exact=True).click()
     canvas=pg.locator('canvas').filter(visible=True).last
     async def waypoint(x,y):
         rect=await canvas.bounding_box()
         await canvas.click(position={'x':(410+x*.63-y*.70)*rect['width']/900,
                                      'y':(50+x*.39+y*.42)*rect['height']/560})
-    await waypoint(535,151)
+    if not auto:
+        await waypoint(535,151)
     await pg.wait_for_function("/(9[7-9]|100)% SIGNAL/.test(document.querySelector('[data-signal]').textContent)")
     await pg.get_by_role('button',name='Scan',exact=True).click()
     assert 'Relay logged' in await pg.locator('[data-copy]').text_content(), await pg.locator('[data-copy]').text_content()
-    await waypoint(119,414)
-    await pg.wait_for_function("!document.querySelector('[data-action=land]').disabled")
-    await pg.get_by_role('button',name='Land',exact=True).click()
+    if not auto:
+        await waypoint(119,414)
+        await pg.wait_for_function("!document.querySelector('[data-action=land]').disabled")
+        await pg.get_by_role('button',name='Land',exact=True).click()
+    else:
+        await pg.get_by_role('heading',name='Lantern Lane · relay board').wait_for()
     await pg.get_by_role('button',name='Bring the lane online').click()
     assert 'relay tripped' in await pg.locator('[data-copy]').text_content()
     await pg.get_by_role('button',name='Switch off hotel sign').click()
@@ -36,7 +41,7 @@ async def main():
         await pg.get_by_role('button',name='Replay the outage').click()
         assert await pg.get_by_role('button',name='Launch from the balcony').is_visible()
         await pg.close()
-        print('PASS 390px playable preview, tap-to-steer, tune, scan, safe landing, overload and recovery, replay, no saved data',flush=True)
+        print('PASS 390px playable preview, '+('auto-fly' if os.getenv('AUTO_FLY') else 'tap-to-steer')+', tune, scan, safe landing, overload and recovery, replay, no saved data',flush=True)
         if os.environ.get('PREVIEW_ONLY'):
             await b.close()
             return

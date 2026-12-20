@@ -1,7 +1,7 @@
 // Chapter I, drones first (Astra's order, KT's yes 7 Dec and 18 Dec): where the player is with the scout, read from the saves
 // the drone modules already keep. Nothing here writes; the trays, the bench, the first flight and the relay own their saves.
 import { DRONE_BENCH_KEY, createDroneBenchState } from './drone-bench.js?v=guide1';
-import { FLIGHT_KEY, readSurvey } from './dream-first-flight.js?v=lane3';
+import { FLIGHT_KEY, readSurvey } from './dream-first-flight.js?v=autofly2';
 import { LANTERN_KEY, lanternSaved } from './dream-lantern-lane.js?v=lane2';
 
 export const TRAYS_KEY = 'mw-morning-sidequests-v1', TRAY_COUNT = 3;
