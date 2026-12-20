@@ -25,7 +25,7 @@ card = ('<div id="intro"><div class="sheet"><p class="eyebrow">CRYNET / MALL WOR
         '<label><input type="checkbox" id="dream-quiet"> Reduced effects</label><p><a href="../home.html">The desk</a></p></div></div>')
 out = out.replace(intro.group(0), card)
 end = ('<div id="preview-end" hidden role="dialog" aria-modal="true" aria-labelledby="preview-end-title"><div>'
-       '<p class="eyebrow">CRYNET / MALL WORLD · PREVIEW</p><h2 id="preview-end-title">Back on the balcony.</h2>'
+       '<p class="eyebrow">CRYNET / MALL WORLD · PREVIEW</p><h2 id="preview-end-title">More soon.</h2>'
        '<p>From up here, you can see just how far the blackout goes.</p>'
        '<button type="button" onclick="location.reload()">Fly again</button><p><a href="./">Play After Closing →</a></p>'
        '<p><a href="../home.html">← Back to the desk</a></p></div></div>')
