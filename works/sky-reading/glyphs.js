@@ -1,0 +1,11 @@
+// Signs and planets as plain strokes on a 24 by 24 square, so no phone swaps them for emoji. Drawn for this page.
+const P = {
+  Aries: 'M12 21V10C12 4 4 3 4 8c0 2 1 3 3 3M12 10c0-6 8-7 8-2 0 2-1 3-3 3', Taurus: 'M5 3c1 5 4 6 7 6s6-1 7-6M12 9a6 6 0 1 0 .01 0', Gemini: 'M5 4c4 2 10 2 14 0M5 20c4-2 10-2 14 0M9 5v14M15 5v14', Cancer: 'M20 7C15 3 7 4 5 8a3 3 0 1 0 3-2M4 17c5 4 13 3 15-1a3 3 0 1 0-3 2',
+  Leo: 'M8 16a3 3 0 1 1-3-3c2 0 3 1 3 3M7 13C3 6 9 3 13 4c5 1 4 6 2 10-2 5 1 8 5 5', Virgo: 'M3 5c2 0 2 2 2 3v10M5 8c0-4 5-4 5 0v10M10 8c0-4 5-4 5 0v9c0 2 2 4 5 4M15 10c3-4 6-1 4 3-1 3-4 5-6 6', Libra: 'M4 20h16M4 16h5c-3-3-3-10 3-10s6 7 3 10h5', Scorpio: 'M3 5c2 0 2 2 2 3v10M5 8c0-4 5-4 5 0v10M10 8c0-4 5-4 5 0v9c0 3 2 4 5 3M18 17l3 3-3 3',
+  Sagittarius: 'M4 20L20 4M12 4h8v8M6 12l6 6', Capricorn: 'M3 5c3 0 3 3 3 6v5M6 10c0-6 7-6 7 0v6c0 3-2 5-4 5M13 15a3.4 3.4 0 1 1 3 4c-2 0-3-2-3-4', Aquarius: 'M3 10l4-3 3 3 4-3 3 3 4-3M3 17l4-3 3 3 4-3 3 3 4-3', Pisces: 'M6 3c4 6 4 12 0 18M18 3c-4 6-4 12 0 18M5 12h14',
+  Sun: 'M12 4a8 8 0 1 0 .01 0M12 11.4a.6.6 0 1 0 .01 0', Moon: 'M15 3a9 9 0 1 0 0 18C9 17 9 7 15 3', Mercury: 'M7 2c1 4 9 4 10 0M12 5a4.5 4.5 0 1 0 .01 0M12 14v8M8.500 18.500h7', Venus: 'M12 3a5.500 5.500 0 1 0 .01 0M12 14v8M8 18h8', Mars: 'M10 9a5.500 5.500 0 1 0 .01 0M14 10l6-6M14.500 4H20v5.500',
+  Jupiter: 'M5 6c2-4 8-3 7 2-1 4-4 6-7 8h15M16 5v16', Saturn: 'M9 2v13M5 5.500h8M9 11c3-4 8-2 7 2-1 3-3 4-3 6 0 2 2 3 4 1', Uranus: 'M6 3v10M18 3v10M6 8h12M12 3v12M12 15a3 3 0 1 0 .01 0', Neptune: 'M5 4c0 12 14 12 14 0M12 3v18M8 17h8M3 6l2-2 2 2M17 6l2-2 2 2M10 5l2-2 2 2', Pluto: 'M12 3a3 3 0 1 0 .01 0M6 5c0 11 12 11 12 0M12 13v8M8 17h8',
+};
+export function glyph(c, name, x, y, size, color, weight = 1.9) { const k = size / 24; c.save(); c.translate(x - size / 2, y - size / 2); c.scale(k, k); c.lineWidth = weight; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = color; c.stroke(new Path2D(P[name])); c.restore(); }
+export const svg = name => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[name]}"/></svg>`;
+export const names = Object.keys(P);

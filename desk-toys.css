@@ -77,7 +77,17 @@
 }
 
 .dt-dialog:not([open]) { display: none; }
-.dt-dialog::backdrop { background: #0f081bc9; backdrop-filter: blur(5px); }
+.dt-dialog::backdrop { background: #0f081bc9; }
+
+/* Flash safety. Blurring the live desk behind an open dialog made Chrome drop the
+   dialog for single frames, strobing the bright desk. So: no backdrop blur, the desk
+   holds still, and the desk itself goes dark, so a dropped frame has nothing to flash. */
+dialog.snaps::backdrop, dialog.spread::backdrop { backdrop-filter: none !important; }
+html:has(dialog[open]), body:has(dialog[open]) { background: #0f081b !important; }
+body:has(dialog[open]) > :not(dialog) { opacity: .2 !important; }
+body:has(dialog[open]) :not(dialog, dialog *),
+body:has(dialog[open]) :not(dialog, dialog *)::before,
+body:has(dialog[open]) :not(dialog, dialog *)::after { animation-play-state: paused !important; }
 .dt-dialog [hidden] { display: none !important; }
 .dt-dialog :focus-visible { outline: 2px solid #e5eeac; outline-offset: 3px; }
 

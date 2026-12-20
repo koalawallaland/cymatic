@@ -52,12 +52,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const lit = (c, i = 1) => mat(c, { emissive: c, emissiveIntensity: i });
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
   let saved = null, step = 'contact', pulls0 = 0, spent0 = 0; const got = new Set();
-  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem('mw-opening'); const raw = localStorage.getItem('mw-opening'); if (raw) { const o = raw === 'limbo' ? {} : JSON.parse(raw); saved = 'limbo'; step = o.step ?? 'contact'; for (const g of o.got ?? []) got.add(g); pulls0 = o.pulls ?? 0; spent0 = o.spent ?? 0; } } catch {}
+  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem('mw-opening'); const raw = localStorage.getItem('mw-opening'); if (raw) { const o = raw === 'limbo' ? {} : JSON.parse(raw); saved = 'limbo'; step = o.step ?? 'contact'; for (const g of o.got ?? []) got.add(g); pulls0 = o.pulls ?? 0; spent0 = o.teeth ?? 0; } } catch {}
   // The site's observatory already records the measured resonance every two hours. Use today's reading when it is there;
   // the tuning of the world stays on the nominal 7.83.
   let fieldNow = FIELD_HZ, fieldLive = false;
   fetch('../observatory/data/planetary-ecg.json').then(r => r.ok ? r.json() : null).then(d => { const f = d?.samples?.at(-1)?.frequencies?.F1; if (f > 6 && f < 10) { fieldNow = f; fieldLive = true; } }).catch(() => {});
-  let gacha = null; const save = () => { try { localStorage.setItem('mw-opening', JSON.stringify({ step, got: [...got], pulls: gacha?.pulls ?? pulls0, spent: gacha?.spent ?? spent0 })); } catch {} };
+  let purse = null, deckLife = 1, gacha = null; const save = () => { try { localStorage.setItem('mw-opening', JSON.stringify({ step, got: [...got], pulls: gacha?.pulls ?? pulls0, teeth: gacha?.spent ?? spent0 })); } catch {} };
   let phase = saved === 'limbo' ? 'limbo' : 'day', eventT = -1, alertShown = false, alertOpen = false, wantUse = false, limboT = saved === 'limbo' ? 99 : 0;
   const done = new Set(), sig = { car: 82, deck: 96, cell: 4, wifi: 1, grid: 1, radio: 'FM 89.9' };
   if (phase === 'limbo') Object.assign(sig, { cell: 0, wifi: 0, grid: 0, radio: 'AM ··· 110 220 330' });   // returning players come back to the dead signals
@@ -122,6 +122,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   #said.denpa{font:13px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em}#said.denpa span{background:#1b2be0;color:#fff;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:1px 0 #ff2d6f,-1px 0 #36e0ff}
   #sig b{font-weight:600}#sig .off{color:#7d7f73}#sig .warn{color:#ff9d6b}#sig ul{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px dashed #5d6b1c}#sig li.done{opacity:.45;text-decoration:line-through}
   #said{position:fixed;z-index:4;left:50%;bottom:max(118px,calc(env(safe-area-inset-bottom) + 96px));transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:15px/1.5 Georgia,serif;color:#fff6ee;text-shadow:0 1px 6px #000c;pointer-events:none;transition:opacity .6s}
+  #said span{background:#17121fa6;padding:2px 8px;border-radius:7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  @media (pointer:coarse) and (orientation:portrait){#said{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 172px)}}/* above the Jump button */
   #use{position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui}
   #alert{position:fixed;z-index:8;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,380px);background:#2b2b2fee;color:#fff;border-radius:18px;padding:14px 16px;font:14px/1.45 system-ui;box-shadow:0 12px 40px #000a;border:0;text-align:left}
   #alert b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}#alert small{display:block;margin-top:8px;opacity:.6}
@@ -287,14 +289,14 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
   if (phase === 'day') travel('condo');
   return {
-    outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
+    set purse(p) { purse = p; }, set deckLife(k) { deckLife = k; }, outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
     get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { stopMusic, musicTone: (owner, hz, t, dur, vol, type) => { if (audio()) tone(hz,t,dur,vol,type,owner); }, tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, get tasks() { return TASKS.map(t=>({id:t.id,label:t.label,done:done.has(t.id),ready:open(t)})); }, gacha, parts,
     update(dt, time, amount, active, quiet, refuge=false) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
       // Batteries are always live: driving spends the car, the deck sips once it is all you have.
       if (active && isDriving()) sig.car = Math.max(0, sig.car - dt / 15);
       if (hissGate) hissGate.gain.setTargetAtTime(refuge?0:1,ac.currentTime,.1);
-      if (active && !refuge && phase === 'limbo') sig.deck = Math.max(0, sig.deck - dt / 120);
+      if (active && !refuge && phase === 'limbo') sig.deck = Math.max(0, sig.deck - dt / (120 * deckLife));
       if (active && !refuge && step === 'powered') sig.car = Math.max(0, sig.car - dt / 40);          // the place now drinks from the car
       if (phase === 'limbo' && step === 'powered') sig.grid = 2;
 
@@ -313,7 +315,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         }
         if (t > 7 && t - dt <= 7) sig.wifi = 0;
         if (t > 8 && sig.cell > 0) sig.cell = Math.max(0, 4 - Math.floor((t - 8) / .9));
-        if (t > 9 && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · tap to dismiss</small>'; alertEl.hidden = false; }
+        if (t > 9 && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · ' + (mobile ? 'tap' : 'press E') + ' to dismiss</small>'; alertEl.hidden = false; }
         if (t > 13 && !alertOpen) {
           phase = 'limbo'; save();
           // Insanity is Astra's: announce the transition and let dream-loop decide what to do with it (it asked for a one-time rise to 12).
@@ -372,9 +374,11 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'limbo' && !alertOpen) {
         if (home && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
         for (const p of parts) {
-          const needs = step === 'parts' && !got.has(p.name), on = step !== 'contact'; p.machine.setLit(on);   // once you know about them, the machines never stop taking your dollar
-          if (on && dist(p.x, p.z) < 2.2 && !gacha.busy) act = { label: 'Turn the handle · $1', run: () => {
-            const r = gacha.pull(p.machine, quiet, needs); if (!r) return;
+          const needs = step === 'parts' && !got.has(p.name), on = step !== 'contact'; p.machine.setLit(on);   // the part you need is free; after that a turn costs one found tooth (KT, 18 Dec)
+          const price = needs || !purse ? 0 : 1, broke = price > (purse?.held ?? 0);
+          if (on && dist(p.x, p.z) < 2.2 && !gacha.busy) act = { label: broke ? 'Capsule · needs 1 tooth' : price ? 'Turn the handle · 1 tooth' : 'Turn the handle', run: () => {
+            if (broke) { say('It takes teeth now. People keep losing them somewhere in this mall.', 5); return; }   // [ph]
+            const r = gacha.pull(p.machine, quiet, needs, null, price); if (!r) return; if (price) purse.pay(price);
             if (audio()) { const t = ac.currentTime; tone(180, t, .07, .04, 'square'); tone(140, t + .16, .07, .04, 'square'); tone(90, t + .4, .25, .05, 'sine');
               for (let i = 0; i < 14; i++) tone(520 + i * 22, t + .1 + (1 - Math.pow(1 - i / 14, 2)) * (r.lockMs / 1000), .05, .018, 'triangle');   // the wheel ticking down
               if (r.lockMs) { const rare = { uncommon: 1, rare: 2, epic: 3, mythic: 4 }[r.tier] ?? 0; for (let i = 0; i <= rare; i++) tone(330 * (1 + i * .5), t + r.lockMs / 1000 + i * .09, .9, .05, 'sine'); }
@@ -387,7 +391,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         if ((street ? !home : home) && step === 'wire' && dist(carAt[0], carAt[1]) < (street ? 3 : 1.7)) act = { label: 'Wire the car to your place', run: () => { step = 'powered'; save(); sig.grid = 2; say(COPY.powered, 9); if (audio()) { tone(60, ac.currentTime, 6, .08, 'sine'); tone(120, ac.currentTime, 6, .03, 'sine'); } dispatchEvent(new CustomEvent('mallworld:power', { detail: { scope: 'place' } })); } };
       }
       let spare = null;                                                                  // a hook marked `low` (sitting down) only gets the button when nothing else wants it
-      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act) act = a; }
+      for (const h of hooks) { const a = h({ dist, home, quiet, time, dt, active }); if (!a) continue; if (a.low) spare ??= a; else if (!act || (a.chapterGate && act.optionalPickup)) act = a; }
       act ??= spare;
       if (wantUse) { wantUse = false; if (alertOpen) dismissAlert(); else if (active && act) act.run(); }
       use.hidden = !(active && act);
@@ -412,7 +416,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'day' && home) html += '<ul>' + TASKS.map(t => `<li class="${done.has(t.id) ? 'done' : open(t) ? '' : 'off'}">${done.has(t.id) ? '■' : '□'} ${t.label}</li>`).join('') + '</ul>';
       if (phase === 'limbo') {
         const lines = step === 'contact' ? ['▶ ' + COPY.objective, 'The radio on your desk is not just static.']
-          : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz'), 'capsule machines · pulls ' + gacha.pulls + ' · −$' + gacha.spent]
+          : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz'), 'capsule machines · pulls ' + gacha.pulls]
           : step === 'wire' ? ['▶ WIRE THE CAR TO YOUR PLACE', 'Your car is at the kerb outside your door.']
           : ['■ YOUR PLACE HAS POWER', 'Under 2 kW, from the car. The block is next.'];
         html += '<ul>' + lines.map((l, i) => `<li class="${i && l[0] !== '□' && l[0] !== '■' ? 'off' : l[0] === '■' && i ? 'done' : ''}">${l}</li>`).join('') + '</ul>';

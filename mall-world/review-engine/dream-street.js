@@ -12,7 +12,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
 const shadeHex = (hex, k) => { const c = new T.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); };
 
-export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day', getDusk = () => false }) {
+export function mountStreet({ scene, world, player, mobile, renderer, carModel, carPaint, getPhase = () => 'day', getDusk = () => false, getLanternRestored = () => false, getViewPosition = () => player.pos, getBlackout = () => false }) {
   const shade = !mobile && !!renderer?.shadowMap.enabled, R = rng(7), root = new T.Group(); scene.add(root);
   const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
@@ -83,14 +83,15 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   // ---- Dusk (3 Dec 2026): the real street at its most beautiful, once the ground has been held. Neon tubes over the
   // shop signs in three chosen colours, a glow on the wet ground under each, cool white lamps, one big sign over the street.
   // Our own art and names; the idea of a sunset-and-neon city is the only thing borrowed. ----
-  const NEON = ['#ff4fa3', '#3ff0e0', '#ff8a5c'], neon = [], wet = [];
+  const NEON = ['#ff4fa3', '#3ff0e0', '#ff8a5c'], neon = [], wet = [], painted = [];
   const glowTex = (text, colour, w = 512, h = 96, font = 54) => tex(canvas(w, h, (g) => {
     g.font = `600 ${font}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const t = text.split('').join(' ');
     for (const [blur, a] of [[22, .9], [10, 1], [0, 1]]) { g.shadowColor = colour; g.shadowBlur = blur; g.globalAlpha = a; g.fillStyle = blur ? colour : '#fff6fb'; g.fillText(t, w / 2, h / 2 + 2, w - 40); }
   }));
   const streak = (colour) => tex(canvas(16, 128, (g) => { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, colour); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = .9; g.fillRect(0, 0, 16, 128); }));
   const additive = (map, opacity = 1) => new T.MeshBasicMaterial({ map, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
-  let neonN = 0;
+  let neonN = 0, lanternWindow;
+  const lanternGlass = new T.MeshBasicMaterial({color:'#ffcb80',toneMapped:false});
   function addNeon(g, text, w, far) {
     const c = NEON[neonN++ % 3], face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), additive(glowTex(text, c)));
     face.position.set(w / 2, 3.33, .2); face.visible = false; g.add(face); neon.push(face);
@@ -98,7 +99,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   }
 
   // ---- One building. Local space: facade faces +z at z = 0, x runs 0..w. ----
-  function building({ x, w, floors, wall, trim = '#efe7da', sign, signBg = '#2b3a34', signFg = '#f1e6cf', awning, fireEscape, home, far }) {
+  function building({ x, w, floors, wall, trim = '#efe7da', sign, signBg = '#2b3a34', signFg = '#f1e6cf', awning, fireEscape, home, far, lantern }) {
     const g = new T.Group(), G = 3.8, F = 3.1, H = G + (floors - 1) * F + .7, tm = M({ color: trim }), dark = M({ color: shadeHex(trim, -.45) });
     slab(g, w, H, wall, w / 2, H / 2, 0); box(g, w, H, 7, M({ color: '#8d8377' }), w / 2, H / 2, -3.52);                   // facade + body
     const dirt = new T.Mesh(new T.PlaneGeometry(w, 1.4), grime); dirt.position.set(w / 2, .7, .012); g.add(dirt);                 // soot where wall meets sidewalk
@@ -106,7 +107,9 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     const n = Math.max(1, Math.floor((w - 1) / 2.3)), gap = w / n;
     for (let f = 1; f < floors; f++) for (let i = 0; i < n; i++) {                                                               // upper windows
       const cx = gap * (i + .5), cy = G + (f - 1) * F + 1.75;
-      box(g, 1.2, 1.7, .04, R() < .22 ? mats.glassLit : mats.glass, cx, cy, .02);
+      const glass=R()<.22?mats.glassLit:mats.glass;
+      if(lantern&&f===1&&i===1)lanternWindow=box(g,1.2,1.7,.04,mats.glass,cx,cy,.02);
+      else box(g,1.2,1.7,.04,glass,cx,cy,.02);
       for (const sx of [-1, 1]) box(g, .09, 1.88, .14, tm, cx + sx * .645, cy, .07); box(g, 1.38, .09, .14, tm, cx, cy + .9, .07); box(g, 1.2, .05, .1, tm, cx, cy, .06);
       box(g, 1.5, .09, .24, mats.stone, cx, cy - .9, .12); if (wall.startsWith('brick')) box(g, 1.5, .22, .08, mats.stone, cx, cy + 1.06, .04);
     }
@@ -121,7 +124,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
       for (let mx = .6; mx <= w - .59; mx += sw / Math.max(2, Math.round(sw / 1.5))) box(g, .08, 2.4, .12, frame, mx, 1.73, .08);
       box(g, sw, .09, .12, frame, w / 2, 2.92, .08); box(g, sw, .09, .12, frame, w / 2, .58, .08); box(g, .95, 2.3, .06, M({ color: '#0b0d10', roughness: .2, metalness: .6 }), doorX, 1.15, .06);
       const board = box(g, w - .8, .72, .1, M({ color: signBg }), w / 2, 3.33, .07), face = new T.Mesh(new T.PlaneGeometry(Math.min(w - 1.2, 5.6), .62), new T.MeshStandardMaterial({ map: signTex(sign, signBg, signFg), roughness: .7 }));
-      face.position.set(w / 2, 3.33, .125); g.add(face); board.castShadow = shade; addNeon(g, sign, w, far);
+      face.position.set(w / 2, 3.33, .125); g.add(face); painted.push(face); board.castShadow = shade; addNeon(g, sign, w, far);
       if (awning) { const a = new T.Mesh(new T.BoxGeometry(w - 1.4, .05, 1.25), new T.MeshStandardMaterial({ map: stripes(awning, '#f4eee2'), roughness: .9 })); a.material.map.repeat.set((w - 1.4) / 1.2, 1); a.position.set(w / 2, 2.78, .6); a.rotation.x = .42; g.add(a); for (const sx of [-1, 1]) box(g, .03, .03, 1.1, mats.iron, w / 2 + sx * (w - 1.5) / 2, 2.62, .55); }
     }
     if (fireEscape && floors > 2) {
@@ -147,7 +150,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
     { x: X0, w: 11, floors: 4, wall: 'brickDark', sign: 'HARDWARE', signBg: '#23302a', fireEscape: true },
     { x: 858, w: 8, floors: 2, wall: 'stuccoWhite', sign: 'BOOKS', signBg: '#6a2f3a', awning: '#6a2f3a' },
     { x: 866, w: 10, floors: 3, wall: 'brickRed', sign: 'KEYS · LOCKS', signBg: '#2a2a2e', fireEscape: true },
-    { x: 876, w: 8, floors: 3, wall: 'stuccoCream', sign: 'DELI', signBg: '#31563a', awning: '#31563a' },
+    { x: 876, w: 8, floors: 3, wall: 'stuccoCream', sign: 'DELI', lantern:true, signBg: '#31563a', awning: '#31563a' },
     { x: 884, w: 9, floors: 2, wall: 'brickTan', sign: 'RECORDS', signBg: '#43305c' },
   ];
   const shops = [], houses = [];   // shops: the remembered and dusk street. houses: KT's real street (her footage, 3 Dec 2026)
@@ -288,32 +291,43 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const markPool = new T.Mesh(new T.PlaneGeometry(9, 14), additive(streak(NEON[0]), .18)); markPool.rotation.x = -Math.PI / 2; markPool.position.set(STREET.doorOut[0] + 4, .02, 12); markPool.visible = false; scene.add(markPool);
   const lamp = new T.PointLight('#dfe8ff', 0, 16, 1.6); lamp.position.set(STREET.doorOut[0] + 4.7, 4.4, ZC1 - .5); scene.add(lamp);   // one cool white lamp near the door: speculars on the wet road
   const dusk = { fog: new T.Color('#3b2a4c'), sun: new T.Color('#ff8a4a'), fill: new T.Color('#6a5aa8'), road: { r: mats.road.roughness, m: mats.road.metalness } };
+  const litGlassColor=mats.glassLit.color.clone(), closedGlassColor=new T.Color('#31273c');
   const bulbDay = new T.Color('#ffd9a0'), bulbDusk = new T.Color('#e8f0ff');
   let wasDusk = null;
   const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#e6e7e8'), smoke = new T.Color('#1d1c1f');
 
   function setDusk(on) {
     if (renderer) { if (on) { dusk.exposure = renderer.toneMappingExposure; renderer.toneMappingExposure = dusk.exposure * .68; } else if (dusk.exposure) { renderer.toneMappingExposure = dusk.exposure; dusk.exposure = 0; } }   // the lit world darkens; neon is not tone-mapped, so it stays bright
-    wasDusk = on; for (const o of neon) o.visible = on; for (const o of wet) o.visible = on; mark.visible = markPool.visible = on;
+    wasDusk = on; for (const o of neon) o.visible = on; for (const o of painted) o.visible = !on; for (const o of wet) o.visible = on; mark.visible = markPool.visible = on;
     mats.road.roughness = on ? .32 : dusk.road.r; mats.road.metalness = on ? .15 : dusk.road.m; mats.walk.roughness = on ? .55 : .9;   // wet
-    mats.glassLit.emissiveIntensity = on ? 1.1 : .55; for (const b of bulbs) { b.material.emissive.copy(on ? bulbDusk : bulbDay); b.material.emissiveIntensity = on ? 2.4 : 0; }
+    mats.glassLit.color.copy(litGlassColor);mats.glassLit.emissiveIntensity = on ? 1.1 : .55; for (const b of bulbs) { b.material.emissive.copy(on ? bulbDusk : bulbDay); b.material.emissiveIntensity = on ? 2.4 : 0; }
   }
   return {
+    get lanternLit(){return lanternWindow?.material===lanternGlass;},
     get dusk() { return !!wasDusk; }, get real() { return !!realShown; },
     playerCar,
     update(dt, time, amount, active, quiet) {
-      const here = player.pos.x > X0 - 1 && player.pos.x < X1 + 1 && player.pos.z > ZN - .1 && player.pos.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;
+      const p = getViewPosition(), blackout = getBlackout();
+      const here = p.x > X0 - 1 && p.x < X1 + 1 && p.z > ZN - .1 && p.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;
+      if(lanternWindow)lanternWindow.material=getPhase()==='limbo'&&getLanternRestored()?lanternGlass:mats.glass;
       const real = getPhase() !== 'limbo' && !getDusk(); if (real !== realShown) showReal(real);   // the real street by day; the shop block is how it is remembered
       dome.visible = sun.visible = fill.visible = here; if (!here) { ember.intensity = 0; lamp.intensity = 0; if (wasDusk) setDusk(false); return; }
       if (d !== wasDusk) setDusk(d);
       if (d) {
-        dome.material.map = skyDusk; sun.visible = true; sun.color.copy(dusk.sun); sun.intensity = .9; fill.color.copy(dusk.fill); fill.intensity = .35;
+        mark.visible=markPool.visible=!blackout;
+        for(const o of neon)o.visible=!blackout;
+        for(const o of painted)o.visible=blackout;
+        for(const o of wet)o.visible=!blackout;
+        for(const b of bulbs)b.material.emissiveIntensity=blackout?0:2.4;
+        mats.glassLit.color.copy(blackout?closedGlassColor:litGlassColor);
+        mats.glassLit.emissiveIntensity=blackout?0:1.1;
+        dome.material.map = skyDusk; sun.visible = true; sun.color.copy(dusk.sun); sun.intensity = blackout ? .19 : .9; fill.color.copy(dusk.fill); fill.intensity = blackout ? .19 : .35;
         sun.target.position.set(player.pos.x, 0, 12); sun.position.set(player.pos.x - 40, 7, 12 + 6);                       // nearly down, at the end of the street
         fill.target.position.set(player.pos.x, 0, 12); fill.position.set(player.pos.x + 20, 30, 30);
         if (hemi) hemi.intensity = hemiBase * .2;
         if (scene.fog) { scene.fog.color.copy(dusk.fog); scene.fog.near = 22; scene.fog.far = 120; }
         ember.color.set(NEON[0]); ember.position.set(STREET.doorOut[0] + 4, 11.5, ZF - 2); ember.intensity = quiet ? 26 : 26 + 3 * Math.sin(time * 9) * Math.sin(time * 2.3);   // the big sign hums a little
-        lamp.intensity = 14; ring.rotation.z = time * .15;
+        if(blackout)ember.intensity=0;lamp.intensity=blackout?0:14; ring.rotation.z = time * .15;
         return;
       }
       sun.color.set('#f4f1ea'); sun.intensity = 1.25; fill.color.set('#e3e8ef');   // overcast: soft, nearly shadowless (KT's footage) ember.color.set('#ff6a2a'); ember.position.set(X0 + 2, 6, 12); lamp.intensity = 0;

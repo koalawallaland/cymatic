@@ -1,0 +1,7 @@
+/* Shared session adapter, works with field.js. */
+await customElements.whenDefined('cymatic-field');
+const field=document.querySelector('cymatic-field'),R=window.CymaticResearch;
+if(field&&R)R.mount({source:'field',applyLabel:'Apply reference in slider mode',referenceLabel:'Share slider frequency',captureLabel:'Capture field snapshot',
+apply(r){if(field.micActive)throw Error('Turn off the microphone to apply a manual frequency.');if(r.hz<80||r.hz>1400)throw Error('Cymatic field slider range is 80–1400 Hz.');field.tune(r.hz);return 'Frequency set in slider mode.'},
+getReference(){if(field.micActive)throw Error('Turn off the microphone before sharing a manual slider frequency. Use LUX for an acoustic estimate.');return {hz:field.freq,harmonics:3,kind:'manual',source:'Cymatic field slider',method:'Chosen slider frequency'}},
+capture(){const metrics={};if(field.micActive&&Number.isFinite(field.rms))metrics['Frame RMS']={value:field.rms,unit:'ratio',method:'Cymatic field local time-domain RMS'};return {kind:field.micActive?'mixed':'setting',title:'Cymatic field · '+field.mode,note:'Displayed frequency can be held or smoothed. Visual form is an illustrative model, not a calibrated physical plate.',metrics,params:{displayFrequency:field.freq,coherence:field.coherence,sensitivity:field.sensitivity,mode:field.mode,phase:field.phase,level:field.level,microphoneActive:field.micActive,tonePlaying:field.tonePlaying,signalActive:field.wasActive}}}});

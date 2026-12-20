@@ -29,6 +29,13 @@ async def start(browser, seed, desktop=False):
             path = os.path.join(THREE_DIR, re.search(r'three@[^/]+/(.*)$', r.request.url).group(1).split('?')[0])
             await (r.fulfill(path=path, content_type='text/javascript') if os.path.exists(path) else r.abort())
         await ctx.route(re.compile(r'three@'), route)
+        # Other CDN packages (postprocessing, Rapier, ...) from the same node_modules folder, when installed there.
+        MODS = os.path.dirname(THREE_DIR)
+        async def npm_route(r):
+            m = re.search(r'cdn\.jsdelivr\.net/npm/((?:@[^/]+/)?[^@/]+)@[^/]+/(.*)$', r.request.url)
+            path = m and os.path.join(MODS, m.group(1), m.group(2).split('?')[0])
+            await (r.fulfill(path=path, content_type='text/javascript') if path and os.path.exists(path) else r.continue_())
+        await ctx.route(re.compile(r'cdn\.jsdelivr\.net/npm/(?!three@)'), npm_route)
     pg = await ctx.new_page()
     errors = []
     pg.on('pageerror', lambda e: errors.append(str(e)))
@@ -95,7 +102,8 @@ async def main():
         ctx, pg, errors = await start(browser, "localStorage.setItem('mw-quiet','1');localStorage.setItem('mw-opening',JSON.stringify({step:'parts',got:['inverter']}));localStorage.setItem('mw-morning-sidequests-v1',JSON.stringify({caches:[0],hhkb:2,stowed:['Airframe']}))")
         await pg.click('#enter')
         await pg.wait_for_function("__t.player.locked && __t.morning.phase==='limbo'")
-        assert await pg.locator('#pd-dock').is_visible()
+        # Chapter I folds the counters away (gate item 3); the dock itself stays on, ready for the camera button below
+        assert await pg.evaluate("!document.getElementById('pd-dock').hidden") and await pg.locator('#mission').is_hidden()
         await pg.click('#quest-button')
         info = await pg.locator('#desk-content').inner_text()
         assert 'The signal · restore power' in info and 'inverter' in info and 'Drone modules · 3/10' in info and 'HHKB build · 2/6' in info and 'Dew Engine' in info, info

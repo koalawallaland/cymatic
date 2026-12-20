@@ -12,6 +12,7 @@ async def main():
         await pg.wait_for_function("window.__t.player.locked")
         await at(pg, 866, 4.3, 'Take Boba out')
         await use(pg)
+        await pg.wait_for_function('__t.morning.walkStage>0', timeout=20000)   # the walk starts a beat after the tap; teleporting first cancels it
         for x, label in [(870.1,'Mechanical tray'),(876.5,'Electronics recycling box'),(882.3,'Optics and radio tray')]:
             await at(pg, x, 6.85, label)
             await use(pg)
@@ -27,7 +28,9 @@ async def main():
         await pg.wait_for_selector('.db-view canvas', state='visible', timeout=30000)
         if os.environ.get('BENCH_SCREENSHOT'):
             await pg.locator('.db-view').screenshot(path=os.environ['BENCH_SCREENSHOT'])
-        await pg.locator('.db-card summary').click()
+        await pg.wait_for_function("document.querySelector('.db-card').open")
+        assert (await pg.locator('.db-next').inner_text()).startswith('Next:')
+        assert await pg.locator('.db-glow').count()==1
         for idx in range(3):
             await pg.click(f'[data-box="{idx}"]')
         mounts = ['Build mat','Arm ends','Lower deck','Center deck','Sensor shelf','Tail rail','Nose mount','Top shelf','Battery saddle','Rotor hubs']
@@ -57,8 +60,26 @@ async def main():
         await pg.click('[data-tab=drone]')
         await pg.get_by_role('button', name='Review your drone').click()
         assert '10 / 10' in await pg.locator('.db-count').inner_text()
+        await pg.click('#desk-close')
+        await at(pg,864.3,-1.2,'Open Eyes Above · first flight')
+        await use(pg)
+        flight = pg.locator('#eyes-flight[open]')
+        await flight.get_by_role('button',name='Launch scout').click()
+        assert await flight.get_by_role('button',name='Scan street').is_disabled()
+        assert await flight.get_by_role('button',name='Land at balcony').is_enabled()
+        for action in ('north','east','north','east','scan','west','south','west','south','land'):
+            await flight.locator(f'[data-flight="{action}"]').click()
+        assert 'Survey saved' in await flight.locator('[data-save]').inner_text()
+        assert 'Lantern Lane' in await flight.locator('[data-state]').inner_text()
+        await pg.reload()
+        await pg.wait_for_function("window.__t && !document.getElementById('enter').disabled",timeout=90000)
+        await pg.click('#enter')
+        await at(pg,864.3,-1.2,'Reopen Eyes Above survey')
+        await use(pg)
+        assert await pg.locator('#eyes-flight [data-reveal]').is_visible()
+        assert 'Survey saved' in await pg.locator('#eyes-flight [data-save]').inner_text()
         assert not errors, errors
         await ctx.close()
         await browser.close()
-        print('PASS main game: Boba walk, three trays, real desk, actual 3D workbench, ten fitted parts, fit check, reopen saved')
+        print('PASS main game: Boba walk, three trays, real desk, actual 3D workbench, ten fitted parts, fit check, first flight, return, map persists after reload')
 if __name__ == '__main__': asyncio.run(main())

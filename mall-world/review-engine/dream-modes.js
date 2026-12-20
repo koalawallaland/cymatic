@@ -21,19 +21,60 @@ export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2
   done: 'Teeth do not grant access. Keep listening.',
   lift: "There's a second lift outside my building. It wasn't there this morning.",
   listen: 'Something under the pavement is humming.',
+  answer: 'Answer the telephone.',
+  familiar: 'Find a familiar place.',
 };
 
+// The morning after Astra's first line: what is left, in the order the place offers it. [ph] for Astra.
+// drones (chapter-drones.js readDrones): with it, the scout comes before the desk and breakfast, so the Event lands after its first flight.
+export function dayObjective(done = [], drones = null) {
+  if (!done.includes('door') || !done.includes('kettle')) return done.includes('door') ? 'Coffee. Then everything else.' : OBJECTIVES.day;
+  if (drones) {   // [ph] lines for Astra
+    if (drones.trays < 3) return `Drone parts were left by the kerb downstairs, in three trays. Bring them up (${drones.trays}/3).`;
+    if (!drones.built) return 'At your desk, open Eyes Above and build the scout.';
+    if (!drones.flown) return 'Take the scout to the west window. Its first flight is over Lantern Lane.';
+  }
+  const desk = [['pc', 'email'], ['speaker', 'a playlist'], ['news', 'the news'], ['sculpts', 'your sculpts']].filter(([id]) => !done.includes(id)).map(([, name]) => name);
+  if (desk.length) return 'At your desk: ' + desk.join(', ') + '.';
+  if (!done.includes('stove')) return 'Breakfast. Egg in a hole.';
+  return done.includes('eat') ? '' : 'Eat at your desk.';
+}
+
 // null leaves the current quest objective alone; an empty string deliberately hides it.
-export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed }) {
+// `far` is true when the player is a long way from KT's street (a reload in the atrium, say), where both lines below point.
+// route: the Chapter I car route (chapter-demo.js) — 'none' before the drive, 'complete' once the atrium return is saved; undefined (tests, preview) keeps the elevator-only order.
+export function descentObjective({ phase, preview, room, falling, arrived, next, quiet, step, healed, ringing, far = false, touch = false, route, atrium = false, drones = null }) {
   if (preview || phase !== 'limbo') return null;
   if (room === 'cab') return falling ? '' : 'Take your hands off the controls. Stand still for five seconds. Don’t press a floor button.';
+  if (room === 'lower' && ringing) return OBJECTIVES.answer;
+  if (room && room !== 'cab' && next) return OBJECTIVES.familiar;   // Continue leaves you on the lower floor (Astra's line, 6 Dec)
+  if (drones && step === 'contact' && quiet && !room && !next && !arrived) return `${OBJECTIVES.contact} The radio on your desk is still on.`;   // [ph] the line said what, not where
   if (room || !quiet || next || arrived || step === 'contact') return null;
+  if (route === 'complete' && atrium) return 'At the back of the atrium an elevator shows ▼ 1. Call it, then ride down.';   // [ph]
+  const map = touch ? 'Tap ☰, then Map' : 'Press M for the map';
+  if (drones && step === 'parts') return `${OBJECTIVES.parts} The capsule machines are in Tokyo, the Hotel and Sunset Terminal. ${map}.`;   // [ph]
+  if (far) return `Home is a long way from here. ${touch ? 'Tap ☰, then Map,' : 'Press M for the map'} and choose Koalawallaland · My place.`;   // [ph]
+  if (drones && step === 'wire') return `${OBJECTIVES.wire} It is parked on Wilshire, beside your building.`;   // [ph]
+  if (drones && route === 'none' && step === 'powered' && !healed) {   // [ph] the scout finds the way before you drive it
+    if (!drones.flown) return 'The lights are holding. From the west window, fly the scout.';
+    if (!drones.relay) return 'The lights are holding. From the west window, send the scout over the dark street.';
+    return 'The scout found something at the mall before its feed went black. Take the car parked on Wilshire and follow it.';
+  }
+  if (route === 'none' && (healed || step === 'powered')) return 'The lights are holding. Take the car parked on Wilshire, beside your building, and drive to the mall.';   // [ph]
   if (healed) return 'Go back to your front door. Use the elevator beside it with the amber arrow.';
   return 'Outside your building, find the glowing patch by the kerb. Use it, then open the ♪ instrument and tune the ground.';
 }
 
+// Chapter I is still being played: side-quest counters stay folded away so the one objective has the screen (release gate item 3).
+// Nothing is removed: the quest log (Q) and ☰ still show them, and they come back once Continue has led you up off the lower floor.
+export const chapterOne = ({ phase, quiet, next, room = '', preview = false, away = false }) => phase === 'limbo' && !!quiet && (!next || !!room) && !preview && !away;
+
 const quietPath = () => document.body.classList.contains('mw-quiet');
-export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null }) {
+// Where the player is on the Chapter I car route; read straight from its save so this module needs no import of the route page.
+const routeBeat = () => { try { const v = JSON.parse(localStorage.getItem('mw-chapter-demo-v1')); return v?.v === 1 ? (v.beat === 'complete' ? 'complete' : 'going') : 'none'; } catch { return 'none'; } };
+// The lobby and the roof are their own scenes far off in the world, but they are KT's building: she is home already.
+export const sameBuilding = p => (Math.abs(p.x - 1300) < 6 && Math.abs(p.z - 40) < 8) || (Math.abs(p.x - 1460) < 11 && Math.abs(p.z - 320) < 13);
+export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null, drones = null }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
   css.textContent = `#objective{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);width:min(400px,44vw);text-align:center;padding:8px 11px;border-radius:8px;background:#14101cd9;border:1px solid #d9bfe6aa;color:#f4ecfb;font:13px/1.4 Georgia,serif;pointer-events:none}
@@ -83,9 +124,13 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
   const objective = () => {
     const ph = morning.phase, st = morning.step;
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
-    if (ph === 'day') return OBJECTIVES.day; if (ph === 'event') return OBJECTIVES.event;
+    if (ph === 'day') return dayObjective(morning.done, drones?.()); if (ph === 'event') return OBJECTIVES.event;
+    const use = $('use');
+    if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'The lights are holding. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
-      arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed) });
+      arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
+      far: !!player && !sameBuilding(player.pos) && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile,
+      route: routeBeat(), drones: drones?.(), atrium: !!player && Math.hypot(player.pos.x + 3, player.pos.z - 23.3) < 32 });
     if (descent != null) return descent;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;
     if (n(dentition.door)) return OBJECTIVES.chamber; if (n(dentition.key)) return OBJECTIVES.door;
@@ -127,6 +172,9 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
       if(document.body.classList.contains('mw-refuge')&&setting==='cycle'){want=false;amt=0;}
       apply(want);
       if (port.pixel) { port.pixel.amount = amt; port.pixel.enabled = amt > 0; document.body.classList.toggle('pixel-dream', amt > 0); }
+      const cl = document.body.classList;
+      cl.toggle('mw-chapter', !!depths && chapterOne({ phase: ph, quiet: quietPath(), next: depths.next, room: depths.where(), preview: !!window.MallWorldPreview, away: cl.contains('mw-refuge') || cl.contains('mw-aquarium') }));
+      if (depths?.heard && $('vn')) $('vn').hidden = true;   // a leftover dialogue box never covers the ringing telephone
       const text = objective(); if (objText.textContent !== text) objText.textContent = text; card.hidden = !text;
       const m = setting === 'cycle' ? (pixelOn ? 'CYCLE · 8-BIT' : 'CYCLE · 3D') : LABEL[setting].toUpperCase(); if (objMode.textContent !== m) objMode.textContent = m;
       const use = $('use'); reticle.classList.toggle('live', !!use && !use.hidden);

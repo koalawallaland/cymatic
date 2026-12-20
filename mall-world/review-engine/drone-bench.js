@@ -43,6 +43,21 @@ export function testDroneFit(state, available, selected, turn, slot) {
  if(next[2]!==turn)return 'Rotate the part until its marker matches the card.';
  return '';
 }
+// The walkthrough names one next tap. Pure, so the desk text, the glow and the tests read one answer.
+export function droneBenchNext({state,available=[],picked='',turn=0,slot='',fastening=false,secured=0}){
+ const next=kit[state.seated.length], kitIndex=state.seated.length;
+ if(state.checked)return {text:'Done. Leave the desk and go to the west window to fly Eyes Above.',target:'done'};
+ if(!next)return {text:'Tap Run unpowered fit check.',target:'check'};
+ if(fastening)return {text:'Tap Turn driver to secure motor mount '+Math.min(4,secured+1)+' of 4.',target:'driver'};
+ if(!available.includes(next[0]))return {text:'The '+next[0]+' is not on the desk. Recover its box on Boba’s walk, or retrieve it from storage.',target:'none'};
+ if(!state.manual)return {text:'Open the assembly card.',target:'card'};
+ const g=groups.findIndex(([,parts])=>parts.includes(next[0]));
+ if(!state.opened.includes(groups[g][0]))return {text:'Tap the '+groups[g][0]+' to lay out its parts.',target:'box:'+g};
+ if(picked!==next[0])return {text:'Pick up the '+next[0]+'.',target:'part:'+kitIndex};
+ if(slot!==next[1])return {text:'Choose '+next[1]+' in the Mount menu.',target:'slot'};
+ if(turn!==next[2])return {text:'Tap Rotate until the marker reads '+labels[next[2]]+'.',target:'rotate'};
+ return {text:'Tap Dry fit.',target:'dry'};
+}
 const layout= [
  [0,0,0],[0,.2,0],[0,.17,.02],[0,.33,.02],[-.43,.34,.22],
  [0,.32,.68],[0,.22,-.8],[.41,.42,.22],[0,.32,.37],[0,.46,0]
@@ -50,7 +65,7 @@ const layout= [
 const pad=[[-1.38,-1.08],[1.38,-1.08],[-1.38,1.08],[1.38,1.08]];
 const boxPoints=[[-3.7,-1.25],[-3.7,.04],[-3.7,1.33]];
 const trayPoints=[[2.65,-1.5],[3.77,-1.5],[2.65,-.83],[3.77,-.83],[2.65,-.16],[3.77,-.16],[2.65,.51],[3.77,.51],[2.65,1.18],[3.77,1.18]];
-const styles = '.drone-bench{border:1px solid #817097;border-radius:14px;padding:clamp(10px,3vw,17px);background:#191523;color:#f8edf5;display:grid;gap:10px}.drone-bench p{margin:0}.drone-bench h3,.drone-bench h4{margin:0}.drone-bench .db-label{font:700 11px ui-monospace,monospace;letter-spacing:.12em;color:#e9c5ef}.drone-bench .db-view{position:relative;height:clamp(175px,41vw,340px);border:1px solid #68577a;border-radius:9px;overflow:hidden;background:#2e2938;display:grid;place-items:center;color:#e8d9ec;font-size:12px}.drone-bench canvas{position:absolute!important;inset:0!important;display:block;width:100%;height:100%;touch-action:pan-y}.drone-bench .db-floor-label{position:absolute;bottom:6px;left:8px;z-index:1;pointer-events:none;background:#1e1923db;color:#fbebfc;border-radius:4px;padding:3px 6px;font:10px ui-monospace,monospace}.drone-bench .db-nudge{display:grid;gap:3px;border-left:2px solid #d8ed87;padding:6px 8px;background:#262332}.drone-bench .db-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.drone-bench .db-row button,.drone-bench select{font:12px system-ui;border-radius:7px;color:#fff0fa;background:#332b41;border:1px solid #8c7499;min-height:44px;padding:6px 9px;touch-action:manipulation}.drone-bench button[aria-pressed=true]{border-color:#dbf28e;background:#3a4533;color:#ebffc7}.drone-bench button:disabled{opacity:.62}.drone-bench :focus-visible{outline:2px solid #effba6;outline-offset:2px}.drone-bench .db-status{padding:8px;border-radius:6px;background:#2b2335;color:#f6d5f0;min-height:38px}.drone-bench .db-explainer{color:#f0d9f3;font-size:13px}.drone-bench progress{width:100%;accent-color:#d8ed87}.drone-bench details{border:1px solid #665470;border-radius:7px;padding:8px}.drone-bench details summary{cursor:pointer;color:#e9c7df}.drone-bench details p{margin-top:4px}.drone-bench .db-inspect{display:grid;gap:4px}.drone-bench [hidden]{display:none!important}';
+const styles = '.drone-bench{border:1px solid #817097;border-radius:14px;padding:clamp(10px,3vw,17px);background:#191523;color:#f8edf5;display:grid;gap:10px}.drone-bench p{margin:0}.drone-bench h3,.drone-bench h4{margin:0}.drone-bench .db-label{font:700 11px ui-monospace,monospace;letter-spacing:.12em;color:#e9c5ef}.drone-bench .db-view{position:relative;height:clamp(175px,41vw,340px);border:1px solid #68577a;border-radius:9px;overflow:hidden;background:#2e2938;display:grid;place-items:center;color:#e8d9ec;font-size:12px}.drone-bench canvas{position:absolute!important;inset:0!important;display:block;width:100%;height:100%;touch-action:pan-y}.drone-bench .db-floor-label{position:absolute;bottom:6px;left:8px;z-index:1;pointer-events:none;background:#1e1923db;color:#fbebfc;border-radius:4px;padding:3px 6px;font:10px ui-monospace,monospace}.drone-bench .db-nudge{display:grid;gap:3px;border-left:2px solid #d8ed87;padding:6px 8px;background:#262332}.drone-bench .db-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.drone-bench .db-row button,.drone-bench select{font:12px system-ui;border-radius:7px;color:#fff0fa;background:#332b41;border:1px solid #8c7499;min-height:44px;padding:6px 9px;touch-action:manipulation}.drone-bench button[aria-pressed=true]{border-color:#dbf28e;background:#3a4533;color:#ebffc7}.drone-bench button:disabled{opacity:.62}.drone-bench :focus-visible{outline:2px solid #effba6;outline-offset:2px}.drone-bench .db-status{padding:8px;border-radius:6px;background:#2b2335;color:#f6d5f0;min-height:38px}.drone-bench .db-explainer{color:#f0d9f3;font-size:13px}.drone-bench progress{width:100%;accent-color:#d8ed87}.drone-bench details{border:1px solid #665470;border-radius:7px;padding:8px}.drone-bench details summary{cursor:pointer;color:#e9c7df}.drone-bench details p{margin-top:4px}.drone-bench .db-inspect{display:grid;gap:4px}.drone-bench [hidden]{display:none!important}.drone-bench .db-next{position:sticky;top:0;z-index:2;margin:0;padding:9px 11px;border-radius:8px;background:#2f3a22;border:1px solid #d8ed87;color:#f2ffd6;font:600 14px/1.35 system-ui}.drone-bench .db-glow{scroll-margin-top:64px;outline:2px solid #d8ed87;outline-offset:2px;animation:db-glow 1.4s ease-in-out infinite}@keyframes db-glow{50%{box-shadow:0 0 0 5px #d8ed8755}}@media (prefers-reduced-motion:reduce){.drone-bench .db-glow{animation:none;box-shadow:0 0 0 3px #d8ed8766}}';
 function makeView(host, T, hooks) {
  const scene=new T.Scene();
  scene.background=new T.Color('#272331');
@@ -238,7 +253,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
  if(storage===undefined){try{storage=globalThis.localStorage}catch{}}
  let state;try{state=createDroneBenchState(JSON.parse(storage?.getItem(DRONE_BENCH_KEY)||'{}'))}catch{state=createDroneBenchState()}
  let root=null,view=null,epoch=0;
- let picked='',turn=0,slot='',showManual=false,notice='',fastening=false,secured=0;
+ let lastTarget='',picked='',turn=0,slot='',showManual=true,notice='',fastening=false,secured=0;
  const inv=()=>{const a=getInventory();return Array.isArray(a)?a.filter(x=>DRONE_BENCH_PARTS.includes(x)):[];};
  const save=()=>{try{storage?.setItem(DRONE_BENCH_KEY,JSON.stringify(state))}catch{}};
  const stylesMounted=()=>!!document.querySelector('style[data-drone-bench]');
@@ -258,7 +273,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
  };
  const rotate=()=>{
   if(!picked||fastening)return;
-  turn=(turn+1)%4;say('Part marker: '+labels[turn]);
+  turn=(turn+1)%4;const next=kit[state.seated.length];say('Part marker: '+labels[turn]+(next&&picked===next[0]?(turn===next[2]?' · matches the card.':' · the card wants '+labels[next[2]]+'.'):''));
  };
  const chooseSlot=name=>{if(fastening)return;slot=name;say(name?'Selected mount: '+name+'. Confirm Dry fit to seat the part.':'Select a mount.');};
  const fit=()=>{
@@ -281,7 +296,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
  }
  const finish=()=>{
   if(state.checked||state.seated.length!==kit.length)return;
-  state.checked=true;save();say('Fit check passed. The scout is assembled, unpowered, and ready for a future flight lesson.');
+  state.checked=true;save();say('Fit check passed. Leave the desk and go to the west window for Eyes Above’s virtual first flight.');
   onComplete({seated:[...state.seated]});
  };
  function say(line){notice=line;redraw();}
@@ -293,7 +308,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
   q('.db-opening').textContent=state.opened.length?'Parts laid out. Select one to lift it over the build mat.':'Open a recovered container to lay out its parts.';
   q('.db-card h4').textContent=state.checked?'Fit check passed':next?'Step '+(state.seated.length+1)+' of '+kit.length+' · '+next[0]:'Unpowered fit check';
   q('.db-step').textContent=next?next[1]+' · '+labels[next[2]]:'Check the frame, mark orientation, and four rotor hubs. Nothing spins here.';
-  q('.db-detail').textContent=next?next[3]:'Assembly is complete. Calibration and flight are not part of this bench.';
+  q('.db-detail').textContent=next?next[3]:'Assembly is complete. Find the first-flight terminal at the west window.';
   for(const b of root.querySelectorAll('[data-box]')){
    const [name,parts]=groups[+b.dataset.box], owned=parts.some(p=>available.includes(p));
    b.textContent=name+(state.opened.includes(name)?' · laid out':owned?' · open':' · not on desk');
@@ -317,10 +332,17 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
   q('.db-check').disabled=state.checked;
   q('.db-check').textContent=state.checked?'Fit check passed':'Run unpowered fit check';
   q('.db-status').textContent=notice||(!available.length&&!state.seated.length?'Find your salvage boxes on Boba’s walk, or retrieve modules you stowed in Zeptoverse.':'Start with the recovered boxes and the assembly card.');
+  const n=droneBenchNext({state,available,picked,turn,slot,fastening,secured});
+  q('.db-next').textContent='Next: '+n.text;
+  for(const el of root.querySelectorAll('.db-glow'))el.classList.remove('db-glow');
+  const glow={card:'.db-card summary',rotate:'.db-rotate',slot:'.db-slot',dry:'.db-dry',driver:'.db-driver button',check:'.db-check'};
+  const sel=n.target.startsWith('box:')?'[data-box="'+n.target.slice(4)+'"]':n.target.startsWith('part:')?'[data-part="'+n.target.slice(5)+'"]':glow[n.target];
+  const el=sel&&q(sel);if(el){el.classList.add('db-glow');if(n.target!==lastTarget&&n.target!=='card'){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-8)el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}}
+  lastTarget=n.target;
   view?.sync({state,available,next:next?state.seated.length:-1,picked,turn,slot,secured,fastening});
  }
  function unmount(){
-  epoch++;view?.destroy();view=null;root?.remove();root=null;picked='';slot='';turn=0;notice='';fastening=false;secured=0;
+  epoch++;lastTarget='';view?.destroy();view=null;root?.remove();root=null;picked='';slot='';turn=0;notice='';fastening=false;secured=0;
  }
  function mount(element){
   unmount();
@@ -330,7 +352,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
    const css=document.createElement('style');css.dataset.droneBench='';css.textContent=styles;document.head.append(css);
   }
   root=document.createElement('section');root.className='drone-bench';root.setAttribute('aria-label','Drone workbench');
-  root.innerHTML='<p class="db-label">CRYNET // FABRICATION TERMINAL · DRONE_001</p><h3>Scout drone workbench</h3><p>Take the recovered boxes to the mat. Open them, inspect a part, read the card, then dry-fit it yourself.</p><progress class="db-progress" aria-label="Drone assembly progress" max="10"></progress><p class="db-count"></p><div class="db-view" aria-label="Isometric workbench"><span class="db-loading">Preparing bench view…</span><span class="db-floor-label">← BOXES · BUILD MAT · PARTS →</span></div><p class="db-opening"></p><div class="db-row db-boxes" aria-label="Recovered containers"></div><details class="db-card"><summary>Read the assembly card</summary><h4></h4><p class="db-step"></p><p class="db-detail"></p><p class="db-label">VIRTUAL KIT · DO NOT POWER ON AT THE BENCH</p></details><div class="db-row db-parts" aria-label="Parts laid out"></div><div class="db-inspect db-nudge"><h4></h4><p class="db-explainer"></p><p class="db-angle"></p><div class="db-row"><button type="button" class="db-rotate">Rotate part 90°</button><label>Mount <select class="db-slot" aria-label="Select a mount"><option value="">Choose a mount</option></select></label><button type="button" class="db-dry">Dry fit</button></div></div><div class="db-driver db-nudge" hidden><h4>Secure the four motor mounts</h4><p>Tap the driver on the mat, or use this button. A mount stays put only after you secure it.</p><div class="db-row"><button type="button">Turn driver</button></div></div><div class="db-row"><button type="button" class="db-check" hidden>Run unpowered fit check</button></div><p class="db-status" role="status" aria-live="polite"></p>';
+  root.innerHTML='<p class="db-label">CRYNET // FABRICATION TERMINAL · DRONE_001</p><h3>Scout drone workbench</h3><p>Take the recovered boxes to the mat. Open them, inspect a part, read the card, then dry-fit it yourself.</p><progress class="db-progress" aria-label="Drone assembly progress" max="10"></progress><p class="db-count"></p><p class="db-next"></p><div class="db-view" aria-label="Isometric workbench"><span class="db-loading">Preparing bench view…</span><span class="db-floor-label">← BOXES · BUILD MAT · PARTS →</span></div><p class="db-opening"></p><div class="db-row db-boxes" aria-label="Recovered containers"></div><details class="db-card"><summary>Read the assembly card</summary><h4></h4><p class="db-step"></p><p class="db-detail"></p><p class="db-label">VIRTUAL KIT · DO NOT POWER ON AT THE BENCH</p></details><div class="db-row db-parts" aria-label="Parts laid out"></div><div class="db-inspect db-nudge"><h4></h4><p class="db-explainer"></p><p class="db-angle"></p><div class="db-row"><button type="button" class="db-rotate">Rotate part 90°</button><label>Mount <select class="db-slot" aria-label="Select a mount"><option value="">Choose a mount</option></select></label><button type="button" class="db-dry">Dry fit</button></div></div><div class="db-driver db-nudge" hidden><h4>Secure the four motor mounts</h4><p>Tap the driver on the mat, or use this button. A mount stays put only after you secure it.</p><div class="db-row"><button type="button">Turn driver</button></div></div><div class="db-row"><button type="button" class="db-check" hidden>Run unpowered fit check</button></div><p class="db-status" role="status" aria-live="polite"></p>';
   element.append(root);
   for(const [i] of groups.entries()){const b=document.createElement('button');b.type='button';b.dataset.box=i;b.onclick=()=>open(i);q('.db-boxes').append(b);}
   for(const [i,material] of kit.entries()){

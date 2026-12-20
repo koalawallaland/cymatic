@@ -1,4 +1,4 @@
-// The lock and the 8-bit preview (KT, 3 Dec 2026). Browser behaviour is checked by mall-world/tests/preview.py;
+// The lock and the public preview (KT, 3 Dec 2026). Browser behaviour is checked by mall-world/tests/preview.py;
 // these checks only make sure the pages are wired the way that test expects.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,9 @@ test('the locked screen points at the preview and the preview is not locked', ()
   assert.match(read('mall-world/locked.html'), /href="preview\.html"/);
   const preview = read('mall-world/preview.html');
   assert.ok(!preview.includes('lock.js'), 'preview.html must not load the lock');
-  assert.ok(preview.includes('<script src="preview.js"></script>'), 'preview.html must load preview.js');
+  assert.match(preview, /<script src="preview\.js(?:\?v=[a-z0-9]+)?"><\/script>/i, 'preview.html must load preview.js');
+  assert.match(preview, /Go to the balcony/);
+  assert.doesNotMatch(preview, /href="scout-preview\.html"/, 'the teaser must not open the detached demo');
   assert.ok(preview.indexOf('preview.js') < preview.indexOf('type="importmap"'), 'preview.js must run before the game');
   assert.match(preview, /id="preview-end" hidden/);
 });
@@ -37,4 +39,9 @@ test('the lock does not carry the key in plain text', () => {
   const lock = read('mall-world/lock.js');
   assert.match(lock, /WANT = \d+/);
   assert.ok(!/key\s*===?\s*['"]/.test(lock), 'compare a hash, never the key itself');
+});
+
+test('the lock is off: KT opened the full game to everyone on 12 Dec 2026', () => {
+  // Flip LOCKED to true in lock.js (and this test) to close the pages again.
+  assert.match(read('mall-world/lock.js'), /var LOCKED = false; if \(!LOCKED\) return;/);
 });

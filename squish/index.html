@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="The SQUISH! Plush Shop. Hug a plush to earn hearts, spin it round, and adopt every friend."><meta property="og:title" content="SQUISH! Plush Shop · koalawallaland"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/squish/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The SQUISH! Plush Shop. Hug a plush to earn hearts, spin it round, and adopt every friend.">
 <meta name="theme-color" content="#f3eafd">
 <title>SQUISH! Plush Shop · koalawallaland</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="plush/art/kt-0.webp" as="image">
-<link rel="stylesheet" href="plush/plush.css?v=2">
+<link rel="stylesheet" href="plush/plush.css?v=5">
 </head>
-<body>
+<body><a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
 <header class="bar">
-  <a class="back" href="../home.html" aria-label="Back to the desk">←</a>
+  <a class="back" href="../furby-hub/" aria-label="Back to Furby Hub">←</a>
   <p class="hearts" aria-live="polite"><span aria-hidden="true">💗</span><b id="hearts">3</b><span class="sr">hearts</span></p>
   <button id="sound" class="round" aria-pressed="true" aria-label="Sound on">♪</button>
 </header>
@@ -33,7 +33,7 @@
   <section class="goal" aria-label="Your goal">
     <span class="goal-icon" aria-hidden="true">⭐</span>
     <div class="goal-text"><b id="goal-title">Adopt every friend</b><span class="track"><i id="goal-bar"></i></span></div>
-    <b class="goal-count" id="goal-count">0/4</b>
+    <b class="goal-count" id="goal-count">0/6</b>
   </section>
 
   <section class="pile" aria-labelledby="pile-title">
@@ -42,6 +42,8 @@
   </section>
 
   <nav class="doors" aria-label="More to play">
+    <a class="door pool" href="pool/"><span class="door-art" aria-hidden="true">🏊</span><b>Plush Pool</b><small>Floaties · flowers · splash</small></a>
+    <a class="door delivery" href="delivery/"><span class="door-art" aria-hidden="true">🎀</span><b>Plush Delivery</b><small>Drive the pink truck · earn 💗</small></a>
     <a class="door station" href="station.html"><span class="door-art" aria-hidden="true">🫧</span><b>Squish station</b><small>Squeeze · dip · crack</small></a>
     <a class="door store" href="sunnymoo/#shop"><span class="door-art" aria-hidden="true">🏪</span><b>Squishy Store</b><small>Make it · sell it</small></a>
   </nav>
@@ -78,6 +80,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="plush/plush.js?v=2"></script>
+<script type="module" src="plush/plush.js?v=4"></script>
 </body>
 </html>

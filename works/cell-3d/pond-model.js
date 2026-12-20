@@ -11,7 +11,7 @@ export function makeSlide(){
  return {time:0,encounter:false,contact:false,food:[],objects:seed.map(([type,x,y,a],id)=>({id,type,x,y,a,phase:id*2.39})),event:''};
 }
 export function step(s,dt,current=0.2){
- dt=clamp(dt,0,.075);s.time+=dt;const bear=s.objects.find(o=>o.type==='bear'),rot=s.objects.find(o=>o.type==='rotifer');
+ dt=Number.isFinite(dt)?clamp(dt,0,.075):0;current=Number.isFinite(current)?clamp(current,0,1):0;s.time+=dt;const bear=s.objects.find(o=>o.type==='bear'),rot=s.objects.find(o=>o.type==='rotifer');
  for(const o of s.objects){
   if(o.type==='algae')continue;
   let speed=o.type==='bear'?12:o.type==='rotifer'?23:34;
