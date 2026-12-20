@@ -26,7 +26,7 @@ export function frameStats(ms) {
 export function createWatchdog({ limit = 25, now = () => performance.now() } = {}) {
   let sig, at = now(), paused = false, fired = false;
   return {
-    see(s) { const t = now(); if (paused || s !== sig) { sig = s; at = t; fired = false; return 0; } const idle = (t - at) / 1000; if (idle > limit && !fired) { fired = true; return idle; } return 0; },
+    see(s) { const t = now(); if (paused || s !== sig) { sig = s; at = t; fired = false; return 0; } const idle = (t - at) / 1000; if (idle > (typeof limit === 'function' ? limit() : limit) && !fired) { fired = true; return idle; } return 0; },
     pause(v) { paused = v; at = now(); },
   };
 }

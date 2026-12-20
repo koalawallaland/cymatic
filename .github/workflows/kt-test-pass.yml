@@ -40,6 +40,7 @@ jobs:
         if: steps.pick.outputs.scenes != ''
         env:
           SCENES: ${{ steps.pick.outputs.scenes }}
+          SMALL: '1'   # software graphics on a CI machine draw a few frames a second; a smaller window helps
         run: |
           python3 -m http.server 8769 >/dev/null 2>&1 &
           sleep 1; who=kt; code=0

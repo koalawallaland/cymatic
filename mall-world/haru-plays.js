@@ -4,7 +4,7 @@
 // An autopilot does the fast parts. Everything she says is kept as play-test notes.
 import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk4';
 import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice3';
-import { createWatchdog, findBugs, installProbe, reportMd, scores, verdict } from './kt-qa.js?v=qa3';
+import { createWatchdog, findBugs, installProbe, reportMd, scores, verdict } from './kt-qa.js?v=qa4';
 
 // ---- understanding her answers ----
 const WORDS = {
@@ -263,7 +263,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
       frame.src = scene.url; $('poster').hidden = true; if (STAGE) lighten(); attach(r); await g.until(() => win0()?.document.readyState === 'complete' && win0().location.href !== 'about:blank', 60); if (withVoice) await g.until(() => r.teller.size === 0, 30);
       if (STAGE) { const s = win0().document.createElement('style'); s.textContent = WATCH[id]; win0().document.head.append(s); }
       // Soft locks: if what the scene reports hasn't changed for a while (and nobody is waiting on KT), write it down.
-      r.dog = createWatchdog({ limit: scene.stuckAfter || 25 }); watch = setInterval(() => { let sig = ''; try { sig = scene.progress?.(win0()) ?? ''; } catch {} const idle = r.dog.see(sig); if (idle) found(r, { kind: 'stuck', text: `Nothing changed for ${Math.round(idle)} s after “${r.notes.findLast(n => n.who === 'game')?.text || 'the start'}”` }); }, 1000);
+      r.dog = createWatchdog({ limit: () => (scene.stuckAfter || 25) * g.slow() });   // a slow device gets longer before it counts as stuck watch = setInterval(() => { let sig = ''; try { sig = scene.progress?.(win0()) ?? ''; } catch {} const idle = r.dog.see(sig); if (idle) found(r, { kind: 'stuck', text: `Nothing changed for ${Math.round(idle)} s after “${r.notes.findLast(n => n.who === 'game')?.text || 'the start'}”` }); }, 1000);
       // She picks her own test plan: what the part should do, and what she wants to try or break.
       const plans = scene.plans || [], asked = new URLSearchParams(location.search).get('plan');
       if (plans.length) { let pick = [...plans, STRAIGHT].some(p => p.id === asked) ? asked : null;
@@ -286,7 +286,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   function found(r, e) { if (r.over) return; e.t = stamp(); e.steps = steps(r); r.events.push(e); log('game', `Bug noted: ${e.text}${e.where ? ` (${e.where})` : ''}`, true); feel('shy', 4); if (r.probe) r.shots.push(r.probe.shot().then(x => { e.shot = x; })); }
   function report(r) {
     const bugs = findBugs({ ...r, said: r.notes.filter(n => n.who === 'kt' && n.text) }), v = r.qa = verdict(r, bugs), said = r.notes.filter(n => n.who === 'kt' && n.text);
-    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru17', plan: r.planLabel || null };
+    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru18', plan: r.planLabel || null };
     $('result').hidden = false;
     $('summary').textContent = `${v.pass ? 'PASS' : 'FAIL'} · ${v.passed} of ${v.of} checks · ${v.blocker} blocker, ${v.major} major, ${v.minor} minor, ${v.polish} polish${r.perf?.frames && !/swiftshader|llvmpipe|software/i.test(r.gpu || '') ? ` · ${r.perf.fps} fps` : ''}${r.scores ? ` · KT gave it ${r.scores.fun}/5 for fun${r.scores.clear ? `, ${r.scores.clear}/5 for clarity` : ''}` : ''}${r.helped ? ` · the autopilot stepped in ${r.helped} time${r.helped === 1 ? '' : 's'}` : ''}.`;
     $('summary').dataset.pass = v.pass;

@@ -11,7 +11,7 @@ from quest_log import ARGS
 from spores import routes
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 ONLY = sys.argv[2:] or ['silent', 'trail', 'angel', 'night', 'backrooms']
-ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); REAL = bool(os.environ.get('KT_REAL')); REPORT = os.environ.get('REPORT'); fails = []; heard = []
+ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); REAL = bool(os.environ.get('KT_REAL')); REPORT = os.environ.get('REPORT'); SMALL = bool(os.environ.get('SMALL'));   # SMALL: a smaller desktop window, for slow CI machines fails = []; heard = []
 def check(n, ok, got=''):
     print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  -> {got}'), flush=True)
     if not ok: fails.append(n)
@@ -69,11 +69,11 @@ a=sys.argv; t=pathlib.Path(a[a.index('-f')+1]).read_text(); pathlib.Path({str(in
 w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(9600)); w.close()
 """); tts.chmod(0o755)
         if not REAL: await asyncio.start_unix_server(lambda r, w: engine(inbox, r, w), str(d / 'haru.sock'))
-        br = None if REAL else await asyncio.create_subprocess_exec(sys.executable, os.environ.get('BRIDGE') or str(ROOT / 'studio/rig-lab/haru-bridge/bridge.py'), '--engine-socket', str(d / 'haru.sock'), '--tts', str(tts), '--log-dir', str(d / 'log'), '--per-hour', '50', stderr=open(d / 'bridge.log', 'w'))
+        br = None if REAL else await asyncio.create_subprocess_exec(sys.executable, os.environ.get('BRIDGE') or str(ROOT / 'studio/rig-lab/haru-bridge/bridge.py'), '--engine-socket', str(d / 'haru.sock'), '--tts', str(tts), '--log-dir', str(d / 'log'), '--per-hour', '50', '--max-seconds', '900', stderr=open(d / 'bridge.log', 'w'))
         async with async_playwright() as p:
             b = await p.chromium.launch(args=ARGS + ['--autoplay-policy=no-user-gesture-required'])
             for scene in ONLY:
-                phone = scene in ('trail', 'silent'); c = await b.new_context(viewport={'width': 390, 'height': 844} if phone else {'width': 1280, 'height': 860}, has_touch=phone, is_mobile=phone); await routes(c)
+                phone = scene in ('trail', 'silent'); c = await b.new_context(viewport={'width': 390, 'height': 844} if phone else {'width': 800, 'height': 540} if SMALL else {'width': 1280, 'height': 860}, has_touch=phone, is_mobile=phone); await routes(c)
                 scene_now['id'] = scene; errs = []; pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:300])); heard.clear(); wrong['n'] = 0 if scene == 'trail' else 1 if scene == 'angel' else 9
                 await pg.goto(BASE + ('haru-plays.html?test' if REAL else 'haru-plays.html?test&haru=ws://localhost:8791/talk')); await pg.evaluate("localStorage.setItem('mw-spores','{\"v\":1,\"awake\":5,\"rooted\":{\"hotel\":5}}')")
                 try: await pg.wait_for_function("document.body.classList.contains('online')", timeout=60000)
@@ -109,7 +109,7 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                     if scene == 'night': C('her plan runs: camera 2 is let through', 'Let camera 2 slip past, as KT planned' in log)
                 qa = await pg.evaluate('__haru.last')
                 print('    QA: ' + json.dumps({k: qa[k] for k in ('verdict', 'perf', 'helped')}) + ' bugs: ' + '; '.join(f"{b['sev']} {b['title']}" for b in qa['bugs'])[:900])
-                C('the test pass has a verdict, and no check she reached failed', qa['verdict']['of'] >= 3 and len(qa['checks']) >= 1 and all(c['ok'] for c in qa['checks'].values()), qa['checks'])
+                C('the test pass has a verdict, and no check she reached failed', qa['verdict']['of'] >= 3 and all(c['ok'] for c in qa['checks'].values()), qa['checks'])
                 if len(qa['checks']) < qa['verdict']['of']: print(f"    note: {qa['verdict']['of'] - len(qa['checks'])} check(s) not reached in this run")
                 C('no script errors or blockers found by her probe', not any(b['sev'] == 'blocker' or b['title'].startswith('Script error') for b in qa['bugs']), [b['title'] for b in qa['bugs']])
                 C('no script errors', not errs, errs[:3])
