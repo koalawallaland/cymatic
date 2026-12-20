@@ -5,7 +5,7 @@
 // voice drive blinks, gaze, brows, smiles and a talking mouth as well as her head and body.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EXPRESSIONS } from './moods.js?v=moods1';
+import { EXPRESSIONS } from './moods.js?v=moods2';
 import { createDeskSet, loadGripHands, makeController, makeMic, makeCuff, CM, WRIST, WRIST_END } from './desk-set.js?v=desk3';
 
 export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt6', import.meta.url).href;
@@ -144,7 +144,7 @@ const MARK_ART = {
     g.strokeStyle = '#e0457acc'; g.lineWidth = 5; for (const x of [44, 62, 80]) { g.beginPath(); g.moveTo(x + 6, 20); g.lineTo(x - 6, 44); g.stroke(); }
   }),
   sparkle: () => paint(64, 64, g => {
-    starPath(g, 32, 32, 30, .22, 4); g.fillStyle = '#fff3a0'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#f2b81c'; g.stroke();
+    starPath(g, 32, 32, 29, .25, 4); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#ffc61a'; g.fill(); starPath(g, 32, 32, 14, .3, 4); g.fillStyle = '#fff8c8'; g.fill();
   }),
   tear: () => {
     const t = paint(32, 128, g => {
@@ -156,11 +156,11 @@ const MARK_ART = {
   },
   drop: () => paint(64, 96, g => {
     g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(52, 40, 58, 58, 58, 66); g.arc(32, 66, 26, 0, Math.PI); g.bezierCurveTo(6, 58, 12, 40, 32, 6); g.closePath();
-    g.fillStyle = '#8fd0ff'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#3d7fbf'; g.stroke();
+    g.fillStyle = '#4fb2ff'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#1f5fa8'; g.stroke();
     g.fillStyle = '#fff'; g.beginPath(); g.ellipse(24, 64, 6, 10, .3, 0, 7); g.fill();
   }),
   anger: () => paint(96, 96, g => {
-    g.strokeStyle = '#ff3355'; g.lineWidth = 11;
+    g.strokeStyle = '#e8173f'; g.lineWidth = 13;
     for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
       g.beginPath(); g.moveTo(48 + sx * 10, 48 + sy * 38); g.quadraticCurveTo(48 + sx * 12, 48 + sy * 12, 48 + sx * 38, 48 + sy * 10); g.stroke();
     }
@@ -171,7 +171,7 @@ const MARK_ART = {
   }),
   zzz: () => paint(64, 64, g => {
     g.font = '900 50px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 7; g.strokeStyle = '#fff'; g.strokeText('z', 32, 34); g.fillStyle = '#8a74e8'; g.fillText('z', 32, 34);
+    g.lineWidth = 8; g.strokeStyle = '#fff'; g.strokeText('z', 32, 34); g.fillStyle = '#6f55e0'; g.fillText('z', 32, 34);
   })
 };
 export function makeMarks(model, B, height) {
@@ -205,7 +205,7 @@ export function makeMarks(model, B, height) {
   const mat = (n, extra = {}) => new T.MeshBasicMaterial({ map: art(n), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, ...extra });
   const card = (n, w, h, x, y, z, yaw = 0) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat(n)); m.position.set(x, y, z).add(shift); m.rotation.y = yaw; m.renderOrder = 5; m.userData.home = m.position.clone(); group.add(m); return m; };
   const sprite = (n, s, x, y, z) => { const m = new T.Sprite(new T.SpriteMaterial({ map: art(n), transparent: true, depthWrite: false, toneMapped: false })); m.scale.setScalar(s); m.position.set(x, y, z).add(shift); m.renderOrder = 6; m.userData.home = m.position.clone(); m.userData.s = s; group.add(m); return m; };
-  const iris = D * .42, eyes = e => card(e, iris, iris, 0, 0, 0);
+  const iris = D * .52, eyes = e => card(e, iris, iris, 0, 0, 0);
   const onEyes = n => [eL, eR].map(p => { const m = eyes(n); m.position.set(p.x, p.y, p.z + D * .07).add(shift); m.userData.home = m.position.clone(); return m; });
   const side = x => Math.sign(x - mid.x);
   const cheek = p => card('blush', D * .55, D * .28, p.x + side(p.x) * D * .08, p.y - D * .38, front(p.x + side(p.x) * D * .08, p.y - D * .38, D * .1) + D * .05, side(p.x) * .4);
@@ -213,14 +213,14 @@ export function makeMarks(model, B, height) {
     hearts: onEyes('heart'), starEyes: onEyes('star'), spiral: onEyes('spiral'),
     blush: [cheek(eL), cheek(eR)],
     tears: [eL, eR].map(p => { const m = card('tear', D * .13, D * .55, p.x + side(p.x) * D * .2, p.y - D * .4, front(p.x + side(p.x) * D * .2, p.y - D * .4) + D * .03, side(p.x) * .5); m.material.map = art('tear').clone(); m.material.map.needsUpdate = true; return m; }),
-    sparkle: [sprite('sparkle', D * .32, eR.x - D * .75, eR.y + D * .55, mid.z + D * .3), sprite('sparkle', D * .22, eL.x + D * .8, eL.y + D * .9, mid.z + D * .2)],
-    floatHearts: [0, 1, 2].map(i => sprite('heart', D * .32, mid.x + (i - 1) * D * .75, mid.y + D * .6, mid.z + D * .35)),
-    droplets: [eL, eR].map(p => sprite('drop', D * .16, p.x + side(p.x) * D * .45, p.y + D * .1, p.z + D * .15)),
-    sweat: [sprite('drop', D * .3, eL.x + D * .7, eL.y + D * .55, front(eL.x + D * .55, eL.y + D * .55) + D * .1)],
-    anger: [sprite('anger', D * .42, eR.x - D * .55, eR.y + D * 1.05, front(eR.x - D * .45, eR.y + D * .95) + D * .12)],
-    exclaim: [sprite('exclaim', D * .55, eL.x + D * .85, eL.y + D * 1.15, mid.z + D * .3)],
-    stars: [0, 1, 2].map(() => sprite('star', D * .3, mid.x, mid.y + D * 1.2, mid.z)),
-    zzz: [0, 1, 2].map(() => sprite('zzz', D * .42, eL.x + D * .7, eL.y + D * .9, mid.z + D * .2))
+    sparkle: [sprite('sparkle', D * .62, eR.x - D * .85, eR.y + D * .55, mid.z + D * .3), sprite('sparkle', D * .45, eL.x + D * .9, eL.y + D * .95, mid.z + D * .2)],
+    floatHearts: [0, 1, 2].map(i => sprite('heart', D * (i === 1 ? .38 : .55), mid.x + (i - 1) * D * 1.05, mid.y + D * .6, mid.z + D * .35)),
+    droplets: [eL, eR].map(p => sprite('drop', D * .26, p.x + side(p.x) * D * .45, p.y + D * .1, p.z + D * .15)),
+    sweat: [sprite('drop', D * .55, eL.x + D * .75, eL.y + D * .45, front(eL.x + D * .55, eL.y + D * .45) + D * .35)],
+    anger: [sprite('anger', D * .7, eR.x - D * .6, eR.y + D * 1.05, front(eR.x - D * .45, eR.y + D * .95) + D * .12), sprite('anger', D * .5, eL.x + D * .65, eL.y + D * 1.15, front(eL.x + D * .5, eL.y + D * 1.05) + D * .12)],
+    exclaim: [sprite('exclaim', D * .75, eL.x + D * 1.05, eL.y + D * 1.15, mid.z + D * .3)],
+    stars: [0, 1, 2, 3].map(() => sprite('star', D * .4, mid.x, mid.y + D * 1.2, mid.z)),
+    zzz: [0, 1, 2].map(() => sprite('zzz', D * .6, eL.x + D * 1.1, eL.y + D * .7, mid.z + D * .2))
   };
   for (const c of group.children) c.visible = false;
   B.head.parent.updateMatrixWorld(true); model.parent?.add(group); group.updateMatrixWorld(true); B.head.attach(group);
@@ -241,7 +241,7 @@ export function makeMarks(model, B, height) {
         else if (k === 'droplets') { const u = (t * 1.6 + i * .5) % 1, s = h.x > mid.x + shift.x ? 1 : -1; m.position.set(h.x + s * u * D * .3, h.y + Math.sin(Math.PI * u) * D * .25, h.z); m.material.opacity = op * (1 - u); m.scale.setScalar(m.userData.s * v); }
         else if (k === 'sweat') { const u = (t * .3) % 1; m.position.y = h.y - u * D * .3; m.material.opacity = op * Math.min(1, (1 - u) * 3); m.scale.set(m.userData.s * .66 * v, m.userData.s * v, 1); }
         else if (k === 'anger' || k === 'exclaim') m.scale.setScalar(m.userData.s * v * (1 + .18 * Math.abs(Math.sin(t * 7))));
-        else if (k === 'stars') { const a = t * 2.4 + i * Math.PI * 2 / 3; m.position.set(h.x + Math.cos(a) * D * .9, h.y + Math.sin(a * 2) * D * .08, h.z + Math.sin(a) * D * .6); m.scale.setScalar(m.userData.s * v); }
+        else if (k === 'stars') { const a = t * 2.4 + i * Math.PI / 2; m.position.set(h.x + Math.cos(a) * D * .9, h.y + Math.sin(a * 2) * D * .08, h.z + Math.sin(a) * D * .6); m.scale.setScalar(m.userData.s * v); }
         else if (k === 'zzz') { const u = (t * .35 + i / 3) % 1; m.position.set(h.x + u * D * .45, h.y + u * D * .9, h.z); m.material.opacity = op * Math.sin(Math.PI * u); m.scale.setScalar(m.userData.s * v * (.6 + u * .6)); }
       });
     }

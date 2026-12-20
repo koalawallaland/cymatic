@@ -2,7 +2,7 @@ import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './fac
 import {createTracker} from './face-engine.js?v=live4';
 import {createPace} from './pace.js?v=pace1';
 import {createIdleSong} from './idle-song.js?v=song2';
-import {moodFromText,reactionTo,IDLE_FACES,FACE_BUTTONS} from './moods.js?v=moods1';
+import {moodFromText,reactionTo,IDLE_FACES,FACE_BUTTONS} from './moods.js?v=moods2';
 // Private visit totals. Loaded on the side, so the page works the same if it can't.
 const visits=import('./visits.js?v=visits1').catch(()=>null),count=e=>visits.then(v=>v?.countVisit(e));visits.then(v=>v?.countOpen());
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
