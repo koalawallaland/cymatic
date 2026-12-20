@@ -21,6 +21,8 @@ python3 -m http.server 8769 &                   # from the repo root
 THREE_DIR=…/node_modules/three python3 mall-world/tools/film.py out.mp4
 ```
 
+Two ready-made shoots sit beside it: `tools/film_flight.py` (the scout flight in the preview) and `tools/film_bench.py` (the ten-part workbench build). Each says how to run it at the top.
+
 Shots are small async functions (`f.walk(3)`, `f.use()`, `f.frames(2)`). Copy `PREVIEW` for a new trailer. In film mode, Playwright's `wait_for_function` needs `polling=200`; the default waits on animation frames, which only come when you step.
 
 ## Offline tests
