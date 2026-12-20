@@ -53,6 +53,10 @@ test('what she says picks a face', () => {
   for (const [text, face] of Object.entries(cases)) assert.equal(moodFromText(text)?.name, face, text);
   assert.equal(moodFromText('The Tower is about sudden change.'), null);
   assert.equal(moodFromText(''), null);
+  for (const calm of ["I hate to say it, but the Tower is tough.", "Let's go to the food court.", "Holy water appears in old myths.", "Of course, here's your reading.", "Keep your focus on the question.", '!', '?'])
+    assert.equal(moodFromText(calm), null, calm);
+  assert.equal(moodFromText('Yes!')?.name, 'victory');
+  assert.equal(moodFromText('Um, I think so.')?.name, 'fluster');
   assert.equal(reactionTo('I love you KT').name, 'fluster');
   assert.equal(reactionTo('lol').name, 'laugh');
 });

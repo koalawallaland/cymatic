@@ -5,7 +5,7 @@
 // voice drive blinks, gaze, brows, smiles and a talking mouth as well as her head and body.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EXPRESSIONS } from './moods.js?v=moods2';
+import { EXPRESSIONS } from './moods.js?v=moods3';
 import { createDeskSet, loadGripHands, makeController, makeMic, makeCuff, CM, WRIST, WRIST_END } from './desk-set.js?v=desk3';
 
 export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt6', import.meta.url).href;

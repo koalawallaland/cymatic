@@ -2,7 +2,7 @@ import {neutralPose,readFace,makeBaseline,retarget,filterPose,clamp} from './fac
 import {createTracker} from './face-engine.js?v=live4';
 import {createPace} from './pace.js?v=pace1';
 import {createIdleSong} from './idle-song.js?v=song2';
-import {moodFromText,reactionTo,IDLE_FACES,FACE_BUTTONS} from './moods.js?v=moods2';
+import {moodFromText,reactionTo,IDLE_FACES,FACE_BUTTONS} from './moods.js?v=moods3';
 // Private visit totals. Loaded on the side, so the page works the same if it can't.
 const visits=import('./visits.js?v=visits1').catch(()=>null),count=e=>visits.then(v=>v?.countVisit(e));visits.then(v=>v?.countOpen());
 const $=id=>document.getElementById(id),video=$('trackingVideo'),feed=$('feed'),stage=$('stage');
@@ -360,7 +360,7 @@ $('talkConsent').onchange=talkReady;
 $('talkStart').onclick=async()=>{
   if(watching||!$('talkConsent').checked)return;
   try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice3')]);
-    voice??=createVoiceDrive();talk??=createHaruTalk({voice,onState:talkUI,onText:t=>{showCaption(t);hearKT(t)},onDraws:d=>{showDraws(d);faceOn('wow',2.5)}});await talk.start(haruURL,{library:$('libraryMode').checked})}
+    voice??=createVoiceDrive();heardBuf='';talk??=createHaruTalk({voice,onState:(s,m)=>{heardBuf='';talkUI(s,m)},onText:t=>{showCaption(t);hearKT(t)},onDraws:d=>{showDraws(d);faceOn('wow',2.5)}});await talk.start(haruURL,{library:$('libraryMode').checked})}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
 $('talkStop').onclick=()=>{talk?.stop();talkUI('ended',{})};
@@ -391,7 +391,7 @@ function hearKT(t){heardBuf=(heardBuf+t).slice(-240);if(!/[.!?…♡~)]["')\s]*$
 let idleAt=0;
 function idleFace(t,talking){if(capturing||talking||watching||!rig?.face||rig.face.mood!=='soft'){idleAt=Math.max(idleAt,t+6000);return}if(!idleAt)idleAt=t+5000;
   if(t<idleAt)return;idleAt=t+7000+Math.random()*7000;faceOn(IDLE_FACES[Math.floor(Math.random()*IDLE_FACES.length)],2.6,.65)}
-{const row=$('faces');if(row)for(const [id,emoji,label] of FACE_BUTTONS){const b=document.createElement('button');b.type='button';b.dataset.face=id;b.textContent=emoji+' '+label;b.onclick=()=>{if(!faceOn(id,4))setStatus('rigStatus','Faces need KT 3D.')};row.append(b)}}
+{const row=$('faces');if(row)for(const [id,emoji,label] of FACE_BUTTONS){const b=document.createElement('button');b.type='button';b.dataset.face=id;const e=document.createElement('span');e.ariaHidden='true';e.textContent=emoji+' ';b.append(e,label);b.onclick=()=>{if(!faceOn(id,4))setStatus('rigStatus','Faces need KT 3D.')};row.append(b)}}
 const MOODS={soft:{},happy:{smile:.8,mouthL:.8,mouthR:.8},wink:{blinkL:.99,smile:.6,mouthL:.6,mouthR:.6},wow:{brow:1,browL:1,browR:1,jaw:.35,pucker:.3},shy:{smile:.4,mouthL:.4,mouthR:.4,pitch:-.14,roll:.1},laugh:{smile:1,mouthL:1,mouthR:1,jaw:.3,brow:.4,browL:.4,browR:.4},sad:{brow:-.5,browL:-.5,browR:-.5,pitch:-.12},pout:{pucker:.6,brow:-.6,browL:-.6,browR:-.6}};
 function watchPose(t){
   // She watches the game (beside her on a computer, above her on a phone) and turns to you when she talks.
@@ -407,7 +407,7 @@ async function watchKT(id){
   talkReady();$('watchStop').hidden=$('playStop').hidden=false;setStatus('watchStatus','Setting up the game…');
   const frame=$('play');frame.hidden=false;stage.classList.add('playing');rig?.setPlaying?.(true);resize();sizePlay();displayState('PLAYING',true);
   stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-  const end=(msg,bad)=>{if(watching!==run)return;watching=null;sizePlay();frame.hidden=true;frame.src='about:blank';stage.classList.remove('playing');rig?.setPlaying?.(false);resize();
+  const end=(msg,bad)=>{if(watching!==run)return;watching=null;heardBuf='';sizePlay();frame.hidden=true;frame.src='about:blank';stage.classList.remove('playing');rig?.setPlaying?.(false);resize();
     $('watchStop').hidden=$('playStop').hidden=true;playMood={face:'soft',until:0};captionEl.hidden=true;captionEl.textContent='';captionEl.dataset.live='';displayState('ON STAGE');setStatus('watchStatus',msg,bad);talkReady()};
   run.end=end;
   try{

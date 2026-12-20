@@ -40,27 +40,27 @@ export const FACE_BUTTONS = [
 // What she shows while she says something. First match wins, so the strong feelings come first.
 const SAYING = [
   ['sob', /😭|\b(sob(bing)?|crying|i('m| am) (gonna|going to) cry|heartbroken|tears)\b/i],
-  ['rage', /💢|😡|🤬|\b(rage quit|furious|so angry|grr+|argh+|i hate)\b/i],
-  ['shock', /😱|😲|‼|\b(wait,? what|no way|oh no|what\?!|yikes|holy|oh my (god|gosh))\b|\?!|!\?/i],
+  ['rage', /💢|😡|🤬|\b(rage quit|furious|so angry|grr+|argh+|i hate (this|it|that|you))\b/i],
+  ['shock', /😱|😲|‼|\b(wait,? what|no way|oh no|yikes|holy (cow|moly|smokes)|oh my (god|gosh))\b|\?!|!\?/i],
   ['love', /😍|🥰|💕|💖|♡|❤|\b(love|adore|cutest|so cute|sweetheart)\b/i],
   ['laugh', /😂|🤣|😆|\b(ha(ha)+|hehe+|lol|lmao|hilarious|so funny)\b/i],
-  ['victory', /🏆|🎉|\b(gg|we did it|nailed it|we won|i won|victory|let'?s go+|woo+|yes+!)\b/i],
+  ['victory', /🏆|🎉|\b(gg|we did it|nailed it|we won|i won|victory|woo+)\b|\blet'?s go+!|\byes+!/i],
   ['wow', /✨|🤩|\b(wow|whoa|woah|amazing|incredible|gorgeous|beautiful|stunning)\b/i],
-  ['fluster', /😳|\b(embarrass\w*|blush\w*|oh stop|flatter\w*|eep|um+,|uh+,)\b/i],
+  ['fluster', /😳|\b(embarrass\w*|blush\w*|oh stop|flatter\w*|eep)\b|\b(um+|uh+),/i],
   ['pout', /😤|😒|\b(hmph|unfair|not fair|meanie|pfft|boo+)\b/i],
-  ['smug', /😏|\b(obviously|of course|told you|naturally|too easy|easy peasy|heh)\b/i],
+  ['smug', /😏|\b(obviously|told you so|too easy|easy peasy|heh)\b/i],
   ['wink', /😉|\b(wink|just between us|our (little )?secret)\b/i],
   ['dizzy', /😵|\b(dizzy|so confus\w*|my head is spinning|head spins?)\b/i],
   ['sleepy', /😴|💤|\b(sleepy|so tired|yawn\w*|bedtime|good ?night)\b/i],
   ['sad', /😢|☹|🙁|\b(sad|sorry to hear|unfortunately|lonely|that hurts|i miss)\b/i],
-  ['locked', /\b(focus(ed|ing)?|concentrat\w*|locked in|careful now|watch this|let me think)\b/i],
+  ['locked', /\b(i'?m focus(ed|ing)|concentrating|locked in|careful now|watch this|let me think)\b/i],
   ['hi_chat', /^\W*(hi+|hey+|hello|hiya|welcome( back)?|good (morning|afternoon|evening))\b/i]
 ];
 
 // One finished bit of her speech in, one expression out (or null: she keeps her easy smile).
 export function moodFromText(text) {
   const t = String(text || '').trim();
-  if (!t) return null;
+  if (!t || !/[\p{L}\p{Extended_Pictographic}♡]/u.test(t)) return null;
   for (const [name, re] of SAYING) if (re.test(t)) return { name, secs: name === 'sleepy' || name === 'sob' ? 4 : 3, strength: 1 };
   if (/\?\s*$/.test(t)) return { name: 'curious', secs: 2.2, strength: .8 };
   if (/!\s*$/.test(t)) return { name: 'happy', secs: 2.2, strength: .8 };
