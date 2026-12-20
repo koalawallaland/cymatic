@@ -63,3 +63,36 @@ test('the morning objective moves on as chores are done', () => {
   assert.equal(dayObjective([...desk, 'stove']), 'Eat at your desk.');
   assert.equal(dayObjective([...desk, 'stove', 'eat']), '');
 });
+
+test('Chapter I route: once the lights hold, the car comes first; after the return, the atrium elevator', () => {
+  assert.match(descentObjective(state({ route: 'none' })), /glowing patch/);
+  for (const s of [{ healed: 1 }, { step: 'powered' }]) assert.match(descentObjective(state({ route: 'none', ...s })), /car.*drive to the mall/);
+  assert.match(descentObjective(state({ route: 'going', healed: 1 })), /front door.*elevator/);
+  assert.match(descentObjective(state({ route: 'complete', healed: 1, atrium: true, far: true })), /atrium.*elevator.*▼ 1/);
+  assert.match(descentObjective(state({ route: 'complete', healed: 1, far: true })), /long way/);
+  assert.equal(descentObjective(state({ route: 'complete', room: 'cab', atrium: true })), 'Take your hands off the controls. Stand still for five seconds. Don’t press a floor button.');
+});
+
+test('Chapter I, drones first: trays, bench and first flight come before the desk', () => {
+  const d = (o = {}) => ({ trays: 0, built: false, flown: false, relay: false, ...o });
+  assert.equal(dayObjective(['door'], d()), 'Coffee. Then everything else.');
+  assert.match(dayObjective(['door', 'kettle'], d({ trays: 1 })), /three trays.*\(1\/3\)/);
+  assert.match(dayObjective(['door', 'kettle'], d({ trays: 3 })), /Eyes Above.*build the scout/);
+  assert.match(dayObjective(['door', 'kettle'], d({ trays: 3, built: true })), /west window.*first flight/);
+  assert.match(dayObjective(['door', 'kettle'], d({ trays: 3, built: true, flown: true })), /^At your desk: email/);
+  assert.match(dayObjective(['door', 'kettle']), /^At your desk: email/);   // without drone state, unchanged
+});
+
+test('Chapter I, drones first: after the Event, parts, the car wire, then the scout finds the mall', () => {
+  const d = (o = {}) => ({ trays: 3, built: true, flown: true, relay: false, ...o });
+  assert.match(descentObjective(state({ step: 'parts', route: 'none', drones: d() })), /Pull all three.*Tokyo.*Hotel.*Sunset Terminal.*Press M/);
+  assert.match(descentObjective(state({ step: 'parts', route: 'none', drones: d(), touch: true })), /Tap ☰/);
+  assert.match(descentObjective(state({ step: 'wire', route: 'none', drones: d() })), /Wire the car.*Wilshire/);
+  assert.match(descentObjective(state({ step: 'powered', route: 'none', drones: d({ flown: false }) })), /west window, fly the scout/);
+  assert.match(descentObjective(state({ step: 'powered', route: 'none', drones: d() })), /send the scout over the dark street/);
+  assert.match(descentObjective(state({ step: 'powered', route: 'none', drones: d({ relay: true }) })), /scout found something at the mall.*car/);
+  assert.match(descentObjective(state({ step: 'powered', healed: 1, route: 'none', drones: d() })), /Take the car/);   // the ground path still opens the road
+  assert.match(descentObjective(state({ step: 'wire', far: true, route: 'none', drones: d() })), /long way/);
+  assert.match(descentObjective(state({ step: 'contact', drones: d() })), /Three notes.*radio on your desk/);
+  assert.equal(descentObjective(state({ step: 'contact', drones: d(), quiet: false })), null);
+});

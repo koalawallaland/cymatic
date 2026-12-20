@@ -12,7 +12,7 @@
 </div>
 <div class="notes"><label>Audio level <input id="level" type="range" min="0" max="0.2" value="0.08" step="0.01"></label><button class="secondary" id="stop">■ Stop all audio</button><p id="status" role="status" aria-live="polite">Audio starts only when you press play. Use a comfortable device volume.</p></div>
 <section id="vision" hidden><h2>Keep your gaze on the cross</h2><p>Stay comfortable and blink normally. No flashing, animation or countdown. Results vary with screen and viewing conditions.</p><div id="field" role="img" aria-label="Stationary blurred pink spots around a central fixation cross"><span class="cross">+</span></div><button id="close">Close visual experiment</button></section>
-<p><small>These are perception demonstrations, not paranormal detectors. The rubber-hand illusion needs physical props and is not simulated here. The Mall World exploration and collective-feed séance are still planned, not live features.</small></p></main><script>
+<p><small>These are perception demonstrations, not paranormal detectors. The rubber-hand illusion needs physical props and is not simulated here. The Mall World exploration and collective-feed séance are still planned, not live features.</small></p><nav class="kwl-route" aria-label="Explore the studio"><a href="../studio/">Avatar Studio</a><a href="../works/cymatic-field/">Cymatic Field</a><a href="../mall-world/">After Closing</a><a href="../about/">Koala-T</a></nav></main><script>
 'use strict';
 const $=id=>document.getElementById(id);let ctx=null,timer=null,serial=0;
 function stop(message='Stopped.'){serial++;clearTimeout(timer);if(ctx){ctx.close().catch(()=>{});ctx=null}$('status').textContent=message}

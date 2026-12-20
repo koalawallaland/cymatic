@@ -3,6 +3,7 @@
 // with the stores closed and the merchandise still there — an escalator that goes on too long, and an exit that
 // lets you back in. None of it is on the atlas. Words and sound direction are Astra's (2 Dec 2026).
 import * as T from 'three';
+import { mountDepthsMall, inWings } from './dream-depths-mall.js?v=1';
 import { EYE } from '@mall/world';
 
 export const DEPTHS_COPY = {
@@ -14,7 +15,8 @@ export const DEPTHS_COPY = {
   top: 'Oh. An exit.', out: ["I'm inside again.", 'Maybe this is what outside looks like now.', "The door works. The world doesn't."],
   phone: ['Someone takes a breath on the other end. I wait for my name.', "There isn't a cord."], ringing: 'A telephone is ringing nearby.',
   call: 'You can stop looking for the way out now.', entry: 'I thought I was trying to leave. I think I was being brought somewhere.',
-  chapter: ['END OF CHAPTER I', 'AFTER CLOSING'], go: 'Continue', stay: 'Not yet',
+  chapter: ['END OF CHAPTER I', 'AFTER CLOSING'], tease: 'Next · Chapter II · The Wakeful. Your place in the mall is saved on this device.',   // [ph] tease for Astra
+  go: 'Continue', stay: 'Not yet', keep: 'Keep a print of your run',   // [ph] keep
   signs: ['CASSETTES', 'PHOTO · 1 HR', 'SOFT WARES', 'PRETZEL TIME?', 'SHOES SHOES', 'THE GLOBE ROOM'],
 };
 const AT = [-3, 23.3], HOME = [870.5, 5.25], CAB = [1120, 40], LX = 1120, LZ = 0, TOP = [1180, 0];
@@ -46,7 +48,8 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
 
   // ---- the lower floor ----
   B(LX, -.12, LZ, 44, .24, 12, new T.MeshStandardMaterial({ map: carpet, roughness: 1 })); B(LX, 3.5, LZ, 44, .2, 12, mat('#3a2a20'));
-  B(LX, 1.75, LZ - 6, 44, 3.5, .2, wallM, true); B(LX, 1.75, LZ + 6, 44, 3.5, .2, wallM, true); B(LX - 22, 1.75, LZ, .2, 3.5, 12, wallM, true); B(LX + 22, 1.75, LZ, .2, 3.5, 12, wallM, true);
+  for (const s of [-1, 1]) { B(LX - 10.7, 1.75, LZ + s * 6, 22.6, 3.5, .2, wallM, true); B(LX + 13.2, 1.75, LZ + s * 6, 17.6, 3.5, .2, wallM, true); }   // a doorway each side, to the wings (dream-depths-mall.js)
+  const mall = mountDepthsMall({ scene, world, LX, LZ }); B(LX - 22, 1.75, LZ, .2, 3.5, 12, wallM, true); B(LX + 22, 1.75, LZ, .2, 3.5, 12, wallM, true);
   const grille = tex(64, 64, g => { g.clearRect(0, 0, 64, 64); g.strokeStyle = '#b9bec6'; g.lineWidth = 2; for (let y = 4; y < 64; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke(); } for (let x = 4; x < 64; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); } }, 5, 4);
   const grilleM = new T.MeshBasicMaterial({ map: grille, transparent: true, side: T.DoubleSide }), goods = ['#e0457f', '#3fc7c0', '#f3c56b', '#8a5fd0', '#ff8a5c', '#7fd66f'].map(c => mat(c, { roughness: .5 })), signCol = ['#ff5fa2', '#3fe0d0', '#ffd24a', '#b48cff', '#ff8a5c', '#7fd6ff'];
   DEPTHS_COPY.signs.forEach((name, i) => { const side = i % 2 ? 1 : -1, x = LX - 14 + Math.floor(i / 2) * 11, z = LZ + side * 5.85;
@@ -84,7 +87,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   const flashEl = document.createElement('div'); flashEl.style.cssText = 'position:fixed;inset:0;z-index:8;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s'; document.body.append(flashEl);
   const flash = (col = '#fff') => { flashEl.style.background = col; flashEl.style.transition = 'none'; flashEl.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { flashEl.style.transition = 'opacity 1.1s'; flashEl.style.opacity = 0; })); };
   const go = (x, z, yaw) => { player.pos.set(x, EYE, z); player.vel.set(0, 0, 0); player.yaw = yaw; player.pitch = 0; };
-  const where = () => Math.abs(player.pos.x - CAB[0]) < 1.6 && Math.abs(player.pos.z - CAB[1]) < 1.6 ? 'cab' : Math.abs(player.pos.x - LX) < 22.5 && Math.abs(player.pos.z - LZ) < 6.5 ? 'lower' : Math.abs(player.pos.x - TOP[0]) < 4.5 && Math.abs(player.pos.z - TOP[1]) < 3.5 ? 'top' : '';
+  const where = () => Math.abs(player.pos.x - CAB[0]) < 1.6 && Math.abs(player.pos.z - CAB[1]) < 1.6 ? 'cab' : (Math.abs(player.pos.x - LX) < 22.5 && Math.abs(player.pos.z - LZ) < 6.5) || inWings(player.pos.x - LX, player.pos.z - LZ) ? 'lower' : Math.abs(player.pos.x - TOP[0]) < 4.5 && Math.abs(player.pos.z - TOP[1]) < 3.5 ? 'top' : '';
 
   // ---- sound (layers and rules by Astra, 2 Dec 2026): quiet enough that you wonder whether you are hearing anything.
   // Electrical hum 60 + 120 Hz · ventilation, filtered noise 180–650 Hz · forgotten mall music 220 / 277 / 330 / 415 Hz ·
@@ -117,19 +120,20 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   // ---- the ending (Astra, 2 Dec 2026): after the third time the exit returns you inside, the payphone rings. One sentence. The Book opens. ----
   const ringing = () => st.exits >= 3 && !st.ended;
   const endEl = document.createElement('div'); endEl.id = 'chapter-end'; endEl.hidden = true; endEl.setAttribute('role', 'dialog'); endEl.setAttribute('aria-label', 'End of chapter one');
-  endEl.innerHTML = '<p class="entry"></p><p class="title"><b></b><span></span></p><p class="pick"><button type="button" class="go"></button><button type="button" class="stay"></button></p>';
+  endEl.innerHTML = '<p class="entry"></p><p class="title"><b></b><span></span></p><p class="tease"></p><p class="pick"><button type="button" class="go"></button><button type="button" class="stay"></button></p><p class="keep"><a href="./keepsake.html" target="_blank" rel="noopener"></a></p>';
   const endCss = document.createElement('style'); endCss.textContent = `#chapter-end{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:28px;opacity:0;transition:opacity 2.4s}#chapter-end.on{opacity:1}#chapter-end[hidden]{display:none}
   #chapter-end p{margin:0;text-align:center;opacity:0;transition:opacity 1.8s}#chapter-end p.on{opacity:1}
   #chapter-end .entry{max-width:440px;padding:26px 28px;background:#f3ead8;color:#2a2219;font:italic 22px/1.55 "Snell Roundhand","Segoe Script","Bradley Hand","Apple Chancery",cursive;border-radius:3px;box-shadow:0 0 60px #f3ead822;transform:rotate(-1.2deg)}
   #chapter-end .title b{display:block;font:500 13px ui-monospace,Menlo,monospace;letter-spacing:.42em;color:#fff6eecc}#chapter-end .title span{display:block;margin-top:10px;font:italic 26px Georgia,serif;color:#fff6ee;letter-spacing:.06em}
-  #chapter-end .pick{display:flex;gap:14px}#chapter-end button{min-height:44px;padding:10px 20px;border-radius:99px;border:1px solid #fff6;background:none;color:#fff6ee;font:14px Georgia,serif;cursor:pointer}#chapter-end button.go{background:#fff6ee;color:#17121f}
+  #chapter-end .tease{max-width:420px;font:12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#fff6ee99}#chapter-end .pick{display:flex;gap:14px}#chapter-end button{min-height:44px;padding:10px 20px;border-radius:99px;border:1px solid #fff6;background:none;color:#fff6ee;font:14px Georgia,serif;cursor:pointer}#chapter-end button.go{background:#fff6ee;color:#17121f}
+  #chapter-end .keep{margin-top:-14px}#chapter-end .keep a{display:inline-block;padding:12px;color:#fff6eecc;font:14px Georgia,serif;text-underline-offset:.25em}#chapter-end p:not(.on){pointer-events:none;visibility:hidden}
   @media (prefers-reduced-motion:reduce){#chapter-end,#chapter-end p{transition:none}}`; document.head.append(endCss); document.body.append(endEl);
-  endEl.querySelector('.entry').textContent = DEPTHS_COPY.entry; endEl.querySelector('.title b').textContent = DEPTHS_COPY.chapter[0]; endEl.querySelector('.title span').textContent = DEPTHS_COPY.chapter[1]; endEl.querySelector('.go').textContent = DEPTHS_COPY.go; endEl.querySelector('.stay').textContent = DEPTHS_COPY.stay;
+  endEl.querySelector('.entry').textContent = DEPTHS_COPY.entry; endEl.querySelector('.title b').textContent = DEPTHS_COPY.chapter[0]; endEl.querySelector('.title span').textContent = DEPTHS_COPY.chapter[1]; endEl.querySelector('.tease').textContent = DEPTHS_COPY.tease; endEl.querySelector('.go').textContent = DEPTHS_COPY.go; endEl.querySelector('.stay').textContent = DEPTHS_COPY.stay; endEl.querySelector('.keep a').textContent = DEPTHS_COPY.keep;
   let endTimers = [];
   const closeEnd = next => { for (const t of endTimers) clearTimeout(t); endTimers = []; if (next) st.next = true; save(); musicStop = 0; endEl.classList.remove('on'); setTimeout(() => { endEl.hidden = true; for (const q of endEl.querySelectorAll('p')) q.classList.remove('on'); }, 900); morning.sound.duck(1, 2); player.frozen = false; enter(); };
   endEl.querySelector('.go').onclick = () => closeEnd(true); endEl.querySelector('.stay').onclick = () => closeEnd(false);
   const chapterEnd = again => { calling = false; st.ended = true; save(); player.frozen = true; pause(); const intro = document.getElementById('intro'); if (intro) intro.hidden = true; endEl.hidden = false; requestAnimationFrame(() => endEl.classList.add('on')); morning.sound.duck(0, 1.2); cutMusic();
-    const show = (sel, ms) => endTimers.push(setTimeout(() => endEl.querySelector(sel).classList.add('on'), ms)); show('.entry', again ? 400 : 2600); show('.title', again ? 1200 : 8200); show('.pick', again ? 1600 : 11000); };
+    const show = (sel, ms) => endTimers.push(setTimeout(() => endEl.querySelector(sel).classList.add('on'), ms)); show('.entry', again ? 400 : 2600); show('.title', again ? 1200 : 8200); show('.tease', again ? 1400 : 9600); show('.pick', again ? 1600 : 11000); show('.keep', again ? 1600 : 11000); };
   let calling = false;   // between answering and the chapter card the phone offers nothing
   const answer = () => { calling = true; const s = sound(); if (s) { const t = s.ac.currentTime; tone(480, t, .09, .03, 'square'); } cutMusic(); musicStop = (A ? A.ac.currentTime : 0) + 60; morning.say('“' + DEPTHS_COPY.call + '”', 6);
     setTimeout(() => { tone(350, now(), .5, .02, 'sine'); }, 5200); setTimeout(() => chapterEnd(false), 6400); st.ended = true; save(); };
@@ -141,7 +145,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
     if (up) return { label: 'Call the elevator', chapterGate: up === 'street', run: () => { cabFrom = up; st.origin = up; save(); stillT = 0; chose = false; showFloor('1'); ding(); go(CAB[0], CAB[1] + .4, 0); } };
     if (w === 'cab' && dist(CAB[0] + 1, CAB[1] - .7) < 1.1) return { label: 'Use elevator controls', run: () => { chose = true; stillT = 0; st.loops++; save(); const n = ['3', '2', '1', '1', '1', '1 ', 'l'][Math.min(6, st.loops)]; showFloor(n);
       setTimeout(() => { chose = false; if (where() !== 'cab') return; ding(); morning.say(DEPTHS_COPY.loop[Math.min(2, st.loops - 1)], 6); if (cabFrom === 'lower') go(LX - 20, LZ, -Math.PI / 2); else surface(); }, 2300); } };
-    if (w === 'lower') { if (dist(LX - 21, LZ) < 1.7) return { label: 'Call the elevator', run: () => { ding(); flash('#fff0d8'); surface(); } };
+    if (w === 'lower') { if (dist(LX - 21, LZ) < 1.7 && !ringing() && !calling) return { label: 'Call the elevator', run: () => { ding(); flash('#fff0d8'); surface(); } };
       if (dist(LX - 8, LZ - 4.9) < 1.4) { if (calling) return null; if (ringing()) return { label: 'Answer the phone', run: answer }; if (st.ended && !st.next) return { label: 'Pick up the phone', run: () => chapterEnd(true) };
         return { label: 'Pick up the phone', run: () => { st.phone = true; save(); breath(); setTimeout(() => morning.say(DEPTHS_COPY.phone[0], 5), 1500); setTimeout(() => morning.say(DEPTHS_COPY.phone[1], 5), 7000); } }; }
       if (dist(LX + 17, LZ) < 1.8) return { label: 'Ride the escalator', run: () => { riding = .001; pulse = [0, 0]; setTimeout(() => morning.say(DEPTHS_COPY.ride, 6), 4500); } }; }
@@ -154,7 +158,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
 
   return { storySpot, setMusicActive, state: st, get arrived() { return st.arrived; }, get exits() { return st.exits; }, get ended() { return st.ended; }, get next() { return st.next; }, get ringing() { return ringing(); }, get handsetTilt() { return handset.rotation.z; }, get heard() { return rings > 0 && ringing(); }, get doorShown() { return homeDoor.visible; }, get falling() { return falling; }, get riding() { return riding; }, get still() { return stillT; }, where, descend, get sound() { return A && { floor: A.floor.gain.value, cab: A.cab.gain.value, esc: A.esc.gain.value, note: noteI, held: heldAt, falling }; },
     update(dt, time, quiet) { const w = where(), limbo = morning.phase === 'limbo';
-      cabLight.visible = w === 'cab'; cabLight.intensity = falling ? 6 * Math.max(.15, 1 - falling / 3) : 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14;
+      cabLight.visible = w === 'cab'; cabLight.intensity = falling ? 6 * Math.max(.15, 1 - falling / 3) : 6; for (const l of lamps) { l.visible = w === 'lower'; l.intensity = quiet ? 16 : 16 + Math.sin(time * 9 + l.position.x) * .5; } exitLight.visible = w === 'top'; exitLight.intensity = 14; mall.update(w === 'lower', time, quiet);
       { const z = document.getElementById('zone'); if (z && w) { z.textContent = w === 'cab' ? 'ELEVATOR' : w === 'lower' ? 'LOWER LEVEL · NOT LISTED' : 'EXIT'; z.dataset.over = '1'; } else if (z && z.dataset.over === '1' && lastW) z.dataset.over = '0'; lastW = w; }
       homeDoor.visible = limbo && (st.arrived || (bloom?.healed ?? 0) >= 1);
       if (w === 'lower' && ringing() && !riding) ring(dt);

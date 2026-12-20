@@ -91,3 +91,73 @@ test('the saved-chat review page lists chats, highlights personal details and hi
   assert.match(page, /&lt;b&gt;/);          // visitor text is escaped
   assert.doesNotMatch(page, /\[draws\]/);
 });
+
+test('Watch KT play: the buttons match real scenes, and nothing is recorded without the notice', async () => {
+  const {SCENES} = await import('../mall-world/haru-plays.js');
+  const live = readFileSync(new URL('../studio/rig-lab/live.js', import.meta.url), 'utf8');
+  assert.deepEqual([...html.matchAll(/data-watch="(\w+)"/g)].map(m => m[1]), Object.keys(SCENES));
+  assert.match(live, /if\(up&&!\$\('talkConsent'\)\.checked\)return/);
+  assert.match(live, /haru-plays\.html\?stage/);
+});
+
+test("KT's desk set: the gripping hand file is whole, and the page loads the versions that go together", () => {
+  const at = f => new URL('../studio/rig-lab/' + f, import.meta.url);
+  const b = readFileSync(at('desk/grip-hand.bin')), nv = b.readUInt32LE(0), nt = b.readUInt32LE(4), four = n => n + (-n & 3);
+  const head = 8 + four(nv * 6) + four(nv * 3) * 2;
+  assert.equal(b.length, head + four(nt * 6));
+  for (let i = 0; i < nt * 3; i++) assert.ok(b.readUInt16LE(head + i * 2) < nv);
+  const model = readFileSync(at('kt-model.js'), 'utf8'), set = readFileSync(at('desk-set.js'), 'utf8');
+  for (const n of model.match(/import \{ ([^}]+) \} from '\.\/desk-set/)[1].split(', ')) assert.match(set, new RegExp(`export (async )?(const|function) [^;]*\\b${n}\\b`), n);
+  for (const f of ['desk/pad-skin.webp', 'desk/wall.webp', '../../cat-poster.webp', '../../studio-room/vendor/addons/geometries/RoundedBoxGeometry.js']) assert.ok(readFileSync(at(f)).length, f);
+});
+
+test("Haru gets a play card for every scene, and the page can't write into it", async () => {
+  const {SCENES} = await import('../mall-world/haru-plays.js');
+  const block = bridge.match(/^PLAY_SCENES = \{([\s\S]*?)\n\}/m)[1];
+  assert.deepEqual([...block.matchAll(/^    "(\w+)": \(/gm)].map(m => m[1]), Object.keys(SCENES));
+  assert.match(bridge, /scene in PLAY_SCENES else None/);
+  assert.match(bridge, /never asks? for personal details/);
+  assert.match(bridge, /kind and safe for "\s*"everyone, and never asks for personal details/);
+});
+
+test('the visit counter and its database agree on what is counted, and stay private', () => {
+  const at = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const js = at('studio/rig-lab/visits.js'), sql = at('supabase/migrations/202612180001_kt_live_counts.sql'), live = at('studio/rig-lab/live.js');
+  const events = js.match(/EVENTS = \[([^\]]+)\]/)[1].match(/\w+/g);
+  assert.deepEqual(sql.match(/event in \(([^)]+)\)/)[1].match(/\w+/g), events);
+  for (const e of live.matchAll(/\bcount\('(\w+)'\)/g)) assert.ok(events.includes(e[1]), e[1]);
+  assert.match(sql, /revoke all on public\.kt_live_counts, public\.kt_live_key from public, anon, authenticated/);
+  assert.doesNotMatch(sql, /insert into public\.kt_live_key/);
+  assert.match(at('studio/rig-lab/visits.html'), /noindex/);
+});
+
+test('KT sings to herself only when left alone, less often over time, and a visitor can turn it off', async () => {
+  const {timeToSing, SONGS, FIRST_WAIT} = await import('../studio/rig-lab/idle-song.js');
+  assert.equal(timeToSing({quiet: FIRST_WAIT - 1, since: 999, sung: 0}), false);
+  assert.equal(timeToSing({quiet: FIRST_WAIT, since: 0, sung: 0}), true);
+  assert.equal(timeToSing({quiet: 60, since: 39, sung: 1}), false);
+  assert.equal(timeToSing({quiet: 60, since: 40, sung: 1}), true);
+  assert.equal(timeToSing({quiet: 200, since: 99, sung: 3}), false);
+  const live = readFileSync(new URL('../studio/rig-lab/live.js', import.meta.url), 'utf8');
+  assert.match(html, /id="hum"[^>]*aria-label=/);
+  assert.match(live, /const alone=[^;]*!watching&&!talk\?\.active/);
+  assert.match(live, /if\(v\.isTrusted\)hum\.unlock\(\)/);
+  // The clips carry no phone details or dates.
+  for (const n of SONGS) {
+    const b = readFileSync(new URL(`../studio/rig-lab/song/${n}.mp3`, import.meta.url));
+    assert.ok(b.length > 40000 && b.length < 200000, n);
+    assert.doesNotMatch(b.toString('latin1'), /VoiceMemos|iPhone|creation_time|2016/);
+  }
+});
+
+test('KT stays sharp on a phone held to 30 frames a second, and softens only when that helps', async () => {
+  const {createPace} = await import('../studio/rig-lab/pace.js');
+  // speed(sharpness) is what each phone would manage.
+  const run = (speed, n = 12) => { const p = createPace(); for (let i = 0; i < n; i++) p.read(speed(p.sharp, i)); return [p.sharp, p.half]; };
+  assert.deepEqual(run(() => 60), [1, false]);
+  assert.deepEqual(run(() => 30), [1, false], 'Low Power Mode');
+  assert.deepEqual(run((s, i) => 27 + i % 4), [1, false], 'Low Power Mode, uneven');
+  assert.deepEqual(run(s => Math.min(60, 34 / (s * s))), [.75, false], 'a phone that softening helps');
+  assert.deepEqual(run(s => Math.min(30, 20 / (s * s))), [.75, false], 'Low Power Mode on a slower phone');
+  assert.deepEqual(run(() => 10), [.5, true], 'a page that is slow whatever she does');
+});

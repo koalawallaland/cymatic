@@ -12,6 +12,7 @@ makes it reachable from the site; nothing else on the Mac is exposed.
 
 Browser protocol (one WebSocket at /talk):
   browser -> bridge  text  {"type":"start","consent":true}   once, after the visitor agreed
+                           add "mode":"play","scene":"trail"|"angel"|"night"|"backrooms" when she plays Mall World
                      bytes int16 little-endian mono PCM at 48 kHz, in real time (silence in Library mode)
                      text  {"type":"say","text":"..."}  Library mode: typed words, spoken to Haru by the Mac
   bridge -> browser  text  {"type":"busy"|"ready"|"draws"|"text"|"error"|"end", ...}
@@ -47,7 +48,7 @@ AUDIO, START, PREPARE = 0x01, 0x02, 0x03
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
-BRIDGE_VERSION = "2026-12-16c"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
+BRIDGE_VERSION = "2026-12-19a"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -71,6 +72,54 @@ KT_CARD = {
         "safe for everyone: she changes the subject if asked for anything hateful, sexual or dangerous, and "
         "never asks for personal details like the visitor's name, age or where they live."
     ),
+}
+
+
+# ---------------------------------------------------------------- KT plays Mall World
+# Same KT, different evening: "Watch KT play" starts with mode "play" and one of these scenes. The page
+# only names the scene; every word of the card is written here, so nobody can slip text into it.
+PLAY_SCENES = {
+    "trail": (
+        "Tonight's scene is the Mushroom Trail, a calm and slightly eerie walk through a dark empty mall lit by giant "
+        "glowing mushrooms. Nothing attacks anyone here and nobody gets hurt. Three mushrooms each sing one note: "
+        "mint, lilac and amber. At the end they sing a short tune, the friend says the colours in order, and KT "
+        "repeats those colours in the same order so they can be pressed. Getting it right wakes a glowing network "
+        "that connects the whole mall."),
+    "angel": (
+        "Tonight's scene is the Angel Machine, a puzzle. A good angel is locked inside a metal box behind stained "
+        "glass, and KT is setting it free by breaking locks. Glowing sand makes shapes: circle, plus, waves, square, "
+        "star and triangle. The friend says the shapes in order and KT repeats them in the same order to tune the "
+        "glass. Too many mistakes and the W4TCHERS, the surveillance machines, hear them."),
+    "night": (
+        "Tonight's scene is the Night Run, a rainy neon car chase to the mall. The friend drives and KT calls the "
+        "shots. W4TCHERS cameras spy on everyone from above the road, and KT shouts 'Flash!' when one is ahead so the "
+        "high beams blind it. Only cameras get broken, never people. Then the Reaper, a huge hooded ghost with a "
+        "scythe, chases the car, and light is the only thing that drives it back."),
+    "backrooms": (
+        "Tonight's scene is the Backrooms, an eerie maze of endless yellow rooms with wet carpet and buzzing lights, "
+        "reached by leaning into a wall until you fall through. KT and her friend look for receipts from a mall that "
+        "isn't there, and three receipts point to an EXIT door. Something tall waits somewhere in the rooms: it closes "
+        "in slowly while watched, fast when nobody looks, and slower near a working light. Being caught just means "
+        "waking up and going back in. Nobody gets hurt."),
+}
+PLAY = {
+    "relationship": (
+        "The voice KT hears is her close friend sitting next to her, who made the game with her and describes the "
+        "screen out loud because KT can't see it. They tease each other and are completely at ease. Viewers are "
+        "watching the stream on KT's website, but they can't talk."),
+    "situation": (
+        "KT is live, sitting at her desk with her headset on and her controller in her hands, playing Mall World: "
+        "After Closing, a dreamy video game about an empty mall at night. This is her playing a game, not a chat with "
+        "a visitor and not a tarot reading. She has just started, so she opens with one quick excited line to her "
+        "viewers about playing Mall World. {scene} Each time her friend says what is happening, KT reacts as if it is "
+        "happening to her right now, in one or two short sentences: surprise, jokes, nerves, what it looks like in "
+        "her head. When her friend asks for colours or shapes, she says exactly those words, in order, first, and "
+        "then reacts. She only talks about things her friend has described and never invents enemies or events. She is "
+        "honest when something is confusing or boring, because that helps fix the game: tonight she is also its tester. "
+        "When her friend asks for scores, she gives each one as a number from one to five, then names the most "
+        "confusing moment in one sentence. She stays kind and safe for "
+        "everyone, and never asks for personal details."),
+    "backchannel": "mid",
 }
 
 
@@ -271,7 +320,8 @@ class Bridge:
                 if msg.get("type") != "start" or msg.get("consent") is not True:
                     await say({"type": "error", "message": "Recording notice not accepted."}); return
                 self.recent.setdefault(ip_hash, []).append(time.time())
-                await self.converse(reader, send, say, info, ip_hash)
+                scene = msg.get("scene") if msg.get("mode") == "play" else None
+                await self.converse(reader, send, say, info, ip_hash, scene if isinstance(scene, str) and scene in PLAY_SCENES else None)
         except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, json.JSONDecodeError) as e:
             log.info("visitor left: %s", type(e).__name__)
         finally:
@@ -293,6 +343,13 @@ class Bridge:
             extra += " If asked for a science or physics lesson, she gives a short, vivid one."
         card["situation"] = card.get("situation", "") + extra
         if self.a.backchannel: card["backchannel"] = self.a.backchannel
+        return self.start_request(card)
+
+    def play_request(self, scene):
+        """The same KT, but at her desk playing a scene of Mall World. No oracle draws or headlines."""
+        return self.start_request({**self.card, **PLAY, "situation": PLAY["situation"].format(scene=PLAY_SCENES[scene])})
+
+    def start_request(self, card):
         start = {"card": card, "language": "en", "speak_first": True, "guidance_scale": self.a.guidance}
         if self.a.voice: start["reference_path"] = str(Path(self.a.voice).expanduser())
         return start
@@ -337,14 +394,8 @@ class Bridge:
                 news = await asyncio.get_running_loop().run_in_executor(None, headlines)
                 self.request = self.new_request(news)
                 er, ew = await asyncio.open_unix_connection(self.a.engine_socket)
-                payload = json.dumps(self.request).encode()
-                ew.write(struct.pack("<BI", PREPARE, len(payload)) + payload); await ew.drain()
-                while True:
-                    kind, n = struct.unpack("<BI", await er.readexactly(5)); body = await er.readexactly(n)
-                    if kind == READY:
-                        if json.loads(body).get("ok", True):
-                            log.info("KT is prepared and waiting for a visitor"); return er, ew
-                        raise RuntimeError(body[:200])
+                await self.read_card(er, ew, self.request)
+                log.info("KT is prepared and waiting for a visitor"); return er, ew
             except BaseException as e:
                 # The engine takes one client at a time: never leave a half-made connection open,
                 # including when a visitor's arrival cancels this warm-up.
@@ -352,6 +403,34 @@ class Bridge:
                 if not isinstance(e, Exception): raise
                 log.warning("prepare failed (%s); retrying", e)
                 await asyncio.sleep(min(60, 2 + attempt * 2))
+
+    @staticmethod
+    async def read_card(er, ew, request):
+        """PREPARE: have Haru read a card and voice, and wait until she has."""
+        payload = json.dumps(request).encode()
+        ew.write(struct.pack("<BI", PREPARE, len(payload)) + payload); await ew.drain()
+        while True:
+            kind, n = struct.unpack("<BI", await er.readexactly(5)); body = await er.readexactly(n)
+            if kind == READY:
+                if json.loads(body).get("ok", True): return
+                raise RuntimeError(body[:200])
+            if kind == ERROR: raise RuntimeError(body[:200])
+
+    async def play_connection(self, request):
+        """KT was warmed up for a visitor. Close that connection and open a new one with the play card.
+        The engine takes one client at a time and may need a moment to let go, so try a few times."""
+        _, ew = await self.engine_connection(); ew.close(); self.request = None
+        end = time.time() + self.a.warm_wait
+        while True:
+            ew = None
+            try:
+                er, ew = await asyncio.open_unix_connection(self.a.engine_socket)
+                await asyncio.wait_for(self.read_card(er, ew, request), max(1, end - time.time())); return er, ew
+            except BaseException as e:
+                if ew is not None: ew.close()
+                if not isinstance(e, Exception): raise
+                if time.time() > end - 1: raise OSError(f"play card not read: {type(e).__name__}") from e
+                await asyncio.sleep(.5)
 
     async def engine_connection(self):
         """The prepared engine connection, waiting for a warm-up that is still running
@@ -366,20 +445,21 @@ class Bridge:
             if got: got[1].close()
         return await asyncio.open_unix_connection(self.a.engine_socket)
 
-    async def converse(self, reader, send, say, info, ip_hash):
+    async def converse(self, reader, send, say, info, ip_hash, scene=None):
+        play = self.play_request(scene) if scene else None
         try:
-            er, ew = await self.engine_connection()
+            er, ew = await (self.play_connection(play) if play else self.engine_connection())
         except OSError as e:
             log.warning("engine unreachable: %s", e)
             await say({"type": "error", "message": "KT is waking up. Try again in a moment."})
             self.warm = asyncio.ensure_future(self.prepare())
             return
-        rec = Recording(self.log_dir, ip_hash, {"user_agent": info["ua"], "origin": info["origin"]})
+        rec = Recording(self.log_dir, ip_hash, {"user_agent": info["ua"], "origin": info["origin"], **({"playing": scene} if scene else {})})
         reason = "visitor left"
         log.info("conversation %s started", rec.dir.name)
         rec.reason = None
         try:
-            await self._talk(reader, send, say, er, ew, rec)
+            await self._talk(reader, send, say, er, ew, rec, play)
             reason = rec.reason or reason
         except BaseException as e:
             reason = rec.reason or type(e).__name__
@@ -390,7 +470,7 @@ class Bridge:
             self.warm = asyncio.ensure_future(self.prepare())
             log.info("conversation %s ended: %s", rec.dir.name, reason)
 
-    async def _talk(self, reader, send, say, er, ew, rec):
+    async def _talk(self, reader, send, say, er, ew, rec, play=None):
         rec.reason = "visitor left"  # replaced by how the conversation actually ended
 
         async def engine_send(kind, payload: bytes):
@@ -401,8 +481,10 @@ class Bridge:
             return kind, await er.readexactly(n)
 
         live = asyncio.Event()  # set when Haru says hello; visitor audio before that is dropped
-        req, self.request = self.request or self.new_request(_news["items"]), None
-        draws = self.draws
+        if play: req, draws = play, None
+        else:
+            req, self.request = self.request or self.new_request(_news["items"]), None
+            draws = self.draws
         await engine_send(START, json.dumps(req).encode())
         last_audio = time.time()
 
@@ -418,8 +500,8 @@ class Bridge:
                     s = p.decode("utf-8", "replace"); rec.words(s); await say({"type": "text", "text": s})
                 elif kind == HELLO:
                     live.set()
-                    await say({"type": "ready", "max_seconds": self.a.max_seconds})
-                    await say(draws); rec.words(f"[draws] {json.dumps(draws)}\n")
+                    await say({"type": "ready", "max_seconds": self.a.max_seconds, **({"mode": "play"} if play else {})})
+                    if draws: await say(draws); rec.words(f"[draws] {json.dumps(draws)}\n")
                 elif kind == ERROR:
                     await say({"type": "error", "message": "KT's voice had a hiccup. Try again in a moment."})
                     log.warning("engine error %s", p[:300]); return

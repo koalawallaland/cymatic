@@ -73,7 +73,7 @@ export function mountSanctuaryPanel(root,{storage=localStorage,progress=()=>({})
     node('p','zv-subtitle',standalone?'Rest here in the surface archive. Your game’s field state is not changed by this preview.':'While you remain in the refuge, tension and Insanity ease, and your anchor recovers.'),
     button(resting?'Rest again':'Take a moment',()=>{resting=true;onRest();status=standalone?'You can stay as long as you like.':'Rest on the cushion. Your anchor is recovering.';render();},'zv-primary'));
   }else if(view==='future'){
-   root.append(node('div','zv-sealed',standalone?'SIGNATURE 03 / 330 Hz · OWNER: SELENE · STATUS: NOT YET CREATED':'SIGNATURE 03 / 330 Hz · OWNER: UNRESOLVED'),node('h3','','The address is not yet complete.'),node('p','zv-quote','“You will know where to look.”'),node('p','zv-subtitle','A read-only echo. The chamber is sealed until its story has arrived.'));
+   root.append(node('div','zv-sealed','SIGNATURE 03 / 330 Hz · OWNER: SELENE · STATUS: NOT YET CREATED'),node('h3','','The address is not yet complete.'),node('p','zv-quote','“You will know where to look.”'),node('p','zv-subtitle','A read-only echo. The chamber is sealed until its story has arrived.'));
   }else if(view==='prism'){
    prism=mountPrism(root,{onNotes:onPrismNotes});
   }else if(view==='return'){

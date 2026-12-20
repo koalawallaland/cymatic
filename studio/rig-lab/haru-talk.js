@@ -34,7 +34,8 @@ export function createHaruTalk({ voice, onState, onText, onDraws }) {
     voice.stop();
   }
   // library: Library mode. No microphone; the page streams silence and the visitor types instead.
-  async function start(url, { library = false } = {}) {
+  // play: the Mall World scene she is about to play, so Haru gets her play card (bridge 2026-12-18 or later; older ones ignore it).
+  async function start(url, { library = false, play = '' } = {}) {
     if (ws) return;
     state('connecting');
     const ctx = voice.context; await ctx.resume();
@@ -47,7 +48,7 @@ export function createHaruTalk({ voice, onState, onText, onDraws }) {
     }
     ws = new WebSocket(url); ws.binaryType = 'arraybuffer';
     let live = false;
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'start', consent: true }));
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'start', consent: true, ...(play && { mode: 'play', scene: play }) }));
     if (node) node.port.onmessage = e => { if (live && ws?.readyState === 1) ws.send(e.data); };
     else {
       // Haru keeps time by the visitor's audio, so keep sending quiet 40 ms chunks in real time.

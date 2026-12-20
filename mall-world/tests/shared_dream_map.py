@@ -82,7 +82,7 @@ async def run():
                 await page.keyboard.press('Space')
             print(('touch' if mobile else 'keyboard')+': playing the 3D trail without a new tab',flush=True)
             await route.locator('#app[data-cues="3"][data-zone="lounge"] #arrival:not([hidden])').wait_for(timeout=140000)
-            assert 'all three notes' in await route.locator('.heard-line').inner_text()
+            assert 'all three spores' in await route.locator('.heard-line').inner_text()
             if mobile and LOUNGE_SHOT: await page.screenshot(path=LOUNGE_SHOT)
             assert len(c.pages)==1, 'trail must stay in the current tab'
             exit_button=route.get_by_role('button',name='Return to Mall')

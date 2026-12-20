@@ -115,12 +115,12 @@ async def main():
         await pg.wait_for_function("['lower','exit'].every(k=>__t.book.pages.some(p=>p.id===k))", timeout=60000); check('Book: both places are pages', True)
         await step(pg, 'lower floor: elevator back up', 1099.5, 0, 'Call the elevator'); check('back in the atrium', await pg.evaluate("__t.depths.where()") == '')
         # ---------- the one path: the quiet frame ----------
-        # since 4 Dec (cae08ca, 48abd54) the drone dock stays visible in the quiet frame and the first objective names the patch
+        # since 4 Dec (cae08ca, 48abd54) the drone dock stays visible in the quiet frame; since 18 Dec, with power on, the first objective names the scout (drones first), then the car
         QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
         await pg.context.close(); pg = await start(b, BASE + '?debug', QUIET, errs); await pg.wait_for_timeout(1500)
         shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
         check('quiet frame: the panels are parked', await pg.evaluate("document.body.classList.contains('mw-quiet')") and not shown, shown)
-        check('quiet frame: one line says what is next', 'glowing patch' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
+        check('quiet frame: one line says what is next (power is on, so the scout: drones first)', 'scout' in (await pg.evaluate("document.getElementById('obj-text').textContent")).lower(), await pg.evaluate("document.getElementById('obj-text').textContent"))
         check('street elevator: not there before the ground is held', not await pg.evaluate("__t.depths.doorShown"))
         check('look: limbo is 8-bit until the ground is held', await pg.evaluate("__t.modes.amount") == 1, await pg.evaluate("__t.modes.amount"))
         await pg.evaluate("__t.morning.sound.ctx"); c0 = await pg.evaluate("__t.chip.played"); await pg.wait_for_timeout(1800); c1 = await pg.evaluate("__t.chip.played"); check('sound: the remembered street plays its 8-bit figure', c1 > c0, (c0, c1))

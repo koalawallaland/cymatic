@@ -89,6 +89,7 @@ function panel() {
 }
 
 function popup() {
+  if (document.querySelector('.stage.playing')) return;   // never over KT's live play
   if (!FORCE && Date.now() - store.get() < QUIET_DAYS * 864e5) return;
   const p = el(`<aside class="ap-pop" role="complementary" aria-label="New in Mall World: the Angel Machine">
     <div class="ap-t"></div>
@@ -103,6 +104,7 @@ function popup() {
   p.querySelector('.ap-play').addEventListener('click', store.set);
   // Step aside when a visitor starts talking to KT.
   document.getElementById('stageStart')?.addEventListener('click', close, { once: true });
+  document.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', close, { once: true }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && p.isConnected && !dlg?.open) close(); });
   document.body.append(p);
   requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('in')));

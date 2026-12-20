@@ -112,7 +112,7 @@ if (!document.getElementById('preview-end')) {
     if(!enter.disabled)enter.click();
   });
   window.addEventListener('message',e=>{
-    if(passage.open && e.origin===location.origin && e.source===trailFrame?.contentWindow && e.data==='mw-trail-return')returnToMall();
+    if(passage.open && e.origin===location.origin && e.source===trailFrame?.contentWindow && e.data==='mushroom-trail-return')returnToMall();
   });
   let current, selected, wasInGame, opener, restoreOnClose, loadedWatch, hasEntered=false;
   enter.addEventListener('click',()=>{ if(!enter.disabled && enter.textContent.trim()!=='Retry')hasEntered=true; });

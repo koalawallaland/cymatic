@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sky Reading — koalawallaland</title>
+<meta name="description" content="Work out where the planets were, write your reading, and print it, all on one page."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Sky Reading — koalawallaland"><meta property="og:description" content="Work out where the planets were, write your reading, and print it, all on one page."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/works/sky-reading/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="sky.css?v=1"></head>
+<body>
+<a class="skip" href="#bench">Skip to the wheel</a>
+<header><a class="brand" href="../../home.html">koalawallaland</a><nav aria-label="Studio"><a href="../../observatory/">Observatory</a><a href="../">Experiments</a></nav></header>
+<main>
+<section id="bench" class="bench" aria-labelledby="title-h">
+  <div class="intro"><h1 id="title-h">Sky Reading</h1><p class="zh" lang="zh-Hant">星空解讀</p><p class="lede">Work out where the planets were, write the reading, and print it, all in one place.</p><p class="zh" lang="zh-Hant">算出行星的位置，寫下你的解讀，直接印出來。</p></div>
+  <div class="stage"><canvas data-el="wheel" role="img" aria-label="A wheel of the zodiac with the planets on it. The same planets are buttons below."></canvas><div class="about" data-el="about" aria-live="polite"></div></div>
+  <div class="panel">
+    <fieldset><legend>When and where</legend>
+      <div class="two"><div><label for="date">Date</label><input id="date" data-el="date" type="date" min="1800-01-01" max="2200-12-31"></div><div><label for="time">Time there</label><input id="time" data-el="time" type="time"></div></div>
+      <label class="check"><input type="checkbox" data-el="unknown">I don’t know the time</label>
+      <label for="city">Place</label><div class="row"><select id="city" data-el="city"></select><button type="button" data-el="now">Right now</button></div>
+      <div class="else" data-el="else" hidden><div class="two"><div><label for="lat">Latitude</label><input id="lat" data-el="lat" type="text" inputmode="text" placeholder="25.03"></div><div><label for="lon">Longitude</label><input id="lon" data-el="lon" type="text" inputmode="text" placeholder="121.57"></div></div><label for="zone">Time zone</label><input id="zone" data-el="zone" list="zones" placeholder="Asia/Taipei" autocapitalize="off" autocorrect="off" spellcheck="false"><datalist id="zones" data-el="zones"></datalist><label for="place">What to call it</label><input id="place" data-el="place" maxlength="60"></div>
+      <p class="problem" data-el="problem" role="alert"></p><p class="note" data-el="note" role="status"></p>
+    </fieldset>
+    <div><h2>The planets</h2><div class="rows" data-el="rows"></div><p class="note" data-el="edge"></p></div>
+  </div>
+</section>
+<section class="studio" aria-labelledby="print-h">
+  <div class="write"><h2 id="print-h">Write it and print it</h2>
+    <label for="title">Title</label><input id="title" data-el="title" maxlength="60" placeholder="The sky right now"><label for="who">Who it’s for (optional)</label><input id="who" data-el="who" maxlength="60" autocomplete="off">
+    <label for="words">Your reading</label><textarea id="words" data-el="words" rows="8" maxlength="3000" placeholder="Leave this empty and the sheet uses the short traditional meanings."></textarea><div class="row"><button type="button" data-el="start">Start me off with the traditional meanings</button></div><p class="problem" data-el="cut" role="status"></p>
+    <h3>Print it on</h3><div class="row" data-el="looks" role="group" aria-label="Paper"></div>
+    <h3>Sheet</h3><div class="row" data-el="pages" role="group" aria-label="Sheet"><button type="button" data-page="cover" aria-pressed="true">The wheel</button><button type="button" data-page="inside" aria-pressed="false">The reading</button></div>
+    <div class="row save"><button type="button" class="big" data-el="save">Save this sheet</button><span data-el="said" role="status"></span></div>
+  </div>
+  <canvas class="proof" data-el="proof" role="img" aria-label="A small copy of the sheet you’re about to save"></canvas>
+</section>
+<section class="notes" aria-label="About Sky Reading">
+  <div><h2>What’s measured</h2><p>Where each planet was, seen from Earth, to about a sixtieth of a degree when you know the time. So is the Moon’s phase, the rising point, and which stars were really behind each planet.</p><p>The sums are done on your device by <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>, an open library by Don Cross.</p></div>
+  <div><h2>What’s tradition</h2><p>The twelve signs, the houses, and what any of it means. The signs are equal slices counted from the March equinox. They lined up with the constellations about two thousand years ago and have drifted most of a sign since, so a planet “in Aries” is usually in front of Pisces.</p><p>Tests haven’t found that a birth chart says who you are or what will happen. The best known is <a href="https://doi.org/10.1038/318419a0">Shawn Carlson’s, in Nature in 1985</a>. People still use charts to stop and think, and this page is made for that.</p></div>
+  <div><h2>Your details</h2><p>A birth date, time and place can identify someone. Nothing you type here is saved or sent, and closing the page clears it. The sheet you save has those details printed on it, so share it the way you’d share them.</p></div>
+</section>
+</main>
+<script type="module" src="reading.js?v=1"></script>
+</body></html>

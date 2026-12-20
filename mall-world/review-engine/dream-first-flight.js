@@ -1,5 +1,5 @@
 import {LANTERN_KEY,lanternSaved} from './dream-lantern-lane.js?v=lane2';
-import {mountLaneMission} from './lantern-mission.js?v=lane2';
+import {mountLaneMission} from './lantern-mission.js?v=lane3';
 // Eyes Above: a small, fictional survey rather than a real-flight trainer.
 export const FLIGHT_KEY='mw-eyes-above-survey-v1';
 const HOME=[1,3], TARGET=[3,1], STREET='Lantern Lane';
@@ -70,6 +70,8 @@ export function mountFirstFlight({player,morning,pause,enter,getActive,ready,sto
     q('#eyes-flight-title').textContent=on?'Balcony relay':'First flight';
     if(on){
       mission=mountLaneMission(panel,{restored:laneRestored,onFinish(){
+        // Chapter I, drones first: the relay flight is where the scout finds the way to the mall, then loses it. [ph] for Astra
+        if(!laneRestored)setTimeout(()=>morning.say('The scout turns toward the mall on its own. Something there answers. Then the feed goes black.',9),1800);
         laneRestored=true;
         completed=true;writeOK=rememberSurvey(storage);
         try{storage?.setItem(LANTERN_KEY,JSON.stringify({version:1,restored:true}));}catch{}
