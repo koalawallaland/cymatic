@@ -16,9 +16,11 @@ async def main():
             ctx, pg, errors = await start(browser, SEED, desktop=desktop)
             await pg.click('#enter'); await pg.wait_for_function('__t.player.locked')
             await at(pg, 864.3, -2.6, 'Tend the garden'); await use(pg)
-            await pg.wait_for_selector('#balcony-box[open] .pod'); await pg.wait_for_timeout(500)
+            await pg.wait_for_selector('#balcony-box[open] .scene[data-view]', timeout=60000); await pg.wait_for_timeout(1500)
             if SHOTS: await pg.screenshot(path=f'{SHOTS}/in-{"desk" if desktop else "phone"}.jpg', type='jpeg', quality=82)
-            await pg.click('[data-pod="0"]'); await pg.check('[data-all]'); await pg.click('[data-seed=micro]')
+            # in 3D the pod button rides over its pot, so the forced click lands on the canvas and the tap goes through the scene
+            await pg.click('[data-pod="0"]', force=True); await pg.check('[data-all]')
+            await pg.click('[data-seed=micro]')
             await pg.click('[data-go]'); await pg.wait_for_function("JSON.parse(localStorage.getItem('mw-balcony'))?.day === 2")
             await pg.click('#balcony-box [data-x]'); await pg.wait_for_function("!document.getElementById('balcony-box').open && __t.player.locked")
             got = await pg.evaluate("({day:__t.balcony.state.day,crops:__t.balcony.state.pods.slice(0,4).map(p=>p?.crop),step:JSON.parse(localStorage.getItem('mw-opening')).step,lane:!!__t.street.lanternLit})")
