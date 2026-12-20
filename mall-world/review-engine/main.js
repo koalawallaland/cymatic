@@ -34,7 +34,7 @@ import {mountMorningExperience} from './dream-morning-experience.js?v=drones2';
 import {mountTags} from './dream-tags.js?v=reaper1';
 import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
-import {mountZeptoverse} from './dream-zeptoverse.js?v=z2471';
+import {mountZeptoverse} from './dream-zeptoverse.js?v=z2472';
 import {mountAquarium} from './dream-aquarium.js?v=shrine1';
 import {mountRoof} from './dream-roof.js?v=1';import {mountLobby} from './dream-lobby.js?v=roof1';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
