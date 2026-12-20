@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-20 · KT dropped the Mandarin version of Talk to KT after offline tests; it was never live. Haru spoke Mandarin when given a Mandarin voice clip, but kept asking visitors personal questions and once turned suggestive, and rewording the card didn't stop it. Don't retry it with Haru. Written Traditional Chinese on the site is unaffected.
 - 2026-12-20 · KT: add a sixth level to Seen so Astra's wording fits as written. Astra wrote the level names, the second lines and the Dream Archive lines, and asked for silent falls and a minimal resting HUD. **Claude's choices** (pending KT): even steps of 20; the Traditional Chinese versions, for Astra to check; the violet for the top level.
 - 2026-12-20 · KT chose to keep Selene's name on the sealed 330 Hz chamber in the Zeptoverse. The door's sign and its inspect card now both name her, on the standalone page and inside Mall World. Who she is stays unrevealed.
 - 2026-12-20 · KT confirmed the Dream Archive's frames hold the player's own records (Claude's choice from the line below, now decided). The fourth level and the name, credited, stand with it.
