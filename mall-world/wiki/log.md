@@ -240,3 +240,6 @@ KT Live only (not Mall World): the talk page caps its drawing so Haru stops stut
 
 ## [2026-12-19] build | The Backrooms
 Noclip from any real place into endless procedural rooms (three levels, receipts, the Watcher, exits to real places). See [backrooms](systems/backrooms.md).
+
+## [2026-12-19] ingest | decisions.md
+Merging changed: no go-ahead needed, but every change is scored first. Updated making/how-we-work.md and the wiki rules.

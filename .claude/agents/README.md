@@ -21,7 +21,7 @@ KT asked for this on 19 Dec 2026, from a post crediting Peter Steinberger's AGEN
 - **Review:** give the `reviewer` the target, context and severity scale, not your conclusions. The lead checks each finding against the code, fixes likely bugs and rare dangerous ones (lost data, security, money), and declines the rest with a one-line reason. Nothing is done until that's finished. Don't re-run a review just to get a nicer answer.
 - **Models and cost:** no paid fast modes or direct-API providers unless KT asks.
 
-The loop for every Chapter I change: producer picks the next item → builder makes it → playtester runs → reviewer → art or UX reviewer if the change is visible → main session reviews the diff and opens the PR → merge under KT's standing OK (16 Dec), or ask her when it doesn't apply.
+The loop for every Chapter I change: producer picks the next item → builder makes it → playtester runs → reviewer → art or UX reviewer if the change is visible → main session reviews the diff and opens the PR → score it with `docs/merge-check.md` → merge at 90% or more under KT's standing OK, or hold it and ask her.
 
 What none of them can do: hear the sound, play on a real phone, or decide how it should feel. That's KT (creative director) and Astra (words).
 

@@ -27,7 +27,7 @@ Start of every chat: read `STATUS.md`, then this. End of every chat: update `STA
 - Rhythm games that teach hyperpop and angelcore.
 - The web beta (`mall-world-beta/`) is the working build. Roblox "Mall World CRYNET" is the only Roblox build and receives the path after KT has played it. No new renditions.
 - Astra's guidance for the path: nostalgic before threatening; no new systems, no exposition dump, no jumpscares, no reward notifications; express Resonance and Insanity through sound, architecture and behaviour, not meters. "Make the player miss the morning."
-- Nothing merges or publishes without KT's go-ahead. KT plays it on her own device first.
+- Claude and Astra merge their own work without asking, once it passes the merge check in `docs/merge-check.md` (KT, 2026-12-19). Below 90% confidence it waits for KT.
 - Claude and Astra never edit the same file. Words are Astra's. Roblox implementation, geometry, vehicles, HUD and assets are Claude's.
 
 ## Astra's rules (ChatGPT, the parallel collaborator)

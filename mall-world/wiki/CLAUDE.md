@@ -58,4 +58,4 @@ One or two lines: what changed, which pages.
 - Never write the Mall World unlock key anywhere. This folder is in a public repo and is served on the public site, so nothing private goes in: no personal life, health, money or family details beyond what the game itself uses, no keys, no tokens.
 - Words in the game belong to Astra. The wiki records her words; it does not write new game copy.
 - Original art and names only. Real people are not villains; tech billionaires are invented archetypes.
-- A wiki edit is a docs change: branch, PR, KT merges. No game code changes in a wiki PR.
+- A wiki edit is a docs change: branch, PR, then the merge check in `docs/merge-check.md`. No game code changes in a wiki PR.
