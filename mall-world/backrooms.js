@@ -242,8 +242,8 @@ function caught() {
 }
 function setLevel(lv, announce) {
   level = lv; st.level = lv; dead = false; clearChunks(); mats = levelMats(lv);
-  if (lv === A3) { loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = .28; R3.toneMappingExposure = .78; if (bloom) bloom.luminanceMaterial.threshold = .92; }
-  else { scene.environment = null; scene.fog.density = .05; if (water) water.visible = false; if (mirror) mirror.visible = false; hemi.intensity = .55; R3.toneMappingExposure = 1.05; if (bloom) bloom.luminanceMaterial.threshold = .7; } Object.assign(me, { x: 2, z: 2, t: 0 }); Object.assign(watcher, { on: false, t: 0 });
+  if (lv === A3) { loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = .28; R3.toneMappingExposure = .82; scene.environmentIntensity = .45; if (bloom) bloom.luminanceMaterial.threshold = .92; }
+  else { scene.environment = null; scene.fog.density = .05; if (water) water.visible = false; if (mirror) mirror.visible = false; hemi.intensity = .55; R3.toneMappingExposure = 1.05; scene.environmentIntensity = 1; if (bloom) bloom.luminanceMaterial.threshold = .7; } Object.assign(me, { x: 2, z: 2, t: 0 }); Object.assign(watcher, { on: false, t: 0 });
   scene.fog.color.set(B.LEVELS[lv].fog); scene.background.set(B.LEVELS[lv].fog).multiplyScalar(.5); lights.forEach(l => l.color.set(lv === 1 ? '#dfe9ff' : lv === 2 ? '#c9b8ff' : lv === A3 ? '#ffd8b0' : '#fff1c0'));
   updateChunks(); if (announce) say(B.LEVELS[lv].name, 4);
 }
