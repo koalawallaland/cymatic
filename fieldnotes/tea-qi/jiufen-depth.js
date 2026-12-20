@@ -124,7 +124,8 @@
         float cell=fract(sin(dot(floor(p*vec2(36.,28.)),vec2(12.9898,78.233)))*43758.5453);
         col.rgb*=1.+warm*(.07*sin(uTime*(2.3+cell*3.1)+cell*6.283)+.03*sin(uTime*11.+cell*40.));
         float far=1.-texture2D(uDepth,p).r;
-        col.rgb+=vec3(.06,.035,.02)*uGlow*far*far*(.55+.45*sin(p.x*7.+p.y*3.+uTime*.21));
+        // Kept off near-black sky so the night stays dark.
+        col.rgb+=vec3(.03,.018,.01)*uGlow*far*far*smoothstep(.03,.18,lum)*(.55+.45*sin(p.x*7.+p.y*3.+uTime*.21));
         gl_FragColor=col;
       }`);
     const program = gl.createProgram();
@@ -272,11 +273,11 @@
       v.x+=((v.active?v.tx:idleX)-v.x)*ease;
       v.y+=((v.active?v.ty:idleY)-v.y)*ease;
       // Shift is in original-image UV, not CSS pixels. Keep it inside the overscan.
-      const x=v.x*.05*Math.min(1,1/v.aspect)*v.scale[0];
-      const y=v.y*.05*Math.min(1,v.aspect)*v.scale[1];
+      const x=v.x*.04*Math.min(1,1/v.aspect)*v.scale[0];
+      const y=v.y*.04*Math.min(1,v.aspect)*v.scale[1];
       // A slow step in and back, about 22 s each way, like standing there and drifting toward what you're looking at.
       const look=LOOK[v.key]||LOOK.default;
-      const dolly=(.5-.5*Math.cos(now*2*Math.PI/44000))*.05;
+      const dolly=(.5-.5*Math.cos(now*2*Math.PI/44000))*.04;
       v.renderer.render(v.scale,v.offset,x,y,{focus:look.focus,glow:look.glow,dolly,time:now/1000});
       v.canvas.hidden=false;
     }
