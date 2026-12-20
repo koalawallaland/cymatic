@@ -244,7 +244,7 @@ function update(c,dt){
  const b=c.body;
  if(c.baby){const m=c.mom;
   if(c.state==='carried'){const kids=cats.filter(k=>k.state==='carried'),i=kids.indexOf(c);
-   const sx=W/2+(i-(kids.length-1)/2)*Math.min(W*.22,160),dir=new THREE.Vector3(sx/W*2-1,1-(H-(W<600?200:130))/H*2,.5).unproject(cam).sub(cam.position).normalize(),w=cam.position.clone().addScaledVector(dir,W<600?.8:.6);c.p.set(w.x,0,w.z);c.lift=w.y;faceCam(c);c.head+=Math.sin(c.t*2)*.5;
+   const sx=W/2+(i-(kids.length-1)/2)*Math.min(W*.22,160),dir=new THREE.Vector3(sx/W*2-1,1-(H-(W<600?150:110))/H*2,.5).unproject(cam).sub(cam.position).normalize(),w=cam.position.clone().addScaledVector(dir,focal*BABY/Math.min(120,Math.max(80,H*.13)));c.p.set(w.x,0,w.z);c.lift=w.y;faceCam(c);c.head+=Math.sin(c.t*2)*.5;
    b.rotation.set(0,0,Math.sin(c.t*7)*.18);b.position.y=0;if((c.nextSay-=dt)<0){c.nextSay=rnd(1.4,2.6);say(c,pickOne(['mew! mew!','mama!','😿 mew…']),1.2);meow(true)}}
   else{c.lift=0;b.rotation.set(0,0,0);const off=new THREE.Vector3(Math.sin(m.head+1.9),0,Math.cos(m.head+1.9)).multiplyScalar(m.h*.75);
    const there=walkTo(c,m.p.clone().add(off),dt,.42);b.position.y=there?Math.max(0,Math.sin(c.t*3))*.05:Math.abs(Math.sin(c.walk*16))*.12;
@@ -275,7 +275,7 @@ function update(c,dt){
 function rectOf(c){const f=toScreen(new THREE.Vector3(c.p.x,c.lift,c.p.z)),h=toScreen(headOf(c));if(!f.ok||!h.ok)return null;const ht=Math.max(68,f.y-h.y),w=Math.max(34,ht*.45);return{x:f.x,top:f.y-ht,bot:f.y+Math.max(20,ht*.1),w}}
 function hit(x,y){let best=null,bs=-1e9;for(const c of cats){const r=rectOf(c);if(!r)continue;if(x>r.x-r.w&&x<r.x+r.w&&y>r.top&&y<r.bot){
   const back=c.baby?c.state==='carried':c.kid&&c.kid.state==='carried',sc=(back?2e5:c.baby?1e5:0)+r.bot;if(sc>bs){bs=sc;best=c}}}return best}
-function giveBack(kid){const m=kid.mom,w=cam.localToWorld(new THREE.Vector3(0,-.2,-.45));kid.state='follow';kid.p.set(w.x,0,w.z);kid.lift=0;m.state='happy';m.actT=0;m.ang.hidden=true;
+function giveBack(kid){const m=kid.mom;kid.state='follow';kid.p.copy(m.p).add(new THREE.Vector3(Math.sin(m.head+1.9),0,Math.cos(m.head+1.9)).multiplyScalar(m.h*.75));kid.lift=0;m.state='happy';m.actT=0;m.ang.hidden=true;
  say(m,pickOne(['my baby!! 💗','thank you!','*happy purr*']),2);hint(`${m.name} has her baby back 💗`,3);purr(2.2);popAt('💗',headOf(m),5)}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ac();const x=e.clientX,y=e.clientY,c=hit(x,y);
  if(c&&c.baby&&c.state==='carried'){giveBack(c);return}
