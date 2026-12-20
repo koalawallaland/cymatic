@@ -54,7 +54,7 @@ figure{font-size:14px}
 </nav>
 <div aria-live="polite"><div class="read"></div><p id="proof"></p></div>
 <hr>
-<label class="row" for="power"><span>The fourth term</span><span id="term"></span></label>
+<label class="row" for="power"><span>Two rules</span><span id="term"></span></label>
 <p>Slide past 393. What happens if you keep the threes at the edges?</p>
 <input type="range" min="0" max="6" value="2" id="power">
 <div aria-live="polite">
