@@ -1,8 +1,8 @@
 // The Backrooms: an endless back-of-house under every real place in Mall World. You arrive by noclipping through a
 // wall. Rooms are built 32 m at a time around you from a seed (backrooms-rules.js) and dropped behind you.
-import * as B from './backrooms-rules.js?v=3';
-import * as W from './mw-state.js?v=3';
-import { mountHud } from './mw-hud.js?v=5';
+import * as B from './backrooms-rules.js?v=4';
+import * as W from './mw-state.js?v=4';
+import { mountHud } from './mw-hud.js?v=6';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -217,11 +217,12 @@ function frame(dt) {
   for (const c of chunks.values()) for (const it of c.items) if (it.o.userData.spin) it.o.userData.spin.rotation.z += dt;
   if (level === A3 && (recT -= dt) < 0) { recT = 4; const t = mwHud ? Math.round(mwHud.seen / 5) : 0; if (t !== recSeen) { recSeen = t; refreshRecords(); } }
   if (level === A3 && (readT -= dt) < 0) { readT = .3; let best = null, bd = 1.8; for (const c of chunks.values()) for (const f of c.frames || []) { const d = Math.hypot(f.x - me.x, f.z - me.z); if (d < bd) { bd = d; best = f; } }
-    const rec = best && records.find(r => r.key === best.key), line = rec ? `${rec.title} · ${rec.lit ? rec.detail : 'Not archived yet'}` : '';
-    if (line && line !== lastRead) say(line, 2.5); lastRead = line; }
-  hud(r.d);
+    const rec = best && records.find(r => r.key === best.key), at = best ? `${best.x}:${best.z}` : '';
+    if (darkT > 0) darkT -= .3;   // one of Astra's lines is up: let it be read before any frame speaks again
+    else { if (rec && at !== lastRead) { const dark = rec.lit ? '' : B.darkLine(darkSeen, best.x, best.z); say(dark || `${rec.title} · ${rec.lit ? rec.detail : 'Not archived yet'}`, dark ? 5 : 2.5); if (dark) darkT = 5; } lastRead = at; } }
+  hud(r.d, dt);
 }
-let recT = 0, recSeen = -1, readT = 0, lastRead = '';
+let recT = 0, recSeen = -1, readT = 0, lastRead = '', darkSeen = {}, darkT = 0;
 // Redraw every record's aura and label in place, so frames already hung show what just happened.
 function refreshRecords() { if (level !== A3) return; records = B.recordsOf(W.progress(W.reader(store), mwHud?.state || W.load(store))); records.forEach((r, i) => { const m = recordMats[r.key]; if (!m) return; m.art.map.dispose(); m.art.map = auraTex(r); m.art.color.set(r.lit ? '#ffffff' : '#8a8a8a'); m.tag.map.dispose(); m.tag.map = tagTex(r, i); }); }
 function near() {
@@ -242,7 +243,7 @@ function caught() {
 }
 function setLevel(lv, announce) {
   level = lv; st.level = lv; dead = false; clearChunks(); mats = levelMats(lv);
-  if (lv === A3) { loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = .28; R3.toneMappingExposure = .82; scene.environmentIntensity = .45; if (bloom) bloom.luminanceMaterial.threshold = .92; }
+  if (lv === A3) { darkSeen = {}; lastRead = ''; darkT = 0; loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = .28; R3.toneMappingExposure = .82; scene.environmentIntensity = .45; if (bloom) bloom.luminanceMaterial.threshold = .92; }
   else { scene.environment = null; scene.fog.density = .05; if (water) water.visible = false; if (mirror) mirror.visible = false; hemi.intensity = .55; R3.toneMappingExposure = 1.05; scene.environmentIntensity = 1; if (bloom) bloom.luminanceMaterial.threshold = .7; } Object.assign(me, { x: 2, z: 2, t: 0 }); Object.assign(watcher, { on: false, t: 0 });
   scene.fog.color.set(B.LEVELS[lv].fog); scene.background.set(B.LEVELS[lv].fog).multiplyScalar(.5); lights.forEach(l => l.color.set(lv === 1 ? '#dfe9ff' : lv === 2 ? '#c9b8ff' : lv === A3 ? '#ffd8b0' : '#fff1c0'));
   updateChunks(); if (announce) say(B.LEVELS[lv].name, 4);
@@ -252,7 +253,7 @@ function fmt(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `
 // ---------- HUD ----------
 let toastT = 0;
 function say(t, sec = 3) { $('say').textContent = t; toastT = sec; }
-function hud(wd) {
+function hud(wd, dt = 1 / 30) {
   const n = B.receiptsHere(st, level), L = B.LEVELS[level];
   $('goal').textContent = n >= B.RECEIPTS_FOR_COMPASS ? 'Find an EXIT. The receipts point the way.' : `Find an EXIT. Receipts here: ${n} of ${B.RECEIPTS_FOR_COMPASS}`;
   $('coords').textContent = `${L.name.toUpperCase()} · ${fmt(me.t)}`;
@@ -261,7 +262,8 @@ function hud(wd) {
   if (ex) { const a = Math.atan2(ex.x - me.x, ex.z - me.z), rel = a - (me.yaw + Math.PI); $('compass').style.transform = `rotate(${-rel}rad)`; }
   $('stam').style.setProperty('--s', staminaT / 6);
   document.body.classList.toggle('near', wd < 12);
-  if (toastT > 0) { toastT -= 1 / 30; if (toastT <= 0) $('say').textContent = ''; }
+  if (toastT > 0) { toastT -= dt;   // real seconds, so a message lasts as long on a 120 Hz screen
+    if (toastT <= 0) $('say').textContent = ''; }
 }
 function showReceipt(id) { const r = B.receiptText(seed, id); $('rStore').textContent = r.store; $('rTime').textContent = r.time; $('rItems').innerHTML = r.items.map(i => `<li><span>${i}</span><span>1</span></li>`).join(''); $('rTotal').textContent = r.total; card('receipt'); }
 function card(id) { for (const c of document.querySelectorAll('.card')) c.hidden = c.id !== id; paused = true; document.exitPointerLock?.(); mwHud?.hide(); }

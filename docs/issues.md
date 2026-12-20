@@ -1,5 +1,7 @@
 # Known issues (newest first)
 
+- 2026-12-20 · Night Run: `tests/reaper_chase.py` fails one check at desktop size in slow software rendering, "a lined-up LOCK camera is targetable", the same on main before this change; phone size passes. Try it on a real computer before calling it a bug. (Claude)
+- 2026-12-20 · Seen: the Traditional Chinese for the six levels is Claude's translation of Astra's English, not yet read by a native speaker. (Claude)
 - 2026-12-20 · Dream Archive: the record labels and the entry card are Claude's placeholder words for Astra. The archive's water and reflections are only checked in swiftshader; check them on KT's iPhone. (Claude)
 - 2026-12-20 · In Hillsdale's Traditional Chinese mode the Seen eye, toasts and panel are translated, but the panel's log reasons stay in English. The chase HUD's violet pills and the shared eye still use different palettes (Astra's call which one wins). (Claude)
 - 2026-12-20 · Sonny's room: checked headless only, not yet on Coco's iPad, and nobody has listened to the voice clips. Urgent messages are found by their wording, so a new phrasing can miss the red banner and get the general "tell a grown-up you trust" line. Some play talk ("dont touch me", "my sister hit me") raises the banner, on purpose. Add missed wordings to `sonny/brain.js` and `tests/sonny-hard-messages.json`.

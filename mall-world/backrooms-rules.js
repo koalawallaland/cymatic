@@ -94,7 +94,16 @@ export function recordsOf(p) {
     { key: 'chapter', title: 'Chapter I', detail: p.chapter.ended ? 'Ending reached' : `${String(p.chapter.stop + 1).padStart(2, '0')} · ${p.chapter.name}`, hue: 325, lit: p.chapter.stop > 0 || p.chapter.ended, glow: p.chapter.ended ? 1 : (p.chapter.stop + 1) / p.chapter.of },
   ];
 }
-// How deep the standing water is on Level 3, in metres: a skin when Unseen, knee-deep when Found.
+// Two lines by Astra for frames that are still dark: one on the first dark frame you read, the other on a later one at
+// least DEEPER metres further in. Each shows once per visit; after that a dark frame only says it isn't archived yet.
+export const DARK = ['The frames were empty before you came.', 'Not every memory belongs to the person who carries it.'];
+export const DEEPER = 18;
+export function darkLine(v, x, z) {
+  if (!v.first) { v.first = { x, z }; return DARK[0]; }
+  if (!v.second && Math.hypot(x - v.first.x, z - v.first.z) >= DEEPER) { v.second = true; return DARK[1]; }
+  return '';
+}
+// How deep the standing water is on Level 3, in metres: a skin at Seen 0, knee-deep at 100.
 export const waterDepth = seen => .015 + Math.max(0, Math.min(100, seen)) / 100 * .42;
 
 // the nearest EXIT within a few chunks of (x, z), for the compass

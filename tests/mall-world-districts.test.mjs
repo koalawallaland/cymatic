@@ -78,8 +78,10 @@ test('the Backrooms are the same rooms for the same seed, never sealed at the sp
   const { frames, lamps } = B.archiveOf(0x5eed, 2, 2); assert.ok(frames.length > 5 && lamps.length > 5);
   for (const f of frames) assert.ok(aw.some(([x0, z0, x1, z1]) => x0 === x1 && Math.abs(f.x - x0) < .2 && f.z > z0 && f.z < z1), 'a frame hangs on a wall');
   assert.ok(B.nearestExit(0x5eed, B.ARCHIVE, 2, 2, 5));
-  const zero = { seen: { value: 0, tier: 'Unseen' }, receiving: { impressions: 0, of: 7 }, reaper: 'Not yet', places: { visited: 0, art: 0 }, backrooms: { receipts: 1, exits: 0 }, chapter: { stop: 0, name: 'Wilshire', of: 9, ended: false } };
+  const zero = { seen: { value: 0, tier: 'Unobserved' }, receiving: { impressions: 0, of: 7 }, reaper: 'Not yet', places: { visited: 0, art: 0 }, backrooms: { receipts: 1, exits: 0 }, chapter: { stop: 0, name: 'Wilshire', of: 9, ended: false } };
   const recs = B.recordsOf(zero); assert.deepEqual(recs.filter(r => r.lit).map(r => r.key), ['seen', 'receipts']); assert.match(recs.find(r => r.key === 'receipts').detail, /^1 receipt$/);
   assert.ok(B.waterDepth(0) < .05 && B.waterDepth(100) > .4 && B.waterDepth(200) === B.waterDepth(100));
+  // dark frames: one line on the first, the other only deeper in, each once
+  const v = {}; assert.equal(B.darkLine(v, 0, 0), B.DARK[0]); assert.equal(B.darkLine(v, 3, 0), ''); assert.equal(B.darkLine(v, 0, B.DEEPER + 1), B.DARK[1]); assert.equal(B.darkLine(v, 0, 90), '');
   const places = D.allIds().filter(i => i !== 'backrooms'); assert.equal(B.exitTo(places, 'x0:3:3'), B.exitTo(places, 'x0:3:3')); assert.ok(places.includes(B.exitTo(places, 'x1:-2:5')));
 });
