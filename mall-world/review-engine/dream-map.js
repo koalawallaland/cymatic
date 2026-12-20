@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { material, mesh, models } from '@mall/dream-models';
+import { BHH, mountBHH } from './dream-bhh.js?v=arrival7';
 
 export const destinations = {
   airport: ['Sunset Terminal',150,0], aircraft: ['Flight 220',150,78],
@@ -10,6 +11,7 @@ export const destinations = {
   shore: ['The Del · Shore House',510,288], delgrounds: ['The Del · Grounds & Beach',510,360], jiufen: ['Jiufen · 九份',600,0],
   shrine: ['Pink Shrine',600,72],
   plaza: ['The Plaza · Concourse Escalator',708,-230],
+  [BHH.key]: [BHH.label,...BHH.spawn],
 };
 
 export function buildDreamMap(scene, world) {
@@ -217,7 +219,9 @@ export function buildDreamMap(scene, world) {
       }`
   }));
   sky.scale.setScalar(150);sky.renderOrder=-100;scene.add(sky);
+  const beverlyHillsHotel=mountBHH(scene,world);
   return {
+    loadBeverlyHillsHotel:beverlyHillsHotel.load,
     update(time, camera, amount, horror, quiet) {
       sky.position.copy(camera.position);
       sky.material.uniforms.dread.value=horror?amount:0;

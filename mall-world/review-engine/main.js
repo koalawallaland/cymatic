@@ -3,6 +3,7 @@ import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
 import {buildDreamMap,destinations} from '@mall/dream-map';
+import { BHH, containsBHH } from './dream-bhh.js?v=arrival7';
 import {mountDreamLoop} from '@mall/dream-loop';
 import {mountResonance} from '@mall/resonance';
 import {mountCoast,coastDestinations} from '@mall/dream-coast';
@@ -108,7 +109,7 @@ function frameCharacters(){
   player.vel.set(0,0,0);player.bobOffset=0;player.keys.clear();player.touchInput=null;
   player.fov=70;camera.fov=70;camera.updateProjectionMatrix();camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0);
 }
-function travel(destination){if(String(destination).startsWith('page:')){location.href=String(destination).slice(5);return;}if(catalina.aboard)catalina.stepOff();if(aquarium?.inside){$('destination').value=aquarium.returnDestination??'tokyo';return;}if(refuge?.inside){$('destination').value=refuge.returnDestination??'condo';return;}$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;}
+function travel(destination){if(String(destination).startsWith('page:')){location.href=String(destination).slice(5);return;}if(catalina.aboard)catalina.stepOff();if(aquarium?.inside){$('destination').value=aquarium.returnDestination??'tokyo';return;}if(refuge?.inside){$('destination').value=refuge.returnDestination??'condo';return;}$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=destination===BHH.key?BHH.yaw:0;if(destination===BHH.key)dreamMap.loadBeverlyHillsHotel();}
 $('destination').onchange=()=>travel($('destination').value);
 if($('characters'))$('characters').onclick=()=>travel('studio');
 document.addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&!document.querySelector('dialog[open]')&&!e.target.matches?.('input,textarea,select'))travel('studio');if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))studioFramed=false;});
@@ -120,6 +121,7 @@ const room=()=>{
   if(refuge?.inside)return 'zeptoverse';
   if(aquarium?.inside)return 'aquarium';
   if(premium.contains(player.pos))return 'premium';
+  if(containsBHH(player.pos))return BHH.key;
   if(player.pos.x>90){
     return Object.keys(destinations).find(key=>{
       const [x,z]=positions[key];
@@ -180,6 +182,7 @@ const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // Reload puts KT back where she was standing (Chapter I release gate, item 1).
 const resume=mountResume({player,morning,travel,eye:EYE,teaser:isTeaser,busy:()=>coast.driving||!!wilshire?.active||refuge.inside||aquarium.inside||premium.contains(player.pos)||studioFramed||!!depths.falling||!!depths.riding});
+if(resume.restored==='saved'&&containsBHH(player.pos))dreamMap.loadBeverlyHillsHotel();   // a reload at the hotel brings the hotel back too
 if(resume.restored==='saved'){const r=room();if([...$('destination').options].some(o=>o.value===r))$('destination').value=r;}   // the place picker agrees with where she came back
 if(roof&&new URLSearchParams(location.search).has('roof'))roof.up();   // ?roof opens on the roof
 // The mushroom network: built only once the Mushroom Trail has woken it. Mounted after resume, so a port in from another scene wins.
