@@ -112,7 +112,7 @@ export function createKoalaRig({white=false,fur=false}={}){
     const allOver=strands(),faceFree=strands(1.0),earFree=strands(1.1);
     // Five shells on computers, three on phones; the shapes that wear them get a rounder sphere so the silhouette is smooth.
     const coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,N=coarse?3:5,round=new T.SphereGeometry(1,28,18),shellMats=new Map();
-    const shellMat=(base,map,k)=>{const key=base.uuid+map.uuid+k;if(!shellMats.has(key)){const m=base.clone();m.alphaMap=map;m.alphaTest=k/(N+1);m.alphaToCoverage=true;m.bumpMap=null;m.color.copy(base.color).offsetHSL(0,0,.012*k);m.sheen=1;shellMats.set(key,m);}return shellMats.get(key);};
+    const shellMat=(base,map,k)=>{const key=base.uuid+map.uuid+k;if(!shellMats.has(key)){const m=base.clone();m.alphaMap=map;m.alphaTest=k/(N+1);m.bumpMap=null;m.color.copy(base.color).offsetHSL(0,0,.012*k);m.sheen=1;shellMats.set(key,m);}return shellMats.get(key);};
     // The scalloped ear rims: 26 little puffs per ear become one shape, so they can wear fur too without 400 draws.
     for(const {ear,side} of ears){
       const cx=side*.03,cy=.03,puffs=ear.children.filter(o=>o.isMesh&&o.geometry===sphere&&Math.abs(o.scale.x-.052)<1e-3),low=new T.SphereGeometry(1,12,8);

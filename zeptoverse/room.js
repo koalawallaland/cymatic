@@ -8,7 +8,7 @@ import {noteColor} from './prism.js?v=room2';
 let TEX='';try{TEX=new URL('../mall-world/assets/polyhaven/tex/',import.meta.url).href;}catch{}   // a page, not a test runner
 const loader=new T.TextureLoader(),texCache=new Map(),canLoad=()=>TEX.startsWith('http')&&typeof document!=='undefined'&&typeof document.createElementNS==='function';
 // Each scan is loaded and uploaded once; other repeats are clones that share the same image on the GPU.
-function scan(name,file,rx,ry,srgb){if(!canLoad())return null;const k=name+file;if(!texCache.has(k)){const t=loader.load(TEX+name+'/'+file+'.jpg');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;texCache.set(k,t);}
+function scan(name,file,rx,ry,srgb){if(!canLoad())return null;const k=name+file;if(!texCache.has(k)){const t=loader.load(TEX+name+'/'+file+'.jpg');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?4:8;if(srgb)t.colorSpace=T.SRGBColorSpace;texCache.set(k,t);}
  const t=texCache.get(k).clone();t.repeat.set(rx,ry);return t;}
 function scanned(name,rx,ry,{physical=false,normal=1,colorMap=true,...extra}={}){
  const M=physical?T.MeshPhysicalMaterial:T.MeshStandardMaterial;
@@ -30,7 +30,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  const mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.58,...extra});
  // A polished stone floor (the scan's own stone and joints, darkened to the room's night lilac), lilac plaster walls,
  // pearl and lilac trim that keeps its colour and takes only the scan's relief and sheen, lilac velvet.
- const floor=scanned('marble_01',16/3,17/3,{physical:true,color:'#6f6890',roughness:.6,clearcoat:1,clearcoatRoughness:.06,normal:.3});
+ const floor=scanned('marble_01',16/3,17/3,{physical:true,color:'#5f5a8a',roughness:.6,clearcoat:1,clearcoatRoughness:.12,normal:.3});
  const wall=scanned('white_plaster_02',8,2.6,{color:'#8a81a6',roughness:1,normal:1.2});
  const trim=(color,rx=1,ry=1)=>scanned('marble_01',rx,ry,{physical:true,colorMap:false,color,roughness:.6,normal:.25,clearcoat:.5,clearcoatRoughness:.2});
  const soft=trim('#d0c5e4',2,1),rim=trim('#b7b6dd'),pearl=trim('#ede4f5',.6,1.4);
@@ -100,7 +100,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  for(const z of [-7.8,7.8])box(0,.017,z,13.94,.02,.047,gold);
  for(let i=0;i<24;i++){const a=i*Math.PI/12;const d=mesh(new T.BoxGeometry(.085,.019,.31),gold,3.12*Math.cos(a),.025,3.12*Math.sin(a));d.rotation.y=-a+Math.PI/2;}
  // Reflecting/inlaid resonance pool, completely flush with the floor.
- const pool=mesh(new T.CircleGeometry(2.68,64),new T.MeshPhysicalMaterial({color:'#13202e',metalness:0,roughness:.04,clearcoat:1,clearcoatRoughness:.02,emissive:'#1d3b52',emissiveIntensity:.25,envMapIntensity:1.6}),0,.015,0);pool.rotation.x=-Math.PI/2;
+ const pool=mesh(new T.CircleGeometry(2.68,64),new T.MeshPhysicalMaterial({color:'#13202e',metalness:0,roughness:.08,clearcoat:1,clearcoatRoughness:.08,emissive:'#1d3b52',emissiveIntensity:.25,envMapIntensity:1.6}),0,.015,0);pool.rotation.x=-Math.PI/2;
  ring(0,.035,0,2.72,.042,pearl,group,true);for(const r of [1.8,1.25,.55])ring(0,.023,0,r,.018,mint,group,true);
  for(let i=0;i<12;i++){const a=i*Math.PI/6;const dot=mesh(new T.OctahedronGeometry(.035),mint,Math.cos(a)*2.35,.04,Math.sin(a)*2.35);}
  // Crystal shelves; the real inventory is handled by the linked pedestal.
@@ -209,7 +209,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  let baked=false;const anchor=pool;
  anchor.onBeforeRender=renderer=>{if(baked)return;baked=true;requestAnimationFrame(()=>bake(renderer));};
  function bake(renderer){
-  const rt=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType}),cam=new T.CubeCamera(.1,24,rt),pm=new T.PMREMGenerator(renderer);
+  const rt=new T.WebGLCubeRenderTarget(512,{type:T.HalfFloatType}),cam=new T.CubeCamera(.1,24,rt),pm=new T.PMREMGenerator(renderer);
   cam.position.set(cx,1.7,-.5);scene.add(cam);cam.update(renderer,scene);
   const env=pm.fromCubemap(rt.texture);   // kept for the room's lifetime
   group.traverse(o=>{if(o.isMesh&&o.material&&('envMap' in o.material)&&!o.material.isMeshBasicMaterial&&o.material.envMap!==env.texture){o.material.envMap=env.texture;o.material.needsUpdate=true;}});

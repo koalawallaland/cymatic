@@ -75,6 +75,6 @@ async function init(){
   }
   room.update(now/1000,motion.matches);if(++frames%4===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);
  }
- renderer.render(scene,camera);webgl=true;view.classList.add('live');$('view-mode').hidden=true;canvas.tabIndex=0;canvas.style.pointerEvents='auto';describe();requestAnimationFrame(tick);
+ await renderer.compileAsync?.(scene,camera).catch(()=>{});renderer.render(scene,camera);webgl=true;view.classList.add('live');$('view-mode').hidden=true;canvas.tabIndex=0;canvas.style.pointerEvents='auto';describe();requestAnimationFrame(tick);
 }
 fallback();init().catch(()=>fallback());
