@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-20 · Merged #259 (KT's 12 Dec plans for after Chapter I; the details are in the private notes) at 90% and #272 (moon-blocks aside on the tea qi note, linked from No. 019) at 92%, each scored with docs/merge-check.md. Independent reviewers scored #272's style and story, and their fixes are in. #82 is held.
 - 2026-12-19 · The Mall World wiki and planning notes moved to KT's private notes. `CLAUDE.md` and `AGENTS.md` say where. `tests/private-notes.test.mjs` keeps them from coming back, and the story map lost its four links to them.
 - 2026-12-19 · Shared state (KT approved the consolidation split on issue #5). `mall-world/mw-state.js` reads every page's own save where it lives, with no migration, and keeps one shared save, `mw-world`. That save holds **Seen**, the W4TCHERS' wanted level from 0 to 100 in five tiers: Unseen, Noticed, Watched, Tracked, Found. It also holds a shared inventory and flags. `mw-hud.js` adds an eye in the corner that shows Seen, announces tier changes and opens a progress panel across the whole game. Connected so far:
   - Night Run: blinding a LOCK camera lowers Seen; getting hit raises it; clearing the run lowers it and marks the Reaper as an ally.
