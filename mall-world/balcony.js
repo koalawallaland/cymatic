@@ -1,5 +1,7 @@
 // The Balcony: the screen. Used twice: as its own page (balcony.html) and inside the condo in Mall World (review-engine/condo-eco.js).
 // The rules are in balcony-game.js, the plants in balcony-plants.js. Words marked [ph] are Claude's placeholders for Astra.
+// Where WebGL works the garden is drawn in 3D (balcony3d.js, loaded on demand); its taps call the same functions as the
+// buttons below (podTap, setLight, setMake, askTap...). Without WebGL, or with opts.flat, the 2D view stays as it was.
 import * as G from './balcony-game.js?v=2'; import { plantSVG, icon } from './balcony-plants.js?v=1';
 const { CROPS, WEATHER, LIGHTS, TESTS } = G, n2 = v => (Math.abs(v) < .005 ? 0 : v).toFixed(2).replace(/0$/, ''), sign = v => Math.abs(v) < .005 ? '0' : (v < 0 ? '−' : '+') + n2(Math.abs(v)), many = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
 const I = (d, s = 22) => `<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${d}</svg>`;
@@ -17,8 +19,8 @@ const VIEW = `<svg class="view" viewBox="0 0 400 230" preserveAspectRatio="xMidY
 <g class="fog" fill="#fff"><ellipse cx="90" cy="168" rx="170" ry="17"/><ellipse cx="310" cy="144" rx="190" ry="15"/><ellipse cx="180" cy="120" rx="220" ry="12"/></g><g class="wet" stroke="#dcecff" stroke-width="1.5">${Array.from({ length: 40 }, (_, i) => `<path d="M${(i * 61) % 420} ${(i * 37) % 190}l-5 16"/>`).join('')}</g><g class="dust" stroke="#fff1d6" stroke-width="2" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => `<path d="M${(i * 97) % 380} ${24 + (i * 31) % 150}h${18 + (i * 7) % 24}"/>`).join('')}</g>
 <rect y="205" width="400" height="5" fill="#f7f1fb"/>${Array.from({ length: 17 }, (_, i) => `<rect x="${i * 25}" y="208" width="3" height="22" fill="#e9dff2"/>`).join('')}<g class="gear" transform="translate(0 205)"></g></svg>`;
 
-export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChange = () => {}, storage = globalThis.localStorage, note = '' } = {}) {
-  const calm = matchMedia('(prefers-reduced-motion:reduce)'); let s = G.load(storage), busy = false, said = '', ac = null, hum = 0, timer = 0, last = null;
+export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChange = () => {}, storage = globalThis.localStorage, note = '', flat = false } = {}) {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)'); let s = G.load(storage), busy = false, said = '', ac = null, hum = 0, timer = 0, last = null, v3 = null, asleep = false;
   root.classList.add('bal');
   root.innerHTML = `<header class="bar">${onExit ? `<button type="button" class="ico" data-x aria-label="${exitLabel}">${ICON.x}</button>` : ''}<div><h1>The Balcony</h1><p class="zh" lang="zh-Hant">陽台菜園</p></div><button type="button" class="ico" data-listen hidden aria-pressed="false" aria-label="Listen to the garden">${ICON.ear}</button><button type="button" class="ico" data-mute></button><button type="button" class="ico" data-help aria-label="How it works">${ICON.help}</button></header>
   ${note ? `<p class="note">${note}</p>` : ''}<section class="wx" aria-label="Weather"></section>
@@ -67,6 +69,7 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
     $('.ask').className = 'ask' + (ok ? ' ready' : ''); $('.ask').innerHTML = a ? `<h2>${a.who}</h2><p>${a.line}</p><div class="need${Object.keys(a.need).length > 3 ? ' many' : ''}">${Object.entries(a.need).map(([k, n]) => `<span role="img" aria-label="${CROPS[k].name}, ${Math.min(n, s.pantry[k] ?? 0)} of ${n}" class="${(s.pantry[k] ?? 0) >= n ? 'has' : ''}" title="${CROPS[k].name}">${icon(k, 34)}<b>${Math.min(n, s.pantry[k] ?? 0)}/${n}</b><em>${CROPS[k].name}</em></span>`).join('')}</div>${ok ? '<button type="button" data-give>Hand it over</button>' : ''}${G.hasBox(s) ? `<button type="button" class="quiet" data-box>${G.solved(s) ? 'The box, and what you found' : s.nights.length ? 'Back to the box with no label' : 'Someone left a box with no label'}</button>` : ''}` : `<h2>The garden runs itself now</h2><p>${many(s.picked, 'harvest')} so far. Keep growing for whoever knocks.</p>`;
     if (!busy) { const [t, c] = said ? [said, ''] : tipNow(f); tip.textContent = t; tip.className = 'tip ' + c; }
     $('[data-go]').textContent = busy ? 'The day is running' : `Let day ${s.day} run`; $('[data-go]').disabled = busy; $('[data-go]').classList.toggle('wait', f.cut);
+    v3?.update(s);
     const m = $('[data-mute]'); m.innerHTML = s.mute ? ICON.off : ICON.on; m.setAttribute('aria-label', s.mute ? 'Turn sound on' : 'Turn sound off'); $('[data-listen]').hidden = !g.ears;
   }
 
@@ -74,10 +77,10 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   async function runDay() {
     if (busy) return; busy = true; said = ''; const f = G.forecast(s), g = G.gear(s), [next, ev] = G.run(s), scene = $('.scene'), before = s; paint(); scene.classList.add('run'); tone(196, 0, 1.6, .04, 'sine'); if (!calm.matches) await new Promise(done => {
       const t0 = performance.now(), len = 2300, sun = scene.querySelector('.sun'), bars = [['.power', before.charge, f.charge, g.cell, Math.min(g.cell, before.charge + f.sun - f.home)], ['.water', before.tank, f.tank, g.tank, Math.min(g.tank, before.tank + f.made + f.hydro)]];
-      const step = now => { if (!root.isConnected) return done(); const u = Math.min(1, (now - t0) / len), a = Math.PI * (1.04 - Math.min(1, u / .72) * 1.08); sun.style.transform = `translate(${200 + Math.cos(a) * 185}px,${190 - Math.sin(a) * 102}px)`; scene.style.setProperty('--night', Math.max(0, Math.min(1, (u - .6) / .2)) * (u > .93 ? (1 - u) / .07 : 1)); for (const [q, x, y, cap, peak] of bars) $(q + ' .tube i').style.width = (u < .65 ? x + (peak - x) * u / .65 : peak + (y - peak) * (u - .65) / .35) / cap * 100 + '%'; u < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
-    scene.classList.remove('run'); scene.style.setProperty('--night', 0); scene.querySelector('.sun').style.transform = ''; busy = false;
+      const step = now => { if (!root.isConnected) return done(); const u = Math.min(1, (now - t0) / len), a = Math.PI * (1.04 - Math.min(1, u / .72) * 1.08); sun.style.transform = `translate(${200 + Math.cos(a) * 185}px,${190 - Math.sin(a) * 102}px)`; const night = Math.max(0, Math.min(1, (u - .6) / .2)) * (u > .93 ? (1 - u) / .07 : 1); scene.style.setProperty('--night', night); v3?.time(a, night); for (const [q, x, y, cap, peak] of bars) $(q + ' .tube i').style.width = (u < .65 ? x + (peak - x) * u / .65 : peak + (y - peak) * (u - .65) / .35) / cap * 100 + '%'; u < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
+    scene.classList.remove('run'); scene.style.setProperty('--night', 0); scene.querySelector('.sun').style.transform = ''; v3?.time(null, 0); busy = false;
     said = ev.cut ? 'The battery ran flat before dark. The pump stopped and nothing grew.' : [ev.grew ? `${many(ev.grew, 'plant')} grew.` : '', ev.ready.length ? `${ev.ready.length} ready to pick.` : '', ev.thirsty.length ? `${ev.thirsty.length} went thirsty.` : '', ev.blooms.length ? `${many(ev.blooms.length, 'tomato plant')} in flower.` : '', ev.waiting ? `${ev.waiting} waited for full light.` : ''].filter(Boolean).join(' ') || 'A quiet day.';
-    if (ev.blooms.length) tone(880, .3, .4, .04, 'sine'); if (ev.cut) [220, 165].forEach((h, i) => tone(h, i * .16, .4, .06, 'sawtooth')); else if (ev.ready.length) [523, 659, 784].forEach((h, i) => tone(h, i * .08, .6)); else tone(392, 0, .5); keep(next); tip.className = 'tip ' + (ev.cut || ev.thirsty.length ? 'bad' : 'good'); for (const i of ev.ready) rack.querySelector(`[data-pod="${i}"]`)?.classList.add('new');
+    if (ev.blooms.length) tone(880, .3, .4, .04, 'sine'); if (ev.cut) [220, 165].forEach((h, i) => tone(h, i * .16, .4, .06, 'sawtooth')); else if (ev.ready.length) [523, 659, 784].forEach((h, i) => tone(h, i * .08, .6)); else tone(392, 0, .5); keep(next); tip.className = 'tip ' + (ev.cut || ev.thirsty.length ? 'bad' : 'good'); for (const i of ev.ready) { rack.querySelector(`[data-pod="${i}"]`)?.classList.add('new'); v3?.hop(i); }
   }
 
   // ---- sheets
@@ -129,21 +132,33 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   }
 
   // ---- listening: each plant is a note, higher as it grows
-  function listen(on) { clearInterval(timer); timer = 0; $('[data-listen]').setAttribute('aria-pressed', String(on)); rack.querySelectorAll('.sing').forEach(b => b.classList.remove('sing')); if (!on) { said = ''; paint(); return; } if (s.mute) keep({ ...s, mute: false }); hum = 0; said = 'Each plant is a note. It climbs as the plant grows, and goes flat when it’s thirsty.'; paint();
-    timer = setInterval(() => { if (!root.isConnected || document.hidden) return listen(false); if (busy) return; const q = G.score(s), live = q.filter(Boolean); rack.querySelectorAll('.sing').forEach(b => b.classList.remove('sing')); if (!live.length) return; const v = live[hum++ % live.length]; tone(v.hz, 0, v.ripe ? 1.6 : .9, .09 * v.loud); if ((hum - 1) % live.length === 0) tone(73.4 * (1 + s.charge / G.gear(s).cell * .5), 0, 2.4, .06, 'sine'); rack.querySelector(`[data-pod="${v.pod}"]`)?.classList.add('sing'); }, 320); }
+  function listen(on) { clearInterval(timer); timer = 0; $('[data-listen]').setAttribute('aria-pressed', String(on)); rack.querySelectorAll('.sing').forEach(b => b.classList.remove('sing')); v3?.sing(-1); if (!on) { said = ''; paint(); return; } if (s.mute) keep({ ...s, mute: false }); hum = 0; said = 'Each plant is a note. It climbs as the plant grows, and goes flat when it’s thirsty.'; paint();
+    timer = setInterval(() => { if (!root.isConnected || document.hidden) return listen(false); if (busy) return; const q = G.score(s), live = q.filter(Boolean); rack.querySelectorAll('.sing').forEach(b => b.classList.remove('sing')); if (!live.length) return; const v = live[hum++ % live.length]; tone(v.hz, 0, v.ripe ? 1.6 : .9, .09 * v.loud); if ((hum - 1) % live.length === 0) tone(73.4 * (1 + s.charge / G.gear(s).cell * .5), 0, 2.4, .06, 'sine'); rack.querySelector(`[data-pod="${v.pod}"]`)?.classList.add('sing'); v3?.sing(v.pod); }, 320); }
 
-  function pick(b, i) { const c = CROPS[s.pods[i].crop]; s = G.pick(s, i); said = ''; tone(659, 0, .35); tone(988, .07, .5); const p = $('.pop'), r = b.getBoundingClientRect(), q = $('.scene').getBoundingClientRect(); p.textContent = `+1 ${c.name}`; p.style.left = Math.max(80, Math.min(q.width - 80, r.left - q.left + r.width / 2)) + 'px'; p.style.top = r.top - q.top + 20 + 'px'; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); b.classList.remove('new'); keep(s); }
+  function pick(i) { const c = CROPS[s.pods[i].crop], b = rack.querySelector(`[data-pod="${i}"]`); s = G.pick(s, i); said = ''; tone(659, 0, .35); tone(988, .07, .5); const p = $('.pop'), q = $('.scene').getBoundingClientRect(), r = b.getBoundingClientRect(), at = v3?.where('pod', i) ?? { x: r.left - q.left + r.width / 2, y: r.top - q.top + 20 }; p.textContent = `+1 ${c.name}`; p.style.left = Math.max(80, Math.min(q.width - 80, at.x)) + 'px'; p.style.top = Math.max(30, at.y - (v3 ? 40 : 0)) + 'px'; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); b.classList.remove('new'); keep(s); }
+  // ---- one function per thing you can do, shared by the buttons and the 3D scene
+  const podTap = i => { const p = s.pods[i]; !p ? seeds(i) : G.ripe(p) ? pick(i) : G.needsBuzz(p) ? flower(i) : about(i); };
+  const setLight = k => { said = ''; tone(k === 'full' ? 523 : k === 'dim' ? 440 : 330, 0, .2, .04); keep(G.setLights(s, k)); };
+  const setMake = v => { said = ''; tone(v > s.make ? 587 : 494, 0, .18, .04, 'sine'); keep(G.setMake(s, v)); };
+  const flash = q => { const el = $(q); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
+  const askTap = () => G.canGive(s) ? handOver() : flash('.ask');
+  const ACT = { pod: podTap, lights: () => setLight({ off: 'dim', dim: 'full', full: 'off' }[s.lights]), maker: () => setMake(s.make >= G.MAKER_MAX ? 0 : s.make + G.STEP), day: runDay, ask: askTap, box: bench, battery: () => flash('.power'), panels: () => flash('.power'), tank: () => flash('.water'), hydro: () => flash('.water') };
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !root.contains(b)) { if (e.target === sheet) sheet.close(); return; } const d = b.dataset;
     if ('x' in d) { listen(false); onExit(); } else if ('shut' in d) sheet.close(); else if (busy) return;
-    else if (d.pod) { const i = +d.pod, p = s.pods[i]; !p ? seeds(i) : G.ripe(p) ? pick(b, i) : G.needsBuzz(p) ? flower(i) : about(i); }
+    else if (d.pod) podTap(+d.pod);
     else if ('box' in d) bench(); else if (d.test) { tone(d.on ? 440 : 392, 0, .15, .04); s = G.setTest(s, d.test, d.on === '1'); G.save(s, storage); bench(); } else if ('watch' in d) watchNight(); else if ('plan' in d) planner(); else if ('mine' in d) planner(true);
     else if (d.seed) { let i = +d.at; const every = sheet.querySelector('[data-all]')?.checked; for (const k of every ? s.pods.keys() : [i]) s = G.plant(s, k, d.seed); said = ''; tone(330, 0, .3); sheet.close(); keep(s); }
-    else if (d.pull) { sheet.close(); said = ''; keep(G.pull(s, +d.pull)); } else if (d.light) { said = ''; tone(d.light === 'full' ? 523 : d.light === 'dim' ? 440 : 330, 0, .2, .04); keep(G.setLights(s, d.light)); }
-    else if (d.make) { said = ''; tone(d.make > 0 ? 587 : 494, 0, .18, .04, 'sine'); keep(G.setMake(s, s.make + d.make * G.STEP)); } else if ('go' in d) runDay(); else if ('give' in d) handOver(); else if ('help' in d) help();
+    else if (d.pull) { sheet.close(); said = ''; keep(G.pull(s, +d.pull)); } else if (d.light) setLight(d.light);
+    else if (d.make) setMake(s.make + d.make * G.STEP); else if ('go' in d) runDay(); else if ('give' in d) askTap(); else if ('help' in d) help();
     else if ('mute' in d) { keep({ ...s, mute: !s.mute }); if (s.mute && timer) listen(false); } else if ('listen' in d) listen(!timer);
     else if ('reset' in d) { if (d.sure) { sheet.close(); listen(false); said = ''; keep({ ...G.start(), mute: s.mute }); } else { d.sure = 1; b.textContent = 'Really? This clears the garden.'; } }
   });
+  // ---- the 3D garden. It mounts when the scene is on screen, and stop() (the condo closing its dialog) frees the GPU until it's seen again.
+  const scene = $('.scene'), gl = !flat && (() => { try { const c = document.createElement('canvas'), x = c.getContext('webgl2') || c.getContext('webgl'); x?.getExtension('WEBGL_lose_context')?.loseContext(); return !!x; } catch { return false; } })();
+  const flat2d = why => { if (why) console.warn('The Balcony: 2D view.', why); v3?.dispose?.(); v3 = null; scene.classList.remove('v3'); scene.dataset.view = '2d'; };
+  let mounting = null; const mount3d = () => { if (v3 || mounting || !gl) return; mounting = import('./balcony3d.js?v=1').then(m => { mounting = null; if (asleep || !root.isConnected) return; v3 = m.mountBalcony3D(scene, { rack, busy: () => busy, act: (k, i) => { if (busy && k !== 'battery' && k !== 'tank') return; ACT[k]?.(i); } }); v3.update(s); scene.dataset.view = '3d'; }).catch(e => { mounting = null; flat2d(e); }); };
+  if (gl) { scene.classList.add('v3'); new IntersectionObserver(([e]) => { if (e.isIntersecting) { asleep = false; mount3d(); } }).observe(scene); } else flat2d();
   paint(); if (s.day === 1 && !s.pods.some(Boolean) && !s.done) said = '';
-  return { get state() { return s; }, refresh() { s = G.load(storage); paint(); }, stop() { listen(false); }, runDay };
+  return { get state() { return s; }, get view() { return v3; }, refresh() { s = G.load(storage); paint(); }, stop() { listen(false); asleep = true; if (v3) { v3.dispose(); v3 = null; } }, runDay };
 }

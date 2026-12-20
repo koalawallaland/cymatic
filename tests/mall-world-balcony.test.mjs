@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, existsSync } from 'node:fs';
 import * as G from '../mall-world/balcony-game.js'; import { plantSVG } from '../mall-world/balcony-plants.js';
 const all = (s, crop) => s.pods.reduce((t, _, i) => G.plant(t, i, crop), s), at = (s, o) => ({ ...s, ...o });
 test('the power sum is the real one: 400 W, 4 hours, a quarter lost', () => { const f = G.forecast(G.start()); assert.equal(f.sun, 1.2); assert.equal(f.charge, Math.min(1, +(.6 + 1.2 - .25 - .3).toFixed(2))); });
@@ -24,3 +24,28 @@ test('one change a night finds every cause, whatever order the nights come in', 
 test('the camera costs power, and a flat battery films nothing', () => { const s = { ...G.start(), done: 3, charge: 0, day: 3 }; const [n, e] = G.run(G.watch(G.setLights(s, 'off'))); assert.equal(n.nights.length, e.cut ? 0 : 1); assert.equal(n.bench, false); });
 test('people keep knocking after the long table, and ask only for what can be grown', () => { let s = { ...G.start(), done: G.ASKS.length, won: 30, pantry: Object.fromEntries(Object.keys(G.CROPS).map(k => [k, 99])) }; for (let i = 0; i < 20; i++) { for (const k in G.ask(s).need) assert.ok(G.CROPS[k]); s = G.give(s); } assert.equal(s.fed, 20); assert.equal(s.won, 30); });
 test('the planner gives the chat’s own answer', () => { const p = G.plan({ watts: 400, hours: 4, garden: .45, liters: 0, price: .6 }); assert.equal(p.makes, 1.2); assert.equal(p.left, .75); assert.ok(G.plan({ liters: 10, price: 1.5 }).left < 0); });
+// ---- the 3D garden (balcony3d.js)
+const read = p => readFileSync(new URL(`../mall-world/${p}`, import.meta.url), 'utf8');
+test('the 3D garden loads only what the pages map, with the same rules module as the screen', () => {
+  const b3 = read('balcony3d.js'), ui = read('balcony.js'), page = read('balcony.html'), mall = read('index.html');
+  const deps = [...b3.matchAll(/(?:import\s[^'"]*|import\()\s*'([^']+)'/g)].map(m => m[1]); assert.deepEqual(deps.sort(), ['./balcony-game.js?v=2', 'three', 'three/addons/loaders/GLTFLoader.js']);
+  assert.match(ui, /from '\.\/balcony-game\.js\?v=2'/); assert.match(ui, /import\('\.\/balcony3d\.js\?v=\d+'\)/);
+  const map = JSON.parse(page.match(/<script type="importmap">(.*?)<\/script>/)[1]), cdn = 'https://cdn.jsdelivr.net/npm/three@0.165.0/';
+  assert.equal(map.imports.three, cdn + 'build/three.module.js'); assert.equal(map.imports['three/addons/'], cdn + 'examples/jsm/');
+  for (const f of ['build/three.module.js', 'examples/jsm/loaders/GLTFLoader.js', 'examples/jsm/utils/BufferGeometryUtils.js']) assert.match(map.integrity[cdn + f] ?? '', /^sha384-[A-Za-z0-9+/]{64}$/, f);
+  assert.ok(mall.includes(`"three/addons/": "${cdn}examples/jsm/"`) && mall.includes(`"three": "${cdn}build/three.module.js"`), 'Mall World maps three and its addons for the condo');
+  assert.match(read('review-engine/condo-eco.js'), new RegExp(`'\\.\\./balcony\\.js\\?v=${page.match(/balcony\.js\?v=(\d+)/)[1]}'`));
+});
+test('every scanned texture and prop the 3D garden asks for is in the repo, and Poly Haven is credited', () => {
+  const b3 = read('balcony3d.js'); assert.match(b3, /Poly Haven \(CC0\)/);
+  for (const [, n] of b3.matchAll(/pbr\('([a-z_0-9]+)'/g)) for (const k of ['diff', 'nor', 'rough']) assert.ok(existsSync(new URL(`../mall-world/assets/polyhaven/tex/${n}/${k}.jpg`, import.meta.url)), n + k);
+  for (const [, n] of b3.matchAll(/\['([a-z_0-9]+)', -?[\d.]+, -?[\d.]+, -?[\w.\s/]+\]/g)) assert.ok(existsSync(new URL(`../mall-world/assets/polyhaven/props/${n}.glb`, import.meta.url)), n);
+  assert.doesNotMatch(b3, /\$\d|Anker|Costco|EcoFlow|Jackery|SOURCE Global|utm_/);
+});
+test('a tap in 3D and a button run the same code', () => {
+  const ui = read('balcony.js'), acts = ui.match(/const ACT = \{(.*?)\};/)[1];
+  for (const k of ['pod: podTap', 'lights:', 'maker:', 'day: runDay', 'ask: askTap', 'box: bench']) assert.ok(acts.includes(k), k);
+  for (const k of ["else if (d.pod) podTap(+d.pod)", "else if (d.light) setLight(d.light)", "else if (d.make) setMake(", "else if ('give' in d) askTap()"]) assert.ok(ui.includes(k), k);
+  const b3 = read('balcony3d.js'); for (const k of new Set([...b3.matchAll(/api\.act\('?([a-z]+)/g)].map(m => m[1]).filter(k => k !== 'o'))) assert.ok(acts.includes(k + ':'), k);
+  assert.match(b3, /\[ph\] every line here is a placeholder for Astra/);
+});

@@ -38,3 +38,13 @@
 .bal .plan label span,.bal .lab{display:flex;justify-content:space-between;font-weight:700}.bal .plan output{font-variant-numeric:tabular-nums}.bal .plan input{width:100%;height:44px;margin:0;accent-color:var(--go)}.bal .verdict{font-weight:700;font-size:18px}
 @media(min-width:860px){.bal{grid-template-columns:1.1fr 1fr;gap:12px 24px;padding-inline:24px}.bal .bar{grid-column:1/-1}.bal .wx{grid-column:1}.bal .scene{grid-column:1;height:min(calc(210px + var(--rows,1)*106px),calc(100dvh - 170px))}.bal .shelf{height:112px}.bal .shelf:first-child{height:118px}.bal .side{grid-column:2;grid-row:2/4}.bal .card{padding:14px 16px}}
 @media(prefers-reduced-motion:reduce){.bal *,.bal *::before{animation:none!important;transition:none!important}}
+.bal .card.flash,.bal .ask.flash{animation:bal-flash .9s}@keyframes bal-flash{30%{box-shadow:0 0 0 4px #ffb52e;background:#fff8e6}}
+/* the 3D garden (balcony3d.js): the canvas fills the scene, the pod buttons ride over their pots for the keyboard */
+.bal .scene.v3{height:min(54vh,470px);min-height:300px;background:linear-gradient(#9cc4e2,#e4ddd0 62%,#cfc6b8)}.bal .scene.v3 .view,.bal .scene.v3::before,.bal .scene.v3::after{display:none}
+.bal .v3 canvas.b3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}.bal .v3 canvas.b3.drag{cursor:grabbing}
+.bal .v3 .rack{position:absolute;inset:0;width:auto;margin:0;display:block;pointer-events:none;z-index:2}.bal .v3 .shelf{display:contents}.bal .v3 .lamp{display:none}
+.bal .v3 .pod{position:absolute;left:0;top:0;width:58px;height:84px;margin:-42px 0 0 -29px;border-radius:16px;pointer-events:none}.bal .v3 .pod>*{visibility:hidden}.bal .v3 .pod:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #7a3fd1}
+.bal .v3 .tag{position:absolute;left:0;top:0;z-index:3;margin:0;pointer-events:none;translate:-50% -100%;background:#13252ce8;color:#fff;font:700 14px/1.2 "Inter Tight",system-ui,sans-serif;padding:7px 12px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .15s;box-shadow:0 4px 14px #0003}.bal .v3 .tag.on{opacity:1}
+.bal .v3 .credit{position:absolute;right:10px;bottom:6px;z-index:2;font-size:11px;color:#fffd;text-shadow:0 1px 2px #0008;pointer-events:none}.bal .v3 .pop{z-index:4}
+@media(min-width:860px){.bal .scene.v3{height:min(calc(100dvh - 170px),720px);min-height:460px}}
+@media(prefers-reduced-motion:reduce){.bal .v3 .tag{transition:none}}

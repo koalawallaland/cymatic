@@ -1,5 +1,6 @@
-"""Plays The Balcony through its real buttons, start to finish, at phone and desktop size.
-Serve the repo root on 8769 first. SHOTS=folder keeps pictures."""
+"""Plays The Balcony through its real buttons, start to finish, at phone and desktop size, in the 2D view (?flat), which is
+also what players without WebGL get; the 3D scene is checked by balcony3d.py. Serve the repo root on 8769 first (or set
+BASE). SHOTS=folder keeps pictures."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 BASE = os.environ.get('BASE', 'http://127.0.0.1:8769/mall-world/balcony.html'); SHOTS = os.environ.get('SHOTS')
@@ -33,7 +34,7 @@ async def play(b, name, w, h, touch):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     async def shot(n):
         if SHOTS: await pg.screenshot(path=f'{SHOTS}/bal-{name}-{n}.jpg', type='jpeg', quality=80)
-    await pg.goto(BASE, wait_until='load'); await pg.wait_for_selector('.pod'); await pg.wait_for_timeout(500); await shot('start')
+    await pg.goto(BASE + '?flat', wait_until='load'); await pg.wait_for_selector('.pod'); await pg.wait_for_timeout(500); await shot('start')
     assert await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'sideways scroll'
     small = await pg.evaluate("[...document.querySelectorAll('.bal button')].filter(b=>b.offsetParent&&(b.offsetHeight<44||b.offsetWidth<44)).map(b=>b.outerHTML.slice(0,80))"); assert not small, small
     await pg.click('[data-help]'); await pg.wait_for_timeout(300); await shot('help'); await pg.click('[data-shut]')
@@ -69,7 +70,7 @@ async def play(b, name, w, h, touch):
     await pg.evaluate("(()=>{const s=window.__b.state;localStorage.setItem('mw-balcony',JSON.stringify({...s,pantry:{micro:1,lettuce:1,basil:1}}));window.__b.refresh()})()"); await pg.click('[data-give]'); await pg.wait_for_selector('.thanks'); await shot('knock'); await pg.click('.thanks [data-shut]'); assert await pg.evaluate('window.__b.state.fed') == 1
     await pg.click('[data-listen]'); await pg.wait_for_timeout(700); assert await pg.locator('.pod.sing').count() in (0, 1); await pg.click('[data-listen]')
     await pg.reload(); await pg.wait_for_selector('.pod'); assert (await pg.evaluate('window.__b.state.won')) == end['won'], 'save lost'; await shot('after')
-    kept = await pg.evaluate("localStorage.getItem('mw-balcony')"); await pg.goto(BASE + '?look', wait_until='load'); await pg.wait_for_selector('.pod[data-s=bloom]'); await pg.wait_for_selector('[data-box]'); await pg.wait_for_timeout(300); await shot('look'); await pg.click('[data-go]'); await pg.wait_for_function('window.__b.state.day===29'); assert await pg.evaluate("localStorage.getItem('mw-balcony')") == kept, 'quick look touched the real save'
+    kept = await pg.evaluate("localStorage.getItem('mw-balcony')"); await pg.goto(BASE + '?flat&look', wait_until='load'); await pg.wait_for_selector('.pod[data-s=bloom]'); await pg.wait_for_selector('[data-box]'); await pg.wait_for_timeout(300); await shot('look'); await pg.click('[data-go]'); await pg.wait_for_function('window.__b.state.day===29'); assert await pg.evaluate("localStorage.getItem('mw-balcony')") == kept, 'quick look touched the real save'
     assert not errs, errs; print(f'PASS {name}: the long table on day {end["won"]}, {end["picked"]} harvests, tomatoes buzzed, the box solved, saved and reopened, no page errors'); await c.close()
 async def main():
     async with async_playwright() as p:
