@@ -1,4 +1,4 @@
-// The Balcony in 3D: KT's condo balcony in Beverly Hills, seen from just inside the sliding door. It draws the same save the
+// The Balcony in 3D: KT's condo and its balcony, seen from inside by the open sliding door. It draws the same save the
 // cards read (balcony-game.js) and does nothing on its own: every tap goes back to balcony.js through api.act, so the 3D
 // scene and the buttons run the same code. balcony.js keeps the 2D view for when WebGL isn't there.
 //   Look   Poly Haven CC0 scans (assets/polyhaven/tex and props), PBR materials, ACES, a sky that follows weather and the
@@ -24,7 +24,9 @@ const LOOK = {
 };
 const NIGHT = { top: C('#060b20'), hor: C('#2a2347'), fog: C('#16152a') }, DUSK = { top: C('#4b5a8c'), hor: C('#f0a066') };
 
-// ---- the hills and the flats below. We are about 42 m up; the hills rise past 400 m out.
+// ---- the hills and the flats below the balcony.
+// The window grids on the towers and the wet sheen in rain follow ideas seen in awesome-gpt-6.3-astra (github.com/flowith-ai):
+// cities drawn only in code by @KanaWorks_AI and @zavrenn, and a rainy scene by @shotatykr. Ideas only; no code was taken.
 const hash2 = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
 const vnoise = (x, z) => { const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return mix(mix(hash2(ix, iz), hash2(ix + 1, iz), u), mix(hash2(ix, iz + 1), hash2(ix + 1, iz + 1), u), v); };
 const fbm = (x, z) => { let a = .5, s = 0; for (let i = 0; i < 5; i++) { s += a * vnoise(x, z); x *= 2.03; z *= 2.03; a *= .5; } return s; };
@@ -41,6 +43,9 @@ class Mk {
 }
 const E = new T.Euler(), Q = new T.Quaternion(), V1 = new T.Vector3(), S1 = new T.Vector3();
 const place = (x, y, z, yaw = 0, tilt = 0, roll = 0, s = 1) => new T.Matrix4().compose(V1.set(x, y, z), Q.setFromEuler(E.set(tilt, yaw, roll, 'YXZ')), S1.set(s, s, s));
+// A box with rounded edges (an extruded rounded rectangle), for the things close enough to see their edges.
+const rbox = (w, h, d, r = .02) => { r = Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001); const sh = new T.Shape(), x0 = -w / 2 + r, y0 = -h / 2 + r; sh.moveTo(x0, y0); sh.lineTo(-x0, y0); sh.lineTo(-x0, -y0); sh.lineTo(x0, -y0); sh.lineTo(x0, y0);
+  const g = new T.ExtrudeGeometry(sh, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 3, curveSegments: 1 }); g.translate(0, 0, -(d - 2 * r) / 2); return g; };
 // A leaf from its base along +y, bending toward +z by curl. fold cups the edges, serr notches them, ruff waves them.
 function leaf(k, { len, wid, curl = .6, fold = .25, c1, c2, serr = 0, n = 6, ruff = 0, round = .8 }) {
   let y = 0, z = 0; const dl = len / n, rows = [];
@@ -122,23 +127,30 @@ export function mountBalcony3D(container, api) {
 
   // ---- textures: the scanned sets, shared, with repeat set per use
   const loader = new T.TextureLoader(), cache = new Map();
-  const tex = (name, k) => { const key = name + k; if (!cache.has(key)) { const t = loader.load(`${TEX}${name}/${k}.jpg`); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = maxAniso; if (k === 'diff') t.colorSpace = T.SRGBColorSpace; cache.set(key, t); } return cache.get(key); };
-  const pbr = (name, rx, ry, o = {}) => { const m = new T.MeshStandardMaterial({ roughness: 1, ...o }); for (const [slot, k] of [['map', 'diff'], ['normalMap', 'nor'], ['roughnessMap', 'rough']]) { const t = tex(name, k).clone(); t.repeat.set(rx, ry); m[slot] = t; disposers.push(t); } return m; };
+  // One image per file; each use is a clone sharing it, with its own repeat. A clone isn't marked for upload until the image
+  // has arrived (a clone made before that would warn "no image data").
+  const tex = (name, k) => { const key = name + k; if (!cache.has(key)) { const e = { users: [] }; e.t = loader.load(`${TEX}${name}/${k}.jpg`, () => { e.ready = true; for (const u of e.users) u.needsUpdate = true; }); cache.set(key, e); } return cache.get(key); };
+  const pbr = (name, rx, ry, o = {}) => { const m = new T.MeshStandardMaterial({ roughness: 1, ...o }); for (const [slot, k] of [['map', 'diff'], ['normalMap', 'nor'], ['roughnessMap', 'rough']]) { const e = tex(name, k), t = e.t.clone(); t.version = 0; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = maxAniso; if (k === 'diff') t.colorSpace = T.SRGBColorSpace; t.repeat.set(rx, ry); if (e.ready) t.needsUpdate = true; else e.users.push(t); m[slot] = t; disposers.push(t); } return m; };
   const std = o => new T.MeshStandardMaterial(o);
   const M = {
     floor: pbr('concrete_pavement', 2.6, 1.05, { color: C('#e2ddd5') }), wall: pbr('precast_concrete_wall', 1.1, 1.3, { color: C('#efe9e1') }), plaster: pbr('white_plaster_02', 2, 1.5, { color: C('#f3eee6') }),
     soffit: pbr('white_plaster_02', 3, 1.2, { color: C('#e8e2d8') }), parquet: pbr('herringbone_parquet', 2.2, 1.2), metal: std({ color: C('#3a3d40'), metalness: .85, roughness: .38 }),
     steel: std({ color: C('#c9ccd0'), metalness: .9, roughness: .28 }), bronze: std({ color: C('#3b342e'), metalness: .7, roughness: .45 }),
     glass: new T.MeshPhysicalMaterial({ color: C('#d7ece9'), metalness: 0, roughness: .04, transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.6 }),
-    white: std({ color: C('#eef0ee'), roughness: .42 }), tray: std({ color: C('#f4f5f2'), roughness: .5 }), dark: std({ color: C('#1d2124'), roughness: .55 }), cup: std({ color: C('#2a2e30'), roughness: .7 }),
+    white: std({ color: C('#eef0ee'), roughness: .42 }), tray: new T.MeshPhysicalMaterial({ color: C('#f4f5f2'), roughness: .45, clearcoat: .3 }), dark: std({ color: C('#1d2124'), roughness: .55 }), cup: std({ color: C('#2a2e30'), roughness: .7 }),
     plant: std({ vertexColors: true, side: T.DoubleSide, roughness: .58, metalness: 0 }),
   };
   M.panelFrame = std({ color: C('#2a2d31'), metalness: .8, roughness: .35 });
   M.cells = new T.MeshPhysicalMaterial({ map: cellsTex(), metalness: .25, roughness: .32, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.3 });
-  M.led = { off: std({ color: C('#d9d4dc'), emissive: C('#ff8fdc'), emissiveIntensity: 0, roughness: .3 }) };
+  M.led = { off: std({ color: C('#f3e3ee'), emissive: C('#ff2fb0'), emissiveIntensity: 0, roughness: .3 }) };   // the condo's pink grow bars
+  M.ceiling = pbr('white_plaster_02', 3, 2, { color: C('#f6f2ec') }); M.pane = new T.MeshPhysicalMaterial({ color: C('#e4f1f0'), roughness: .03, transparent: true, opacity: .1, depthWrite: false, envMapIntensity: 1.4 });
+  M.sill = std({ color: C('#8d9196'), metalness: .3, roughness: .62 }); M.lid = std({ color: C('#fbfbf8'), roughness: .38 });
+  M.body = new T.MeshPhysicalMaterial({ color: C('#f2f4f3'), roughness: .42, clearcoat: .35, clearcoatRoughness: .3 }); M.navy = new T.MeshPhysicalMaterial({ color: C('#2a2f4a'), roughness: .5, clearcoat: .4, clearcoatRoughness: .35 });
+  M.cooler = new T.MeshPhysicalMaterial({ color: C('#e9f6ff'), roughness: .45, clearcoat: .3 }); M.lid2 = std({ color: C('#7fb9d8'), roughness: .5 }); M.tape = std({ color: C('#efe3c2'), roughness: .9 }); M.wood = pbr('herringbone_parquet', .3, .3);
+  M.dome = new T.MeshPhysicalMaterial({ color: C('#e6f7ff'), roughness: .04, transparent: true, opacity: .22, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.6 });
   M.water = new T.MeshPhysicalMaterial({ color: C('#58b6dc'), roughness: .05, transparent: true, opacity: .78, depthWrite: false });
   M.shell = new T.MeshPhysicalMaterial({ color: C('#eef8fb'), roughness: .08, transparent: true, opacity: .26, depthWrite: false, side: T.DoubleSide });
-  M.hood = new T.MeshPhysicalMaterial({ color: C('#f2fbff'), roughness: .03, transparent: true, opacity: .05, depthWrite: false, side: T.FrontSide, envMapIntensity: .8 });
+  M.hood = new T.MeshPhysicalMaterial({ color: C('#f4fbff'), roughness: .55, transparent: true, opacity: .13, depthWrite: false, side: T.FrontSide, clearcoat: 1, clearcoatRoughness: .15, envMapIntensity: .7 });   // frosted acrylic
   M.ring = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false, toneMapped: false });
   M.sel = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, depthWrite: false, toneMapped: false });
 
@@ -175,7 +187,17 @@ export function mountBalcony3D(container, api) {
   // the flats: low buildings, a taller line of towers, tree canopy and palms; houses on the hills; night lights over all of it
   const R = rnd(2026), lights = [], city = new T.Group(); world.add(city);
   const inst = (geo, mat, n) => { const o = new T.InstancedMesh(geo, mat, n); o.castShadow = o.receiveShadow = false; city.add(o); return o; };
-  { const unit = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), N = mobile ? 900 : 1400, b = inst(unit, std({ roughness: .9 }), N), m = new T.Matrix4(), c = new T.Color(), tones = ['#d8cfbf', '#c4baa8', '#b7ad9c', '#e3dccf', '#9fa5a8', '#c9b79c', '#8e959a', '#b59f86', '#a7a092'];
+  // Window grids drawn by the shader from world position (no texture, one draw call): darker glass by day, a share of them lit at night.
+  const winU = { uNight: { value: 0 } }, towerMat = std({ roughness: .82 });
+  towerMat.onBeforeCompile = sh => { sh.uniforms.uNight = winU.uNight;
+    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform float uNight; varying vec3 vWp; varying vec3 vWn;\nfloat wh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float wside = 1. - step(.5, abs(vWn.y)); vec2 wq = vec2(abs(vWn.x) > .5 ? vWp.z : vWp.x, vWp.y + 60.) / vec2(2.6, 3.3), wc = floor(wq), wf = fract(wq);
+  float win = wside * step(.16, wf.x) * step(wf.x, .84) * step(.26, wf.y) * step(wf.y, .8), wlit = step(.64, wh(wc + floor(vWp.xz * .013)));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.15, .19, .24) + .1 * wh(wc), win * .78);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += win * wlit * uNight * vec3(1., .8, .52) * 1.8;'); };
+  { const unit = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), N = mobile ? 900 : 1400, b = inst(unit, towerMat, N), m = new T.Matrix4(), c = new T.Color(), tones = ['#d8cfbf', '#c4baa8', '#b7ad9c', '#e3dccf', '#9fa5a8', '#c9b79c', '#8e959a', '#b59f86', '#a7a092'];
     for (let i = 0; i < N; i++) { let z = 28 + R() ** 1.3 * 400, x = (R() - .5) * (z * 2.6 + 120), tower = z > 230 && Math.abs(z - 290) < 30 && R() < .45, w = tower ? 14 + R() * 18 : 7 + R() * 16, d = tower ? 14 + R() * 16 : 7 + R() * 14, h = tower ? 22 + R() * 48 : z < 90 ? 3 + R() * 7 : 4 + R() ** 2 * 13;
       const y = groundY(x, z); if (y > FLAT + 20) { i--; continue; } m.compose(V1.set(x, y, z), Q.setFromEuler(E.set(0, (R() - .5) * .08, 0)), S1.set(w, h, d)); b.setMatrixAt(i, m); b.setColorAt(i, c.set(tones[i % tones.length]));
       for (let k = 0, nl = tower ? 18 : R() < .4 ? 2 : 0; k < nl; k++) lights.push(x + (R() - .5) * w, y + 2 + R() * (h - 3), z - d / 2 - .3, R() < .7 ? 1 : 0); }
@@ -193,20 +215,31 @@ export function mountBalcony3D(container, api) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     const o = new T.Points(g, new T.PointsMaterial({ size: 3.2, map: glowTex, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false, toneMapped: false })); o.frustumCulled = false; world.add(o); return o; })();
 
-  // ---- the balcony: slab, side wall, the door we look out from, the floor above, the glass rail
-  const D = 2.1, W = 2.75, RAIL = 2.05, RH = 1.08;
-  box(W * 2, .2, D + .1, M.floor, 0, -.1, D / 2, root, false);
-  box(.22, 2.95, D + .2, M.wall, W + .1, 1.47, D / 2);
-  box(W * 2 + .4, .26, D + .6, M.soffit, 0, 2.98, D / 2 - .1, root, false).castShadow = false; box(W * 2 + .4, .34, .14, M.plaster, 0, 2.74, D + .12, root, false);
-  for (const s of [-1, 1]) box(W - 1.3, 2.9, .22, M.plaster, s * (1.3 + (W - 1.3) / 2), 1.45, -.11, root, false);
-  box(2.6, .46, .22, M.plaster, 0, 2.64, -.11, root, false);
-  for (const s of [-1, 1]) box(.07, 2.42, .16, M.bronze, s * 1.3, 1.21, -.02); box(2.67, .07, .16, M.bronze, 0, 2.42, -.02); box(2.67, .035, .22, M.steel, 0, .017, -.02, root, false);
-  { const f = mesh(new T.PlaneGeometry(W * 2, 2.6), M.parquet, 0, .001, -1.32, root, false); f.rotation.x = -Math.PI / 2; }
+  // ---- the home. We stand in the condo by the open sliding door, as condo-eco.js has it: indoors the shelf of pods under
+  // pink grow bars by the kitchen window, the water maker with its tank by the door, the battery, and (once the box has come)
+  // the cooler and the egg under glass on the battery. Out on the balcony: the panels and the hydropanel on the rail, the
+  // neighbor's table, a potted plant, and the city beyond. Positions are in screen terms: X(s) is s metres right of the middle.
+  const X = s => -s, D = 2.1, W = 2.75, RAIL = 2.05, RH = 1.08, CEIL = 2.62, IN = 3.6;
+  const solid = (w, h, d, m, s, y, z, cast = true) => { const o = box(w, h, d, m, X(s), y, z, root, cast); hit(null, 0, w, h, d, X(s), y, z); return o; };
+  { const f = mesh(new T.PlaneGeometry(5.2, IN), M.parquet, X(.25), .001, -IN / 2, root, false); f.rotation.x = -Math.PI / 2; }
+  solid(5.2, .1, IN, M.ceiling, .25, CEIL + .05, -IN / 2, false); solid(.12, CEIL, IN, M.plaster, -2.2, CEIL / 2, -IN / 2, false); solid(.12, CEIL, IN, M.plaster, 2.72, CEIL / 2, -IN / 2, false);
+  box(5.2, .08, .02, M.white, X(.25), .04, -.2, root, false);   // skirting along the front wall
+  // the front wall: the kitchen window on the left, a pier, the sliding door on the right
+  solid(.4, CEIL, .2, M.plaster, -2.0, CEIL / 2, -.1); solid(1.3, .95, .2, M.plaster, -1.15, .475, -.1); solid(1.3, CEIL - 2.1, .2, M.plaster, -1.15, (CEIL + 2.1) / 2, -.1);
+  solid(.45, CEIL, .2, M.plaster, -.275, CEIL / 2, -.1); solid(2.0, CEIL - 2.3, .2, M.plaster, .95, (CEIL + 2.3) / 2, -.1); solid(.8, CEIL, .2, M.plaster, 2.35, CEIL / 2, -.1);
+  for (const [w, h, s, y] of [[1.3, .05, -1.15, .95], [1.3, .05, -1.15, 2.1], [.05, 1.15, -1.8, 1.52], [.05, 1.15, -.5, 1.52], [.035, 1.15, -1.15, 1.52]]) box(w, h, .08, M.bronze, X(s), y, -.06);
+  box(1.26, 1.1, .01, M.pane, X(-1.15), 1.52, -.06, root, false); box(1.4, .03, .16, M.white, X(-1.15), .94, -.25, root, false);
+  for (const s of [-.05, 1.95]) box(.06, 2.3, .14, M.bronze, X(s), 1.15, -.04); box(2.06, .06, .14, M.bronze, X(.95), 2.3, -.04); box(2.04, .025, .22, M.sill, X(.95), .012, -.04, root, false);
+  for (const [z, s] of [[-.03, 1.45], [-.12, 1.43]]) { box(.98, 2.24, .01, M.pane, X(s), 1.14, z, root, false); for (const e of [-.48, .48]) box(.035, 2.24, .035, M.bronze, X(s + e), 1.14, z); }
+  // outdoors: the slab, the floor above, a side wall on the left, the glass rail
+  box(W * 2, .2, D + .1, M.floor, 0, -.1, D / 2, root, false); hit(null, 0, W * 2, .3, IN + D, 0, -.15, (D - IN) / 2);
+  solid(.22, 2.95, D + .2, M.wall, -2.9, 1.47, D / 2);
+  box(W * 2 + .4, .26, D + .3, M.soffit, 0, 2.98, D / 2 + .05, root, false); box(W * 2 + .4, .34, .14, M.plaster, 0, 2.74, D + .12, root, false); hit(null, 0, W * 2 + .4, .7, D + .3, 0, 2.95, D / 2 + .05);
   { const posts = new T.InstancedMesh(new T.BoxGeometry(.05, RH, .05), M.steel, 9), panes = new T.InstancedMesh(new T.BoxGeometry(1, .92, .014), M.glass, 8), m = new T.Matrix4(); let p = 0, q = 0;
     for (let i = 0; i <= 4; i++) { const x = -W + i * W / 2; m.makeTranslation(x, RH / 2, RAIL); posts.setMatrixAt(p++, m); if (i < 4) { m.compose(V1.set(x + W / 4, .52, RAIL), Q.identity(), S1.set(W / 2 - .07, 1, 1)); panes.setMatrixAt(q++, m); } }
     for (let i = 1; i <= 4; i++) { const z = RAIL - i * D / 4.2; m.makeTranslation(-W, RH / 2, z); posts.setMatrixAt(p++, m); m.compose(V1.set(-W, .52, z + D / 8.4), Q.setFromEuler(E.set(0, Math.PI / 2, 0)), S1.set(D / 4.2 - .07, 1, 1)); panes.setMatrixAt(q++, m); }
     posts.castShadow = true; root.add(posts, panes); box(W * 2 + .06, .05, .07, M.steel, 0, RH, RAIL); box(.07, .05, D, M.steel, -W, RH, RAIL - D / 2 + .03); box(W * 2, .05, .07, M.metal, 0, .03, RAIL, root, false); }
-  hit(null, 0, W * 2, .3, D, 0, -.15, D / 2); hit(null, 0, .3, 3, D, W + .1, 1.5, D / 2); hit(null, 0, W * 2, .12, .2, 0, RH, RAIL); hit(null, 0, .2, RH, D, -W, RH / 2, D / 2);
+  hit(null, 0, W * 2, .12, .2, 0, RH, RAIL); hit(null, 0, .2, RH, D, -W, RH / 2, D / 2);
 
   // ---- solar panels hung on the outside of the rail, angled up toward the sun; how many comes from the gifts
   const PW = 1.34, PD = .76, TILT = -1.1, panels = { frame: new T.InstancedMesh(new T.BoxGeometry(PW, .036, PD), M.panelFrame, 3), cells: new T.InstancedMesh(new T.PlaneGeometry(PW - .05, PD - .05).rotateX(-Math.PI / 2), M.cells, 3), arm: new T.InstancedMesh(new T.BoxGeometry(.03, .34, .03), M.metal, 6), n: -1 };
@@ -219,64 +252,68 @@ export function mountBalcony3D(container, api) {
     for (let i = xs.length; i < 3; i++) { panelHits[i].position.y = -9; panelHits[i].updateMatrixWorld(); }
     panels.frame.count = panels.cells.count = n; panels.arm.count = n * 2; for (const o of [panels.frame, panels.cells, panels.arm]) { o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere(); } }
 
-  // ---- the hydroponic shelf: up to three tiers of four pods, a grow light over each tier
-  const SX = .74, SZ = 1.22, ROW = .5, Y0 = .24, PODX = i => SX + .45 - (i % 4) * .3, PODY = i => Y0 + Math.floor(i / 4) * ROW + .052;
-  const shelf = { posts: new T.InstancedMesh(new T.BoxGeometry(.03, 1, .03).translate(0, .5, 0), M.steel, 4), trays: new T.InstancedMesh(new T.BoxGeometry(1.3, .09, .36), M.tray, 3), lids: new T.InstancedMesh(new T.BoxGeometry(1.26, .012, .32), M.white, 3), bars: new T.InstancedMesh(new T.BoxGeometry(1.2, .022, .05), M.led.off, 3), cups: new T.InstancedMesh(new T.CylinderGeometry(.05, .04, .06, 14, 1, true), M.cup, 12), rims: new T.InstancedMesh(new T.TorusGeometry(.05, .007, 5, 16).rotateX(Math.PI / 2), M.dark, 12), rows: 0 };
-  shelf.top = box(1.36, .03, .04, M.steel, SX, 1, SZ - .05); for (const k of ['posts', 'trays', 'lids', 'bars', 'cups', 'rims']) { shelf[k].castShadow = k !== 'bars'; shelf[k].receiveShadow = true; root.add(shelf[k]); }
-  const growLights = [0, 1, 2].map(r => { const l = new T.PointLight(0xffa6e8, 0, 1.5, 2); l.position.set(SX, Y0 + r * ROW + .4, SZ - .05); root.add(l); return l; });
-  const barHits = [0, 1, 2].map(r => hit('lights', r, 1.3, .1, .4, SX, -9, SZ));
-  const podHits = Array.from({ length: 12 }, (_, i) => hit('pod', i, .29, .4, .34, PODX(i), PODY(i) + .16, SZ));
+  // ---- the hydroponic shelf by the kitchen window: up to three tiers of four pods, a pink grow bar over each tier
+  const PS = .29, SX = X(-1.15), SZ = -.43, ROW = .5, Y0 = .24, PODX = i => SX + PS * 1.5 - (i % 4) * PS, PODY = i => Y0 + Math.floor(i / 4) * ROW + .052;
+  const shelf = { posts: new T.InstancedMesh(new T.BoxGeometry(.028, 1, .028).translate(0, .5, 0), M.white, 4), trays: new T.InstancedMesh(rbox(1.2, .085, .36, .02), M.tray, 3), lids: new T.InstancedMesh(rbox(1.16, .014, .32, .006), M.lid, 3), bars: new T.InstancedMesh(rbox(1.12, .024, .06, .01), M.led.off, 3), cups: new T.InstancedMesh(new T.CylinderGeometry(.05, .04, .06, 14, 1, true), M.cup, 12), rims: new T.InstancedMesh(new T.TorusGeometry(.05, .007, 5, 16).rotateX(Math.PI / 2), M.dark, 12), rows: 0 };
+  shelf.top = box(1.26, .03, .04, M.white, SX, 1, SZ - .05); for (const k of ['posts', 'trays', 'lids', 'bars', 'cups', 'rims']) { shelf[k].castShadow = k !== 'bars'; shelf[k].receiveShadow = true; root.add(shelf[k]); }
+  const growLights = [0, 1, 2].map(r => { const l = new T.PointLight(0xff8fd8, 0, .6, 1.4); /* reaches its own tier, not the floor (a glossy floor made a pink spark) */ l.position.set(SX, Y0 + r * ROW + .4, SZ - .08); root.add(l); return l; });
+  const barHits = [0, 1, 2].map(r => hit('lights', r, 1.2, .12, .42, SX, -9, SZ));
+  const podHits = Array.from({ length: 12 }, (_, i) => hit('pod', i, PS, .44, .4, PODX(i), PODY(i) + .17, SZ - .02));
   function setShelf(rows) { if (shelf.rows === rows) return; shelf.rows = rows; const m = new T.Matrix4(), H = Y0 + rows * ROW + .02;
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => { m.compose(V1.set(SX + a * .66, 0, SZ + b * .17), Q.identity(), S1.set(1, H, 1)); shelf.posts.setMatrixAt(i, m); });
-    for (let r = 0; r < 3; r++) { const y = Y0 + r * ROW; m.makeTranslation(SX, y, SZ); shelf.trays.setMatrixAt(r, m); m.makeTranslation(SX, y + .05, SZ); shelf.lids.setMatrixAt(r, m); m.makeTranslation(SX, y + .45, SZ - .05); shelf.bars.setMatrixAt(r, m); barHits[r].position.y = r < rows ? y + .45 : -9; barHits[r].updateMatrixWorld(); }
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => { m.compose(V1.set(SX + a * .6, 0, SZ + b * .17), Q.identity(), S1.set(1, H, 1)); shelf.posts.setMatrixAt(i, m); });
+    for (let r = 0; r < 3; r++) { const y = Y0 + r * ROW; m.makeTranslation(SX, y, SZ); shelf.trays.setMatrixAt(r, m); m.makeTranslation(SX, y + .048, SZ); shelf.lids.setMatrixAt(r, m); m.makeTranslation(SX, y + .45, SZ - .06); shelf.bars.setMatrixAt(r, m); barHits[r].position.y = r < rows ? y + .45 : -9; barHits[r].updateMatrixWorld(); }
     for (let i = 0; i < 12; i++) { m.makeTranslation(PODX(i), PODY(i) - .02, SZ); shelf.cups.setMatrixAt(i, m); m.makeTranslation(PODX(i), PODY(i) + .008, SZ); shelf.rims.setMatrixAt(i, m); }
     shelf.trays.count = shelf.lids.count = shelf.bars.count = rows; shelf.cups.count = shelf.rims.count = rows * 4; for (const k of ['posts', 'trays', 'lids', 'bars', 'cups', 'rims']) { shelf[k].instanceMatrix.needsUpdate = true; shelf[k].computeBoundingSphere(); }
-    shelf.top.position.y = H - .015;
-    hood.scale.y = H + .1; hood.position.y = (H + .1) / 2; hoodEdge.scale.y = hood.scale.y; hoodEdge.position.y = hood.position.y; }
+    shelf.top.position.y = H - .015; hood.scale.y = H + .08; hood.position.y = (H + .08) / 2; }
   // state rings at the pods: mint = empty, gold = ready, yellow = in flower, blue = thirsty
-  const rings = new T.InstancedMesh(new T.RingGeometry(.064, .078, 28).rotateX(-Math.PI / 2), M.ring, 12); rings.renderOrder = 3; rings.castShadow = false; root.add(rings);
-  // the clear hood
-  const hood = mesh(new T.BoxGeometry(1.42, 1, .46), M.hood, SX, .5, SZ, root, false), hoodEdge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.42, 1, .46)), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 })); hoodEdge.position.set(SX, .5, SZ); root.add(hoodEdge); hood.renderOrder = 2;
+  const rings = new T.InstancedMesh(new T.RingGeometry(.06, .074, 28).rotateX(-Math.PI / 2), M.ring, 12); rings.renderOrder = 3; rings.castShadow = false; root.add(rings);
+  // the clear hood: frosted acrylic with rounded edges
+  const hood = mesh(rbox(1.32, 1, .48, .05), M.hood, SX, .5, SZ, root, false); hood.renderOrder = 2; hood.castShadow = false;
   // sensors: a stake in each planted pod once the sensors arrive
   const stakes = new T.InstancedMesh(new T.CylinderGeometry(.004, .004, .13).translate(0, .065, 0), M.steel, 12), leds = new T.InstancedMesh(new T.SphereGeometry(.007, 8, 6), std({ color: C('#123'), emissive: C('#38e0b0'), emissiveIntensity: 2.2 }), 12); root.add(stakes, leds);
 
-  // ---- the water maker, its tank and hose; the battery
-  const MX = -.96, MZ = 1.48, TX = -1.2, TZ = .98;
-  box(.48, .84, .36, M.white, MX, .44, MZ); box(.5, .03, .38, M.metal, MX, .015, MZ);
-  const grille = cvs(128, 128), gx = grille.getContext('2d'); gx.fillStyle = '#dfe3e2'; gx.fillRect(0, 0, 128, 128); for (let y = 6; y < 128; y += 9) { gx.fillStyle = '#8f9796'; gx.fillRect(8, y, 112, 4); }
-  const gt = new T.CanvasTexture(grille); gt.colorSpace = T.SRGBColorSpace; mesh(new T.PlaneGeometry(.4, .38), std({ map: gt, roughness: .6 }), MX, .32, MZ - .181, root, false).rotation.y = Math.PI;
-  const mk = lcd(256, 112); mesh(new T.PlaneGeometry(.26, .114), std({ map: mk.t, emissive: C('#fff'), emissiveMap: mk.t, emissiveIntensity: .9, roughness: .3 }), MX, .7, MZ - .181, root, false).rotation.y = Math.PI;
-  const fan = mesh(new T.CylinderGeometry(.15, .15, .02, 24), M.dark, MX, .87, MZ, root, false);
-  mesh(new T.CylinderGeometry(.17, .17, .56, 32, 1, true), M.shell, TX, .3, TZ, root, false).renderOrder = 2; mesh(new T.CylinderGeometry(.175, .175, .04, 32), std({ color: C('#2b7fb0'), roughness: .4 }), TX, .6, TZ);
-  mesh(new T.CylinderGeometry(.175, .175, .03, 32), M.white, TX, .015, TZ); const water = mesh(new T.CylinderGeometry(.158, .158, 1, 32), M.water, TX, .03, TZ, root, false); water.renderOrder = 1;
-  for (let k = 1; k < 5; k++) mesh(new T.TorusGeometry(.171, .0025, 4, 32, 1).rotateX(Math.PI / 2).rotateY(2), M.dark, TX, .03 + k * .105, TZ, root, false);
-  mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(MX - .24, .55, MZ), new T.Vector3(MX - .38, .72, MZ - .02), new T.Vector3(TX, .7, TZ + .03), new T.Vector3(TX, .6, TZ)]), 20, .012, 6), M.dark);
-  const BX = -.55, BZ = .52; box(.44, .3, .28, std({ color: C('#2c3135'), roughness: .5 }), BX, .15, BZ); box(.46, .035, .3, std({ color: C('#e07b1f'), roughness: .45 }), BX, .3, BZ); box(.3, .04, .04, M.dark, BX, .34, BZ); for (const s of [-1, 1]) box(.03, .05, .04, M.dark, BX + s * .14, .325, BZ);
-  const bat = lcd(256, 128); mesh(new T.PlaneGeometry(.3, .15), std({ map: bat.t, emissive: C('#fff'), emissiveMap: bat.t, emissiveIntensity: .9, roughness: .25 }), BX, .155, BZ - .141, root, false).rotation.y = Math.PI;
-  mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(BX - .2, .1, BZ), new T.Vector3(BX - .35, .02, BZ + .3), new T.Vector3(-.8, .02, 1.1), new T.Vector3(MX + .2, .1, MZ)]), 24, .007, 5), M.dark, 0, 0, 0, root, false);
-  hit('maker', 0, .56, .95, .44, MX, .46, MZ); hit('tank', 0, .4, .66, .4, TX, .32, TZ); hit('battery', 0, .5, .42, .36, BX, .19, BZ);
-  // the hydropanel, once it's given: a flat collector on a stand by the rail
-  const hydro = new T.Group(); hydro.position.set(-1.95, 0, 1.72); root.add(hydro); box(1.0, .07, .56, std({ color: C('#e9f2f2'), roughness: .35 }), 0, .78, 0, hydro).rotation.x = -.7;
-  { const t = cvs(128, 64), x = t.getContext('2d'); x.fillStyle = '#163c4a'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#2c6c7c'; for (let i = 0; i < 8; i++) x.fillRect(4 + i * 15.5, 4, 12, 56); const tt = new T.CanvasTexture(t); tt.colorSpace = T.SRGBColorSpace; const f = mesh(new T.PlaneGeometry(.92, .5), new T.MeshPhysicalMaterial({ map: tt, clearcoat: 1, roughness: .3 }), 0, .815, -.027, hydro, false); f.rotation.set(-.7 - Math.PI / 2, 0, 0); f.position.set(0, .78 + Math.cos(.7) * .036, -Math.sin(.7) * .036); }
-  for (const [x, z] of [[-.42, -.12], [.42, -.12], [-.42, .2], [.42, .2]]) box(.03, z > 0 ? .6 : .95, .03, M.steel, x, (z > 0 ? .6 : .95) / 2, z, hydro);
-  const hydroHit = hit('hydro', 0, 1.05, .9, .7, -1.95, -9, 1.72);
+  // ---- the water maker by the door, its tank on top; the battery beside it, by the door jamb
+  const MX = X(-.27), MZ = -.45, MT = .52;
+  mesh(rbox(.42, .5, .44, .025), M.body, MX, .25, MZ); mesh(rbox(.39, .014, .41, .005), M.dark, MX, .505, MZ); box(.44, .02, .46, M.dark, MX, .01, MZ, root, false);
+  const grille = cvs(256, 192), gx = grille.getContext('2d'); gx.fillStyle = '#e4e8e7'; gx.fillRect(0, 0, 256, 192); gx.strokeStyle = '#b9c1c0'; gx.lineWidth = 3; gx.strokeRect(6, 6, 244, 180); for (let y = 22; y < 176; y += 11) { gx.fillStyle = '#7f8988'; gx.fillRect(22, y, 212, 5); gx.fillStyle = '#f7f9f9'; gx.fillRect(22, y + 5, 212, 2); }
+  const gt = new T.CanvasTexture(grille); gt.colorSpace = T.SRGBColorSpace; mesh(new T.PlaneGeometry(.36, .26), std({ map: gt, roughness: .55 }), MX, .18, MZ - .222, root, false).rotation.y = Math.PI;
+  const mk = lcd(256, 112); mesh(new T.PlaneGeometry(.22, .096), std({ map: mk.t, emissive: C('#fff'), emissiveMap: mk.t, emissiveIntensity: .9, roughness: .3 }), MX, .405, MZ - .222, root, false).rotation.y = Math.PI;
+  mesh(new T.CylinderGeometry(.16, .16, .5, 32, 1, true), M.shell, MX, MT + .25, MZ, root, false).renderOrder = 2; mesh(new T.CylinderGeometry(.165, .165, .035, 32), std({ color: C('#7fb9d8'), roughness: .4 }), MX, MT + .5, MZ);
+  const water = mesh(new T.CylinderGeometry(.148, .148, 1, 32), M.water, MX, MT, MZ, root, false); water.renderOrder = 1;
+  for (let k = 1; k < 5; k++) mesh(new T.TorusGeometry(.161, .0025, 4, 32, 1).rotateX(Math.PI / 2).rotateY(1.2), M.dark, MX, MT + k * .1, MZ, root, false);
+  const BX = X(.24), BZ = -.58, BH = .4, bat = lcd(256, 160), battery = new T.Group(); battery.position.set(BX, 0, BZ); battery.rotation.y = .22; root.add(battery);
+  mesh(rbox(.5, BH - .02, .3, .03), M.navy, 0, BH / 2 + .01, 0, battery); mesh(rbox(.46, .02, .26, .008), M.dark, 0, .012, 0, battery); mesh(rbox(.3, .03, .045, .014), M.dark, 0, BH + .03, 0, battery);
+  for (const s of [-1, 1]) mesh(rbox(.03, .045, .045, .01), M.dark, s * .135, BH + .01, 0, battery);
+  mesh(new T.PlaneGeometry(.42, .26), std({ map: bat.t, emissive: C('#fff'), emissiveMap: bat.t, emissiveIntensity: 1, roughness: .3 }), 0, BH / 2 + .03, -.151, battery, false).rotation.y = Math.PI;
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(BX + .22, .1, BZ + .05), new T.Vector3(BX + .3, .02, BZ + .1), new T.Vector3(MX - .3, .02, MZ - .05), new T.Vector3(MX - .21, .08, MZ)]), 24, .007, 5), M.dark, 0, 0, 0, root, false);
+  hit('maker', 0, .46, .52, .48, MX, .26, MZ); hit('tank', 0, .36, .54, .36, MX, MT + .27, MZ); hit('battery', 0, .52, BH + .06, .34, BX, (BH + .06) / 2, BZ);
+  // the box with no label: the cooler by the door, and its egg under glass on top of the battery
+  const cold = new T.Group(); root.add(cold); const cooler = new T.Group(); cooler.position.set(X(.8), 0, -.95); cooler.rotation.y = .3; cold.add(cooler);
+  mesh(rbox(.36, .24, .26, .03), M.cooler, 0, .12, 0, cooler); mesh(rbox(.38, .05, .28, .02), M.lid2, 0, .265, 0, cooler); mesh(rbox(.16, .02, .04, .008), M.dark, 0, .3, 0, cooler); mesh(new T.PlaneGeometry(.14, .05), M.tape, 0, .14, -.131, cooler, false).rotation.y = Math.PI;
+  const dome = new T.Group(); dome.position.set(BX, BH, BZ); cold.add(dome); mesh(new T.CylinderGeometry(.11, .12, .025, 28), M.wood, 0, .012, 0, dome);
+  const egg = mesh(new T.SphereGeometry(.045, 18, 14).scale(1, 1.32, 1), std({ color: C('#fffdf4'), emissive: C('#fff3d0'), emissiveIntensity: .25, roughness: .35 }), 0, .085, 0, dome);
+  mesh(new T.SphereGeometry(.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.5, 1), M.dome, 0, .025, 0, dome, false).renderOrder = 2;
+  const boxHits = [hit('box', 0, .42, .32, .34, X(.8), -9, -.95), hit('box', 1, .26, .2, .26, BX, -9, BZ)];
 
-  // ---- the neighbor's table: a bowl waiting for what they asked for, and the box with no label by the door
-  const AX = -.3, AZ = 1.66, table = new T.Group(); table.position.set(AX, 0, AZ); root.add(table);
+  // ---- the neighbor's table out on the balcony: a bowl waiting for what they asked for
+  const AX = X(.7), AZ = 1.15, table = new T.Group(); table.position.set(AX, 0, AZ); root.add(table);
   mesh(new T.CylinderGeometry(.28, .28, .025, 36), std({ color: C('#d9d2c4'), roughness: .35, metalness: .1 }), 0, .72, 0, table); mesh(new T.CylinderGeometry(.018, .022, .7, 10), M.metal, 0, .36, 0, table); mesh(new T.CylinderGeometry(.18, .2, .02, 28), M.metal, 0, .01, 0, table);
   mesh(new T.LatheGeometry([[.0, 0], [.05, 0], [.07, .01], [.095, .05], [.1, .065]].map(([x, y]) => new T.Vector2(x, y)), 28), std({ color: C('#f4efe4'), roughness: .3, side: T.DoubleSide }), .06, .733, .02, table);
   const note = mesh(new T.PlaneGeometry(.11, .08), std({ color: C('#fbf6e6'), roughness: .9, side: T.DoubleSide }), -.12, .736, -.05, table); note.rotation.set(-Math.PI / 2, 0, -.4);
   const askRing = mesh(new T.RingGeometry(.12, .14, 32).rotateX(-Math.PI / 2), M.ring.clone(), .06, .74, .02, table, false); askRing.material.color.set('#ffc23d');
-  hit('ask', 0, .62, .95, .62, AX, .47, AZ);
-  const cooler = new T.Group(); cooler.position.set(-.1, 0, .72); cooler.rotation.y = .35; root.add(cooler); box(.38, .22, .26, std({ color: C('#f4f2ec'), roughness: .45 }), 0, .11, 0, cooler); box(.4, .05, .28, std({ color: C('#3aa3a0'), roughness: .5 }), 0, .245, 0, cooler); box(.18, .025, .04, M.dark, 0, .28, 0, cooler);
-  const boxHit = hit('box', 0, .46, .36, .36, -.1, -9, .72);
-  // the sky: tap it to let the day run
+  hit('ask', 0, .66, .95, .66, AX, .47, AZ);
+  // the hydropanel, once it's given: hung on the side rail, facing in
+  const hydro = new T.Group(); hydro.position.set(X(2.95), RH - .36, 1.05); hydro.rotation.y = -Math.PI / 2; root.add(hydro); const tilt = new T.Group(); tilt.rotation.x = TILT; hydro.add(tilt);
+  mesh(rbox(1.0, .06, .6, .02), std({ color: C('#e9f2f2'), roughness: .35 }), 0, 0, 0, tilt);
+  { const t = cvs(128, 64), x = t.getContext('2d'); x.fillStyle = '#163c4a'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#2c6c7c'; for (let i = 0; i < 8; i++) x.fillRect(4 + i * 15.5, 4, 12, 56); const tt = new T.CanvasTexture(t); tt.colorSpace = T.SRGBColorSpace; mesh(new T.PlaneGeometry(.92, .52).rotateX(-Math.PI / 2), new T.MeshPhysicalMaterial({ map: tt, clearcoat: 1, roughness: .3 }), 0, .031, 0, tilt, false); }
+  const hydroHit = hit('hydro', 0, .7, .9, 1.1, X(2.95), -9, 1.05);
+  // the sky, between the soffit and the hills: tap it (twice) to let the day run
   const dayHit = { userData: { kind: 'day', i: 0 } };
 
-  // ---- scanned props, after the first frame: a big potted plant, a planter on the side wall, a stool, a crate
+  // ---- scanned props, after the first frame: a big potted plant, a planter by the rail, a stool by the table
   let gone = false; const props = new T.Group(); root.add(props);
   import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => { const gl = new GLTFLoader();
-    for (const [n, x, z, ry] of [['potted_plant_01', 2.2, 1.62, .4], ['planter_box_01', 2.42, .82, Math.PI / 2], ['metal_stool_02', .08, 1.7, .3], ['plastic_crate_01', -2.05, .42, -.3]]) gl.load(PROPS + n + '.glb', g => { if (gone) return; const o = g.scene; o.position.set(x, 0, z); o.rotation.y = ry; o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); props.add(o); }, undefined, () => {}); }).catch(() => {});
+    for (const [n, x, z, ry] of [['potted_plant_01', -1.95, 1.55, .4], ['planter_box_01', 1.55, 1.78, 0], ['metal_stool_02', -.15, 1.55, .3]]) gl.load(PROPS + n + '.glb', g => { if (gone) return; const o = g.scene; o.position.set(x, 0, z); o.rotation.y = ry; o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); props.add(o); }, undefined, () => {}); }).catch(() => {});
 
   // ---- weather in motion: rain beyond the rail (the floor above keeps the balcony dry), dust on the Santa Ana
   const streaks = (n, origin, size, color) => { const pos = [], e = [], r = rnd(n); for (let i = 0; i < n; i++) { const x = origin.x + r() * size.x, y = origin.y + r() * size.y, z = origin.z + r() * size.z; pos.push(x, y, z, x, y, z); e.push(0, 1); }
@@ -289,23 +326,25 @@ export function mountBalcony3D(container, api) {
   dust.material.uniforms.dir.value.set(1, -.03, .12).normalize(); dust.material.uniforms.speed.value = 16; dust.material.uniforms.len.value = 1.4;
 
   // ---- light: the sun (with the one shadow map), sky fill, the room's lamp behind us at night, and the sky as reflections
-  const sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: .5, far: 30 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.target.position.set(0, .5, -1.1); scene.add(sun, sun.target);
-  const hemi = new T.HemisphereLight(0xcfe2ee, 0x8a7d6e, 1); scene.add(hemi); const lamp = new T.PointLight(0xffc58a, 0, 7, 1.6); lamp.position.set(-.3, 2.1, 1.6); scene.add(lamp);
+  const sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 4.2, bottom: -4.2, near: .5, far: 36 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.target.position.set(0, .5, 0); scene.add(sun, sun.target);
+  const hemi = new T.HemisphereLight(0xcfe2ee, 0x8a7d6e, 1); scene.add(hemi); const lamp = new T.PointLight(0xffe0bc, 0, 8, 1.2); lamp.position.set(.2, 2.35, 1.7);   // the room's ceiling light, behind us scene.add(lamp);
   const pmrem = new T.PMREMGenerator(renderer), envScene = new T.Scene(), envSky = new T.Mesh(sky.geometry, sky.material); envScene.add(envSky); let envRT = null, envKey = '';
 
   // ---- state from the save
-  let s = null, f = null, wx = 'clear', sunA = null, night = 0, lightsTo = 0, lightsNow = 0, levelB = 0, levelT = 0, wantB = 0, wantT = 0, sing = -1, focus = -1, hover = null, armed = 0, tagUntil = 0, seen = true, raf = 0;
+  let s = null, f = null, wx = 'clear', sunA = null, night = 0, lightsTo = 0, lightsNow = 0, levelB = 0, levelT = 0, wantB = 0, wantT = 0, sing = -1, focus = -1, hover = null, tagUntil = 0, seen = true, raf = 0;
   const plants = Array.from({ length: 12 }, () => ({ mesh: null, sig: '', hop: 0 })), look = { top: C('#000'), hor: C('#000'), fog: C('#000') };
   const LIGHT = { off: 0, dim: .45, full: 1 };
-  function drawBattery() { const { x, c } = bat, p = clamp(s.charge / G.gear(s).cell); x.fillStyle = '#0c1316'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#eaf3f0'; x.font = '700 50px "Inter Tight",system-ui,sans-serif'; x.textBaseline = 'middle'; x.fillText(`${Math.round(p * 100)}%`, 18, 46);
-    x.font = '500 22px "Inter Tight",system-ui,sans-serif'; x.fillStyle = '#9fb3ad'; x.fillText(`${n2(s.charge)} kWh`, 150, 48); x.strokeStyle = '#4c5b58'; x.lineWidth = 3; x.strokeRect(18, 84, 220, 26); x.fillStyle = p < .2 ? '#ff5d73' : p < .5 ? '#ffb52e' : '#5fe0a0'; x.fillRect(22, 88, 212 * p, 18); bat.t.needsUpdate = true; }
+  function drawBattery() { const { x } = bat, p = clamp(s.charge / G.gear(s).cell), lit = Math.ceil(p * 4 - .08); x.fillStyle = '#1f2338'; x.fillRect(0, 0, 256, 160); x.strokeStyle = '#3c4363'; x.lineWidth = 4; x.strokeRect(6, 6, 244, 148);
+    for (let i = 0; i < 4; i++) { x.fillStyle = i < lit ? '#b9f27a' : '#363c58'; x.fillRect(22 + i * 46, 96, 38, 40); } x.fillStyle = '#eef2ff'; x.font = '700 42px "Inter Tight",system-ui,sans-serif'; x.textBaseline = 'middle'; x.fillText(`${Math.round(p * 100)}%`, 22, 48);
+    x.font = '500 20px "Inter Tight",system-ui,sans-serif'; x.fillStyle = '#9aa3c6'; x.fillText(`${n2(s.charge)} kWh`, 140, 50); x.strokeStyle = '#9aa3c6'; x.lineWidth = 3; x.beginPath(); x.arc(220, 116, 13, -1.1, 4.2); x.moveTo(220, 99); x.lineTo(220, 113); x.stroke(); bat.t.needsUpdate = true; }
   function drawMaker() { const { x } = mk; x.fillStyle = '#0d1a20'; x.fillRect(0, 0, 256, 112); x.fillStyle = '#7fd8f2'; x.beginPath(); x.moveTo(34, 22); x.bezierCurveTo(52, 46, 56, 56, 56, 66); x.arc(34, 66, 22, 0, Math.PI); x.bezierCurveTo(12, 56, 16, 46, 34, 22); x.fill();
     x.font = '700 44px "Inter Tight",system-ui,sans-serif'; x.textBaseline = 'middle'; x.fillStyle = '#e8f7fb'; x.fillText(`${n2(s.make)} L`, 76, 50); x.font = '500 20px "Inter Tight",system-ui,sans-serif'; x.fillStyle = '#8fb6c2'; x.fillText(s.make ? 'from the air today' : 'resting', 76, 88); mk.t.needsUpdate = true; }   // [ph]
 
   function update(next) {
+    poke(900);
     const was = s; s = next; f = G.forecast(s); const g = G.gear(s);
-    setPanels(g.watts / 400); setShelf(g.pods / 4); hood.visible = hoodEdge.visible = g.hood; hydro.visible = g.hydro; hydroHit.position.y = g.hydro ? .45 : -9; hydroHit.updateMatrixWorld();
-    const box3 = G.hasBox(s); cooler.visible = box3; boxHit.position.y = box3 ? .18 : -9; boxHit.updateMatrixWorld();
+    setPanels(g.watts / 400); setShelf(g.pods / 4); hood.visible = g.hood; hydro.visible = g.hydro; hydroHit.position.y = g.hydro ? RH - .36 : -9; hydroHit.updateMatrixWorld();
+    const box3 = G.hasBox(s); cold.visible = box3; boxHits[0].position.y = box3 ? .16 : -9; boxHits[1].position.y = box3 ? BH + .12 : -9; for (const h of boxHits) h.updateMatrixWorld();
     if (!was || was.charge !== s.charge || G.gear(was).cell !== g.cell) drawBattery(); if (!was || was.make !== s.make) drawMaker();
     wantB = clamp(s.charge / g.cell); wantT = clamp(s.tank / g.tank); lightsTo = LIGHT[s.lights] ?? 0; askRing.visible = G.canGive(s); note.visible = !!G.ask(s);
     const m = new T.Matrix4(); let nr = 0, ns = 0;
@@ -331,35 +370,45 @@ export function mountBalcony3D(container, api) {
     skyU.top.value.copy(look.top); skyU.hor.value.copy(look.hor); skyU.cloud.value = L.cloud; skyU.night.value = night; skyU.sunA.value = day * (1 - L.cloud * .9) + dusk * .4;
     const elev = Math.max(-.15, up) * .95, dir = skyU.sunDir.value.set(Math.cos(a) * .85, elev, -.42).normalize(); skyU.sunC.value.set(L.sunC).lerp(C('#ffb070'), dusk);
     scene.fog.color.copy(look.fog); scene.fog.density = mix(L.dens, Math.max(L.dens, .0022), night);
-    sun.position.copy(sun.target.position).addScaledVector(dir, 14); sun.intensity = L.sun * day; sun.color.copy(skyU.sunC.value); sun.castShadow = sun.intensity > .05;
+    sun.position.copy(sun.target.position).addScaledVector(dir, 16); sun.intensity = L.sun * day; sun.color.copy(skyU.sunC.value); sun.castShadow = sun.intensity > .05;
     hemi.intensity = L.hemi * (.18 + .82 * clamp(up * 3 + .3)) * (1 - night * .82); hemi.color.copy(look.top).lerp(C('#ffffff'), .45); hemi.groundColor.set(wx === 'santa' ? '#9a7e60' : '#857a6c').multiplyScalar(1 - night * .7);
-    lamp.intensity = night * 2.4; lightPts.material.opacity = clamp(night * 1.15 + dusk * .25 + (L.cloud > .9 ? .12 : 0)) * (wx === 'marine' ? .55 : 1); renderer.toneMappingExposure = .92 + night * .35 + (L.cloud > .9 ? .08 : 0);
+    lamp.intensity = 1.3 + night * 1.8; winU.uNight.value = clamp(night + dusk * .35); M.floor.roughness = L.rain ? .5 : 1; M.floor.envMapIntensity = L.rain ? 1.6 : 1; lightPts.material.opacity = clamp(night * 1.15 + dusk * .25 + (L.cloud > .9 ? .12 : 0)) * (wx === 'marine' ? .55 : 1); renderer.toneMappingExposure = .92 + night * .35 + (L.cloud > .9 ? .08 : 0);
     M.land.color.set(wx === 'santa' ? '#e8cfae' : '#ffffff'); rain.material.uniforms.alpha.value = L.rain ? .38 : 0; rain.visible = !!L.rain; dust.material.uniforms.alpha.value = L.wind ? .22 : 0; dust.visible = !!L.wind;
     scene.environmentIntensity = .35 + .65 * clamp(up * 3) * (1 - night * .85);
     const key = wx; if (key !== envKey) { envKey = key; const keep = [skyU.night.value, skyU.sunA.value]; skyU.night.value = 0; skyU.sunA.value = .3; envRT?.dispose(); envRT = pmrem.fromScene(envScene, .04); scene.environment = envRT.texture; [skyU.night.value, skyU.sunA.value] = keep; }
   }
 
-  // ---- camera: just inside the door, a little drag to look around
-  const eye = new T.Vector3(-.12, 1.62, .98), aim = new T.Vector3(-.36, .7, -1.7), base = new T.Spherical().setFromVector3(aim.clone().sub(eye)); let yaw = 0, pitch = 0, w0 = 0, h0 = 0;
-  function frame() { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; if (w !== w0 || h !== h0) { w0 = w; h0 = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = clamp(2 * Math.atan(Math.tan(33 * Math.PI / 180) / camera.aspect) * 180 / Math.PI, 52, 78); camera.updateProjectionMatrix(); } }
+  // ---- camera: standing in the room by the door, a little drag to look around. On a narrow screen it stands closer to the
+  // shelf so each pot is a thumb wide (44 px or more); on a wide one it steps back to take in the door and the balcony.
+  // (World x is screen right; world z runs back into the room.)
+  const EYE = [new T.Vector3(-.66, 1.6, 2.45), new T.Vector3(-.3, 1.5, 2.6)], AIM = [new T.Vector3(-.5, .9, -.45), new T.Vector3(-.32, .62, -.5)], HFOV = [55, 66];
+  const eye = new T.Vector3(), aim = new T.Vector3(); let base = new T.Spherical(), yaw = 0, pitch = 0, w0 = 0, h0 = 0;
+  function frame() { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; if (w !== w0 || h !== h0) { w0 = w; h0 = h; renderer.setSize(w, h, false); const t = clamp((w - 400) / 200), hf = mix(HFOV[0], HFOV[1], t); eye.lerpVectors(EYE[0], EYE[1], t); aim.lerpVectors(AIM[0], AIM[1], t); base = new T.Spherical().setFromVector3(aim.clone().sub(eye)); rackKey = ''; poke(); camera.aspect = w / h; camera.fov = clamp(2 * Math.atan(Math.tan(hf / 2 * Math.PI / 180) / camera.aspect) * 180 / Math.PI, 48, 78); camera.updateProjectionMatrix(); } }
   function aimCam(t) { const sp = base.clone(); sp.theta += yaw + (calm.matches ? 0 : Math.sin(t * .00021) * .006); sp.phi -= pitch + (calm.matches ? 0 : Math.sin(t * .00017) * .004); camera.position.copy(eye); camera.lookAt(new T.Vector3().setFromSpherical(sp).add(eye)); }
 
   // ---- what's under the finger
-  const ray = new T.Raycaster(), ndc = new T.Vector2();
+  const ray = new T.Raycaster(), ndc = new T.Vector2(); let rackKey = '', hot = 0; const poke = (ms = 700) => { hot = Math.max(hot, performance.now() + ms); };
   function under(cx, cy) { const r = cv.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); const got = ray.intersectObjects(hits, false)[0];
-    if (got) return got.object.userData.kind ? got.object.userData : null; return ray.ray.direction.y > -.06 ? dayHit.userData : null; }
+    if (got) return got.object.userData.kind ? got.object.userData : null; return ray.ray.direction.y > .12 && !onLand(ray.ray) ? dayHit.userData : null; }
+  // The day only runs from open sky: above the hills, below the floor above (walls, ceilings and frames are null boxes).
+  const LP = new T.Vector3(); function onLand(r) { for (let d = 60; d < 1700; d += 40) { LP.copy(r.direction).multiplyScalar(d).add(r.origin); if (LP.y < groundY(-LP.x, -LP.z) + 4) return true; } return false; }
+  // Changes that are hard to see coming ask first: the day (everywhere), and on touch the lights and the water maker, whose
+  // label says what the next tap will do. A second tap within 4 s does it.
+  let armed = { key: '', t: 0 }; const isArmed = o => armed.key === o.kind + o.i && performance.now() - armed.t < 4000;
+  const NEXT_LIGHT = { off: 'dim', dim: 'full', full: 'off' };
   function say(o) {   // [ph] every line here is a placeholder for Astra
     const { kind, i } = o, g = G.gear(s);
     if (kind === 'pod') { const p = s.pods[i], c = p && CROPS[p.crop]; return !p ? 'Empty pot · tap to plant' : G.ripe(p) ? `${c.name} · ready, tap to pick` : G.needsBuzz(p) ? `${c.name} in flower · tap to buzz` : `${c.name} · ${many(G.left(p), 'day')} left${p.dry ? ', thirsty' : ''}`; }
-    if (kind === 'lights') return `Grow lights: ${LIGHTS[s.lights].name} · tap to switch`;
-    if (kind === 'maker') return `Water from air: ${n2(s.make)} L · ${s.make >= G.MAKER_MAX ? 'tap to rest it' : 'tap for more'}`;
+    const again = isArmed(o) ? 'tap again' : 'tap';
+    if (kind === 'lights') return `Grow lights: ${LIGHTS[s.lights].name} · ${again} for ${LIGHTS[NEXT_LIGHT[s.lights]].name}`;
+    if (kind === 'maker') return s.make >= G.MAKER_MAX ? `Water from air: ${n2(s.make)} L, the most · ${again} to turn it off` : `Water from air: ${n2(s.make)} L · ${again} for ${n2(s.make + G.STEP)} L`;
     if (kind === 'tank') return `Tank ${n2(s.tank)} of ${g.tank} L · tonight ${n2(f.tank)}`;
     if (kind === 'battery') return `Battery ${n2(s.charge)} of ${g.cell} kWh · tonight ${n2(f.charge)}`;
     if (kind === 'panels') return `${g.watts} W of panels · ${n2(f.sun)} kWh today`;
     if (kind === 'hydro') return `Hydropanel · ${n2(f.hydro)} L today`;
     if (kind === 'ask') { const a = G.ask(s); return a ? G.canGive(s) ? `${a.who} · hand it over` : `${a.who} is asking` : 'Nobody waiting'; }
     if (kind === 'box') return 'The box with no label';
-    if (kind === 'day') return api.busy() ? 'The day is running' : armed && performance.now() - armed < 4000 ? `Tap the sky again to let day ${s.day} run` : `Let day ${s.day} run`;
+    if (kind === 'day') return api.busy() ? 'The day is running' : isArmed(o) ? `Tap again to let day ${s.day} run` : `Day ${s.day} · tap the sky twice to let it run`;
     return '';
   }
   const centerOf = o => o.kind === 'day' ? null : (o.kind === 'pod' ? podHits : hits.filter(h => h.userData.kind === o.kind))[o.kind === 'pod' ? o.i : Math.min(o.i, hits.filter(h => h.userData.kind === o.kind).length - 1)];
@@ -373,21 +422,23 @@ export function mountBalcony3D(container, api) {
 
   // ---- pointer: tap acts, drag looks, mouse hovers
   let down = null; const pt = e => ({ x: e.clientX, y: e.clientY });
-  const onDown = e => { if (e.button > 0) return; down = { ...pt(e), id: e.pointerId, yaw, pitch, moved: false, type: e.pointerType }; };
-  const onMove = e => { if (down && down.id === e.pointerId) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) > 7) { down.moved = true; cv.setPointerCapture?.(e.pointerId); cv.classList.add('drag'); } if (down.moved) { yaw = clamp(down.yaw + dx * .0035, -.5, .5); if (down.type === 'mouse') pitch = clamp(down.pitch - dy * .0025, -.14, .16); } return; }
+  const onDown = e => { poke(); if (e.button > 0) return; down = { ...pt(e), id: e.pointerId, yaw, pitch, moved: false, type: e.pointerType }; };
+  const onMove = e => { poke(); if (down && down.id === e.pointerId) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) > 7) { down.moved = true; cv.setPointerCapture?.(e.pointerId); cv.classList.add('drag'); } if (down.moved) { yaw = clamp(down.yaw + dx * .0035, -.5, .5); if (down.type === 'mouse') pitch = clamp(down.pitch - dy * .0025, -.14, .16); } return; }
     if (e.pointerType === 'mouse') { const o = under(e.clientX, e.clientY); cv.style.cursor = o ? 'pointer' : ''; const r = cv.getBoundingClientRect(); if (o?.kind !== hover?.kind || o?.i !== hover?.i) { hover = o; showTag(o, false, o?.kind === 'day' ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); } } };
   // The action waits for the click that follows pointerup: a sheet opened on pointerup would catch that click on its backdrop and close.
   let dragged = false, lastType = 'mouse';
   const onUp = e => { if (!down || down.id !== e.pointerId) return; dragged = down.moved; lastType = down.type; down = null; cv.classList.remove('drag'); };
-  const onClick = e => { if (dragged) { dragged = false; return; } const type = e.pointerType || lastType, o = under(e.clientX, e.clientY), r = cv.getBoundingClientRect(); if (!o) { showTag(null); return; }
-    if (o.kind === 'day') { if (api.busy()) return; if (type !== 'mouse' && !(armed && performance.now() - armed < 4000)) { armed = performance.now(); showTag(o, true, { x: e.clientX - r.left, y: e.clientY - r.top }); return; } armed = 0; showTag(null); api.act('day'); return; }
-    if (type !== 'mouse') showTag(o, true); api.act(o.kind, o.i); };
+  const onClick = e => { poke(); if (dragged) { dragged = false; return; } const type = e.pointerType || lastType, o = under(e.clientX, e.clientY), r = cv.getBoundingClientRect(), at = { x: e.clientX - r.left, y: e.clientY - r.top }; if (!o) { armed.key = ''; showTag(null); return; }
+    if (o.kind === 'day' && api.busy()) return; const ask = o.kind === 'day' || type !== 'mouse' && (o.kind === 'lights' || o.kind === 'maker');
+    if (ask && !isArmed(o)) { armed = { key: o.kind + o.i, t: performance.now() }; showTag(o, true, o.kind === 'day' ? at : null); return; }
+    if (o.kind === 'day') { armed.key = ''; showTag(null); api.act('day'); return; }
+    armed = ask ? { key: o.kind + o.i, t: performance.now() } : { key: '', t: 0 }; api.act(o.kind, o.i); if (type !== 'mouse' || ask) showTag(o, true); };
   const onLeave = () => { if (!down) { hover = null; showTag(null); cv.style.cursor = ''; } };
   cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerup', onUp); cv.addEventListener('click', onClick); cv.addEventListener('pointercancel', () => { down = null; cv.classList.remove('drag'); }); cv.addEventListener('pointerleave', onLeave);
   cv.addEventListener('contextmenu', e => e.preventDefault());
 
   // ---- keyboard: the pod buttons sit over their pots, so Tab walks the shelf and Enter does what a tap does
-  const rack = api.rack; let rackKey = '';
+  const rack = api.rack;
   const onFocus = e => { const b = e.target.closest?.('[data-pod]'); focus = b ? +b.dataset.pod : -1; if (b) showTag({ kind: 'pod', i: focus }, false); }, onBlur = () => { focus = -1; if (!hover) showTag(null); };
   rack?.addEventListener('focusin', onFocus); rack?.addEventListener('focusout', onBlur);
   function placeRack() { if (!rack) return; const key = `${w0}x${h0}:${yaw.toFixed(3)}:${pitch.toFixed(3)}:${shelf.rows}`; if (key === rackKey) return; rackKey = key; for (const b of rack.querySelectorAll('[data-pod]')) { const h = podHits[+b.dataset.pod], p = toScreen(W2(h.position)); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; } }
@@ -397,12 +448,14 @@ export function mountBalcony3D(container, api) {
   const ro = new ResizeObserver(() => frame()); ro.observe(container);
   let last = performance.now(), clock = 0;
   function loop(now) {
-    raf = requestAnimationFrame(loop); if (!seen || document.hidden) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; frame(); if (!w0) return;
+    raf = requestAnimationFrame(loop); if (!seen || document.hidden) { last = now; return; }
+    // Full speed while something moves (rain, dust, a drag, a light or level easing, a hop, the day running); ~20 fps otherwise.
+    const moving = rain.visible || dust.visible || down || now < hot || Math.abs(lightsTo - lightsNow) > .003 || Math.abs(wantB - levelB) > .003 || Math.abs(wantT - levelT) > .003 || plants.some(p => p.hop > 0);
+    if (!moving && now - last < 48) return; const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; frame(); if (!w0) return;
     aimCam(now); const L = LOOK[wx], wind = L.wind ? 1 : 0, still = calm.matches;
     skyU.t.value = clock; rain.material.uniforms.t.value = clock; dust.material.uniforms.t.value = clock;
     lightsNow += (lightsTo - lightsNow) * Math.min(1, dt * 6); M.led.off.emissiveIntensity = lightsNow * 3.2; M.led.off.color.setScalar(.85 + lightsNow * .15); growLights.forEach((l, r) => { l.intensity = r < shelf.rows ? lightsNow * (.55 + night * .5) : 0; });
-    levelB += (wantB - levelB) * Math.min(1, dt * 4); levelT += (wantT - levelT) * Math.min(1, dt * 4); water.scale.y = Math.max(.002, levelT * .52); water.position.y = .03 + water.scale.y / 2; water.visible = levelT > .004;
-    fan.rotation.y += dt * (s?.make ? 3 + s.make * 3 : 0);
+    levelB += (wantB - levelB) * Math.min(1, dt * 4); levelT += (wantT - levelT) * Math.min(1, dt * 4); water.scale.y = Math.max(.002, levelT * .47); water.position.y = MT + .01 + water.scale.y / 2; water.visible = levelT > .004;
     const pulse = .55 + .45 * Math.sin(clock * 3.2); M.ring.opacity = .45 + .45 * pulse; askRing.material.opacity = .4 + .5 * pulse; M.sel.opacity = .7 + .25 * pulse;
     plants.forEach((pl, i) => { if (!pl.mesh) return; const amp = still ? 0 : wind ? .07 : .014, sp = wind ? 2.6 : .9; pl.mesh.rotation.z = Math.sin(clock * sp + i * 1.3) * amp + (wind ? .05 : 0); pl.mesh.rotation.x = Math.cos(clock * sp * .8 + i) * amp * .6;
       let k = pl.base; if (pl.hop > 0) { pl.hop = Math.max(0, pl.hop - dt / .6); k *= 1 + Math.sin((1 - pl.hop) * Math.PI) * .18; } if (i === sing || i === focus) k *= 1.06; pl.mesh.scale.setScalar(k); });
@@ -414,15 +467,17 @@ export function mountBalcony3D(container, api) {
   frame(); aimCam(0); raf = requestAnimationFrame(loop);
   return {
     update, canvas: cv,
-    time(a = null, n = 0) { sunA = a; night = n; weather(); },
+    time(a = null, n = 0) { sunA = a; night = n; weather(); poke(400); },
     sing(i) { sing = i ?? -1; }, hop(i) { if (plants[i]) plants[i].hop = 1; },
     // where an object is, in px inside the scene (or in the window with page=true): for the "+1" pop and for tests
     where(kind, i = 0, page = false) { frame(); aimCam(performance.now()); camera.updateMatrixWorld(); const r = cv.getBoundingClientRect(), off = page ? { x: r.left, y: r.top } : { x: 0, y: 0 };
-      if (kind === 'day') return { x: off.x + w0 * .5, y: off.y + h0 * .06 }; const h = centerOf({ kind, i }); if (!h || h.position.y < -5) return null; const p = toScreen(W2(h.position)); return { x: off.x + p.x, y: off.y + p.y }; },
+      if (kind === 'day') { const sky = []; for (let y = h0 * .03; y < h0 * .7; y += 6) for (let x = w0 * .05; x < w0 * .95; x += 10) if (under(r.left + x, r.top + y)?.kind === 'day' && under(r.left + x, r.top + y - 5)?.kind === 'day' && under(r.left + x, r.top + y + 5)?.kind === 'day' && under(r.left + x - 8, r.top + y)?.kind === 'day' && under(r.left + x + 8, r.top + y)?.kind === 'day') sky.push([x, y]); if (!sky.length) return null; const [x, y] = sky[sky.length >> 1]; return { x: off.x + x, y: off.y + y }; } const h = centerOf({ kind, i }); if (!h || h.position.y < -5) return null; const p = toScreen(W2(h.position)); return { x: off.x + p.x, y: off.y + p.y }; },
+    kindAt: (x, y) => under(x, y)?.kind ?? null,
+    frames: () => renderer.info.render.frame,   // what a tap at this window point would reach (for tests)
     stats: () => (renderer.render(scene, camera), { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
     render() { frame(); aimCam(performance.now()); renderer.render(scene, camera); },
     dispose() { gone = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); rack?.removeEventListener('focusin', onFocus); rack?.removeEventListener('focusout', onBlur); if (rack) for (const b of rack.querySelectorAll('[data-pod]')) b.style.transform = '';
-      scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose?.(); } }); for (const t of [...cache.values(), ...disposers, glowTex]) t.dispose(); envRT?.dispose(); pmrem.dispose();
+      scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose?.(); } }); for (const t of [...[...cache.values()].map(e => e.t), ...disposers, glowTex]) t.dispose(); envRT?.dispose(); pmrem.dispose();
       renderer.dispose(); renderer.forceContextLoss(); cv.remove(); tag.remove(); credit.remove(); },
   };
 }

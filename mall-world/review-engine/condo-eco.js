@@ -56,9 +56,9 @@ export function mountCondoEco({ world, scene, morning, storage, pause, enter }) 
   async function open() {
     if (wait || box2?.open) return; wait = true; pause(); document.getElementById('intro').hidden = true;
     try {
-      if (!game) { const here = p => new URL(p, import.meta.url).href; for (const p of ['../fonts/shrines.css?v=1', '../balcony.css?v=3']) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: here(p) }));
+      if (!game) { const here = p => new URL(p, import.meta.url).href; for (const p of ['../fonts/shrines.css?v=1', '../balcony.css?v=4']) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: here(p) }));
         box2 = Object.assign(document.createElement('dialog'), { id: 'balcony-box' }); box2.setAttribute('aria-label', 'The Balcony'); const st = document.createElement('style'); st.textContent = '#balcony-box{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;background:#effaf2}'; const div = document.createElement('div'); box2.append(div); document.head.append(st); document.body.append(box2);
-        const { mountBalcony } = await import('../balcony.js?v=3'); game = mountBalcony(div, { storage, exitLabel: 'Back to the condo', onExit: () => box2.close(), onChange: next => { s = next; refresh(); } }); box2.addEventListener('close', () => { game.stop(); enter(); }); }
+        const { mountBalcony } = await import('../balcony.js?v=4'); game = mountBalcony(div, { storage, exitLabel: 'Back to the condo', onExit: () => box2.close(), onChange: next => { s = next; refresh(); } }); box2.addEventListener('close', () => { game.stop(); enter(); }); }
       game.refresh(); box2.showModal();
     } catch (e) { console.warn('The Balcony did not open', e); enter(); morning.say('The garden won’t open right now. Try again in a moment.', 5); } finally { wait = false; }
   }

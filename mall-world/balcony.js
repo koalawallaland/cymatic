@@ -140,7 +140,7 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   const podTap = i => { const p = s.pods[i]; !p ? seeds(i) : G.ripe(p) ? pick(i) : G.needsBuzz(p) ? flower(i) : about(i); };
   const setLight = k => { said = ''; tone(k === 'full' ? 523 : k === 'dim' ? 440 : 330, 0, .2, .04); keep(G.setLights(s, k)); };
   const setMake = v => { said = ''; tone(v > s.make ? 587 : 494, 0, .18, .04, 'sine'); keep(G.setMake(s, v)); };
-  const flash = q => { const el = $(q); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
+  const flash = q => { const el = $(q); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };   // no scrolling: the scene's label already says the numbers
   const askTap = () => G.canGive(s) ? handOver() : flash('.ask');
   const ACT = { pod: podTap, lights: () => setLight({ off: 'dim', dim: 'full', full: 'off' }[s.lights]), maker: () => setMake(s.make >= G.MAKER_MAX ? 0 : s.make + G.STEP), day: runDay, ask: askTap, box: bench, battery: () => flash('.power'), panels: () => flash('.power'), tank: () => flash('.water'), hydro: () => flash('.water') };
   root.addEventListener('click', e => {
@@ -154,11 +154,17 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
     else if ('mute' in d) { keep({ ...s, mute: !s.mute }); if (s.mute && timer) listen(false); } else if ('listen' in d) listen(!timer);
     else if ('reset' in d) { if (d.sure) { sheet.close(); listen(false); said = ''; keep({ ...G.start(), mute: s.mute }); } else { d.sure = 1; b.textContent = 'Really? This clears the garden.'; } }
   });
-  // ---- the 3D garden. It mounts when the scene is on screen, and stop() (the condo closing its dialog) frees the GPU until it's seen again.
+  // ---- the 3D garden. The 2D view stays up until the 3D one has actually mounted; if that takes more than 4 s (a slow or
+  // stalled CDN) this visit stays 2D. It mounts when the scene is on screen, and stop() (the condo closing its dialog) frees
+  // the GPU until it's seen again.
   const scene = $('.scene'), gl = !flat && (() => { try { const c = document.createElement('canvas'), x = c.getContext('webgl2') || c.getContext('webgl'); x?.getExtension('WEBGL_lose_context')?.loseContext(); return !!x; } catch { return false; } })();
-  const flat2d = why => { if (why) console.warn('The Balcony: 2D view.', why); v3?.dispose?.(); v3 = null; scene.classList.remove('v3'); scene.dataset.view = '2d'; };
-  let mounting = null; const mount3d = () => { if (v3 || mounting || !gl) return; mounting = import('./balcony3d.js?v=1').then(m => { mounting = null; if (asleep || !root.isConnected) return; v3 = m.mountBalcony3D(scene, { rack, busy: () => busy, act: (k, i) => { if (busy && k !== 'battery' && k !== 'tank') return; ACT[k]?.(i); } }); v3.update(s); scene.dataset.view = '3d'; }).catch(e => { mounting = null; flat2d(e); }); };
-  if (gl) { scene.classList.add('v3'); new IntersectionObserver(([e]) => { if (e.isIntersecting) { asleep = false; mount3d(); } }).observe(scene); } else flat2d();
+  let mounting = null, late = false;
+  const flat2d = why => { if (why) console.warn('The Balcony: 2D view.', why); v3?.dispose?.(); v3 = null; scene.querySelectorAll('canvas.b3,.tag,.credit').forEach(e => e.remove()); scene.classList.remove('v3'); root.classList.remove('b3on'); scene.dataset.view = '2d'; };
+  const mount3d = () => { if (v3 || mounting || !gl || late) return; const clock = setTimeout(() => { if (!v3) { late = true; flat2d('3D took too long to load'); } }, 4000);
+    mounting = import('./balcony3d.js?v=2').then(m => { mounting = null; clearTimeout(clock); if (late || asleep || !root.isConnected) return;
+      v3 = m.mountBalcony3D(scene, { rack, busy: () => busy, act: (k, i) => { if (busy && k !== 'battery' && k !== 'tank') return; ACT[k]?.(i); } }); scene.classList.add('v3'); root.classList.add('b3on'); v3.update(s); scene.dataset.view = '3d'; })
+      .catch(e => { mounting = null; clearTimeout(clock); flat2d(e); }); };
+  if (gl) new IntersectionObserver(([e]) => { if (e.isIntersecting) { asleep = false; mount3d(); } }).observe(scene); else flat2d();
   paint(); if (s.day === 1 && !s.pods.some(Boolean) && !s.done) said = '';
   return { get state() { return s; }, get view() { return v3; }, refresh() { s = G.load(storage); paint(); }, stop() { listen(false); asleep = true; if (v3) { v3.dispose(); v3 = null; } }, runDay };
 }

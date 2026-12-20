@@ -1,4 +1,4 @@
-import {mountCondoEco} from './condo-eco.js?v=4';
+import {mountCondoEco} from './condo-eco.js?v=5';
 import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
