@@ -3,9 +3,9 @@
 import * as T from 'three';
 import {EYE} from '@mall/world';
 import {SANCTUARY_STATIONS,refugeAvailable} from '../../zeptoverse/sanctuary.js?v=room2';
-import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=z2471';
+import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=z2472';
 
-import {buildRefugeRoom} from '../../zeptoverse/room.js?v=z2471';
+import {buildRefugeRoom} from '../../zeptoverse/room.js?v=z2472';
 import {createKoalaRig} from '@mall/dream-models';
 
 const CX=1720, THRESHOLD=[864.05,1.85], DISCOVERY='mw-refuge-discovered-v1';

@@ -163,7 +163,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
   sign(title,subtitle,0,3.02,.08,0,2.7,g);return {g,diamond};
  }
  const backDoor=doorway(0,7.95,Math.PI,'RETURN','same place · same path',mint);
- const future=doorway(-4.5,-7.95,0,'SEALED','330 · unresolved',rose);
+ const future=doorway(-4.5,-7.95,0,'SEALED','330 · SELENE',rose);
  light('#f6dbfe',0,4.6,-5,78,13);light('#b8ffed',-5,3,0,62,11);light('#fbd7e9',5,3,2,68,11);light('#f5e8f4',0,4,5,55,12);light('#ffd6ba',0,2.8,-7.1,35,7);for(const side of [-1,1])for(const z of [-5,1,6.5]){const x=side*7.35;box(x,2.3,z,.23,.85,.24,gold);sphere(x,2.63,z,.16,.31,.16,cream);light('#ffdccc',x,2.65,z,12,4.2);}
  const starGeo=new T.BufferGeometry(),stars=[];for(let i=0;i<130;i++){const a=i*2.399963;const r=6.5*Math.sqrt((i+.5)/130);stars.push(Math.cos(a)*r,5.23,Math.sin(a)*r);}
  starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));const star=new T.Points(starGeo,new T.PointsMaterial({color:'#f5ddfc',size:.043,transparent:true,opacity:.8}));group.add(star);

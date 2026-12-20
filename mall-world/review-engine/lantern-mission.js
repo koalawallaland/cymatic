@@ -49,7 +49,7 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
   host.innerHTML=`<style>
   .lane-stage{--mint:#b9eacd;--lilac:#d2bae4;--dim:#c7b7d2;--gold:#ffe1a1;color:#f9eef6;font:14px/1.45 system-ui,sans-serif}
   .lane-stage *{box-sizing:border-box}.lane-stage [hidden]{display:none!important}
-  .lane-stage canvas{width:100%;height:auto;display:block;background:#251e3c;border:1px solid #9a7dac;border-radius:14px}
+  .lane-stage canvas{position:static;inset:auto;width:100%;height:auto;display:block;background:#251e3c;border:1px solid #9a7dac;border-radius:14px}
   .lane-stage h2{margin:.12em 0 .29em;font:500 clamp(33px,6vw,54px)/1 Georgia,serif;letter-spacing:-.035em}
   .lane-stage h3{margin:0 0 7px;font-size:16px}.lane-stage p{margin:0 0 9px}
   .lane-stage .lane-code{letter-spacing:.14em;text-transform:uppercase;color:var(--mint);font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.14em}

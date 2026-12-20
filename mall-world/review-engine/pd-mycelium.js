@@ -13,6 +13,15 @@ const LORE = {
   11: ['the roots in this room are the oldest. they know what the glass is hiding.'],
 };
 const BASE = new THREE.Color('#7cf0c0'), DANGER = new THREE.Color('#ff4f7a');
+// Each node holds one note. FIFTHS is its place on the circle of fifths, counted from C. Every root line joins two
+// notes a fifth apart, and a note's colour is its place on that circle, so clusters that harmonise sit together and
+// look alike. The range stops short of the reds, which stay reserved for danger.
+const FIFTHS = [0, 1, 2, 1, 0, -1, -2, 3, 4, 3, 0, -1, 1];
+const NAMES = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F'];
+export const NODE_NOTES = FIFTHS.map(k => {
+  const i = ((k % 12) + 12) % 12;
+  return { name: NAMES[i], hz: 261.63 * 2 ** (((i * 7) % 12) / 12), color: new THREE.Color().setHSL((((190 - 30 * k) % 360 + 360) % 360) / 360, 0.85, 0.66) };
+});
 
 function hash(n) { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
 
@@ -20,7 +29,7 @@ export function mountMycelium({ scene, player, speak, drones, mission }) {
   const group = new THREE.Group(); scene.add(group);
   const nodeMeshes = NODES.map(([x, z], i) => {
     const node = new THREE.Group(); node.position.set(x, 0, z);
-    const capMat = new THREE.MeshBasicMaterial({ color: BASE.clone() });
+    const note = NODE_NOTES[i], capMat = new THREE.MeshBasicMaterial({ color: note.color.clone() });
     for (let k = 0; k < 4; k++) {
       const h = 0.18 + hash(i * 7 + k) * 0.25, a = k * 1.7 + i, r = 0.22 + hash(i + k) * 0.2;
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, h, 5), new THREE.MeshBasicMaterial({ color: '#e9e2f2' }));
@@ -29,7 +38,7 @@ export function mountMycelium({ scene, player, speak, drones, mission }) {
       node.add(stem, cap);
     }
     group.add(node);
-    return { node, capMat, x, z, seen: false };
+    return { node, capMat, note, x, z, seen: false };
   });
 
   const lineMat = new THREE.MeshBasicMaterial({ color: BASE.clone(), transparent: true, opacity: 0.85 });
@@ -71,7 +80,7 @@ export function mountMycelium({ scene, player, speak, drones, mission }) {
         let danger = e.visible ? Math.max(0, 1 - Math.hypot(e.x - n.x, e.z - n.z) / 14) : 0;
         if (warn > 0 && n.z < -24) danger = Math.max(danger, 0.9);
         if (flare > 0) danger = 1;
-        color.copy(BASE).lerp(DANGER, danger);
+        color.copy(n.note.color).lerp(DANGER, danger);
         n.capMat.color.copy(color);
         n.danger = danger;
         n.node.scale.setScalar(1 + Math.sin(t * (2 + danger * 6) + n.x) * 0.06);
@@ -82,7 +91,7 @@ export function mountMycelium({ scene, player, speak, drones, mission }) {
         const danger = Math.max(nodeMeshes[ed.a].danger || 0, nodeMeshes[ed.b].danger || 0);
         ed.t += ed.dir * dt * (0.12 + danger * 0.5); if (ed.t > 1) ed.t -= 1; if (ed.t < 0) ed.t += 1;
         ed.pulse.position.copy(ed.curve.getPoint(ed.t)).setY(0.1);
-        ed.pulse.material.color.copy(BASE).lerp(DANGER, danger).lerp(color.set('#ffffff'), 0.4);
+        ed.pulse.material.color.copy(nodeMeshes[ed.a].note.color).lerp(nodeMeshes[ed.b].note.color, ed.t).lerp(DANGER, danger).lerp(color.set('#ffffff'), 0.4);
       }
       if (!active) return;
       // health: standing close to a node steadies you

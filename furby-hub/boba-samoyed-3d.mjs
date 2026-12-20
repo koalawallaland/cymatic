@@ -175,7 +175,7 @@ function attachMeshy(model){
  const U={bLegs:{value:new THREE.Vector4()},bLift:{value:new THREE.Vector4()},bHead:{value:new THREE.Vector3()},bTail:{value:new THREE.Vector2()}};
  const NECK=v(0,.28,.44),TAIL=v(.05,.25,-.55),MOUTH=v(0,.2,.93),e=new THREE.Euler(),q=v(0,0,0);
  let ready=false;
- import('./gltf-loader.mjs').then(({GLTFLoader})=>new GLTFLoader().loadAsync('boba.glb?v=meshy1')).then(g=>{
+ const settled=import('./gltf-loader.mjs').then(({GLTFLoader})=>new GLTFLoader().loadAsync('boba.glb?v=meshy1')).then(g=>{
   g.scene.traverse(o=>{
    if(!o.isMesh)return;const m=o.material;
    m.metalness=0;m.metalnessMap=null;m.roughness=1;m.roughnessMap=null;m.emissive=new THREE.Color('#fff6ee');m.emissiveIntensity=.07;if(m.normalScale)m.normalScale.setScalar(.6);
@@ -203,6 +203,7 @@ vec3 bRotZ(vec3 p,vec3 c,float a){p-=c;float s=sin(a),k=cos(a);return c+vec3(k*p
   holder.add(g.scene);for(const c of model.root.children)if(c!==holder)c.visible=false;ready=true;
  }).catch(err=>console.warn('Meshy Boba did not load; keeping the built Boba.',err));
  return {
+  settled,
   get ready(){return ready;},
   update(carrying){
    if(!ready)return;
@@ -295,10 +296,13 @@ export function buildBoba3D(host,{rotateGesture=true}={}){
  }
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();visible=false;if(raf)cancelAnimationFrame(raf);raf=0;});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{visible=true;size();run();});
+ // Nothing shows until the right Boba is in: the poster covers the wait, so visitors never see the built dog turn into KT's.
+ renderer.domElement.style.visibility='hidden';
+ const ready=Promise.resolve(real?.settled).then(()=>{if(disposed)return;draw(performance.now());renderer.domElement.style.visibility='';});
  host.append(renderer.domElement);const resize=new ResizeObserver(size);resize.observe(host);
  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible&&raf){cancelAnimationFrame(raf);raf=0;}else run();});io.observe(host);
  motion.addEventListener?.('change',()=>{if(raf)cancelAnimationFrame(raf);raf=0;run();});size();run();
- return {kind:'3d',software:!!renderer.isSoftware,stroke(x,y){touchX=clamp(2*x-1,-1,1);touchY=clamp(2*y-1,-1,1);lastTouch=performance.now();run();},play(next){action=next;start=performance.now();draw(start);run();},heading(r){heading=headingNow+Math.atan2(Math.sin(r-headingNow),Math.cos(r-headingNow));if(motion.matches)headingNow=heading;run();},turn,reset(){yaw=.18;pitch=.14;draw(performance.now());},dispose(){disposed=true;resize.disconnect();io.disconnect();if(raf)cancelAnimationFrame(raf);renderer.dispose();renderer.domElement.remove();}};
+ return {kind:'3d',ready,software:!!renderer.isSoftware,stroke(x,y){touchX=clamp(2*x-1,-1,1);touchY=clamp(2*y-1,-1,1);lastTouch=performance.now();run();},play(next){action=next;start=performance.now();draw(start);run();},heading(r){heading=headingNow+Math.atan2(Math.sin(r-headingNow),Math.cos(r-headingNow));if(motion.matches)headingNow=heading;run();},turn,reset(){yaw=.18;pitch=.14;draw(performance.now());},dispose(){disposed=true;resize.disconnect();io.disconnect();if(raf)cancelAnimationFrame(raf);renderer.dispose();renderer.domElement.remove();}};
 }
 // Exportable group tree used by offline asset checks; the actual daycare builds the same model.
 export function makeBobaModel(software=false){const scene=new THREE.Scene();lowDetail=software;const model=dogModel(scene);lowDetail=false;scene.updateMatrixWorld(true);return model.root;}

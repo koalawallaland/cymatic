@@ -71,7 +71,7 @@ export function mountGacha({ scene, world, pulls = 0, spent = 0 }) {
     g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(200, 52); g.lineTo(182, 130); g.moveTo(200, 52); g.lineTo(218, 130); g.moveTo(188, 104); g.lineTo(212, 104); g.stroke();
     g.fillStyle = '#e0245e'; g.font = '700 30px system-ui,sans-serif'; g.fillText('電波', 14, 44); g.fillStyle = '#3b2a6b'; g.font = '800 26px system-ui,sans-serif'; g.fillText('CAPSULE', 14, 78);
     g.fillStyle = '#1b2be0'; g.fillRect(12, 96, 132, 26); g.fillStyle = '#fff'; g.font = '700 16px ui-monospace,monospace'; g.fillText('NO BLANKS!', 20, 115);
-    g.fillStyle = '#e0245e'; g.beginPath(); g.arc(40, 140, 15, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 15px system-ui'; g.fillText('$1', 31, 146);
+    g.fillStyle = '#e0245e'; g.beginPath(); g.arc(40, 140, 15, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 15px system-ui'; g.fillText('1', 25, 146); g.beginPath(); g.ellipse(47, 136, 4.5, 4, 0, 0, 7); g.rect(43, 137, 3, 9); g.rect(48, 137, 3, 9); g.fill();   // one tooth a turn
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
   const posterOff = new T.MeshStandardMaterial({ map: poster(false), roughness: .7 });
@@ -161,8 +161,8 @@ export function mountGacha({ scene, world, pulls = 0, spent = 0 }) {
     return [...GACHA_COPY.junk[bag.pop()], 'common'];
   }
   // wantPart: this machine still holds a part you need. Parts are never on the first try, half the time on the second, always by the third.
-  function pull(m, quiet, wantPart = true, forced = null) {
-    if (busy) return null; m.n++; pulls++; spent++; m.turn = 1;
+  function pull(m, quiet, wantPart = true, forced = null, cost = 0) {
+    if (busy) return null; m.n++; pulls++; spent += cost; m.turn = 1;
     const win = wantPart && (m.n >= 3 || (m.n === 2 && Math.random() < .5));
     let icon, name, line, tier, res = false;
     if (win) { [icon, name, line] = [m.name, ...GACHA_COPY.part[m.name]]; tier = 'part'; m.n = 0; }
@@ -174,7 +174,7 @@ export function mountGacha({ scene, world, pulls = 0, spent = 0 }) {
     el.style.setProperty('--c1', c1); el.style.setProperty('--c2', c2); el.style.setProperty('--t', colour); el.hidden = false;
     q('.card svg').innerHTML = ICON[icon]; q('.name').textContent = name; q('.line').textContent = line; q('.again').textContent = win ? '' : GACHA_COPY.again;
     q('.card .rar').textContent = label; q('.card .res').textContent = GACHA_COPY.resonant; q('.card .res').hidden = !res;
-    q('.count').innerHTML = `PULLS ${pulls}<br><s>−$${spent}</s>`;
+    q('.count').innerHTML = `PULLS ${pulls}${spent ? `<br><s>−${spent} ${spent === 1 ? 'tooth' : 'teeth'}</s>` : ''}`;
     if (quiet) { el.className = 'still'; timers.push(setTimeout(() => { el.hidden = true; el.className = ''; }, win ? 4200 : 3000)); busy = false; return { win, name, line, tier, resonant: res, openMs: 0, lockMs: 0 }; }
     // The wheel: sixteen charms on a ring, the result at a random slot, spun so that slot stops under the tick.
     const ring = q('.ring'), slots = 16, at = Math.floor(Math.random() * slots), filler = ALL.filter(c => c[0] !== icon);

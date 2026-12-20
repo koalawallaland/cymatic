@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta property="og:site_name" content="koalawallaland"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="../../../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="製作筆記第 01 號：KT 的 3D 樹脂工作台是用什麼做的、怎麼運作，以及如何不靠 AI、不花錢，從零開始自己做一個。附一個可以直接複製的小範例。">
+<meta property="og:title" content="樹脂工作台是怎麼運作的 · Cymatic 日誌">
+<meta property="og:description" content="它用什麼做的、哪些是真的哪些是畫的，以及如何只用一個 HTML 檔案自己動手做。">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/zh/">
+<meta property="og:locale" content="zh_TW">
+<title>樹脂工作台是怎麼運作的 · Cymatic 日誌</title>
+<link rel="canonical" href="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/zh/">
+<link rel="alternate" hreflang="en" href="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/"><link rel="alternate" hreflang="zh-Hant" href="https://koalawallaland.github.io/cymatic/blog/how-the-resin-bench-works/zh/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<script>try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='zh')localStorage.setItem('kwl-lang',q);if(q==='en')location.replace('../');}catch(_){}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#f3eaf6;--muted:#c1b4ca;--accent:#ffc3e5;--lav:#cbbeff;--line:#5a4864;--paper:#211828;--lime:#ddedbd}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:1.075rem/1.8 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:radial-gradient(ellipse at 80% 0,#36233c 0,transparent 48rem),#14101a}header,main,footer{max-width:48rem;margin:auto;padding:0 1.25rem}nav{display:flex;gap:1rem;flex-wrap:wrap;padding:1.15rem 0;border-bottom:1px solid var(--line)}a{color:var(--accent);text-underline-offset:.19em}a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--lime);outline-offset:4px}article{padding:2rem 0 3rem}.meta,.tag,figcaption{color:var(--muted);font: .8rem/1.6 ui-monospace,"PingFang TC","Noto Sans TC","Microsoft JhengHei",monospace;letter-spacing:.045em}.meta{color:var(--lav)}h1,h2{font-family:Georgia,"Songti TC","Noto Serif TC","PMingLiU",serif;font-weight:500;line-height:1.25;text-wrap:balance}h1{font-size:clamp(2.2rem,8vw,4rem);margin:.25em 0 .3em}h2{font-size:clamp(1.35rem,5vw,1.9rem);margin:1.6em 0 .4em}.lede{font-size:clamp(1.1rem,3.5vw,1.35rem);line-height:1.65;max-width:33em;color:var(--muted);margin-top:0}figure{margin:2rem 0;border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--paper)}figure svg{display:block;width:100%;height:auto}figcaption{padding:.6rem 1rem;border-top:1px solid var(--line)}.split{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));padding:0;list-style:none}.split li,.note{border:1px solid var(--line);background:var(--paper);padding:1rem;border-radius:.8rem}.split b,.note b{color:var(--lime)}.note{margin:1.4rem 0}.note p:last-child{margin-bottom:0}li{margin-bottom:.45rem}footer{border-top:1px solid var(--line);padding-top:1rem;padding-bottom:1.5rem;font-size:.9rem;color:var(--muted)}
+#stage{display:block;width:100%;aspect-ratio:16/10;touch-action:manipulation;cursor:pointer}
+code{font:.9em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--lime)}
+pre{margin:0;padding:1rem;overflow-x:auto;font:.8rem/1.55 ui-monospace,SFMono-Regular,Menlo,"PingFang TC","Noto Sans TC",monospace;color:var(--ink);tab-size:2}
+pre code{font:inherit;color:inherit}
+details{border:1px solid var(--line);border-radius:1rem;background:var(--paper);margin:1.4rem 0;overflow:hidden}
+summary{padding:.8rem 1rem;cursor:pointer;color:var(--lime);font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line)}
+ol.path{padding-left:1.5rem}ol.path li{margin-bottom:.8rem}ol.path b{color:var(--lime)}
+.repos{padding:0;list-style:none}.repos li{border-top:1px solid var(--line);padding:.8rem 0;margin:0}.repos li:last-child{border-bottom:1px solid var(--line)}.repos a{font-weight:600}
+</style>
+</head>
+<body>
+<header><nav aria-label="網站導覽"><a href="../../../home.html" lang="en">koalawallaland</a><a href="../../">日誌</a><a href="../../../works/">實驗</a><a href="../?lang=en" lang="en" hreflang="en">English</a></nav></header>
+<main><article>
+<p class="meta">製作筆記 第 01 號 / 它是怎麼做出來的 / <time datetime="2026-12-09">2026 年 12 月 9 日</time></p>
+<h1>樹脂工作台是怎麼運作的。</h1>
+<p class="lede">有人問，這個 <a href="../../../lab/bench/">3D 樹脂工作台</a>是用什麼軟體做的。答案是：沒有用軟體，它就是一個網頁。這篇說明這是什麼意思，以及你要怎麼不花錢、自己動手做一個。</p>
+
+<p>「製作筆記」是這本日誌的新單元，用白話說明這個網站上的東西是怎麼做出來的，讓你也能做出自己的作品。第一篇，我們把工作台拆開來看。</p>
+
+<h2>01 / 它是用什麼做的</h2>
+<ul class="split">
+<li><b>3D 引擎：</b><a href="https://threejs.org/">Three.js</a>，一套免費的 JavaScript 函式庫，能在瀏覽器裡畫出 3D。工作台用的是 0.165 版。</li>
+<li><b>檔案：</b>一個大約 800 行的 HTML 網頁，加上幾個共用的小檔案，負責鍵帽的形狀和社群托盤。沒有遊戲引擎，沒有 App，不用下載。</li>
+<li><b>放在哪裡：</b>GitHub Pages，免費。這個網頁就是公開儲存庫裡的一個檔案。</li>
+<li><b>誰打的字：</b>KT 負責指揮，並且對照她實際的灌模設備一一檢查。程式碼是 AI（Claude）和她一起打出來的。不過裡面沒有任何一行非得靠 AI 才寫得出來，它就是一般的 JavaScript，這篇筆記教的是自己動手的做法。</li>
+</ul>
+<p>所以不是 Blender，不是 Unity，也不是 Roblox。只要你的瀏覽器能開網站，就能跑這個工作台。</p>
+
+<h2>02 / 哪些是真的，哪些是畫的</h2>
+<p>常有人問，裡面是不是用了照片。幾乎沒有。整個網頁只載入三個圖片或影片檔：</p>
+<ul>
+<li><b>電視上播的影片。</b>唯一的真實畫面，來自 KT 的工作室。</li>
+<li><b>架子上的六角恐龍和包子。</b>兩張取自 Mall World 的插畫，不是照片。</li>
+</ul>
+<p>其他的一切，都是每次打開網頁時，用形狀和數學重新算出來的。KT 的照片是<em>參考資料</em>：橘色蓋子的方形真空脫泡桶、粉紅蓋子的壓力桶、抽真空時在杯子裡隆起的那團白色泡沫。照片告訴程式該畫什麼，但沒有任何一張被直接貼進去。</p>
+
+<h2>03 / 一塊一塊拆開來看</h2>
+<ol class="path">
+<li><b>場景、攝影機、渲染器。</b>每個 Three.js 網頁都從這三樣開始。場景是整個世界；攝影機是你的眼睛（在這裡，你坐在 KT 的椅子上）；渲染器把這兩者變成螢幕上的像素。</li>
+<li><b>用簡單形狀搭出來的房間。</b>工作台是一塊扁平的方塊。壓力桶是一個加了蓋子的圓柱。模具是一個挖了凹洞的圓角方塊。每個東西都用三個數字決定位置：左右、上下、遠近。</li>
+<li><b>材質和燈光。</b>形狀要配上材質才有樣子：顏色、有多亮、有多透明。樹脂看起來有光澤，是因為它的材質平滑、表面有一層透明亮面，而且房間裡有燈可以反射。再加上一層柔和的光暈效果，霓虹燈才會發亮。</li>
+<li><b>迴圈。</b>有一個函式每秒大約執行 60 次。每一次，它把東西移動一點點，然後重畫。你看到的所有動作，從流下的樹脂到杯子裡升起的泡沫，都是這個迴圈做的。</li>
+<li><b>點擊。</b>你點螢幕的時候，網頁會從攝影機穿過你的手指射出一條看不見的光線，看它最先碰到什麼。所以它知道你點的是電視，而不是牆壁。</li>
+<li><b>步驟。</b>有一個變數記住你現在做到哪裡。每個步驟決定攝影機看哪裡、出現哪些按鈕、什麼東西在動。寫程式的人把這叫做「狀態機」，其實沒有聽起來那麼可怕。</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 720 150" role="img" aria-labelledby="steps-title steps-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="steps-title">在工作台上灌一顆鍵帽的六個步驟</title>
+<desc id="steps-desc">六個圓角方塊用箭頭依序連起來：調和、上色、脫泡、倒模、加壓、脫模。</desc>
+<rect width="720" height="150" fill="#211828"/>
+<g fill="none" stroke="#cbbeff" stroke-width="2"><path d="M112 60h12M228 60h12M344 60h12M460 60h12M576 60h12"/></g>
+<g fill="#2c2035" stroke="#5a4864" stroke-width="1.5">
+<rect x="20" y="34" width="92" height="52" rx="12"/><rect x="136" y="34" width="92" height="52" rx="12"/><rect x="252" y="34" width="92" height="52" rx="12"/><rect x="368" y="34" width="92" height="52" rx="12"/><rect x="484" y="34" width="92" height="52" rx="12"/><rect x="600" y="34" width="100" height="52" rx="12"/></g>
+<g fill="#f3eaf6" font-family="system-ui,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="20" text-anchor="middle">
+<text x="66" y="67">調和</text><text x="182" y="67">上色</text><text x="298" y="67">脫泡</text><text x="414" y="67">倒模</text><text x="530" y="67">加壓</text><text x="650" y="67">脫模</text></g>
+<g fill="#c1b4ca" font-family="ui-monospace,'PingFang TC','Noto Sans TC',monospace" font-size="12" text-anchor="middle">
+<text x="66" y="112">A 劑 + B 劑</text><text x="182" y="112">三種雲母粉</text><text x="298" y="112">抽真空</text><text x="414" y="112">按住不放</text><text x="530" y="112">50 psi</text><text x="650" y="112">取出</text></g>
+</svg>
+<figcaption>工作台的狀態機，照著 KT 真正的流程走：真空脫泡桶、壓力桶、加熱墊，不用 UV。</figcaption>
+</figure>
+
+<h2>04 / 老實說：樹脂其實是一幅畫</h2>
+<p>真實的液體是最難模擬的東西之一，工作台乾脆不模擬。你倒樹脂的時候，網頁會把你選的三種顏色畫成漩渦，畫在一張看不見的小型 2D 畫布上，就是繪圖軟體用的那種畫布。接著這幅畫被包到鍵帽上，像一張剛好蓋滿整個表面的貼紙。所以每一顆做出來都不一樣。</p>
+<p>氣泡是一顆顆往上飄的小球。加壓之後它們會縮小到看不見，真正的壓力桶對氣泡做的也是同一件事。24 小時的硬化，是幾秒鐘的縮時。</p>
+<aside class="note" aria-label="值得學起來的原則">
+<p><b>值得學起來的原則：</b>把<em>順序</em>和<em>手感</em>做對，物理可以用畫的。坐在工作台前的人不會去檢查流體方程式，他們在意的是：這感覺像不像在倒樹脂。</p>
+</aside>
+
+<h2>05 / 最小的版本，就在這裡跑</h2>
+<p>這是一個完整的 Three.js 程式：一個有點像鍵帽的方塊、一盞燈、一個迴圈，還有一個點擊。點一下方塊，它會換顏色。這五個顏色來自工作台上的雲母粉罐。</p>
+<figure>
+<canvas id="stage" tabindex="0" role="img" aria-label="一個雲母粉顏色、正在旋轉的方塊。點一下可以換顏色。"></canvas>
+<figcaption id="stage-note">這是即時畫出來的，不是影片。大約 50 行程式碼。</figcaption>
+</figure>
+<details>
+<summary>顯示完整檔案（複製下來，存成 first-scene.html，再打開它）</summary>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="zh-Hant-TW"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;我的第一個場景&lt;/title&gt;
+&lt;style&gt;
+  body { margin: 0; background: #14101a; }
+  #stage { display: block; width: 100vw; height: 100vh; }
+&lt;/style&gt;
+&lt;script type="importmap"&gt;{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas id="stage"&gt;&lt;/canvas&gt;
+&lt;script type="module"&gt;
+import * as THREE from 'three';
+
+// 1. 每個場景都需要的三樣東西：渲染器、場景、攝影機。
+const canvas = document.querySelector('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#211828');
+const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 100);
+camera.position.set(0, 1.2, 3);
+camera.lookAt(0, 0, 0);
+
+// 2. 燈光。沒有燈，畫面就是全黑的。
+scene.add(new THREE.HemisphereLight('#ffffff', '#40304a', 1.5));
+const lamp = new THREE.DirectionalLight('#ffffff', 2);
+lamp.position.set(2, 3, 2);
+scene.add(lamp);
+
+// 3. 一個物件：形狀加上材質。
+const colors = ['#ff8fbf', '#b495ff', '#7fd3ff', '#a8db6a', '#ffd56e'];
+let pick = 0;
+const cap = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 0.7, 1),
+  new THREE.MeshStandardMaterial({ color: colors[pick], roughness: 0.25 })
+);
+scene.add(cap);
+
+// 4. 點擊：從攝影機穿過手指射出一條光線，看它碰到什麼。
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+canvas.addEventListener('pointerdown', (e) =&gt; {
+  const box = canvas.getBoundingClientRect();
+  pointer.x = ((e.clientX - box.left) / box.width) * 2 - 1;
+  pointer.y = -((e.clientY - box.top) / box.height) * 2 + 1;
+  ray.setFromCamera(pointer, camera);
+  if (ray.intersectObject(cap).length) {
+    pick = (pick + 1) % colors.length;
+    cap.material.color.set(colors[pick]);
+  }
+});
+
+// 5. 迴圈：每秒大約執行 60 次，每一格把東西推動一點點。
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastW = 0, lastH = 0;
+function frame(time) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w !== lastW || h !== lastH) {
+    lastW = w; lastH = h;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  cap.rotation.y = still ? 0.6 : time / 1000;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</details>
+<p>工作台上的一切，都是這個小程式不斷重複、一層層疊上去：更多形狀、更多材質、更多讓迴圈推動的東西、更多可以點的東西。</p>
+
+<h2>06 / 你需要的東西（全部免費）</h2>
+<p>學這個，不應該需要付訂閱費、買課程，或是花錢用 AI。全部的工具就這些：</p>
+<ul class="split">
+<li><b>一台電腦和瀏覽器。</b>近幾年的筆電都可以。Chrome、Safari、Firefox、Edge 都能用。</li>
+<li><b>文字編輯器。</b><a href="https://code.visualstudio.com/">Visual Studio Code</a> 是免費的。電腦裡本來就有的「記事本」或「文字編輯」也可以。</li>
+<li><b>Three.js。</b>免費、開放原始碼。上面的範例是用一個連結載入它，所以什麼都不用安裝。</li>
+<li><b>放作品的地方。</b>一個免費的 GitHub 帳號，加上 <a href="https://pages.github.com/">GitHub Pages</a>。這整個網站就是這樣架起來的。</li>
+</ul>
+<p>至於教材，<a href="https://developer.mozilla.org/en-US/docs/Learn_web_development" hreflang="en">MDN 的 Learn web development</a>（英文）從零開始教 HTML、CSS 和 JavaScript，接著可以讀 <a href="https://threejs.org/manual/">Three.js 官方手冊</a>。兩者都可以免費閱讀。</p>
+
+<h2>07 / 自己動手，從零開始</h2>
+<ol class="path">
+<li><b>先學會最基本的網頁，做到讓一顆按鈕有反應。</b>HTML 決定頁面上有什麼，CSS 決定它長什麼樣子，JavaScript 決定它會做什麼。</li>
+<li><b>讓上面那個方塊在你自己的電腦上跑起來。</b>可以的話，自己一個字一個字打，不要用貼的。改一個數字，把它弄壞，再把它修好。這才是真正的第一課。</li>
+<li><b>用簡單的形狀，做一個你很熟悉的東西。</b>一個馬克杯、一盞檯燈、你自己的壓力桶。方塊、圓柱和球體能做到的事，比你想的多。</li>
+<li><b>給它材質，打上燈光。</b>試試粗糙和光滑的差別，一盞燈和三盞燈的差別。</li>
+<li><b>讓一樣東西在迴圈裡動起來，</b>再讓一樣東西對點擊有反應。</li>
+<li><b>加上步驟。</b>先從兩個開始：之前和之後。然後慢慢加。</li>
+<li><b>難的部分用假的。</b>決定哪些地方一定要有對的手感，其他的用畫的。</li>
+<li><b>放上網路。</b>把檔案推送到 GitHub 儲存庫，再開啟 GitHub Pages。</li>
+</ol>
+<p>要多久？如果你完全沒寫過程式，先花幾個月把基礎打好，再來做這樣的房間。如果你已經會寫 JavaScript，一個粗略的工作台大約一到兩個星期，最花時間的是打磨細節。沒有人能替你準備的，是對真實事物的熟悉。這個工作台之所以感覺對，是因為指揮它的人真的灌過很多樹脂。</p>
+
+<h2>08 / 值得一讀的儲存庫</h2>
+<p>儲存庫（repository）是一個專案放程式碼的資料夾，公開放在 GitHub 上。讀別人的儲存庫，是大多數人學會這件事的方法，而且不用花錢。以下內容都是英文。</p>
+<ul class="repos">
+<li><a href="https://github.com/mrdoob/three.js" lang="en">mrdoob/three.js</a><br>函式庫本身。直接去看 <code>examples</code> 資料夾：幾百個可以執行的小場景，每個都是一個檔案。</li>
+<li><a href="https://github.com/looeee/discoverthreejs-site" lang="en">looeee/discoverthreejs-site</a><br><a href="https://discoverthreejs.com/" lang="en">Discover three.js</a> 的原始檔。這是一本從零開始教的免費線上書。</li>
+<li><a href="https://github.com/brunosimon/my-room-in-3d" lang="en">brunosimon/my-room-in-3d</a> 和 <a href="https://github.com/brunosimon/folio-2019" lang="en">brunosimon/folio-2019</a><br>兩個完整又很有名的作品：一個房間，和一個可以開著小車到處逛的作品集。作者另外有開付費課程，但這兩個儲存庫可以免費閱讀。</li>
+<li><a href="https://github.com/patriciogonzalezvivo/thebookofshaders" lang="en">patriciogonzalezvivo/thebookofshaders</a><br>留到以後，等你想做出光暈、漩渦和閃爍的時候再看。它用溫和的方式介紹著色器（shader），也就是替每個像素上色的小程式。</li>
+<li><a href="https://github.com/AxiomeCG/awesome-threejs" lang="en">AxiomeCG/awesome-threejs</a><br>一份整理好的清單，有課程、工具、材質貼圖和範例，可以慢慢逛。</li>
+<li><a href="https://github.com/koalawallaland/cymatic/blob/main/lab/bench/index.html" lang="en">koalawallaland/cymatic</a><br>就是這個網站。工作台是 <code>lab/bench/index.html</code>，連註解都在。</li>
+</ul>
+<p>閱讀的時候，把 <a href="https://threejs.org/manual/">Three.js 官方手冊</a>開在旁邊。</p>
+
+<p><strong>現在去倒一顆吧：</strong><a href="../../../lab/bench/">到工作台前坐下</a>，做完再回來重讀第 03 節。親手拿過杯子之後，讀起來會不一樣。</p>
+</article></main>
+<footer><a href="../../">&larr; 回到日誌</a> · KeyKollectiv 鍵帽由 KT 與 Joey 共同設計。程式碼與 Claude 一起打成；跟著做不需要 AI。</footer>
+<script type="module">
+import * as THREE from 'three';
+try {
+  // 1. The three things every scene needs: a renderer, a scene and a camera.
+  const canvas = document.querySelector('#stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#211828');
+  const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 100);
+  camera.position.set(0, 1.2, 3);
+  camera.lookAt(0, 0, 0);
+
+  // 2. Light, or everything is black.
+  scene.add(new THREE.HemisphereLight('#ffffff', '#40304a', 1.5));
+  const lamp = new THREE.DirectionalLight('#ffffff', 2);
+  lamp.position.set(2, 3, 2);
+  scene.add(lamp);
+
+  // 3. One object: a shape plus a material.
+  const colors = ['#ff8fbf', '#b495ff', '#7fd3ff', '#a8db6a', '#ffd56e'];
+  let pick = 0;
+  const cap = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.7, 1),
+    new THREE.MeshStandardMaterial({ color: colors[pick], roughness: 0.25 })
+  );
+  scene.add(cap);
+
+  // 4. Taps: shoot a ray from the camera through the finger and see what it hits.
+  const ray = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', (e) => {
+    const box = canvas.getBoundingClientRect();
+    pointer.x = ((e.clientX - box.left) / box.width) * 2 - 1;
+    pointer.y = -((e.clientY - box.top) / box.height) * 2 + 1;
+    ray.setFromCamera(pointer, camera);
+    if (ray.intersectObject(cap).length) {
+      pick = (pick + 1) % colors.length;
+      cap.material.color.set(colors[pick]);
+    }
+  });
+
+  // 5. The loop: runs about 60 times a second and nudges things each frame.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastW = 0, lastH = 0;
+  function frame(time) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w !== lastW || h !== lastH) {
+      lastW = w; lastH = h;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    cap.rotation.y = still ? 0.6 : time / 1000;
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+} catch (err) {
+  const note = document.querySelector('#stage-note');
+  if (note) note.textContent = '這台裝置無法在這裡啟動 3D，所以方塊沒有畫出來。下面的程式碼仍然是完整的程式。';
+}
+</script>
+</body>
+</html>

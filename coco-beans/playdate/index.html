@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coco Beans · Playdate</title>
+<meta name="description" content="Coco Beans Playdate: the 3D cats come out in your camera and play with your real Beanie plush. They have babies too, and the moms want them back.">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Coco Beans · Playdate"><meta property="og:description" content="The Coco Beans cats come out in your camera and play with your real Beanies.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/coco-beans/playdate/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff5fa8;--mint:#58d6b8;--lilac:#c9b6ff;--ink:#3a1f4d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#fde7f1;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+/* start screen */
+#start{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 18px 90px;text-align:center;background:radial-gradient(circle at 30% 20%,#fff6fb,#fde7f1 55%,#efe2ff)}
+#start h1{margin:0;font-size:clamp(30px,6vw,48px);color:var(--pink);line-height:1.05}
+#start p{margin:0;max-width:560px;font-size:19px;line-height:1.4}
+.pick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pick button{width:132px;padding:8px 8px 10px;border-radius:22px;background:#fff;box-shadow:0 4px 14px #3a1f4d14;border:3px solid #fff;font-weight:600;font-size:15px;color:var(--ink);opacity:.6}
+.pick button[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 3px #ff5fa833,0 4px 14px #ff5fa833;opacity:1}
+.pick button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;margin-bottom:6px}
+.toggle{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;background:#fff;padding:12px 18px;border-radius:99px;box-shadow:0 4px 12px #0001}
+.toggle input{width:26px;height:26px;accent-color:var(--pink)}
+.big{min-height:64px;padding:0 30px;border-radius:99px;font-size:24px;font-weight:700;color:#fff;background:linear-gradient(180deg,#ff86bd,#ff5fa8);box-shadow:0 8px 20px #ff5fa855,inset 0 -5px 0 #e04590}
+.small{font-size:15px;opacity:.75;max-width:520px}
+a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:99px;box-shadow:0 4px 12px #0002}
+/* play screen */
+#stage{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#fff6fb,#fde7f1 55%,#efe2ff);overflow:hidden;touch-action:none;display:none}
+#stage.on{display:block}
+#src,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-size:34px;animation:up 1.6s ease-out forwards;white-space:nowrap}
+@keyframes up{0%{opacity:0;margin-top:0}12%{opacity:1}100%{opacity:0;margin-top:-120px}}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:700;font-size:19px;padding:7px 14px;border-radius:18px;box-shadow:0 4px 10px #0003;white-space:nowrap;transition:opacity .2s}
+.bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.bub.mad{background:#ff4d6d;color:#fff;font-size:22px}.bub.mad::after{border-top-color:#ff4d6d}
+.anger{position:absolute;transform:translate(-50%,-50%);font-size:40px;animation:shake .25s infinite}
+@keyframes shake{0%,100%{rotate:-8deg}50%{rotate:8deg}}
+.mark{position:absolute;transform:translate(-50%,-50%);border:4px dashed #ff5fa8cc;border-radius:40%;transition:all .25s linear}
+.mark span{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);background:#ff5fa8;color:#fff;font-weight:700;font-size:15px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.mark.manual{border-style:dotted;border-color:#58d6b8cc}.mark.manual span{background:#3fbf9f}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 70px 0;pointer-events:none}
+#hint{background:#ffffffe6;padding:10px 18px;border-radius:99px;font-weight:600;font-size:18px;box-shadow:0 4px 12px #0002;text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.seg button{min-height:48px;padding:0 16px;border-radius:99px;background:#fff;font-weight:600;font-size:16px;color:var(--ink);box-shadow:0 4px 12px #0001}.seg button[aria-pressed=true]{background:var(--pink);color:#fff}
+#btns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
+#btns button{min-height:58px;min-width:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 12px #0003;color:var(--ink)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+#err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:18px 22px;border-radius:22px;max-width:86%;text-align:center;font-size:18px;box-shadow:0 8px 24px #0003;display:none}
+dialog{border:0;border-radius:24px;padding:22px;font-family:inherit;color:var(--ink);text-align:center}
+dialog::backdrop{background:#3a1f4d88}
+.keys{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:10px}
+.keys button{height:58px;border-radius:16px;background:#f3eaff;font-size:24px;font-weight:700;color:var(--ink)}
+#gateAns{font-size:28px;font-weight:700;min-height:40px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<a class="kwl-home" href="../../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<a class="back" href="../">← Coco Beans</a>
+
+<main id="start">
+ <h1>Playdate with my real Beanies</h1>
+ <p>The cats come out in your camera and play with your real Beanie Bellies. Point the iPad at your Beanies on the floor. Tap a Beanie to show the cats where it is.</p>
+ <div class="pick" id="pick" aria-label="Which cats come to the playdate"></div>
+ <label class="toggle"><input type="checkbox" id="babies" checked> 🍼 Bring their babies</label>
+ <div class="seg" id="musicPick" role="group" aria-label="Music"><button data-m="calm" aria-pressed="true">🎵 Calm · 432 Hz</button><button data-m="focus" aria-pressed="false">✨ Focus · 528 Hz</button><button data-m="off" aria-pressed="false">🔇 No music</button></div>
+ <label class="toggle"><input type="checkbox" id="fxOn" checked> 🐾 Soft cat sounds</label>
+ <p class="small">Babies follow their mom. Pick one up and mom gets MAD. She growls and follows you until you give it back (tap mom or the baby).</p>
+ <button class="big" id="go">📷 Open camera</button>
+ <p class="small">The camera picture stays on this iPad. Nothing is uploaded.</p>
+</main>
+
+<section id="stage" aria-label="Playdate camera">
+ <video id="src" playsinline muted autoplay></video>
+ <div id="fx"></div>
+ <div id="hud"><div id="hint">Point at your Beanies</div></div>
+ <div id="btns"><button id="mus" aria-label="Change the music">🎵</button><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
+ <div id="flash"></div>
+ <div id="err"></div>
+</section>
+
+<dialog id="dlgGate"><h2 style="margin:0 0 6px">Grown-up check</h2><p id="gateQ" style="font-size:20px;margin:0"></p><div id="gateAns"></div><div class="keys" id="keys"></div>
+ <p style="margin:12px 0 0"><button id="gateNo" style="background:none;color:var(--ink);text-decoration:underline;font-size:17px">Cancel</button></p></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const T=window.PLAYDATE_TEST||{};
+const MP=T.mp||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+const MODEL=T.model||'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite';
+const Q=new URLSearchParams(location.search);
+const $=s=>document.querySelector(s);
+const CATS=[
+ {id:'miso',name:'Miso',hi:['mrrp!','hi Beanie!','pet me!']},
+ {id:'sherbet',name:'Sherbet',hi:['boop!','sweet!','yum yum']},
+ {id:'gray_cat',name:'Emerald',hi:['purrr','sparkle!','meow?']},
+ {id:'cotton_candy',name:'Cotton Candy',hi:['la la la!','fluffy!','hehe']}];
+const chosen=new Set(CATS.map(c=>c.id));
+for(const c of CATS){const b=document.createElement('button');b.setAttribute('aria-pressed','true');b.innerHTML=`<img src="../assets/${c.id}.jpg" alt=""><span>${c.name}</span>`;
+ b.onclick=()=>{if(chosen.has(c.id)){if(chosen.size>1)chosen.delete(c.id)}else chosen.add(c.id);b.setAttribute('aria-pressed',chosen.has(c.id))};$('#pick').append(b)}
+
+/* ---------- sound: soft and calm, made on the iPad, no files ----------
+   Everything runs through one quiet master with a gentle low-pass, a soft limiter and a small
+   room echo. Each sound varies a little every time so nothing repeats exactly. */
+let AC=null,noise=null,master=null,fxBus=null,musicBus=null,fxOn=true;
+const rv=(x,p=.12)=>x*(1+(Math.random()*2-1)*p);
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+ const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=.97*b+.03*(Math.random()*2-1);d[i]=b*4}noise=n;
+ const lim=AC.createDynamicsCompressor();lim.threshold.value=-26;lim.knee.value=20;lim.ratio.value=8;lim.attack.value=.02;lim.release.value=.5;
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+ master=AC.createGain();master.gain.value=.85;master.connect(lp).connect(lim).connect(AC.destination);
+ const verb=AC.createConvolver(),L=AC.sampleRate*3,ir=AC.createBuffer(2,L,AC.sampleRate);
+ for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}verb.buffer=ir;
+ const wet=AC.createGain();wet.gain.value=.3;verb.connect(wet).connect(master);
+ fxBus=AC.createGain();fxBus.gain.value=fxOn?1:0;fxBus.connect(master);fxBus.connect(verb);
+ musicBus=AC.createGain();musicBus.gain.value=0;musicBus.connect(master);musicBus.connect(verb)}
+ if(AC.state==='suspended')AC.resume();return AC}
+function env(g,t,a,peak,len){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+Math.max(a,len-.4),.14)}
+function noiseSrc(a){const s=a.createBufferSource();s.buffer=noise;s.loop=true;s.loopStart=Math.random();return s}
+function purr(len=1.8){if(!fxOn)return;try{const a=ac(),t=a.currentTime;len=rv(len,.2);const s=noiseSrc(a),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+ lp.type='lowpass';lp.frequency.value=rv(130,.15);m.gain.value=.5;l.frequency.value=rv(22,.12);lg.gain.value=.4;l.connect(lg).connect(m.gain);env(e,t,.35,rv(.2,.2),len);
+ s.connect(lp).connect(m).connect(e).connect(fxBus);s.start(t);l.start(t);s.stop(t+len+1);l.stop(t+len+1)}catch(x){}}
+function growl(len=.9){if(!fxOn)return;try{const a=ac(),t=a.currentTime;len=rv(len,.25);const o=a.createOscillator(),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain(),f=rv(78,.15);
+ o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.15,t+len*.5);o.frequency.linearRampToValueAtTime(f*.95,t+len);
+ lp.type='lowpass';lp.frequency.value=rv(300,.2);m.gain.value=.6;l.frequency.value=rv(10,.2);lg.gain.value=.3;l.connect(lg).connect(m.gain);
+ env(e,t,.15,rv(.09,.2),len);o.connect(lp).connect(m).connect(e).connect(fxBus);o.start(t);l.start(t);o.stop(t+len+1);l.stop(t+len+1)}catch(x){}}
+function huff(){if(!fxOn)return;try{const a=ac(),t=a.currentTime,s=noiseSrc(a),bp=a.createBiquadFilter(),e=a.createGain();bp.type='bandpass';bp.frequency.value=rv(1100,.2);bp.Q.value=.7;env(e,t,.05,.06,.4);s.connect(bp).connect(e).connect(fxBus);s.start(t);s.stop(t+1)}catch(x){}}
+function meow(baby){if(!fxOn)return;try{const a=ac(),t=a.currentTime,o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),bp=a.createBiquadFilter(),e=a.createGain(),f=(baby?1.6:1)*rv(1,.15),len=rv(baby?.4:.6,.2);
+ const shape=Math.random();o.type='sine';o.frequency.setValueAtTime(500*f,t);o.frequency.linearRampToValueAtTime((shape<.5?760:640)*f,t+len*.4);o.frequency.linearRampToValueAtTime((shape<.5?460:560)*f,t+len);
+ v.frequency.value=6;vg.gain.value=8*f;v.connect(vg).connect(o.frequency);bp.type='bandpass';bp.frequency.value=1100*f;bp.Q.value=1;
+ env(e,t,.06,rv(baby?.06:.08,.2),len);o.connect(bp).connect(e).connect(fxBus);o.start(t);v.start(t);o.stop(t+len+.8);v.stop(t+len+.8)}catch(x){}}
+
+/* ---------- calm music: slow notes over a soft drone, in one of two tunings ----------
+   Calm uses A = 432 Hz; Focus is built on 528 Hz. A very gentle left/right difference in the drone
+   (6 or 10 beats a second) only shows with headphones. */
+const MUSIC={calm:{root:432/4,beat:6,label:'🎵 Calm · 432 Hz'},focus:{root:528/4,beat:10,label:'🎵 Focus · 528 Hz'},off:{label:'🔇 Music off'}};
+const PENTA=[1,9/8,5/4,3/2,5/3,2,9/4,5/2,3,10/3];
+let musicMode='calm',musicTimer=null,drone=null;
+function startMusic(){stopMusic();const m=MUSIC[musicMode];if(!m.root)return;const a=ac(),t=a.currentTime;
+ musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.setTargetAtTime(1,t,1.5);
+ const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(.045,t,2.5);g.connect(musicBus);const nodes=[];
+ const voice=(f,pan,vol)=>{const o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.value=f;og.gain.value=vol;let out=og;
+  try{const p=a.createStereoPanner();p.pan.value=pan;og.connect(p);out=p}catch(e){}o.connect(og);out.connect(g);o.start();nodes.push(o)};
+ voice(m.root,-.8,1);voice(m.root+m.beat,.8,1);voice(m.root*1.5,0,.4);voice(m.root*2,0,.2);
+ const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.06;lg.gain.value=.012;l.connect(lg).connect(g.gain);l.start();nodes.push(l);
+ drone={g,nodes};let last=-1;
+ const note=()=>{if(!drone)return;const t=a.currentTime;let i;do i=Math.floor(Math.random()*PENTA.length);while(Math.abs(i-last)>3||i===last);last=i;
+  const f=m.root*2*PENTA[i],o=a.createOscillator(),o2=a.createOscillator(),h=a.createGain(),e=a.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;h.gain.value=.12;
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(rv(.05,.3),t+rv(1.2,.3));e.gain.setTargetAtTime(0,t+2,1.4);
+  o.connect(e);o2.connect(h).connect(e);e.connect(musicBus);o.start(t);o2.start(t);o.stop(t+10);o2.stop(t+10);
+  musicTimer=setTimeout(note,rv(3000,.4)*(Math.random()<.2?1.8:1))};
+ musicTimer=setTimeout(note,1200)}
+function stopMusic(){clearTimeout(musicTimer);musicTimer=null;if(drone&&AC){const d=drone,t=AC.currentTime;d.g.gain.setTargetAtTime(0,t,.8);setTimeout(()=>d.nodes.forEach(o=>{try{o.stop()}catch(e){}}),5000)}drone=null}
+
+/* ---------- stage: a 3D camera that turns with the iPad ----------
+   The iPad's motion sensors aim a 3D camera; the cats stand on a floor 0.8 m below it,
+   so they stay put in the room when Coco turns or tilts the iPad. */
+const stage=$('#stage'),fx=$('#fx');
+let src=$('#src'),W=innerWidth,H=innerHeight,focal=800;
+const srcDims=()=>src.tagName==='VIDEO'?[src.videoWidth,src.videoHeight]:[src.naturalWidth,src.naturalHeight];
+function cover(){const[sw,sh]=srcDims();if(!sw)return null;const k=Math.max(W/sw,H/sh);return{k,ox:(W-sw*k)/2,oy:(H-sh*k)/2}}
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);
+stage.insertBefore(renderer.domElement,fx);
+const scene=new THREE.Scene(),EYE=.8,HFOV=62*Math.PI/180;
+const cam=new THREE.PerspectiveCamera(45,1,.02,60);cam.position.set(0,EYE,0);scene.add(cam);
+scene.add(new THREE.HemisphereLight(0xfff6fb,0xffd2e8,2.9));scene.add(new THREE.AmbientLight(0xffe8f4,.35));const sun=new THREE.DirectionalLight(0xffffff,1.7);sun.position.set(.4,1,.6);scene.add(sun);
+function fitLens(){const cv=cover(),[sw,sh]=srcDims();focal=cv&&sw?(Math.max(sw,sh)/2)/Math.tan(HFOV/2)*cv.k:(Math.max(W,H)/2)/Math.tan(HFOV/2);
+ cam.fov=2*Math.atan(H/2/focal)*180/Math.PI;cam.updateProjectionMatrix()}
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H);cam.aspect=W/H;fitLens()}
+addEventListener('resize',resize);resize();
+
+let ori=null;
+addEventListener('deviceorientation',e=>{if(e.beta==null)return;ori={a:e.alpha||0,b:e.beta,g:e.gamma||0}});
+const zee=new THREE.Vector3(0,0,1),eul=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),qT=new THREE.Quaternion();
+const FIXED=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.62,0,0,'YXZ'));
+// Which way the screen is turned. Some iPads don't report it to the page, so it is worked out
+// from which edge of the iPad points up, then kept to the screen's shape (wide = landscape).
+let turn=innerWidth>innerHeight?Math.PI/2:0;const qDev=new THREE.Quaternion(),upDev=new THREE.Vector3();
+function screenTurn(){upDev.set(0,1,0).applyQuaternion(qDev.clone().invert());
+ // in this frame the screen's up edge is (sin t, 0, -cos t) for a screen turned by t
+ if(Math.hypot(upDev.x,upDev.z)>.1){const wide=W>H;
+  turn=wide?(upDev.x>=0?Math.PI/2:-Math.PI/2):(-upDev.z>=0?0:Math.PI)}
+ return turn}
+function aimCamera(){if(!ori){cam.quaternion.copy(FIXED);return}const d=Math.PI/180;
+ eul.set(ori.b*d,ori.a*d,-ori.g*d,'YXZ');qDev.setFromEuler(eul);qT.copy(qDev).multiply(q1).multiply(q0.setFromAxisAngle(zee,-screenTurn()));cam.quaternion.slerp(qT,.6)}
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),FLOOR=new THREE.Plane(new THREE.Vector3(0,1,0),0),tmp=new THREE.Vector3();
+function toFloor(sx,sy){ndc.set(sx/W*2-1,1-sy/H*2);ray.setFromCamera(ndc,cam);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(FLOOR,p))return null;return p.distanceTo(cam.position)<7?p:null}
+function toScreen(v){tmp.copy(v).project(cam);return{x:(tmp.x+1)/2*W,y:(1-tmp.y)/2*H,ok:tmp.z>-1&&tmp.z<1}}
+function camFloor(){const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);f.y=0;if(f.lengthSq()<1e-4)f.set(0,0,-1);f.normalize();
+ return{pos:new THREE.Vector3(cam.position.x,0,cam.position.z),fwd:f,right:new THREE.Vector3(-f.z,0,f.x)}}
+
+/* ---------- cats ---------- */
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const templates={};
+async function template(id){if(templates[id])return templates[id];
+ const g=await loader.loadAsync(`../assets/${id}.glb`),m=g.scene,box=new THREE.Box3().setFromObject(m),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+ m.position.set(-c.x,-box.min.y,-c.z);const n=new THREE.Group();n.add(m);n.scale.setScalar(1/sz.y);n.userData.w=Math.max(sz.x,sz.z)/sz.y;return templates[id]=n}
+const shadowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);
+ r.addColorStop(0,'rgba(40,20,50,.5)');r.addColorStop(1,'rgba(40,20,50,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const shadowMat=new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false});
+const shadowGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const cats=[];let home=new THREE.Vector3(0,0,-1.3);
+const ADULT=.2,BABY=.1;
+function makeCat(def,tpl,baby,mom){
+ const root=new THREE.Group(),body=new THREE.Group();root.add(body);body.add(tpl.clone(true));scene.add(root);
+ const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.renderOrder=-1;scene.add(sh);
+ const bub=document.createElement('div');bub.className='bub';bub.style.opacity=0;fx.append(bub);
+ const ang=document.createElement('div');ang.className='anger';ang.textContent='💢';ang.hidden=true;fx.append(ang);
+ const a=Math.random()*Math.PI*2,r=.12+Math.random()*.3;
+ const c={def,name:baby?`${def.name}'s baby`:def.name,baby,mom,root,body,sh,bub,ang,p:new THREE.Vector3(home.x+Math.cos(a)*r,0,home.z+Math.sin(a)*r),h:baby?BABY:ADULT,lift:0,
+  head:0,state:baby?'follow':'wander',t:0,dest:null,bubT:0,walk:0,tgt:null,side:1,act:null,actT:0,nextSay:2+Math.random()*4,growlT:0};
+ if(mom){c.p.copy(mom.p).add(new THREE.Vector3(.15,0,.05));mom.kid=c}
+ cats.push(c);return c}
+function say(c,text,sec=1.8,mad=false){c.bub.textContent=text;c.bub.classList.toggle('mad',mad);c.bub.style.opacity=1;c.bubT=sec}
+function pop(text,x,y,size){const e=document.createElement('div');e.className='pop';e.textContent=text;e.style.left=x+'px';e.style.top=y+'px';if(size)e.style.fontSize=size+'px';fx.append(e);setTimeout(()=>e.remove(),1700)}
+function popAt(text,v,n=1,size){const s=toScreen(v);if(!s.ok)return;for(let i=0;i<n;i++)setTimeout(()=>pop(text,s.x+(Math.random()-.5)*60,s.y+(Math.random()-.5)*30,size),i*160)}
+const headOf=c=>new THREE.Vector3(c.p.x,c.lift+c.h*1.05,c.p.z);
+function keepAway(v){const cf=new THREE.Vector3(cam.position.x,0,cam.position.z),d=v.distanceTo(cf);if(d<.65)v.sub(cf).setLength(.65).add(cf);return v}
+function faceTo(c,v){c.head=Math.atan2(v.x-c.p.x,v.z-c.p.z)}
+function faceCam(c){faceTo(c,cam.position)}
+function walkTo(c,v,dt,speed){const dx=v.x-c.p.x,dz=v.z-c.p.z,d=Math.hypot(dx,dz);if(d<.025){c.walk=0;return true}
+ const s=Math.min(d,speed*dt);c.p.x+=dx/d*s;c.p.z+=dz/d*s;c.walk+=dt;c.head=Math.atan2(dx,dz);return false}
+const rnd=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Beanies the cats can see (positions on the floor) ---------- */
+let found=[],manual=[];
+const targets=()=>[...found,...manual];
+const markEls=new Map();
+function boxOf(t){const b=toScreen(t.p),top=toScreen(new THREE.Vector3(t.p.x,t.h,t.p.z));if(!b.ok)return null;const d=t.p.distanceTo(cam.position),w=t.w*focal/d;return{x:b.x,y:(b.y+top.y)/2,w,h:Math.max(20,b.y-top.y)}}
+function drawMarks(){const live=new Set();
+ for(const t of targets()){const bx=boxOf(t);if(!bx)continue;live.add(t);let e=markEls.get(t);if(!e){e=document.createElement('div');e.className='mark'+(t.manual?' manual':'');e.innerHTML=`<span>${t.manual?'🧸 here!':'🧸 Beanie!'}</span>`;fx.prepend(e);markEls.set(t,e)}
+  Object.assign(e.style,{left:bx.x+'px',top:bx.y+'px',width:bx.w+'px',height:bx.h+'px'})}
+ for(const[t,e]of markEls)if(!live.has(t)){e.remove();markEls.delete(t)}}
+let detector=null,detecting=false,lastDet=0,everFound=false;
+const KINDS=['teddy bear','cat','dog','bird','sheep','bear','horse','cow'];
+async function startDetector(){try{const v=await import(MP+'/vision_bundle.mjs');const files=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
+ detector=await v.ObjectDetector.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',scoreThreshold:.3,maxResults:6,categoryAllowlist:KINDS})}
+ catch(e){console.warn('detector',e);detector=null;hint('Tap your Beanies so the cats can find them 🧸')}}
+function detect(now){if(!detector||detecting||now-lastDet<260)return;const cv=cover();if(!cv)return;detecting=true;lastDet=now;
+ try{const r=detector.detectForVideo(src,now),next=[];
+  for(const d of r.detections||[]){const b=d.boundingBox,w=b.width*cv.k,h=b.height*cv.k;if(w>W*.85&&h>H*.85)continue;
+   const sx=(b.originX+b.width/2)*cv.k+cv.ox,sy=(b.originY+b.height)*cv.k+cv.oy,p=toFloor(sx,Math.min(sy,H-1));if(!p)continue;
+   const dist=p.distanceTo(cam.position),t={p,w:Math.min(.5,Math.max(.06,w*dist/focal)),h:Math.min(.5,Math.max(.06,h*dist/focal*.9)),seen:now,label:d.categories?.[0]?.categoryName};
+   const old=found.find(o=>o.p.distanceTo(t.p)<Math.max(o.w,t.w,.15)&&!next.includes(o));
+   if(old){old.p.lerp(t.p,.5);old.w+=(t.w-old.w)*.5;old.h+=(t.h-old.h)*.5;old.seen=now;next.push(old)}else next.push(t)}
+  for(const o of found)if(!next.includes(o)&&(now-o.seen<1500||!onScreen(o.p)))next.push(o);
+  found=next;if(found.length&&!everFound){everFound=true;hint('Found a Beanie! 🧸 Watch the cats go play')}}
+ catch(e){console.warn(e)}detecting=false}
+function onScreen(v){const s=toScreen(v);return s.ok&&s.x>0&&s.x<W&&s.y>0&&s.y<H}
+let hintT=0;function hint(t,sec=5){$('#hint').textContent=t;hintT=sec}
+
+/* ---------- what cats do ---------- */
+const ACTS=['sniff','bonk','groom','pounce','snuggle','friend'],ACT_LEN={sniff:2.6,bonk:2.8,groom:3,pounce:3.6,snuggle:4.2,friend:2.4};
+function beside(c,t){const v=t.p.clone().sub(cam.position);v.y=0;v.normalize();const right=new THREE.Vector3(-v.z,0,v.x);
+ return t.p.clone().addScaledVector(right,c.side*(t.w/2+c.h*.45)).addScaledVector(v,-.02)}
+function startAct(c){c.act=pickOne(ACTS);c.actT=0;c._h=0;c._s=0;
+ if(c.act==='sniff')say(c,'sniff sniff…');if(c.act==='bonk')say(c,'*head bonk*');if(c.act==='groom')say(c,'lick lick 👅');
+ if(c.act==='pounce')say(c,'POUNCE!');if(c.act==='snuggle'){say(c,'so soft… 💤',2.6);purr(2.4)}if(c.act==='friend'){say(c,pickOne(['this is my friend!','best friends!','you\'re so squishy!']));if(Math.random()<.4)meow()}}
+function doAct(c,dt){const t=c.tgt;c.actT+=dt;const k=c.actT,b=c.body;b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.set(1,1,1);c.lift=0;
+ const spot=beside(c,t);c.p.copy(spot);faceTo(c,t.p);
+ switch(c.act){
+  case'sniff':b.rotation.x=.25+Math.sin(k*14)*.05;break;
+  case'bonk':{const p=Math.max(0,Math.sin(k*5));c.p.lerp(t.p,p*.18);b.rotation.x=p*.15;if(Math.sin(k*5)>.97&&!c._h){c._h=1;popAt('💗',new THREE.Vector3(t.p.x,t.h,t.p.z))}if(Math.sin(k*5)<.5)c._h=0;break}
+  case'groom':b.position.y=Math.abs(Math.sin(k*9))*.03;b.rotation.x=.15;break;
+  case'pounce':{const top=t.h*.85;if(k<.5)b.scale.set(1.08,.82,1.08);
+   else if(k<1.1){const u=(k-.5)/.6;c.p.lerpVectors(spot,t.p,u);c.lift=top*u+Math.sin(u*Math.PI)*c.h*.8}
+   else if(k<2.9){c.p.copy(t.p);c.lift=top;faceCam(c);if(!c._s){c._s=1;say(c,'I\'m on top! 👑');popAt('✨',headOf(c),2)}}
+   else{const u=Math.min(1,(k-2.9)/.6);c.p.lerpVectors(t.p,spot,u);c.lift=top*(1-u)+Math.sin(u*Math.PI)*c.h*.5}break}
+  case'snuggle':b.scale.set(1.12,.72,1.12);b.rotation.z=c.side*.25;c.p.lerp(t.p,.12);if(Math.random()<dt*1.2)popAt('💤',headOf(c),1,26);break;
+  case'friend':b.position.y=Math.abs(Math.sin(k*6))*.08;if(Math.random()<dt*2.5)popAt('💗',new THREE.Vector3((c.p.x+t.p.x)/2,t.h,(c.p.z+t.p.z)/2),1,28);break}
+ return k>=ACT_LEN[c.act]}
+function madSpot(c){const moms=cats.filter(m=>m.state==='mad'),i=moms.indexOf(c),n=moms.length,cf=camFloor();
+ return cf.pos.clone().addScaledVector(cf.fwd,1.15).addScaledVector(cf.right,(i-(n-1)/2)*.28)}
+function update(c,dt){
+ c.t+=dt;if(c.bubT>0){c.bubT-=dt;if(c.bubT<=0)c.bub.style.opacity=0}
+ const b=c.body;
+ if(c.baby){const m=c.mom;
+  if(c.state==='carried'){const kids=cats.filter(k=>k.state==='carried'),i=kids.indexOf(c);
+   const sx=W/2+(i-(kids.length-1)/2)*Math.min(W*.22,160),dir=new THREE.Vector3(sx/W*2-1,1-(H-(W<600?150:110))/H*2,.5).unproject(cam).sub(cam.position).normalize(),w=cam.position.clone().addScaledVector(dir,focal*BABY/Math.min(120,Math.max(80,H*.13)));c.p.set(w.x,0,w.z);c.lift=w.y;faceCam(c);c.head+=Math.sin(c.t*2)*.5;
+   b.rotation.set(0,0,Math.sin(c.t*7)*.18);b.position.y=0;if((c.nextSay-=dt)<0){c.nextSay=rnd(3.5,6.5);say(c,pickOne(['mew! mew!','mama!','😿 mew…','mew?']),1.4);if(Math.random()<.45)meow(true)}}
+  else{c.lift=0;b.rotation.set(0,0,0);const off=new THREE.Vector3(Math.sin(m.head+1.9),0,Math.cos(m.head+1.9)).multiplyScalar(m.h*.75);
+   const there=walkTo(c,m.p.clone().add(off),dt,.42);b.position.y=there?Math.max(0,Math.sin(c.t*3))*.05:Math.abs(Math.sin(c.walk*16))*.12;
+   if(there){if(m.state==='act'&&m.tgt)faceTo(c,m.tgt.p);else faceCam(c)}
+   if((c.nextSay-=dt)<0){c.nextSay=rnd(7,14);say(c,pickOne(['mew!','hi!','*tiny purr*']),1.2);if(Math.random()<.25)meow(true)}}}
+ else switch(c.state){
+  case'wander':{c.lift=0;if(!c.dest){const a=Math.random()*Math.PI*2,r=Math.random()*.6;c.dest=keepAway(new THREE.Vector3(home.x+Math.cos(a)*r,0,home.z+Math.sin(a)*r))}
+   if(walkTo(c,c.dest,dt,.28)){if(!c.idle){c.idle=rnd(1,2.5);faceCam(c)}c.idle-=dt;
+    if(c.idle<=0){c.idle=0;c.dest=null;const ts=targets();if(ts.length&&Math.random()<.8){c.tgt=pickOne(ts);c.side=Math.random()<.5?-1:1;c.state='toPlush'}}}
+   if((c.nextSay-=dt)<0){c.nextSay=rnd(6,12);say(c,targets().length?pickOne(c.def.hi):'where are your Beanies?')}break}
+  case'toPlush':{if(!targets().includes(c.tgt)){c.state='wander';break}if(walkTo(c,beside(c,c.tgt),dt,.34)){c.state='act';startAct(c)}break}
+  case'act':{if(!targets().includes(c.tgt)){c.state='wander';c.lift=0;break}if(doAct(c,dt)){b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.set(1,1,1);c.lift=0;
+   if(Math.random()<.55)startAct(c);else{c.state='wander';c.dest=null}}break}
+  case'mad':{c.lift=0;c.ang.hidden=false;const there=walkTo(c,madSpot(c),dt,.6);
+   if(there){faceCam(c);b.rotation.set(0,0,Math.sin(c.t*30)*.03);b.scale.set(1+Math.sin(c.t*4)*.03,1-Math.sin(c.t*4)*.03,1)}
+   if((c.growlT-=dt)<0){c.growlT=rnd(3.5,6);if(Math.random()<.7)growl();say(c,pickOne(['GRRRR!','Give my baby back!','HISSSS!','That\'s MY baby!','grrr… 😾']),1.5,true);if(Math.random()<.2)setTimeout(huff,600)}break}
+  case'happy':{c.actT+=dt;c.ang.hidden=true;faceCam(c);b.position.y=Math.abs(Math.sin(c.actT*8))*.1;b.scale.set(1,1,1);b.rotation.set(0,0,0);
+   if(Math.random()<dt*3)popAt('💗',headOf(c),1,30);if(c.actT>3){c.state='wander';c.dest=null}break}}
+ if(!c.baby&&(c.state==='wander'||c.state==='toPlush')){b.rotation.set(0,0,c.walk?Math.sin(c.walk*14)*.07:0);b.position.y=c.walk?Math.abs(Math.sin(c.walk*14))*.06:0;b.scale.set(1,1,1)}
+ c.root.position.set(c.p.x,c.lift,c.p.z);c.root.scale.setScalar(c.h);
+ let dh=c.head-c.root.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.root.rotation.y+=dh*Math.min(1,dt*8);
+ const carried=c.state==='carried';c.sh.visible=!carried;c.sh.position.set(c.p.x,.002+(c.lift>.02&&!carried?c.lift:0),c.p.z);c.sh.scale.setScalar(c.h*(c.lift>.02?.8:1.1));
+ const hs=toScreen(headOf(c)),vis=hs.ok&&hs.x>-50&&hs.x<W+50&&hs.y>-50&&hs.y<H+50;c.bub.style.display=vis?'':'none';
+ c.bub.style.left=hs.x+'px';c.bub.style.top=hs.y+'px';c.ang.style.display=vis&&!c.ang.hidden?'':'none';
+ if(!c.ang.hidden){c.ang.style.left=(hs.x+30)+'px';c.ang.style.top=(hs.y+10)+'px'}}
+
+/* ---------- taps ---------- */
+function rectOf(c){const f=toScreen(new THREE.Vector3(c.p.x,c.lift,c.p.z)),h=toScreen(headOf(c));if(!f.ok||!h.ok)return null;const ht=Math.max(68,f.y-h.y),w=Math.max(34,ht*.45);return{x:f.x,top:f.y-ht,bot:f.y+Math.max(20,ht*.1),w}}
+function hit(x,y){let best=null,bs=-1e9;for(const c of cats){const r=rectOf(c);if(!r)continue;if(x>r.x-r.w&&x<r.x+r.w&&y>r.top&&y<r.bot){
+  const back=c.baby?c.state==='carried':c.kid&&c.kid.state==='carried',sc=(back?2e5:c.baby?1e5:0)+r.bot;if(sc>bs){bs=sc;best=c}}}return best}
+function giveBack(kid){const m=kid.mom;kid.state='follow';kid.p.copy(m.p).add(new THREE.Vector3(Math.sin(m.head+1.9),0,Math.cos(m.head+1.9)).multiplyScalar(m.h*.75));kid.lift=0;m.state='happy';m.actT=0;m.ang.hidden=true;
+ say(m,pickOne(['my baby!! 💗','thank you!','*happy purr*']),2);hint(`${m.name} has her baby back 💗`,3);purr(2.2);popAt('💗',headOf(m),5)}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ac();const x=e.clientX,y=e.clientY,c=hit(x,y);
+ if(c&&c.baby&&c.state==='carried'){giveBack(c);return}
+ if(c&&c.baby){c.state='carried';c.nextSay=0;const m=c.mom;m.state='mad';m.growlT=.2;m.dest=null;m.ang.hidden=false;m.lift=0;m.body.position.set(0,0,0);m.body.rotation.set(0,0,0);m.body.scale.set(1,1,1);
+  hint(`You took ${m.name}'s baby! She's coming for you… tap her to give it back`,6);return}
+ if(c&&!c.baby&&c.kid&&c.kid.state==='carried'){giveBack(c.kid);return}
+ if(c&&!c.baby){say(c,pickOne(['purrrr 💗','mrrp!','more pets!']));purr();popAt('💗',headOf(c),3);if(c.state==='wander')faceCam(c);return}
+ const p=toFloor(x,y);if(!p){pop('👇 tap the floor',x,y,22);return}
+ const t={p,w:.17,h:.18,manual:true,at:performance.now()};manual.push(t);if(manual.length>3)manual.shift();
+ for(const k of cats)if(!k.baby&&k.state==='wander'&&Math.random()<.7){k.tgt=t;k.side=Math.random()<.5?-1:1;k.state='toPlush'}
+ pop('🧸',x,y)});
+
+/* ---------- start / stop ---------- */
+let running=false,stream=null,last=0,lostT=0;
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+ aimCamera();cam.updateMatrixWorld();
+ if(src.tagName==='VIDEO'&&src.readyState>=2||src.tagName==='IMG')detect(now);
+ found=found.filter(o=>now-o.seen<1500||!onScreen(o.p)&&now-o.seen<60000);manual=manual.filter(m=>now-m.at<120000);
+ for(const c of cats)update(c,dt);drawMarks();
+ const seen=cats.some(c=>onScreen(new THREE.Vector3(c.p.x,c.lift+c.h*.5,c.p.z)));lostT=seen?0:lostT+dt;
+ if(lostT>2.5&&hintT<=0)hint('Where did the cats go? Turn around and look 👀',3);
+ if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').textContent=targets().length?'Tap a baby to pick it up… if you dare 😼':'Tap your Beanies so the cats can find them 🧸'}
+ renderer.render(scene,cam);requestAnimationFrame(loop)}
+function fail(msg){const e=$('#err');e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',7000)}
+$('#go').onclick=async()=>{ac();
+ const ask=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission?DeviceOrientationEvent.requestPermission().catch(()=>'denied'):null;
+ $('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();
+ const img=Q.get('img');
+ if(img){const i=new Image();i.crossOrigin='anonymous';i.id='src';i.src=img;await i.decode().catch(()=>{});src.replaceWith(i);src=i}
+ else{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});src.srcObject=stream;await src.play().catch(()=>{})}
+  catch(e){fail('The camera didn\'t open. A grown-up can allow the camera for this site in Settings. You can still play: tap the floor to make a pretend Beanie.')}}
+ if(ask&&await ask!=='granted')hint('Tip: allow "motion" so the cats stay on the floor when you move the iPad',6);else hint('Point at your Beanies on the floor 🧸',4);
+ resize();if(src.tagName==='VIDEO')src.addEventListener('loadedmetadata',resize,{once:true});
+ await new Promise(r=>setTimeout(r,ori?150:400));for(let i=0;i<10;i++)aimCamera();cam.updateMatrixWorld();
+ home=toFloor(W/2,H*.5)||camFloor().pos.addScaledVector(camFloor().fwd,1.2);
+ const tpls={};await Promise.all([...chosen].map(async id=>tpls[id]=await template(id).catch(()=>null)));
+ for(const def of CATS){if(!chosen.has(def.id)||!tpls[def.id])continue;const m=makeCat(def,tpls[def.id],false);if($('#babies').checked)makeCat(def,tpls[def.id],true,m)}
+ running=true;last=0;requestAnimationFrame(loop);startDetector();startMusic()};
+function stop(){running=false;stopMusic();stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
+ stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false}
+$('#stop').onclick=stop;
+for(const b of document.querySelectorAll('#musicPick button'))b.onclick=()=>{musicMode=b.dataset.m;for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x===b)};
+$('#fxOn').onchange=e=>{fxOn=e.target.checked;if(fxBus)fxBus.gain.value=fxOn?1:0};
+$('#mus').onclick=()=>{const order=['calm','focus','off'];musicMode=order[(order.indexOf(musicMode)+1)%3];startMusic();if(musicMode==='off'&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.4);hint(MUSIC[musicMode].label,2.5);
+ for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x.dataset.m===musicMode)};
+window.__playdate={sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
+
+/* ---------- photo, saved after a grown-up check ---------- */
+$('#snap').onclick=()=>{const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),cc=cover();
+ if(cc){const[sw,sh]=srcDims();try{g.drawImage(src,cc.ox,cc.oy,sw*cc.k,sh*cc.k)}catch(e){}}else{g.fillStyle='#fde7f1';g.fillRect(0,0,W,H)}
+ g.drawImage(renderer.domElement,0,0,W,H);
+ cv.toBlob(blob=>blob&&gate(async()=>{const file=new File([blob],'beanie-playdate.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click()}}),'image/jpeg',.9)};
+let gateDo=null,gateA=0,gateIn='';
+function gate(fn){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);gateA=a*b;gateIn='';gateDo=fn;$('#gateQ').textContent=`To save the photo: what is ${a} × ${b}?`;$('#gateAns').textContent='';$('#dlgGate').showModal()}
+for(const n of[1,2,3,4,5,6,7,8,9,0]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{gateIn+=n;$('#gateAns').textContent=gateIn;
+ if(gateIn.length>=String(gateA).length){if(+gateIn===gateA){$('#dlgGate').close();gateDo&&gateDo()}else{gateIn='';setTimeout(()=>$('#gateAns').textContent='',300)}}};$('#keys').append(b)}
+$('#gateNo').onclick=()=>$('#dlgGate').close();
+</script>
+</body>
+</html>

@@ -104,7 +104,7 @@ export function mountCatalina({ scene, world, player, mobile }) {
   function leave() { aboard = false; player.pos.set(CX, EYE, PIER_END - 1.5); player.vel.set(0, 0, 0); player.yaw = 0; }
 
   return {
-    get aboard() { return aboard; }, get sightings() { return count; },
+    get aboard() { return aboard; }, stepOff() { aboard = false; tau = 0; }, get pier() { return [CX, PIER_END]; }, get sightings() { return count; },
     update(dt, time, amount, active, quiet) {
       const here = Math.abs(player.pos.x - CX) < 30 && player.pos.z > -26 && player.pos.z < 62;
       if (!here) { ui.hidden = card.hidden = true; if (aboard) { aboard = false; tau = 0; } wantToggle = false; return; }

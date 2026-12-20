@@ -12,6 +12,7 @@ async def main():
         await pg.wait_for_function("window.__t.player.locked")
         await at(pg, 866, 4.3, 'Take Boba out')
         await use(pg)
+        await pg.wait_for_function('__t.morning.walkStage>0', timeout=20000)   # the walk starts a beat after the tap; teleporting first cancels it
         for x, label in [(870.1,'Mechanical tray'),(876.5,'Electronics recycling box'),(882.3,'Optics and radio tray')]:
             await at(pg, x, 6.85, label)
             await use(pg)
@@ -27,7 +28,9 @@ async def main():
         await pg.wait_for_selector('.db-view canvas', state='visible', timeout=30000)
         if os.environ.get('BENCH_SCREENSHOT'):
             await pg.locator('.db-view').screenshot(path=os.environ['BENCH_SCREENSHOT'])
-        await pg.locator('.db-card summary').click()
+        await pg.wait_for_function("document.querySelector('.db-card').open")
+        assert (await pg.locator('.db-next').inner_text()).startswith('Next:')
+        assert await pg.locator('.db-glow').count()==1
         for idx in range(3):
             await pg.click(f'[data-box="{idx}"]')
         mounts = ['Build mat','Arm ends','Lower deck','Center deck','Sensor shelf','Tail rail','Nose mount','Top shelf','Battery saddle','Rotor hubs']
