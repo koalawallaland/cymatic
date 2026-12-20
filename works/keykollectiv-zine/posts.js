@@ -1,6 +1,6 @@
 // KeyKollectiv zine · Issue 00: The Archives.
 // The posts of the old keykollectiv.com blog (2015 to 2017), recovered word for word from the Wayback Machine in December 2026.
-// Lines that only pointed at an old link (sale pages, albums, interviews, page headers) are left out.
+// Eight lines that were only an old web address, a link label or a page header are left out.
 // Written by KT (Koala-T) and Joey (Kudos). One entry per post: { title, date, by, body: [paragraphs], imgs: [{src,w,h}], video: [links] }.
 window.ZINE_POSTS = [
  {
@@ -375,7 +375,9 @@ window.ZINE_POSTS = [
   "body": [
    "Earlier this year, Keychatter.com was in it’s infancy. Back then, intelli78 was running the operation. At the time, I reached out to him to see how I could provide my services to contribute to the site. The best laid plans. Koala-T and I got caught up with our sales and we, unfortunately, never got to follow up with Keychatter.",
    "I felt bad for not seeing it through. I was elated to hear that LSB was taking the helm as intelli78 went on to pursue other endeavors. As intelli78 is a respected and knowledgeable member of the mech community, LivingSpeedBump has a genuine enthusiasm that is contagious. As some of you may already know, LSB was a former moderator of /r/MK who was well regarded for his generosity and willingness to help. I consider people like him as pillars of the mech community.",
-   "When he asked if we would be willing to do an interview, I reluctantly accepted. I had my apprehensions as I didn’t feel that KeyKollectiv had achieved the status of some of our more established and talented peers but Koala-T and I decided to take the plunge anyways."
+   "When he asked if we would be willing to do an interview, I reluctantly accepted. I had my apprehensions as I didn’t feel that KeyKollectiv had achieved the status of some of our more established and talented peers but Koala-T and I decided to take the plunge anyways.",
+   "This is a long time overdue but you can read the interview in it’s entirety here:",
+   "KeyChatter’s Interview with KeyKollectiv"
   ],
   "imgs": [],
   "video": []
@@ -470,7 +472,8 @@ window.ZINE_POSTS = [
    "But Furt wasn’t ready for the masses. Up until now, failure was never an option for me. Hell, KeyKollectiv mods brought me to the brink of the City of Los Angeles putting a lien on my apartment and I still pushed forward. But no matter how much I pushed this project, the results were the same. Low yields and lost resources. “You’ve got to know when to hold’em, know when to fold’em”.",
    "Pulling the plug on Furt was one of the most difficult decisions I’ve made in the lifespan of KeyKollectiv. Over this time, Koala-T and I had grown such a strong attachment to this little blob. Every time we pulled the molds from the pressure pot, it felt like pulling life from a bubbling cauldron. He felt alive. Full of personality. The mischievous look on his face and the souls he devoured inside his fat slimy body. It was so hauntingly charming.",
    "Did it hurt financially? Absolutely. But what got to me was that we would not be able to share Furt with the community. The photos just didn’t do it justice. You had to hold one in your hand to appreciate the details and aesthetics. In the end, only 25 Furts made the cut. I reminded myself that at least there would 25 people out there who would truly know how I felt about Furt. We raffled off the survivors. Over 350 people entered. We felt the pang of defeat as we sent those Furts out in the mail. And with that, we placed the molds into that little box in the closet and turned off the lights in our lab.",
-   "A touching review of Furt from one of the proud owners (Credit: esplin2966):"
+   "A touching review of Furt from one of the proud owners (Credit: esplin2966):",
+   "Furt Review"
   ],
   "imgs": [
    {
@@ -820,7 +823,8 @@ window.ZINE_POSTS = [
    "As we approached completion of our first proof of concept, Koala-T and I sat down to discuss how we would reveal this release. After much deliberation, we felt it would be fun to debut the launch with a series of cryptic messages and puzzles. The plan was to slowly roll out a series of numbers which corresponded to dates of space missions disasters. We made sure to select tragedies that involved astronaut fatalities. GeekHack picked up on it immediately. The assumption was that they would take a few days to put the puzzle pieces together but we couldn’t get anything past them. We had a few close calls where people speculated about a potential collaboration. Efforts to deflect and misdirect proved ineffective in stopping the community from delving deeper into the mystery.",
    "As our countdown approached launch date, KeyKollectiv and Booper discussed the prospects of a video teaser. I admit, my video editing skills are not up to par so Booper took on the task. By the end of the day, the video was complete and ready to go. But before we did, I had one last puzzle for our hungry fans. By taking the word “KOSMONAVT”, we reversed the order, matched each letter to a number, converted to roman numerals and translated it to Morse code. To our amazement, a handful of people were able to crack the code. For their efforts, we will be sending them one-offs of Kosmonavt as a reward.",
    "X-15 Kosmonavt",
-   "All in all, though production has been a harrowing experience, the “! X KK” collaboration project has been the most rewarding and challenging launch for KeyKollectiv. We hope this joint effort will be first among many (another one lined up after). We’d like to thank Booper for giving us the opportunity to work with her along with the countless friends who helped to make this project a reality. Kosmonavt marks our one year anniversary as KeyKollectiv and we wanted to show our gratitude to the community for supporting us along our journey. Without you, we would not be where we are today. Until next time, kudos and godspeed."
+   "All in all, though production has been a harrowing experience, the “! X KK” collaboration project has been the most rewarding and challenging launch for KeyKollectiv. We hope this joint effort will be first among many (another one lined up after). We’d like to thank Booper for giving us the opportunity to work with her along with the countless friends who helped to make this project a reality. Kosmonavt marks our one year anniversary as KeyKollectiv and we wanted to show our gratitude to the community for supporting us along our journey. Without you, we would not be where we are today. Until next time, kudos and godspeed.",
+   "Check out Booper’s website at: omniclectic.com and sign up for her newsletter!"
   ],
   "imgs": [
    {
