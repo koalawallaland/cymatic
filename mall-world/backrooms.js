@@ -1,8 +1,8 @@
 // The Backrooms: an endless back-of-house under every real place in Mall World. You arrive by noclipping through a
 // wall. Rooms are built 32 m at a time around you from a seed (backrooms-rules.js) and dropped behind you.
 import * as B from './backrooms-rules.js?v=3';
-import * as W from './mw-state.js?v=2';
-import { mountHud } from './mw-hud.js?v=3';
+import * as W from './mw-state.js?v=3';
+import { mountHud } from './mw-hud.js?v=4';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -54,9 +54,9 @@ function levelMats(lv) {
     const checker = canvasTex(512, 512, (x, w, h) => { const q = w / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = (i + j) % 2 ? 92 + Math.random() * 10 : 176 + Math.random() * 10; x.fillStyle = (i + j) % 2 ? `rgb(${v - 4},${v + 2},${v - 2})` : `rgb(${v},${v - 8},${v - 18})`; x.fillRect(i * q, j * q, q, q); }
       x.strokeStyle = 'rgba(40,36,30,.35)'; x.lineWidth = 2; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * q, 0); x.lineTo(i * q, h); x.moveTo(0, i * q); x.lineTo(w, i * q); x.stroke(); } noise(x, w, h, 9000, .06); });
     const plaster = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d9a596'; x.fillRect(0, 0, w, h); noise(x, w, h, 5000, .05); noise(x, w, h, 2000, .05, '255,230,210'); });
-    return { wall: std({ map: tile, roughnessMap: tileGloss, roughness: .9, color: '#d6eadf', envMapIntensity: .3 }), floor: new T.MeshPhysicalMaterial({ map: checker, roughness: .3, clearcoat: .8, clearcoatRoughness: .22, envMapIntensity: .55 }),
+    return { wall: std({ map: tile, roughnessMap: tileGloss, roughness: .9, color: '#d6eadf', envMapIntensity: .3 }), floor: new T.MeshStandardMaterial({ map: checker, roughness: .42, envMapIntensity: .25 }),
       ceil: std({ map: plaster, roughness: .95, side: T.BackSide, color: '#ffd9c9' }), panel: new T.MeshBasicMaterial({ color: '#fff4dc', toneMapped: false }), trim: std({ color: '#4f6b5d', roughness: .35 }),
-      gold: new T.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: .28 }), rib: std({ color: '#e6b4a4', roughness: .9 }) };
+      gold: new T.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: .28 }), rib: std({ color: '#e6b4a4', roughness: .9 }), wet: new T.MeshBasicMaterial({ color: '#2f4842', transparent: true, opacity: .55, depthWrite: false }) };
   }
   const mar = tex.terrazzo(), sh = tex.rollDoor();
   return { wall: std({ map: sh.map, normalMap: sh.normalMap, roughnessMap: sh.roughnessMap, metalness: .5, color: '#6d6a78' }), floor: new T.MeshPhysicalMaterial({ map: mar.map, color: '#4a4555', roughness: .25, clearcoat: 1 }),
@@ -99,17 +99,25 @@ function buildChunk(cx, cz) {
 // Level 3: a barrel vault over every hall, a rib at each cross hall, gold frames with aura records, globe lamps.
 const R2 = B.CELL / 2;
 function buildArchive(g, cx, cz, segs) {
-  const S = B.SPAN, ox = cx * S, oz = cz * S, vaults = [], ribs = [], golds = [], byRec = {};
+  const S = B.SPAN, ox = cx * S, oz = cz * S, vaults = [], ribs = [], golds = [], byRec = {}, near3 = [];
   for (let i = 0; i < B.CHUNK; i++) { const v = new T.CylinderGeometry(R2, R2, S, 18, 1, true, -Math.PI / 2, Math.PI); v.rotateX(-Math.PI / 2); v.translate(ox + i * B.CELL + R2, B.H, oz + S / 2); vaults.push(v);
-    for (let j = 0; j < B.CHUNK; j++) if ((cz * B.CHUNK + j) % B.ARCHIVE_CROSS === 0) { const r = new T.TorusGeometry(R2 - .04, .09, 6, 18, Math.PI); r.translate(ox + i * B.CELL + R2, B.H, oz + j * B.CELL); ribs.push(r); } }
+  }
   g.add(new T.Mesh(mergeGeometries(vaults), mats.ceil)); vaults.forEach(q => q.dispose());
+  const { frames, lamps } = B.archiveOf(seed, cx, cz), wl = [], hasWall = new Set();
+  for (const [a, b2] of [[cx, cz - 1], [cx + 1, cz], [cx + 1, cz - 1]]) for (const [x0, z0, x1, z1] of B.wallsOf(seed, level, a, b2)) if (x0 === x1) hasWall.add(`${Math.round(x0 / B.CELL)},${Math.round(z0 / B.CELL)}`);
+  for (const [x0, z0, x1, z1] of B.wallsOf(seed, level, cx, cz)) { if (x0 !== x1) continue; hasWall.add(`${Math.round(x0 / B.CELL)},${Math.round(z0 / B.CELL)}`);
+    const b = new T.BoxGeometry(.26, .05, z1 - z0); b.translate(x0, 0, (z0 + z1) / 2); wl.push(b); }
+  // a plaster rib where a run of wall ends at a cross hall, only when both walls under it are there
+  for (let i = 0; i < B.CHUNK; i++) for (let j = 0; j < B.CHUNK; j++) { const gx = cx * B.CHUNK + i, gz = cz * B.CHUNK + j;
+    if (gz % B.ARCHIVE_CROSS !== 0 || !hasWall.has(`${gx},${gz - 1}`) || !hasWall.has(`${gx + 1},${gz - 1}`)) continue;
+    const r = new T.TorusGeometry(R2 - .04, .09, 6, 18, Math.PI); r.translate(ox + i * B.CELL + R2, B.H, oz + j * B.CELL); ribs.push(r); }
   if (ribs.length) { g.add(new T.Mesh(mergeGeometries(ribs), mats.rib)); ribs.forEach(q => q.dispose()); }
-  const { frames, lamps } = B.archiveOf(seed, cx, cz);
+  if (wl.length) { const line = new T.Mesh(mergeGeometries(wl), mats.wet); line.userData.waterline = true; g.add(line); wl.forEach(q => q.dispose()); }
   for (const f of frames) {
     const rec = records[f.n % records.length]; if (!rec) continue; const yaw = f.face > 0 ? Math.PI / 2 : -Math.PI / 2;
     const border = new T.BoxGeometry(1.18, 1.62, .07); border.rotateY(yaw); border.translate(f.x, 1.55, f.z); golds.push(border);
     const art = new T.PlaneGeometry(1, 1.44); art.rotateY(yaw); art.translate(f.x + f.face * .04, 1.55, f.z); (byRec[rec.key] ||= { art: [], tag: [] }).art.push(art);
-    const tag = new T.PlaneGeometry(.42, .14); tag.rotateY(yaw); tag.translate(f.x + f.face * .02, .58, f.z + (f.face > 0 ? .25 : -.25)); byRec[rec.key].tag.push(tag);
+    const tag = new T.PlaneGeometry(.5, .17); tag.rotateY(yaw); tag.translate(f.x + f.face * .02, 1.12, f.z + (f.face > 0 ? .9 : -.9)); byRec[rec.key].tag.push(tag); near3.push({ x: f.x + f.face * .9, z: f.z, key: rec.key });
   }
   if (golds.length) { g.add(new T.Mesh(mergeGeometries(golds), mats.gold)); golds.forEach(q => q.dispose()); }
   for (const [k, v] of Object.entries(byRec)) { const m = recordMats[k]; if (!m) continue; g.add(new T.Mesh(mergeGeometries(v.art), m.art), new T.Mesh(mergeGeometries(v.tag), m.tag)); [...v.art, ...v.tag].forEach(q => q.dispose()); }
@@ -123,7 +131,7 @@ function buildArchive(g, cx, cz, segs) {
   const items = [];
   for (const it of B.itemsOf(seed, level, cx, cz)) { if (it.kind === 'receipt' && st.receipts.includes(it.id)) continue; const o = makeItem(it); g.add(o); items.push({ ...it, o }); if (it.kind !== 'receipt') segs.push([it.x - .9, it.z - .35, it.x + .9, it.z - .35, .15]); }
   scene.add(g);
-  return { g, segs, spots, flick, im, items };
+  return { g, segs, spots, flick, im, items, frames: near3 };
 }
 // An aura record: soft banded ovals of colour in a dark field, brighter the more of the thing you've done. Mall World's
 // own drawing (aura-photo bands), not a copy of anyone's work.
@@ -131,15 +139,17 @@ function auraTex(rec) {
   return canvasTex(256, 368, (x, w, h) => {
     x.fillStyle = '#0d0b14'; x.fillRect(0, 0, w, h); if (!rec.lit) { x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(16, 16, w - 32, h - 32); noise(x, w, h, 2500, .08, '255,255,255'); return; }
     const cxp = w / 2, cyp = h * .52, g = Math.max(.25, Math.min(1, rec.glow));
-    for (let k = 5; k >= 0; k--) { const r = (40 + k * 22) * (.7 + g * .4), hue = (rec.hue + k * 24) % 360, gg = x.createRadialGradient(cxp, cyp, r * .2, cxp, cyp, r);
+    for (let k = 5; k >= 0; k--) { const r = (40 + k * 22) * (.7 + g * .4), hue = (rec.hue + (k % 2 ? 8 : -6) + 360) % 360, gg = x.createRadialGradient(cxp, cyp, r * .2, cxp, cyp, r);
       gg.addColorStop(0, `hsla(${hue},95%,${62 + k * 2}%,${.55 * g})`); gg.addColorStop(1, `hsla(${hue},95%,55%,0)`); x.save(); x.translate(cxp, cyp); x.scale(1, 1.45); x.translate(-cxp, -cyp); x.fillStyle = gg; x.beginPath(); x.arc(cxp, cyp, r, 0, 6.283); x.fill(); x.restore(); }
     const core = x.createRadialGradient(cxp, cyp - 18, 2, cxp, cyp - 18, 26); core.addColorStop(0, `rgba(255,255,255,${.85 * g})`); core.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = core; x.fillRect(0, 0, w, h);
     noise(x, w, h, 4000, .07, '255,255,255');
   });
 }
 function tagTex(rec, i) {
-  return canvasTex(384, 128, (x, w, h) => { x.fillStyle = '#f3ecdc'; x.fillRect(0, 0, w, h); x.fillStyle = '#26211a'; x.font = '700 30px "Inter Tight",system-ui,sans-serif'; x.fillText(`№ ${String(i + 1).padStart(3, '0')} · ${rec.title}`, 16, 48);
-    x.font = '24px "Inter Tight",system-ui,sans-serif'; x.fillStyle = '#5b5346'; x.fillText(rec.lit ? rec.detail : 'Not archived yet', 16, 92); });
+  const fit = (x, t, px, weight, maxW) => { let p = px; do { x.font = `${weight} ${p}px "Inter Tight",system-ui,sans-serif`; } while (x.measureText(t).width > maxW && --p > 12); };
+  return canvasTex(600, 204, (x, w, h) => { x.fillStyle = '#f3ecdc'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b89a52'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6);
+    const t1 = `№ ${String(i + 1).padStart(3, '0')} · ${rec.title}`, t2 = rec.lit ? rec.detail : 'Not archived yet';
+    x.fillStyle = '#26211a'; fit(x, t1, 46, 700, w - 40); x.fillText(t1, 20, 80); x.fillStyle = '#5b5346'; fit(x, t2, 38, 500, w - 40); x.fillText(t2, 20, 150); });
 }
 function loadRecords() {
   records = B.recordsOf(W.progress(W.reader(store), mwHud?.state || W.load(store)));
@@ -186,10 +196,12 @@ function frame(dt) {
   if (joy.on) { f = -joy.y; s = joy.x; }
   const run = (k('ShiftLeft') || k('ShiftRight') || Math.hypot(joy.x, joy.y) > .92) && staminaT > 0; staminaT = Math.max(0, Math.min(6, staminaT + (run && (f || s) ? -dt : dt * .6)));
   const depth = level === A3 ? B.waterDepth(mwHud?.seen || 0) : 0, wade = 1 - Math.min(.45, depth * 1.1);
-  if (level === A3) { water.position.set(me.x, depth, me.z); water.material.normalMap.offset.set(me.t * .01, me.t * .013); if (mirror) { mirror.position.set(me.x, depth, me.z); mirror.material.uniforms.time.value = me.t; } }
+  if (level === A3) { water.position.set(me.x, depth, me.z); water.material.normalMap.offset.set(me.t * .01, me.t * .013); water.material.opacity = .2 + depth * 1.1;
+    if (mirror) { mirror.position.set(me.x, depth, me.z); const u = mirror.material.uniforms; u.time.value = me.t; u.alpha.value = .3 + depth * 1.1; u.color.value.setRGB(.86 - depth * .7, .9 - depth * .45, .88 - depth * .5); }
+    for (const c of chunks.values()) c.g.children.forEach(o => { if (o.userData.waterline) o.position.y = depth; }); }
   const sp = (run ? 5.4 : 2.9) * wade * dt, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw), p = { x: me.x + (-sin * f + cos * s) * sp, z: me.z + (-cos * f - sin * s) * sp };
   collide(p); const moved = Math.hypot(p.x - me.x, p.z - me.z); me.x = p.x; me.z = p.z;
-  if (moved > .001) { stepT -= moved; if (stepT < 0) { stepT = run ? 1.1 : .8; audio?.step(depth > .04); } }
+  if (moved > .001) { stepT -= moved; if (stepT < 0) { stepT = run ? 1.1 : .8; audio?.step(level === A3); } }
   updateChunks();
   // flicker and the light pool
   flickT -= dt; if (flickT < 0) { flickT = .05 + Math.random() * .25; for (const c of chunks.values()) for (const i of c.flick) { const on = Math.random() > .35; c.im.setColorAt(i, new T.Color(on ? 0xffffff : 0x222222)); c.im.instanceColor.needsUpdate = true; } if (Math.random() < .15) audio?.buzz(); }
@@ -203,10 +215,15 @@ function frame(dt) {
   audio?.dread(watcher.on ? Math.max(0, 1 - r.d / 30) : 0);
   if (r.caught || dead) return caught();
   for (const c of chunks.values()) for (const it of c.items) if (it.o.userData.spin) it.o.userData.spin.rotation.z += dt;
-  if (level === A3 && (recT -= dt) < 0) { recT = 4; const t = mwHud ? Math.round(mwHud.seen / 5) : 0; if (t !== recSeen) { recSeen = t; const m = recordMats.seen, r2 = B.recordsOf(W.progress(W.reader(store), mwHud.state))[0]; if (m) { m.art.map.dispose(); m.art.map = auraTex(r2); m.tag.map.dispose(); m.tag.map = tagTex(r2, 0); } } }
+  if (level === A3 && (recT -= dt) < 0) { recT = 4; const t = mwHud ? Math.round(mwHud.seen / 5) : 0; if (t !== recSeen) { recSeen = t; refreshRecords(); } }
+  if (level === A3 && (readT -= dt) < 0) { readT = .3; let best = null, bd = 1.8; for (const c of chunks.values()) for (const f of c.frames || []) { const d = Math.hypot(f.x - me.x, f.z - me.z); if (d < bd) { bd = d; best = f; } }
+    const rec = best && records.find(r => r.key === best.key), line = rec ? `${rec.title} · ${rec.lit ? rec.detail : 'Not archived yet'}` : '';
+    if (line && line !== lastRead) say(line, 2.5); lastRead = line; }
   hud(r.d);
 }
-let recT = 0, recSeen = -1;
+let recT = 0, recSeen = -1, readT = 0, lastRead = '';
+// Redraw every record's aura and label in place, so frames already hung show what just happened.
+function refreshRecords() { if (level !== A3) return; records = B.recordsOf(W.progress(W.reader(store), mwHud?.state || W.load(store))); records.forEach((r, i) => { const m = recordMats[r.key]; if (!m) return; m.art.map.dispose(); m.art.map = auraTex(r); m.art.color.set(r.lit ? '#ffffff' : '#8a8a8a'); m.tag.map.dispose(); m.tag.map = tagTex(r, i); }); }
 function near() {
   let best = null, bd = 1e9;
   for (const c of chunks.values()) for (const it of c.items) { const d = Math.hypot(it.x - me.x, it.z - me.z), reach = it.kind === 'receipt' ? 1.6 : 2.4; if (d < reach && d < bd) { bd = d; best = it; } }
@@ -214,9 +231,9 @@ function near() {
 }
 function use() {
   const it = near(); if (!it) return;
-  if (it.kind === 'receipt') { B.take(st, it.id); B.save(store, st); mwHud?.give('receipt'); mwHud?.bump('receipt', 'picked up a receipt'); it.o.parent?.remove(it.o); for (const c of chunks.values()) c.items = c.items.filter(x => x !== it); audio?.chime(); showReceipt(it.id); return; }
+  if (it.kind === 'receipt') { B.take(st, it.id); B.save(store, st); mwHud?.give('receipt'); mwHud?.bump('receipt', 'picked up a receipt'); it.o.parent?.remove(it.o); for (const c of chunks.values()) c.items = c.items.filter(x => x !== it); audio?.chime(); showReceipt(it.id); refreshRecords(); return; }
   if (it.kind === 'stairs') { audio?.door(); B.descend(st); B.save(store, st); setLevel(st.level, true); if (st.level === A3) card('archiveCard'); return; }
-  if (it.kind === 'exit') { audio?.door(); st.exits++; B.save(store, st); mwHud?.bump('exit', 'found an EXIT in the Backrooms'); const to = B.exitTo(places, it.id); card('exitCard'); $('exitWhere').textContent = D.NAMES[to]; $('exitGo').href = D.urlFor(to); }
+  if (it.kind === 'exit') { audio?.door(); st.exits++; B.save(store, st); mwHud?.bump('exit', 'found an EXIT in the Backrooms'); refreshRecords(); const to = B.exitTo(places, it.id); card('exitCard'); $('exitWhere').textContent = D.NAMES[to]; $('exitGo').href = D.urlFor(to); }
 }
 let dead = false;
 function caught() {
@@ -247,8 +264,8 @@ function hud(wd) {
   if (toastT > 0) { toastT -= 1 / 30; if (toastT <= 0) $('say').textContent = ''; }
 }
 function showReceipt(id) { const r = B.receiptText(seed, id); $('rStore').textContent = r.store; $('rTime').textContent = r.time; $('rItems').innerHTML = r.items.map(i => `<li><span>${i}</span><span>1</span></li>`).join(''); $('rTotal').textContent = r.total; card('receipt'); }
-function card(id) { for (const c of document.querySelectorAll('.card')) c.hidden = c.id !== id; paused = true; document.exitPointerLock?.(); }
-function closeCards() { for (const c of document.querySelectorAll('.card')) c.hidden = true; paused = false; lock(); }
+function card(id) { for (const c of document.querySelectorAll('.card')) c.hidden = c.id !== id; paused = true; document.exitPointerLock?.(); mwHud?.hide(); }
+function closeCards() { for (const c of document.querySelectorAll('.card')) c.hidden = true; paused = false; lock(); if (started) mwHud?.show(); }
 
 // ---------- audio: the hum, the flicker, carpet steps, the dread ----------
 function makeAudio() {
@@ -296,7 +313,7 @@ async function boot() {
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   $('fromName').textContent = from ? `You pushed through a wall in ${D.NAMES[from]}.` : 'You pushed through a wall.';
-  $('wake').href = $('wakeUp').href = from ? D.urlFor(from) : 'index.html'; $('levelName').textContent = B.LEVELS[level].name; $('levelNote').textContent = B.LEVELS[level].note;
+  $('wake').href = $('wakeUp').href = from ? D.urlFor(from) : 'index.html'; $('levelName').textContent = B.LEVELS[level].name; $('levelNote').textContent = B.LEVELS[level].note; $('levelCredit').hidden = level !== A3;
   $('loading').hidden = true; card('title');
   if (debug) window.__br = { me, watcher, st: () => st, B, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => { me.x = x; me.z = z; updateChunks(); }, near, use, keys, setLevel, chunks: () => chunks.size, records: () => records, water: () => water, scene: () => scene, look: (y, p = 0) => { me.yaw = y; me.pitch = p; } };
   let last = performance.now();

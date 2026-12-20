@@ -11,10 +11,10 @@ export const LEVELS = [
   { id: 0, name: 'Level 0 · The Yellow', zh: '第 0 層 · 黃色', wall: .3, pillar: .06, fog: '#bfae62', note: 'Wet carpet, yellow wallpaper, and the hum of fluorescent lights.' },
   { id: 1, name: 'Level 1 · Back of House', zh: '第 1 層 · 後場', wall: .22, pillar: .12, fog: '#5d6066', note: 'Service corridors of a mall nobody built: concrete, pipes, a loading door that never opens.' },
   { id: 2, name: 'Level 2 · After Closing', zh: '第 2 層 · 打烊後', wall: .18, pillar: .04, fog: '#2a1f3a', note: 'A dark concourse with the shutters down. The exit signs are brighter here.' },
-  { id: 3, name: 'Level 3 · The Dream Archive', zh: '第 3 層 · 夢的檔案館', wall: .92, pillar: 0, fog: '#b89488', note: 'Vaulted halls of glazed tile over a flooded checkerboard floor. Every frame holds a light signature, and the ones that are lit are yours.' },
+  { id: 3, name: 'Level 3 · The Dream Archive', zh: '第 3 層 · 夢的檔案館', wall: .92, pillar: 0, fog: '#b89488', note: 'Vaulted tile halls over a flooded checkerboard floor, hung with gold-framed auras.' },
 ];
 // REAL: Level 3's look (vaulted pink ceilings, glazed tile, a wet checkerboard floor, globe lamps and luminous framed
-// works) was inspired by Naomi Katz's "Antiques of 2095" (naomikatzart.com), a Melbourne artist's hand-made light,
+// works) and its name come from Naomi Katz's "Antiques of 2095" and her reel "The Dream Archive 001" (naomikatzart.com), a Melbourne artist's hand-made light,
 // mirror, resin and gold-leaf works shown as artifacts of a future. Her works are not reproduced here: the frames hold
 // Mall World's own aura records, drawn from what the player has done. STORY: the archive and its records are ours.
 export const ARCHIVE = 3, ARCHIVE_CROSS = 5;
