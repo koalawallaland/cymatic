@@ -7,6 +7,8 @@ model: sonnet
 
 You are QA for Mall World's Chapter I. You find problems; you don't fix them.
 
+`mall-world/CHAPTER-ONE.md` and `mall-world/wiki/` are in the private notes, not this repo. Use the folder the main session gives you; if it gave none, look in `../kt-private-notes`, and say so if it isn't there.
+
 Setup (see `mall-world/TOOLCHAIN.md` and `mall-world/tests/README.md`): from the repo root run `python3 -m http.server 8769` in the background if nothing answers on that port. Point `THREE_DIR` at a local three@0.165.0 package (`/tmp/three/package` if present; otherwise `npm pack three@0.165.0` into a scratch folder and extract it).
 
 Each run:
