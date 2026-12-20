@@ -2,7 +2,7 @@
 // wall. Rooms are built 32 m at a time around you from a seed (backrooms-rules.js) and dropped behind you.
 import * as B from './backrooms-rules.js?v=3';
 import * as W from './mw-state.js?v=3';
-import { mountHud } from './mw-hud.js?v=4';
+import { mountHud } from './mw-hud.js?v=5';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -15,7 +15,7 @@ const from = D.allIds().includes(qs.get('from')) ? qs.get('from') : null;
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
 const store = (() => { try { return localStorage; } catch { return null; } })();
 const EYE = 1.6, R = .3, REACH = mobile ? 1 : 2;
-let T, R3, scene, cam, comp, tex, hemi, mirror, st = B.load(store), level = st.level, seed = st.seed;
+let T, R3, scene, cam, comp, tex, hemi, mirror, bloom, st = B.load(store), level = st.level, seed = st.seed;
 const me = { x: 2, z: 2, yaw: Math.PI * .75, pitch: 0, t: 0 };
 const watcher = { on: false, t: 0, x: 0, z: 0 };
 const A3 = B.ARCHIVE; let water, records = [], recordMats = {}, archiveEnv;
@@ -51,7 +51,7 @@ function levelMats(lv) {
         x.fillStyle = g; x.fillRect(ox + 2, y + 2, tw - 4, th - 4); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(ox + 4, y + 4, tw - 10, 2); }
       noise(x, w, h, 3000, .05); });
     const tileGloss = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e1e1e'; for (let r = 0; r < h / 32; r++) for (let c = -1; c < w / 64 + 1; c++) x.fillRect(c * 64 + (r % 2 ? 32 : 0) + 3, r * 32 + 3, 58, 26); }, false);
-    const checker = canvasTex(512, 512, (x, w, h) => { const q = w / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = (i + j) % 2 ? 92 + Math.random() * 10 : 176 + Math.random() * 10; x.fillStyle = (i + j) % 2 ? `rgb(${v - 4},${v + 2},${v - 2})` : `rgb(${v},${v - 8},${v - 18})`; x.fillRect(i * q, j * q, q, q); }
+    const checker = canvasTex(512, 512, (x, w, h) => { const q = w / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = (i + j) % 2 ? 86 + Math.random() * 10 : 152 + Math.random() * 10; x.fillStyle = (i + j) % 2 ? `rgb(${v - 4},${v + 2},${v - 2})` : `rgb(${v},${v - 8},${v - 18})`; x.fillRect(i * q, j * q, q, q); }
       x.strokeStyle = 'rgba(40,36,30,.35)'; x.lineWidth = 2; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * q, 0); x.lineTo(i * q, h); x.moveTo(0, i * q); x.lineTo(w, i * q); x.stroke(); } noise(x, w, h, 9000, .06); });
     const plaster = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d9a596'; x.fillRect(0, 0, w, h); noise(x, w, h, 5000, .05); noise(x, w, h, 2000, .05, '255,230,210'); });
     return { wall: std({ map: tile, roughnessMap: tileGloss, roughness: .9, color: '#d6eadf', envMapIntensity: .3 }), floor: new T.MeshStandardMaterial({ map: checker, roughness: .42, envMapIntensity: .25 }),
@@ -242,8 +242,8 @@ function caught() {
 }
 function setLevel(lv, announce) {
   level = lv; st.level = lv; dead = false; clearChunks(); mats = levelMats(lv);
-  if (lv === A3) { loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = .28; R3.toneMappingExposure = .85; }
-  else { scene.environment = null; scene.fog.density = .05; if (water) water.visible = false; if (mirror) mirror.visible = false; hemi.intensity = .55; R3.toneMappingExposure = 1.05; } Object.assign(me, { x: 2, z: 2, t: 0 }); Object.assign(watcher, { on: false, t: 0 });
+  if (lv === A3) { loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = .28; R3.toneMappingExposure = .78; if (bloom) bloom.luminanceMaterial.threshold = .92; }
+  else { scene.environment = null; scene.fog.density = .05; if (water) water.visible = false; if (mirror) mirror.visible = false; hemi.intensity = .55; R3.toneMappingExposure = 1.05; if (bloom) bloom.luminanceMaterial.threshold = .7; } Object.assign(me, { x: 2, z: 2, t: 0 }); Object.assign(watcher, { on: false, t: 0 });
   scene.fog.color.set(B.LEVELS[lv].fog); scene.background.set(B.LEVELS[lv].fog).multiplyScalar(.5); lights.forEach(l => l.color.set(lv === 1 ? '#dfe9ff' : lv === 2 ? '#c9b8ff' : lv === A3 ? '#ffd8b0' : '#fff1c0'));
   updateChunks(); if (announce) say(B.LEVELS[lv].name, 4);
 }
@@ -309,7 +309,8 @@ async function boot() {
   setLevel(level, false);
   try { const P = await import('postprocessing'); comp = new P.EffectComposer(R3, { frameBufferType: T.HalfFloatType }); comp.addPass(new P.RenderPass(scene, cam));
     const grain = new P.NoiseEffect({ blendFunction: P.BlendFunction.SCREEN, premultiply: true }); grain.blendMode.opacity.value = .07;
-    comp.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: .9, luminanceThreshold: .7, mipmapBlur: true }), new P.VignetteEffect({ darkness: .62, offset: .28 }), grain));
+    comp.addPass(new P.EffectPass(cam, (bloom = new P.BloomEffect({ intensity: .9, luminanceThreshold: .7, mipmapBlur: true })), new P.VignetteEffect({ darkness: .62, offset: .28 }), grain));
+    if (level === A3) bloom.luminanceMaterial.threshold = .92;
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   $('fromName').textContent = from ? `You pushed through a wall in ${D.NAMES[from]}.` : 'You pushed through a wall.';

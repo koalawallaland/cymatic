@@ -55,7 +55,7 @@ export function mountHud({ store = (() => { try { return localStorage; } catch {
   };
   addEventListener('resize', place); if (avoid.length) setInterval(place, 1000);
   const draw = () => {
-    const t = S.tierOf(st.s.seen); eye.dataset.t = t.index; eye.querySelector('.tn').textContent = tn(t.name);
+    const t = S.tierOf(Math.round(st.s.seen)); eye.dataset.t = t.index; eye.querySelector('.tn').textContent = tn(t.name);
     const lit = Math.ceil(st.s.seen / 20); eye.querySelectorAll('.bars i').forEach((b, i) => b.classList.toggle('on', i < lit));
     eye.title = `Seen ${Math.round(st.s.seen)} / 100`; place();
   };

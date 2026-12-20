@@ -224,7 +224,7 @@ import * as T from 'three';
 import {resetDrive, pace, steer, startTraffic, advanceDriver, bankPass} from './night-run-drive.js?v=rain1';
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=3';
 import { makeReaperAngel } from './reaper-angel.js?v=1';
-import { mountHud } from './mw-hud.js?v=4'; // shared Seen meter (Claude, issue #5)
+import { mountHud } from './mw-hud.js?v=5'; // shared Seen meter (Claude, issue #5)
 let mwPaused = false; // the progress panel holds the chase still while it's open, without the Paused card
 const mwHud = mountHud({ here: 'the Night Run', hidden: true, avoid: ['.row1', '#obj'],
   onOpen: () => { if ((S.mode === 'play' || S.mode === 'cine') && !S.paused) { mwPaused = true; S.paused = true; releaseControls(); A.ctx?.suspend(); } },
