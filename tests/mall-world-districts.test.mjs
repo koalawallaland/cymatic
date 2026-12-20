@@ -58,7 +58,7 @@ test('the Backrooms are the same rooms for the same seed, never sealed at the sp
   const B = await import('../mall-world/backrooms-rules.js');
   assert.deepEqual(B.wallsOf(7, 0, 3, -2), B.wallsOf(7, 0, 3, -2));
   assert.notDeepEqual(B.wallsOf(7, 0, 3, -2), B.wallsOf(8, 0, 3, -2));
-  for (const lv of [0, 1, 2]) { const w = B.wallsOf(1, lv, 0, 0); assert.ok(!w.some(([x0, z0, x1, z1]) => Math.max(x0, x1) <= 8 && Math.min(x0, x1) >= -4 && Math.max(z0, z1) <= 8 && Math.min(z0, z1) >= -4 && (x0 > 0 || z0 > 0)), 'a wall by the spawn'); }
+  for (const lv of [0, 1, 2, 3]) { const w = B.wallsOf(1, lv, 0, 0); assert.ok(!w.some(([x0, z0, x1, z1]) => Math.max(x0, x1) <= 8 && Math.min(x0, x1) >= -4 && Math.max(z0, z1) <= 8 && Math.min(z0, z1) >= -4 && (x0 > 0 || z0 > 0)), 'a wall by the spawn'); }
   // things: unique cells per chunk, no exits right at the spawn, exits within reach somewhere
   let exits = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const it = B.itemsOf(0x5eed, 0, i, j); const cells = new Set(it.map(o => `${o.x},${o.z}`)); assert.equal(cells.size, it.length); for (const o of it) if (o.kind === 'exit') { exits++; assert.ok(Math.max(Math.abs(i), Math.abs(j)) >= 2); } }
   assert.ok(exits > 0); assert.ok(B.nearestExit(0x5eed, 0, 2, 2));
@@ -70,5 +70,16 @@ test('the Backrooms are the same rooms for the same seed, never sealed at the sp
   // saves
   const mem = new Map(), store = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) }; const s = B.fresh(); B.take(s, '0:1:1'); assert.equal(B.take(s, '0:1:1'), false); B.descend(s); B.save(store, s);
   const t = B.load(store); assert.equal(t.level, 1); assert.equal(t.deepest, 1); assert.equal(B.receiptsHere(t, 0), 1); assert.equal(B.load({ getItem: () => '{' }).level, 0);
+  // Level 3, the Dream Archive: long halls along z with a cross hall every 5 cells, frames on hall walls, an EXIT in reach,
+  // records lit only by what was done, and water that rises with Seen
+  assert.equal(B.LEVELS[B.ARCHIVE].id, 3);
+  const aw = B.wallsOf(0x5eed, B.ARCHIVE, 2, 2); assert.ok(aw.filter(([x0, , x1]) => x0 === x1).length > aw.length * .8, 'halls run along z');
+  assert.ok(!aw.some(([x0, z0, x1]) => x0 === x1 && Math.round(z0 / B.CELL) % B.ARCHIVE_CROSS === 0), 'cross halls stay open');
+  const { frames, lamps } = B.archiveOf(0x5eed, 2, 2); assert.ok(frames.length > 5 && lamps.length > 5);
+  for (const f of frames) assert.ok(aw.some(([x0, z0, x1, z1]) => x0 === x1 && Math.abs(f.x - x0) < .2 && f.z > z0 && f.z < z1), 'a frame hangs on a wall');
+  assert.ok(B.nearestExit(0x5eed, B.ARCHIVE, 2, 2, 5));
+  const zero = { seen: { value: 0, tier: 'Unseen' }, receiving: { impressions: 0, of: 7 }, reaper: 'Not yet', places: { visited: 0, art: 0 }, backrooms: { receipts: 1, exits: 0 }, chapter: { stop: 0, name: 'Wilshire', of: 9, ended: false } };
+  const recs = B.recordsOf(zero); assert.deepEqual(recs.filter(r => r.lit).map(r => r.key), ['seen', 'receipts']); assert.match(recs.find(r => r.key === 'receipts').detail, /^1 receipt$/);
+  assert.ok(B.waterDepth(0) < .05 && B.waterDepth(100) > .4 && B.waterDepth(200) === B.waterDepth(100));
   const places = D.allIds().filter(i => i !== 'backrooms'); assert.equal(B.exitTo(places, 'x0:3:3'), B.exitTo(places, 'x0:3:3')); assert.ok(places.includes(B.exitTo(places, 'x1:-2:5')));
 });

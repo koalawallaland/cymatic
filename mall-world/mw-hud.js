@@ -1,7 +1,7 @@
 // The shared HUD: a small eye in the corner that every page can mount. It shows the Seen meter (mw-state.js), says
 // when the W4TCHERS notice you more or lose you, and opens a panel with where KT is across the whole game.
 // Usage: const hud = mountHud({ onOpen, onClose, avoid: ['.top'] }); hud.bump('noclip'); hud.give('receipt'). J or a tap opens the panel.
-import * as S from './mw-state.js?v=2';
+import * as S from './mw-state.js?v=3';
 const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
 
 const CSS = `
@@ -55,7 +55,7 @@ export function mountHud({ store = (() => { try { return localStorage; } catch {
   };
   addEventListener('resize', place); if (avoid.length) setInterval(place, 1000);
   const draw = () => {
-    const t = S.tierOf(st.s.seen); eye.dataset.t = t.index; eye.querySelector('.tn').textContent = tn(t.name);
+    const t = S.tierOf(Math.round(st.s.seen)); eye.dataset.t = t.index; eye.querySelector('.tn').textContent = tn(t.name);
     const lit = Math.ceil(st.s.seen / 20); eye.querySelectorAll('.bars i').forEach((b, i) => b.classList.toggle('on', i < lit));
     eye.title = `Seen ${Math.round(st.s.seen)} / 100`; place();
   };

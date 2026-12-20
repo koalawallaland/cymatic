@@ -72,7 +72,7 @@ export function progress(read, world = fresh()) {
     receiving: { impressions: Array.isArray(hd.got) ? hd.got.length : 0, of: 7, done: hd.done === true },
     places: { visited: Array.isArray(dist.visited) ? dist.visited.length : 0, art },
     backrooms: { deepest: br.deepest | 0, receipts: Array.isArray(br.receipts) ? br.receipts.length : 0, exits: br.exits | 0, caught: br.caught | 0 },
-    seen: { value: Math.round(world.seen), tier: tierOf(world.seen).name },
+    seen: { value: Math.round(world.seen), tier: tierOf(Math.round(world.seen)).name },
     inventory: { ...world.inv },
   };
 }

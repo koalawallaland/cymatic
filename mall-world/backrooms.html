@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5f572f">
 <title>The Backrooms · Mall World</title>
 <link rel="stylesheet" href="fonts/shrines.css?v=1">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js":"sha384-pK8zo1cGi3nIm4Yh/hrezBkXvN2riHD+7kg4agEXeMxDNqiAKGO2Ds20+xjzcYgZ","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js":"sha384-pK8zo1cGi3nIm4Yh/hrezBkXvN2riHD+7kg4agEXeMxDNqiAKGO2Ds20+xjzcYgZ","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/objects/Reflector.js":"sha384-uy51/zJ3hBzluFaHymzpB1wbBosSl2DBK122LIusdAb3xSMted2kutsMYQZTQpAj","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/environments/RoomEnvironment.js":"sha384-TlDPARjVgMhSd1roZ9PZpcSHbdj1Y4qgGZu3/iKQ1kWO8t0j9p+ZWUMnlUEWHQCU","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
 <style>
 /* The Backrooms (shares the Receiving Level HUD). The whole screen is the game; one line at the top always says what to do next. */
 :root{color-scheme:dark;--bg:#05070d;--ink:#f3f1ea;--dim:#a9b1bd;--mint:#7dffb0;--amber:#ffc56b;--yellow:#d6ad1a;--glass:#0b0f17d9;--s:env(safe-area-inset-bottom)}
@@ -83,6 +83,7 @@ body.near #view{animation:shake .14s infinite}@keyframes shake{50%{transform:tra
   <h2 id="levelName">The Backrooms</h2>
   <p id="fromName"></p>
   <p id="levelNote"></p>
+  <p class="kbd" id="levelCredit" hidden>REAL: Level 3's look and name come from Naomi Katz's <i>Antiques of 2095</i> and <i>The Dream Archive 001</i> (<a href="https://www.naomikatzart.com/" target="_blank" rel="noopener">naomikatzart.com</a>). Her works aren't reproduced.</p>
   <p>Find an <b>EXIT</b>. Pick up three receipts on a level and they point the way. Something tall waits at the end of the corridors: it closes in when you look away, and slower near a working light. Stairs marked <b>↓ DOWN</b> go deeper.</p>
   <p class="kbd">Walk with <b>WASD</b> or the stick, look with the mouse or by dragging, <b>Shift</b> to run, <b>E</b> to pick up or open.</p>
   <p class="kbd">REAL: "the Backrooms" is an internet legend that grew from a 2019 image post. Everything in these rooms is Mall World's own.</p>
@@ -107,6 +108,15 @@ body.near #view{animation:shake .14s infinite}@keyframes shake{50%{transform:tra
   <div class="row"><a class="btn go" id="wakeUp" href="index.html">Wake up</a><button id="again">Back in</button></div>
 </div></section>
 
+<section class="card" id="archiveCard" hidden><div>
+  <span class="tag">STORY</span>
+  <h2>Level 3 · The Dream Archive</h2>
+  <p>The stairs end in water. Long vaulted halls, glazed tile, a checkerboard floor under a skin of standing water, and globe lamps that buzz. Every gold frame holds an aura, a record of something you did somewhere else in Mall World. A dark frame is something you haven't done yet. Walk up to one to read it.</p>
+  <p>The water rises the more you're Seen.</p>
+  <p class="kbd">REAL: this level's look, and its name, come from Naomi Katz's <i>Antiques of 2095</i> and her reel <i>The Dream Archive 001</i>: hand-made light, mirror, resin and gold-leaf works from Melbourne. Her works aren't reproduced here. See them at <a href="https://www.naomikatzart.com/" target="_blank" rel="noopener">naomikatzart.com</a>.</p>
+  <div class="row"><button class="go" data-close>Walk in</button></div>
+</div></section>
+
 <section class="card" id="menu" hidden><div>
   <h2>Paused</h2>
   <div class="row"><button class="go" data-close>Resume</button><a class="btn" href="index.html">Mall World</a><a class="btn" href="../home.html">The desk</a></div>
@@ -114,6 +124,6 @@ body.near #view{animation:shake .14s infinite}@keyframes shake{50%{transform:tra
 <noscript><p style="padding:20px">This page needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
 </main>
 <script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
-<script type="module" src="backrooms.js?v=4"></script>
+<script type="module" src="backrooms.js?v=8"></script>
 </body>
 </html>

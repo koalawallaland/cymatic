@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-20 · Dream Archive: the record labels and the entry card are Claude's placeholder words for Astra. The archive's water and reflections are only checked in swiftshader; check them on KT's iPhone. (Claude)
 - 2026-12-20 · In Hillsdale's Traditional Chinese mode the Seen eye, toasts and panel are translated, but the panel's log reasons stay in English. The chase HUD's violet pills and the shared eye still use different palettes (Astra's call which one wins). (Claude)
 - 2026-12-20 · Sonny's room: checked headless only, not yet on Coco's iPad, and nobody has listened to the voice clips. Urgent messages are found by their wording, so a new phrasing can miss the red banner and get the general "tell a grown-up you trust" line. Some play talk ("dont touch me", "my sister hit me") raises the banner, on purpose. Add missed wordings to `sonny/brain.js` and `tests/sonny-hard-messages.json`.
 - 2026-12-19 · Shared state: the main game (`index.html` and the review engine) doesn't show the eye or move Seen yet, and neither do Lantern Lane, the Mushroom Trail or the Angel Machine. Seen's numbers are first guesses, untested on a real player.
