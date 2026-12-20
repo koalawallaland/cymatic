@@ -45,6 +45,7 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 .mark.manual{border-style:dotted;border-color:#58d6b8cc}.mark.manual span{background:#3fbf9f}
 #hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 70px 0;pointer-events:none}
 #hint{background:#ffffffe6;padding:10px 18px;border-radius:99px;font-weight:600;font-size:18px;box-shadow:0 4px 12px #0002;text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.seg button{min-height:48px;padding:0 16px;border-radius:99px;background:#fff;font-weight:600;font-size:16px;color:var(--ink);box-shadow:0 4px 12px #0001}.seg button[aria-pressed=true]{background:var(--pink);color:#fff}
 #btns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
 #btns button{min-height:58px;min-width:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 12px #0003;color:var(--ink)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
@@ -65,6 +66,8 @@ dialog::backdrop{background:#3a1f4d88}
  <p>The cats come out in your camera and play with your real Beanie Bellies. Point the iPad at your Beanies on the floor. Tap a Beanie to show the cats where it is.</p>
  <div class="pick" id="pick" aria-label="Which cats come to the playdate"></div>
  <label class="toggle"><input type="checkbox" id="babies" checked> 🍼 Bring their babies</label>
+ <div class="seg" id="musicPick" role="group" aria-label="Music"><button data-m="calm" aria-pressed="true">🎵 Calm · 432 Hz</button><button data-m="focus" aria-pressed="false">✨ Focus · 528 Hz</button><button data-m="off" aria-pressed="false">🔇 No music</button></div>
+ <label class="toggle"><input type="checkbox" id="fxOn" checked> 🐾 Soft cat sounds</label>
  <p class="small">Babies follow their mom. Pick one up and mom gets MAD. She growls and follows you until you give it back (tap mom or the baby).</p>
  <button class="big" id="go">📷 Open camera</button>
  <p class="small">The camera picture stays on this iPad. Nothing is uploaded.</p>
@@ -74,7 +77,7 @@ dialog::backdrop{background:#3a1f4d88}
  <video id="src" playsinline muted autoplay></video>
  <div id="fx"></div>
  <div id="hud"><div id="hint">Point at your Beanies</div></div>
- <div id="btns"><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
+ <div id="btns"><button id="mus" aria-label="Change the music">🎵</button><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
  <div id="flash"></div>
  <div id="err"></div>
 </section>
@@ -102,22 +105,58 @@ const chosen=new Set(CATS.map(c=>c.id));
 for(const c of CATS){const b=document.createElement('button');b.setAttribute('aria-pressed','true');b.innerHTML=`<img src="../assets/${c.id}.jpg" alt=""><span>${c.name}</span>`;
  b.onclick=()=>{if(chosen.has(c.id)){if(chosen.size>1)chosen.delete(c.id)}else chosen.add(c.id);b.setAttribute('aria-pressed',chosen.has(c.id))};$('#pick').append(b)}
 
-/* ---------- sound (made on the iPad, no files) ---------- */
-let AC=null,noise=null;
-function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=n}return AC}
-function env(g,t,a,peak,len){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+len-0.15);g.gain.linearRampToValueAtTime(0,t+len)}
-function noiseSrc(a){const s=a.createBufferSource();s.buffer=noise;s.loop=true;return s}
-function purr(len=1.8){try{const a=ac(),t=a.currentTime,s=noiseSrc(a),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain();
- lp.type='lowpass';lp.frequency.value=160;m.gain.value=.35;l.frequency.value=23;lg.gain.value=.3;l.connect(lg).connect(m.gain);env(e,t,.2,.9,len);
- s.connect(lp).connect(m).connect(e).connect(a.destination);s.start(t);l.start(t);s.stop(t+len);l.stop(t+len)}catch(x){}}
-function growl(len=1.1){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),s=noiseSrc(a),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain(),ng=a.createGain();
- o.type='sawtooth';o.frequency.setValueAtTime(62,t);o.frequency.linearRampToValueAtTime(85,t+len*.6);o.frequency.linearRampToValueAtTime(70,t+len);
- lp.type='lowpass';lp.frequency.value=520;lp.Q.value=4;m.gain.value=.4;l.frequency.value=11;lg.gain.value=.35;l.connect(lg).connect(m.gain);ng.gain.value=.25;
- env(e,t,.08,.55,len);o.connect(lp);s.connect(ng).connect(lp);lp.connect(m).connect(e).connect(a.destination);o.start(t);s.start(t);l.start(t);o.stop(t+len);s.stop(t+len);l.stop(t+len)}catch(x){}}
-function hiss(){try{const a=ac(),t=a.currentTime,s=noiseSrc(a),hp=a.createBiquadFilter(),e=a.createGain();hp.type='highpass';hp.frequency.value=2800;env(e,t,.03,.35,.7);s.connect(hp).connect(e).connect(a.destination);s.start(t);s.stop(t+.7)}catch(x){}}
-function meow(baby){try{const a=ac(),t=a.currentTime,o=a.createOscillator(),bp=a.createBiquadFilter(),e=a.createGain(),f=baby?1.7:1,len=baby?.38:.6;
- o.type='triangle';o.frequency.setValueAtTime(520*f,t);o.frequency.linearRampToValueAtTime(820*f,t+len*.35);o.frequency.linearRampToValueAtTime(470*f,t+len);
- bp.type='bandpass';bp.frequency.value=1300*f;bp.Q.value=1.2;env(e,t,.04,.5,len);o.connect(bp).connect(e).connect(a.destination);o.start(t);o.stop(t+len)}catch(x){}}
+/* ---------- sound: soft and calm, made on the iPad, no files ----------
+   Everything runs through one quiet master with a gentle low-pass, a soft limiter and a small
+   room echo. Each sound varies a little every time so nothing repeats exactly. */
+let AC=null,noise=null,master=null,fxBus=null,musicBus=null,fxOn=true;
+const rv=(x,p=.12)=>x*(1+(Math.random()*2-1)*p);
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+ const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=.97*b+.03*(Math.random()*2-1);d[i]=b*4}noise=n;
+ const lim=AC.createDynamicsCompressor();lim.threshold.value=-26;lim.knee.value=20;lim.ratio.value=8;lim.attack.value=.02;lim.release.value=.5;
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+ master=AC.createGain();master.gain.value=.85;master.connect(lp).connect(lim).connect(AC.destination);
+ const verb=AC.createConvolver(),L=AC.sampleRate*3,ir=AC.createBuffer(2,L,AC.sampleRate);
+ for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}verb.buffer=ir;
+ const wet=AC.createGain();wet.gain.value=.3;verb.connect(wet).connect(master);
+ fxBus=AC.createGain();fxBus.gain.value=fxOn?1:0;fxBus.connect(master);fxBus.connect(verb);
+ musicBus=AC.createGain();musicBus.gain.value=0;musicBus.connect(master);musicBus.connect(verb)}
+ if(AC.state==='suspended')AC.resume();return AC}
+function env(g,t,a,peak,len){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+Math.max(a,len-.4),.14)}
+function noiseSrc(a){const s=a.createBufferSource();s.buffer=noise;s.loop=true;s.loopStart=Math.random();return s}
+function purr(len=1.8){if(!fxOn)return;try{const a=ac(),t=a.currentTime;len=rv(len,.2);const s=noiseSrc(a),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+ lp.type='lowpass';lp.frequency.value=rv(130,.15);m.gain.value=.5;l.frequency.value=rv(22,.12);lg.gain.value=.4;l.connect(lg).connect(m.gain);env(e,t,.35,rv(.2,.2),len);
+ s.connect(lp).connect(m).connect(e).connect(fxBus);s.start(t);l.start(t);s.stop(t+len+1);l.stop(t+len+1)}catch(x){}}
+function growl(len=.9){if(!fxOn)return;try{const a=ac(),t=a.currentTime;len=rv(len,.25);const o=a.createOscillator(),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain(),f=rv(78,.15);
+ o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.15,t+len*.5);o.frequency.linearRampToValueAtTime(f*.95,t+len);
+ lp.type='lowpass';lp.frequency.value=rv(300,.2);m.gain.value=.6;l.frequency.value=rv(10,.2);lg.gain.value=.3;l.connect(lg).connect(m.gain);
+ env(e,t,.15,rv(.09,.2),len);o.connect(lp).connect(m).connect(e).connect(fxBus);o.start(t);l.start(t);o.stop(t+len+1);l.stop(t+len+1)}catch(x){}}
+function huff(){if(!fxOn)return;try{const a=ac(),t=a.currentTime,s=noiseSrc(a),bp=a.createBiquadFilter(),e=a.createGain();bp.type='bandpass';bp.frequency.value=rv(1100,.2);bp.Q.value=.7;env(e,t,.05,.06,.4);s.connect(bp).connect(e).connect(fxBus);s.start(t);s.stop(t+1)}catch(x){}}
+function meow(baby){if(!fxOn)return;try{const a=ac(),t=a.currentTime,o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),bp=a.createBiquadFilter(),e=a.createGain(),f=(baby?1.6:1)*rv(1,.15),len=rv(baby?.4:.6,.2);
+ const shape=Math.random();o.type='sine';o.frequency.setValueAtTime(500*f,t);o.frequency.linearRampToValueAtTime((shape<.5?760:640)*f,t+len*.4);o.frequency.linearRampToValueAtTime((shape<.5?460:560)*f,t+len);
+ v.frequency.value=6;vg.gain.value=8*f;v.connect(vg).connect(o.frequency);bp.type='bandpass';bp.frequency.value=1100*f;bp.Q.value=1;
+ env(e,t,.06,rv(baby?.06:.08,.2),len);o.connect(bp).connect(e).connect(fxBus);o.start(t);v.start(t);o.stop(t+len+.8);v.stop(t+len+.8)}catch(x){}}
+
+/* ---------- calm music: slow notes over a soft drone, in one of two tunings ----------
+   Calm uses A = 432 Hz; Focus is built on 528 Hz. A very gentle left/right difference in the drone
+   (6 or 10 beats a second) only shows with headphones. */
+const MUSIC={calm:{root:432/4,beat:6,label:'🎵 Calm · 432 Hz'},focus:{root:528/4,beat:10,label:'🎵 Focus · 528 Hz'},off:{label:'🔇 Music off'}};
+const PENTA=[1,9/8,5/4,3/2,5/3,2,9/4,5/2,3,10/3];
+let musicMode='calm',musicTimer=null,drone=null;
+function startMusic(){stopMusic();const m=MUSIC[musicMode];if(!m.root)return;const a=ac(),t=a.currentTime;
+ musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.setTargetAtTime(1,t,1.5);
+ const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(.045,t,2.5);g.connect(musicBus);const nodes=[];
+ const voice=(f,pan,vol)=>{const o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.value=f;og.gain.value=vol;let out=og;
+  try{const p=a.createStereoPanner();p.pan.value=pan;og.connect(p);out=p}catch(e){}o.connect(og);out.connect(g);o.start();nodes.push(o)};
+ voice(m.root,-.8,1);voice(m.root+m.beat,.8,1);voice(m.root*1.5,0,.4);voice(m.root*2,0,.2);
+ const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.06;lg.gain.value=.012;l.connect(lg).connect(g.gain);l.start();nodes.push(l);
+ drone={g,nodes};let last=-1;
+ const note=()=>{if(!drone)return;const t=a.currentTime;let i;do i=Math.floor(Math.random()*PENTA.length);while(Math.abs(i-last)>3||i===last);last=i;
+  const f=m.root*2*PENTA[i],o=a.createOscillator(),o2=a.createOscillator(),h=a.createGain(),e=a.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;h.gain.value=.12;
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(rv(.05,.3),t+rv(1.2,.3));e.gain.setTargetAtTime(0,t+2,1.4);
+  o.connect(e);o2.connect(h).connect(e);e.connect(musicBus);o.start(t);o2.start(t);o.stop(t+10);o2.stop(t+10);
+  musicTimer=setTimeout(note,rv(3000,.4)*(Math.random()<.2?1.8:1))};
+ musicTimer=setTimeout(note,1200)}
+function stopMusic(){clearTimeout(musicTimer);musicTimer=null;if(drone&&AC){const d=drone,t=AC.currentTime;d.g.gain.setTargetAtTime(0,t,.8);setTimeout(()=>d.nodes.forEach(o=>{try{o.stop()}catch(e){}}),5000)}drone=null}
 
 /* ---------- stage: a 3D camera that turns with the iPad ----------
    The iPad's motion sensors aim a 3D camera; the cats stand on a floor 0.8 m below it,
@@ -223,7 +262,7 @@ function beside(c,t){const v=t.p.clone().sub(cam.position);v.y=0;v.normalize();c
  return t.p.clone().addScaledVector(right,c.side*(t.w/2+c.h*.45)).addScaledVector(v,-.02)}
 function startAct(c){c.act=pickOne(ACTS);c.actT=0;c._h=0;c._s=0;
  if(c.act==='sniff')say(c,'sniff sniff…');if(c.act==='bonk')say(c,'*head bonk*');if(c.act==='groom')say(c,'lick lick 👅');
- if(c.act==='pounce')say(c,'POUNCE!');if(c.act==='snuggle'){say(c,'so soft… 💤',2.6);purr(2.4)}if(c.act==='friend'){say(c,pickOne(['this is my friend!','best friends!','you\'re so squishy!']));meow()}}
+ if(c.act==='pounce')say(c,'POUNCE!');if(c.act==='snuggle'){say(c,'so soft… 💤',2.6);purr(2.4)}if(c.act==='friend'){say(c,pickOne(['this is my friend!','best friends!','you\'re so squishy!']));if(Math.random()<.4)meow()}}
 function doAct(c,dt){const t=c.tgt;c.actT+=dt;const k=c.actT,b=c.body;b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.set(1,1,1);c.lift=0;
  const spot=beside(c,t);c.p.copy(spot);faceTo(c,t.p);
  switch(c.act){
@@ -245,11 +284,11 @@ function update(c,dt){
  if(c.baby){const m=c.mom;
   if(c.state==='carried'){const kids=cats.filter(k=>k.state==='carried'),i=kids.indexOf(c);
    const sx=W/2+(i-(kids.length-1)/2)*Math.min(W*.22,160),dir=new THREE.Vector3(sx/W*2-1,1-(H-(W<600?150:110))/H*2,.5).unproject(cam).sub(cam.position).normalize(),w=cam.position.clone().addScaledVector(dir,focal*BABY/Math.min(120,Math.max(80,H*.13)));c.p.set(w.x,0,w.z);c.lift=w.y;faceCam(c);c.head+=Math.sin(c.t*2)*.5;
-   b.rotation.set(0,0,Math.sin(c.t*7)*.18);b.position.y=0;if((c.nextSay-=dt)<0){c.nextSay=rnd(1.4,2.6);say(c,pickOne(['mew! mew!','mama!','😿 mew…']),1.2);meow(true)}}
+   b.rotation.set(0,0,Math.sin(c.t*7)*.18);b.position.y=0;if((c.nextSay-=dt)<0){c.nextSay=rnd(3.5,6.5);say(c,pickOne(['mew! mew!','mama!','😿 mew…','mew?']),1.4);if(Math.random()<.45)meow(true)}}
   else{c.lift=0;b.rotation.set(0,0,0);const off=new THREE.Vector3(Math.sin(m.head+1.9),0,Math.cos(m.head+1.9)).multiplyScalar(m.h*.75);
    const there=walkTo(c,m.p.clone().add(off),dt,.42);b.position.y=there?Math.max(0,Math.sin(c.t*3))*.05:Math.abs(Math.sin(c.walk*16))*.12;
    if(there){if(m.state==='act'&&m.tgt)faceTo(c,m.tgt.p);else faceCam(c)}
-   if((c.nextSay-=dt)<0){c.nextSay=rnd(5,10);say(c,pickOne(['mew!','hi!','*tiny purr*']),1.2);if(Math.random()<.5)meow(true)}}}
+   if((c.nextSay-=dt)<0){c.nextSay=rnd(7,14);say(c,pickOne(['mew!','hi!','*tiny purr*']),1.2);if(Math.random()<.25)meow(true)}}}
  else switch(c.state){
   case'wander':{c.lift=0;if(!c.dest){const a=Math.random()*Math.PI*2,r=Math.random()*.6;c.dest=keepAway(new THREE.Vector3(home.x+Math.cos(a)*r,0,home.z+Math.sin(a)*r))}
    if(walkTo(c,c.dest,dt,.28)){if(!c.idle){c.idle=rnd(1,2.5);faceCam(c)}c.idle-=dt;
@@ -260,7 +299,7 @@ function update(c,dt){
    if(Math.random()<.55)startAct(c);else{c.state='wander';c.dest=null}}break}
   case'mad':{c.lift=0;c.ang.hidden=false;const there=walkTo(c,madSpot(c),dt,.6);
    if(there){faceCam(c);b.rotation.set(0,0,Math.sin(c.t*30)*.03);b.scale.set(1+Math.sin(c.t*4)*.03,1-Math.sin(c.t*4)*.03,1)}
-   if((c.growlT-=dt)<0){c.growlT=rnd(1.6,2.6);growl();say(c,pickOne(['GRRRR!','Give my baby back!','HISSSS!','That\'s MY baby!','grrr… 😾']),1.5,true);if(Math.random()<.3)setTimeout(hiss,500)}break}
+   if((c.growlT-=dt)<0){c.growlT=rnd(3.5,6);if(Math.random()<.7)growl();say(c,pickOne(['GRRRR!','Give my baby back!','HISSSS!','That\'s MY baby!','grrr… 😾']),1.5,true);if(Math.random()<.2)setTimeout(huff,600)}break}
   case'happy':{c.actT+=dt;c.ang.hidden=true;faceCam(c);b.position.y=Math.abs(Math.sin(c.actT*8))*.1;b.scale.set(1,1,1);b.rotation.set(0,0,0);
    if(Math.random()<dt*3)popAt('💗',headOf(c),1,30);if(c.actT>3){c.state='wander';c.dest=null}break}}
  if(!c.baby&&(c.state==='wander'||c.state==='toPlush')){b.rotation.set(0,0,c.walk?Math.sin(c.walk*14)*.07:0);b.position.y=c.walk?Math.abs(Math.sin(c.walk*14))*.06:0;b.scale.set(1,1,1)}
@@ -313,11 +352,15 @@ $('#go').onclick=async()=>{ac();
  home=toFloor(W/2,H*.5)||camFloor().pos.addScaledVector(camFloor().fwd,1.2);
  const tpls={};await Promise.all([...chosen].map(async id=>tpls[id]=await template(id).catch(()=>null)));
  for(const def of CATS){if(!chosen.has(def.id)||!tpls[def.id])continue;const m=makeCat(def,tpls[def.id],false);if($('#babies').checked)makeCat(def,tpls[def.id],true,m)}
- running=true;last=0;requestAnimationFrame(loop);startDetector()};
-function stop(){running=false;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
+ running=true;last=0;requestAnimationFrame(loop);startDetector();startMusic()};
+function stop(){running=false;stopMusic();stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false}
 $('#stop').onclick=stop;
-window.__playdate={cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
+for(const b of document.querySelectorAll('#musicPick button'))b.onclick=()=>{musicMode=b.dataset.m;for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x===b)};
+$('#fxOn').onchange=e=>{fxOn=e.target.checked;if(fxBus)fxBus.gain.value=fxOn?1:0};
+$('#mus').onclick=()=>{const order=['calm','focus','off'];musicMode=order[(order.indexOf(musicMode)+1)%3];startMusic();if(musicMode==='off'&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.4);hint(MUSIC[musicMode].label,2.5);
+ for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x.dataset.m===musicMode)};
+window.__playdate={sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
 
 /* ---------- photo, saved after a grown-up check ---------- */
 $('#snap').onclick=()=>{const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});
