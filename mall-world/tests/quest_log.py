@@ -102,7 +102,8 @@ async def main():
         ctx, pg, errors = await start(browser, "localStorage.setItem('mw-quiet','1');localStorage.setItem('mw-opening',JSON.stringify({step:'parts',got:['inverter']}));localStorage.setItem('mw-morning-sidequests-v1',JSON.stringify({caches:[0],hhkb:2,stowed:['Airframe']}))")
         await pg.click('#enter')
         await pg.wait_for_function("__t.player.locked && __t.morning.phase==='limbo'")
-        assert await pg.locator('#pd-dock').is_visible()
+        # Chapter I folds the counters away (gate item 3); the dock itself stays on, ready for the camera button below
+        assert await pg.evaluate("!document.getElementById('pd-dock').hidden") and await pg.locator('#mission').is_hidden()
         await pg.click('#quest-button')
         info = await pg.locator('#desk-content').inner_text()
         assert 'The signal · restore power' in info and 'inverter' in info and 'Drone modules · 3/10' in info and 'HHKB build · 2/6' in info and 'Dew Engine' in info, info

@@ -1,7 +1,7 @@
 ---
 title: How KT, Astra and Claude work
 type: process
-updated: 2026-12-05
+updated: 2026-12-19
 sources: [CONTEXT.md, STATUS.md, repo CLAUDE.md, decisions.md]
 ---
 
@@ -11,7 +11,7 @@ Who owns what, and the rules that stop work getting lost again.
 
 ## Who owns what
 
-- **KT** decides, and plays everything on her own device first. Nothing merges or publishes without her go-ahead (CONTEXT; STATUS rules).
+- **KT** decides. Claude and Astra merge their own work without asking once it passes the merge check in `docs/merge-check.md`: works, style, story and asked-for, at 90% confidence or more (decisions, 19 Dec; replaces the older go-ahead rule in CONTEXT and STATUS).
 - **Astra** (ChatGPT) owns the words in the game, and keeps KT's ideas and reference pictures across her ChatGPT chats (CONTEXT). Her rules are recorded across this wiki as **Astra's rule**.
 - **Claude** owns implementation, geometry, vehicles, HUD and assets, and these docs (CONTEXT). Claude's game words are placeholders until Astra rewrites them.
 - Claude and Astra never edit the same file. Claim files in STATUS before building (STATUS rules). For this wiki, Astra leaves notes in `raw/` and Claude folds them in ([schema](../CLAUDE.md)).

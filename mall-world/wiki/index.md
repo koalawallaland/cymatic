@@ -35,6 +35,14 @@ Every page in the Mall World wiki, with what it holds. Read this first; it's upd
 - [Sound and music](systems/sound-and-music.md): music as the key, the 110/220/330 tones, the path's sound layers, the soundtrack rules.
 - [Stencils and cameras](systems/stencils-and-cameras.md): spray tags, blinding cameras, stencils, paints, your own photo.
 - [Drones, salvage and power](systems/drones-and-salvage.md): Eyes Above, the bench, power from the car, the draft Dew Engine and mycelium.
+- [The roof and the egg ship](systems/roof.md): the opal egg over KT's building, its rainbow light, and how to get up there.
+- [The Balcony](systems/balcony.md): the condo garden game: sun, battery, water from air, nine crops, eight neighbors.
+- [The Council Room](systems/council-room.md): the Edelweiss circle's rainbow room: the Psychorette, automatic drawing, the notebook.
+- [Your Chapter I](systems/keepsake.md): the printable sheet a player gets at the end, drawn from their save.
+- [The Receiving Level](systems/receiving-level.md): a real CIA remote-viewing target, the loading-dock drive under Hillsdale mall, with the mall above it.
+- [Real places](systems/real-places.md): 23 real districts from OpenStreetMap, at night, with their public art to find.
+- [Seen](systems/seen.md): the W4TCHERS' wanted level, shared by every connected page, and the shared save behind it.
+- [The Backrooms](systems/backrooms.md): noclip through a wall into endless rooms; find an EXIT before the Watcher finds you.
 - [Everyday actions and the screen](systems/everyday-actions.md): jump, sit, step-by-step chores, the desk, the quiet frame, the quest journal.
 
 ## Making it

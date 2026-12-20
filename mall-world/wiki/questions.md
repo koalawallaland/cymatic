@@ -38,3 +38,32 @@ Where the sources disagree, and decisions only KT can make. Each lint pass adds 
 7. *(Answered 7 Dec: yes, see decisions.)* **Should Chapter I become drones first?** Morning → salvage → assembly → first flight → the Event → emergency power → second flight → the drone finds the way down → After Closing, with tuning, the HHKB and cymatics optional. It reverses the 6 Dec one-path order (decisions). See [CHAPTER-ONE.md](../CHAPTER-ONE.md).
 8. *(Answered 7 Dec: yes.)* **The descent trigger.** Astra proposes the drone discovers the entrance and loses its connection during the descent. Yes or no?
 9. *(Answered 7 Dec: bring it back; restored.)* **The Eyes Above broadcast** (4c204da) was removed an hour after it went in (599d94b). Leave it out, or bring it back?
+
+## Chapter II
+
+- **Chapter II's title.** The Angel Machine boss (15 Dec) unlocks "Chapter II · The Wakeful". That's Claude's working title, taken from the canon (the Wakeful are the ancient allies, and the angel freed from Seal 444 is one). Keep it, or name it?
+## Mushroom network
+
+- **Unlocking and timing.** Is one touch enough to unlock a place, or should each place have its own little tune? And should mushrooms show during the normal morning (they do now, once the trail is done), or only in limbo? (decisions, 17 Dec)
+
+## The Pendulum Room
+
+- **Where it belongs.** Behind the Moon Block Relay is Claude's choice. Keep it there, or put it somewhere else once Chapter I ships? (decisions, 17 Dec)
+- **Which instrument is the next puzzle?** Only the pendulums are a lock so far (STATUS, 17 Dec).
+- Atrium fountain (17 Dec): does it get a Use line or a sound, and does it mean anything in the story? For Astra and KT. (STATUS, 17 Dec)
+
+
+## Found teeth and the Reaper
+
+- **What do the Summoners look like, and how many are there?** They are Chapter II's villains (decisions, 18 Dec).
+- **Does the Reaper get a name and a voice** now that it's on KT's team? For Astra and KT. (STATUS, 18 Dec)
+
+## The roof
+
+- Did the Balcony's unlabeled egg come from the egg ship? Claude's choice is to hint and never say (decisions, 18 Dec). See [the roof](systems/roof.md).
+
+## The Balcony
+
+- **Does feeding people change anything outside the condo?** Right now it doesn't: no teeth, no healed ground. It could light the Tooth Jar's clinic or bring neighbors into the lobby. For KT. (STATUS, 18 Dec)
+- **Should Limbo's light be weaker?** The earlier garden gave no sun there at all (decisions, 18 Dec).
+- Lower-floor wings (18 Dec): the stall and shop names are placeholders; does anything there matter to the story? For Astra and KT. (STATUS, 18 Dec)

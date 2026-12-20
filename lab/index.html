@@ -1424,10 +1424,11 @@ requestAnimationFrame(frame);
 <div class="tv-screen" id="labTvScreen"></div>
 <div class="tv-bar"><button type="button" id="labTvPrev" aria-label="Previous channel">◀ CH</button><span id="labTvNow" aria-live="polite"></span><button type="button" id="labTvNext" aria-label="Next channel">CH ▶</button></div>
 <p class="tv-note" id="labTvNote"></p>
+<p class="tv-credits" id="labTvCredits" hidden></p>
 <a class="route" id="labTvOut" target="_blank" rel="noopener" hidden>Open in a new tab ↗</a></dialog>
-<style>.lab-tv{width:min(720px,calc(100vw - 24px))}.tv-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tv-tabs button,.tv-bar button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #fff6;background:transparent;color:#fff5fb;font:700 14px var(--body,system-ui)}.tv-tabs button[aria-selected=true]{background:#d8ff3e;color:#21122f;border-color:#d8ff3e}.tv-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.tv-screen video,.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.tv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.tv-bar span{flex:1;text-align:center;font:600 13px ui-monospace,monospace;color:#d8ff3e}.tv-note{font-size:13px;color:#c7b9d6;min-height:1.4em}</style>
+<style>.lab-tv{width:min(720px,calc(100vw - 24px))}.tv-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tv-tabs button,.tv-bar button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #fff6;background:transparent;color:#fff5fb;font:700 14px var(--body,system-ui)}.tv-tabs button[aria-selected=true]{background:#d8ff3e;color:#21122f;border-color:#d8ff3e}.tv-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.tv-screen video,.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.tv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.tv-bar span{flex:1;text-align:center;font:600 13px ui-monospace,monospace;color:#d8ff3e}.tv-note{font-size:13px;color:#c7b9d6;min-height:1.4em}.tv-credits{display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 6px;font-size:14px;color:#c7b9d6}.tv-credits[hidden]{display:none}.tv-credits span{display:inline-flex;align-items:center;gap:6px;min-height:44px}.tv-credits a{color:#d8ff3e;font-weight:700;padding:10px 0}</style>
 <script>(function(){
-  /* Channels live in tv/channels.json. Each channel: {name, url, [type], [poster], [note]}.
+  /* Channels live in tv/channels.json. Each channel: {name, url, [type], [poster], [note], [credits], [id]}.
      type is optional: it is worked out from the url (youtube, vimeo, a .mp4/.webm file), otherwise "embed" (an iframe). */
   var FALLBACK=[{name:"My clip",url:"tv/lab-tv.mp4",poster:"tv/poster.jpg"}];
   var d=document.getElementById('labTv'),tabs=document.getElementById('labTvTabs'),screen=document.getElementById('labTvScreen'),note=document.getElementById('labTvNote'),out=document.getElementById('labTvOut'),now=document.getElementById('labTvNow');
@@ -1456,6 +1457,8 @@ requestAnimationFrame(frame);
     tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-selected',j===cur?'true':'false')});
     now.textContent='CH '+(cur+1)+' / '+chans.length;
     note.textContent=c.note||'';
+    var cr=document.getElementById('labTvCredits');cr.textContent='';cr.hidden=!(c.credits&&c.credits.length);
+    (c.credits||[]).forEach(function(x){var s=document.createElement('span'),a=document.createElement('a');a.textContent=x.name;a.href=x.url;a.target='_blank';a.rel='noopener';s.append(x.role+':',a);cr.appendChild(s)});
     var k=kind(c);if(k==='video'){out.hidden=true}else{out.hidden=false;out.href=c.link||c.url}
   }
   function render(){
@@ -1476,7 +1479,10 @@ requestAnimationFrame(frame);
       if(list.length)chans=list;
     }).catch(function(){}).then(function(){loaded=true});
   }
-  window.openLabTv=function(){load().then(function(){render();show(0);d.showModal()})};
+  window.openLabTv=function(id){load().then(function(){var i=chans.findIndex(function(c){return id&&c.id===id});render();show(Math.max(0,i));if(!d.open)d.showModal()})};
+  // A direct link to a channel: lab/#tv=deep-drones (or just #tv).
+  function fromLink(){var m=location.hash.match(/^#tv(?:=([\w-]+))?$/);if(m)window.openLabTv(m[1])}
+  addEventListener('load',fromLink);addEventListener('hashchange',fromLink);
 })();</script>
 <dialog id="labHelp" class="lab-dialog" aria-labelledby="labHelpTitle"><button type="button" class="dialog-close" data-close aria-label="Close help">×</button><h2 id="labHelpTitle">What do I do next?</h2><p id="labHelpText"></p><p>Mix → choose colors → pour → cure → demold.</p><button type="button" data-close class="next">Got it</button><a class="route" href="../home.html">← Back to my desk</a></dialog>
 <dialog id="printerPreview" class="lab-dialog" aria-labelledby="printerTitle"><button type="button" class="dialog-close" data-close aria-label="Close printer preview">×</button><h2 id="printerTitle">The new printer</h2><span class="printer-tag">Arriving January</span><svg class="printer-art" role="img" aria-label="Illustrated printer with a translucent orange hood and violet base" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 340">

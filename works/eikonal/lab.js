@@ -134,3 +134,8 @@ $('clearSaved').onclick=()=>{if(saved.length&&confirm('Clear every locally saved
 $('fullscreen').onclick=async()=>{const el=$('display');if(el.classList.contains('expanded')){el.classList.remove('expanded');return}if(el.requestFullscreen){try{await el.requestFullscreen();return}catch{}}el.classList.add('expanded')};$('display').addEventListener('click',()=>{$('display').classList.remove('expanded')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('display').classList.remove('expanded')});
 for(const [i,m] of modes.entries()){const button=document.createElement('button');button.className='mode';button.setAttribute('aria-pressed','false');const thumb=document.createElement('canvas');thumb.width=100;thumb.height=70;draws[i](thumb.getContext('2d'),100,70,defaults(m),{...state,contrast:90});const label=document.createElement('span');label.textContent=m.name;const small=document.createElement('small');small.textContent=m.short;label.append(small);button.append(thumb,label);button.onclick=()=>setMode(i);$('modes').append(button)}
 setMode(0);renderSaved();
+
+let linkedReference=null;
+window.CymaticResearch?.mount({source:'eikonal',applyLabel:'Apply reference to phase mask',captureLabel:'Capture replayable optical recipe',
+apply(r){const m=window.CymaticResearch.modes(r.hz,r.harmonics);setMode(modes.findIndex(x=>x.id==='phase'),{values:{...m,zoom:3}});linkedReference=r;return 'Phase design updated from the chosen numerical mapping (not a physical Hz-to-optics conversion).'},
+capture(){return {kind:'model',title:modes[state.mode].name,note:'Computed optical model; replay settings included. Transferred reference is context; parameters may have been edited since transfer.',params:{recipe:recipe(),referenceAtApply:linkedReference}}}});

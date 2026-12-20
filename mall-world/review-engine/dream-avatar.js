@@ -9,7 +9,7 @@ const HEIGHT = 1.66, CAM_DIST = 3.1, CAM_MIN = .7, HEAD = 1.5, SIT_HIP = .86;   
 export function mountAvatar({ scene, world, player, camera, mobile, isDriving = () => false, isFramed = () => false, onStep = () => {} }) {
   const body = new T.Group(); body.visible = false; scene.add(body);
   const inner = new T.Group(); body.add(inner);
-  let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, playing = null, camDist = CAM_DIST, statue = null;
+  let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, playing = null, camDist = CAM_DIST, shoulderX = 0, statue = null;
   const previous = new T.Vector3(), aim = new T.Vector3();
   let reachTurn = true;
   let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
@@ -34,7 +34,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   });
   const play = key => { const next = clips[key] ?? clips.walk ?? clips.idle; if (!next || next === playing) return; next.reset().fadeIn(.2).play(); playing?.fadeOut(.2); playing = next; };
   // How far back the camera can sit before it would be inside a wall or a piece of furniture.
-  const clear = (hx, hz, dx, dz, want) => { let ok = CAM_MIN; for (let d = CAM_MIN; d <= want + .001; d += .2) { const x = hx + dx * d, z = hz + dz * d, r = .22; let hit = false;
+  const clear = (hx, hz, dx, dz, want, from = CAM_MIN) => { let ok = from; for (let d = from; d <= want + .001; d += .2) { const x = hx + dx * d, z = hz + dz * d, r = .22; let hit = false;
       for (const b of world.colliders) { if (hx > b.minX && hx < b.maxX && hz > b.minZ && hz < b.maxZ) continue;   // sitting on it: the thing under you does not block the view
         if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) { hit = true; break; } } if (hit) break; ok = d; } return ok; };
 
@@ -91,7 +91,10 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       // Camera: orbit her head with the same yaw and pitch the first-person view uses.
       const tall = innerHeight > innerWidth * 1.15, pitch = Math.max(-.55, Math.min(1.1, -player.pitch + (tall ? .3 : .12))), cp = Math.cos(pitch), bx = Math.sin(player.yaw), bz = Math.cos(player.yaw);
       const free = clear(player.pos.x, player.pos.z, bx, bz, CAM_DIST * cp); camDist += (Math.min(CAM_DIST, free / Math.max(.25, cp)) - camDist) * (1 - Math.exp(-(free < camDist * cp ? 30 : 5) * dt));
-      const side = mobile ? 0 : .35 * Math.min(1, camDist / CAM_DIST);
+      // With a wall close behind her the camera would look into her hair, so it slides out past her right shoulder, as far as the room allows.
+      const close = Math.max(0, Math.min(1, (2.1 - camDist) / 1)), wantSide = (mobile ? 0 : .35 * Math.min(1, camDist / CAM_DIST)) * (1 - close) + .5 * close;
+      const roomy = close > 0 ? Math.max(0, clear(player.pos.x + bx * cp * camDist, player.pos.z + bz * cp * camDist, bz, -bx, wantSide, .1)) : wantSide;
+      shoulderX += (Math.min(wantSide, roomy) - shoulderX) * (1 - Math.exp(-8 * dt)); const side = shoulderX;
       const head = HEAD + (player.lift || 0) * .6 - sitAmt * .42;                                                 // the camera follows her head down into a chair, and part of the way up on a jump
       const y = Math.max(.35, Math.min(2.75, head + Math.sin(pitch) * camDist));
       camera.position.set(player.pos.x + bx * cp * camDist + bz * side, y, player.pos.z + bz * cp * camDist - bx * side);

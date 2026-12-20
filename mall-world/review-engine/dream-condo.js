@@ -93,7 +93,7 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
     for (const [x, y, r, c] of F) for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) bloom(g, x * w + ox, y * h + oy, r * w, c, c === ink ? beige : cream2);   // drawn three times each way so the print tiles
   };
   const dots = (g, w, h) => { g.fillStyle = '#f7f4ef'; g.fillRect(0, 0, w, h); g.fillStyle = ink; for (let i = 0; i < 90; i++) { const x = (i * 37 % 97) / 97 * w, y = (i * 61 % 89) / 89 * h; g.save(); g.translate(x, y); g.rotate(.5 + (i % 5) * .15); g.beginPath(); g.ellipse(0, 0, w * .018, w * .007, 0, 0, Math.PI * 2); g.fill(); g.restore(); } };
-  const print = canvasTex(512, 512, bedding, 1.3, 1.6), printSmall = canvasTex(512, 512, bedding, .7, .5);
+  const print = canvasTex(512, 512, bedding, 1.3, 1.3), printSmall = canvasTex(512, 512, bedding, .8, .26);
   const fabric = (map, c = '#ffffff') => new T.MeshStandardMaterial({ map, color: c, roughness: .95 });
 
   // The black wall, from the corner to the kitchen's end.
