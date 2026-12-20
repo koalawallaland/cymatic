@@ -92,6 +92,19 @@ KT took the lock off: the full game is public again. The lock is switched off, n
 
 ## [2026-12-12] ingest | docs/progress.md, docs/issues.md, CHAPTER-ONE.md
 Release gate item 2 is done (headless). When the payphone rings after the third exit, the handset now rattles, an amber ringer lamp lights and the caption *A telephone is ringing nearby.* shows, also with no sound. The objective reads *Answer the telephone.* Logged new phone-layout issues from the playtest. Gate: 2/9.
+
+## [2026-12-12] decision | Craft Anything reference games
+KT added Zenless Zone Zero and GTA 6 to Craft Anything's reference games, alongside Satisfactory and Civilization. They lend mechanics only, and the candidate mechanics are listed in ideas.md for her to pick. Nothing is built until she chooses (feature freeze).
+
+## [2026-12-12] decision | Zenless Zone Zero: movement and combat
+From Zenless Zone Zero, KT picked its movement and combat style over the other candidates. Updated ideas.md with the mechanics to borrow, what stays out, and the open questions (who you fight, ally swaps, how it fits Chapter I having no fight).
+
+## [2026-12-12] decision | Who Mall World is for; combat in Chapter II
+KT is making Mall World a game her husband can get lost in. His games: Zenless Zone Zero, GTA, Satisfactory-style builders, Elden Ring, Dark Souls and Monster Hunter (KT's favourite). Combat in the Zenless Zone Zero style comes in Chapter II. Ideas page updated.
+
+## [2026-12-12] decision | Four pillars for after Chapter I
+KT described what her husband loves in GTA (polish and interactivity), Zenless Zone Zero (exhilarating combat, fluid movement) and Monster Hunter (creatures that vary and spawn differently each time), plus turning parts into gear. Added them as pillars at the top of the Craft Anything section in ideas.md.
+
 ## [2026-12-14] ingest | docs/progress.md, docs/issues.md, CHAPTER-ONE.md
 Drone build walkthrough: a Next line on the bench, a glowing control, an open assembly card, a desk Inbox nudge and lime rings at the desk and the west window. KT asked for it after she couldn't tell what to do. Playtest leftovers went into issues.
 
