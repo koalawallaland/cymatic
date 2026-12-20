@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-19 · Field Note 020 · Numbers as Shadows explores 313, 333 and 393 in decimal, binary and hexadecimal, with two ways to continue the sequence.
 - 2026-12-20 · Zeptoverse: the sealed 330 Hz door's sign now reads "330 · SELENE", and its card names her inside Mall World's refuge too (it used to say UNRESOLVED there). (Claude)
 - 2026-12-20 · Backrooms Level 3 · The Dream Archive: vaulted tile halls over a flooded checkerboard floor. Gold frames hold aura records of what the player has done across Mall World (dark until earned), and the water rises with Seen. Inspired by Naomi Katz's Antiques of 2095, credited on the entry card; her works aren't reproduced. Also fixes a Backrooms bug where the first flickering light turned the other ceiling lights in its chunk black. (Claude)
 - 2026-12-20 · Shared state fixes after an independent review of #383: the progress panel now pauses the Night Run; J opens it (Tab is free again); the eye moves below each page's top bar on phones; toasts and logs no longer name cameras or a tall figure that isn't there; the panel lists only what really moves Seen; plurals fixed. (Claude)
