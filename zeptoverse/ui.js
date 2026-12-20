@@ -38,12 +38,12 @@ $('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 addEventListener('storage',e=>{if(e.key==='crynet.zeptoverse.v1'&&dialog.open)panel.render();});
 function fallback(){webgl=false;view.classList.remove('live');canvas.tabIndex=-1;canvas.style.pointerEvents='none';$('view-mode').hidden=false;still.src='renders/'+(current||'arrival')+'.webp';describe(current);}
 async function init(){
- const [T,{buildRefugeRoom},{createKoalaRig}]=await Promise.all([import('three'),import('./room.js?v=z2472'),import('@mall/dream-models')]);
+ const [T,{buildRefugeRoom},{createKoalaRig}]=await Promise.all([import('three'),import('./room.js?v=z2473'),import('@mall/dream-models')]);
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene();scene.background=new T.Color('#191629');scene.fog=new T.Fog('#39334e',20,38);
- scene.add(new T.HemisphereLight('#e7deff','#414258',1.9));const fill=new T.DirectionalLight('#fff0dc',1.15);fill.position.set(1,5,3);scene.add(fill);
- const colliders=[];room=buildRefugeRoom({scene,colliders,koalaFactory:createKoalaRig});
+ scene.add(new T.HemisphereLight('#d9d0f5','#2a2738',.55));const fill=new T.DirectionalLight('#fff0dc',.35);fill.position.set(1,5,3);scene.add(fill);
+ const colliders=[];room=buildRefugeRoom({scene,colliders,koalaFactory:createKoalaRig,shadows:true});renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  const camera=new T.PerspectiveCamera(65,1,.05,45);camera.rotation.order='YXZ';const goalQ=new T.Quaternion(),lookMat=new T.Matrix4();let route=[],done=null;
  const orient=(look,p=camera.position)=>{lookMat.lookAt(p,new T.Vector3(...look),camera.up);goalQ.setFromRotationMatrix(lookMat);};
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,15 +66,15 @@ async function init(){
  });
  const keys=new Set();addEventListener('keydown',e=>{if(!webgl||dialog.open||explore.open||!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)||e.target.matches?.('button,input,textarea,summary'))return;e.preventDefault();if(!keys.size)cancelTravel();keys.add(e.code);});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();});
- let prev=performance.now();function tick(now){
+ let prev=performance.now(),frames=0;function tick(now){
   if(!webgl)return;requestAnimationFrame(tick);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(document.hidden)return;
   if(!dialog.open&&!explore.open){
    if(route.length){const target=new T.Vector3(...route[0]),delta=target.clone().sub(camera.position),d=delta.length(),step=dt*4.8;if(d<step){camera.position.copy(target);route.shift();if(!route.length){done?.();done=null;}}else camera.position.addScaledVector(delta,step/d);}
    if(keys.size){const d=new T.Vector3((keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),0,(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0));d.normalize().applyAxisAngle(new T.Vector3(0,1,0),camera.rotation.y).multiplyScalar(dt*3.7);if(free(camera.position.x+d.x,camera.position.z,colliders))camera.position.x+=d.x;if(free(camera.position.x,camera.position.z+d.z,colliders))camera.position.z+=d.z;}
    camera.quaternion.slerp(goalQ,1-Math.exp(-dt*8));
   }
-  room.update(now/1000,motion.matches);renderer.render(scene,camera);
+  room.update(now/1000,motion.matches);if(++frames%4===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);
  }
- renderer.render(scene,camera);webgl=true;view.classList.add('live');$('view-mode').hidden=true;canvas.tabIndex=0;canvas.style.pointerEvents='auto';describe();requestAnimationFrame(tick);
+ await renderer.compileAsync?.(scene,camera).catch(()=>{});renderer.render(scene,camera);webgl=true;view.classList.add('live');$('view-mode').hidden=true;canvas.tabIndex=0;canvas.style.pointerEvents='auto';describe();requestAnimationFrame(tick);
 }
 fallback();init().catch(()=>fallback());

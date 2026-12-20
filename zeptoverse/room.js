@@ -2,11 +2,41 @@
 // instantiate this same scene. No illustrated substitute or cloned game logic.
 import * as T from 'three';
 import {noteColor} from './prism.js?v=room2';
-export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFactory=null}){
+// Real surfaces: Poly Haven's scanned CC0 marble, plaster and velvet (the same set the Receiving Level uses), lit by
+// the room itself. After the room first draws, a cube camera photographs it from the middle and every material
+// reflects that photo, so gold, marble, glass and the koala's eyes show the actual room.
+let TEX='';try{TEX=new URL('../mall-world/assets/polyhaven/tex/',import.meta.url).href;}catch{}   // a page, not a test runner
+const loader=new T.TextureLoader(),texCache=new Map(),canLoad=()=>TEX.startsWith('http')&&typeof document!=='undefined'&&typeof document.createElementNS==='function';
+// Each scan is loaded and uploaded once; other repeats are clones that share the same image on the GPU.
+function scan(name,file,rx,ry,srgb){if(!canLoad())return null;const k=name+file;if(!texCache.has(k)){const t=loader.load(TEX+name+'/'+file+'.jpg');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?4:8;if(srgb)t.colorSpace=T.SRGBColorSpace;texCache.set(k,t);}
+ const t=texCache.get(k).clone();t.repeat.set(rx,ry);return t;}
+function scanned(name,rx,ry,{physical=false,normal=1,colorMap=true,...extra}={}){
+ const M=physical?T.MeshPhysicalMaterial:T.MeshStandardMaterial;
+ return new M({map:colorMap?scan(name,'diff',rx,ry,true):null,normalMap:scan(name,'nor',rx,ry),normalScale:new T.Vector2(normal,normal),...(canLoad()?{}:{map:null,normalMap:null,roughnessMap:null}),roughnessMap:scan(name,'rough',rx,ry),...extra});
+}
+// A moon photographed through glass: maria, craters and a soft limb, drawn once on a canvas.
+function moonTexture(){try{
+ const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ const base=g.createRadialGradient(230,220,40,256,256,256);base.addColorStop(0,'#f6eee2');base.addColorStop(.75,'#ddd3c6');base.addColorStop(1,'#b9ae9f');g.fillStyle=base;g.fillRect(0,0,512,512);
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(const [x,y,r] of [[190,170,95],[300,250,70],[240,330,60],[150,280,45],[330,150,50]]){const m=g.createRadialGradient(x,y,r*.2,x,y,r);m.addColorStop(0,'rgba(120,112,108,.55)');m.addColorStop(1,'rgba(120,112,108,0)');g.fillStyle=m;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+ for(let i=0;i<220;i++){const x=rnd()*512,y=rnd()*512,r=1.5+Math.pow(rnd(),3)*20,a=.06+rnd()*.12;
+  const d=g.createRadialGradient(x+r*.2,y+r*.2,0,x,y,r);d.addColorStop(0,`rgba(95,88,84,${a*1.4})`);d.addColorStop(.75,`rgba(95,88,84,${a})`);d.addColorStop(1,'rgba(95,88,84,0)');g.fillStyle=d;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  const h=g.createRadialGradient(x-r*.35,y-r*.35,0,x-r*.35,y-r*.35,r*.6);h.addColorStop(0,`rgba(255,250,240,${a})`);h.addColorStop(1,'rgba(255,250,240,0)');g.fillStyle=h;g.beginPath();g.arc(x-r*.35,y-r*.35,r*.6,0,7);g.fill();}
+ for(let i=0;i<9000;i++){const v=rnd()*40|0;g.fillStyle=`rgba(${v},${v},${v},.08)`;g.fillRect(rnd()*512,rnd()*512,1,1);}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
+}catch{return null;}}
+export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFactory=null,shadows=false}){
  const mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.58,...extra});
- const soft=mat('#d0c5e4',{metalness:.12,roughness:.4}),floor=mat('#302d49',{metalness:.30,roughness:.32}),rim=mat('#b7b6dd',{metalness:.42,roughness:.25}),wall=mat('#302b45',{roughness:.76});
- const mint=mat('#a9f4d9',{emissive:'#a9f4d9',emissiveIntensity:.7}),rose=mat('#e4b8e1',{emissive:'#d1a1e5',emissiveIntensity:.4}),pearl=mat('#ede4f5',{metalness:.08});
- const ink=mat('#40324e'),cream=mat('#fff4ed'),plum=mat('#a88ab9'),velvet=mat('#d5afd8',{roughness:1});
+ // A polished stone floor (the scan's own stone and joints, darkened to the room's night lilac), lilac plaster walls,
+ // pearl and lilac trim that keeps its colour and takes only the scan's relief and sheen, lilac velvet.
+ const floor=scanned('marble_01',16/3,17/3,{physical:true,color:'#5f5a8a',roughness:.6,clearcoat:1,clearcoatRoughness:.12,normal:.3});
+ const wall=scanned('white_plaster_02',8,2.6,{color:'#8a81a6',roughness:1,normal:1.2});
+ const trim=(color,rx=1,ry=1)=>scanned('marble_01',rx,ry,{physical:true,colorMap:false,color,roughness:.6,normal:.25,clearcoat:.5,clearcoatRoughness:.2});
+ const soft=trim('#d0c5e4',2,1),rim=trim('#b7b6dd'),pearl=trim('#ede4f5',.6,1.4);
+ const mint=mat('#a9f4d9',{emissive:'#a9f4d9',emissiveIntensity:.55}),rose=mat('#e4b8e1',{emissive:'#d1a1e5',emissiveIntensity:.3});
+ const ink=new T.MeshPhysicalMaterial({color:'#2b2338',roughness:.35,clearcoat:.8,clearcoatRoughness:.15}),cream=mat('#fff4ed',{roughness:.7}),plum=scanned('velour_velvet',2,2,{colorMap:false,color:'#9b7fae',roughness:1});
+ const velvet=scanned('velour_velvet',3,2,{physical:true,colorMap:false,color:'#d5afd8',roughness:1,sheen:1,sheenColor:'#ffe3f4',sheenRoughness:.45});
  const group=new T.Group();group.name='Zeptoverse · sanctuary';group.position.x=cx;group.visible=visible;scene.add(group);
  const mesh=(geo,m,x,y,z,parent=group)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o;};
  const box=(x,y,z,w,h,d,m,solid=false,parent=group)=>{const o=mesh(new T.BoxGeometry(w,h,d),m,x,y,z,parent);if(solid)colliders.push({minX:cx+x-w/2,maxX:cx+x+w/2,minZ:z-d/2,maxZ:z+d/2});return o;};
@@ -24,9 +54,8 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  box(0,-.14,0,16,.28,17,floor);
  box(-8,2.65,0,.22,5.3,17,wall,true);box(8,2.65,0,.22,5.3,17,wall,true);
  box(0,2.65,-8.5,16,5.3,.22,wall,true);box(0,2.65,8.5,16,5.3,.22,wall,true);
- box(0,5.3,0,16,.12,17,wall);
- const grout=mat('#4c455e');for(let x=-7.5;x<=7.5;x+=1.5)box(x,.005,0,.012,.008,16.5,grout);
- for(let z=-7.5;z<=7.5;z+=1.5)box(0,.006,z,15.5,.008,.012,grout);
+ box(0,5.3,0,16,.12,17,scanned('white_plaster_02',8,8,{color:'#5d5577',roughness:1}));
+
  for(const side of [-1,1]){
   box(side*7.78,.17,0,.27,.34,16.6,soft);box(side*7.77,4.78,0,.24,.13,16.6,mint);
   for(const z of [-6.8,-2.9,1,4.9,7.5]){
@@ -34,7 +63,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
   }
  }
  // A vaulted, moonlit observatory, with actual stone moulding and stained glass.
- const gold=mat('#c9ad99',{metalness:.65,roughness:.31}),nacre=mat('#b1a2c6',{metalness:.22,roughness:.4}),dark=mat('#201e35',{roughness:.63});
+ const gold=new T.MeshPhysicalMaterial({color:'#d9b47c',metalness:1,roughness:.24,clearcoat:.3}),nacre=new T.MeshPhysicalMaterial({color:'#d6cde3',metalness:.1,roughness:.22,clearcoat:.8,clearcoatRoughness:.1,iridescence:.55,iridescenceIOR:1.3,iridescenceThicknessRange:[200,420]}),dark=scanned('white_plaster_02',2,2,{color:'#3a3350',roughness:1});
  function arch(cx,cy,z,r,leg,m,t=.08,parent=group){
   const pts=[];pts.push(new T.Vector3(cx-r,cy-leg,z));
   for(let i=0;i<=48;i++){const a=Math.PI-i*Math.PI/48;pts.push(new T.Vector3(cx+r*Math.cos(a),cy+r*Math.sin(a),z));}
@@ -60,7 +89,9 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  const windowM=new T.MeshBasicMaterial({color:'#161c38',fog:false});const windowO=mesh(new T.CircleGeometry(2.24,80),windowM,0,2.89,-8.36);
  ring(0,2.89,-8.31,2.29,.13,nacre);ring(0,2.89,-8.22,2.13,.025,gold);
  arch(0,2.75,-8.18,2.34,2.18,nacre,.095);arch(0,2.75,-8.11,2.48,2.18,gold,.027);
- const lunar=mesh(new T.SphereGeometry(1.03,48,32),mat('#fbe6c9',{emissive:'#f7cfaa',emissiveIntensity:.72,roughness:.85}),.22,3.27,-8.08);lunar.scale.z=.15;
+ const moonMap=moonTexture(),lunar=mesh(new T.CircleGeometry(1.03,96),new T.MeshBasicMaterial({map:moonMap,color:'#fff1de',fog:false,toneMapped:false}),.22,3.27,-8.27);
+ // window glass: a faint reflective pane in front of the night
+ const pane=mesh(new T.CircleGeometry(2.2,64),new T.MeshPhysicalMaterial({color:'#a9b4d8',roughness:.04,metalness:0,transparent:true,opacity:.12,clearcoat:1,depthWrite:false}),0,2.89,-8.05);
  for(let i=0;i<93;i++){const a=i*2.399963,r=2.04*Math.sqrt((i+.5)/93),x=Math.cos(a)*r,y=2.89+Math.sin(a)*r;if(Math.hypot(x-.22,y-3.27)<1.08)continue;const star=mesh(new T.CircleGeometry(i%9===0?.027:.011,8),new T.MeshBasicMaterial({color:i%3===0?'#f8caac':'#d8dffd',toneMapped:false}),x,y,-8.30);}
  for(const x of [-1.52,1.52])box(x,2.89,-8.16,.033,3,.04,gold);
  box(0,.53,-8.18,4.9,.19,.33,nacre);
@@ -69,7 +100,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  for(const z of [-7.8,7.8])box(0,.017,z,13.94,.02,.047,gold);
  for(let i=0;i<24;i++){const a=i*Math.PI/12;const d=mesh(new T.BoxGeometry(.085,.019,.31),gold,3.12*Math.cos(a),.025,3.12*Math.sin(a));d.rotation.y=-a+Math.PI/2;}
  // Reflecting/inlaid resonance pool, completely flush with the floor.
- const pool=mesh(new T.CircleGeometry(2.68,64),mat('#293c55',{metalness:.65,roughness:.21,emissive:'#547d98',emissiveIntensity:.33}),0,.015,0);pool.rotation.x=-Math.PI/2;
+ const pool=mesh(new T.CircleGeometry(2.68,64),new T.MeshPhysicalMaterial({color:'#13202e',metalness:0,roughness:.08,clearcoat:1,clearcoatRoughness:.08,emissive:'#1d3b52',emissiveIntensity:.25,envMapIntensity:1.6}),0,.015,0);pool.rotation.x=-Math.PI/2;
  ring(0,.035,0,2.72,.042,pearl,group,true);for(const r of [1.8,1.25,.55])ring(0,.023,0,r,.018,mint,group,true);
  for(let i=0;i<12;i++){const a=i*Math.PI/6;const dot=mesh(new T.OctahedronGeometry(.035),mint,Math.cos(a)*2.35,.04,Math.sin(a)*2.35);}
  // Crystal shelves; the real inventory is handled by the linked pedestal.
@@ -82,7 +113,9 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  function crystal(x,y,z,scale,m){
   const o=mesh(new T.OctahedronGeometry(.5,0),m,x,y,z);o.scale.set(.6*scale,1.65*scale,.7*scale);o.rotation.y=x*1.3;return o;
  }
- const stone=mat('#a7d8d7',{metalness:.22,roughness:.18,emissive:'#70bdc7',emissiveIntensity:.25,flatShading:true}),lilac=mat('#cabce8',{metalness:.2,roughness:.18,emissive:'#9780bf',emissiveIntensity:.32,flatShading:true});
+ // Cut quartz: glassy facets that mirror the room (no refraction pass, so it stays cheap on phones), a faint inner glow.
+ const quartz=(color,glow)=>new T.MeshPhysicalMaterial({color,roughness:.05,metalness:.1,transparent:true,opacity:.86,clearcoat:1,clearcoatRoughness:.03,iridescence:.35,iridescenceIOR:1.3,envMapIntensity:1.8,emissive:glow,emissiveIntensity:.18,flatShading:true});
+ const stone=quartz('#b9ece8','#70bdc7'),lilac=quartz('#d9ccf2','#9780bf');
  shelf(-5.4,-2.3,mint);sign('MATERIAL VAULT','110 · secure index',-5.4,2.89,-1.74,0,1.9);
  shelf(5.4,-2.3,rose);sign('ECHO LIBRARY','220 · memory shelf',5.4,2.89,-1.74,0,1.9);
  for(let row=0;row<3;row++)for(let i=0;i<3;i++){
@@ -93,7 +126,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  // shelf. Native thin-film iridescence (no extra renderer passes); the
  // molecule's rotation is tied to the interactive study, not an idle effect.
  const relic=new T.Group();relic.name='Relic 247 · photon interferometer';relic.position.set(5.4,1.35,-2.14);group.add(relic);
- const holo=new T.MeshPhysicalMaterial({color:'#e6e2ed',metalness:.52,roughness:.23,iridescence:.72,iridescenceIOR:1.36,iridescenceThicknessRange:[180,390],clearcoat:.6});
+ const holo=new T.MeshPhysicalMaterial({color:'#e6e2ed',metalness:.7,roughness:.14,iridescence:.8,iridescenceIOR:1.36,iridescenceThicknessRange:[180,390],clearcoat:1});
  box(0,.04,0,2.1,.08,.61,ink,false,relic);box(0,.085,0,1.9,.025,.52,holo,false,relic);
  ring(0,.29,0,.405,.021,gold,relic,true);ring(0,.29,0,.31,.009,mint,relic,true);
  const molecule=new T.Group();molecule.name='Relic 247 · molecular axis';molecule.position.y=.29;relic.add(molecule);
@@ -114,7 +147,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  const resonators=[];
  for(const [i,[x,z,h,r,tilt]] of [[0,[-.91,.16,1.2,.23,-.12]],[1,[-.34,-.13,1.65,.28,-.07]],[2,[.37,-.15,1.96,.32,.08]],[3,[.91,.19,1.1,.21,.18]]]){
   const g=new T.Group();g.position.set(x,.55,z);g.rotation.z=tilt;g.rotation.y=i*.8;organ.add(g);
-  const shell=new T.MeshStandardMaterial({color:'#bfd9ed',metalness:.1,roughness:.18,transparent:true,opacity:.15,depthWrite:false,side:T.DoubleSide});
+  const shell=new T.MeshPhysicalMaterial({color:'#bfd9ed',metalness:0,roughness:.05,transparent:true,opacity:.22,clearcoat:1,depthWrite:false,side:T.DoubleSide});
   const shaft=h*.78,tip=h-shaft;
   const body=mesh(new T.CylinderGeometry(r,r*.78,shaft,6,1,true),shell,0,shaft/2,0,g);
   const cap=mesh(new T.ConeGeometry(r,tip,6,1,true),shell,0,shaft+tip/2,0,g);
@@ -133,7 +166,7 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  // A small pink FM-1 controller is physically on the organ's front shelf;
  // Use opens the actual existing FM-1 software instrument.
  const synth=new T.Group();synth.name='FM-1 controller';synth.position.set(0,.62,-.72);synth.rotation.y=Math.PI;organ.add(synth);
- box(0,0,0,1.38,.17,.73,mat('#dfb1b2',{roughness:.48}),false,synth);
+ box(0,0,0,1.38,.17,.73,new T.MeshPhysicalMaterial({color:'#dfb1b2',roughness:.4,clearcoat:.6}),false,synth);
  box(-.18,.095,-.17,.3,.018,.25,ink,false,synth);
  box(-.18,.108,-.17,.23,.004,.18,mint,false,synth);
  for(let k=0;k<6;k++)mesh(new T.CylinderGeometry(.045,.055,.085,12),ink,.23+(k%3)*.14,.12,-.26+Math.floor(k/3)*.16,synth);
@@ -147,16 +180,17 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  // White Koala NPC. Original soft, rounded plush geometry, not a borrowed model.
  const dais=mesh(new T.CylinderGeometry(1.28,1.42,.15,64),nacre,0,.075,-5.9);ring(0,.16,-5.9,1.2,.025,gold,group,true);const koala=new T.Group();koala.name='White Koala';koala.position.set(0,.15,-5.9);group.add(koala);
  let rig=null;
- if(koalaFactory){rig=koalaFactory({white:true});rig.root.scale.setScalar(1.28);koala.add(rig.root);}else {
+ if(koalaFactory){rig=koalaFactory({white:true,fur:true});rig.root.scale.setScalar(1.28);koala.add(rig.root);}else {
  sphere(0,.57,0,.37,.52,.29,cream,koala);
  for(const side of [-1,1]){sphere(side*.42,1.28,0,.27,.28,.19,cream,koala);sphere(side*.46,1.27,.126,.16,.17,.08,plum,koala);sphere(side*.28,.42,.17,.15,.23,.15,cream,koala);sphere(side*.24,.15,.19,.2,.14,.23,cream,koala);}
  sphere(0,1.15,.045,.44,.38,.34,cream,koala);for(const x of [-.16,.16]){sphere(x,1.18,.346,.045,.055,.028,ink,koala);sphere(x-.01,1.20,.368,.014,.016,.009,pearl,koala);}
  sphere(0,1.075,.365,.09,.128,.074,plum,koala);ring(0,.91,.015,.31,.022,mint,koala,true);
  sphere(0,.87,.31,.075,.07,.038,mint,koala);}sign('WHITE KOALA','guide · online',0,.30,-4.64,0,1.2);
  // Portal / sealed chamber geometry. Return doorway always remains in sight.
+ const doorLeaf=scanned('painted_metal_shutter',1,1.4,{physical:true,color:'#7d72a8',metalness:.35,roughness:.6,clearcoat:.5,emissive:'#3b3466',emissiveIntensity:.25});
  function doorway(x,z,yaw,title,subtitle,color,parent=group){
   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=yaw;parent.add(g);
-  mesh(new T.BoxGeometry(1.65,2.44,.10),mat('#51496a',{emissive:'#7973ae',emissiveIntensity:.23}),0,1.30,0,g);
+  mesh(new T.BoxGeometry(1.65,2.44,.10),doorLeaf,0,1.30,0,g);
   for(const side of [-1,1]){mesh(new T.BoxGeometry(.15,2.65,.2),pearl,side*.94,1.325,.02,g);mesh(new T.BoxGeometry(.036,2.48,.03),color,side*.82,1.26,.105,g);}
   mesh(new T.BoxGeometry(2.02,.16,.2),pearl,0,2.65,.02,g);ring(0,1.48,.11,.38,.025,color,g);ring(0,1.48,.115,.26,.011,pearl,g);
   const diamond=mesh(new T.OctahedronGeometry(.14),color,0,1.48,.15,g);
@@ -164,9 +198,22 @@ export function buildRefugeRoom({scene,colliders=[],cx=0,visible=true,koalaFacto
  }
  const backDoor=doorway(0,7.95,Math.PI,'RETURN','same place · same path',mint);
  const future=doorway(-4.5,-7.95,0,'SEALED','330 · SELENE',rose);
- light('#f6dbfe',0,4.6,-5,78,13);light('#b8ffed',-5,3,0,62,11);light('#fbd7e9',5,3,2,68,11);light('#f5e8f4',0,4,5,55,12);light('#ffd6ba',0,2.8,-7.1,35,7);for(const side of [-1,1])for(const z of [-5,1,6.5]){const x=side*7.35;box(x,2.3,z,.23,.85,.24,gold);sphere(x,2.63,z,.16,.31,.16,cream);light('#ffdccc',x,2.65,z,12,4.2);}
+ light('#f6dbfe',0,4.6,-5,46,13);light('#b8ffed',-5,3,0,34,11);light('#fbd7e9',5,3,2,38,11);light('#f5e8f4',0,4,5,30,12);light('#ffd6ba',0,2.8,-7.1,30,7);
+ const moon=new T.SpotLight('#cfd9ff',220,26,.62,.85,1.6);moon.position.set(.2,3.6,-8.6);moon.target.position.set(.4,0,1.5);moon.castShadow=shadows;moon.shadow.mapSize.set(1024,1024);moon.shadow.bias=-.0004;moon.shadow.normalBias=.02;moon.shadow.radius=4;group.add(moon,moon.target);for(const side of [-1,1])for(const z of [-5,1,6.5]){const x=side*7.35;box(x,2.3,z,.23,.85,.24,gold);sphere(x,2.63,z,.16,.31,.16,cream);light('#ffdccc',x,2.65,z,12,4.2);}
  const starGeo=new T.BufferGeometry(),stars=[];for(let i=0;i<130;i++){const a=i*2.399963;const r=6.5*Math.sqrt((i+.5)/130);stars.push(Math.cos(a)*r,5.23,Math.sin(a)*r);}
  starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));const star=new T.Points(starGeo,new T.PointsMaterial({color:'#f5ddfc',size:.043,transparent:true,opacity:.8}));group.add(star);
  
+ if(shadows)group.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.name!=='koala-fur'){o.castShadow=true;o.receiveShadow=true;}});
+ // Reflections of the room itself: once it has been drawn, photograph it once from the middle and give every
+ // material the result. Nothing outside the room shows, wherever the room stands.
+ let baked=false;const anchor=pool;
+ anchor.onBeforeRender=renderer=>{if(baked)return;baked=true;requestAnimationFrame(()=>bake(renderer));};
+ function bake(renderer){
+  const rt=new T.WebGLCubeRenderTarget(512,{type:T.HalfFloatType}),cam=new T.CubeCamera(.1,24,rt),pm=new T.PMREMGenerator(renderer);
+  cam.position.set(cx,1.7,-.5);scene.add(cam);cam.update(renderer,scene);
+  const env=pm.fromCubemap(rt.texture);   // kept for the room's lifetime
+  group.traverse(o=>{if(o.isMesh&&o.material&&('envMap' in o.material)&&!o.material.isMeshBasicMaterial&&o.material.envMap!==env.texture){o.material.envMap=env.texture;o.material.needsUpdate=true;}});
+  scene.remove(cam);rt.dispose();pm.dispose();
+ }
  return {group,lightOrgan,setRelicAngle,backDoor,future,koala,createEntry:(x,z)=>doorway(x,z,Math.PI/2,'ZEPTOVERSE','quiet threshold',mint,scene),update(time,quiet){if(!quiet){backDoor.diamond.rotation.y=time*.27;future.diamond.rotation.y=-time*.21;if(rig)rig.idle(time,false);else koala.position.y=.15+.013*Math.sin(time*1.4);}}};
 }

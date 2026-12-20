@@ -64,7 +64,7 @@ async function prepareRenderer(){
     const light=new T.DirectionalLight(0xfff1ea,2.15);light.position.set(2,3,4);scene.add(light);
     const fill=new T.DirectionalLight(0xd9d8ff,1.15);fill.position.set(-3,1.5,1);scene.add(fill);
     const rim=new T.DirectionalLight(0xffd1ed,1.2);rim.position.set(-2,2,-3);scene.add(rim);
-    resize();return import('../../mall-world/review-engine/dream-models.js?v=live4');
+    resize();return import('../../mall-world/review-engine/dream-models.js?v=live5');
   })();try{return await loadPromise}catch(e){loadPromise=null;throw e}
 }
 function disposeRig(old){
