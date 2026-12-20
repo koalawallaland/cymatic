@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 360" width="800" height="360">
+<defs>
+<radialGradient id="sky" cx=".39" cy=".48" r=".64"><stop stop-color="#513871"/><stop offset=".53" stop-color="#201947"/><stop offset="1" stop-color="#0b0b24"/></radialGradient>
+<linearGradient id="metal"><stop stop-color="#faafd7"/><stop offset=".23" stop-color="#fff7ea"/><stop offset=".48" stop-color="#ebb7ee"/><stop offset=".74" stop-color="#fff6ff"/><stop offset="1" stop-color="#efa5c8"/></linearGradient>
+<filter id="halo" x="-1" y="-.5" width="3" height="2"><feGaussianBlur stdDeviation="7"/></filter>
+<path id="fork" d="M-42 -238V-128A42 42 0 0 0 42 -128V-238M0 -86V0" fill="none" stroke-linecap="round"/>
+<path id="star" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10" fill="#fff6dc"/>
+<g id="rings" fill="none" stroke="#ffdaff" stroke-width=".9">
+<path d="M68 -44Q92 0 68 44M82 -62Q120 0 82 62M96 -79Q150 0 96 79"/>
+<path opacity=".6" d="M115 -89Q173 0 115 89M131 -104Q207 0 131 104" stroke-dasharray="1 4"/>
+</g>
+<pattern id="dust" width="157" height="129" patternUnits="userSpaceOnUse" fill="#ffe8ff">
+<circle cx="22" cy="34" r=".9"/><circle cx="66" cy="18" r=".6"/><circle cx="90" cy="83" r="1"/><circle cx="145" cy="52" r=".6"/><circle cx="25" cy="105" r=".5"/></pattern>
+</defs>
+<rect width="800" height="360" fill="url(#sky)"/>
+<rect width="800" height="360" fill="url(#dust)" opacity=".6"/>
+<g fill="none" stroke="#eabef8" opacity=".42" stroke-width=".8">
+<ellipse cx="315" cy="290" rx="136" ry="13"/><ellipse cx="315" cy="290" rx="162" ry="17" stroke-dasharray="2 4"/>
+<ellipse cx="315" cy="290" rx="258" ry="34"/><ellipse cx="315" cy="290" rx="280" ry="38" opacity=".4"/>
+<path d="M315 24V336M25 290H775" stroke-dasharray="1 6"/>
+</g>
+<g transform="matrix(.95 .54 -1.54 .62 315 290)" stroke="#b795ff">
+<use xlink:href="#fork" stroke-width="26" filter="url(#halo)" opacity=".45"/>
+<use xlink:href="#fork" stroke-width="17" opacity=".65"/>
+<use xlink:href="#fork" stroke-width="1" stroke="#ffebff"/>
+</g>
+<g transform="translate(315 131)"><use xlink:href="#rings"/><use xlink:href="#rings" transform="scale(-1 1)"/></g>
+<g transform="translate(315 290)">
+<use xlink:href="#fork" stroke="#ff95da" stroke-width="22" filter="url(#halo)"/>
+<use xlink:href="#fork" stroke="url(#metal)" stroke-width="16"/>
+<use xlink:href="#fork" stroke="#fffceb" stroke-width="2" transform="translate(-3 -1)"/>
+<path d="M-9 -69H9M-9 -64H9M-9 -18H9M-9 -13H9" stroke="#b072a6" stroke-width="2"/>
+<circle r="10" fill="url(#metal)"/>
+</g>
+<use xlink:href="#star" x="273" y="52"/><use xlink:href="#star" x="548" y="70"/><use xlink:href="#star" x="99" y="195"/><use xlink:href="#star" x="707" y="246"/>
+</svg>
