@@ -109,7 +109,7 @@ async function boot() {
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   updateDockNumbers(); setStair(); hud(true);
   $('attr').textContent = `Map: ${ATTRIBUTION}. Aerial: USGS. ${PROP_CREDIT}. Target sheet: CIA ${G.DOC.id}.`;
-  mwHud = mountHud({ here: 'the Receiving Level', hidden: true, avoid: ['.top'], onOpen: () => { paused = true; }, onClose: () => { if ($('feedback').hidden && $('menu').hidden) paused = false; } });
+  mwHud = mountHud({ here: 'the Receiving Level', hidden: true, zh, avoid: ['.top', '#say'], onOpen: () => { paused = true; }, onClose: () => { if ($('feedback').hidden && $('menu').hidden) paused = false; } });
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__hd = { state: () => st, me, carS, W, G, warp, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, look: (yaw, pitch) => { me.yaw = yaw; me.pitch = pitch; }, use, toggleCar, render,
     place: (lx, lz) => { const [x, z] = toWorld(lx, lz); Object.assign(me, { x, z, y: floorAt(lz), level: lz < 0 ? 'surface' : 'under', inCar: false }); },
@@ -354,7 +354,7 @@ function feedback() {
 }
 
 // ---------- input ----------
-addEventListener('keydown', e => { if (e.target.matches?.('input,textarea')) return; if (visionOn && ['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); endVision(); return; } keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+addEventListener('keydown', e => { if (e.target.matches?.('input,textarea') || mwHud?.isOpen()) return; if (visionOn && ['Space', 'Enter', 'KeyE', 'Escape'].includes(e.code)) { e.preventDefault(); endVision(); return; } keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyE' || e.code === 'Enter') use(); if (e.code === 'KeyF') { if (me.inCar || nearby().some(n => n.kind === 'car')) toggleCar(); } if (e.code === 'KeyH' && me.inCar) audio.horn(); if (e.code === 'KeyL' && me.inCar) carS.lights = !carS.lights; if (e.code === 'Escape') menu(true); });
 addEventListener('keyup', e => keys.delete(e.code));
 const view = () => $('view');

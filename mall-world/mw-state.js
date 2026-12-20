@@ -3,7 +3,7 @@
 // Mall World has grown into many pages, each with its own save (43 `mw-*` keys and `mallworld-progress`). This file
 // does NOT move or rewrite those saves: it reads them where they are (read-through), and keeps a single shared save
 // of its own, `mw-world`, for what no page owned before:
-//   - Seen: the W4TCHERS' wanted level, 0 to 100. Cameras, noclipping and getting caught raise it; listening,
+//   - Seen: the W4TCHERS' wanted level, 0 to 100. Noclipping, getting hit and getting caught raise it; blinding cameras,
 //     perceiving and reading what is really there lower it. It cools by itself while you are away.
 //   - an inventory shared across pages, and a few flags.
 // No three.js and no DOM, so node tests run it. The HUD that shows it is mw-hud.js.
