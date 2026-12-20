@@ -35,7 +35,7 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-50%);font-size:34px;animation:up 1.6s ease-out forwards;white-space:nowrap}
 @keyframes up{0%{opacity:0;margin-top:0}12%{opacity:1}100%{opacity:0;margin-top:-120px}}
-.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:700;font-size:19px;padding:7px 14px;border-radius:18px;box-shadow:0 4px 10px #0003;white-space:nowrap;transition:opacity .2s}
+.bub{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:#fff;color:var(--ink);font-weight:700;font-size:19px;padding:7px 14px;border-radius:18px;box-shadow:0 4px 10px #0003;white-space:nowrap;transition:opacity .2s}
 .bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub.mad{background:#ff4d6d;color:#fff;font-size:22px}.bub.mad::after{border-top-color:#ff4d6d}
 .anger{position:absolute;transform:translate(-50%,-50%);font-size:40px;animation:shake .25s infinite}
@@ -48,6 +48,7 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 .seg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.seg button{min-height:48px;padding:0 16px;border-radius:99px;background:#fff;font-weight:600;font-size:16px;color:var(--ink);box-shadow:0 4px 12px #0001}.seg button[aria-pressed=true]{background:var(--pink);color:#fff}
 #btns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
 #btns button{min-height:58px;min-width:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 12px #0003;color:var(--ink)}
+@media (max-width:600px){#btns{flex-direction:column;align-items:flex-end;gap:7px}#btns button{min-height:48px;min-width:48px;padding:0 14px;font-size:17px}#stage.walking #btns{opacity:.72}}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
 #wake{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5}
 #err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:18px 22px;border-radius:22px;max-width:86%;text-align:center;font-size:18px;box-shadow:0 8px 24px #0003;display:none}
@@ -78,7 +79,7 @@ dialog::backdrop{background:#3a1f4d88}
  <video id="src" playsinline muted autoplay></video>
  <div id="fx"></div>
  <div id="hud"><div id="hint">Point at your Beanies</div></div>
- <div id="btns"><button id="mus" aria-label="Change the music">🎵</button><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
+ <div id="btns"><button id="leash" aria-label="Take a cat for a walk">🦮</button><button id="mus" aria-label="Change the music">🎵</button><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
  <div id="flash"></div>
  <div id="err"></div>
  <button id="wake" class="big" hidden>📷 Tap to wake the camera</button>
@@ -302,6 +303,7 @@ function update(c,dt){
   case'mad':{c.lift=0;c.ang.hidden=false;const there=walkTo(c,madSpot(c),dt,.6);
    if(there){faceCam(c);b.rotation.set(0,0,Math.sin(c.t*30)*.03);b.scale.set(1+Math.sin(c.t*4)*.03,1-Math.sin(c.t*4)*.03,1)}
    if((c.growlT-=dt)<0){c.growlT=rnd(3.5,6);if(Math.random()<.7)growl();say(c,pickOne(['GRRRR!','Give my baby back!','HISSSS!','That\'s MY baby!','grrr… 😾']),1.5,true);if(Math.random()<.2)setTimeout(huff,600)}break}
+  case'leash':{walkLeash(c,dt);break}
   case'happy':{c.actT+=dt;c.ang.hidden=true;faceCam(c);b.position.y=Math.abs(Math.sin(c.actT*8))*.1;b.scale.set(1,1,1);b.rotation.set(0,0,0);
    if(Math.random()<dt*3)popAt('💗',headOf(c),1,30);if(c.actT>3){c.state='wander';c.dest=null}break}}
  if(!c.baby&&(c.state==='wander'||c.state==='toPlush')){b.rotation.set(0,0,c.walk?Math.sin(c.walk*14)*.07:0);b.position.y=c.walk?Math.abs(Math.sin(c.walk*14))*.06:0;b.scale.set(1,1,1)}
@@ -312,17 +314,66 @@ function update(c,dt){
  c.bub.style.left=hs.x+'px';c.bub.style.top=hs.y+'px';c.ang.style.display=vis&&!c.ang.hidden?'':'none';
  if(!c.ang.hidden){c.ang.style.left=(hs.x+30)+'px';c.ang.style.top=(hs.y+10)+'px'}}
 
+/* ---------- leash walks ----------
+   Tap 🦮, then a cat: she gets a pink collar and a leash to Coco's hand at the bottom of the screen.
+   She walks a little ahead of Coco wherever Coco turns. When the iPad feels Coco's steps she keeps
+   walking; when Coco stops she waits. Now and then she sniffs, flops over, pulls ahead or spots a butterfly. */
+let leashPick=false,leashed=null,stepping=0,accE=0;
+addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x==null)return;const m=a.x*a.x+a.y*a.y+a.z*a.z;accE+=(m-accE)*.08;stepping=Math.sqrt(accE)>.9?1.2:Math.max(0,stepping-.02)});
+const leashMat=new THREE.MeshStandardMaterial({color:0xf27bb3,roughness:.7,emissive:0x5a1030,emissiveIntensity:.06}),collarMat=new THREE.MeshStandardMaterial({color:0xff5fa8,roughness:.4,emissive:0x5a0f2e,emissiveIntensity:.25});
+let leashMesh=null;const lA=new THREE.Vector3(),lB=new THREE.Vector3(),lC=new THREE.Vector3();
+function clipOn(c){if(leashed)unclip(true);leashed=c;leashPick=false;c.state='leash';c.dest=null;c.lev=null;c.levT=rnd(3,6);
+ const g=new THREE.TorusGeometry(.15,.035,8,24);const col=new THREE.Mesh(g,collarMat);col.rotation.x=Math.PI/2;col.position.y=.56;c.body.add(col);c.collar=col;
+ say(c,pickOne(['walkies!! 🐾','let\'s go!','adventure time!']),2);meow();popAt('💗',headOf(c),2);
+ $('#leash').textContent='🏠';$('#leash').setAttribute('aria-label','Take off the leash');hint(`Walk with ${c.name}! 🐾`,4);stage.classList.add('walking')}
+function unclip(quiet){const c=leashed;leashed=null;if(leashMesh){scene.remove(leashMesh);leashMesh.geometry.dispose();leashMesh=null}
+ $('#leash').textContent='🦮';$('#leash').setAttribute('aria-label','Take a cat for a walk');stage.classList.remove('walking');
+ if(!c)return;if(c.collar){c.body.remove(c.collar);c.collar.geometry.dispose();c.collar=null}
+ if(c.state==='leash'){c.state='wander';c.dest=null;c.lev=null;resetBody(c)}if(!quiet){say(c,'that was fun! 💗',2);purr();hint('Walk all done 💗',3)}}
+function resetBody(c){c.body.position.set(0,0,0);c.body.rotation.set(0,0,0);c.body.scale.set(1,1,1);c.lift=0}
+function drawLeash(){if(!leashed){return}const c=leashed;
+ lA.set(0,.58,-.12).applyMatrix4(c.body.matrixWorld);           // clipped on at the back of her collar
+ lB.copy(cam.position).add(new THREE.Vector3(.06,-.16,-.32).applyQuaternion(cam.quaternion)); // Coco's hand, bottom of the screen
+ const span=lA.distanceTo(lB),slack=Math.max(0,1.25-span);
+ lC.copy(lA).lerp(lB,.5);lC.y-=.05+slack*.5;
+ const curve=new THREE.QuadraticBezierCurve3(lA.clone(),lC.clone(),lB.clone()),geo=new THREE.TubeGeometry(curve,24,.0048,8,false);
+ if(!leashMesh){leashMesh=new THREE.Mesh(geo,leashMat);scene.add(leashMesh)}else{leashMesh.geometry.dispose();leashMesh.geometry=geo}}
+// what a cat on a leash does, each frame
+function walkLeash(c,dt){const b=c.body,cf=camFloor();c.lift=0;c.levT-=dt;
+ if(!c.lev&&c.levT<=0){c.levT=rnd(4,8);const ts=targets().filter(t=>onScreen(t.p));
+  c.lev=ts.length&&Math.random()<.5?{k:'beanie',t:ts[0],T:0}:{k:pickOne(['sniff','flop','pull','butterfly']),T:0};
+  if(c.lev.k==='sniff')say(c,pickOne(['sniff sniff… 🌼','what\'s this?','ooh, a smell']),2);
+  if(c.lev.k==='flop'){say(c,pickOne(['nope 😼','I\'m not walking','*flop*']),2.5);huff()}
+  if(c.lev.k==='pull')say(c,'this way! this way!',1.8);
+  if(c.lev.k==='butterfly'){say(c,'ooh! 🦋',1.8);popAt('🦋',new THREE.Vector3(c.p.x,c.h*1.8,c.p.z),1,34)}
+  if(c.lev.k==='beanie')say(c,'hi Beanie! 🧸',1.8)}
+ const ev=c.lev;let spot=cf.pos.clone().addScaledVector(cf.fwd,.85).addScaledVector(cf.right,Math.sin(c.t*.5)*(W<600?.07:.16));
+ resetBody(c);
+ if(ev){ev.T+=dt;
+  if(ev.k==='sniff'){b.rotation.x=.3+Math.sin(ev.T*14)*.05;if(ev.T>2.2)c.lev=null;spot=null}
+  else if(ev.k==='flop'){b.scale.set(1.15,.62,1.15);b.rotation.z=.5;spot=null;if(ev.T>4.5){c.lev=null;say(c,'ok fine 😽',1.5)}}
+  else if(ev.k==='pull'){spot.addScaledVector(cf.fwd,.35);if(ev.T>2.2)c.lev=null}
+  else if(ev.k==='butterfly'){b.rotation.x=-.35;b.position.y=Math.abs(Math.sin(ev.T*6))*.12;spot=null;if(ev.T>2)c.lev=null}
+  else if(ev.k==='beanie'){spot=beside(c,ev.t);if(ev.T>4||!targets().includes(ev.t))c.lev=null}}
+ if(spot){keepAway(spot);const there=walkTo(c,spot,dt,.5);
+  if(!there||stepping>0){c.walk+=there?dt:0;b.rotation.z=Math.sin(c.walk*14)*.07;b.position.y=Math.abs(Math.sin(c.walk*14))*.06}
+  if(there)faceTo(c,cf.pos.clone().addScaledVector(cf.fwd,3))}
+ else if(!ev||ev.k!=='beanie')faceCam(c)}
+
 /* ---------- taps ---------- */
 function rectOf(c){const f=toScreen(new THREE.Vector3(c.p.x,c.lift,c.p.z)),h=toScreen(headOf(c));if(!f.ok||!h.ok)return null;const ht=Math.max(68,f.y-h.y),w=Math.max(34,ht*.45);return{x:f.x,top:f.y-ht,bot:f.y+Math.max(20,ht*.1),w}}
 function hit(x,y){let best=null,bs=-1e9;for(const c of cats){const r=rectOf(c);if(!r)continue;if(x>r.x-r.w&&x<r.x+r.w&&y>r.top&&y<r.bot){
-  const back=c.baby?c.state==='carried':c.kid&&c.kid.state==='carried',sc=(back?2e5:c.baby?1e5:0)+r.bot;if(sc>bs){bs=sc;best=c}}}return best}
+  const back=c.baby?c.state==='carried':c.kid&&c.kid.state==='carried',sc=(back?2e5:c.state==='leash'?1.5e5:c.baby?1e5:0)+r.bot;if(sc>bs){bs=sc;best=c}}}return best}
 function giveBack(kid){const m=kid.mom;kid.state='follow';kid.p.copy(m.p).add(new THREE.Vector3(Math.sin(m.head+1.9),0,Math.cos(m.head+1.9)).multiplyScalar(m.h*.75));kid.lift=0;m.state='happy';m.actT=0;m.ang.hidden=true;
  say(m,pickOne(['my baby!! 💗','thank you!','*happy purr*']),2);hint(`${m.name} has her baby back 💗`,3);purr(2.2);popAt('💗',headOf(m),5)}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ac();const x=e.clientX,y=e.clientY,c=hit(x,y);
+ if(leashPick&&c&&!c.baby&&c.state!=='mad'){clipOn(c);return}
+ if(leashPick&&c&&c.baby&&c.state!=='carried'&&c.mom.state!=='mad'){clipOn(c.mom);return}
  if(c&&c.baby&&c.state==='carried'){giveBack(c);return}
- if(c&&c.baby){c.state='carried';c.nextSay=0;const m=c.mom;m.state='mad';m.growlT=.2;m.dest=null;m.ang.hidden=false;m.lift=0;m.body.position.set(0,0,0);m.body.rotation.set(0,0,0);m.body.scale.set(1,1,1);
+ if(c&&c.baby){if(c.mom===leashed)unclip(true);c.state='carried';c.nextSay=0;const m=c.mom;m.state='mad';m.growlT=.2;m.dest=null;m.ang.hidden=false;m.lift=0;m.body.position.set(0,0,0);m.body.rotation.set(0,0,0);m.body.scale.set(1,1,1);
   hint(`You took ${m.name}'s baby! She's coming for you… tap her to give it back`,6);return}
  if(c&&!c.baby&&c.kid&&c.kid.state==='carried'){giveBack(c.kid);return}
+ if(c&&c.state==='leash'&&c.lev&&c.lev.k==='flop'){c.lev=null;say(c,'ok ok, let\'s go! 😸',1.6);purr();return}
  if(c&&!c.baby){say(c,pickOne(['purrrr 💗','mrrp!','more pets!']));purr();popAt('💗',headOf(c),3);if(c.state==='wander')faceCam(c);return}
  const p=toFloor(x,y);if(!p){pop('👇 tap the floor',x,y,22);return}
  const t={p,w:.17,h:.18,manual:true,at:performance.now()};manual.push(t);if(manual.length>3)manual.shift();
@@ -335,7 +386,7 @@ function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/10
  aimCamera();cam.updateMatrixWorld();watchCamera();
  if(src.tagName==='VIDEO'&&src.readyState>=2||src.tagName==='IMG')detect(now);
  found=found.filter(o=>now-o.seen<1500||!onScreen(o.p)&&now-o.seen<60000);manual=manual.filter(m=>now-m.at<120000);
- for(const c of cats)update(c,dt);drawMarks();
+ for(const c of cats)update(c,dt);for(const c of cats)c.root.updateMatrixWorld();drawLeash();drawMarks();
  const seen=cats.some(c=>onScreen(new THREE.Vector3(c.p.x,c.lift+c.h*.5,c.p.z)));lostT=seen?0:lostT+dt;
  if(lostT>2.5&&hintT<=0)hint('Where did the cats go? Turn around and look 👀',3);
  if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').textContent=targets().length?'Tap a baby to pick it up… if you dare 😼':'Tap your Beanies so the cats can find them 🧸'}
@@ -387,15 +438,16 @@ $('#go').onclick=async()=>{ac();
  running=true;last=0;requestAnimationFrame(loop);startDetector();
  const t0=performance.now();while(src.tagName==='VIDEO'&&stream&&!(src.readyState>=2&&src.currentTime>0)&&performance.now()-t0<4000)await new Promise(r=>setTimeout(r,150));
  if(running&&!musicHeld)startMusic()};
-function stop(){running=false;stopMusic();$('#wake').hidden=true;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
+function stop(){running=false;unclip(true);leashPick=false;stopMusic();$('#wake').hidden=true;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false}
 $('#stop').onclick=stop;
+$('#leash').onclick=()=>{ac();if(leashed){unclip();return}leashPick=!leashPick;hint(leashPick?'Tap a cat to clip on her leash 🦮':'Maybe later 🐾',leashPick?6:2)};
 $('#wake').onclick=async()=>{$('#wake').hidden=true;camTries=0;try{await openCamera();hint(musicHeld?'Camera\'s back! Music is off so the camera keeps working. Tap 🎵 to try it again':'Camera\'s back! 🐾',5)}catch(e){$('#wake').hidden=false;fail('The camera still won\'t start. Close this page and open it again, from Safari (not the Home Screen icon).')}};
 for(const b of document.querySelectorAll('#musicPick button'))b.onclick=()=>{musicMode=b.dataset.m;for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x===b)};
 $('#fxOn').onchange=e=>{fxOn=e.target.checked;if(fxBus)fxBus.gain.value=fxOn?1:0};
 $('#mus').onclick=()=>{musicHeld=false;const order=['calm','focus','off'];musicMode=order[(order.indexOf(musicMode)+1)%3];startMusic();if(musicMode==='off'&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.4);hint(MUSIC[musicMode].label,2.5);
  for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x.dataset.m===musicMode)};
-window.__playdate={cam2:{stall:()=>camStall,wakeShown:()=>!$('#wake').hidden,music:()=>!!drone,held:()=>musicHeld},sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
+window.__playdate={leash:{clipOn:i=>clipOn(cats.filter(c=>!c.baby)[i]),unclip:()=>unclip(),pick:()=>{$('#leash').click()},state:()=>leashed&&{name:leashed.name,state:leashed.state,ev:leashed.lev&&leashed.lev.k},setStep:v=>{stepping=v},mesh:()=>!!leashMesh},cam2:{stall:()=>camStall,wakeShown:()=>!$('#wake').hidden,music:()=>!!drone,held:()=>musicHeld},sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
 
 /* ---------- photo, saved after a grown-up check ---------- */
 $('#snap').onclick=()=>{const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});
