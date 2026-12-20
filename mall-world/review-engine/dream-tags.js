@@ -37,7 +37,7 @@ export const CAM_GIRL_LINE = 'In a surveillance state, we are all cam girls.';
 const under = (o, root) => { for (let n = o; n; n = n.parent) if (n === root) return true; return false; };
 const shown = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
 
-export function mountTags({ scene, camera, player, morning, avatar = null, getActive = () => true }) {
+export function mountTags({ scene, camera, player, morning, avatar = null, getActive = () => true, storySpot = () => false }) {
   let saved = { tags: [], blind: [] };
   try { const raw = JSON.parse(localStorage.getItem(STORE) || 'null'); if (raw) saved = { tags: Array.isArray(raw.tags) ? raw.tags.filter(t => Array.isArray(t.p) && Array.isArray(t.n)).slice(-MAX_TAGS) : [], blind: Array.isArray(raw.blind) ? raw.blind.filter(i => Number.isInteger(i) && i >= 0 && i < W4TCHER_CAMS.length) : [], blindPaint: raw.blindPaint && typeof raw.blindPaint === 'object' ? raw.blindPaint : {} }; } catch {}
   const blind = new Set(saved.blind), tags = [];
@@ -68,7 +68,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   let current = byId((() => { try { return localStorage.getItem(STORE + '-pick'); } catch { return null; } })());
   const kit = document.createElement('div'); kit.id = 'tag-kit'; kit.hidden = true; document.body.append(kit);
   const pick = document.createElement('button'); pick.id = 'tag-pick'; const can = document.createElement('button'); can.id = 'tag-paint'; kit.append(pick, can);
-  const pickCss = document.createElement('style'); pickCss.textContent = `#tag-kit{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));display:flex;gap:6px}#tag-kit[hidden]{display:none}#tag-kit button{border:1px solid #b98ee0;border-radius:999px;background:#2a2136e8;color:#f3e4ff;font:12px system-ui;padding:7px 12px;touch-action:manipulation}#tag-kit i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 2px var(--b)}#tag-kit kbd{font:11px ui-monospace,monospace;border:1px solid #9f86b8;border-radius:4px;padding:0 4px;margin-left:6px}`; document.head.append(pickCss);
+  const pickCss = document.createElement('style'); pickCss.textContent = `#tag-kit{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));display:flex;gap:6px}@media (pointer:coarse) and (orientation:portrait){#tag-kit{bottom:calc(112px + env(safe-area-inset-bottom))}}#tag-kit[hidden]{display:none}#tag-kit button{border:1px solid #b98ee0;border-radius:999px;background:#2a2136e8;color:#f3e4ff;font:12px system-ui;padding:7px 12px;touch-action:manipulation}#tag-kit i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 2px var(--b)}#tag-kit kbd{font:11px ui-monospace,monospace;border:1px solid #9f86b8;border-radius:4px;padding:0 4px;margin-left:6px}`; document.head.append(pickCss);
   const showPick = () => { pick.replaceChildren('Stencil · ' + current.name + ' ▸'); if (!matchMedia('(pointer:coarse)').matches) { const k = document.createElement('kbd'); k.textContent = 'B'; pick.append(k); } pick.setAttribute('aria-label', 'Change stencil, now ' + current.name); };
   const photoInput = Object.assign(document.createElement('input'), { id: 'tag-photo', type: 'file', accept: 'image/*', hidden: true }); document.body.append(photoInput);
   photoInput.onchange = async () => {
@@ -190,6 +190,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   morning.hooks.push(({ active, dt }) => {
     if (!active || !getActive() || player.seat || player.frozen) { aim = null; kit.hidden = true; return null; }
     const now = performance.now(); if (now - aimAt > 160) { aimAt = now; aim = look(); }
+    if (aim && !aim.cam && storySpot()) aim = null;   // walls by the lift, the front door and the payphone don't offer a tag; cameras still do
     kit.hidden = !aim || !!aim.cam;
     if (!aim) return null;
     const target = aim;
@@ -212,5 +213,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     }
   })();
 
-  return { get stencil() { return current.id; }, get paint() { return paint.id; }, nextStencil, nextPaint, get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
+  // The Reaper on KT's team can blind one too (dream-reaper-ally.js).
+  function blindCam(i) { const c = cams.find(c => c.i === i); if (!c || blind.has(i)) return false; blind.add(i); setBlind(c); c.hood.visible = false; save(); dispatchEvent(new CustomEvent('mallworld:tag', { detail: { cam: i, blinded: blind.size } })); return true; }
+  return { blindCam, get stencil() { return current.id; }, get paint() { return paint.id; }, nextStencil, nextPaint, get tags() { return tags.length; }, get blinded() { return [...blind]; }, cams, tag, look };
 }

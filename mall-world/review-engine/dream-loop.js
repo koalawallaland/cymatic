@@ -1,3 +1,4 @@
+import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
 import { material, mesh } from '@mall/dream-models';
 import { destinations } from '@mall/dream-map';
@@ -30,7 +31,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
   hud.innerHTML=`
     <div><label for="insanity">Insanity</label> <output>0%</output></div>
     <meter id="insanity" min="0" max="100" value="0"></meter>
-    <button id="dream-open">Field notes · J</button>`;
+    <button id="dream-open">${keyLabel('Field notes · J')}</button>`;
   document.body.append(hud);
   const panel=document.createElement('dialog');
   panel.id='dream-panel';

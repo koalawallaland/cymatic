@@ -14,7 +14,7 @@ Every repository has a purpose, a status, a license and a test, or it isn't used
 | [vitejs/vite](https://github.com/vitejs/vite) | Instant-reload dev server | Tooling | MIT | `npm run dev` |
 | [zeux/meshoptimizer](https://github.com/zeux/meshoptimizer) | Shrinking 3D models at build time | Tooling | MIT | model sizes in STATUS |
 | [luau-lang/luau](https://github.com/luau-lang/luau) | Checking Roblox scripts | Tooling | MIT | none yet |
-| koalawallaland/cymatics-sim | KT's own cymatics simulation | KT's own | KT's | none here |
+| koalawallaland/cymatics-sim | KT's private repo; its `private-notes` branch holds the Mall World notes | KT's own | KT's | none here |
 
 ## Collected for the project
 

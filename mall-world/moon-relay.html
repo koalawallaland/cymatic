@@ -6,10 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Moon Block Relay · Mall World</title>
 <meta name="claude:search" content="A 3D moon-block (jiaobei) oracle shrine from the game Mall World. You pick an engineer to reach, hold and release to throw two lacquered crescent blocks onto a floating chrome altar under a night sky and crescent moon, and get three holy throws before the incense burns out to receive a real invention fact. A surveillance drone forecasts every throw and keeps getting it wrong. Y3K chrome and holographic look, with real rigid-body physics.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter+Tight:wght@400;600;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"}}</script>
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5","https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs":"sha384-oPyJtSnZbl4qLdnQQ+3vWOQFLDFyMOcSgLr1xxtO2B2JUahMwj6wRA6I7pbueGxx"}}</script>
 <style>
 /* VOICE: a shrine in Mall World's lower concourse after closing; dry, a little eerie, satire aimed at the W4TCHERS.
    IDEA: a floating lacquer-and-chrome altar under a Y3K night sky, watched by a W4TCHERS drone that can't predict the gods.
@@ -48,7 +46,7 @@ a{color:var(--mint)}
 .link i{width:10px;height:10px;border-radius:50%;background:#5b4a6e;flex:none}
 .link.on{color:var(--ink)}.link.on i{background:var(--mint);box-shadow:0 0 12px var(--mint)}
 </style>
-<nav class="wrap nav"><a href="./">← Mall World</a><a href="angel-machine.html">Next shrine: the Angel Machine</a></nav>
+<nav class="wrap nav"><a href="./">← Mall World</a><a href="angel-machine.html">Next shrine: the Angel Machine</a><a href="bentov-room.html">Behind this: the Pendulum Room</a></nav>
 <header class="wrap top">
   <div class="brand">
     <svg viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".5" stop-color="#c9b6ff"/><stop offset="1" stop-color="#8affd6"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9d95c4"/><stop offset="1" stop-color="#f3eeff"/></linearGradient></defs>
@@ -649,5 +647,6 @@ async function buildAltar(T){
   return{throwBoth,placeLanded,celebrate};
 }
 </script>
+<script type="module" src="spore-root.js?scene=relay&amp;into=nav.nav&amp;v=cr3"></script>
 </body>
 </html>

@@ -24,5 +24,9 @@
 .plush-hero .door.drive { color: #4b3551; background: linear-gradient(100deg, #fff, #ffe3f2 60%, #f1e2ff); box-shadow: 0 8px 18px #8a5fa833, inset 0 -5px 0 #eadcf6; }
 .plush-hero .door.swim { color: #fff; background: linear-gradient(180deg, #7fd6e6, #4fbad0); box-shadow: 0 8px 18px #4fbad055, inset 0 -5px 0 #3a9fb3; }
 .plush-hero .door:active { transform: scale(.96); }
+.plush-hero .coco-doors { padding-top: 0; }
+.plush-hero .door.tv { background: linear-gradient(180deg, #b58cff, #8f63e8); box-shadow: 0 8px 18px #8f63e855, inset 0 -5px 0 #7449cf; }
+.plush-hero .door.toons { color: #4b3551; background: linear-gradient(180deg, #ffe58a, #ffc94d); box-shadow: 0 8px 18px #ffc94d55, inset 0 -5px 0 #e8ad2c; }
+.plush-hero .door.beans { background: linear-gradient(180deg, #8fdcb0, #58c08a); box-shadow: 0 8px 18px #58c08a55, inset 0 -5px 0 #3fa572; }
 @media (max-width: 520px) { .plush-hero .doors { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .plush-hero .pal img { animation: none; } }

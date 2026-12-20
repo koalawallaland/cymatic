@@ -52,7 +52,7 @@ def main():
     parser.add_argument("--strict",action="store_true",help="fail on missing files, duplicate IDs, syntax errors or incomplete checkout")
     args = parser.parse_args()
     tracked = set(run(["git","ls-files","-z"]).stdout.split("\0"))-{""}
-    pages = sorted(p for p in tracked if p.endswith(".html"))
+    pages = sorted(p for p in tracked if p.endswith(".html") and not p.startswith(".claude/"))  # agent skills, not site pages
     parsed = {}
     missing_checkout = []
     for p in pages:
@@ -73,7 +73,7 @@ def main():
             elif fragment and tag=="a" and target in parsed and fragment not in parsed[target].ids and not fragment.startswith(":~:"):
                 # JS-created anchors and named anchors are candidates, not confirmed failures.
                 anchors.append({"page":p,"target":target,"fragment":fragment})
-    js_files=sorted(p for p in tracked if p.endswith((".js",".mjs")))
+    js_files=sorted(p for p in tracked if p.endswith((".js",".mjs")) and not p.startswith(".claude/"))
     syntax=[];syntax_count=0
     if args.syntax:
         for p in js_files:

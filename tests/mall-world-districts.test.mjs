@@ -1,0 +1,74 @@
+// The real-map districts and the Receiving Level's scanned assets: every listed place has its data, the data decodes,
+// progress saves, and every prop and surface the level asks for is in the repo.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, stat, readdir } from 'node:fs/promises';
+import * as D from '../mall-world/district-data.js';
+
+const MW = new URL('../mall-world/', import.meta.url);
+const read = async p => JSON.parse(await readFile(new URL(p, MW), 'utf8'));
+
+test('every listed place has a page or a district file, a name and a note', async () => {
+  const ids = D.allIds(); assert.ok(ids.length >= 24);
+  assert.equal(new Set(ids).size, ids.length, 'a place is listed twice');
+  for (const id of ids) {
+    assert.ok(D.NAMES[id], `${id} has no short name`); assert.ok(D.NOTES[id], `${id} has no note`); assert.ok(D.regionOf(id), `${id} has no region`);
+    if (D.PAGE[id]) { await stat(new URL(D.PAGE[id], MW)); continue; }
+    assert.equal(D.urlFor(id), `district.html?a=${id}`);
+    await stat(new URL(`districts/${id}.json`, MW));
+  }
+});
+
+test('district files decode into metres inside their own bounds, with real art', async () => {
+  let art = 0;
+  for (const id of D.allIds().filter(i => !D.PAGE[i])) {
+    const raw = await read(`districts/${id}.json`), m = D.decode(raw);
+    assert.equal(m.id, id); assert.match(m.attribution, /OpenStreetMap/);
+    assert.ok(m.buildings.length > 50 || m.roads.length > 50, `${id} is nearly empty`);
+    const [w, h] = m.size;
+    for (const b of m.buildings.slice(0, 300)) { assert.ok(b.pts.length >= 3 && b.h > 0 && b.h < 700, `${id} building`); const [x, z] = b.pts[0]; assert.ok(Math.abs(x) < w / 2 + 400 && Math.abs(z) < h / 2 + 400, `${id} building out of bounds`); }
+    for (const a of m.art) { assert.ok(a.name && /^https:\/\//.test(a.link), `${id} art without a name or link`); assert.ok(Math.abs(a.x) < w / 2 + 60 && Math.abs(a.z) < h / 2 + 60, `${id} art outside`); }
+    if (m.aerial) { await stat(new URL(m.aerial.img, MW)); assert.match(m.aerial.source, /USGS/); assert.ok(m.aerial.bounds[0] < m.aerial.bounds[2]); }
+    art += m.art.length;
+  }
+  assert.ok(art > 300, `only ${art} artworks across the districts`);
+});
+
+test('the projection round-trips and progress is kept per place', () => {
+  const o = [35.659, 139.7], ll = D.toLatLon(o, 0, 0); assert.equal(ll.lat, 35.659); assert.equal(ll.lon, 139.7);
+  const n = D.toLatLon(o, 0, -110.574); assert.ok(Math.abs(n.lat - 35.66) < 1e-6, 'north is -z');
+  const mem = new Map(), store = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  let st = D.load(store); D.visit(st, 'shibuya'); D.visit(st, 'shibuya');
+  assert.equal(D.see(st, 'shibuya', 3), true); assert.equal(D.see(st, 'shibuya', 3), false); D.see(st, 'osaka-umeda', 0); D.save(store, st);
+  st = D.load(store); assert.deepEqual(st.visited, ['shibuya']); assert.equal(D.found(st, 'shibuya'), 1); assert.equal(D.found(st, 'osaka-umeda'), 1); assert.equal(D.found(st, 'jiufen'), 0);
+  assert.deepEqual(D.load({ getItem: () => '{bad' }), { seen: {}, visited: [] });
+});
+
+test('the Receiving Level ships every scanned prop and surface it loads, small enough for a phone', async () => {
+  const src = await readFile(new URL('hillsdale-props.js', MW), 'utf8'), names = [...src.matchAll(/'([a-z_0-9]+_\d\d)'/g)].map(m => m[1]);
+  assert.ok(names.length >= 15);
+  for (const n of new Set(names)) { const s = await stat(new URL(`assets/polyhaven/props/${n}.glb`, MW)); assert.ok(s.size < 1.6e6, `${n}.glb is ${s.size} bytes`); }
+  const tex = await readFile(new URL('hillsdale-tex.js', MW), 'utf8') + await readFile(new URL('hillsdale-world.js', MW), 'utf8') + await readFile(new URL('hillsdale-extra.js', MW), 'utf8');
+  for (const n of new Set([...tex.matchAll(/(?:photo|named)\('([a-z_0-9]+)'/g)].map(m => m[1]))) for (const k of ['diff', 'nor', 'rough']) await stat(new URL(`assets/polyhaven/tex/${n}/${k}.jpg`, MW));
+  const credit = await readFile(new URL('assets/polyhaven/README.md', MW), 'utf8'); assert.match(credit, /CC0/);
+  assert.ok((await readdir(new URL('assets/aerial/', MW))).includes('hillsdale.jpg'));
+});
+
+test('the Backrooms are the same rooms for the same seed, never sealed at the spawn, and leave by real exits', async () => {
+  const B = await import('../mall-world/backrooms-rules.js');
+  assert.deepEqual(B.wallsOf(7, 0, 3, -2), B.wallsOf(7, 0, 3, -2));
+  assert.notDeepEqual(B.wallsOf(7, 0, 3, -2), B.wallsOf(8, 0, 3, -2));
+  for (const lv of [0, 1, 2]) { const w = B.wallsOf(1, lv, 0, 0); assert.ok(!w.some(([x0, z0, x1, z1]) => Math.max(x0, x1) <= 8 && Math.min(x0, x1) >= -4 && Math.max(z0, z1) <= 8 && Math.min(z0, z1) >= -4 && (x0 > 0 || z0 > 0)), 'a wall by the spawn'); }
+  // things: unique cells per chunk, no exits right at the spawn, exits within reach somewhere
+  let exits = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const it = B.itemsOf(0x5eed, 0, i, j); const cells = new Set(it.map(o => `${o.x},${o.z}`)); assert.equal(cells.size, it.length); for (const o of it) if (o.kind === 'exit') { exits++; assert.ok(Math.max(Math.abs(i), Math.abs(j)) >= 2); } }
+  assert.ok(exits > 0); assert.ok(B.nearestExit(0x5eed, 0, 2, 2));
+  const r = B.receiptText(0x5eed, '0:3:4'); assert.match(r.time, /:\d\d:6\d$/); assert.equal(r.items.length, 2);
+  // the Watcher: slow while watched, faster unwatched, slower near a light, and it reaches you
+  const me = { x: 0, z: 0, yaw: 0 }, a = { on: true, x: 20, z: 0, t: 0 }, b = { on: true, x: 20, z: 0, t: 0 };
+  B.watcherStep(a, me, 1, { looking: true, lit: false, level: 0 }); B.watcherStep(b, me, 1, { looking: false, lit: false, level: 0 }); assert.ok(b.x < a.x);
+  const c = { on: true, x: 3, z: 0, t: 0 }; let got = false; for (let k = 0; k < 10 && !got; k++) got = B.watcherStep(c, me, .5, { looking: false, lit: false, level: 0 }).caught; assert.ok(got);
+  // saves
+  const mem = new Map(), store = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) }; const s = B.fresh(); B.take(s, '0:1:1'); assert.equal(B.take(s, '0:1:1'), false); B.descend(s); B.save(store, s);
+  const t = B.load(store); assert.equal(t.level, 1); assert.equal(t.deepest, 1); assert.equal(B.receiptsHere(t, 0), 1); assert.equal(B.load({ getItem: () => '{' }).level, 0);
+  const places = D.allIds().filter(i => i !== 'backrooms'); assert.equal(B.exitTo(places, 'x0:3:3'), B.exitTo(places, 'x0:3:3')); assert.ok(places.includes(B.exitTo(places, 'x1:-2:5')));
+});

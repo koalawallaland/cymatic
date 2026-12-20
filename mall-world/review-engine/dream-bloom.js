@@ -31,10 +31,17 @@ export function mountBloom({ scene, player, morning, keys, positions, field = nu
   if (new URLSearchParams(location.search).has('morning')) st = {};
   const save = () => { try { localStorage.setItem('mw-bloom', JSON.stringify(st)); } catch {} };
   const where = { street: [884, 11.5], atrium: [(positions.atrium?.[0] ?? 0) + 5.5, (positions.atrium?.[1] ?? 16) - 5], hotel: [(positions.hotel?.[0] ?? -20) + 2.5, (positions.hotel?.[1] ?? 0) + 2.5] };
+  // The patch is a stain that rings like a struck plate: soft ragged edge, still rings, brighter at the heart. White, so each state tints it.
+  const stain = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / N * 2 - 1, v = j / N * 2 - 1, a = Math.atan2(v, u), r = Math.hypot(u, v);
+      const edge = .8 + .07 * Math.sin(a * 5 + 1) + .05 * Math.sin(a * 9 + 2.4) + .03 * Math.sin(a * 17), body = Math.max(0, Math.min(1, (edge - r) / .16));
+      const line = Math.pow(Math.abs(Math.cos(r * 17 + .55 * Math.sin(a * 6))), 5), k = body * (.2 + .5 * line + .45 * Math.exp(-r * r * 9));
+      const o = (j * N + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = Math.min(255, k * 255); }
+    x.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
   const patches = BLOOM_COPY.patches.map(def => {
     const [x, z] = where[def.id], g = new T.Group(); g.position.set(x, .02, z); scene.add(g);
-    const bad = new T.Mesh(new T.CircleGeometry(1.5, 28), new T.MeshBasicMaterial({ color: '#c8ff3a', transparent: true, opacity: .32, depthWrite: false })); bad.rotation.x = -Math.PI / 2; g.add(bad);
-    const good = new T.Mesh(new T.CircleGeometry(1.5, 28), new T.MeshBasicMaterial({ color: def.colour[0], transparent: true, opacity: 0, depthWrite: false })); good.rotation.x = -Math.PI / 2; good.position.y = .005; g.add(good);
+    const bad = new T.Mesh(new T.PlaneGeometry(3.7, 3.7), new T.MeshBasicMaterial({ map: stain, color: '#c8ff3a', transparent: true, opacity: .32, depthWrite: false })); bad.rotation.x = -Math.PI / 2; g.add(bad);
+    const good = new T.Mesh(new T.PlaneGeometry(3.7, 3.7), new T.MeshBasicMaterial({ map: stain, color: def.colour[0], transparent: true, opacity: 0, depthWrite: false })); good.rotation.x = -Math.PI / 2; good.position.y = .005; g.add(good);
     const motes = []; for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.SphereGeometry(.025, 6, 5), new T.MeshBasicMaterial({ color: '#e6ff7a' })); m.userData.a = i * 2.4; m.userData.r = .3 + (i % 4) * .3; g.add(m); motes.push(m); }
     const sprouts = []; for (let i = 0; i < 7; i++) { const a = i * 2.39, r = .25 + (i % 3) * .4, s = new T.Group(); s.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
       const stem = new T.Mesh(new T.CylinderGeometry(.008, .012, .22, 5), mat('#5fb86a')); stem.position.y = .11; const bud = new T.Mesh(new T.SphereGeometry(.045, 8, 6), mat(def.colour[i % 2], { emissive: def.colour[i % 2], emissiveIntensity: .35 })); bud.position.y = .24; s.add(stem, bud); s.scale.setScalar(0); g.add(s); sprouts.push(s); }
@@ -95,7 +102,7 @@ export function mountBloom({ scene, player, morning, keys, positions, field = nu
       { let near = null, nd = 9; if (limbo) for (const q of patches) { const d = Math.hypot(player.pos.x - q.x, player.pos.z - q.z); if (q.p < 1 && d < nd) { near = q; nd = d; } }
         const h = near || hum ? humOf() : null; if (h) { const t = h.ac.currentTime; if (near) { h.o.frequency.setTargetAtTime(HZ[near.def.pad] * (1 + Math.sin(time * 5.3 + near.x) * .012 * (1 - near.p)), t, .05); h.g.gain.setTargetAtTime(.035 * (1 - nd / 9) * (1 - near.p * .6), t, .4); } else h.g.gain.setTargetAtTime(0, t, 1.2); } }
       for (const patch of patches) { patch.g.visible = limbo; if (!limbo) continue; const p = patch.p;
-        patch.bad.material.opacity = (1 - p) * (quiet ? .3 : .26 + Math.sin(time * 3 + patch.x) * .08); patch.good.material.opacity = p * .4;
+        patch.bad.material.opacity = (1 - p) * (quiet ? .85 : .78 + Math.sin(time * 3 + patch.x) * .16); patch.good.material.opacity = p * .85; if (!quiet) patch.bad.rotation.z = Math.sin(time * .23 + patch.x) * .12;
         for (const m of patch.motes) { m.visible = p < 1; const a = m.userData.a + (quiet ? 0 : time * .4); m.position.set(Math.cos(a) * m.userData.r, .25 + Math.sin(time + m.userData.a) * .12 + .3, Math.sin(a) * m.userData.r); }
         patch.beam.visible = p < 1 && !!field?.state.sight;                            // in a greyout you can see where the ground is hurt, from anywhere
         patch.sprouts.forEach((s, i) => s.scale.setScalar(Math.max(0, Math.min(1, p * 1.6 - i * .09)))); }

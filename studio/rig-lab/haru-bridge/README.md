@@ -32,3 +32,12 @@ Folders older than 30 days are deleted automatically (`--keep-days`).
 
 KT's personality is the card in `bridge.py` (`KT_CARD`); pass `--card file.json` to change it,
 and `--voice file.flac` for a custom voice reference (3 s or longer).
+
+When someone taps "Watch KT play live", the page starts with `"mode":"play"` and a scene name, and she gets the
+`PLAY` card with that scene from `PLAY_SCENES` instead. Change what she knows about a scene there.
+
+## Reviewing saved chats
+
+`review.py` builds `~/haru-bridge/conversations/index.html`: every saved chat, newest first, with its length, how it ended, what the visitor typed, KT's words and both audio tracks. Anything that looks like an email address or phone number is highlighted. The bridge rebuilds the page after each chat when `review.py` sits next to `bridge.py`; to build it by hand, run `python3 review.py --open`. It reads only the conversations folder and never uses the network.
+
+`/health` answers `ok <version>` (`BRIDGE_VERSION` in `bridge.py`). If the version there is older than the one in this folder, the Mac's copy needs replacing.
