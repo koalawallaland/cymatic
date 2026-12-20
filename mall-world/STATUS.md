@@ -305,8 +305,8 @@ Pictures: Astra counts 39 reference images in her ChatGPT project. Named files: 
 1. Claim files here before building. Claude and Astra never edit the same file.
 2. One branch per system, started from the latest main.
 3. Every PR states which engine it targets.
-4. Nothing merges until KT has played it on her own device. Everything so far was tested only in headless Chrome.
-5. Do not push or merge without KT's go-ahead.
+4. Score every change with `docs/merge-check.md` before merging (KT, 2026-12-19). Say in the PR what was tested only in headless Chrome.
+5. Merge at 90% confidence or more; below that, hold it and ask KT.
 
 ## Not built yet (from KT's brief)
 

@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-19 · New merge check in `docs/merge-check.md`, linked from `CLAUDE.md`, `AGENTS.md`, the agents' README and the wiki.
 - 2026-12-19 · Two working-notes pages are off the site at KT's request: `works/interface-archive/` and `fieldnotes/signal-and-story/`. Their links are gone from the home page, Works, Mod Lab, Zeptoverse, the Diary, Lost Cosmonauts and Tea Qi, and the old addresses forward to the desk and the Diary.
 - 2026-12-19 · Mall World loads again. Since #370 (23 real districts in the destination menu) the world stopped at "Unable to load the world: undefined is not iterable": the Chladni atlas had 51 pitches for 52 places. `dream-atlas.js?v=modes1` now grows its pitch table a row at a time as places are added, and no existing place changes pitch. New `tests/mall-world-atlas-modes.test.mjs`; `tests/chapter_end.py` and `tests/chapter_drones.py` pass.
 - 2026-12-19 · Picked up after Astra ran out of usage: #375 is deployed. `mall-world/tests/reaper_chase.py` passes all four acts at phone and desktop sizes with no page errors. The intro and pause links open `story-map.html#night-run` on stop 05, The Night Run. The story map's side paths now include the Backrooms.

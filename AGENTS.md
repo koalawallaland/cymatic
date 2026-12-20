@@ -17,7 +17,7 @@ Claude (in the cloud) and Pico (Codex on KT's Mac mini) share this repo, so the 
 1. **Look before building.** Read `docs/progress.md` (newest first), `docs/decisions.md` (KT's calls; don't relitigate) and `docs/issues.md`. Check open PRs.
 2. **Claim the job.** Open a draft PR that names what you're taking before you start. Don't build on files another open PR has claimed; comment on it instead.
 3. **Branches:** Pico uses `codex/…`, Claude uses `claude/…` or `goodnight/…`. Branch off `main`, PR, squash-merge. Never push straight to `main`.
-4. **Merging:** KT's standing OK (2026-12-16) lets an agent merge its own PR once `npm test` and the `integrity` check pass and the change has been looked at. Tell KT it's live.
+4. **Merging:** KT's standing OK (updated 2026-12-19) lets an agent merge its own PR once it passes the merge check in `docs/merge-check.md`: tests pass, and works, style, story and asked-for are scored with evidence. Merge at 90% confidence or more and tell KT it's live, with the number. Under that, fix it or hold it as a draft and ask her one question.
 5. **Leave a trail.** Add one dated line to `docs/progress.md` (and `docs/issues.md` / `docs/decisions.md` when they change), newest first.
 6. **Hand-offs:** if you stop mid-job, say so in your draft PR: what's done, what's left, how to check it.
 
