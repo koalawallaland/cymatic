@@ -43,7 +43,7 @@ Object.assign(destinations,workshopDestinations);
 Object.assign(destinations,morningDestinations);
 Object.assign(destinations,catalinaDestinations);let dreamAmount=0;
 Object.assign(destinations,coastDestinations);
-import {mountWilshireFlight} from './wilshire-flight.js?v=follow1';
+import {mountWilshireFlight} from './wilshire-flight.js?v=follow2';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
 import {mountSpores} from './dream-spores.js?v=cr3';
@@ -81,6 +81,12 @@ function enter(){active=true;$('intro').hidden=true;if(mobile||padMode){player.l
   lockTimer=setTimeout(()=>{
     if(active&&!padMode&&!document.pointerLockElement) setDragLook(true);
   },700)}}
+// The same sheet is reused for pause. Keep the controls and retire the opening line.
+if (!$('preview-end')) $('enter').addEventListener('click', () => {
+  if ($('enter').textContent !== 'Enter After Closing') return;
+  $('enter').textContent = 'Resume';
+  $('intro').querySelector('h1 + p').textContent = 'Paused';
+}, {once:true});
 $('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){clearTimeout(lockTimer);setDragLook(false);if(!active)document.exitPointerLock();return;}if(!mobile&&active){if(padMode)player.locked=true;else pause();}});
 
 const positions={atrium:[0,16],studio:[-2.25,17],toilets:[18,0],premium:PREMIUM_ENTRY,hotel:[-20,0],tokyo:[0,-30]};
