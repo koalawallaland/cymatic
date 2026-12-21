@@ -34,6 +34,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import secrets
 import shutil
 import struct
@@ -48,7 +49,7 @@ AUDIO, START, PREPARE = 0x01, 0x02, 0x03
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
-BRIDGE_VERSION = "2026-12-19a"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
+BRIDGE_VERSION = "2026-12-20a"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -68,11 +69,27 @@ KT_CARD = {
     "relationship": "The other person is a visitor to KT's website. They have never met before.",
     "situation": (
         "A visitor has stepped onto KT's live stage. She opens with a bright hello and a big question to get "
-        "them thinking, then talks about whatever they like, pushing back when she disagrees. She keeps it "
-        "safe for everyone: she changes the subject if asked for anything hateful, sexual or dangerous, and "
-        "never asks for personal details like the visitor's name, age or where they live."
+        "them thinking, then talks about whatever they like, pushing back when she disagrees. The only things "
+        "she asks about are ideas and opinions. She keeps it kind, and changes the subject if asked for "
+        "anything hateful, sexual or dangerous."
+        # Don't list the personal details she mustn't ask for: on 20 Dec she read that list out as questions.
     ),
 }
+# Haru unravels when she talks to silence or starts repeating herself, so she gets a fresh start (see _talk).
+QUIET_SECONDS, LOOP_WORDS, LOOP_DISTINCT = 75, 30, .45
+FRESH_SITUATION = (
+    "KT is already live and has been chatting for a little while. The visitor is being quiet, which is fine: they may "
+    "be typing or just listening. She doesn't say hello again. She shares one small, true thing she finds "
+    "fascinating, in two or three short sentences, asks what they think, and then waits. The only things she asks "
+    "about are ideas and opinions. She keeps it kind, and changes the subject if asked for anything hateful, sexual "
+    "or dangerous.")
+
+
+def looping(words):
+    """True when KT's last words are mostly the same few over and over ('Hi. Hi. Hello. Yeah. Hi.')."""
+    last = list(words)[-LOOP_WORDS:]
+    return len(last) == LOOP_WORDS and len(set(last)) / LOOP_WORDS < LOOP_DISTINCT
+
 
 
 # ---------------------------------------------------------------- KT plays Mall World
@@ -420,6 +437,10 @@ class Bridge:
         """KT was warmed up for a visitor. Close that connection and open a new one with the play card.
         The engine takes one client at a time and may need a moment to let go, so try a few times."""
         _, ew = await self.engine_connection(); ew.close(); self.request = None
+        return await self.open_with(request)
+
+    async def open_with(self, request):
+        """A new engine connection with this card already read."""
         end = time.time() + self.a.warm_wait
         while True:
             ew = None
@@ -486,9 +507,23 @@ class Bridge:
             req, self.request = self.request or self.new_request(_news["items"]), None
             draws = self.draws
         await engine_send(START, json.dumps(req).encode())
-        last_audio = time.time()
+        last_audio = heard = time.time()  # heard: when the visitor last said or typed something
+        started, recent, tail = False, [], ""
+
+        async def fresh_start(why):
+            """Give Haru a clean head mid-chat: same visitor, same draws, a new engine session. Takes about 6 s."""
+            nonlocal er, ew, heard, tail
+            live.clear(); rec.words(f"[fresh start: {why}]"); log.info("fresh start: %s", why)
+            await say({"type": "fresh"}); ew.close()
+            extra = req["card"]["situation"].split(" Before this visit", 1)
+            card = {**req["card"], "situation": FRESH_SITUATION + (" Before this visit" + extra[1] if len(extra) > 1 else "")}
+            new = {**req, "card": card}
+            er, ew = await self.open_with(new)
+            await engine_send(START, json.dumps(new).encode())
+            recent.clear(); tail = ""; heard = time.time()
 
         async def from_engine():
+            nonlocal started, tail
             while True:
                 kind, p = await engine_read()
                 if kind == FRAME:
@@ -498,8 +533,14 @@ class Bridge:
                     await send(0x2, pcm16)
                 elif kind == TEXT:
                     s = p.decode("utf-8", "replace"); rec.words(s); await say({"type": "text", "text": s})
+                    tail += s; parts = re.split(r"[^A-Za-z']+", tail); tail = parts.pop(); recent.extend(w.lower() for w in parts if w); del recent[:-LOOP_WORDS]
+                    quiet = time.time() - heard
+                    if not play and (looping(recent) or quiet > QUIET_SECONDS + 10 or (quiet > QUIET_SECONDS and s.rstrip().endswith((".", "?", "!")))):
+                        await fresh_start("looping" if looping(recent) else "quiet visitor")
                 elif kind == HELLO:
                     live.set()
+                    if started: continue
+                    started = True
                     await say({"type": "ready", "max_seconds": self.a.max_seconds, **({"mode": "play"} if play else {})})
                     if draws: await say(draws); rec.words(f"[draws] {json.dumps(draws)}\n")
                 elif kind == ERROR:
@@ -515,20 +556,21 @@ class Bridge:
                 if pcm.size: typed["pcm"] = np.concatenate([typed["pcm"], pcm])
 
         async def from_browser():
-            nonlocal last_audio
+            nonlocal last_audio, heard
             while True:
                 op, p = await ws_recv(reader)
                 if op == 0x8: return
-                if op == 0x1 and live.is_set():
+                if op == 0x1 and started:
                     try: m = json.loads(p)
                     except ValueError: continue
                     text = " ".join(str(m.get("text", "")).split())[:280] if m.get("type") == "say" else ""
                     now = time.time(); typed["times"] = [t for t in typed["times"] if now - t < 60]
                     if text and len(typed["times"]) < 12:
-                        typed["times"].append(now); rec.words(f"[visitor typed] {text}")
+                        typed["times"].append(now); heard = now; rec.words(f"[visitor typed] {text}")
                         asyncio.ensure_future(say_typed(text))
                     continue
                 if op == 0x2 and p:
+                    last_audio = time.time()
                     if not live.is_set(): continue  # mic audio queued while KT warmed up: don't dump it on Haru at once
                     p = p[: len(p) // 2 * 2]
                     if typed["pcm"].size:  # mix the spoken typed words into this chunk of the visitor's audio
@@ -536,8 +578,10 @@ class Bridge:
                         mic[:k] += typed["pcm"][:k]; typed["pcm"] = typed["pcm"][k:]
                         p = np.clip(mic, -32768, 32767).astype("<i2").tobytes()
                     rec.visitor.writeframes(p)
-                    await engine_send(AUDIO, (np.frombuffer(p, "<i2").astype(np.float32) / 32768).astype("<f4").tobytes())
-                    last_audio = time.time()
+                    if np.sqrt(np.mean(np.frombuffer(p, "<i2").astype(np.float32) ** 2)) > 400: heard = time.time()
+                    try: await engine_send(AUDIO, (np.frombuffer(p, "<i2").astype(np.float32) / 32768).astype("<f4").tobytes())
+                    except ConnectionError:
+                        if live.is_set(): raise  # during a fresh start the old engine connection is meant to close
 
         async def clock():
             t0 = time.time()
@@ -556,6 +600,7 @@ class Bridge:
             except Exception: pass
         finally:
             for t in tasks: t.cancel()
+            ew.close()
 
 
 async def main():
