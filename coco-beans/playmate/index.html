@@ -209,41 +209,16 @@ function resize(){W=innerWidth;H=innerHeight;if(stage.classList.contains('swappe
 /* ---------- Pico: KT's three-eyed navy kitty (her own character), as a soft toon cat ----------
    Navy fur, cream muzzle, bib, ear insides and toes, galaxy eyes, and a third eye on the forehead.
    A dark inverted-hull outline gives the sticker look of KT's drawing. */
-function galaxyTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,70,6,64,64,64);
- gr.addColorStop(0,'#5a3fb0');gr.addColorStop(.55,'#2a2a7a');gr.addColorStop(1,'#101236');g.fillStyle=gr;g.fillRect(0,0,128,128);
- for(let i=0;i<70;i++){const x=Math.random()*128,y=Math.random()*128,r=Math.random()*3+.6;g.fillStyle=pickOne(['#9fe8ff','#c9a6ff','#ffffff','#7fb8ff','#e6a6ff']);g.globalAlpha=.55+Math.random()*.45;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-function picoCat(){const g=new THREE.Group(),parts={lids:[],eyes:[]};
- const T=c=>new THREE.MeshToonMaterial({color:c});const navy=T(0x1d2b63),cream=T(0xf8ecd2),pink=T(0xf2a3a6),line=new THREE.MeshBasicMaterial({color:0x0b0f24,side:THREE.BackSide});
- const gal=galaxyTex(),galM=new THREE.MeshBasicMaterial({map:gal}),white=new THREE.MeshBasicMaterial({color:0xffffff});
- const S=(r,w=28,h=20)=>new THREE.SphereGeometry(r,w,h);
- const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,par=g,ol=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);par.add(m);
-  if(ol){const o=new THREE.Mesh(geo,line);o.position.copy(m.position);o.rotation.copy(m.rotation);o.scale.set(sx*1.045,sy*1.045,sz*1.045);par.add(o);m.userData.ol=o}return m};
- add(S(.24),navy,0,.25,-.02,1,1.02,.95);                                       // body
- add(S(.15),cream,0,.27,.14,1,1.1,.5,g,false);                                  // cream bib
- for(const s of[-1,1]){add(S(.07),cream,s*.09,.05,.16,1,.7,1.15);add(S(.085),navy,s*.19,.09,.02,1,.8,1.25)}   // paws and haunches
- const head=new THREE.Group();head.position.set(0,.64,.03);g.add(head);parts.head=head;
- add(S(.29),navy,0,0,0,1.12,.9,.95,head);
- add(S(.15),cream,0,-.09,.19,1.4,.72,.55,head,false);                           // muzzle
- for(const s of[-1,1]){const ear=new THREE.Group();ear.position.set(s*.2,.2,-.02);ear.rotation.z=-s*.38;head.add(ear);
-  add(new THREE.ConeGeometry(.11,.22,4).rotateY(Math.PI/4),navy,0,.07,0,1,1,.5,ear);add(new THREE.ConeGeometry(.07,.15,4).rotateY(Math.PI/4),cream,0,.055,.03,1,1,.35,ear,false);
-  // big galaxy eyes with sparkles, and a navy lid for Pico's sleepy look
-  const eye=new THREE.Group();eye.position.set(s*.125,.0,.22);head.add(eye);parts.eyes.push(eye);
-  add(S(.085),galM,0,0,0,1,1.05,.5,eye);add(S(.026),white,s*-.024,.03,.04,1,1,.5,eye,false);add(S(.012),white,s*.026,-.028,.042,1,1,.5,eye,false);
-  const lid=new THREE.Mesh(new THREE.SphereGeometry(.092,24,12,0,Math.PI*2,0,Math.PI/2),navy);lid.scale.set(1,1.1,.62);lid.rotation.x=-1.25;eye.add(lid);parts.lids.push(lid)}
- // the third eye on the forehead, with a ring
- const third=new THREE.Group();third.position.set(0,.17,.215);third.rotation.x=-.35;head.add(third);parts.third=third;
- add(new THREE.TorusGeometry(.055,.014,10,28),T(0x8f86e8),0,0,0,1,1,1,third);add(S(.045),galM,0,0,.005,1,1,.55,third);
- parts.glow=add(S(.019),new THREE.MeshBasicMaterial({color:0xbfa8ff}),0,.012,.03,1,1,.6,third,false);
- add(new THREE.SphereGeometry(.022,14,10),pink,0,-.05,.3,1.2,.8,.6,head,false);   // nose
- for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(.018,.005,6,16,Math.PI),line);m.material=new THREE.MeshBasicMaterial({color:0x0b0f24});m.rotation.z=Math.PI;m.position.set(s*.018,-.085,.29);head.add(m)}
- // tail curling up at the side
- const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(.15,.1,-.18),new THREE.Vector3(.3,.12,-.1),new THREE.Vector3(.36,.26,-.05),new THREE.Vector3(.3,.36,-.02)]);
- const tail=new THREE.Group();g.add(tail);parts.tail=tail;add(new THREE.TubeGeometry(curve,28,.04,10),navy,0,0,0,1,1,1,tail);add(S(.04,16,12),navy,.3,.36,-.02,1,1,1,tail);add(S(.04,16,12),navy,.15,.1,-.18,1,1,1,tail,false);
- g.userData.parts=parts;return g}
+function picoCat(){const g=new THREE.Group(),L=new THREE.TextureLoader(),tex={};
+ for(const n of['awake','sleepy']){const t=L.load(`../assets/pico_${n}.png`);t.colorSpace=THREE.SRGBColorSpace;tex[n]=t}
+ const mat=new THREE.SpriteMaterial({map:tex.sleepy,transparent:true,depthWrite:false,color:0xf3eeff}),sp=new THREE.Sprite(mat);sp.center.set(.5,0);sp.scale.set(.95,.95,1);g.add(sp);
+ // a soft violet glow over Pico's third eye
+ const gc=document.createElement('canvas');gc.width=gc.height=64;const gg=gc.getContext('2d'),gr=gg.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#e6dcffff');gr.addColorStop(.35,'#b9a3ff88');gr.addColorStop(1,'#b9a3ff00');gg.fillStyle=gr;gg.fillRect(0,0,64,64);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.set(.2,.2,1);glow.position.set(0,.72,.01);g.add(glow);
+ g.userData.parts={sp,mat,tex,glow};return g}
 const kitty=roboKitty(ROBO_COLORS[roboCol]);kitty.scale.setScalar(.5);scene.add(kitty);
-const pico=picoCat();pico.scale.setScalar(.42);scene.add(pico);const PC={x:.55,z:.05,face:-.5,hop:0,t:0,on:true,act:null,sleepy:0,zoom:0,tx:0,tz:0,nextZoom:8,stride:0,moving:false};try{PC.on=localStorage.getItem('cb-pico')!=='off'}catch(e){}pico.visible=PC.on;
-const picoShadow=new THREE.Mesh(new THREE.CircleGeometry(.13,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x140c2e,transparent:true,opacity:.4}));picoShadow.position.y=.003;scene.add(picoShadow);picoShadow.visible=PC.on;
+const pico=picoCat();pico.scale.setScalar(.42);pico.renderOrder=2;scene.add(pico);const PC={x:.55,z:.05,face:-.5,hop:0,t:0,on:true,act:null,sleepy:0,zoom:0,tx:0,tz:0,nextZoom:8,stride:0,moving:false};try{PC.on=localStorage.getItem('cb-pico')!=='off'}catch(e){}pico.visible=PC.on;
+const picoShadow=new THREE.Mesh(new THREE.CircleGeometry(.11,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x140c2e,transparent:true,opacity:.45}));picoShadow.position.y=.003;scene.add(picoShadow);picoShadow.visible=PC.on;
 const parts={eyes:[],tips:[]};kitty.traverse(o=>{if(o.name==='eye')parts.eyes.push(o);if(o.name==='eartip')parts.tips.push(o)});for(const n of['tail','star','nose','ring','head'])parts[n]=kitty.getObjectByName(n);
 /* the kitty's chest screen: little symbols that show what she's saying, hearing and doing */
 let chestHeart=null;kitty.traverse(o=>{if(o.isMesh&&o.geometry.type==='ExtrudeGeometry'&&Math.abs(o.position.y-.3)<.01&&Math.abs(o.position.z-.252)<.01)chestHeart=o});if(chestHeart)chestHeart.visible=false;
@@ -325,16 +300,19 @@ function picoUpdate(dt){if(!PC.on)return;PC.t+=dt;const pp=pico.userData.parts;
  if(a==='dance'){tilt=Math.sin(PC.t*7+1)*.28;lift=Math.abs(Math.sin(PC.t*7+1))*.06}else if(a==='come'){lift=Math.abs(Math.sin(PC.t*9))*.05}
  if(PC.hop>0){PC.hop-=dt;lift+=Math.sin((1-PC.hop/.5)*Math.PI)*.08}
  const lf=typeof loonaFace==='function'?loonaFace():null;const target=PC.moving?PC.runFace:(lf??Math.atan2(K.x-PC.x,(K.z-PC.z)+.6)*.7);let df=target-PC.face;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;PC.face+=df*Math.min(1,dt*(PC.moving?9:4));
- const sq=PC.moving?1+Math.sin(PC.stride*2)*.06:1;pico.position.set(PC.x,lift,PC.z);pico.rotation.set(lean,PC.face,tilt,'YXZ');pico.scale.set(.42/Math.sqrt(sq),.42*sq,.42/Math.sqrt(sq));picoShadow.position.set(PC.x,.003,PC.z);
- pp.tail.rotation.z=PC.moving?Math.sin(PC.stride*2)*.35:Math.sin(PC.t*1.8)*.18;pp.tail.rotation.x=PC.moving?.35:0;if(PC.moving&&sp>1&&Math.random()<dt*3)picoPuff();pp.head.rotation.z=Math.sin(PC.t*1.1+2)*.07;
- // sleepy lids: half closed when calm, wide open when Pico sees Loona or hears her; a slow blink now and then
- const awake=(typeof V!=='undefined'&&V.seen)||heardT>0||a||PC.moving;PC.sleepy+=((awake?0:1)-PC.sleepy)*Math.min(1,dt*3);const blink=(PC.t%5)>4.82;
- for(const l of pp.lids)l.rotation.x=blink?-.05:-1.55+PC.sleepy*.75;
- const g=.5+.5*Math.sin(PC.t*3);pp.glow.material.color.setHSL(.72,.9,awake?.75+.2*g:.55+.1*g);pp.third.scale.setScalar(awake?1+.08*g:1)}
+ // Pico is a flat sticker, like on KT's desktop: he faces us, mirrors to run left or right, and hop-runs
+ if(PC.moving&&Math.abs(dx)>.01)PC.dir=dx>0?1:-1;else if(!PC.moving){const lx=lf??(K.x-PC.x);if(Math.abs(lx)>.05)PC.dir=lx>0?1:-1}
+ const sq=PC.moving?1+Math.sin(PC.stride*2)*.09:1+Math.sin(PC.t*2.2)*.012;   // squash and stretch, or gentle breathing
+ pico.position.set(PC.x,lift,PC.z);pico.scale.set(.42/Math.sqrt(sq),.42*sq,.42);picoShadow.position.set(PC.x,.003,PC.z+.02);picoShadow.scale.set(1.2-lift*3,1,.8-lift*2);
+ pp.sp.scale.x=.95*(PC.dir||1);pp.mat.rotation=PC.moving?-(PC.dir||1)*(.12+Math.sin(PC.stride)*.06):Math.sin(PC.t*1.1)*.03+tilt*.5;
+ // eyes: wide open when he's running, sees Loona or hears her; sleepy when calm; a slow blink now and then
+ const awake=(typeof V!=='undefined'&&V.seen)||heardT>0||a||PC.moving||PC.hop>0;PC.sleepy+=((awake?0:1)-PC.sleepy)*Math.min(1,dt*3);const blink=!awake&&(PC.t%6)>5.8;
+ const want=(PC.sleepy>.5||blink)?pp.tex.sleepy:pp.tex.awake;if(pp.mat.map!==want){pp.mat.map=want;pp.mat.needsUpdate=true}
+ const g=.5+.5*Math.sin(PC.t*3);pp.glow.material.opacity=awake?.75+.25*g:.35+.15*g;pp.glow.scale.setScalar((awake?.22:.17)*(1+.1*g));pp.glow.position.x=0}
 function picoZoomies(){PC.zoom=rnd(3.5,5.5);PC.nextZoom=rnd(14,24);PC.tx=rnd(-xMax()*.9,xMax()*.9);PC.tz=rnd(-.15,.55);if(Math.random()<.5)say(pickOne(['🔮 Pico zoomies! 💨','🔮 mrrp mrrp mrrp! 💨']),1.6)}
 function picoPuff(){if(stage.classList.contains('swapped'))return;const c=screenOf(new THREE.Vector3(PC.x,.03,PC.z));pop(pickOne(['💨','✨','⭐']),c.x+rnd(-20,20),c.y,22)}
 function picoSpeak(text,then){if(!PC.on||kittyMuted){then&&then();return}PC.hop=.5;
- try{const u=new SpeechSynthesisUtterance(text.replace(/ [^\w!?,.'~-]+$/u,''));const v=voice();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=.9;u.pitch=1.15;u.volume=1;
+ try{const u=new SpeechSynthesisUtterance(text.replace(/ [^\w!?,.'~-]+$/u,''));const v=picoVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=.94;u.pitch=1.75;u.volume=.9;
   speaking=true;u.onend=u.onerror=()=>{speaking=false;quietT=.7;then&&then()};speechSynthesis.speak(u)}catch(e){speaking=false;then&&then()}
  say('🔮 Pico: '+text,3)}
 $('#picoBtn').setAttribute('aria-pressed',PC.on);
@@ -384,7 +362,7 @@ function vision(dt){V.t+=dt;V.cool-=dt;if(!look||!fstream||front.readyState<2||c
  const was=V.seen;if(V.hitN>=2)V.seen=true;if(V.lostT>1.2)V.seen=false;stage.classList.toggle('sees',V.seen);$('#eye').classList.toggle('on',V.seen);
  if(V.seen){const c=camToScreen(V.x,V.y),b=$('#seeBox').style;b.left=(c.x-V.w*c.k/2)+'px';b.top=(c.y-V.h*c.kh/2)+'px';b.width=(V.w*c.k)+'px';b.height=(V.h*c.kh)+'px';seenT=Math.max(seenT,1)}
  if(V.seen&&!was&&V.cool<=0&&!speaking&&!simon){V.cool=8;chest('👀','LOONA!');popKitty('💗',4);beep(3);
-  const hi=pickOne(['Loona-chan! I see you, nya!','There you are, Loona-chan!','Hi hi Loona! I can see you!']);if(game==='talk')speak(hi,()=>{if(PC.on&&Math.random()<.6)setTimeout(()=>picoSpeak(pickOne(['Mrrp! My third eye sees you too, Loona!','Pico sees Loona! Mrrp!'])),400)},true);else say(hi+' 👀',2.4)}
+  const hi=pickOne(['Loona-chan! I see you, nya!','There you are, Loona-chan!','Hi hi Loona! I can see you!']);if(game==='talk')speak(hi,()=>{if(PC.on&&Math.random()<.6)setTimeout(()=>picoSpeak(pickOne(['Mrrp! My third eye can see you too, Loona.','Oh! Hello, Loona. Pico sees you.'])),400)},true);else say(hi+' 👀',2.4)}
  if(!V.seen&&was&&V.cool<=0&&!speaking&&!simon){V.cool=8;chest('❓','WHERE?');const q=pickOne(['Where did you go, Loona-chan?','Loona? Are you hiding? Hehe!']);if(game==='talk')speak(q,null,true);else say(q+' 🙈',2.4)}
  if(simon&&V.moved>.12){simonDid=true}}
 // which way to look: Loona's side of the screen
@@ -399,11 +377,14 @@ async function openFront(){try{fstream=await navigator.mediaDevices.getUserMedia
    Nothing is recorded or uploaded: the microphone only measures how loud the room is. */
 const CHEST={look:['👀','LOOK'],follow:['🐾','FOLLOW'],laser:['🔴','LASER'],slap:['✋','SLAP'],jackpot:['🎰','JACKPOT'],hi:['💬','HI!'],come:['🤗','COME'],dance:['🕺','DANCE']};
 const SAY={look:'Look at me',follow:'Follow me',laser:'Laser chase game',slap:'Hand slap game',jackpot:'Jackpot',hi:'How are you?',come:'Come here',dance:'Do a dance',end:'End the game'};
-const REPLIES=['Nya! I heard you, Loona! 💗','you\'re my best friend, nya~! 🤖💕','nyaa~ Loona-chan is so cute! 💕','hehe, purr purr purr! 💗','yay, Loona talked to me, nya! 🎉','I love playing with you, nya~! ✨','mew mew! hi hi Loona-chan! 👋'];
+const REPLIES=['Nya! I heard you, Loona! 💗','you\'re my best friend, nya~! 🤖💕','nyaa~ Loona-chan is so cute! 💕','hehe, purr purr purr! 💗','yay yay yay! Loona talked to me, nya! 🎉','Loona-chan! Loona-chan! Play with me, nya! 🎀','I love playing with you, nya~! ✨','mew mew! hi hi Loona-chan! 👋'];
 let act=null,actT=0,simon=null,simonDid=false,autoN=0;const setAct=k=>{act=k;actT=0};
 let ringOn=false,calling=false,kittyMuted=false,loonaMuted=false,muteNag=0,ringer=null;
 let talkAuto=true,talkT=0,speaking=false,quietT=0,heardT=0,mic=null,micAn=null,micBuf=null,floor=.01,loud=0,lastSaid=0,talkQueue=null;
 // The cutest voice the iPad has. Newer iPads have Nicky, a young-sounding US voice; else Samantha.
+/* Voices: the kitty is a bouncy little kid (the youngest-sounding voice, as high as it goes, a bit quick).
+   Pico is a gentle, polite little kitten: a softer, different voice when the iPad has one, high and calm. */
+const picoVoice=()=>{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));return v.find(v=>/Martha|Kate|Serena|Stephanie|Moira|Tessa/i.test(v.name))||v.find(v=>/Samantha|Karen/i.test(v.name))||v[0]||null};
 const voice=()=>{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));return v.find(v=>/Nicky/i.test(v.name))||v.find(v=>/Samantha|Karen|Moira|Tessa|Google US/i.test(v.name))||v[0]||null};
 /* a tiny anime 'mew': a sweet rising-then-falling squeak, made on the iPad */
 function mew(){if(!fxOn)return;try{const a=ac(),t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),bp=a.createBiquadFilter(),e=a.createGain();const f=rv(820,.06);
@@ -413,7 +394,7 @@ function mew(){if(!fxOn)return;try{const a=ac(),t=a.currentTime,o=a.createOscill
 // lower and slower so her listening can still understand them.
 function speak(text,then,cute){chest(/Hello Loona/.test(text)?'📢':cute?'💬':'🗣️',/Hello Loona/.test(text)?'HELLO LOONA':'');const spoken=text.replace(/ [^\w!?,.'~-]+$/u,'').replace(/nya+~?/gi,'nyah').replace(/~/g,'');
  if(kittyMuted){speaking=true;say('🔇 '+text.replace(/\.$/,'')+' (on mute!)',3);setTimeout(()=>{speaking=false;quietT=.3;then&&then()},900+spoken.length*45);return}
- try{const u=new SpeechSynthesisUtterance(spoken);const v=voice();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=cute?1.05:.92;u.pitch=cute?2:1.6;u.volume=1;
+ try{const u=new SpeechSynthesisUtterance(spoken);const v=voice();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=cute?1.14:.95;u.pitch=cute?2:1.8;u.volume=1;
  speaking=true;u.onend=u.onerror=()=>{speaking=false;quietT=.7;setTimeout(()=>{if(!speaking)chest(game==='talk'?(loonaMuted?'🔇':'👂'):'💗',game==='talk'&&!loonaMuted?'LISTENING':'')},900);then&&then()};speechSynthesis.speak(u)}catch(e){speaking=false;then&&then()}
  say(text.replace(/\.$/,'')+(cute?'':' 🗣️'),3.2)}
 function callLoona(key){if(speaking)return;simon=null;lastSaid=K.t;speechSynthesis.cancel();
@@ -426,7 +407,7 @@ function listen(dt){if(!micAn||loonaMuted){$('#ear').classList.remove('on');retu
  floor=r<floor?floor*.9+r*.1:floor*.998+r*.002;const on=r>Math.max(.012,floor*3);$('#ear').classList.toggle('on',on);
  loud=on?loud+dt:Math.max(0,loud-dt*2);
  if(loud>.3&&heardT<=0){heardT=5;loud=0;chest('💗','I HEAR YOU');if(simon){simonDid=true;popKitty('💗',3);return}K.face=0;say(pickOne(['Loona is talking! 👂','what did you say, Loona? 👂']),1.6);popKitty('💗',3);
-  setTimeout(()=>{if(game==='talk'&&!speaking)speak(pickOne(REPLIES),()=>{if(PC.on&&Math.random()<.5)setTimeout(()=>{if(game==='talk'&&!speaking)picoSpeak(pickOne(['Mrrp! Pico heard you too, Loona!','Mrrp. Hi Loona. I like your face screen.','Pico says hi! Mrrrp!']))},500)},true)},1400)}}
+  setTimeout(()=>{if(game==='talk'&&!speaking)speak(pickOne(REPLIES),()=>{if(PC.on&&Math.random()<.5)setTimeout(()=>{if(game==='talk'&&!speaking)picoSpeak(pickOne(['Mrrp! Hello, Loona. It is very nice to meet you.','Pico heard you too, Loona. Mrrp!','I like your face screen, Loona. It is very pretty.']))},500)},true)},1400)}}
 function talkUpdate(dt){K.face=loonaFace()??0;let lift=0,tilt=0;if(calling&&loonaMuted&&!speaking&&!simon){muteNag+=dt;if(muteNag>18){muteNag=0;speak(pickOne(["Loona-chan, you're on mute! I can't hear you, hehe!",'Hello? Hello? Loona-chan is on mute, nya!']),null,true)}}if(act){actT+=dt;if(actT>6)act=null}
  if(act==='dance'){runTo(Math.sin(K.t*.8)*.25,.35,dt,.5);K.face=Math.sin(K.t*2)*.5;tilt=Math.sin(K.t*8)*.3;lift=Math.abs(Math.sin(K.t*8))*.07;if(Math.random()<dt*2)popKitty(pickOne(['🎵','🎶','✨']))}
  else if(act==='come')runTo(0,actT<2.5?.85:.35,dt,.7);
@@ -472,7 +453,7 @@ addEventListener('resize',()=>{if($('#teach').classList.contains('on'))placeTeac
    when Simon DOESN'T say, the kitty just blurts the command and Loona (not woken) stays put. */
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),talkSay=(t,cute)=>new Promise(r=>speak(t,r,cute));
 async function playSimon(){if(simon)return;const id=simon={},alive=()=>simon===id&&game==='talk'&&running;talkT=0;
- speaking=true;mew();await wait(450);await talkSay("Loona-chan, do you want to play? Let's play Simon Says, nya!",true);if(!alive())return;if(PC.on){await wait(300);await new Promise(r=>picoSpeak('Mrrp! Pico wants to play too!',r))}await wait(1500);
+ speaking=true;mew();await wait(450);await talkSay("Loona-chan, do you want to play? Let's play Simon Says, nya!",true);if(!alive())return;if(PC.on){await wait(300);await new Promise(r=>picoSpeak('May Pico play too, please? Mrrp!',r))}await wait(1500);
  let lastKey='',lastTrick=true;for(let r=0;r<6&&alive();r++){const key=pickOne(['look','come','dance','follow'].filter(k=>k!==lastKey)),trick=!lastTrick&&Math.random()<.35;lastKey=key;lastTrick=trick;simonDid=false;
   if(!trick){await talkSay('Simon says...',true);if(!alive())return;mew();await wait(500);await talkSay('Hello Loona!');await wait(2200);if(!alive())return;
    setAct(key);chest(CHEST[key][0],CHEST[key][1]);await talkSay(SAY[key]+'.');quietT=1.4;await wait(7000);if(!alive())return;
@@ -482,7 +463,7 @@ async function playSimon(){if(simon)return;const id=simon={},alive=()=>simon===i
    await talkSay("Oops! Simon didn't say! Hehe!",true);await wait(1200);if(!alive())return;
    await talkSay(pickOne(["Loona-chan didn't move. So smart, nya~!","Did anyone get tricked? Hehe!"]),true)}
   await wait(1500)}
- if(alive()){await talkSay('That was so fun! Wanna play again, nya?',true);popKitty('💗',5);if(PC.on){await wait(400);await new Promise(r=>picoSpeak('Mrrp! Again, again!',r))}}
+ if(alive()){await talkSay('That was so fun! Wanna play again, nya?',true);popKitty('💗',5);if(PC.on){await wait(400);await new Promise(r=>picoSpeak('That was lovely. Again, please? Mrrp!',r))}}
  if(simon===id)simon=null;talkT=0}
 for(const b of document.querySelectorAll('#talk button'))b.onclick=()=>{const k=b.dataset.say;
  if(k==='auto'){talkAuto=!talkAuto;b.setAttribute('aria-pressed',talkAuto);return}if(k==='simon'){simon=null;speaking=false;try{speechSynthesis.cancel()}catch(e){}playSimon();return}callLoona(k)};
