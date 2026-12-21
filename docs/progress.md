@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-21: The Screen Playmate has a 💬 Talk to Loona mode. The kitty sits still and says Loona's wake word and commands out loud (Look at me, Follow me, Laser chase game, Hand slap game, Jackpot, How are you?). The microphone only measures loudness, so it can hear Loona answer and talk back.
 - 2026-12-21: Coco Beans AR Room has a robot kitty for Coco's Loona. In real AR on the iPad it can sit perfectly still, or sit still for 8 s and then play (zoom, spin, dance, ball, peekaboo). It uses the colour Coco picked in the Playdate.
 - 2026-12-21 · Brown Note (Smoothbrain Labs) page: added the shared stylesheet, the koalawallaland home pill and a share picture (it was failing the page test); content untouched.
 - 2026-12-21 · Coco Beans Screen Playmate (`coco-beans/playmate/`): the robot kitty plays on the iPad screen (stood up like a TV) so Coco's real robot can see it: it chases a big bright red laser dot, bats a ball, plays peekaboo and dances; the front camera notices the robot coming close (motion, kept on the iPad) and the kitty reacts. Name and colour come from the Playdate. Linked from the AR Room and the Playdate. Whether her robot reacts to a dot on a screen is untested.

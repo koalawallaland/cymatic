@@ -35,6 +35,15 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 #modes.hide{opacity:0;pointer-events:none}
 #modes button{min-height:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;color:var(--ink);box-shadow:0 4px 12px #0005}
 #modes button[aria-pressed=true]{background:var(--pink);color:#fff}
+#talk{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 82px);transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100% - 24px));display:none;gap:8px;flex-wrap:wrap;justify-content:center}
+#talk.on{display:flex}
+#talk button{min-height:52px;padding:0 16px;border-radius:99px;background:#ffe3f1;font-weight:700;font-size:17px;color:var(--ink);box-shadow:0 4px 12px #0005}
+#talk button[aria-pressed=true]{background:var(--pink);color:#fff}
+@media (max-width:520px){#talk{gap:6px}#talk button{min-height:44px;padding:0 12px;font-size:14px}}
+#say::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+#say{border:3px solid var(--pink)}
+#ear{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 56px);font-size:30px;opacity:0;transition:opacity .2s}
+#ear.on{opacity:1}
 #eye{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 16px);font-size:28px;opacity:.25;transition:opacity .2s}
 #eye.on{opacity:1}
 #front{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
@@ -53,13 +62,15 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
  </ol>
  <label class="toggle"><input type="checkbox" id="see" checked> 👀 Let the kitty see your robot</label>
  <p class="small">This uses the iPad's front camera to notice when your robot comes close. The picture stays on this iPad and nothing is uploaded.</p>
+ <p class="small">💬 <b>Talk to Loona</b>: the kitty says Loona's words out loud ("Hello Loona!… Look at me") and listens for Loona to answer. Stand the iPad within 2 big steps of Loona and turn the sound up. The microphone only checks how loud it is; nothing is recorded.</p>
  <button class="big" id="go">▶ Start</button>
  <p class="small">Your kitty's name and colour come from the Playdate.</p>
 </main>
 <section id="stage" aria-label="Screen playmate">
- <div id="fx"></div><div id="laser"></div><div id="say"></div><div id="eye" aria-hidden="true">👀</div>
+ <div id="fx"></div><div id="laser"></div><div id="say"></div><div id="eye" aria-hidden="true">👀</div><div id="ear" aria-hidden="true">👂</div>
+ <div id="talk" aria-label="Things the kitty can say to your robot"><button data-say="look">👀 Look at me</button><button data-say="follow">🐾 Follow me</button><button data-say="laser">🔴 Laser game</button><button data-say="slap">✋ Hand slap</button><button data-say="jackpot">🎰 Jackpot</button><button data-say="hi">💬 How are you?</button><button data-say="auto" aria-pressed="true">🔁 Keep chatting</button></div>
  <video id="front" playsinline muted autoplay></video>
- <div id="modes"><button data-m="surprise" aria-pressed="true">🎲 Surprise me</button><button data-m="laser">🔴 Laser</button><button data-m="ball">⚽ Ball</button><button data-m="peek">🙈 Peekaboo</button><button data-m="dance">🎵 Dance</button><button id="done">✋ Done</button></div>
+ <div id="modes"><button data-m="surprise" aria-pressed="true">🎲 Surprise me</button><button data-m="laser">🔴 Laser</button><button data-m="ball">⚽ Ball</button><button data-m="peek">🙈 Peekaboo</button><button data-m="dance">🎵 Dance</button><button data-m="talk">💬 Talk to Loona</button><button id="done">✋ Done</button></div>
 </section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
@@ -171,13 +182,14 @@ function runTo(x,z,dt,sp){const dx=x-K.x,dz=z-K.z,d=Math.hypot(dx,dz);if(d<.02){
 /* ---------- games ---------- */
 let mode='surprise',game='laser',gameT=0,L={x:0,y:0,on:false,t:0,dart:0},B={x:0,v:0,y:0,vy:0},seenT=0;
 const GAMES=['laser','ball','peek','dance','laser'];
-function setGame(g){game=g;gameT=0;laser.style.display=g==='laser'?'block':'none';ball.visible=g==='ball';
+function setGame(g){if(game==='talk'&&g!=='talk'){closeMic();try{speechSynthesis.cancel()}catch(e){}}game=g;gameT=0;$('#talk').classList.toggle('on',g==='talk');laser.style.display=g==='laser'?'block':'none';ball.visible=g==='ball';
  if(g==='laser'){say(`${roboName} wants to chase the laser! 🔴`,2.4);beep(3)}if(g==='ball'){B.x=-xMax()*.8;B.v=1.2;B.y=.07;B.vy=0;say('ball time! ⚽',2);beep(2)}
+ if(g==='talk'){openMic();talkT=0;heardT=0;callLoona('look')}
  if(g==='peek'){say('let\'s play peekaboo! 🙈',2.2);beep(3)}if(g==='dance'){say('dance party! 🎶',2);beep(4)}}
 function laserPos(dt){L.t+=dt*(L.dart>0?3.2:1);if(L.dart>0)L.dart-=dt;else if(Math.random()<dt*.25)L.dart=rnd(.4,.9);
  const x=W*(.5+.38*Math.sin(L.t*.9)*Math.cos(L.t*.37)),y=H*(.68+.12*Math.sin(L.t*1.3+1));return{x,y}}
 function update(dt){K.t+=dt;gameT+=dt;if(sayT>0){sayT-=dt;if(sayT<=0)$('#say').style.opacity=0}
- if(mode==='surprise'&&gameT>28)setGame(pickOne(GAMES.filter(g=>g!==game)));
+ if(mode==='surprise'&&game!=='talk'&&gameT>28)setGame(pickOne(GAMES.filter(g=>g!==game)));
  const b=kitty;let lift=.012+Math.sin(K.t*3)*.006,spin=0,sq=1,tilt=0;
  if(game==='laser'){const p=laserPos(dt);laser.style.left=p.x+'px';laser.style.top=p.y+'px';const f=floorAt(p.x,p.y);
   if(f){const there=runTo(Math.max(-xMax(),Math.min(xMax(),f.x)),Math.max(-.2,Math.min(.6,f.z))-.05,dt,.9);if(there&&Math.random()<dt*.8){lift+=.08;popKitty(pickOne(['✨','💥','⭐']));if(Math.random()<.4)beep(1)}}}
@@ -187,6 +199,7 @@ function update(dt){K.t+=dt;gameT+=dt;if(sayT>0){sayT-=dt;if(sayT<=0)$('#say').s
  else if(game==='peek'){const ph=gameT%6;if(ph<2.6){runTo(-xMax()-.6,.2,dt,1.2);if(ph>2&&ph-dt<=2)say('where did I go? 🙈',1.6)}
   else if(ph<3.2){K.x=0;K.z=.9;K.face=0}else{K.face=0;lift+=Math.abs(Math.sin((ph-3.2)*8))*.06;if(ph-dt<3.2){say('PEEKABOO! 👀',1.6);beep(3);popKitty('💗',4)}}
   if(ph>5.4)K.z=.2}
+ else if(game==='talk'){talkUpdate(dt);if(speaking){lift+=Math.abs(Math.sin(K.t*14))*.02}}
  else if(game==='dance'){runTo(Math.sin(K.t*.6)*xMax()*.5,.25,dt,.5);tilt=Math.sin(K.t*8)*.3;lift+=Math.abs(Math.sin(K.t*8))*.07;K.face=Math.sin(K.t*2)*.6;
   if(Math.random()<dt*2)popKitty(pickOne(['🎵','🎶','💗','✨']));renderer.setClearColor(new THREE.Color().setHSL(.78+.14*Math.sin(K.t*.6),.55,.2,THREE.SRGBColorSpace),1)}
  if(game!=='dance')renderer.setClearColor(0,0);
@@ -209,6 +222,35 @@ function watch(dt){if(!fstream||front.readyState<2)return;motionT+=dt;cool-=dt;i
  prev=g}
 async function openFront(){try{fstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});front.srcObject=fstream;await Promise.race([front.play().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])}catch(e){fstream=null;say('The kitty can\'t see right now, but you can still play 🐾',3)}}
 
+/* ---------- talking with a real robot pet ----------
+   The kitty speaks out loud with the iPad's own voice. Loona wakes up when she hears "Hello Loona",
+   shows ripples, and then listens for one of her own commands (KEYi's guide lists "Look at me",
+   "Follow me", "Laser chase game", "Hand slap game", "Jackpot" and "End the game").
+   The kitty then listens with the microphone; when the robot answers with sounds, the kitty answers back.
+   Nothing is recorded or uploaded: the microphone only measures how loud the room is. */
+const SAY={look:'Look at me',follow:'Follow me',laser:'Laser chase game',slap:'Hand slap game',jackpot:'Jackpot',hi:'How are you?',end:'End the game'};
+const REPLIES=['I heard you, Loona! 💗','you\'re my best friend! 🤖💕','beep boop, hi Loona!','yay, Loona talked to me! 🎉','hehe, you\'re so funny!','I love playing with you!'];
+let talkAuto=true,talkT=0,speaking=false,quietT=0,heardT=0,mic=null,micAn=null,micBuf=null,floor=.01,loud=0,lastSaid=0,talkQueue=null;
+const voice=()=>{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));return v.find(v=>/Samantha|Karen|Moira|Tessa|Google US/i.test(v.name))||v[0]||null};
+function speak(text,then){try{const u=new SpeechSynthesisUtterance(text);const v=voice();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=.88;u.pitch=1.3;u.volume=1;
+ speaking=true;u.onend=u.onerror=()=>{speaking=false;quietT=.7;then&&then()};speechSynthesis.speak(u)}catch(e){speaking=false;then&&then()}
+ say(text.replace(/\.$/,'')+' 🗣️',3.2)}
+function callLoona(key){if(speaking)return;lastSaid=K.t;speechSynthesis.cancel();
+ speak('Hello Loona!',()=>setTimeout(()=>{if(game==='talk')speak(SAY[key]+'.')},2200));beep(2);popKitty('💬',2);talkT=0}
+async function openMic(){if(mic)return;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+ const a=ac(),src=a.createMediaStreamSource(mic);micAn=a.createAnalyser();micAn.fftSize=1024;micBuf=new Float32Array(micAn.fftSize);src.connect(micAn)}catch(e){mic=null;say('The kitty can talk, but it needs the microphone to hear your robot.',3.5)}}
+function closeMic(){if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micAn=null;$('#ear').classList.remove('on')}
+function listen(dt){if(!micAn)return;micAn.getFloatTimeDomainData(micBuf);let r=0;for(const v of micBuf)r+=v*v;r=Math.sqrt(r/micBuf.length);
+ if(speaking||quietT>0){quietT-=dt;loud=0;return}
+ floor=r<floor?floor*.9+r*.1:floor*.998+r*.002;const on=r>Math.max(.012,floor*3);$('#ear').classList.toggle('on',on);
+ loud=on?loud+dt:Math.max(0,loud-dt*2);
+ if(loud>.3&&heardT<=0){heardT=5;loud=0;K.face=0;say(pickOne(['Loona is talking! 👂','what did you say, Loona? 👂']),1.6);popKitty('💗',3);
+  setTimeout(()=>{if(game==='talk'&&!speaking)speak(pickOne(REPLIES).replace(/ [^\w!?,.']+$/u,''))},1400)}}
+function talkUpdate(dt){K.face=0;runTo(0,.35,dt,.6);if(heardT>0)heardT-=dt;talkT+=dt;listen(dt);
+ if(talkAuto&&!speaking&&talkT>16&&heardT<=0)callLoona(pickOne(['look','look','follow','hi','laser','jackpot']))}
+for(const b of document.querySelectorAll('#talk button'))b.onclick=()=>{const k=b.dataset.say;
+ if(k==='auto'){talkAuto=!talkAuto;b.setAttribute('aria-pressed',talkAuto);return}callLoona(k)};
+
 /* ---------- controls ---------- */
 let hideT=4,running=false,last=0,lock=null;
 function showModes(){$('#modes').classList.remove('hide');hideT=4}
@@ -220,9 +262,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('#go').onclick=async()=>{ac();$('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();keepAwake();
  try{(stage.requestFullscreen||stage.webkitRequestFullscreen).call(stage)}catch(e){}
  if($('#see').checked)openFront();running=true;last=0;setGame('laser');showModes();requestAnimationFrame(loop)};
-$('#done').onclick=()=>{running=false;if(fstream)fstream.getTracks().forEach(t=>t.stop());fstream=null;try{lock&&lock.release()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+$('#done').onclick=()=>{running=false;closeMic();try{speechSynthesis.cancel()}catch(e){};$('#talk').classList.remove('on');if(fstream)fstream.getTracks().forEach(t=>t.stop());fstream=null;try{lock&&lock.release()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false;laser.style.display='none'};
-window.__playmate={K,game:()=>game,setGame,seen:()=>seenT>0};
+window.__playmate={K,game:()=>game,setGame,seen:()=>seenT>0,talk:{callLoona,speaking:()=>speaking,heard:()=>heardT>0,said:()=>$('#say').textContent}};
 </script>
 </body>
 </html>
