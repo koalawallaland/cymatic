@@ -1,6 +1,7 @@
 """Exercise quest recovery through the real Mall World page, not a fixture."""
 import asyncio, os
 from playwright.async_api import async_playwright
+from wake_chores import do_wake
 from quest_log import start, at, use, ARGS
 
 async def main():
@@ -10,6 +11,7 @@ async def main():
         ctx, pg, errors = await start(browser, "localStorage.setItem('mw-quiet','1')", desktop=desktop)
         await pg.click('#enter')
         await pg.wait_for_function("window.__t.player.locked")
+        await do_wake(pg)
         await at(pg, 866, 4.3, 'Take Boba out')
         await use(pg)
         await pg.wait_for_function('__t.morning.walkStage>0', timeout=20000)   # the walk starts a beat after the tap; teleporting first cancels it

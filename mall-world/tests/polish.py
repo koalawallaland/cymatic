@@ -6,6 +6,7 @@ import playthrough as P
 from playthrough import start, at, step, chore, label, ARGS, BASE, check
 from gate345 import QUIET, obj
 from playwright.async_api import async_playwright
+from wake_chores import do_wake
 DAY = "try{localStorage.clear();localStorage.setItem('mw-view','first');localStorage.setItem('mw-seq',JSON.stringify(['collapse','firstlisten','door019']))}catch(e){}"
 HIT = """([a,b])=>{const A=document.querySelector(a),B=document.querySelector(b);if(!A?.checkVisibility()||!B?.checkVisibility())return false;const r=A.getBoundingClientRect(),s=B.getBoundingClientRect();return r.left<s.right&&s.left<r.right&&r.top<s.bottom&&s.top<r.bottom}"""
 async def main():
@@ -25,7 +26,8 @@ async def main():
         check('street: painted signs before dusk', set(await pg.evaluate(painted)) == {1}, await pg.evaluate(painted)); await pg.evaluate("__t.bloom.patches[0].p=1"); await at(pg, 872, 8, 1500)
         check('street: dusk', await pg.evaluate("__t.street.dusk")); check('street: at dusk only the neon letters show', set(await pg.evaluate(painted)) == {2}, await pg.evaluate(painted)); await pg.context.close()
         pg = await start(b, BASE + '?morning&debug', DAY, errs); await pg.set_viewport_size(phone)
-        check('morning: Astra\'s first line', (await obj(pg)).startswith('Boba first'), await obj(pg))
+        check('morning: the four small things first (KT, 21 Dec)', (await obj(pg)).startswith('Morning.'), await obj(pg))
+        await do_wake(pg); await pg.wait_for_timeout(500); check('morning: Astra\'s first line', (await obj(pg)).startswith('Boba first'), await obj(pg))
         await step(pg, 'morning: Boba out', 866, 4.3, 'Take Boba out'); await at(pg, 1300, 44.6); await at(pg, 885.5, 7.5); await step(pg, 'morning: home', 866, 6.1, 'Head home'); await pg.wait_for_timeout(400)
         check('morning: after Boba, coffee', (await obj(pg)).startswith('Coffee'), await obj(pg)); await chore(pg, 'morning: coffee', 'kettle', 868.5, -3.9); await pg.wait_for_timeout(400)
         check('morning: after coffee, the objective moves on (drones first: the trays)', 'three trays' in await obj(pg), await obj(pg)); check('no script errors', not errs, errs[:4]); await b.close()
