@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-21 · The Last Stop Before Disclosure brings a Mojave roadside shop preview to the Shop page.
 - 2026-12-21 · Playdate robot kitty: Coco's own original robot cat (built from shapes: big glossy eyes, glowing ear tips, headphone ear pods, heart on chest and nose, curly star antenna tail, glowing hover ring), four colours and a name picked on the start screen. 🤖 then tap her real robot: the kitty follows it through the camera picture and plays ball, tag, peekaboo, a dance-off and follow-the-leader with it; it beeps instead of meowing and can go on leash walks. Not a copy of any commercial robot (KT asked for Loona; declined as a product design).
 - 2026-12-21 · Coco TV Favorites: added two more Sonny Bao Shorts (nKqvChg689M, "December 21, 2026", shown as "(2)"; y0VmNpYBv8o, "December 20, 2026").
 - 2026-12-21 · Coco TV Favorites: added "December 21, 2026" by Sonny Bao, a YouTube Short (TC1nb2Xnn0A).
