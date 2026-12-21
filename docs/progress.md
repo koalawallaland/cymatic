@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-21 · Coco TV Favorites: added two more Sonny Bao Shorts (nKqvChg689M, "December 21, 2026", shown as "(2)"; y0VmNpYBv8o, "December 20, 2026").
 - 2026-12-21 · Coco TV Favorites: added "December 21, 2026" by Sonny Bao, a YouTube Short (TC1nb2Xnn0A).
 - 2026-12-21 · Pockets of Existence journal page: added the shared stylesheet, the koalawallaland home pill and a share picture (it was failing the page test); text untouched.
 - 2026-12-21 · Coco TV Favorites: added "Thumb Dance Challenge!" by 魔法少女アルト (@alto_magical), a YouTube Short (mctIOVo2mJ4).
