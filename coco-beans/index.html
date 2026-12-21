@@ -445,6 +445,7 @@ function sched(){const sp=60/bpm/4;while(next<ac.currentTime+.1){const s=step%16
 // ---------- AR Room ----------
 const mv=$('#mv');
 customElements.whenDefined('model-viewer').then(()=>{customElements.get('model-viewer').meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js'});
+const ROBO=(()=>{try{const c=JSON.parse(localStorage.getItem('cb-robo')||'null')?.col;return ['lavender','mint','pink','sky'].includes(c)?c:'lavender'}catch(e){return 'lavender'}})();
 const AR=[
  {g:'Walk around',id:'all_walk',name:'All four',tip:'Set them on the floor. They walk around, and sometimes one has an accident.'},
  ...BEANS.map(b=>({g:'Walk around',id:b.id+'_walk',name:b.name,tip:`Set ${b.name} on the floor to watch them walk around.`})),
@@ -452,7 +453,9 @@ const AR=[
  {g:'With your real stuff',id:'potty_trick',name:'Toilet',tip:'Lift the lid and put Sherbet on your toilet seat, facing you. Then watch the poop drop in!'},
  {g:'With your real stuff',id:'hang_trick',name:'Table edge',tip:'Put Miso on a table, then slide Miso to the edge until the paws are on the edge. Miso hangs off, climbs up and slips again.'},
  {g:'With your real stuff',id:'scratch_trick',name:'Couch',tip:'Put Emerald on the floor right in front of your couch, with Emerald\'s back to you. Emerald scratches it until fluff flies.'},
- {g:'With your real stuff',id:'drink_trick',name:'Drink',tip:'Put Cotton Candy next to your drink and turn her so she faces it. She drinks it, then coughs up a rainbow hairball.'}];
+ {g:'With your real stuff',id:'drink_trick',name:'Drink',tip:'Put Cotton Candy next to your drink and turn her so she faces it. She drinks it, then coughs up a rainbow hairball.'},
+ {g:'Robot kitty, for robot pets',id:'robo_still_'+ROBO,name:'Sits still',tip:'Your robot kitty sits still. Set it in front of your robot and wait.'},
+ {g:'Robot kitty, for robot pets',id:'robo_'+ROBO,name:'Still, then plays',tip:'Your robot kitty sits still for 8 seconds so your robot can find it, then zooms, spins, dances, kicks a ball and plays peekaboo. Then it sits still again.'}];
 const arFile=(id,ext)=>{const k=`${id}.${ext}`;return MODELS[k]?'/_blob/'+MODELS[k]:`assets/${k}`};
 $('#pick').innerHTML=AR.map((b,i)=>(i===0||AR[i-1].g!==b.g?`<h3>${b.g}</h3>`:'')+`<button data-i="${i}" aria-pressed="${i===0}">${b.name}</button>`).join('');
 const setAR=i=>{const a=AR[i];mv.src=arFile(a.id,'glb');mv.setAttribute('ios-src',arFile(a.id,'usdz'));$('#tip').textContent=a.tip;document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
