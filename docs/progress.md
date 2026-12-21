@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-21 · Coco TV Favorites: added "December 21, 2026" by Sonny Bao, a YouTube Short (TC1nb2Xnn0A).
 - 2026-12-21 · Pockets of Existence journal page: added the shared stylesheet, the koalawallaland home pill and a share picture (it was failing the page test); text untouched.
 - 2026-12-21 · Coco TV Favorites: added "Thumb Dance Challenge!" by 魔法少女アルト (@alto_magical), a YouTube Short (mctIOVo2mJ4).
 - 2026-12-21 · Mall World's morning, in KT's new order: you wake up (eyelids open), switch on the FM radio, the water purifier and the garden, put on your shoes, then take Boba out (keys, a cut through black to the lobby). Outside the street is lilac-pink with a glitch at the edge of the screen and a faint ringing; Boba stops at the first drone tray. Back home there is a note on the floor and glowing mushrooms in the garden. Also fixed: Boba used to stay behind in the lobby when you went out to the street. New module `dream-wake.js`; tests updated (playthrough 108 checks).
