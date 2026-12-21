@@ -7,6 +7,7 @@ saves are written directly once the objective has named them.
 """
 import asyncio, json, os, re, sys
 from playwright.async_api import async_playwright
+from wake_chores import do_wake
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 THREE_DIR = os.environ.get('THREE_DIR')
@@ -55,6 +56,8 @@ async def main():
         # ---------- the morning, default quiet frame ----------
         pg = await start(b, BASE + '?morning&debug', CLEAR + "}", errs)
         check('morning: the quiet frame is on by default', await pg.evaluate("document.body.classList.contains('mw-quiet')"))
+        check('morning: radio, water, garden, shoes, then Boba', 'Then Boba' in await obj(pg), await obj(pg))
+        await do_wake(pg)
         check('morning: Boba first', 'Boba first' in await obj(pg), await obj(pg))
         await at(pg, 866, 4.3); await use(pg); await at(pg, 1300, 44.6); await use(pg); await at(pg, 885.5, 7.5); await at(pg, 866, 6.1); await use(pg, 1200)
         check('morning: the walk is done', await pg.evaluate("__t.morning.done.includes('door')"))

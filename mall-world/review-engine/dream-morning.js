@@ -34,8 +34,15 @@ export const COPY = {
 };
 const PARTS = [['tokyo', 'inverter'], ['airport', 'cable'], ['hotel', 'fuse']];   // not Toilet World: E already means Listen there
 
+// KT, 21 Dec: the first minutes go wake up → radio, water, garden, shoes → Boba's walk. The props for the four
+// small chores are built in dream-wake.js, which also owns the waking, the keys and the off-colour street.
+export const WAKE_TASKS = ['radio', 'purifier', 'garden', 'shoes'];
 const TASKS = [
-  { id: 'door', label: 'Take Boba out', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.' },
+  { id: 'radio', label: 'Turn on the radio', at: [CX + 3.6, 2.2], say: 'FM 89.9. The host is mid-sentence, as if you had only blinked.' },
+  { id: 'purifier', label: 'Turn the water purifier knob', at: [CX - 5.8, -1.55], say: 'A click, then the slow drip into the jug.' },
+  { id: 'garden', label: 'Switch on the garden', at: [CX - 5.8, -2.7], say: 'The grow light comes up. The basil leans toward it like it always does.' },
+  { id: 'shoes', label: 'Put on your shoes', at: [CX - 5.4, 4.0], say: 'Shoes. Boba is already on his feet.' },
+  { id: 'door', label: 'Take Boba out', at: [CX - 4, 4.3], say: 'Out and back. Marine layer, wet sidewalks. He stops at every hedge.', after: WAKE_TASKS },
   { id: 'kettle', label: 'Make pour-over', at: [CX - 1.5, -3.9], say: 'Bloom. Wait. Pour in slow circles. The whole place smells like coffee.', after: ['door'] },
   { id: 'pc', label: 'Email and projects', at: [CX + 4.6, 3.0], say: 'Eleven emails. Two that matter. The render finished overnight.', after: ['kettle'] },
   { id: 'speaker', label: 'Put on a playlist', at: [CX + 3.2, 3.0], say: 'Something soft to work to.', after: ['kettle'] },
@@ -61,6 +68,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   let phase = saved === 'limbo' ? 'limbo' : 'day', eventT = -1, alertShown = false, alertOpen = false, wantUse = false, limboT = saved === 'limbo' ? 99 : 0;
   const done = new Set(), sig = { car: 82, deck: 96, cell: 4, wifi: 1, grid: 1, radio: 'FM 89.9' };
   if (phase === 'limbo') Object.assign(sig, { cell: 0, wifi: 0, grid: 0, radio: 'AM ··· 110 220 330' });   // returning players come back to the dead signals
+  // A returning player with drone progress (a tray already brought up) has done the four small things before; only Boba's walk repeats.
+  try { if (phase === 'day' && JSON.parse(localStorage.getItem('mw-morning-sidequests-v1') || 'null')?.caches?.length) WAKE_TASKS.forEach(id => done.add(id)); } catch {}
 
   // ---- The condo: a made-up layout, not a real floor plan ----
   const wallM = mat('#efe6e2'), floorM = mat('#b9a08c', { roughness: .6 }), wood = mat('#3a302c'), white = mat('#f6f2ee');
@@ -225,8 +234,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const inside = () => { player.stand?.(); player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
   // Boba's attention (Astra, 3 Dec 2026): wait by the door before the leash; stop at the same hedge every morning; look back
   // if KT falls behind; settle under the desk while she works; raise his ears before the earthquake alert.
-  let hedgeT = 0, hedgeDone = false, waiting = false; const bv = { x: 0, z: 0 };   // bv: Boba's velocity, so he speeds up and slows down instead of starting and stopping dead
-  const HEDGE = [CX + 7, 5.7], DOOR_SPOT = [CX - 2.75, 4.15], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
+  let hedgeT = 0, stopAt = 0, waiting = false; const bv = { x: 0, z: 0 };   // bv: Boba's velocity, so he speeds up and slows down instead of starting and stopping dead
+  const HEDGE = [CX + 7, 5.7], TRAY = [CX + .1, 6.85], DOOR_SPOT = [CX - 2.75, 4.15], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
   function bobaTick(dt, time) {
     const t = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0, speed: 0 }, P = player.pos;
     const turnTo = yaw => { const d = Math.atan2(Math.sin(yaw - dog.rotation.y), Math.cos(yaw - dog.rotation.y)); dog.rotation.y += d * Math.min(1, dt * 7); };
@@ -245,8 +254,14 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       return Math.max(.05, Math.min(1, sp / 1.2)); };
     if (walk > 0) {
       const lobbyNow = P.x > 1000; dog.position.y = lobbyNow ? 0 : .16;
-      if (walk === 1 && !lobbyNow && !hedgeDone && dog.position.x > HEDGE[0] - .4 && Math.abs(P.x - dog.position.x) < 6) {   // the same hedge, every morning
-        hedgeT += dt; t.walk = moveTo(HEDGE[0], HEDGE[1], 2) * .6; if (hedgeT > .4) { turnTo(Math.PI); t.sniff = 1; t.wag = .7; } if (hedgeT > 3.2) hedgeDone = true;
+      // The lobby is a separate scene far from the sidewalk: when one of you changes scene, he comes along instead of waiting there.
+      if (Math.hypot(P.x - dog.position.x, P.z - dog.position.z) > 12) { dog.position.x = P.x + (lobbyNow ? -1.1 : 1.2); dog.position.z = P.z + .3; bv.x = bv.z = 0; }
+      // KT, 21 Dec: first he stops at the drone parts on the sidewalk; then the same hedge as every morning (Astra, 3 Dec).
+      const stop = [[TRAY[0], TRAY[1] - .55, yawTo(TRAY[0], TRAY[1]), 4.2], [HEDGE[0], HEDGE[1], Math.PI, 3.2]][stopAt];
+      if (walk === 1 && !lobbyNow && stop && dog.position.x > stop[0] - .4 && Math.abs(P.x - dog.position.x) < 6) {
+        const t0 = hedgeT; hedgeT += dt; t.walk = moveTo(stop[0], stop[1], 2) * .6; if (hedgeT > .4) { turnTo(stop[2]); t.sniff = 1; t.wag = .7; }
+        if (stopAt === 0 && t0 <= .4 && hedgeT > .4) say('He won’t move. A tray of drone parts, just sitting on the sidewalk.', 4);   // [ph] for Astra
+        if (hedgeT > stop[3]) { if (stopAt === 0) { say('Odd. Check the radars and flight logs when we get back.', 6); dispatchEvent(new CustomEvent('mallworld:boba-tray')); } stopAt++; hedgeT = 0; }
       } else if (walk === 1 && !lobbyNow) {                                                              // out: he leads, a step ahead
         waiting = dog.position.x - P.x > (waiting ? 2 : 3.2);                                            // two thresholds, so he does not flicker between waiting and going
         if (waiting) { t.walk = moveTo(dog.position.x, dog.position.z) * .5; turnTo(yawTo(P.x, P.z)); t.wag = .9; t.ears = .6; }   // she has fallen behind: he eases to a stop and looks back
@@ -273,7 +288,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
     if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; }
     // The coffee interaction now owns the mug's world position.
-    if (task.id === 'speaker') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
+    if (task.id === 'speaker' || task.id === 'radio') { playlist(true); sig.radio = 'FM 89.9 ♪'; }
     if (task.id === 'stove') food.visible = true;
     if (task.id === 'eat') { plate.visible = true; food.visible = false; eventT = 0; phase = 'event'; }
   }
@@ -362,11 +377,11 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       bobaTick(dt, time);
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
-        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; hedgeDone = false; goOut(); audio(); say('Leash. Keys. Out.', 3); } };
+        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; stopAt = 0; dispatchEvent(new CustomEvent('mallworld:leave')); goOut(); audio(); say('Leash. Keys. Out.', 3); } };
         // The lobby is a separate scene at a higher world x than the sidewalk.
         if (walk === 1 && !lobby?.inside && player.pos.x > street.turn) { walk = 2; say('He stops at every hedge. Far enough. Home.', 4); }
         if (walk > 0) {
-          if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS[0]); } } : null;
+          if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS.find(t => t.id === 'door')); } } : null;
         } else if (phase !== 'day' || done.has('door')) {
           if (atIn && !act) act = { label: 'Out to the street', run: goOut }; else if (!home && atOut) act = { label: 'Into the lobby', run: goIn };
         }

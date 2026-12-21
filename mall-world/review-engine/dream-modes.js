@@ -28,9 +28,12 @@ export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2
 // The morning after Astra's first line: what is left, in the order the place offers it. [ph] for Astra.
 // drones (chapter-drones.js readDrones): with it, the scout comes before the desk and breakfast, so the Event lands after its first flight.
 export function dayObjective(done = [], drones = null) {
+  // KT, 21 Dec: before Boba's walk, the four small things she does every morning. [ph] for Astra
+  const wake = [['radio', 'radio on'], ['purifier', 'water'], ['garden', 'garden'], ['shoes', 'shoes']].filter(([id]) => !done.includes(id)).map(([, name]) => name);
+  if (!done.includes('door') && wake.length) return 'Morning. ' + wake.join(', ').replace(/^./, c => c.toUpperCase()) + '. Then Boba.';
   if (!done.includes('door') || !done.includes('kettle')) return done.includes('door') ? 'Coffee. Then everything else.' : OBJECTIVES.day;
   if (drones) {   // [ph] lines for Astra
-    if (drones.trays < 3) return `Drone parts were left by the kerb downstairs, in three trays. Bring them up (${drones.trays}/3).`;
+    if (drones.trays < 3) return `Boba found drone parts by the kerb downstairs, in three trays. Bring them up and check the radars and flight logs (${drones.trays}/3).`;
     if (!drones.built) return 'At your desk, open Eyes Above and build the scout.';
     if (!drones.flown) return 'Take the scout to the west window. Its first flight is over Lantern Lane.';
   }

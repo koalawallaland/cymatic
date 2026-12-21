@@ -87,7 +87,7 @@ export const SAVES = {
   'mw-refuge': 'the refuge', 'mw-refuge-discovered-v1': 'refuge discovery', 'mw-quiet': 'quiet mode', 'mw-aquarium': 'the aquarium', 'mw-balcony': 'the balcony garden',
   'mw-bentov': 'Bentov lab', 'mw-bloom': 'bloom', 'mw-book': 'the Book', 'mw-chapter': 'chapter cards', 'mw-concourse-v1': 'the concourse', 'mw-crystals': 'crystals',
   'mw-day': 'day cycle', 'mw-desk-note': 'desk note', 'mw-dex': 'collection dex', 'mw-drone-workbench-v1': 'drone workbench', 'mw-extra': 'extras', 'mw-feed-tag': 'the Feed',
-  'mw-field': 'field sight', 'mw-flight': 'flight', 'mw-found-teeth': 'found teeth', 'mw-haru-backup': "Haru's backup", 'mw-mode': '3D / 8-bit mode', 'mw-morning-sidequests-v1': 'morning side quests',
+  'mw-field': 'field sight', 'mw-flight': 'flight', 'mw-found-teeth': 'found teeth', 'mw-haru-backup': "Haru's backup", 'mw-mode': '3D / 8-bit mode', 'mw-morning-sidequests-v1': 'morning side quests', 'mw-note-v1': 'the note on the floor', 'mw-shrooms-v1': 'the garden mushrooms',
   'mw-seq': 'sequences seen', 'mw-spore-plans': 'spore plans', 'mw-spores': 'spores', 'mw-tags-v1': 'tags', 'mw-tags-v1-mine': 'your tags', 'mw-teeth': 'teeth', 'mw-view': 'view settings',
   'mw-where': 'last place', 'mw-workshop': 'the workshop',
 };

@@ -52,7 +52,31 @@ async def main():
         check('morning: followers are chatting', await pg.evaluate("document.querySelectorAll('#chatwin li').length>0"))
         check('Boba: waits by the door before the leash', await pg.evaluate("(()=>{let d;__t.scene.traverse(o=>{if(o.userData&&o.userData.boba)d=o});return !!d&&d.userData.boba.target.sit===1&&Math.abs(d.position.x-866.7)<.6})()"))
         await pg.evaluate("__t.morning.sound.ctx"); await pg.wait_for_timeout(1200); check('sound: the ordinary morning has no 8-bit figure', await pg.evaluate("__t.chip.played") == 0, await pg.evaluate("__t.chip.played"))
-        await step(pg, 'morning: walk the dog', 866, 4.3, 'Take Boba out'); check('morning: the front door goes down to the lobby', await pg.evaluate("__t.lobby.inside")); l = await at(pg, 1300, 44.6); check('lobby: the glass doors go outside', 'Out to the street' in l, l); await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Head home')
+        # KT, 21 Dec: wake up, then radio, water, garden and shoes, then Boba; the street is off-colour; Boba stops at the first
+        # drone tray; back home there is a note on the floor (Jung's real line) and glowing mushrooms in the garden.
+        check('wake: the eyes open on a fresh morning', await pg.evaluate("__t.wake.woke"))
+        l = await at(pg, 866, 4.3); check('morning: Boba waits until the four small things are done', 'Take Boba out' not in l, l)
+        for name, x, z, lab in [('radio', 873.6, 2.2, 'Turn on the radio'), ('purifier', 864.2, -1.55, 'water purifier'), ('garden', 864.2, -2.7, 'Switch on the garden'), ('shoes', 864.6, 4.0, 'Put on your shoes')]:
+            await step(pg, 'morning: ' + name, x, z, lab)
+        check('morning: the FM radio is playing', '♪' in await pg.evaluate("__t.morning.signals.radio"), await pg.evaluate("__t.morning.signals.radio"))
+        check('morning: all four done before the walk', await pg.evaluate("['radio','purifier','garden','shoes'].every(t=>__t.morning.done.includes(t))"))
+        await step(pg, 'morning: walk the dog', 866, 4.3, 'Take Boba out'); check('walk: keys in hand on the way out', await pg.evaluate("document.getElementById('wake-keys').classList.contains('go')")); check('morning: the front door goes down to the lobby', await pg.evaluate("__t.lobby.inside")); l = await at(pg, 1300, 44.6); check('lobby: the glass doors go outside', 'Out to the street' in l, l); await use(pg, 2500)
+        check('walk: the street is lilac-pink', await pg.evaluate("__t.wake.tint > .1"), await pg.evaluate("__t.wake.tint"))
+        stopped = said = ''
+        for i in range(160):   # walk the sidewalk at a player's pace so Boba can lead
+            await pg.evaluate("__t.player.pos.x=Math.min(__t.player.pos.x+.12,872.5);__t.player.pos.z=6.6;__t.player.vel.set(0,0,0)"); await pg.wait_for_timeout(110)
+            said = await pg.evaluate("document.getElementById('said').textContent")
+            if 'radars and flight logs' in said: stopped = said; break
+        check('walk: Boba stops at the first drone tray, and you note the radars and flight logs', bool(stopped), said)
+        await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Head home')
+        await pg.wait_for_timeout(800); check('home: a note on the floor', await pg.evaluate("__t.wake.noteShown"))
+        check('home: glowing mushrooms in the garden', await pg.evaluate("__t.wake.mushrooms"))
+        await step(pg, 'home: pick up the note', 868.6, 2.9, 'Pick up the note')
+        txt = await pg.evaluate("document.getElementById('wake-note').hidden?'':document.getElementById('wake-note').textContent")
+        check('note: Jung’s own line from Aion, credited', 'happens outside, as fate' in txt and 'Aion' in txt and 'refuse to confront' not in txt, txt)
+        await pg.click('#wake-note button'); await pg.wait_for_timeout(500); check('note: kept, and the game goes on', await pg.evaluate("__t.wake.noteRead && !__t.wake.noteOpen"))
+        await step(pg, 'garden: look closer at the mushrooms', 864.25, -2.25, 'Look closer at the mushrooms')
+        check('garden: the mushrooms say find the others', 'There are others out there like you. Find them.' in await pg.evaluate("document.getElementById('said').textContent"))
         steps = await chore(pg, 'morning: make coffee, step by step', 'kettle', 868.5, -3.9); check('morning: coffee is several actions, not one tap', len(steps) >= 6 and 'Fill the kettle' in steps[0], steps)
         seen = await chore(pg, 'morning: email, seated at the desk', 'pc', 874.6, 3.0); check('morning: the desk asks you to sit first', 'Sit at your desk' in seen[0] and await pg.evaluate("__t.player.seat?.id==='desk-chair'"), seen)
         for task in ['speaker', 'news', 'sculpts']: await chore(pg, 'morning: ' + task + ' from the chair', task, 874.6, 3.0)

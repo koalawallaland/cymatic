@@ -1,6 +1,7 @@
 """Browser-level check with a simulated standard-mapped controller."""
 import asyncio, os
 from playwright.async_api import async_playwright
+from wake_chores import do_wake
 import quest_log
 quest_log.BASE=os.environ.get('MALL_WORLD_URL','http://localhost:8770/mall-world/')
 SEED="""
@@ -30,6 +31,7 @@ async def main():
         await pg.wait_for_selector('#intro',state='visible')
         await press(pg,9)
         await pg.wait_for_function("__t.player.locked")
+        await do_wake(pg)
         await quest_log.at(pg,872.7,3.23,'Sit at your desk')
         await press(pg,0)
         await pg.wait_for_function("__t.player.seat?.desk")
