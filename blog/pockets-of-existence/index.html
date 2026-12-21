@@ -2,6 +2,17 @@
 <title>Pockets of Existence · Cymatic Journal</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f5ebf4;background:radial-gradient(ellipse at top,#35233f,transparent 36rem),#151120;font:1.21rem/1.68 Georgia,serif}main{width:min(90%,650px);margin:auto;padding:32px 0 72px}nav,small,figcaption,footer,label{font: .88rem/1.6 system-ui,sans-serif;color:#d1c2d6}nav,label{display:flex;justify-content:space-between}a{color:#ffbfdc;text-underline-offset:4px}header{margin:4rem 0 2rem}h1{font:normal clamp(3rem,10vw,5.4rem)/1 Georgia;letter-spacing:-.055em;margin:16px 0 24px}h2{font:normal 1.8rem Georgia;color:#d9eac1;margin:2.6rem 0 1rem}blockquote{margin:2rem 0;color:#ffbfdc;font:italic 1.65rem/1.4 Georgia}figure{margin:2rem 0;border-block:1px solid #654f68;padding:1rem 0}canvas,input{width:100%;display:block}input{accent-color:#ffbfdc;margin:1rem 0}footer{border-top:1px solid #654f68;margin-top:3rem}footer p{margin:.8rem 0}output{color:#d9eac1}small{letter-spacing:.09em;text-transform:uppercase} @media print{body,*{color:black!important;background:white}input{display:none}}
+
+.voice{display:flex;gap:.6rem;margin:1rem 0 .7rem;flex-wrap:wrap}
+.voice button{border:1px solid #b791ac;background:transparent;color:#ffbfdc;border-radius:2rem;min-height:46px;padding:.65rem 1.1rem;font:600 .94rem system-ui;cursor:pointer}
+.voice button:first-child{background:#ffbfdc;color:#241120;border-color:#ffbfdc}
+.voice button[aria-pressed=true]{background:#d9eac1;color:#151120;border-color:#d9eac1}
+#hint,.privacy{font:.92rem/1.5 system-ui;color:#e7ddeb;margin:.5rem 0}
+.privacy{font-size:.8rem;color:#cdbcd3}
+.track{height:3px;background:#44314d;margin:.7rem 0;border-radius:3px}
+#meter{height:100%;background:linear-gradient(90deg,#ff9dcc,#d9eac1);transform-origin:left}
+canvas{background:radial-gradient(ellipse,#342139,transparent 72%)}
+#level{min-height:34px;margin:.2rem 0}
 </style>
 <main><nav><a href="https://koalawallaland.github.io/cymatic/blog/">← Diary</a><span>Cymatic Studio</span></nav>
 <article><header><small>KT · December 21, 2026</small><h1>Pockets of Existence</h1></header>
@@ -32,10 +43,15 @@
 <p>In a game, I can put two rooms on opposite sides of a wall and give you no way to get from one to the other. I can also put a door in your bedroom that opens directly into a hotel in Tokyo. The question of which rooms touch is suddenly much more interesting to me than how many miles apart they are.</p>
 <p>That’s what I mean when I say I suspect there’s something topological going on. What can reach what? What has to change for two separate places to become one continuous place?</p>
 <figure>
-<canvas width="1100" height="510" role="img" aria-label="Contour drawing of two peaks. Lowering the threshold joins their surrounding regions."></canvas>
+<div class="voice"><button id="mic" type="button" aria-pressed="false">Sing into the mic</button><button id="demo" type="button" aria-pressed="false">Preview</button></div>
+<p class="privacy">Audio stays on this device. Nothing is recorded or uploaded.</p>
+<div class="track" aria-hidden="true"><div id="meter"></div></div>
+<p id="hint" role="status">Hum softly for two pockets. Sing louder to join them, slide up in pitch to pull them apart, then pause.</p>
+
+<canvas width="1100" height="510" role="img" aria-label="Two contour pockets. With the mic on, vocal pitch moves the peaks and volume grows the contours."></canvas>
 <label for="level">Threshold <output id="status" aria-live="polite"></output></label>
 <input type="range" min="20" max="90" value="68" id="level" aria-label="Threshold for joining the pockets">
-<figcaption>Move the threshold. The two peaks stay put. At what point can you walk from one to the other without leaving the colored area? A sketch of connectedness, drawn with two overlapping bell curves.</figcaption>
+<figcaption>With the mic and preview off, move the threshold. The two peaks stay put. At what point can you walk from one to the other without leaving the colored area? A sketch of connectedness, drawn with two overlapping bell curves.</figcaption>
 </figure>
 <p>There’s a perfectly good objection to my little drawing. I’m the one who decided where to draw the line.</p>
 <p>Yes. That’s the part I’m interested in.</p>
@@ -51,18 +67,147 @@
 <p><a href="https://sciencedemonstrations.fas.harvard.edu/presentations/chladni-plates">Harvard · Chladni plates</a> / <a href="https://www.youtube.com/watch?v=WTP6Uj-xffQ">Princeton Plasma Physics Laboratory · How a plasma ball works</a></p>
 <p><a href="https://borderlandsciences.org/journal/vol/09/n05/Etheric_Notes.html">Gerald Light · Etheric Notes I &amp; II</a> · 1954, especially pp. 8–9. <a href="https://borderlandsciences.org/project/etheria/article/Layne_Mat_and_Demat.html">Meade Layne · Mat and Demat</a> · 1955. <a href="https://borderlandsciences.org/project/etheria/index.html">Project Etheria archive</a>.</p></footer></main>
 <script>
-const c=document.querySelector('canvas'),g=c.getContext('2d'),r=document.querySelector('input'),s=document.querySelector('output');
+const $=id=>document.getElementById(id);
+const c=document.querySelector('canvas'),g=c.getContext('2d'),r=$('level'),s=$('status');
+const mic=$('mic'),demo=$('demo'),hint=$('hint'),meter=$('meter');
+const guide='Hum softly for two pockets. Sing louder to join them, slide up in pitch to pull them apart, then pause.';
+let mode='manual',generation=0,ctx,stream,source,fft,buf,raf,last,start;
+let energy=0,pitch=220,noise=.0025,peak=.055;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const field=new Float32Array(551);
 function draw(){
-let t=r.value/100;s.textContent=t.toFixed(2)+' · '+(t<=2*Math.exp(-1.44)?'one pocket':'two pockets');
-g.clearRect(0,0,1100,510);
-function region(v,fill,line){
-g.beginPath();
-for(let k of [-1,1])for(let x=0;x<=1100;x++){
-let u=(x-550)/185,h=142*Math.sqrt(Math.max(0,Math.log((Math.exp(-((u-1.2)**2))+Math.exp(-((u+1.2)**2)))/v)));
-if(h>0)g.lineTo(x,255+k*h);else g.moveTo(x,255)}
-if(fill){g.fillStyle=fill;g.fill('evenodd')}g.strokeStyle=line;g.lineWidth=fill?3:1.4;g.stroke()}
-for(let i=1;i<20;i++)region(i/20,null,'#986c99');
-region(t,'rgba(255,166,205,.29)','#ffbfdc');
-for(let x of [328,772]){g.beginPath();g.arc(x,255,7,0,7);g.fillStyle='#d9eac1';g.fill()}}
-r.oninput=draw;draw()
+  const live=mode==='live'||mode==='preview';
+  const a=live?energy:1,t=r.value/100;
+  const d=live?clamp(1.55+((pitch>260)?.24+.24*a:.15)*Math.log2(pitch/260)-.85*a,.52,1.49):1.2;
+  const v=live?t*.54:t;
+  let islands=0,inside=false;
+  for(let i=0;i<=550;i++){
+    const u=(2*i-550)/185;
+    const z=field[i]=a*(Math.exp(-((u-d)**2))+Math.exp(-((u+d)**2)));
+    if(z>=v&&!inside)islands++;
+    inside=z>=v;
+  }
+  g.clearRect(0,0,1100,510);
+  const ink=g.createLinearGradient(0,0,1100,0);
+  ink.addColorStop(0,'#ff9dcc');ink.addColorStop(.5,'#ffdfed');ink.addColorStop(1,'#c8efdf');
+  function contour(level,solid){
+    g.beginPath();
+    for(let i=0;i<=550;i++){
+      if(field[i]<level)continue;
+      const from=i;
+      g.moveTo(2*i,255);
+      while(i<=550&&field[i]>=level){
+        g.lineTo(2*i,255-142*Math.sqrt(Math.log(field[i]/level)));i++;
+      }
+      for(let j=i-1;j>=from;j--)g.lineTo(2*j,255+142*Math.sqrt(Math.log(field[j]/level)));
+      g.closePath();
+    }
+    g.globalAlpha=solid?1:.46;
+    if(solid){g.fillStyle='rgba(255,166,205,.24)';g.fill();g.shadowColor='#ffa2d5';g.shadowBlur=12}
+    g.lineWidth=solid?3.6:1.55;g.strokeStyle=ink;g.stroke();g.shadowBlur=0;g.globalAlpha=1;
+  }
+  for(let i=1;i<=25;i++)contour(.05*i,false);
+  contour(v,true);
+  for(const k of [-1,1]){
+    g.fillStyle='#d9eac1';g.globalAlpha=live?.16+.84*a:1;
+    g.beginPath();g.arc(550+k*185*d,255,4+3*a,0,2*Math.PI);g.fill();
+  }
+  g.globalAlpha=1;
+  const state=['quiet','one pocket','two pockets'][islands]||'two pockets';
+  const label=t.toFixed(2)+' · '+state;
+  if(s.textContent!==label)s.textContent=label;
+  meter.style.transform='scaleX('+(live?a:0)+')';
+  return islands;
+}
+function measure(data,rate){
+  let sum=0;
+  for(const n of data)sum+=n*n;
+  const rms=Math.sqrt(sum/data.length);
+  if(rms<.0015)return [rms,0];
+  // First strong local maximum of normalized autocorrelation, 70–1200 Hz.
+  const step=Math.max(1,Math.floor(rate/12000)),hz=rate/step;
+  let prev=0,older=0;
+  for(let lag=Math.floor(hz/1200)-1;lag<=Math.ceil(hz/70)+1;lag++){
+    let xy=0,xx=0,yy=0;
+    for(let i=0;i+lag*step<data.length;i+=step){
+      const x=data[i],y=data[i+lag*step];xy+=x*y;xx+=x*x;yy+=y*y;
+    }
+    const corr=xy/Math.sqrt(xx*yy+1e-18);
+    if(prev>.62&&prev>corr&&prev>=older&&lag>2){
+      const offset=.5*(older-corr)/(older-2*prev+corr);
+      return [rms,hz/(lag-1+offset)];
+    }
+    older=prev;prev=corr;
+  }
+  return [rms,0];
+}
+function respond(rms,hz,dt){
+  if(!hz)noise+=.06*(Math.min(.018,rms)-noise);
+  const gate=Math.max(.0018,noise*1.6);
+  const sound=Math.max(0,rms-gate);
+  peak=Math.max(.012,peak*Math.exp(-dt/9),sound);
+  const target=hz&&sound>0?clamp(Math.sqrt(sound/peak)*1.09):0;
+  if(hz&&target)pitch+=(hz-pitch)*(1-Math.exp(-dt/.12));
+  energy+=(target-energy)*(1-Math.exp(-dt/(target>energy?.08:.32)));
+  if(energy<.002)energy=0;
+}
+function frame(now){
+  raf=requestAnimationFrame(frame);
+  if(now-last<30)return;
+  const dt=Math.min(.12,(now-last)/1000);last=now;
+  if(mode==='preview'){
+    const time=((now-start)/1000)%8;
+    const strength=clamp(Math.min(time/4,(6.5-time)/2));
+    respond(.002+.055*strength**3,strength?260:0,dt);
+  }else{
+    fft.getFloatTimeDomainData(buf);
+    respond(...measure(buf,ctx.sampleRate),dt);
+  }
+  draw();
+}
+function release(media){media?.getTracks().forEach(track=>track.stop())}
+function stop(message=guide){
+  generation++;cancelAnimationFrame(raf);mode='manual';
+  release(stream);source?.disconnect();ctx?.close().catch(()=>{});
+  stream=source=ctx=fft=buf=null;
+  mic.textContent='Sing into the mic';demo.textContent='Preview';
+  mic.setAttribute('aria-pressed','false');demo.setAttribute('aria-pressed','false');
+  hint.textContent=message;s.setAttribute('aria-live','polite');draw();
+}
+function begin(kind){
+  mode=kind;energy=0;pitch=220;noise=.0025;peak=.055;
+  s.setAttribute('aria-live','off');
+  const live=kind==='live',button=live?mic:demo;
+  button.textContent=live?'Stop mic':'Stop preview';button.setAttribute('aria-pressed','true');
+  hint.textContent=live?guide:'Silent preview · A simulated voice swells, joins the pockets and fades.';
+  start=last=performance.now();draw();raf=requestAnimationFrame(frame);
+}
+demo.onclick=()=>{const preview=mode==='preview';stop();if(!preview)begin('preview')};
+mic.onclick=async()=>{
+  const active=mode==='live'||mode==='pending';stop();if(active)return;
+  const token=generation;
+  mode='pending';mic.textContent='Cancel';hint.textContent='Allow microphone access to begin.';
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('unsupported');
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const ready=ctx.resume();
+    const capture=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(media=>{
+      if(token!==generation){release(media);return}
+      stream=media;
+    });
+    await Promise.all([ready,capture]);
+    if(token!==generation)return;
+    source=ctx.createMediaStreamSource(stream);fft=ctx.createAnalyser();
+    fft.fftSize=ctx.sampleRate>64000?4096:2048;buf=new Float32Array(fft.fftSize);
+    source.connect(fft);
+    stream.getAudioTracks()[0].onended=()=>{if(token===generation)stop('Mic disconnected. Tap to reconnect.')};
+    begin('live');
+  }catch(e){
+    if(token===generation)stop(e.name==='NotAllowedError'?'Mic blocked. Allow microphone access in your browser’s site settings, or try Preview.':'Mic unavailable. Open this page in Safari or Chrome, or try Preview.');
+  }
+};
+r.oninput=draw;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!=='manual')stop()});
+window.addEventListener('pagehide',()=>stop());
+draw();
 </script></html>
