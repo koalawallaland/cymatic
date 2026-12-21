@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coco Beans · Screen Playmate</title>
+<meta name="description" content="Screen Playmate: Coco's robot kitty plays on the iPad screen so her real robot can see it and play along.">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Coco Beans · Screen Playmate"><meta property="og:description" content="A robot kitty on the screen for a real robot to chase and play with.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/coco-beans/playmate/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff5fa8;--ink:#3a1f4d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#fde7f1;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+#start{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 18px 90px;text-align:center;background:radial-gradient(circle at 30% 20%,#fff6fb,#fde7f1 55%,#efe2ff)}
+#start h1{margin:0;font-size:clamp(30px,6vw,48px);color:var(--pink);line-height:1.05}
+#start p{margin:0;max-width:580px;font-size:19px;line-height:1.4}
+ol.how{max-width:560px;text-align:left;font-size:18px;line-height:1.45;margin:0;padding-left:1.4em}
+.toggle{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;background:#fff;padding:12px 18px;border-radius:99px;box-shadow:0 4px 12px #0001}
+.toggle input{width:26px;height:26px;accent-color:var(--pink)}
+.big{min-height:64px;padding:0 30px;border-radius:99px;font-size:24px;font-weight:700;color:#fff;background:linear-gradient(180deg,#ff86bd,#ff5fa8);box-shadow:0 8px 20px #ff5fa855,inset 0 -5px 0 #e04590}
+.small{font-size:15px;opacity:.75;max-width:540px}
+a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:99px;box-shadow:0 4px 12px #0002}
+#stage{position:fixed;inset:0;display:none;overflow:hidden;touch-action:manipulation;background:radial-gradient(ellipse at 50% 30%,#3b2a6b,#1b1438 70%)}
+#stage.on{display:block}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#laser{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ff2a2a 30%,#ff0000 55%,#ff000000 72%);box-shadow:0 0 26px 12px #ff1f1fbb;pointer-events:none;display:none}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-size:40px;animation:up 1.6s ease-out forwards;white-space:nowrap}
+@keyframes up{0%{opacity:0;margin-top:0}12%{opacity:1}100%{opacity:0;margin-top:-140px}}
+#say{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translateX(-50%);background:#fff;padding:10px 20px;border-radius:99px;font-weight:700;font-size:22px;box-shadow:0 4px 14px #0004;white-space:nowrap;opacity:0;transition:opacity .25s}
+#modes{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;gap:10px;flex-wrap:wrap;justify-content:center;transition:opacity .4s}
+#modes.hide{opacity:0;pointer-events:none}
+#modes button{min-height:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;color:var(--ink);box-shadow:0 4px 12px #0005}
+#modes button[aria-pressed=true]{background:var(--pink);color:#fff}
+#eye{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 16px);font-size:28px;opacity:.25;transition:opacity .2s}
+#eye.on{opacity:1}
+#front{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
+</style>
+</head>
+<body>
+<a class="kwl-home" href="../../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<a class="back" href="../playdate/">← Playdate</a>
+<main id="start">
+ <h1>Screen Playmate</h1>
+ <p>Your robot kitty comes out on the iPad screen, so your real robot can see it and play.</p>
+ <ol class="how">
+  <li>Stand the iPad up on the floor, like a little TV, with the screen facing your robot.</li>
+  <li>Put your robot about one big step away, looking at the screen. Turn the iPad's brightness up.</li>
+  <li>Start your robot's laser-chase or play game, then tap Start. The kitty zooms after a bright red laser dot your robot can chase too.</li>
+ </ol>
+ <label class="toggle"><input type="checkbox" id="see" checked> 👀 Let the kitty see your robot</label>
+ <p class="small">This uses the iPad's front camera to notice when your robot comes close. The picture stays on this iPad and nothing is uploaded.</p>
+ <button class="big" id="go">▶ Start</button>
+ <p class="small">Your kitty's name and colour come from the Playdate.</p>
+</main>
+<section id="stage" aria-label="Screen playmate">
+ <div id="fx"></div><div id="laser"></div><div id="say"></div><div id="eye" aria-hidden="true">👀</div>
+ <video id="front" playsinline muted autoplay></video>
+ <div id="modes"><button data-m="surprise" aria-pressed="true">🎲 Surprise me</button><button data-m="laser">🔴 Laser</button><button data-m="ball">⚽ Ball</button><button data-m="peek">🙈 Peekaboo</button><button data-m="dance">🎵 Dance</button><button id="done">✋ Done</button></div>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)];
+/* ---------- sound: soft and calm, made on the iPad, no files ----------
+   Everything runs through one quiet master with a gentle low-pass, a soft limiter and a small
+   room echo. Each sound varies a little every time so nothing repeats exactly. */
+let AC=null,noise=null,master=null,fxBus=null,musicBus=null,fxOn=true;
+const rv=(x,p=.12)=>x*(1+(Math.random()*2-1)*p);
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+ const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=.97*b+.03*(Math.random()*2-1);d[i]=b*4}noise=n;
+ const lim=AC.createDynamicsCompressor();lim.threshold.value=-26;lim.knee.value=20;lim.ratio.value=8;lim.attack.value=.02;lim.release.value=.5;
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+ master=AC.createGain();master.gain.value=.85;master.connect(lp).connect(lim).connect(AC.destination);
+ const verb=AC.createConvolver(),L=AC.sampleRate*3,ir=AC.createBuffer(2,L,AC.sampleRate);
+ for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}verb.buffer=ir;
+ const wet=AC.createGain();wet.gain.value=.3;verb.connect(wet).connect(master);
+ fxBus=AC.createGain();fxBus.gain.value=fxOn?1:0;fxBus.connect(master);fxBus.connect(verb);
+ musicBus=AC.createGain();musicBus.gain.value=0;musicBus.connect(master);musicBus.connect(verb)}
+ if(AC.state==='suspended')AC.resume();return AC}
+function env(g,t,a,peak,len){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+Math.max(a,len-.4),.14)}
+function noiseSrc(a){const s=a.createBufferSource();s.buffer=noise;s.loop=true;s.loopStart=Math.random();return s}
+function purr(len=1.8){if(!fxOn)return;try{const a=ac(),t=a.currentTime;len=rv(len,.2);const s=noiseSrc(a),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+ lp.type='lowpass';lp.frequency.value=rv(130,.15);m.gain.value=.5;l.frequency.value=rv(22,.12);lg.gain.value=.4;l.connect(lg).connect(m.gain);env(e,t,.35,rv(.2,.2),len);
+ s.connect(lp).connect(m).connect(e).connect(fxBus);s.start(t);l.start(t);s.stop(t+len+1);l.stop(t+len+1)}catch(x){}}
+function growl(len=.9){if(!fxOn)return;try{const a=ac(),t=a.currentTime;len=rv(len,.25);const o=a.createOscillator(),lp=a.createBiquadFilter(),m=a.createGain(),e=a.createGain(),l=a.createOscillator(),lg=a.createGain(),f=rv(78,.15);
+ o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.15,t+len*.5);o.frequency.linearRampToValueAtTime(f*.95,t+len);
+ lp.type='lowpass';lp.frequency.value=rv(300,.2);m.gain.value=.6;l.frequency.value=rv(10,.2);lg.gain.value=.3;l.connect(lg).connect(m.gain);
+ env(e,t,.15,rv(.09,.2),len);o.connect(lp).connect(m).connect(e).connect(fxBus);o.start(t);l.start(t);o.stop(t+len+1);l.stop(t+len+1)}catch(x){}}
+function huff(){if(!fxOn)return;try{const a=ac(),t=a.currentTime,s=noiseSrc(a),bp=a.createBiquadFilter(),e=a.createGain();bp.type='bandpass';bp.frequency.value=rv(1100,.2);bp.Q.value=.7;env(e,t,.05,.06,.4);s.connect(bp).connect(e).connect(fxBus);s.start(t);s.stop(t+1)}catch(x){}}
+function meow(baby){if(!fxOn)return;try{const a=ac(),t=a.currentTime,o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),bp=a.createBiquadFilter(),e=a.createGain(),f=(baby?1.6:1)*rv(1,.15),len=rv(baby?.4:.6,.2);
+ const shape=Math.random();o.type='sine';o.frequency.setValueAtTime(500*f,t);o.frequency.linearRampToValueAtTime((shape<.5?760:640)*f,t+len*.4);o.frequency.linearRampToValueAtTime((shape<.5?460:560)*f,t+len);
+ v.frequency.value=6;vg.gain.value=8*f;v.connect(vg).connect(o.frequency);bp.type='bandpass';bp.frequency.value=1100*f;bp.Q.value=1;
+ env(e,t,.06,rv(baby?.06:.08,.2),len);o.connect(bp).connect(e).connect(fxBus);o.start(t);v.start(t);o.stop(t+len+.8);v.stop(t+len+.8)}catch(x){}}
+
+function roboKitty(col){const g=new THREE.Group();
+ const P=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.32,metalness:0,clearcoat:1,clearcoatRoughness:.18,...o});
+ const shell=P(col.body),cream=P(col.trim,{roughness:.45}),glow=c=>new THREE.MeshStandardMaterial({color:0x000000,emissive:c,emissiveIntensity:1,roughness:.3});
+ const dark=new THREE.MeshPhysicalMaterial({color:0x2b1f3d,roughness:.08,clearcoat:1,clearcoatRoughness:.05}),white=new THREE.MeshBasicMaterial({color:0xffffff});
+ const S=(r,w=32,h=24)=>new THREE.SphereGeometry(r,w,h);
+ const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,par=g)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);par.add(m);return m};
+ // sitting body: wide at the bottom, a cream tummy, two little front paws
+ add(S(.26),shell,0,.27,-.02,1.05,.95,1);
+ add(S(.17),cream,0,.25,.15,1,1.05,.62);
+ for(const s of[-1,1]){add(S(.075),cream,s*.1,.06,.17,1,.75,1.2);add(S(.085),shell,s*.2,.1,.02,1,.8,1.3)}
+ const heart=new THREE.Shape();heart.moveTo(0,-.035);heart.bezierCurveTo(.05,0,.035,.04,0,.018);heart.bezierCurveTo(-.035,.04,-.05,0,0,-.035);
+ const hm=new THREE.Mesh(new THREE.ExtrudeGeometry(heart,{depth:.012,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2}),glow(col.cheek));hm.position.set(0,.3,.252);g.add(hm);
+ // big head (kawaii proportions)
+ const head=new THREE.Group();head.position.set(0,.66,.03);g.add(head);head.name='head';
+ add(S(.3),shell,0,0,0,1.1,.92,.95,head);
+ add(S(.16),cream,0,-.07,.19,1.35,.8,.55,head);                               // cream muzzle and cheeks
+ for(const s of[-1,1]){
+  // rounded ears with glowing tips
+  const ear=new THREE.Group();ear.position.set(s*.2,.22,-.02);ear.rotation.z=-s*.42;head.add(ear);
+  add(new THREE.ConeGeometry(.11,.2,24),shell,0,.06,0,1,1,.55,ear);add(new THREE.ConeGeometry(.065,.12,20),cream,0,.045,.03,1,1,.4,ear);
+  add(S(.03),glow(col.glow),0,.165,0,1,1,1,ear).name='eartip';
+  // big glossy eyes with coloured irises and two sparkles
+  const eye=new THREE.Group();eye.position.set(s*.12,.02,.235);head.add(eye);eye.name='eye';
+  add(S(.085),dark,0,0,0,1,1.18,.55,eye);add(S(.05),glow(col.glow),0,-.03,.035,1,.8,.35,eye).material.emissiveIntensity=.7;
+  add(S(.028),white,s*-.022,.04,.04,1,1,.6,eye);add(S(.013),white,s*.025,-.02,.045,1,1,.6,eye);
+  add(S(.032),glow(col.cheek),s*.215,-.075,.19,1,.6,.35,head);                // cheek lights
+  // headphone-style ear pods: the robot bit
+  add(new THREE.CylinderGeometry(.075,.075,.05,28).rotateZ(Math.PI/2),cream,s*.325,-.01,-.01,1,1,1,head);
+  add(new THREE.CylinderGeometry(.045,.045,.056,24).rotateZ(Math.PI/2),glow(col.glow),s*.33,-.01,-.01,1,1,1,head);
+ }
+ const nose=new THREE.Mesh(new THREE.ExtrudeGeometry(heart,{depth:.008,bevelEnabled:false}),glow(0xff7eb6));nose.scale.setScalar(.55);nose.position.set(0,-.045,.3);nose.rotation.z=Math.PI;head.add(nose);nose.name='nose';
+ for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(.017,.0045,6,16,Math.PI),dark);m.rotation.z=Math.PI;m.position.set(s*.017,-.085,.29);head.add(m)}   // little "w" mouth
+ // curly antenna tail with a star
+ const tail=new THREE.Group();tail.position.set(.06,.16,-.25);g.add(tail);tail.name='tail';
+ const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.08,.1,-.08),new THREE.Vector3(.05,.26,-.12),new THREE.Vector3(-.04,.34,-.07),new THREE.Vector3(-.03,.42,0)]);
+ tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,.022,10),shell));
+ const star=new THREE.Mesh(new THREE.OctahedronGeometry(.05),glow(col.glow));star.position.set(-.03,.46,0);tail.add(star);star.name='star';
+ // glowing hover ring instead of feet
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.018,10,48),glow(col.glow));ring.rotation.x=Math.PI/2;ring.position.y=.0;g.add(ring);ring.name='ring';
+ return g}
+const ROBO_COLORS={lavender:{body:0xc4b0ff,trim:0xfff8fd,glow:0x6ff0dc,cheek:0xff8fc8},mint:{body:0x8fe3c6,trim:0xfffdf8,glow:0xff8fc8,cheek:0xff9fd0},pink:{body:0xffa6cc,trim:0xfff8fb,glow:0x7fe3ff,cheek:0xff6fb0},sky:{body:0x9fd0ff,trim:0xfbfdff,glow:0xffd76a,cheek:0xff9fc6}};
+
+function beep(n){if(!fxOn)return;try{const a=ac();let t=a.currentTime;n=n||2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const o=a.createOscillator(),e=a.createGain(),f=rv(pickOne([880,990,1175,1320]),.03);
+ o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*rv(1.15,.1),t+.09);env(e,t,.01,rv(.05,.2),.13);o.connect(e).connect(fxBus);o.start(t);o.stop(t+.5);t+=rv(.13,.25)}}catch(x){}}
+
+let roboName='Robo Kitty',roboCol='lavender';try{const v=JSON.parse(localStorage.getItem('cb-robo')||'null');if(v){roboName=v.name||roboName;roboCol=ROBO_COLORS[v.col]?v.col:roboCol}}catch(e){}
+
+/* ---------- the little stage: a night-time playroom ---------- */
+const stage=$('#stage'),fx=$('#fx'),laser=$('#laser');let W=innerWidth,H=innerHeight;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.05,50);cam.position.set(0,.55,2.4);cam.lookAt(0,.28,0);
+scene.add(new THREE.HemisphereLight(0xfff0fb,0x5a4a9a,2.2));scene.add(new THREE.AmbientLight(0xffe8f4,.35));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(.6,1.4,1.2);scene.add(sun);
+const rug=new THREE.Mesh(new THREE.CircleGeometry(1.6,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x6b58b8,roughness:.9}));scene.add(rug);
+const rug2=new THREE.Mesh(new THREE.RingGeometry(1.45,1.55,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff9ccf}));rug2.position.y=.002;scene.add(rug2);
+for(let i=0;i<60;i++){const st=new THREE.Mesh(new THREE.SphereGeometry(.008,6,4),new THREE.MeshBasicMaterial({color:0xfff6c8}));st.position.set(rnd(-4,4),rnd(.9,2.6),rnd(-4,-2));scene.add(st)}
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H);cam.aspect=W/H;cam.fov=W<H?44:32;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const kitty=roboKitty(ROBO_COLORS[roboCol]);kitty.scale.setScalar(.5);scene.add(kitty);
+const parts={eyes:[],tips:[]};kitty.traverse(o=>{if(o.name==='eye')parts.eyes.push(o);if(o.name==='eartip')parts.tips.push(o)});for(const n of['tail','star','nose','ring','head'])parts[n]=kitty.getObjectByName(n);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.16,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x140c2e,transparent:true,opacity:.45}));shadow.position.y=.003;scene.add(shadow);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.07,24,16),new THREE.MeshStandardMaterial({color:0xffd34d,emissive:0x6a4400,emissiveIntensity:.25,roughness:.4}));ball.visible=false;scene.add(ball);
+const ray=new THREE.Raycaster(),FL=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function floorAt(sx,sy){ray.setFromCamera(new THREE.Vector2(sx/W*2-1,1-sy/H*2),cam);const p=new THREE.Vector3();return ray.ray.intersectPlane(FL,p)?p:null}
+function screenOf(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*W,y:(1-p.y)/2*H}}
+const xMax=()=>W<H?.55:1.05;
+
+/* ---------- the kitty ---------- */
+const K={x:0,z:.2,vx:0,face:0,t:0,hop:0,bob:0,spin:0,lean:0};
+let sayT=0;function say(t,s=1.8){const e=$('#say');e.textContent=t;e.style.opacity=1;sayT=s}
+function pop(t,x,y,size){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(size)e.style.fontSize=size+'px';fx.append(e);setTimeout(()=>e.remove(),1700)}
+function popKitty(t,n=1){const s=screenOf(new THREE.Vector3(K.x,.5,K.z));for(let i=0;i<n;i++)setTimeout(()=>pop(t,s.x+rnd(-50,50),s.y+rnd(-20,20)),i*150)}
+function runTo(x,z,dt,sp){const dx=x-K.x,dz=z-K.z,d=Math.hypot(dx,dz);if(d<.02){K.vx=0;return true}const s=Math.min(d,sp*dt);K.x+=dx/d*s;K.z+=dz/d*s;K.vx=dx;K.face=Math.atan2(dx,dz);K.bob+=dt*16;return false}
+
+/* ---------- games ---------- */
+let mode='surprise',game='laser',gameT=0,L={x:0,y:0,on:false,t:0,dart:0},B={x:0,v:0,y:0,vy:0},seenT=0;
+const GAMES=['laser','ball','peek','dance','laser'];
+function setGame(g){game=g;gameT=0;laser.style.display=g==='laser'?'block':'none';ball.visible=g==='ball';
+ if(g==='laser'){say(`${roboName} wants to chase the laser! 🔴`,2.4);beep(3)}if(g==='ball'){B.x=-xMax()*.8;B.v=1.2;B.y=.07;B.vy=0;say('ball time! ⚽',2);beep(2)}
+ if(g==='peek'){say('let\'s play peekaboo! 🙈',2.2);beep(3)}if(g==='dance'){say('dance party! 🎶',2);beep(4)}}
+function laserPos(dt){L.t+=dt*(L.dart>0?3.2:1);if(L.dart>0)L.dart-=dt;else if(Math.random()<dt*.25)L.dart=rnd(.4,.9);
+ const x=W*(.5+.38*Math.sin(L.t*.9)*Math.cos(L.t*.37)),y=H*(.68+.12*Math.sin(L.t*1.3+1));return{x,y}}
+function update(dt){K.t+=dt;gameT+=dt;if(sayT>0){sayT-=dt;if(sayT<=0)$('#say').style.opacity=0}
+ if(mode==='surprise'&&gameT>28)setGame(pickOne(GAMES.filter(g=>g!==game)));
+ const b=kitty;let lift=.012+Math.sin(K.t*3)*.006,spin=0,sq=1,tilt=0;
+ if(game==='laser'){const p=laserPos(dt);laser.style.left=p.x+'px';laser.style.top=p.y+'px';const f=floorAt(p.x,p.y);
+  if(f){const there=runTo(Math.max(-xMax(),Math.min(xMax(),f.x)),Math.max(-.2,Math.min(.6,f.z))-.05,dt,.9);if(there&&Math.random()<dt*.8){lift+=.08;popKitty(pickOne(['✨','💥','⭐']));if(Math.random()<.4)beep(1)}}}
+ else if(game==='ball'){B.vy-=3*dt;B.y+=B.vy*dt;if(B.y<.07){B.y=.07;B.vy=Math.abs(B.vy)*.6}B.x+=B.v*dt;
+  if(Math.abs(B.x)>xMax()){B.v=-B.v*.9;B.x=Math.sign(B.x)*xMax()}ball.position.set(B.x,B.y,.25);ball.rotation.z-=B.v*dt*8;
+  const near=runTo(B.x-Math.sign(B.v||1)*.18,.25,dt,.8);if(Math.abs(B.x-K.x)<.22&&Math.random()<dt*2.5){B.v=(B.x>K.x?1:-1)*rnd(1.1,1.8);B.vy=rnd(.8,1.4);beep(1);popKitty('⚽')}}
+ else if(game==='peek'){const ph=gameT%6;if(ph<2.6){runTo(-xMax()-.6,.2,dt,1.2);if(ph>2&&ph-dt<=2)say('where did I go? 🙈',1.6)}
+  else if(ph<3.2){K.x=0;K.z=.9;K.face=0}else{K.face=0;lift+=Math.abs(Math.sin((ph-3.2)*8))*.06;if(ph-dt<3.2){say('PEEKABOO! 👀',1.6);beep(3);popKitty('💗',4)}}
+  if(ph>5.4)K.z=.2}
+ else if(game==='dance'){runTo(Math.sin(K.t*.6)*xMax()*.5,.25,dt,.5);tilt=Math.sin(K.t*8)*.3;lift+=Math.abs(Math.sin(K.t*8))*.07;K.face=Math.sin(K.t*2)*.6;
+  if(Math.random()<dt*2)popKitty(pickOne(['🎵','🎶','💗','✨']));renderer.setClearColor(new THREE.Color().setHSL(.78+.14*Math.sin(K.t*.6),.55,.2,THREE.SRGBColorSpace),1)}
+ if(game!=='dance')renderer.setClearColor(0,0);
+ if(seenT>0)seenT-=dt;
+ b.position.set(K.x,lift,K.z);b.rotation.set(0,0,0);b.rotation.y+=(K.face-b.rotation.y)*Math.min(1,dt*8);b.rotation.z=tilt+(K.vx?Math.sin(K.bob)*.06:0);
+ shadow.position.set(K.x,.003,K.z);shadow.scale.setScalar(1-lift*2);
+ parts.tail.rotation.z=Math.sin(K.t*2.5)*.25;parts.star.rotation.y+=dt*2;parts.head.rotation.z=Math.sin(K.t*1.3)*.06;
+ parts.nose.material.emissiveIntensity=.8+Math.sin(K.t*4)*.2;parts.ring.material.emissiveIntensity=.8+Math.sin(K.t*5)*.2;for(const t of parts.tips)t.material.emissiveIntensity=.8+Math.sin(K.t*3+1)*.2;
+ const bl=(K.t%4)>3.85;for(const e of parts.eyes)e.scale.y=bl?.12:1}
+
+/* ---------- the kitty notices the real robot (front camera, kept on this iPad) ---------- */
+const front=$('#front'),mc=document.createElement('canvas');mc.width=32;mc.height=24;const mg=mc.getContext('2d',{willReadFrequently:true});let prev=null,motionT=0,cool=0,fstream=null;
+function watch(dt){if(!fstream||front.readyState<2)return;motionT+=dt;cool-=dt;if(motionT<.12)return;motionT=0;
+ mg.drawImage(front,0,0,32,24);const d=mg.getImageData(0,0,32,24).data,g=new Float32Array(768);for(let i=0;i<768;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+ if(prev){let e=0,cx=0,n=0;for(let i=0;i<768;i++){const v=Math.abs(g[i]-prev[i]);if(v>22){e+=v;cx+=i%32;n++}}const amount=n/768;
+  $('#eye').classList.toggle('on',amount>.06);
+  if(amount>.12&&cool<=0){cool=4;const side=1-(cx/n)/32;   // front camera is mirrored
+   K.face=(side-.5)*2.4;seenT=2;say(pickOne([`I see you, robot friend! 🤖💕`,'hi friend!! 👋','you found me! 😆','chase me! 💨']),2);beep(4);popKitty('💗',3);
+   if(game==='laser')L.dart=1.2;if(game==='peek')gameT=2.6}}
+ prev=g}
+async function openFront(){try{fstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});front.srcObject=fstream;await Promise.race([front.play().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])}catch(e){fstream=null;say('The kitty can\'t see right now, but you can still play 🐾',3)}}
+
+/* ---------- controls ---------- */
+let hideT=4,running=false,last=0,lock=null;
+function showModes(){$('#modes').classList.remove('hide');hideT=4}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;showModes();const s=screenOf(new THREE.Vector3(K.x,.3,K.z));if(Math.hypot(e.clientX-s.x,e.clientY-s.y)<120){say(pickOne(['beep boop 💗','*happy whirr*','pets = 100% charged! 🔋']),1.6);beep();popKitty('💗',3)}});
+for(const b of document.querySelectorAll('#modes button[data-m]'))b.onclick=()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#modes button[data-m]'))x.setAttribute('aria-pressed',x===b);setGame(mode==='surprise'?pickOne(GAMES):mode);showModes()};
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;update(dt);watch(dt);if(hideT>0){hideT-=dt;if(hideT<=0)$('#modes').classList.add('hide')}renderer.render(scene,cam);requestAnimationFrame(loop)}
+async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)keepAwake()});
+$('#go').onclick=async()=>{ac();$('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();keepAwake();
+ try{(stage.requestFullscreen||stage.webkitRequestFullscreen).call(stage)}catch(e){}
+ if($('#see').checked)openFront();running=true;last=0;setGame('laser');showModes();requestAnimationFrame(loop)};
+$('#done').onclick=()=>{running=false;if(fstream)fstream.getTracks().forEach(t=>t.stop());fstream=null;try{lock&&lock.release()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+ stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false;laser.style.display='none'};
+window.__playmate={K,game:()=>game,setGame,seen:()=>seenT>0};
+</script>
+</body>
+</html>
