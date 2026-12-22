@@ -68,6 +68,8 @@ a.arlink{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:
 #dock #done{position:sticky;right:0;background:#ffe6f2}
 #stage #alert{top:22%;width:min(94%,480px);font-size:16px}
 @media(max-height:500px){#thread{width:44%;left:2%;transform:none;height:54%}#dock:focus-within #bar{display:none}}
+#voiceChoice{font:inherit;color:inherit;border:0;background:transparent}
+#padHint{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;background:#251b45eb;color:white;border-radius:22px;text-align:center;pointer-events:none}
 </style>
 </head>
 <body>
@@ -76,32 +78,35 @@ a.arlink{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:
 <main id="start">
  <h1>🤖 Robo Pal</h1>
  <img src="./pur.png" alt="Robo Pal, a robot-cat girl with a mint screen, triangular ears and gold whiskers">
- <p>Bring her into your room! Allow the camera, then drag her into place or pinch to resize. Type or tap 🎤 while she walks.</p>
+ <p>Place the <a href="./pad.html" target="_blank" rel="noopener">landing pad</a> flat on the floor. Print it or show it on a second screen. Keep the entire square in view and pinch to resize her.</p>
  <div class="row">
   <label class="field">Her name <input type="text" id="name" maxlength="16" value="PUR 03" autocomplete="off"></label>
  </div>
- <div class="row pick" role="group" aria-label="Which camera"><button data-cam="environment" aria-pressed="true">🏠 Show my room</button><button data-cam="user" aria-pressed="false">🤳 Show me</button><button data-cam="none" aria-pressed="false">✨ No camera</button></div>
- <button class="big" id="go">📷 Start AR chat</button>
+ <div class="row pick"><label class="field">Voice <select id="voiceChoice"><option value="af_bella">Bella · bright</option><option value="af_heart">Heart · soft</option><option value="device">Device</option></select></label><button id="preview">▶ Preview</button></div>
+ <small id="voiceStatus" role="status">Neural voices download a model on first use. Choose Device to skip.</small>
+ <div class="row pick" role="group" aria-label="Which camera"><button data-cam="environment" aria-pressed="true">◈ Track pad</button><button data-cam="user" aria-pressed="false">🤳 Selfie overlay</button><button data-cam="none" aria-pressed="false">✨ No camera</button></div>
+ <button class="big" id="go">📷 Start tracked chat</button>
  <a class="arlink" rel="ar" href="./pur.usdz"><img src="./pur.png" alt="" style="height:34px;width:auto">Floor preview only · no chat</a>
  <p class="small">Talking uses the iPad's microphone and voice. The camera picture stays on this iPad. She only says kind, kid-safe things, and if something sounds serious she tells you to find a grown-up you trust.</p>
 </main>
 <section id="stage" aria-label="Robo Pal">
  <video id="cam" playsinline muted autoplay></video>
  <div id="say" role="status" aria-live="polite"></div><div id="you"></div><div id="alert" role="alert"></div>
- <div id="lens"><button id="flip" aria-label="Switch camera" title="Switch camera">🔄</button><button id="center" aria-label="Reset size and position" title="Reset position">◎</button><button id="retry" hidden>Retry camera</button></div>
+ <div id="padHint" hidden>Point at the landing pad</div><div id="lens"><button id="flip" aria-label="Switch camera" title="Switch camera">🔄</button><button id="center" aria-label="Reset size and position" title="Reset position">◎</button><button id="retry" hidden>Retry camera</button></div>
  <div id="thread" role="log" aria-label="Chat with PUR 03"></div><div id="dock"><div id="typeRow"><button id="mic" aria-label="Talk to her">🎤</button><input id="typed" aria-label="Message" autocomplete="off" enterkeyhint="send" placeholder="Say something…" maxlength="140"><button id="send">Send</button></div>
  <div id="bar"><button id="walkBtn" data-do="walk">🐾 Walk</button><button data-do="hi">👋 Hi!</button><button data-do="joke">😂 Joke</button><button data-do="riddle">🧩 Riddle</button><button data-do="dance">💃 Dance</button><button data-do="meow">🐱 Meow</button><button id="done">✋ Done</button></div></div>
 </section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
+import {tracker} from './tracking.mjs?v=1';
 import * as THREE from 'three';
 import {makePal} from './pur.js?v=2';
 import {reply} from '../../sonny/brain.js?v=2';
 import * as L from '../../sonny/lines.js?v=2';
 const $=s=>document.querySelector(s),pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a);
-let NAME='PUR 03',camMode='environment';try{const v=JSON.parse(localStorage.getItem('cb-pal')||'null');if(v){NAME=v.name||NAME;camMode=v.cam==="user"?"user":"environment"}}catch(e){}
+let NAME='PUR 03',camMode='environment';try{const v=JSON.parse(localStorage.getItem('cb-pal')||'null');if(v){NAME=v.name||NAME;camMode="environment"}}catch(e){}
 $('#name').value=NAME;for(const b of document.querySelectorAll('[data-cam]'))b.setAttribute('aria-pressed',b.dataset.cam===camMode);
-for(const b of document.querySelectorAll('[data-cam]'))b.onclick=()=>{camMode=b.dataset.cam;$('#go').textContent=camMode==='none'?'Start without camera':'📷 Start AR chat';for(const x of document.querySelectorAll('[data-cam]'))x.setAttribute('aria-pressed',x===b)};
+for(const b of document.querySelectorAll('[data-cam]'))b.onclick=()=>{camMode=b.dataset.cam;$('#go').textContent=camMode==='none'?'Start without camera':camMode==='user'?'Start selfie chat':'📷 Start tracked chat';for(const x of document.querySelectorAll('[data-cam]'))x.setAttribute('aria-pressed',x===b)};
 
 /* ---------- her face: a little screen behind the glass ---------- */
 const fc=document.createElement('canvas');fc.width=640;fc.height=400;const fg=fc.getContext('2d'),faceTex=new THREE.CanvasTexture(fc);faceTex.colorSpace=THREE.SRGBColorSpace;
@@ -138,9 +143,11 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.22,40).rotateX(-Math.PI/2)
 const placement=new THREE.Group();scene.add(placement);placement.add(pal,shadow);
 const fingers=new Map(),canvas=renderer.domElement;
 let px=0,py=0,size=1,gesture=null,moved=false;
-function resetPose(){px=py=0;size=1;fingers.clear();gesture=null}
-$('#center').onclick=resetPose;
+function resetPose(){pad.reset();px=py=0;size=1;fingers.clear();gesture=null}
+$('#center').onclick=()=>resetPose();
+const pad=tracker(cam,placement);
 function place(){
+ placement.visible=true;placement.quaternion.identity();
  const height=2*view.position.z*Math.tan(view.fov*Math.PI/360);
  placement.scale.setScalar(size);
  placement.position.set(px*height*view.aspect,py*height,0);
@@ -159,6 +166,7 @@ canvas.addEventListener('pointermove',e=>{
  const [a,b]=fingers.values(),g=gesture;
  if(b){size=Math.max(.35,Math.min(1.35,g.size*Math.hypot(a.x-b.x,a.y-b.y)/g.d));return}
  if(Math.hypot(a.x-g.x,a.y-g.y)>6)moved=true;
+ if(camMode==='environment'&&stream)return;
  if(moved){px=Math.max(-.36,Math.min(.36,g.px+(a.x-g.x)/W));py=Math.max(-.15,Math.min(.5,g.py+(g.y-a.y)/H))}
 });
 function release(e){
@@ -207,7 +215,7 @@ function animate(dt){T+=dt;F.t=T;A.t+=dt;if(F.blink>0)F.blink-=dt;else if(Math.r
 
 /* ---------- her voice: a bouncy little kid ---------- */
 let speaking=false;const voices=()=>speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
-const kidVoice=()=>{const v=voices();return v.find(v=>/Nicky/i.test(v.name))||v.find(v=>/Samantha|Karen|Moira|Tessa|Google US/i.test(v.name))||v[0]||null};
+const kidVoice=()=>{const v=voices();return v.find(v=>/premium|enhanced|natural/i.test(v.name)&&v.localService)||v.find(v=>/Nicky/i.test(v.name))||v.find(v=>/Samantha|Karen|Moira|Tessa|Google US/i.test(v.name))||v[0]||null};
 let sayT=null;
 const memory={};
 function line(t,mine=false){
@@ -216,10 +224,73 @@ function line(t,mine=false){
  box.append(el);if(box.children.length>60)box.firstChild.remove();box.scrollTop=box.scrollHeight
 }
 function bubble(t,ms){line(t);$('#say').textContent=t;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),ms||Math.max(2500,t.length*75))}
-function speak(text,mood='happy'){return new Promise(res=>{const clean=fix(text);bubble(clean);F.mood=mood;
- const spoken=clean.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/nya+~?/gi,'nyah').replace(/~/g,'');
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken),v=kidVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.pitch=2;u.rate=1.12;
-  speaking=true;F.talk=99;u.onend=u.onerror=()=>{speaking=false;F.talk=0;res()};speechSynthesis.speak(u)}catch(e){F.talk=Math.min(6,spoken.length*.06);setTimeout(res,F.talk*1000)}})}
+const select=$('#voiceChoice'),status=$('#voiceStatus');
+let worker=null,context=null,source=null,ready=false,serial=0,resolveTurn=null,timer=0,loadingTimer=0,waiting=null;
+try{select.value=localStorage.getItem('pur-voice')||'af_bella'}catch{}
+function quiet(){
+ serial++;clearTimeout(timer);waiting=null;
+ if(source){source.onended=null;try{source.stop()}catch{}source=null}
+ try{speechSynthesis.cancel()}catch{}
+ speaking=false;F.talk=0;resolveTurn?.();resolveTurn=null
+}
+function finish(id){
+ if(id!==serial)return;
+ clearTimeout(timer);waiting=null;source=null;speaking=false;F.talk=0;resolveTurn?.();resolveTurn=null
+}
+function fallback(){
+ clearTimeout(loadingTimer);worker?.terminate();worker=null;ready=false;
+ status.textContent='Using the device voice. Tap Preview to retry.';
+ const retry=waiting;waiting=null;retry?.()
+}
+function enableVoice(){
+ if(select.value==='device'){status.textContent='Device voice';return}
+ try{
+  context??=new (window.AudioContext||window.webkitAudioContext)();
+  context.resume().catch(()=>{});
+  if(worker){status.textContent=ready?'Voice ready':'Loading voice…';return}
+  status.textContent='Loading voice on this device…';
+  worker=new Worker('./purr-worker.js?v=1',{type:'module'});
+  loadingTimer=setTimeout(fallback,120000);
+  worker.onerror=fallback;
+  worker.onmessage=({data})=>{
+   if(data.failed)return fallback();
+   if(data.ready){clearTimeout(loadingTimer);ready=true;status.textContent='Voice ready';if(waiting)waiting();else if(running)line('✨ Your new voice is ready!');return}
+   if(data.id!==serial||!waiting)return;
+   try{
+    if(context.state!=='running')return fallback();
+    const b=context.createBuffer(1,data.samples.length,data.rate);b.copyToChannel(data.samples,0);
+    source=context.createBufferSource();source.buffer=b;source.connect(context.destination);
+    source.onended=()=>finish(data.id);source.start();waiting=null;clearTimeout(timer);
+    speaking=true;F.talk=b.duration;status.textContent='Voice ready'
+   }catch{fallback()}
+  }
+ }catch{fallback()}
+}
+select.onchange=()=>{quiet();try{localStorage.setItem('pur-voice',select.value)}catch{}enableVoice()};
+$('#preview').onclick=()=>{enableVoice();speak('Hi! I’m Purr Zero Three. Ready for a little adventure?', 'happy',true)};
+function speak(text,mood='happy',preview=false){
+ quiet();const id=serial,clean=fix(text);if(!preview)bubble(clean);F.mood=mood;
+ const spoken=clean.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/PUR\s*03/gi,'Purr Zero Three').replace(/nya+~?/gi,'nyah').replace(/~/g,'');
+ return new Promise(resolve=>{
+  resolveTurn=resolve;
+  function device(){
+   if(id!==serial)return;waiting=null;clearTimeout(timer);
+   try{
+    const u=new SpeechSynthesisUtterance(spoken),v=kidVoice();
+    if(v)u.voice=v;u.lang=v?.lang||'en-US';u.pitch=1.08;u.rate=.96;
+    speaking=true;F.talk=99;u.onend=u.onerror=()=>finish(id);speechSynthesis.speak(u)
+   }catch{finish(id)}
+  }
+  function neural(){
+   if(!worker||!ready)return device();
+   waiting=device;timer=setTimeout(device,preview?30000:6500);
+   worker.postMessage({id,text:spoken,voice:select.value})
+  }
+  if(select.value==='device'||!worker)return device();
+  if(ready)return neural();
+  if(preview)waiting=neural;else device()
+ })
+}
 // Sonny's kid-safe lines, spoken as the robot pal
 const fix=s=>String(s).replace(/\bSonny\b/g,NAME).replace(/\bonly a cartoon\b/gi,'only a robot').replace(/\ba cartoon\b/gi,'a robot').replace(/question jar for your grown-up/gi,'list to ask your grown-up');
 
@@ -288,7 +359,7 @@ async function hear(raw){turn++;line(raw,true);$('#you').textContent='🗣️ '+
 /* ---------- listening: one sentence at a time, final words only (no stutters) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 function listen(){if(A.mic){rec&&rec.stop();return}if(!SR){$('#typeRow').classList.add('on');$('#typed').focus();return}
- try{speechSynthesis.cancel()}catch(e){}speaking=false;F.talk=0;
+ quiet();
  rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;let got='';
  rec.onresult=e=>{for(const r of e.results)if(r.isFinal)got=r[0].transcript};
  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('#typeRow').classList.add('on');bubble('I can\'t hear right now. You can type to me instead!')}};
@@ -302,36 +373,41 @@ function tickle(){doAct('giggle');F.mood='laugh';setTimeout(()=>F.mood='happy',9
 
 /* ---------- start and stop ---------- */
 let running=false,stream=null,last=0,lock=null;
-let cameraId=0;
-function closeCamera(){
+let cameraId=0,opening=false;
+function closeCamera(){pad.reset();$("#padHint").hidden=true;
  if(stream)stream.getTracks().forEach(t=>t.stop());
  stream=null;cam.srcObject=null;cam.hidden=true
 }
 async function openCam(){
  const id=++cameraId;closeCamera();$('#retry').hidden=true;
- if(camMode==='none')return;
+ opening=camMode!=='none';if(!opening)return;
  try{
   const video=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camMode},width:{ideal:1280},height:{ideal:720}},audio:false});
   if(id!==cameraId){video.getTracks().forEach(t=>t.stop());return}
-  stream=video;cam.hidden=false;cam.muted=true;cam.srcObject=video;
+  stream=video;opening=false;cam.hidden=false;cam.muted=true;cam.srcObject=video;
   const track=video.getVideoTracks()[0];
   cam.classList.toggle('mirror',(track.getSettings?.().facingMode||camMode)==='user');
   track.onended=()=>{if(id===cameraId&&running){closeCamera();$('#retry').hidden=false}};
   await cam.play()
  }catch(e){
-  if(id!==cameraId)return;closeCamera();$('#retry').hidden=false;
+  if(id!==cameraId)return;opening=false;closeCamera();$('#retry').hidden=false;
   line('Camera off. Allow camera access in your browser and tap Retry camera. We can still chat!')
  }
 }
 $('#retry').onclick=openCam;
 $('#flip').onclick=()=>{camMode=camMode==='environment'?'user':'environment';for(const b of document.querySelectorAll('[data-cam]'))b.setAttribute('aria-pressed',b.dataset.cam===camMode);$('#go').textContent='📷 Start AR chat';openCam()};
-function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;animate(dt);place();renderer.render(scene,view);requestAnimationFrame(loop)}
-$('#go').onclick=async()=>{NAME=($('#name').value.trim()||'PUR 03').slice(0,16);try{localStorage.setItem('cb-pal',JSON.stringify({name:NAME,cam:camMode}))}catch(e){}
+function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;animate(dt);
+ if(camMode==='environment'&&(stream||opening)){
+  $('#padHint').hidden=pad.update(now,W,H,size);renderer.render(scene,pad.camera)
+ }else{
+  $('#padHint').hidden=true;place();renderer.render(scene,view)
+ }requestAnimationFrame(loop)}
+$('#go').onclick=async()=>{enableVoice();NAME=($('#name').value.trim()||'PUR 03').slice(0,16);try{localStorage.setItem('cb-pal',JSON.stringify({name:NAME,cam:camMode}))}catch(e){}
  $('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();
  resetPose();openCam();
  navigator.wakeLock?.request('screen').then(l=>{if(running)lock=l;else l.release()}).catch(()=>{});
  running=true;last=0;requestAnimationFrame(loop);doAct('wave');speak(`Hi hi! I'm ${NAME}! Type or tap the mic. Want to walk or play pretend?`,'love')};
-$('#done').onclick=()=>{running=false;turn++;cameraId++;doAct(null);stride=phase=0;riddle=null;A.mic=false;$('#mic').classList.remove('on');if(rec)rec.onend=rec.onerror=null;
+$('#done').onclick=()=>{quiet();running=false;turn++;cameraId++;doAct(null);stride=phase=0;riddle=null;A.mic=false;$('#mic').classList.remove('on');if(rec)rec.onend=rec.onerror=null;
  for(const key of Object.keys(memory))delete memory[key];$('#thread').replaceChildren();$('#typed').value='';$('#you').textContent=$('#say').textContent='';$('#alert').style.display='none';try{speechSynthesis.cancel();rec&&rec.abort()}catch(e){}closeCamera();try{lock&&lock.release()}catch(e){}
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false};
 window.__pal={hear,doAct,F,A,speaking:()=>speaking};
