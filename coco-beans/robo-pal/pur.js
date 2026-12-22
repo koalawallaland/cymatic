@@ -73,11 +73,12 @@ export function makePal(T,{faceTexture}){
   tube(leg,pearl,0,-80,0,35,25,57);
   oval(leg,steel,s*15,-9,19,37,39,21);oval(leg,pearl,s*16,-9,24,31,33,20);
   oval(leg,black,0,-114,0,22,20,20);
-  tube(leg,pearl,s*5,-177,0,20,25,104).rotation.z=s*.087;
-  oval(leg,pearl,s*2,-132,0,20,15,20);
-  tube(leg,rose,s*10,-231,0,25,24,6);
-  oval(leg,steel,s*10,-244,6,25,16,31);
-  for(let j=-1;j<=1;j++)oval(leg,pearl,s*10+j*12,-252,27,7,9,13)
+  const knee=joint(leg,"knee"+side,0,-114);
+  tube(knee,pearl,s*5,-63,0,20,25,104).rotation.z=s*.087;
+  oval(knee,pearl,s*2,-18,0,20,15,20);
+  tube(knee,rose,s*10,-117,0,25,24,6);
+  oval(knee,steel,s*10,-130,6,25,16,31);
+  for(let j=-1;j<=1;j++)oval(knee,pearl,s*10+j*12,-138,27,7,9,13)
  }
  const tail=joint(root,'tail',0,289,-35);
  wire(tail,black,[[0,0,0],[-90,4,-31],[-165,-43,-44],[-216,-61,-35]],5);

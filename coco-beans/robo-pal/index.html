@@ -49,6 +49,22 @@ a.arlink{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:
 #typeRow input{border:3px solid var(--lav);border-radius:99px;padding:10px 16px;font-size:18px;width:min(360px,62vw)}
 #typeRow button{border-radius:99px;padding:0 16px;background:var(--pink);color:#fff;font-weight:700;font-size:18px}
 @media (max-width:560px){#bar button{min-height:48px;font-size:15px;padding:0 12px}#mic{width:78px;height:78px}}
+
+#stage{isolation:isolate;height:100dvh}
+#stage canvas{pointer-events:auto}
+#stage #you,#stage #say{display:none}
+#thread{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94%,560px);height:20%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:5px}
+#thread div{flex:none;align-self:flex-start;border-radius:18px 18px 18px 4px;background:#fff;color:#291c42;padding:8px 13px;max-width:93%;font-size:clamp(16px,2.2vh,20px);line-height:1.22;overflow-wrap:anywhere}
+#thread .mine{align-self:flex-end;background:#bef8e6;border-radius:18px 18px 4px 18px}
+#dock{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);padding:6px 9px max(8px,env(safe-area-inset-bottom));background:#241c4099;border-radius:20px 20px 0 0}
+#dock #bar,#dock #typeRow{position:static;display:flex;transform:none;width:100%;max-width:none;flex-wrap:nowrap;gap:6px}
+#dock #bar{overflow:auto;justify-content:flex-start;padding:4px 0 7px}
+#dock #bar button{white-space:nowrap;min-height:42px;font-size:16px;padding:0 13px;flex:none}
+#dock #typed{min-width:0;flex:1;width:auto}
+#dock #mic{width:48px;height:48px;font-size:23px!important}
+#dock #done{position:sticky;right:0;background:#ffe6f2}
+#stage #alert{top:22%;width:min(94%,480px);font-size:16px}
+@media(max-height:500px){#thread{width:44%;left:2%;transform:none;height:54%}#dock:focus-within #bar{display:none}}
 </style>
 </head>
 <body>
@@ -57,7 +73,7 @@ a.arlink{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:
 <main id="start">
  <h1>🤖 Robo Pal</h1>
  <img src="./pur.png" alt="Robo Pal, a robot-cat girl with a mint screen, triangular ears and gold whiskers">
- <p>A robot-cat girl who stands in your room through the camera, and <b>talks with you</b>. Tap 🎤, say something, and she answers!</p>
+ <p>A robot-cat girl who stands in your room through the camera, and <b>talks with you</b>. Type or tap 🎤 to chat. Try “walk” or “let’s pretend”!</p>
  <div class="row">
   <label class="field">Her name <input type="text" id="name" maxlength="16" value="PUR 03" autocomplete="off"></label>
  </div>
@@ -69,13 +85,13 @@ a.arlink{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:
 <section id="stage" aria-label="Robo Pal">
  <video id="cam" playsinline muted autoplay></video>
  <div id="say" role="status" aria-live="polite"></div><div id="you"></div><div id="alert" role="alert"></div>
- <div id="typeRow"><input id="typed" placeholder="Type to her…" maxlength="140"><button id="send">Send</button></div>
- <div id="bar"><button data-do="hi">👋 Hi!</button><button data-do="joke">😂 Joke</button><button data-do="riddle">🧩 Riddle</button><button id="mic" aria-label="Talk to her">🎤</button><button data-do="dance">💃 Dance</button><button data-do="meow">🐱 Meow</button><button id="done">✋ Done</button></div>
+ <div id="thread" role="log" aria-label="Chat with PUR 03"></div><div id="dock"><div id="typeRow"><button id="mic" aria-label="Talk to her">🎤</button><input id="typed" aria-label="Message" autocomplete="off" enterkeyhint="send" placeholder="Say something…" maxlength="140"><button id="send">Send</button></div>
+ <div id="bar"><button id="walkBtn" data-do="walk">🐾 Walk</button><button data-do="hi">👋 Hi!</button><button data-do="joke">😂 Joke</button><button data-do="riddle">🧩 Riddle</button><button data-do="dance">💃 Dance</button><button data-do="meow">🐱 Meow</button><button id="done">✋ Done</button></div></div>
 </section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {makePal} from './pur.js?v=1';
+import {makePal} from './pur.js?v=2';
 import {reply} from '../../sonny/brain.js?v=2';
 import * as L from '../../sonny/lines.js?v=2';
 const $=s=>document.querySelector(s),pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a);
@@ -115,12 +131,17 @@ const scene=new THREE.Scene(),view=new THREE.PerspectiveCamera(30,1,.05,30);
 scene.add(new THREE.HemisphereLight(0xffffff,0x7a6a9a,2.3));const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(.8,2,1.6);scene.add(sun);
 const pal=makePal(THREE,{faceTexture:faceTex});scene.add(pal);const P=pal.userData.parts;
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.22,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x140c2e,transparent:true,opacity:.35}));shadow.position.y=.002;scene.add(shadow);
-function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H);view.aspect=W/H;const tall=W<H;view.fov=tall?40:30;view.position.set(0,.55,tall?2.75:2.95);view.lookAt(0,tall?.56:.63,0);view.updateProjectionMatrix();stage.classList.toggle('wide',W>760)}
-addEventListener('resize',resize);
+function resize(){W=innerWidth;H=Math.round(window.visualViewport?.height||innerHeight);stage.style.height=H+'px';stage.style.top=(window.visualViewport?.offsetTop||0)+'px';renderer.setSize(W,H);view.aspect=W/H;const tall=W<H;view.fov=tall?40:30;const top=H<=500?8:H*.21, bottom=$('#dock').offsetHeight;
+ const worldH=Math.max(1.53*H/Math.max(100,H-top-bottom),1.04*H/W);
+ const cy=.63+(top-bottom)*worldH/(2*H);
+ view.position.set(0,cy,worldH/(2*Math.tan(view.fov*Math.PI/360)));view.lookAt(0,cy,0);
+ view.setViewOffset(W,H,H<=500?-W*.21:0,0,W,H);view.updateProjectionMatrix();stage.classList.toggle('wide',W>760)}
+addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);
 
 /* ---------- moving: breathe, blink, wave, dance, listen, talk ---------- */
 const A={act:null,t:0,mic:false};let T=0;
-function doAct(a){A.act=a;A.t=0}
+let stride=0,phase=0;
+function doAct(a){$('#walkBtn').textContent=a==='walk'?'⏸ Stop':'🐾 Walk';A.act=a;A.t=0}
 function animate(dt){T+=dt;F.t=T;A.t+=dt;if(F.blink>0)F.blink-=dt;else if(Math.random()<dt*.35)F.blink=.14;if(F.talk>0)F.talk-=dt;
  let bob=Math.sin(T*2)*.006,yaw=Math.sin(T*.5)*.15,armR=.29,armL=-.39,foreR=0,foreL=0,legL=0,legR=0,headZ=.10+Math.sin(T*1.1)*.05,headX=0,ears=0,spin=0,hop=0;
  const a=A.act,t=A.t;
@@ -132,7 +153,19 @@ function animate(dt){T+=dt;F.t=T;A.t+=dt;if(F.blink>0)F.blink-=dt;else if(Math.r
  if(A.mic){headZ=.28;ears=.25;headX=-.12;F.mood='listen';armR=.5;foreR=1.2}
  else if(F.mood==='listen')F.mood='happy';
  if(F.talk>0){headX=Math.sin(T*8)*.04;armL=Math.min(armL,-.18-Math.abs(Math.sin(T*3))*.25)}
- pal.position.y=bob+hop;pal.rotation.y=yaw+spin;shadow.scale.setScalar(1-hop*2);
+ if(a==='walk'&&t>9)doAct(null);
+ stride+=((A.act==='walk'?1:0)-stride)*(1-Math.exp(-dt*9));
+ phase+=dt*6.8*stride;
+ const step=Math.sin(phase)*stride,lift=Math.cos(phase)*stride;
+ const leftBend=.6*Math.max(0,lift),rightBend=.6*Math.max(0,-lift);
+ P.kneeL.rotation.x=leftBend;P.kneeR.rotation.x=rightBend;
+ legL-=.29*step+leftBend*.55;legR+=.29*step-rightBend*.55;
+ P.armL.rotation.x=.40*step;P.armR.rotation.x=-.40*step;
+ const range=Math.min(.50,Math.max(.06,view.position.z*Math.tan(view.fov*Math.PI/360)*view.aspect*(H<=500?.55:1)-.35));
+ const turn=Math.cos(phase/3);
+ yaw+=stride*turn*1.13;headZ+=.05*step;
+ pal.position.x=shadow.position.x=range*Math.sin(phase/3)*stride;
+ pal.position.y=bob+hop-.019*step*step;pal.rotation.y=yaw+spin;shadow.scale.setScalar(1-hop*2);
  P.armR.rotation.z=armR;P.armL.rotation.z=armL;P.foreR.rotation.z=foreR;P.foreL.rotation.z=foreL;P.legL.rotation.x=legL;P.legR.rotation.x=legR;
  P.head.rotation.z=headZ;P.head.rotation.x=headX;P.earL.rotation.z=.32+ears+Math.sin(T*3)*.03;P.earR.rotation.z=-.32-ears-Math.sin(T*3+1)*.03;
  P.tail.rotation.z=Math.sin(T*2.2)*.25;P.heart.material.emissiveIntensity=.7+.3*Math.sin(T*3);drawFace()}
@@ -141,7 +174,13 @@ function animate(dt){T+=dt;F.t=T;A.t+=dt;if(F.blink>0)F.blink-=dt;else if(Math.r
 let speaking=false;const voices=()=>speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
 const kidVoice=()=>{const v=voices();return v.find(v=>/Nicky/i.test(v.name))||v.find(v=>/Samantha|Karen|Moira|Tessa|Google US/i.test(v.name))||v[0]||null};
 let sayT=null;
-function bubble(t,ms){$('#say').textContent=t;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),ms||Math.max(2500,t.length*75))}
+const memory={};
+function line(t,mine=false){
+ const box=$('#thread'),el=document.createElement('div');
+ el.textContent=t;if(mine)el.className='mine';
+ box.append(el);if(box.children.length>60)box.firstChild.remove();box.scrollTop=box.scrollHeight
+}
+function bubble(t,ms){line(t);$('#say').textContent=t;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),ms||Math.max(2500,t.length*75))}
 function speak(text,mood='happy'){return new Promise(res=>{const clean=fix(text);bubble(clean);F.mood=mood;
  const spoken=clean.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/nya+~?/gi,'nyah').replace(/~/g,'');
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken),v=kidVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.pitch=2;u.rate=1.12;
@@ -150,9 +189,34 @@ function speak(text,mood='happy'){return new Promise(res=>{const clean=fix(text)
 const fix=s=>String(s).replace(/\bSonny\b/g,NAME).replace(/\bonly a cartoon\b/gi,'only a robot').replace(/\ba cartoon\b/gi,'a robot').replace(/question jar for your grown-up/gi,'list to ask your grown-up');
 
 /* ---------- what she says ---------- */
+function chat(low){
+ const s=low.trim().replace(/[.!?]+$/,'');
+ const color=s.match(/\b(red|pink|purple|blue|green|orange|yellow|gold|silver|black|white|rainbow|teal|mint|lavender)\b/)?.[1];
+ if(/^(whats|what is|do you remember) my favou?rite colou?r$/.test(s))return memory.color?'You picked '+memory.color+'! My screen is mint green.':'What color do you like best?';
+ if(/^(whats|what is) your favou?rite colou?r$/.test(s))return 'Mint green, like my ears! What’s yours?';
+ if(color&&(s===color||/favou?rite colou?r|^i (like|love)|^mine is/.test(s))){
+  memory.color=color;memory.choice='place';return 'Let’s pack a '+color+' backpack. Should we visit the moon or the ocean?'
+ }
+ if(/^(lets pretend|pretend|play pretend|lets play pretend|tell me a story|lets go on an adventure|story)$/.test(s)){
+  memory.choice='place';return 'My whiskers found a magic door! Should we open it to the moon or the ocean?'
+ }
+ if(memory.choice==='place'&&/\b(moon|ocean)\b/.test(s)){
+  memory.place=s.includes('moon')?'moon':'ocean';memory.choice='pet';
+  return (memory.place==='moon'?'Boing! We’re bouncing across the moon.':'Splash! We’re inside a bubble under the ocean.')+' A tiny dragon waves. Should we sing or dance?'
+ }
+ if(memory.choice==='pet'&&/\b(sing|dance)\b/.test(s)){
+  memory.choice=null;const dance=s.includes('dance');doAct(dance?'dance':'wave');
+  return (dance?'Wiggle, wiggle!':'La la meow!')+' The dragon gives us a '+(memory.color||'silver')+' star from the '+memory.place+'! Want another story?'
+ }
+ if(/^(whats|what is|do you remember) my name$/.test(s))return memory.nick?'You told me to call you '+memory.nick+'!':'What nickname should I use?';
+ if(/^how (are you|was your day)/.test(s))return 'My ears are charged and my tail is swishing! How are you feeling?';
+ if(/^(yes|yeah|sure|another story)$/.test(s)&&memory.place&&!memory.choice){delete memory.place;return chat('story')}
+}
 const MINE=[
+ [/\b(stop walking|stop|stay still)\b/,()=>{doAct(null);return 'Paws parked!'},'happy'],
+ [/\b(walk|walking|take a stroll)\b/,()=>{doAct('walk');return 'Left paw, right paw! You can say stop anytime.'},'happy'],
  [/\b(whats|what is) your name\b|\bwho are you\b/,()=>`I'm ${NAME}! I'm a robot cat girl, nya! What's your name?`,'love'],
- [/\bmy name is (\w+)/,m=>`Hi ${cap(m[1])}! That's such a pretty name, nya!`,'love'],
+ [/\bmy name is (\w+)/,m=>{memory.nick=cap(m[1]);return `Hi ${memory.nick}! What’s your favorite color?`},'love'],
  [/\b(dance|boogie)\b/,()=>{doAct('dance');return pick(["Dance party! Wiggle wiggle, nya!","Watch my moves! Beep boop boogie!"])},'laugh'],
  [/\b(meow|nya|purr)\b/,()=>pick(['Meow meow! Nyaa~!','Purrrr… beep! Nya!']),'laugh'],
  [/\b(jump|hop)\b/,()=>{doAct('jump');return 'Boing! Did you see how high I jumped?'},'laugh'],
@@ -160,16 +224,25 @@ const MINE=[
  [/\b(hi|hello|hey|hiya)\b/,()=>{doAct('wave');return pick([`Hi hi! It's me, ${NAME}! I'm so happy you're here, nya!`,'Hello! Wanna hear a joke? Or should we dance?'])},'love'],
  [/\bi love you\b|\byou(re| are) (so )?(cute|pretty|my best friend)\b/,()=>pick(['Aww! You make my heart light glow, nya!','Yay! You are super cute too!']),'love'],
  [/\b(are you|is she) (a )?(robot|real|alive)\b/,()=>`I'm a robot cat made of code and sparkles! I live on this iPad.`,'happy'],
- [/\bwhat (can|do) you (do|like)\b/,()=>`I can talk, dance, tell jokes and riddles, and meow! Try saying "dance"!`,'happy'],
+ [/\bwhat (can|do) you (do|like)\b/,()=>`I can talk, walk, dance, tell jokes and riddles, and meow! Try saying "dance"!`,'happy'],
  [/\b(bye|good ?night|see you)\b/,()=>{doAct('wave');return 'Bye bye! Come play again soon, nya!'},'love']];
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 let riddle=null;
-async function joke(){doAct('giggle');const j=pick(L.JOKES);await speak(j[0]);await new Promise(r=>setTimeout(r,900));doAct('giggle');await speak(j[1]+' Hehe!','laugh')}
+let turn=0;
+async function joke(){const id=++turn;doAct('giggle');const j=pick(L.JOKES);await speak(j[0]);await new Promise(r=>setTimeout(r,900));if(id!==turn||!running)return;doAct('giggle');await speak(j[1]+' Hehe!','laugh')}
 async function askRiddle(){const r=pick(L.RIDDLES);riddle=r;await speak(r.q+' Is it '+r.c.slice(0,-1).join(', ')+', or '+r.c.at(-1)+'?','listen')}
-async function hear(raw){$('#you').textContent='🗣️ '+raw;$('#alert').style.display='none';const low=raw.toLowerCase().replace(/[’']/g,'');
+async function hear(raw){turn++;line(raw,true);$('#you').textContent='🗣️ '+raw;$('#alert').style.display='none';const low=raw.toLowerCase().replace(/[’']/g,'');
+ const result=reply(raw,[]);
+ if(result?.safe||result?.flag){
+  riddle=null;memory.choice=null;
+  if(result.flag){$('#alert').textContent='💗 Please go find a grown-up you trust and tell them.';$('#alert').style.display='block'}
+  return speak(result.say)
+ }
+ if(/^(stop|stop walking|walk)[.!?]*$/i.test(low))riddle=null;
  if(riddle){const r=riddle;riddle=null;const ok=r.c.findIndex(c=>low.includes(c.toLowerCase().replace(/^an? /,'')))===r.a;if(ok)doAct('jump');return speak((ok?'Yes! You got it! ':'Good guess! ')+r.w,ok?'love':'happy')}
+ const answer=chat(low);if(answer)return speak(answer);
  for(const [re,fn,mood] of MINE){const m=low.match(re);if(m)return speak(fn(m),mood)}
- const r=reply(raw,[]);if(!r)return;
+ const r=result;if(!r)return speak('Could you say that another way?');
  if(r.act==='joke')return joke();if(r.act==='riddle')return askRiddle();
  if(r.act)return speak(pick(["Ooh, I'm still learning that game! Want a joke or a dance instead?","Let's do something else! Say \"joke\" or \"dance\"!"]));
  if(r.math)return speak(`${r.math.a} ${r.math.op==='×'?'times':r.math.op==='÷'?'divided by':r.math.op==='−'||r.math.op==='-'?'minus':'plus'} ${r.math.b} is ${r.math.n}!`,'happy');
@@ -187,20 +260,22 @@ function listen(){if(A.mic){rec&&rec.stop();return}if(!SR){$('#typeRow').classLi
  rec.onend=()=>{A.mic=false;$('#mic').classList.remove('on');if(got.trim())hear(got.trim());else bubble('Tap 🎤 and talk to me! 💗',2200)};
  A.mic=true;$('#mic').classList.add('on');bubble('I\'m listening… 👂',4000);try{rec.start()}catch(e){A.mic=false;$('#mic').classList.remove('on')}}
 $('#mic').onclick=listen;
-$('#send').onclick=()=>{const v=$('#typed').value.trim();if(v){$('#typed').value='';hear(v)}};$('#typed').onkeydown=e=>{if(e.key==='Enter')$('#send').click()};
-for(const b of document.querySelectorAll('[data-do]'))b.onclick=()=>({hi:()=>hear('hi'),joke,riddle:askRiddle,dance:()=>hear('dance'),meow:()=>hear('meow')}[b.dataset.do]());
+$('#send').onclick=()=>{const v=$('#typed').value.trim();if(v){$('#typed').value='';hear(v)}};$('#typed').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#send').click()};
+for(const b of document.querySelectorAll('[data-do]'))b.onclick=()=>({walk:()=>hear(A.act==='walk'?'stop':'walk'),hi:()=>hear('hi'),joke,riddle:askRiddle,dance:()=>hear('dance'),meow:()=>hear('meow')}[b.dataset.do]());
 // tap her for a giggle
 renderer.domElement.addEventListener('pointerdown',()=>{doAct('giggle');F.mood='laugh';setTimeout(()=>F.mood='happy',900);if(!speaking)bubble(pick(['Hehe, that tickles! 💗','Beep boop! 😆','Nya~! 💕']),1600)});
 
 /* ---------- start and stop ---------- */
 let running=false,stream=null,last=0,lock=null;
-async function openCam(){if(camMode==='none')return;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camMode,width:{ideal:1280},height:{ideal:720}},audio:false});cam.srcObject=stream;cam.classList.toggle('mirror',camMode==='user');await cam.play().catch(()=>{})}catch(e){stream=null;bubble('The camera is sleeping, but we can still play! 💗',3000)}}
+let cameraId=0;
+async function openCam(){const id=++cameraId;if(camMode==='none')return;try{const video=await navigator.mediaDevices.getUserMedia({video:{facingMode:camMode,width:{ideal:1280},height:{ideal:720}},audio:false});if(id!==cameraId){video.getTracks().forEach(t=>t.stop());return}stream=video;cam.srcObject=stream;cam.classList.toggle('mirror',camMode==='user');await cam.play().catch(()=>{})}catch(e){if(id!==cameraId)return;stream=null;bubble('The camera is sleeping, but we can still play! 💗',3000)}}
 function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;animate(dt);renderer.render(scene,view);requestAnimationFrame(loop)}
 $('#go').onclick=async()=>{NAME=($('#name').value.trim()||'PUR 03').slice(0,16);try{localStorage.setItem('cb-pal',JSON.stringify({name:NAME,cam:camMode}))}catch(e){}
  $('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();
  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
- running=true;last=0;requestAnimationFrame(loop);await openCam();doAct('wave');speak(`Hi hi! I'm ${NAME}! Tap the microphone and talk to me, nya!`,'love')};
-$('#done').onclick=()=>{running=false;try{speechSynthesis.cancel();rec&&rec.abort()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;try{lock&&lock.release()}catch(e){}
+ running=true;last=0;requestAnimationFrame(loop);doAct('wave');openCam();speak(`Hi hi! I'm ${NAME}! Type or tap the mic. Want to walk or play pretend?`,'love')};
+$('#done').onclick=()=>{running=false;turn++;cameraId++;doAct(null);stride=phase=0;riddle=null;A.mic=false;$('#mic').classList.remove('on');if(rec)rec.onend=rec.onerror=null;
+ for(const key of Object.keys(memory))delete memory[key];$('#thread').replaceChildren();$('#typed').value='';$('#you').textContent=$('#say').textContent='';$('#alert').style.display='none';try{speechSynthesis.cancel();rec&&rec.abort()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;try{lock&&lock.release()}catch(e){}
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false};
 window.__pal={hear,doAct,F,A,speaking:()=>speaking};
 </script>
