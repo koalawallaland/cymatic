@@ -27,7 +27,7 @@ $('voice').onclick=()=>{
  hush();audio=!audio;$('voice').textContent=audio?'Voice on':'Voice off';$('voice').setAttribute('aria-pressed',audio)
 };
 function journal(){
- const list=memory.history();$('count').textContent='Travel diary · '+list.length+' places';
+ const list=memory.history();$('count').textContent='Travel diary · '+list.length+ (list.length===1?' place':' places');
  $('journal').replaceChildren();
  for(const p of list){
   const b=document.createElement('button');b.textContent=p.label+' × '+p.count+(p.details[0]?' · '+p.details[0]:'');
@@ -38,7 +38,7 @@ function journal(){
 function options(){
  const selected=current?.stop.id||menu.value;
  menu.replaceChildren(...[...map.stops.values()].map(s=>new Option((s.type==='district'?'Map · ':'')+s.label,s.id)));
- menu.value=selected||'dive'
+ menu.value=map.stops.has(selected)?selected:map.stops.keys().next().value
 }
 function record(run,detail=''){
  if(run!==current||run.terminal)return;
@@ -68,6 +68,7 @@ function go(id){
  const games={trail:'unreal/mushroom-trail/index.html',angel:'angel-machine.html',night:'reaper-chase.html',backrooms:'backrooms.html'};
  const page=special?games[id]:stop.type==='dive'?'dive.html':stop.type==='district'?(stop.arg==='hillsdale'?'hillsdale.html':'district.html'):'index.html';
  frame.src=path+'kt-visit.html?v=2&page='+page+'&a='+encodeURIComponent(stop.arg)+(id==='refuge'?'&era=limbo':'');
+ frame.addEventListener('kt-backrooms',()=>{if(current===run)go('backrooms')},{once:true});
  screenBox.prepend(frame);
  run.timer=setInterval(()=>{
   if(current!==run||document.hidden)return;
@@ -205,6 +206,11 @@ function chat(value){
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();chat($('ask').value);$('ask').value=''};
 for(const b of document.querySelectorAll('#hints button'))b.onclick=()=>chat(b.textContent);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden||!current)return;
+ const w=current.frame.contentWindow;
+ w?.__dt?.keys.delete('KeyW');w?.__t?.player.keys.delete('KeyW');hush()
+});
 addEventListener('pagehide',()=>$('stop').click());
 options();journal();line('Pick a stop. I’ll keep a little diary as we go.');
 

@@ -29,6 +29,16 @@ try {
  if(file==='angel-machine.html')local.setItem('angel-tips','off');
  Object.defineProperties(window,{localStorage:{value:local},sessionStorage:{value:scratch()}});
  document.open();document.write(html);document.close();
+ // The wall transition schedules a navigation 650 ms later. Hand it back to the
+ // controller immediately, even when animation timers are suspended in the background.
+ if(file==='district.html'&&window.frameElement){
+  const observer=new MutationObserver(()=>{
+   if(!document.body?.classList.contains('noclip'))return;
+   observer.disconnect();
+   window.frameElement?.dispatchEvent(new Event('kt-backrooms'))
+  });
+  observer.observe(document,{subtree:true,attributes:true,attributeFilter:['class']})
+ }
 }catch(e){document.getElementById('load').textContent='Could not open this scene. '+e.message;window.visitFailed=true}
 })();
 </script></body></html>

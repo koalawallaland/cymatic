@@ -1,3 +1,9 @@
+const moments={
+ trail:['I picked up three spores','I played back the first tune','I got the longer tune too','The mushroom map opened'],
+ angel:['The first lock is ready','I cracked the first lock','I cracked the second lock'],
+ night:['I flashed all six cameras','I drove the Reaper back','I hit the Reaper four times in the tunnel','I won the Night Run'],
+ backrooms:['The rooms built themselves around me','I found three receipts','The compass appeared','I reached the exit','The exit card gave me a destination']
+};
 // Use the original four controllers with private frames. Never run the shared-save
 // test harness here. Its directions and QA prompts aren't things KT witnessed.
 export async function perform(id,win,alive,report){
@@ -17,7 +23,7 @@ export async function perform(id,win,alive,report){
   onWords(f){listeners.add(f);return ()=>listeners.delete(f)},
   cue(){setTimeout(()=>{if(alive())for(const hear of listeners)hear('flash')},280);return {sent:true}},
   async ask(){await sleep(1.2);return null},
-  check(i,ok){if(ok&&alive()&&scene.checks[i])report(scene.checks[i])},
+  check(i,ok){if(ok&&alive()&&moments[id]?.[i])report(moments[id][i])},
   slow:()=>1.5,tell(){},once(){},beat(){},face(){},rule(){},helped(){}
  })
 }
