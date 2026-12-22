@@ -201,7 +201,7 @@ export class FishField {
   constructor({ group, env, q = 1, rooms = 1 }) {
     this.group = group; this.q = q; this.schools = []; this.meshes = []; this.rooms = rooms;
     this.geo = fishGeometry(q); this.mat = fishMaterial(env);
-    this.pelletMax = q > .5 ? 160 : 80; this.bubbleMax = q > .5 ? 120 : 50;
+    this.pelletMax = q > .5 ? 160 : 80; this.bubbleMax = q > .5 ? 260 : 90;
     this.pellets = []; this.bubbles = [];
     const pm = new T.MeshStandardMaterial({ color: '#b5602a', roughness: .7, emissive: '#3a1405' });
     this.pelletMesh = new T.InstancedMesh(new T.IcosahedronGeometry(.009, 0), pm, this.pelletMax); this.pelletMesh.count = 0; this.pelletMesh.frustumCulled = false; this.pelletMesh.name = 'kingyo-pellets';
@@ -216,7 +216,7 @@ export class FishField {
   finish() {
     for (let r = 0; r < this.rooms; r++) {
       const list = this.schools.filter(s => s.room === r); const n = list.reduce((a, s) => a + s.n, 0); if (!n) { this.meshes.push(null); continue; }
-      const mesh = new T.InstancedMesh(this.geo, this.mat, n); mesh.name = 'kingyo-fish-' + r;
+      const mesh = new T.InstancedMesh(this.geo, this.mat, n); mesh.name = 'kingyo-fish-' + r; mesh.userData.room = r;
       const aVar = new Float32Array(n * 4), aSwim = new Float32Array(n * 2), aGlow = new Float32Array(n * 3);
       let k = 0; const box = new T.Box3();
       for (const s of list) { s.offset = k; s.mesh = mesh; for (let i = 0; i < s.n; i++, k++) { aVar.set([s.vari[i], s.seed[i], s.round[i], s.tail[i]], k * 4); aGlow.set([s.glow.r, s.glow.g, s.glow.b], k * 3); }
@@ -259,7 +259,7 @@ export class FishField {
     }
     return true;
   }
-  bubble(hallPos, topY) { if (this.bubbles.length < this.bubbleMax) this.bubbles.push({ p: hallPos.clone(), vy: .12 + Math.random() * .1, top: topY, age: 0, wob: Math.random() * 6 }); }
+  bubble(hallPos, topY, size = 1) { if (this.bubbles.length < this.bubbleMax) this.bubbles.push({ p: hallPos.clone(), vy: (.12 + Math.random() * .1) * (size > 1 ? 1.6 : 1), top: topY, age: 0, wob: Math.random() * 6, size }); }
   update(dt, t, live, quiet) {
     const food = new Map();
     for (const f of this.pellets) { let a = food.get(f.s); if (!a) food.set(f.s, a = []); a.push(f.p.x, f.p.y, f.p.z); }
@@ -276,8 +276,8 @@ export class FishField {
     for (const f of this.pellets) { f.s.toHall(f.p.x, f.p.y, f.p.z, p); m.makeTranslation(p.x, p.y, p.z); this.pelletMesh.setMatrixAt(k++, m); }
     this.pelletMesh.count = k; this.pelletMesh.instanceMatrix.needsUpdate = true;
     k = 0;
-    for (let i = this.bubbles.length - 1; i >= 0; i--) { const b = this.bubbles[i]; b.age += dt; b.p.y += b.vy * dt; b.p.x += Math.sin(t * 7 + b.wob) * .02 * dt; if (b.p.y > b.top || b.age > 8) this.bubbles.splice(i, 1); }
-    for (const b of this.bubbles) { const sc = .7 + Math.min(1, b.age) * .5; m.makeScale(sc, sc, sc).setPosition(b.p); this.bubbleMesh.setMatrixAt(k++, m); }
+    for (let i = this.bubbles.length - 1; i >= 0; i--) { const b = this.bubbles[i]; b.age += dt; b.p.y += b.vy * dt; b.p.x += Math.sin(t * 7 + b.wob) * .02 * dt; if (b.p.y > b.top || b.age > 20) this.bubbles.splice(i, 1); }
+    for (const b of this.bubbles) { const sc = (.7 + Math.min(1, b.age) * .5) * b.size; m.makeScale(sc, sc, sc).setPosition(b.p); this.bubbleMesh.setMatrixAt(k++, m); }
     this.bubbleMesh.count = k; this.bubbleMesh.instanceMatrix.needsUpdate = true;
   }
 }

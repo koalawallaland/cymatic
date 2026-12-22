@@ -16,8 +16,8 @@ BUDGET = {'desk': (300, 750_000), 'phone': (150, 300_000)}
 ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox']
 GX = 2200
 # where to stand in each room and what to look at (hall coordinates)
-ROOMS = [('1-landing', 0, 4.2, 0, 1.7, -6), ('2-flower-hall', 0, -4.5, 0, 2.4, -18), ('3-prism-tank', 3.1, -34.2, 0, 1.9, -39.5),
-         ('4-lantern-bowl', 0, -51.2, 0, 1.6, -58.5), ('5-bamboo-spiral', -.3, -70.5, 1, 2.3, -81), ('6-spider-lilies', .2, -100.4, -2.6, .6, -98.4)]
+ROOMS = [('1-landing', 0, 4.2, 0, 1.7, -6), ('2-flower-hall', 0, -4.5, 0, 2.4, -18), ('3-prism-tank', 2.0, -31.6, 0, 2.0, -40),
+         ('4-lantern-bowl', 0, -51.2, 0, 1.6, -58.5), ('5-bamboo-spiral', -.2, -69.6, -1.2, 2.0, -79), ('6-spider-lilies', .2, -100.4, -2.6, .6, -98.4)]
 fails = []
 def C(name, ok, info=''):
     print(('ok   ' if ok else 'FAIL ') + name + (f'  [{info}]' if info != '' else ''), flush=True); ok or fails.append(name)
@@ -73,7 +73,7 @@ async def run(b, tag, size):
     C(f'{tag} draw calls within budget', worst['calls'] <= calls, f"worst {worst['calls']} of {calls}")
     C(f'{tag} triangles within budget', worst['triangles'] <= tris, f"worst {worst['triangles']} of {tris}")
     # tap the prism tank: pellets fall in and the school comes to them
-    await stand(pg, 2.6, -34.6, 0, 1.6, -39.5); await pg.wait_for_timeout(800)
+    await stand(pg, 2.0, -33.4, 0, 1.8, -40); await pg.wait_for_timeout(800)
     before = await pg.evaluate("(()=>{const s=__t.kingyo.hall.prism.school;return {pel:__t.kingyo.hall.fish.pellets.length}})()")
     pt = await pg.evaluate("__t.kingyo.where('prism')")
     C(f'{tag} the prism tank is on screen', pt is not None, pt)

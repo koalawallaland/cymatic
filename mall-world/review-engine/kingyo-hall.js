@@ -5,7 +5,7 @@
 // Built once, on the first visit, so the rest of Mall World pays nothing for it. Coordinates are local to the hall
 // (metres; the landing at z 0, the rooms run toward -z).
 import * as T from 'three';
-import { School, FishField } from './kingyo-fish.js?v=2';
+import { School, FishField } from './kingyo-fish.js?v=3';
 
 export const ROOMS = [   // [ph] room names
   { name: '8F LANDING', z0: 10, z1: -2, w: 12, h: 3.6 },
@@ -308,8 +308,8 @@ export function buildKingyoHall({ renderer, q = 1, reduced = () => false }) {
   // Each room has its own lights on paper, but only a small pool of real ones (4 on computers, 3 on phones) exists.
   // They take the nearest settings as you walk, and the farthest fades out before it swaps, so nothing pops.
   // The pool stays in the scene once built (at zero outside), so the light count never changes and nothing recompiles.
-  const LIGHTS = [['#ffcf8a', 10, 13, 0, 3.2, 3], ['#ff9ac8', 14, 15, 0, 3.6, -9], ['#ffe2bf', 13, 15, 0, 3.6, -22], ['#d8ecff', 18, 12, 1, 4.6, -38],
-    ['#ff2a1c', 20, 16, 0, 4.2, -55], ['#ff6a2a', 11, 10, 0, 1.2, -64], ['#ffb347', 18, 16, -3, 4.6, -75], ['#38d6c8', 13, 14, 4, 4.2, -85], ['#ff4a22', 24, 16, 0, 3.2, -99], ['#ffb070', 14, 12, 0, 3.0, -107]]
+  const LIGHTS = [['#ffcf8a', 10, 13, 0, 3.2, 3], ['#ff9ac8', 14, 15, 0, 3.6, -9], ['#ffe2bf', 13, 15, 0, 3.6, -22], ['#d8f4ff', 18, 13, 1.5, 4.1, -38], ['#5fe0d8', 9, 9, 0, .9, -40],
+    ['#ff2a1c', 20, 16, 0, 4.2, -55], ['#ff6a2a', 11, 10, 0, 1.2, -64], ['#ffb347', 22, 13, -2, .5, -76], ['#38d6c8', 18, 14, 3, 4.4, -84], ['#ffc060', 14, 11, 1, .5, -88], ['#ff4a22', 24, 16, 0, 3.2, -99], ['#ffb070', 14, 12, 0, 3.0, -107]]
     .map(([c, i, d, x, y, z]) => ({ color: new T.Color(c), i, d, p: new T.Vector3(x, y, z), dist: 0 }));
   const lights = Array.from({ length: hi ? 4 : 3 }, () => { const l = new T.PointLight('#ffffff', 0, 12, 1.6); l.name = 'kingyo-light'; return l; });
   const placeLights = (pl, on = 1) => {
@@ -408,7 +408,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   const inst = (name, geo, mat, list) => {   // list of [x,y,z,yaw,pitch,scale,colorIndex]
     const mesh = new T.InstancedMesh(geo, mat, list.length), m = new T.Matrix4(), c = new T.Color(); mesh.name = 'kingyo-' + name;
     list.forEach(([x, y, z, yaw, pitch, s, ci, qq], i) => { m.compose(new T.Vector3(x, y, z), qq ?? new T.Quaternion().setFromEuler(new T.Euler(pitch, yaw, 0, 'YXZ')), new T.Vector3(s, s, s)); mesh.setMatrixAt(i, m); c.set(COL[name][ci % COL[name].length]); c.offsetHSL(0, 0, (rnd() - .5) * .06); mesh.setColorAt(i, c); });
-    mesh.computeBoundingSphere(); mesh.userData.noMirror = name !== 'canopy'; group.add(mesh); return mesh;
+    mesh.computeBoundingSphere(); mesh.userData.noMirror = name !== 'canopy'; mesh.userData.room = 1; group.add(mesh); return mesh;
   };
   const blooms = { chrys: [], peony: [], orchid: [], leaf: [] }, strands = [];
   const kinds = ['chrys', 'chrys', 'peony', 'orchid'];
@@ -481,50 +481,87 @@ gl_Position = projectionMatrix * mvPosition;`);
   const petalN = n(170, 60), petalGeo = petals([{ m: new T.Matrix4().makeTranslation(-.016, 0, 0), len: .032, wid: .022, curl: .4, b0: .9, b1: 1 }], 1);
   const petalMesh = new T.InstancedMesh(petalGeo, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .6, emissive: '#ffffff', emissiveIntensity: .25 }), petalN);
   petalMesh.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= diffuseColor.rgb;'); }; petalMesh.material.customProgramCacheKey = () => 'kingyo-petal';
-  petalMesh.name = 'kingyo-petals'; petalMesh.frustumCulled = false; group.add(petalMesh);
+  petalMesh.name = 'kingyo-petals'; petalMesh.frustumCulled = false; petalMesh.userData.room = 1; group.add(petalMesh);
   const petalCols = ['#f6b6cf', '#fff3f6', '#e8c8f4', '#f48aa8', '#fff0c0'];
   const P = []; for (let i = 0; i < petalN; i++) { const p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: rnd() * 6, ry: rnd() * 6, spin: 1 + rnd() * 2, rest: rnd() * 12, landed: rnd() < .6 }; P.push(p); petalMesh.setColorAt(i, new T.Color(petalCols[i % 5])); }
   const dropPetal = (p, high = true) => { p.x = (rnd() * 2 - 1) * 8.4; p.z = -2.6 - rnd() * 26.8; p.y = high ? H1 - .4 - rnd() * .4 : .004; p.vx = p.vz = 0; p.vy = -.3; p.landed = !high; p.rest = 8 + rnd() * 14; };
   for (const p of P) dropPetal(p, !p.landed);
 
-  // ---------- 2 · the prism tank on bamboo rings ----------
-  const bambooP = [], bambooC = [], bambooI = [];
-  const strawCols = [new T.Color('#c9a463'), new T.Color('#dcc07f'), new T.Color('#b49452'), new T.Color('#e4d08e'), new T.Color('#a9a35f')];
-  // A flat strip following a curve; across is the direction of its width at each point.
-  const strip = (pts, across, w, col) => {
-    const base = bambooP.length / 3;
-    pts.forEach((p, i) => { const a = across[i]; for (const s of [-.5, .5]) { bambooP.push(p.x + a.x * w * s, p.y + a.y * w * s, p.z + a.z * w * s); const shade = .82 + .18 * Math.sin(i * .9 + s * 3); bambooC.push(col.r * shade, col.g * shade, col.b * shade); } });
-    for (let i = 0; i < pts.length - 1; i++) { const a = base + i * 2; bambooI.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  };
-  const PC = new T.Vector3(0, 0, -39.5);
-  for (let r = 0; r < 6; r++) {   // sweeping hoops under and around the tank, each a band of parallel strips
-    const a = 1.55 + r * .3, b = a * (.55 + rnd() * .2), rot = new T.Quaternion().setFromEuler(new T.Euler((rnd() - .5) * .5, rnd() * 3, (rnd() - .5) * .5)), y = .35 + r * .1, start = rnd() * 6.28, span = r % 2 ? 6.283 : 3.8 + rnd() * 1.4, segs = n(64, 36);
-    const up = new T.Vector3(0, 1, 0).applyQuaternion(rot);
-    for (let k = 0; k < 7; k++) {
-      const pts = [], across = [];
-      for (let i = 0; i <= segs; i++) { const th = start + span * i / segs, rr = 1 + k * .03 / a, p = new T.Vector3(Math.cos(th) * a * rr, k * .012, Math.sin(th) * b * rr).applyQuaternion(rot).add(PC); p.y += y; pts.push(p); across.push(up); }
-      strip(pts, across, .04, strawCols[(r + k) % 5]);
+  // ---------- 2 · the prism tank on woven bamboo ----------
+  // KT, 22 Dec: closer to reference 2. A big, deep, clear tank of blue-green water, bright facet edges and streaks of
+  // light on the acrylic, bubbles and caustics, cradled in thick, wide, glossy bamboo strips woven in sweeping bands.
+  // Bamboo strips are flat slabs with a little thickness; a band is several laid side by side, weaving over and under.
+  const slabBuf = () => ({ P: [], C: [], I: [] });
+  const tv = new T.Vector3(), nv = new T.Vector3();
+  function slab(buf, pts, across, w, th, col, weave = null) {
+    const n = pts.length, base = buf.P.length / 3;
+    for (let i = 0; i < n; i++) {
+      tv.subVectors(pts[Math.min(i + 1, n - 1)], pts[Math.max(i - 1, 0)]).normalize(); const a = across[i]; nv.crossVectors(tv, a).normalize();
+      const off = weave ? Math.sin(i * weave.f + weave.ph) * th * 1.7 : 0, shade = .86 + .14 * Math.sin(i * .37 + col.g * 11);
+      for (const [sa, sn] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { const p = pts[i], o = th * sn + off; buf.P.push(p.x + a.x * w * sa + nv.x * o, p.y + a.y * w * sa + nv.y * o, p.z + a.z * w * sa + nv.z * o); const k = sn > 0 ? shade : shade * .76; buf.C.push(col.r * k, col.g * k, col.b * k); }
+    }
+    for (let i = 0; i < n - 1; i++) { const a0 = base + i * 4, b0 = a0 + 4; for (let f = 0; f < 4; f++) { const f2 = (f + 1) % 4; buf.I.push(a0 + f, b0 + f, a0 + f2, a0 + f2, b0 + f, b0 + f2); } }
+  }
+  // a band: count strips side by side across the curve, each strip weaving the other way to its neighbour
+  function band(buf, N, at, count, w, gap, th, cols, weaveF = .55) {
+    const pts = Array.from({ length: N + 1 }, (_, i) => at(i / N));
+    for (let k = 0; k < count; k++) {
+      const shift = (k - (count - 1) / 2) * (w + gap), ps = [], ac = [];
+      for (const { p, across } of pts) { ps.push(p.clone().addScaledVector(across, shift)); ac.push(across); }
+      slab(buf, ps, ac, w, th, cols[(k + (rnd() * 3 | 0)) % cols.length], { f: weaveF, ph: k * Math.PI });
     }
   }
+  const finishBamboo = (buf, name, room) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(buf.P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(buf.C, 3)); g.setIndex(buf.I); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new T.Mesh(g, M.bambooGloss); m.name = name; m.userData.room = room; group.add(m); return m; };
+  M.bambooGloss = vEmit(new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .34, clearcoat: .8, clearcoatRoughness: .16, envMap: env, envMapIntensity: .42, emissive: '#ffffff', emissiveIntensity: .3, side: T.DoubleSide }), 'kingyo-bamboo-gloss');   // each strip glows faintly in its own colour
+  M.edgeBright = new T.MeshBasicMaterial({ color: new T.Color('#e6f6ff').multiplyScalar(1.5), toneMapped: false, transparent: true, opacity: .85 });
+  const streakTex = canvasTex(64, 8, (x, w) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, 8); }, false);
+  M.streak = new T.MeshBasicMaterial({ color: '#bfe9ff', map: streakTex, transparent: true, opacity: .28, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, side: T.DoubleSide });
+  // Clear water: blue-green, denser toward the glass edges (a longer path through it), lit from inside.
+  const bClear = new Batch(vEmit(new T.MeshStandardMaterial({ vertexColors: true, color: '#4fb8b0', roughness: .08, transparent: true, depthWrite: false, emissive: '#ffffff', emissiveIntensity: .38, envMap: env, envMapIntensity: .4 }), 'kingyo-clear'), 'kingyo-clear-water');
+  bClear.mat.onBeforeCompile = (sh => s2 => { sh(s2); s2.fragmentShader = s2.fragmentShader.replace('#include <opaque_fragment>', 'float kf = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));\ndiffuseColor.a = mix(.05, .46, pow(kf, 1.8));\n#include <opaque_fragment>'); })(bClear.mat.onBeforeCompile);
+  bClear.mat.customProgramCacheKey = () => 'kingyo-clear-1';
+  const WATER = '#1f9f9a', WATER_GLOW = new T.Color('#0f3f3c');
+  const clearWater = (geo, inner, m) => { bWater.add(geo.clone().scale(inner, inner, inner).applyMatrix4(m), WATER); bClear.add(geo.clone().scale(inner * .995, inner * .995, inner * .995).applyMatrix4(m), '#3fc8c0'); };
+  const bubblers = [];
+  const bamboo2 = slabBuf(), honey = ['#eab04c', '#dc9630', '#f4c96a', '#cf8a26', '#f7d683', '#c27a1f'].map(c => new T.Color(c));
+  const PC = new T.Vector3(0, 0, -40);
   let prism;
   {
-    const S = new T.Matrix4().set(1, .35, 0, 0, 0, 1, 0, 0, 0, .2, 1, 0, 0, 0, 0, 1), R = new T.Matrix4().makeRotationFromEuler(new T.Euler(0, .6, -.22, 'YXZ'));
+    // the tank: about 3x the old one, sheared into a rhombic prism and tipped, resting on its bamboo bed
+    const HX = 2.5, HY = 1.75, HZ = 2.15;
+    const S = new T.Matrix4().set(1, .3, 0, 0, 0, 1, 0, 0, 0, .16, 1, 0, 0, 0, 0, 1), R = new T.Matrix4().makeRotationFromEuler(new T.Euler(.08, .55, -.2, 'YXZ'));
     const local = R.clone().multiply(S);
-    const corners = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) corners.push(new T.Vector3(x * 1, y * .9, z * 1).applyMatrix4(local));
-    const lift = .62 - Math.min(...corners.map(c => c.y));
+    const corners = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) corners.push(new T.Vector3(x * HX, y * HY, z * HZ).applyMatrix4(local));
+    const lift = .55 - Math.min(...corners.map(c => c.y));
     const Mx = new T.Matrix4().makeTranslation(PC.x, lift, PC.z).multiply(local);
-    const glassG = new T.BoxGeometry(2, 1.8, 2).applyMatrix4(Mx), waterG = new T.BoxGeometry(1.94, 1.74, 1.94).applyMatrix4(Mx);
-    const gm = new T.Mesh(glassG, M.glass); gm.name = 'kingyo-prism'; group.add(gm);
-    bWater.add(waterG, '#cfe6ff');
+    const box = new T.BoxGeometry(HX * 2, HY * 2, HZ * 2);
+    const gm = new T.Mesh(box.clone().applyMatrix4(Mx), M.glass); gm.name = 'kingyo-prism'; group.add(gm);
+    clearWater(box.clone(), .97, Mx);
+
     const cs = corners.map(c => c.clone().add(new T.Vector3(PC.x, lift, PC.z)));
-    const E = []; for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const d = (i ^ j); if (d === 1 || d === 2 || d === 4) E.push(bar(cs[i], cs[j], .014)); }
-    K(M.edge, merge(E));
-    causticAt(new T.PlaneGeometry(1.94, 1.94).rotateX(-Math.PI / 2).translate(0, -.86, 0).applyMatrix4(Mx), '#bcd8ff');
-    causticAt(new T.PlaneGeometry(5.5, 5.5).rotateX(-Math.PI / 2).translate(PC.x, .006, PC.z), '#5a6f90');
-    const school = fish.add(new School({ id: 'prism', kind: 'box', matrix: Mx, ext: new T.Vector3(.9, .8, .9), top: .82, count: n(90, 40), pick: pickW([4, 5, 1, 0, 2]), size: [.1, .16], glow: '#3a4a66', rng: rnd }), 2);
-    prism = { id: 'prism', kind: 'tank', label: 'Feed the prism tank', x: PC.x, z: PC.z, reach: 2.6, school, proxy: gm }; gm.userData.item = prism; interact.push(prism); proxies.push(gm);
-    solid(-2.1, 2.1, PC.z - 2.1, PC.z + 2.1);
+    const E = []; for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const d = (i ^ j); if (d === 1 || d === 2 || d === 4) E.push(bar(cs[i], cs[j], .026)); }
+    K(M.edgeBright, merge(E));
+    // light streaking down three faces of the acrylic
+    for (const [axis, sgn, ang, off] of [['z', 1, .55, -.6], ['z', 1, .62, .9], ['x', 1, -.5, .2], ['y', 1, .3, 0], ['x', -1, .45, -.4]]) {
+      const g = new T.PlaneGeometry(.16 + rnd() * .12, 4.6); g.rotateZ(ang); g.translate(off, 0, 0);
+      if (axis === 'x') g.rotateY(Math.PI / 2).translate(sgn * (HX + .01), 0, 0); else if (axis === 'y') g.rotateX(Math.PI / 2).translate(0, sgn * (HY + .01), 0); else g.translate(0, 0, sgn * (HZ + .01));
+      K(M.streak, g.applyMatrix4(Mx));
+    }
+    causticAt(new T.PlaneGeometry(HX * 2 * .96, HZ * 2 * .96).rotateX(-Math.PI / 2).translate(0, -HY * .97, 0).applyMatrix4(Mx), '#7fe8ff');
+    causticAt(new T.CircleGeometry(5.2, 48).rotateX(-Math.PI / 2).translate(PC.x, .006, PC.z), '#2f7f86');
+    bPool.add(new T.CircleGeometry(4.6, 40).rotateX(-Math.PI / 2).translate(PC.x, .008, PC.z), new T.Color('#c07a20').multiplyScalar(.4));
+    const school = fish.add(new School({ id: 'prism', kind: 'box', matrix: Mx, ext: new T.Vector3(HX - .25, HY - .2, HZ - .25), top: HY - .18, count: n(170, 70), pick: pickW([4, 6, 1, 0, 2]), size: [.18, .3], speed: 1.6, glow: WATER_GLOW, rng: rnd }), 2);
+    prism = { id: 'prism', kind: 'tank', label: 'Feed the prism tank', x: PC.x, z: PC.z, reach: 5.4, school, proxy: gm }; gm.userData.item = prism; interact.push(prism); proxies.push(gm);
+    for (const [bx, bz] of [[-1.2, -.6], [.4, .9], [1.3, -1.1], [-.2, .2]]) bubblers.push({ s: school, x: bx, z: bz, every: .22, t: rnd() });
+    // the bed: seven woven bands sweeping round and under the tank, tilted every which way
+    for (let r = 0; r < 7; r++) {
+      const ra = 3.15 + r * .2, rb = ra * (.72 + rnd() * .14), cy = .42 + rnd() * .38, tilt = (r % 2 ? 1 : -1) * (.12 + rnd() * .16);   // a cradle: low at the front, rising behind and under
+      const rot = new T.Quaternion().setFromEuler(new T.Euler(tilt, rnd() * 3.1, (rnd() - .5) * .35)), nrm = new T.Vector3(0, 1, 0).applyQuaternion(rot), start = rnd() * 6.28, span = r < 3 ? 6.283 : 3.6 + rnd() * 1.8;
+      band(bamboo2, n(96, 56), t => { const th = start + span * t, p = new T.Vector3(Math.cos(th) * ra, 0, Math.sin(th) * rb).applyQuaternion(rot).add(PC); p.y = Math.max(.07, p.y + cy); return { p, across: nrm }; }, n(5, 3), .16, .025, .022, honey);
+    }
+    solid(-4.9, 4.9, PC.z - 4.2, PC.z + 4.2);
   }
+  finishBamboo(bamboo2, 'kingyo-bamboo-prism', 2);
 
   // ---------- 3 · the great lantern bowl in the red room ----------
   let great;
@@ -558,39 +595,49 @@ gl_Position = projectionMatrix * mvPosition;`);
   }
 
   // ---------- 4 · the bamboo spiral, with prism tanks hung in it ----------
-  const hanging = [];
+  // KT, 22 Dec: closer to reference 4. Chunky glossy strips in green, gold and teal wound densely round the room and
+  // over it, and twice-size diamond and hexagon tanks of clear blue-green water hung low, near eye level, some inside
+  // the spirals. Warm gold comes up from the floor; teal comes through the water.
+  const hanging = [], bamboo4 = slabBuf();
+  const grove = ['#8cc04a', '#b5d660', '#e8b23e', '#f2cd6a', '#36c2b0', '#62dccb', '#d9a03a', '#9fd06a'].map(c => new T.Color(c));
   {
     const H4 = ROOMS[4].h;
-    for (const [cx, cz, r0, turns, dir] of [[-5.2, -75, 2.3, 1.6, 1], [5.4, -79, 2.1, 1.4, -1], [-3.4, -88, 1.7, 1.5, 1]]) {
-      for (let k = 0; k < 9; k++) { const pts = [], across = [], N = n(140, 70); for (let i = 0; i <= N; i++) { const t = i / N, th = dir * t * turns * 6.283 + k * .02, r = r0 * (1 - t * .45) + k * .015, y = .05 + t * (H4 - .3) + k * .045; pts.push(new T.Vector3(cx + Math.cos(th) * r, y, cz + Math.sin(th) * r)); across.push(new T.Vector3(0, 1, 0)); } strip(pts, across, .03, strawCols[k % 5]); }
-      solid(cx - r0 * .9, cx + r0 * .9, cz - r0 * .9, cz + r0 * .9);
-    }
-    for (let a = 0; a < 5; a++) {   // arcs overhead, leaning different ways
-      const yaw = -.45 + a * .225, z0 = -73.5 - a * 3.25, span = 8.2;
-      const nrm = new T.Vector3(-Math.sin(yaw), 0, Math.cos(yaw));
-      for (let k = 0; k < 8; k++) { const pts = [], across = [], N = n(70, 40); for (let i = 0; i <= N; i++) { const t = i / N, th = Math.PI * t, rad = span + k * .04; pts.push(new T.Vector3(-Math.cos(th) * rad, Math.sin(th) * (H4 - .25 - k * .02) * .98, 0).applyAxisAngle(new T.Vector3(0, 1, 0), -yaw).add(new T.Vector3(0, 0, z0))); across.push(nrm); } strip(pts, across, .03, strawCols[(a + k) % 5]); }
-    }
-    const tankDefs = [['diamond', -3.4, 2.1, -74, '#ffb347'], ['hex', 2.8, 2.7, -77, '#3fd8c6'], ['diamond', 2.3, 1.75, -83, '#ff8a2a'], ['hex', -4.2, 2.9, -86, '#ffd06a'], ['hex', 4.4, 1.8, -88, '#3fd8c6']];
+    const tankDefs = [['diamond', -4.3, 2.45, -72.6], ['hex', 4.1, 1.85, -73.6], ['hex', -5.4, 1.75, -78.8], ['diamond', 3.4, 2.5, -79.6], ['diamond', -3.6, 2.4, -85.2], ['hex', 5.3, 1.8, -85.6], ['hex', -4.9, 1.9, -89.6]];
+    const inSpiral = new Set([0, 3, 4]);
     const wire = [];
-    tankDefs.forEach(([kind, x, y, z, c], i) => {
-      const color = new T.Color(c), tilt = (rnd() - .5) * .35;
+    tankDefs.slice(0, hi ? 7 : 6).forEach(([kind, x, y, z], i) => {
+      const tilt = (rnd() - .5) * .3;
       const Mx = new T.Matrix4().makeTranslation(x, y, z).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(tilt, rnd() * 3, tilt * .6)));
-      const geo = kind === 'diamond' ? new T.OctahedronGeometry(1, 0).scale(.62, .82, .62) : new T.CylinderGeometry(.62, .62, .9, 6);
-      K(M.glass, geo.clone().applyMatrix4(Mx)); bWater.add(geo.clone().scale(.95, .95, .95).applyMatrix4(Mx), color);
-      const ep = geo.clone(); const pos = ep.attributes.position, vs = []; for (let k = 0; k < pos.count; k++) vs.push(new T.Vector3().fromBufferAttribute(pos, k).applyMatrix4(Mx));
-      const eg = new T.EdgesGeometry(geo, 20), ea = eg.attributes.position, bars = []; for (let k = 0; k < ea.count; k += 2) bars.push(bar(new T.Vector3().fromBufferAttribute(ea, k).applyMatrix4(Mx), new T.Vector3().fromBufferAttribute(ea, k + 1).applyMatrix4(Mx), .012));
-      K(M.edge, merge(bars));
-      const topY = Math.max(...vs.map(v => v.y)); wire.push(bar(new T.Vector3(x, topY, z), new T.Vector3(x, H4, z), .004, 4));
-      causticAt(new T.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2).translate(x, .008, z), color.clone().multiplyScalar(.6));
-      bPool.add(new T.PlaneGeometry(3.2, 3.2).rotateX(-Math.PI / 2).translate(x, .006, z), color.clone().multiplyScalar(.35));
-      const ext = kind === 'diamond' ? new T.Vector3(.5, .66, .5) : new T.Vector3(.46, .38, .46);
-      const school = fish.add(new School({ id: 'hang' + i, kind: kind === 'diamond' ? 'diamond' : 'cyl', matrix: Mx, ext, top: kind === 'diamond' ? .5 : .36, count: n(22, 10), pick: pickW([6, 2, 2, 0, 1]), size: [.07, .11], glow: color.clone().multiplyScalar(.45), rng: rnd }), 4);
-      const item = { id: 'hang' + i, kind: 'tank', label: 'Feed the hanging tank', x, z, reach: 1.9, school }; item.proxy = hidden(geo.clone().applyMatrix4(Mx), item); interact.push(item); hanging.push(item);
-      if (y < 2.3) solid(x - .55, x + .55, z - .55, z + .55);
+      const geo = kind === 'diamond' ? new T.OctahedronGeometry(1, 0).scale(1.15, 1.5, 1.15) : new T.CylinderGeometry(1.1, 1.1, 1.6, 6);
+      K(M.glass, geo.clone().applyMatrix4(Mx)); clearWater(geo.clone(), .95, Mx);
+      const vs = []; { const pos = geo.attributes.position; for (let k = 0; k < pos.count; k++) vs.push(new T.Vector3().fromBufferAttribute(pos, k).applyMatrix4(Mx)); }
+      const eg = new T.EdgesGeometry(geo, 20), ea = eg.attributes.position, bars = []; for (let k = 0; k < ea.count; k += 2) bars.push(bar(new T.Vector3().fromBufferAttribute(ea, k).applyMatrix4(Mx), new T.Vector3().fromBufferAttribute(ea, k + 1).applyMatrix4(Mx), .02));
+      K(M.edgeBright, merge(bars));
+      { const g = new T.PlaneGeometry(.14, kind === 'diamond' ? 2.2 : 1.5).rotateZ(.5).translate(.2, 0, kind === 'diamond' ? .62 : 1.0); K(M.streak, g.applyMatrix4(Mx)); }
+      const topY = Math.max(...vs.map(v => v.y)); wire.push(bar(new T.Vector3(x, topY, z), new T.Vector3(x, H4, z), .005, 4));
+      causticAt(new T.CircleGeometry(2.1, 32).rotateX(-Math.PI / 2).translate(x, .008, z), new T.Color('#3fd8c6').multiplyScalar(.75));
+      bPool.add(new T.CircleGeometry(2.6, 32).rotateX(-Math.PI / 2).translate(x, .006, z), new T.Color('#ffb347').multiplyScalar(.5));   // warm gold up from the floor
+      const ext = kind === 'diamond' ? new T.Vector3(.92, 1.2, .92) : new T.Vector3(.84, .66, .84);
+      const school = fish.add(new School({ id: 'hang' + i, kind: kind === 'diamond' ? 'diamond' : 'cyl', matrix: Mx, ext, top: kind === 'diamond' ? 1.0 : .64, count: n(26, 9), pick: pickW([6, 3, 2, 0, 1]), size: [.1, .16], speed: 1.2, glow: WATER_GLOW, rng: rnd }), 4);
+      const item = { id: 'hang' + i, kind: 'tank', label: 'Feed the hanging tank', x, z, reach: 2.4, school }; item.proxy = hidden(geo.clone().applyMatrix4(Mx), item); interact.push(item); hanging.push(item);
+      bubblers.push({ s: school, x: 0, z: 0, every: .5, t: rnd() });
+      solid(x - 1.25, x + 1.25, z - 1.25, z + 1.25);
+      if (inSpiral.has(i)) {   // a spiral wound round this tank, floor to ceiling
+        const dir = i % 2 ? -1 : 1, r0 = 1.85, turns = 1.8;
+        band(bamboo4, n(170, 90), t => { const th = dir * t * turns * 6.283, r = r0 * (1 - t * .25); return { p: new T.Vector3(x + Math.cos(th) * r, .15 + t * (H4 - .5), z + Math.sin(th) * r), across: new T.Vector3(0, 1, 0) }; }, n(5, 3), .13, .02, .024, grove, .5);
+        solid(x - r0 - .15, x + r0 + .15, z - r0 - .15, z + r0 + .15);
+      }
     });
+    // arches overhead, leaning different ways, each a wide woven band; their feet stand against the walls
+    for (let a = 0; a < n(8, 5); a++) {
+      const yaw = -.5 + a * (1 / (n(8, 5) - 1)) + (rnd() - .5) * .1, z0 = -71.5 - a * (17 / (n(8, 5) - 1)), span = 8.3, nrm = new T.Vector3(-Math.sin(yaw), 0, Math.cos(yaw));
+      band(bamboo4, n(110, 64), t => { const th = Math.PI * t; return { p: new T.Vector3(-Math.cos(th) * span, Math.sin(th) * (H4 - .35) * (.93 + .05 * Math.sin(a)), 0).applyAxisAngle(new T.Vector3(0, 1, 0), -yaw).add(new T.Vector3(0, 0, z0)), across: nrm }; }, n(4, 3), .15, .02, .022, grove, .45);
+    }
+    // two long sweeps low along the walls, so the strips frame the view at eye height too
+    for (const sx of [-1, 1]) band(bamboo4, n(120, 60), t => ({ p: new T.Vector3(sx * (7.6 - .5 * Math.sin(t * 6.283)), .5 + 1.6 * Math.sin(t * Math.PI) * (.6 + .4 * Math.sin(t * 9)), -69 - t * 22), across: new T.Vector3(0, 1, 0) }), n(4, 3), .14, .02, .022, grove, .5);
     K(new T.MeshStandardMaterial({ color: '#c9c2b0', metalness: .8, roughness: .3 }), merge(wire));
   }
-  { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(bambooP, 3)); g.setAttribute('color', new T.Float32BufferAttribute(bambooC, 3)); g.setIndex(bambooI); g.computeVertexNormals(); const m = new T.Mesh(g, M.bamboo); m.name = 'kingyo-bamboo'; group.add(m); }
+  finishBamboo(bamboo4, 'kingyo-bamboo-spiral', 4);
 
   // ---------- 5 · the spider-lily room: low tanks seen from above, under paper lanterns ----------
   const lilyTanks = []; let lanternRig = null;
@@ -647,7 +694,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     lanterns.forEach(([x, y, z]) => cords.push(bar(new T.Vector3(x, y + .32, z), new T.Vector3(x, H5, z), .004, 4)));
     K(M.lacquer, merge(cords));
     lanternMesh.name = 'kingyo-lanterns'; capMesh.name = 'kingyo-lantern-caps'; tasselMesh.name = 'kingyo-tassels';
-    for (const o of [lanternMesh, capMesh, tasselMesh]) { o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.frustumCulled = false; group.add(o); }
+    for (const o of [lanternMesh, capMesh, tasselMesh, mossMesh, bladeMesh, stemMesh, headMesh]) { o.userData.room = 5; if (o.instanceMatrix.usage !== T.DynamicDrawUsage && o !== mossMesh && o !== bladeMesh && o !== stemMesh && o !== headMesh) o.instanceMatrix.setUsage(T.DynamicDrawUsage); if (!o.parent) { o.frustumCulled = false; group.add(o); } }
     lanternRig = { lanterns, lanternMesh, capMesh, tasselMesh };
     interact.push({ id: 'out', kind: 'exit', label: 'Take the lift down · Tokyo', x: 0, z: -111, reach: 1.4 });   // [ph]
     const glow = new T.Mesh(new T.PlaneGeometry(3.2, 3).translate(0, 1.5, -111.88), glowMat('#ffb070')); group.add(glow);
@@ -656,8 +703,8 @@ gl_Position = projectionMatrix * mvPosition;`);
 
   // ---------- photo marks ----------
   const SPOTS = [   // where to stand, and what the shot looks at
-    { x: -2.4, z: 3.2, look: [0, 1.7, -9] }, { x: 0, z: -4.2, look: [0, 2.2, -18] }, { x: 3.3, z: -34.4, look: [0, 1.8, -39.5] },
-    { x: 0, z: -51.6, look: [0, 1.7, -58.5] }, { x: -.4, z: -70.6, look: [2.3, 2.2, -83] }, { x: 0, z: -100.6, look: [-2.6, .55, -98.6] },
+    { x: -2.4, z: 3.2, look: [0, 1.7, -9] }, { x: 0, z: -4.2, look: [0, 2.2, -18] }, { x: 2.2, z: -32.6, look: [0, 2.1, -40] },
+    { x: 0, z: -51.6, look: [0, 1.7, -58.5] }, { x: -.2, z: -70.4, look: [-1.4, 2.1, -79] }, { x: 0, z: -100.6, look: [-2.6, .55, -98.6] },
   ];
   const spotMesh = new T.InstancedMesh(new T.PlaneGeometry(.9, .9).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: spotTex(), transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: '#c99242', toneMapped: false }), SPOTS.length);
   SPOTS.forEach((s, i) => { spotMesh.setMatrixAt(i, new T.Matrix4().makeTranslation(s.x, .008, s.z)); interact.push({ id: 'spot' + i, kind: 'spot', label: 'Frame the shot', x: s.x, z: s.z, reach: .62, spot: s }); });
@@ -665,7 +712,7 @@ gl_Position = projectionMatrix * mvPosition;`);
 
   // ---------- merge the kit and the caustics ----------
   for (const [mat, list] of kit) { const m = new T.Mesh(merge(list), mat); m.name = 'kingyo-kit'; group.add(m); }
-  for (const b of [bWater, bSurf, bCaus, bPool]) b.finish();
+  for (const b of [bWater, bClear, bSurf, bCaus, bPool]) b.finish();
   fish.finish();
 
   // ---------- behaviour ----------
@@ -681,9 +728,12 @@ gl_Position = projectionMatrix * mvPosition;`);
     const s = item.school; const local = hallPoint ? s.toLocal(hallPoint, tmp) : tmp.set(0, s.top, 0);
     return fish.feed(s, local, item.kind === 'tank' ? 9 : 6);
   }
+  // Room culling: a mesh that belongs to one room is drawn only from that room or the next (walls hide the rest).
+  const roomMeshes = group.children.filter(o => o.userData.room !== undefined);
   function update(dt, t, { player, speed, quiet }) {
     shared.uTime.value = t; shared.uSway.value = quiet ? 0 : 1; shared.uPlayer.value.copy(player);
     const room = roomAt(player.z);
+    for (const o of roomMeshes) o.visible = Math.abs(o.userData.room - room) <= 1;
     // fish: the glass you stand at draws them; a fast move past it scatters them
     for (const s of fish.schools) {
       if (Math.abs(s.room - room) > 1) continue;
@@ -695,6 +745,12 @@ gl_Position = projectionMatrix * mvPosition;`);
       if (speed > 4.2 && d < 3) { s.fright = 1.3; s.fleeFrom.copy(tmp2); }
     }
     fish.update(dt, t, live(room), quiet);
+    // bubbles rise in the clear tanks
+    for (const b of bubblers) {
+      if (Math.abs(b.s.room - room) > 1 || (b.t -= dt) > 0) continue;
+      b.t = b.every * (.6 + rnd() * .8); b.top ??= b.s.toHall(0, b.s.top, 0).y;
+      fish.bubble(b.s.toHall(b.x + (rnd() - .5) * .2, -b.s.ext.y * .85, b.z + (rnd() - .5) * .2, tmp), b.top, 1.6 + rnd() * 1.4);
+    }
     // bowls ease toward their new light
     const fc = new T.Color();
     for (const b of bowls) {
