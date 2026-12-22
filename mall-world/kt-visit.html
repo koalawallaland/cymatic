@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>KT’s game window</title>
-<body style="background:#100e20;color:#fff"><p id="load">Opening Mall World…</p>
-<script type="module">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<body style="background:#100e20;color:#fff"><p id="load">Opening Mall World…</p><a href="../home.html">The desk</a>
+<script>
+(async()=>{
 // Only load local game entries. Keep the game's scripts, import map and access gate intact.
 // Each observer frame gets disposable game state, including position and auto-saves.
 const q=new URLSearchParams(location.search);
@@ -28,4 +30,5 @@ try {
  Object.defineProperties(window,{localStorage:{value:local},sessionStorage:{value:scratch()}});
  document.open();document.write(html);document.close();
 }catch(e){document.getElementById('load').textContent='Could not open this scene. '+e.message;window.visitFailed=true}
+})();
 </script></body></html>

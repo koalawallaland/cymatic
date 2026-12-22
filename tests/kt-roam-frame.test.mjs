@@ -2,14 +2,14 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const loader=readFileSync(new URL('../mall-world/kt-visit.html',import.meta.url),'utf8').split('<script type="module">')[1].split('</script>')[0];
+const loader=readFileSync(new URL('../mall-world/kt-visit.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0];
 async function run(page,blocked=false){
  const globals={URL,URLSearchParams,location:new URL('https://example.org/mall-world/kt-visit.html?page='+page+'&era=limbo'),window:{},
  localStorage:{getItem(k){if(blocked)throw Error();assert.equal(k,'mw-unlock');return null}},
  history:{replaceState(a,b,url){globals.path=url}},
  document:{open(){},write(s){globals.result=s},close(){},getElementById(){return {}}},
  fetch:async path=>({ok:true,text:async()=>path})};
- await runInNewContext('(async()=>{'+loader+'})()',globals);return globals
+ await runInNewContext(loader,globals);return globals
 }
 test('frames only load allowlisted games with scratch saves, including denied storage',async()=>{
  for(const page of ['index.html','dive.html','district.html','angel-machine.html','reaper-chase.html','backrooms.html','unreal/mushroom-trail/index.html','hillsdale.html']){
