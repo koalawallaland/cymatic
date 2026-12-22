@@ -117,9 +117,23 @@ async def main():
                 for sel in ('#go', '#atlas-tune'):
                     ok, box = await visible(pg, sel, 844); assert ok, (sel, box)
                 print('PASS phone 390x844: Go and the slider are on screen', flush=True)
-            # Go still travels (the dream place is in the same world). The longer a session runs, the more the plate can drift
-            # (Insanity), so press Go at a moment it is lit.
-            await pg.wait_for_function("(() => { const g = document.getElementById('go'); if (g.disabled) return false; g.click(); return true; })()", timeout=30000)
+            # Keyboard: Enter on another station's button tunes that station, it never travels to the place still in tune.
+            await tune(pg, CITIES[0][0], wait=2200)
+            sel = "[...document.querySelectorAll('#atlas-grid button')].find(b => b.querySelector('span').firstChild.textContent === %r)" % DREAM
+            await pg.evaluate(sel + ".focus()"); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
+            assert await pg.evaluate("document.getElementById('atlas').open"), 'Enter on another station travelled to the old place'
+            print(f'PASS {tag} Enter on another station tunes it instead of travelling', flush=True)
+            await pg.wait_for_timeout(2200)
+            if not phone:
+                # Enter again on the same station, now in tune, goes (Tab to a station, Enter to tune, Enter to go).
+                await pg.wait_for_function(sel + ".dataset.near === 'true'", timeout=30000)
+                await pg.evaluate(sel + ".focus()"); await pg.keyboard.press('Enter')
+                await pg.wait_for_function("!document.getElementById('atlas').open", timeout=8000)
+                print(f'PASS {tag} Enter on the station in tune travels', flush=True)
+            else:
+                # Go still travels (the dream place is in the same world). The longer a session runs, the more the plate can drift
+                # (Insanity), so press Go at a moment it is lit.
+                await pg.wait_for_function("(() => { const g = document.getElementById('go'); if (g.disabled) return false; g.click(); return true; })()", timeout=30000)
             await pg.wait_for_function("!document.getElementById('atlas').open")
             assert not errors, errors
             await ctx.close()

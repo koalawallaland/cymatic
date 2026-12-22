@@ -366,7 +366,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
   plate.onpointerup = plate.onpointercancel = () => drag = null;
   dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
   dlg.addEventListener('keydown', e => {
-    if (e.code === 'Enter' && q > .9 && !e.target.closest?.('a,button')) { e.preventDefault(); depart(); }   // a focused link or button does its own thing
+    if (e.code === 'Enter' && q > .9 && !e.target.closest?.('a,#atlas-close,#go') && !(e.target.closest?.('.grid button') && e.target.dataset.near !== 'true')) { e.preventDefault(); depart(); }   // links, Close and Go do their own thing; a station's button goes only once that station is the one in tune
     else if (e.code === 'KeyM') { e.preventDefault(); close(); }
     // The slider too: the game's movement keys cancel the slider's own arrow handling, so the map tunes it here.
     else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.target.closest?.('a')) { e.preventDefault(); setHz(hz + (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
