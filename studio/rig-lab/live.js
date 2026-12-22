@@ -340,7 +340,7 @@ function showDraws(d){getOracle().then(o=>o.setKTDraw(d));const el=$('talkDraws'
 $('typeForm').onsubmit=e=>{e.preventDefault();const t=$('typeText').value.trim();if(t&&talk?.say(t)){const r=reactionTo(t);faceOn(r.name,r.secs,r.strength);$('typeText').value='';captionEl.dataset.live='';showCaption('You: '+t+'  ')}};
 function talkUI(s,m){
   watchButtons(s==='live'||s==='connecting');
-  const on=s==='live'||s==='connecting';$('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;
+  const on=s==='live'||s==='connecting';$('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;$('myTurn').hidden=s!=='live';
   const msg={connecting:'Connecting to KT…',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
   if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
   $('stageStart').hidden=on||capturing;
@@ -348,7 +348,7 @@ function talkUI(s,m){
   if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('ON STAGE');
 }
 async function checkHaru(){
-  const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk3');haruURL=await haruEndpoint();
+  const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk4');haruURL=await haruEndpoint();
   const up=await haruOnline(haruURL);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
   $('talkStart').dataset.up=up?'1':'';talkReady();
   const offMsg='KT\'s voice is offline right now. You can still pull tarot, cast the I Ching or do today\'s lessons.';
@@ -359,10 +359,11 @@ $('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart')
 $('talkConsent').onchange=talkReady;
 $('talkStart').onclick=async()=>{
   if(watching||!$('talkConsent').checked)return;
-  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk3'),import('./voice-drive.js?v=voice3')]);
-    voice??=createVoiceDrive();heardBuf='';talk??=createHaruTalk({voice,onState:(s,m)=>{heardBuf='';talkUI(s,m)},onText:t=>{showCaption(t);hearKT(t)},onDraws:d=>{showDraws(d);faceOn('wow',2.5)}});await talk.start(haruURL,{library:$('libraryMode').checked})}
+  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk4'),import('./voice-drive.js?v=voice4')]);
+    voice??=createVoiceDrive();heardBuf='';talk??=createHaruTalk({voice,onHold:held=>{$("myTurn").textContent=held?"Resume KT":"My turn";if(held)heardBuf=""},onState:(s,m)=>{heardBuf='';talkUI(s,m)},onText:t=>{showCaption(t);hearKT(t)},onDraws:d=>{showDraws(d);faceOn('wow',2.5)}});await talk.start(haruURL,{library:$('libraryMode').checked})}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
+$('myTurn').onclick=()=>talk?.interrupt();
 $('talkStop').onclick=()=>{talk?.stop();talkUI('ended',{})};
 checkHaru();setInterval(()=>{if(!talk?.active&&!watching)checkHaru()},60000);
 
@@ -411,7 +412,7 @@ async function watchKT(id){
     $('watchStop').hidden=$('playStop').hidden=true;playMood={face:'soft',until:0};captionEl.hidden=true;captionEl.textContent='';captionEl.dataset.live='';displayState('ON STAGE');setStatus('watchStatus',msg,bad);talkReady()};
   run.end=end;
   try{
-    if(up){const {createVoiceDrive}=await import('./voice-drive.js?v=voice3');voice??=createVoiceDrive();v=voice;await v.context.resume();url=haruURL}
+    if(up){const {createVoiceDrive}=await import('./voice-drive.js?v=voice4');voice??=createVoiceDrive();v=voice;await v.context.resume();url=haruURL}
     await new Promise((ok,no)=>{const timer=setTimeout(()=>no(Error('the game took too long to load')),30000);frame.onload=()=>{if(frame.contentWindow.haruStage){clearTimeout(timer);frame.onload=null;ok()}};frame.src='../../mall-world/haru-plays.html?stage'});
     if(watching!==run)return;
     run.stage=frame.contentWindow.haruStage;

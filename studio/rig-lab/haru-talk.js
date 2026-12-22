@@ -24,10 +24,17 @@ export async function haruOnline(url) {
   } catch { return false; }
 }
 
-export function createHaruTalk({ voice, onState, onText, onDraws }) {
+export function createHaruTalk({ voice, onState, onText, onDraws, onHold }) {
   let ws = null, mic = null, node = null, src = null, quiet = 0;
   const state = (s, extra) => onState?.(s, extra);
+  let held=false,quietSeconds=0;
+  function hold(value){
+    held=value; quietSeconds=0;
+    if(held)voice.stop();
+    onHold?.(held)
+  }
   function cleanup() {
+    hold(false);
     clearInterval(quiet); quiet = 0;
     try { node?.disconnect(); src?.disconnect(); } catch {}
     mic?.getTracks().forEach(t => t.stop()); mic = node = src = null;
@@ -61,28 +68,37 @@ export function createHaruTalk({ voice, onState, onText, onDraws }) {
         sent = due;
       }, 20);
     }
+    const socket=ws;
     ws.onmessage = e => {
+      if(ws!==socket)return;
       if (typeof e.data !== 'string') {
         const i = new Int16Array(e.data), f = new Float32Array(i.length);
         for (let k = 0; k < i.length; k++) f[k] = i[k] / 32768;
+        if(held&&!play){
+          let power=0;for(const sample of f)power+=sample*sample;
+          quietSeconds=power<.0001*f.length?quietSeconds+f.length/48000:0;
+          if(quietSeconds>=.85)hold(false);
+          return
+        }
         voice.pushPCM(f, 48000); return;
       }
       const m = JSON.parse(e.data);
       if (m.type === 'ready') { live = true; state('live', m); }
-      else if (m.type === 'text') onText?.(m.text);
+      else if (m.type === 'text' && !held) onText?.(m.text);
       else if (m.type === 'draws') onDraws?.(m);
       else if (m.type === 'busy') state('busy');
       else if (m.type === 'error') state('error', m);
       else if (m.type === 'end') state('ended', m);
     };
-    ws.onclose = () => { ws = null; cleanup(); state('closed'); };
+    ws.onclose = () => { if(ws!==socket)return;ws = null; cleanup(); state('closed'); };
     ws.onerror = () => state('error', { message: "Couldn't reach KT right now." });
   }
   function say(text) {
     const t = String(text || '').trim().slice(0, 280);
     if (!t || ws?.readyState !== 1) return false;
+    hold(false);voice.stop();
     ws.send(JSON.stringify({ type: 'say', text: t })); return true;
   }
   function stop() { try { ws?.close(); } catch {} ws = null; cleanup(); }
-  return { start, stop, say, get active() { return !!ws; } };
+  return { start, stop, say, interrupt:()=>hold(!held), get active() { return !!ws; } };
 }
