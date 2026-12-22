@@ -111,9 +111,9 @@ async def run(b, tag, size):
     await pg.screenshot(path=f'{SHOTS}/{tag}-9-photo-mark.jpg', type='jpeg', quality=84)
     # KT's door: the back corner of the lily room goes down to Lantern Tide, and its exit climbs back up here
     await pg.wait_for_function("!document.getElementById('kingyo-frame').classList.contains('on')", timeout=30000)   # let the framing finish (game time runs slow in swiftshader)
-    await stand(pg, 4.6, -107.6, 7.86, .9, -109.4); await pg.wait_for_timeout(1500)
+    await stand(pg, 4.6, -107.6, 7.62, .9, -109.4); await pg.wait_for_timeout(1500)
     await pg.screenshot(path=f'{SHOTS}/{tag}-11-tide-door.jpg', type='jpeg', quality=84)
-    await stand(pg, 7.0, -109.4, 7.86, 1.0, -109.4)
+    await stand(pg, 6.8, -109.4, 7.62, 1.0, -109.4)
     await pg.wait_for_function("/Lantern Tide/.test(document.getElementById('use').textContent) && !document.getElementById('use').hidden", timeout=8000)
     await pg.evaluate("document.getElementById('use').click()")
     await pg.wait_for_function('__t.aquarium.inside', timeout=15000); await pg.wait_for_timeout(1500)

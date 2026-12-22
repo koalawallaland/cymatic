@@ -613,9 +613,11 @@ gl_Position = projectionMatrix * mvPosition;`);
     }
     // KT, 22 Dec: a quiet door in the back corner, behind the lantern-lit plinths, leads down to Lantern Tide.
     // Low red lacquer, a gold ring pull, moss at its foot and the temple's green light leaking under it.
-    { const dx = 7.86, dz = -109.4;
-      K(M.lacquer, boxAt(dx, .95, dz, .12, 1.9, 1.34)); K(M.lacquerRed, boxAt(dx - .07, .85, dz, .04, 1.6, 1.0)); K(M.gold, boxAt(dx - .08, 1.66, dz, .02, .02, 1.04));
-      K(M.gold, new T.TorusGeometry(.055, .009, 6, 20).rotateY(Math.PI / 2).translate(dx - .1, .95, dz - .3));
+    { const dx = 7.62, dz = -109.4;   // stands .2 m proud of the wall (x 7.8), so nothing z-fights and the skirting stays behind it
+      K(M.lacquer, boxAt(dx + .1, .95, dz, .32, 1.9, 1.34));   // the frame's back sits inside the wall
+      K(M.gold, boxAt(dx - .065, 1.9, dz, .015, .03, 1.38)); for (const s of [-1, 1]) K(M.gold, boxAt(dx - .065, .95, dz + s * .685, .015, 1.9, .03));   // a thin gold edge so the door reads against the velvet
+      K(M.doorRed ??= new T.MeshPhysicalMaterial({ color: '#a3141c', emissive: '#3a0508', emissiveIntensity: .7, roughness: .35, clearcoat: 1, clearcoatRoughness: .15, envMap: M.lacquerRed.envMap, envMapIntensity: .6 }), boxAt(dx - .1, .85, dz, .06, 1.6, 1.0)); K(M.gold, boxAt(dx - .14, 1.66, dz, .02, .02, 1.04));   // the panel has its own brighter red, so the door reads against the velvet
+      K(M.gold, new T.TorusGeometry(.055, .009, 6, 20).rotateY(Math.PI / 2).translate(dx - .16, .95, dz - .3));
       bPool.add(new T.PlaneGeometry(1.4, 1.1).rotateX(-Math.PI / 2).translate(dx - .55, .007, dz), new T.Color('#2f8a6a'));
       for (let k = 0; k < n(10, 5); k++) moss.push([dx - .12 - rnd() * .25, .01, dz + (rnd() - .5) * 1.1, rnd() * 6, 0, .03 + rnd() * .05]);
       const item = { id: 'tide', kind: 'tide', label: 'Go down to Lantern Tide', x: dx - .7, z: dz, reach: 1.25 };   // [ph]
