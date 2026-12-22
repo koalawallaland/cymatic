@@ -27,7 +27,7 @@ export function mountAquarium({scene,world,player,morning,pause,enter,getActive,
  const place=(x,z,yaw,pitch=0)=>{player.stand?.();player.pos.set(x,EYE,z);player.yaw=yaw;player.pitch=pitch;player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.lift=0;player.vy=0;};
  const allowed=()=>!inside&&getActive()&&!blocked()&&!morning.alertOpen&&!player.airborne&&!player.frozen;
  function arrive(){if(!allowed())return false;previous={x:player.pos.x,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,destination:$('destination')?.value};inside=true;onArrival();aquarium.group.visible=true;document.body.classList.add('mw-aquarium');place(CENTER+ARRIVAL.p[0],ARRIVAL.p[2],0);morning.say('The moonwell lies silent. Wander the four currents, or awaken their seals.',4);return true;}
- function leave(){if(!inside||!previous)return false;const p=previous;previous=null;inside=false;aquarium.group.visible=false;document.body.classList.remove('mw-aquarium');place(p.x,p.z,p.yaw,p.pitch);morning.say('You return to the Tokyo night gallery.',3);return true;}
+ function leave(){if(!inside||!previous)return false;const p=previous;previous=null;inside=false;aquarium.group.visible=false;document.body.classList.remove('mw-aquarium');place(p.x,p.z,p.yaw,p.pitch);morning.say(p.destination==='goldfish'?'You climb back up to Kingyo Hall.':'You return to the Tokyo night gallery.',3);return true;}
  function status(s){$('at-status').textContent=s;}
  function updateControls(){if(!selected)return;const t=aquarium.tanks.get(selected.id),n=Math.ceil(t.feedCooldown);$('at-feed').disabled=n>0;$('at-feed').textContent=n>0?'Feed · '+n+'s':'Feed fish';$('at-light').textContent='Light · '+PALETTES[t.palette].name;$('at-attune').disabled=aquarium.ritual.has(selected.id);$('at-attune').textContent=aquarium.ritual.has(selected.id)?'Seal awakened':'Awaken seal';$('at-progress').textContent=aquarium.ritual.complete?'MOONWELL AWAKENED':aquarium.ritual.count+' / 4 seals awakened';}
  function show(e){if(dlg.open)return;selected=e;pause();$('intro').hidden=true;dlg.querySelector('h2').textContent=e.name;$('at-sub').textContent=e.subtitle;$('at-desc').textContent=e.desc;status('Read the inscription, change the water’s light, then awaken its seal. Or simply enjoy the fish.');updateControls();dlg.showModal();}
@@ -38,9 +38,9 @@ export function mountAquarium({scene,world,player,morning,pause,enter,getActive,
  $('at-attune').onclick=()=>{const result=aquarium.attune(selected.id);status(result.message);updateControls();};
  $('at-light').onclick=()=>{const t=aquarium.tanks.get(selected.id),p=PALETTES[(t.palette+1)%PALETTES.length];aquarium.setPalette(selected.id,p.id);status(p.name);updateControls();};
  morning.hooks.push(({dist})=>{
-  if(inside){if(dist(CENTER+RETURN[0],RETURN[1])<1.45)return {label:'Return to Tokyo gallery',run:leave};
+  if(inside){if(dist(CENTER+RETURN[0],RETURN[1])<1.45)return {label:previous?.destination==='goldfish'?'Climb back up to Kingyo Hall':'Return to Tokyo gallery',run:leave};
    const close=EXHIBITS.map(e=>({e,d:dist(CENTER+e.x,e.z)})).filter(x=>x.d<x.e.r+1.6).sort((a,b)=>a.d-b.d)[0];if(close)return {label:'Observe '+close.e.name,run:()=>show(close.e)};return null;}
   if(allowed()&&dist(...PORTAL)<1.65)return {label:'Enter Ginza · Lantern Tide',run:arrive};return null;
  });
- return {get inside(){return inside;},get returnDestination(){return previous?.destination;},get group(){return aquarium.group;},get ritual(){return aquarium.ritual;},leave,update(dt,t,quiet){if(!inside)return;aquarium.update(dt,t,quiet);if(dlg.open)updateControls();scene.fog.color.set('#213b38');scene.fog.near=24;scene.fog.far=65;}};
+ return {enter:arrive,get inside(){return inside;},get returnDestination(){return previous?.destination;},get group(){return aquarium.group;},get ritual(){return aquarium.ritual;},leave,update(dt,t,quiet){if(!inside)return;aquarium.update(dt,t,quiet);if(dlg.open)updateControls();scene.fog.color.set('#213b38');scene.fog.near=24;scene.fog.far=65;}};
 }
