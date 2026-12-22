@@ -17,7 +17,10 @@ async def main():
             await pg.click('#enter'); await pg.wait_for_function('__t.player.locked')
             await at(pg, 864.3, -2.6, 'Tend the garden'); await use(pg)
             await pg.wait_for_selector('#balcony-box[open] .scene[data-view]', timeout=60000); await pg.wait_for_timeout(1500)
-            if SHOTS: await pg.screenshot(path=f'{SHOTS}/in-{"desk" if desktop else "phone"}.jpg', type='jpeg', quality=82)
+            # after the event the condo is in Limbo, and so is the garden it opens (the seed saves the opening)
+            lim = await pg.evaluate("({phase: __t.morning?.phase ?? null, limbo: document.querySelector('#balcony-box .bal').classList.contains('limbo'), view: document.querySelector('#balcony-box .scene').dataset.view})")
+            assert lim['limbo'], lim; print('ok   garden opens in Limbo', lim, flush=True)
+            if SHOTS: await pg.screenshot(path=f'{SHOTS}/in-{"desk" if desktop else "phone"}-limbo.jpg', type='jpeg', quality=82)
             # in 3D the pod button rides over its pot, so the forced click lands on the canvas and the tap goes through the scene
             await pg.click('[data-pod="0"]', force=True); await pg.check('[data-all]')
             await pg.click('[data-seed=micro]')

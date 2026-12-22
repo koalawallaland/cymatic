@@ -84,7 +84,7 @@ export const SAVES = {
   'mw-world': 'shared state (this file)', 'mallworld-progress': 'Reaper chase result', 'mw-chapter-demo-v1': 'Chapter I route', 'mw-opening': 'the condo opening',
   'mw-depths': 'the lower floor and payphone', 'mw-lantern-lane-v1': 'Lantern Lane relay', 'mw-eyes-above-survey-v1': 'Eyes Above survey', 'mw-reaper-met': 'meeting the Reaper',
   'mw-hillsdale': 'the Receiving Level', 'mw-districts': 'real places', 'mw-backrooms': 'the Backrooms', 'mw-edelweiss': 'the Council Room', 'mw-edelweiss-views': 'Council Room views',
-  'mw-refuge': 'the refuge', 'mw-refuge-discovered-v1': 'refuge discovery', 'mw-quiet': 'quiet mode', 'mw-aquarium': 'the aquarium', 'mw-balcony': 'the balcony garden',
+  'mw-refuge': 'the refuge', 'mw-refuge-discovered-v1': 'refuge discovery', 'mw-quiet': 'quiet mode', 'mw-aquarium': 'the aquarium', 'mw-balcony': 'the balcony garden', 'mw-balcony-limbo0': 'the balcony garden, first Limbo day',
   'mw-bentov': 'Bentov lab', 'mw-bloom': 'bloom', 'mw-book': 'the Book', 'mw-chapter': 'chapter cards', 'mw-concourse-v1': 'the concourse', 'mw-crystals': 'crystals',
   'mw-day': 'day cycle', 'mw-desk-note': 'desk note', 'mw-dex': 'collection dex', 'mw-drone-workbench-v1': 'drone workbench', 'mw-extra': 'extras', 'mw-feed-tag': 'the Feed',
   'mw-field': 'field sight', 'mw-flight': 'flight', 'mw-found-teeth': 'found teeth', 'mw-haru-backup': "Haru's backup", 'mw-mode': '3D / 8-bit mode', 'mw-morning-sidequests-v1': 'morning side quests', 'mw-note-v1': 'the note on the floor', 'mw-shrooms-v1': 'the garden mushrooms',
