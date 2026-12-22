@@ -14,6 +14,7 @@ def swap(text, old, new):
     return text.replace(old, new)
 
 out = swap(src, '<script src="lock.js"></script>', '<meta name="robots" content="noindex"><script src="preview.js?v=wilshire1"></script>')
+out = swap(out, '<script src="dive-door.js?v=1"></script>', '')   # the teaser doesn't go in by the dive
 out = swap(out, '<title>After Closing · Mall World</title>', '<title>After Closing · preview</title>')
 out = swap(out, 'content="Enter After Closing, a browser-based Mall World dream environment in CRYNET."', 'content="Fly your scout over Wilshire in the 3D world of After Closing."')
 intro = re.search(r'<div id="intro">.*?</div></div>', out, re.S)

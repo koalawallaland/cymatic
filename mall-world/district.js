@@ -5,8 +5,8 @@ import * as D from './district-data.js?v=2';
 import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
-import { mountHud } from './mw-hud.js?v=8';
-import { SEEN } from './mw-state.js?v=6';
+import { mountHud } from './mw-hud.js?v=9';
+import { SEEN } from './mw-state.js?v=7';
 let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);
