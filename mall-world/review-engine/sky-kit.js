@@ -46,18 +46,35 @@ export function canvasTex(w, h, draw, srgb = true) {
 export const noise = (x, w, h, n, a, c = '255,255,255') => { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${c},${Math.random() * a})`; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); } };
 export const glowTex = () => canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }, false);
 
-// Crumpled foil, as a tangent-space normal map: overlapping facets, each tipped a different way, with sharp creases.
-export function crinkleTex(rnd, size = 512) {
-  return canvasTex(size, size, (x, w) => {
-    x.fillStyle = 'rgb(128,128,255)'; x.fillRect(0, 0, w, w);
-    for (let i = 0; i < 700; i++) {
-      const cx = rnd() * w, cy = rnd() * w, r = 14 + rnd() * 60, a0 = rnd() * 6.283, k = 3 + (rnd() * 3 | 0);
-      const nx = 128 + (rnd() - .5) * 150, ny = 128 + (rnd() - .5) * 150;
-      x.fillStyle = `rgba(${nx | 0},${ny | 0},${(230 + rnd() * 25) | 0},.55)`;
-      x.beginPath(); for (let j = 0; j < k; j++) { const a = a0 + j / k * 6.283 + (rnd() - .5) * .8, rr = r * (.6 + rnd() * .7); if (j) x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); else x.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill();
+// Crumpled foil: small flat facets, each tipped its own way, with sharp creases between them, as a tangent-space normal
+// map and a roughness map (green channel). A seamless Voronoi tiling, so the facets have hard edges like real foil.
+export function crinkleMaps(rnd, size = 512, grid = 64) {
+  const cell = size / grid, n = grid * grid, sx = new Float32Array(n), sy = new Float32Array(n), N = new Float32Array(n * 3), Rg = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    sx[i] = ((i % grid) + .1 + rnd() * .8) * cell; sy[i] = (Math.floor(i / grid) + .1 + rnd() * .8) * cell;
+    const a = rnd() * 6.283, t = Math.pow(rnd(), .6) * .7; N[i * 3] = Math.sin(t) * Math.cos(a); N[i * 3 + 1] = Math.sin(t) * Math.sin(a); N[i * 3 + 2] = Math.cos(t);
+    Rg[i] = .1 + Math.pow(rnd(), 1.5) * .4;
+  }
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c; };
+  const cn = mk(), cr = mk(), xn = cn.getContext('2d'), xr = cr.getContext('2d'), dn = xn.createImageData(size, size), dr = xr.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const gx = Math.floor(x / cell), gy = Math.floor(y / cell); let d1 = 1e9, d2 = 1e9, best = 0, bx = 0, by = 0;
+    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+      const cx = (gx + ox + grid) % grid, cy = (gy + oy + grid) % grid, k = cy * grid + cx;
+      const px = sx[k] + (gx + ox - cx) * cell, py = sy[k] + (gy + oy - cy) * cell, dx = x - px, dy = y - py, d = dx * dx + dy * dy;
+      if (d < d1) { d2 = d1; d1 = d; best = k; bx = dx; by = dy; } else if (d < d2) d2 = d;
     }
-    x.lineWidth = 1.6; for (let i = 0; i < 160; i++) { const v = rnd() > .5; x.strokeStyle = v ? 'rgba(200,128,255,.5)' : 'rgba(60,128,255,.5)'; x.beginPath(); let px = rnd() * w, py = rnd() * w; x.moveTo(px, py); for (let s = 0; s < 4; s++) { px += (rnd() - .5) * 60; py += (rnd() - .5) * 60; x.lineTo(px, py); } x.stroke(); }
-  }, false);
+    // a crease where two facets meet: the surface folds sharply away from the facet's centre
+    const gap = Math.sqrt(d2) - Math.sqrt(d1), crease = Math.max(0, 1 - gap / 1.8), len = Math.hypot(bx, by) || 1;
+    let nx = N[best * 3], ny = N[best * 3 + 1], nz = N[best * 3 + 2];
+    nx += bx / len * crease * .8; ny += by / len * crease * .8; nz -= crease * .3;
+    const nl = Math.hypot(nx, ny, nz), o = (y * size + x) * 4;
+    dn.data[o] = 128 + nx / nl * 127; dn.data[o + 1] = 128 + ny / nl * 127; dn.data[o + 2] = 128 + nz / nl * 127; dn.data[o + 3] = 255;
+    const r = Math.min(1, Rg[best] + crease * .35) * 255; dr.data[o] = r; dr.data[o + 1] = r; dr.data[o + 2] = r; dr.data[o + 3] = 255;
+  }
+  xn.putImageData(dn, 0, 0); xr.putImageData(dr, 0, 0);
+  const tex = c => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; };
+  return { normal: tex(cn), rough: tex(cr) };
 }
 
 // Fragment-shader colour output that agrees with the built-in materials (tone mapping and colour space).

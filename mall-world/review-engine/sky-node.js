@@ -5,10 +5,10 @@
 // Built once, on the first visit. Coordinates are local to the floor (metres; you arrive in the lift at z 3.4 and the
 // rooms run toward -z; the floor is y 0 and the street is y -200).
 import * as T from 'three';
-import { makeKit, boxAt, bar, canvasTex, noise, glowTex, seeded, smooth } from './sky-kit.js?v=1';
-import { buildCity } from './sky-city.js?v=2';
-import { buildControlRoom } from './sky-console.js?v=2';
-import { buildPanelWall, buildOrb, buildAuras } from './sky-art.js?v=1';
+import { makeKit, boxAt, bar, canvasTex, noise, glowTex, seeded, smooth } from './sky-kit.js?v=2';
+import { buildCity } from './sky-city.js?v=3';
+import { buildControlRoom } from './sky-console.js?v=3';
+import { buildPanelWall, buildOrb, buildAuras } from './sky-art.js?v=2';
 
 export const ROOMS = [   // [ph] room names
   { name: 'LIFT', z0: 4.6, z1: 2.0, w: 2.2, h: 2.6 },
@@ -80,10 +80,11 @@ export function buildSkyNode({ renderer, q = 1 }) {
   const env = makeEnv('#05040a', [['#ff2414', 1.8, -11.9, 3, 0, .1, 6, 20], ['#ff3a20', 1.6, 11.9, 3, 0, .1, 6, 20], ['#2f5cff', 2.6, 0, 4.4, -4, 18, .1, 3], ['#ff3a24', 1.6, 0, 4.4, 5, 14, .1, 3], ['#e8ecff', 1.6, 0, 2.5, -11.9, 10, .4, .1], ['#3a8cff', 1.2, 0, 2, 11.9, 12, 4, .1], ['#9a6cff', 1.2, 0, -4.4, 0, 16, .1, 16]]);
   const envWarm = makeEnv('#3a1a16', [['#ff2a1a', 2.4, -11.9, 3, 0, .1, 8, 24], ['#ff3a20', 2.2, 11.9, 3, 0, .1, 8, 24], ['#ff3424', 2, 0, 3, -11.9, 24, 8, .1], ['#ff4a2a', 1.8, 0, 3, 11.9, 24, 8, .1],
     ['#ffe6d0', 3.2, 0, 4.45, 0, 12, .1, 8], ['#ff9a4a', 2.4, -6, 4.45, -6, 6, .1, 4], ['#b07cff', 2.2, 6, 4.45, 5, 6, .1, 4], ['#e8eef8', 2.6, 0, 1.6, -11.85, 14, 1.4, .1], ['#5a1a14', 1, 0, -4.45, 0, 24, .1, 24]]);
-  // the foil's own: a silver-grey room, so the crinkle reads as metal, with red walls, a white soft light, and copper
-  // and violet bands to catch where it folds
-  const envFoil = makeEnv('#4a4852', [['#ff2a1a', 2.2, -11.9, 2, 0, .1, 5, 24], ['#ff3a20', 2.2, 11.9, 2, 0, .1, 5, 24], ['#f4f0ff', 1.8, 0, 4.45, 0, 12, .1, 8], ['#ffffff', 1.2, 0, -4.45, 0, 8, .1, 8],
-    ['#ff9440', 2.4, 0, 1, 11.9, 14, 1.2, .1], ['#9a6aff', 2.4, 0, -1, -11.9, 14, 1.2, .1], ['#c8ccd8', 1.6, 0, 3, 11.9, 20, 1.5, .1]]);
+  // the foil's own: a dark room with red walls and many small, very bright spots, so each facet either catches a glint
+  // or goes dark, plus a copper and a violet band low down
+  const glints = []; for (let i = 0; i < 40; i++) { const a = i * 2.4, e = (i % 5) / 5; glints.push(['#ffffff', 6 + (i % 3) * 2, Math.cos(a) * 11.5, -3 + e * 7.4, Math.sin(a) * 11.5, .7, .5, .7]); }
+  const envFoil = makeEnv('#3a3944', [['#ff2a1a', 1.6, -11.9, 1, 0, .1, 4, 24], ['#ff3a20', 1.6, 11.9, 1, 0, .1, 4, 24], ['#fff2e6', 3, 0, 4.45, 0, 4, .1, 3],
+    ['#ff8a30', 2.6, 0, -1.5, 11.9, 16, .8, .1], ['#9a5aff', 2.6, 0, -1.5, -11.9, 16, .8, .1], ...glints]);
 
   const loader = new T.TextureLoader(), scans = {};
   const scan = (name, kind, srgb, rx, ry) => { const key = name + kind; scans[key] ??= loader.load(new URL(`../assets/polyhaven/tex/${name}/${kind}.jpg`, import.meta.url).href, t => { t.needsUpdate = true; }); const t = scans[key].clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); if (srgb) t.colorSpace = T.SRGBColorSpace; scans[key].userData.clones = (scans[key].userData.clones || []).concat(t); return t; };

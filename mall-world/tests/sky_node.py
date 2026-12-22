@@ -22,6 +22,13 @@ VIEWS = [('2-lobby', 5, -9, -8, 2.0, 0), ('3-lobby-city', 7, -3, 40, -25, -20), 
          ('5-control-room', 2.5, -45.2, 0, 2.0, -58), ('6-console', 1.6, -55.6, -.6, 1.0, -57.6), ('7-foil', 0, -47.5, 0, 4.6, -62), ('7b-control-side', -6.5, -46.5, 0, 3.2, -60),
          ('8-alcove', 7.2, -68.5, 12, 2.4, -68.5), ('9-orb', 0, -81.2, 0, 4.4, -89.4), ('10-red-corridor', 0, -101.5, 0, 2.2, -134),
          ('11-window', 0, -146.5, 0, -40, -260)]
+COVER = """(()=>{const r=__t.skynode.displayRect();if(!r)return {r:null};
+      const inView=r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;const over=[];const big=innerWidth*innerHeight*.3;
+      for(const e of document.body.querySelectorAll('*')){if(e.closest('#view'))continue;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)continue;
+        const b=e.getBoundingClientRect();if(!b.width||!b.height||b.width*b.height>big)continue;
+        const solid=cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent'||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+        if(!solid)continue;if(b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top)over.push((e.id||e.tagName)+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:'')+':'+(e.textContent||'').trim().slice(0,24));}
+      return {r,inView,over,objective:!!document.getElementById('objective')&&getComputedStyle(document.getElementById('objective')).display!=='none'};})()"""
 fails = []
 def C(name, ok, info=''):
     print(('ok   ' if ok else 'FAIL ') + name + (f'  [{info}]' if info != '' else ''), flush=True); ok or fails.append(name)
@@ -78,14 +85,10 @@ async def run(b, tag, size):
     floors = await pg.evaluate("__t.skynode.hall.lift.floor")
     C(f'{tag} travel lands inside the lift, riding up', 'LIFT' in zone and await pg.evaluate('__t.skynode.riding'), f'{zone} / floor {floors}')
     # the floor count is the arrival's main beat: the display must be on screen and nothing of the HUD over it
-    cover = await pg.evaluate("""(()=>{const r=__t.skynode.displayRect();if(!r)return {r:null};
-      const inView=r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;const over=[];const big=innerWidth*innerHeight*.3;
-      for(const e of document.body.querySelectorAll('*')){if(e.closest('#view'))continue;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)continue;
-        const b=e.getBoundingClientRect();if(!b.width||!b.height||b.width*b.height>big)continue;
-        const solid=cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent'||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
-        if(!solid)continue;if(b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top)over.push((e.id||e.tagName)+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''));}
-      return {r,inView,over,objective:!!document.getElementById('objective')&&getComputedStyle(document.getElementById('objective')).display!=='none'};})()""")
+    cover = await pg.evaluate(COVER)
     C(f'{tag} the floor display is on screen and nothing covers it', cover['r'] is not None and cover['inView'] and not cover['over'] and not cover['objective'], cover)
+    agree = await pg.evaluate("(()=>{const z=document.getElementById('zone').textContent,m=/(\\d\\d)F · LIFT/.exec(z);return {z,lift:__t.skynode.hall.lift.floor,ok:!!m&&+m[1]===__t.skynode.hall.lift.floor}})()")
+    C(f'{tag} the zone label shows the floor the display shows', agree['ok'], agree)
     pos0 = await pg.evaluate("__t.player.pos.z")
     await pg.evaluate("__t.player.keys.add('KeyW')"); await pg.wait_for_timeout(1500); await pg.evaluate("__t.player.keys.clear()")
     C(f'{tag} the shut doors hold you in the car', await pg.evaluate("__t.player.pos.z") > 1.9 + 0 * pos0, await pg.evaluate("__t.player.pos.z"))
@@ -95,6 +98,12 @@ async def run(b, tag, size):
     zone = await pg.evaluate("document.getElementById('zone').textContent")
     C(f'{tag} the lift reaches 45 and opens', await pg.evaluate("__t.skynode.hall.lift.floor") == 45 and 'SKY NODE · 45F' in zone, zone)
     await pg.screenshot(path=f'{SHOTS}/{tag}-1-lift-open.jpg', type='jpeg', quality=84)
+    # the view the arrival leaves you with: facing the doors, tilted up at the display
+    await pg.evaluate("(()=>{const p=__t.player;p.yaw=0;p.pitch=.22})()"); await pg.wait_for_timeout(600)
+    cover2 = await pg.evaluate(COVER)
+    C(f'{tag} with the doors open, the banner still keeps off the display', cover2['r'] is not None and cover2['inView'] and not cover2['over'] and not cover2['objective'], cover2)
+    await stand(pg, 0, -1.5, 0, 1.6, -8); await pg.wait_for_timeout(800)
+    C(f'{tag} the banner comes back once you step out', await pg.evaluate("!document.body.classList.contains('sky-riding')"))
     worst = {'calls': 0, 'triangles': 0}
     for name, x, z, lx, ly, lz in VIEWS:
         await stand(pg, x, z, lx, ly, lz); await pg.wait_for_timeout(2600)

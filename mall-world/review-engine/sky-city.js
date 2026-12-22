@@ -5,7 +5,7 @@
 // the code is our own.
 // Local coordinates are the gallery's: the floor of 45F is y 0, the street is y -200.
 import * as T from 'three';
-import { seeded, OUT, GLSL_NOISE } from './sky-kit.js?v=1';
+import { seeded, OUT, GLSL_NOISE } from './sky-kit.js?v=2';
 
 export const GROUND_Y = -200;
 export const FOG = { color: new T.Color('#0a0a17'), near: 220, far: 2600 };

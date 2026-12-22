@@ -7,7 +7,7 @@
 // Send a signal from the TX key: the keys ripple out, the foil windows light one by one, the rings pulse and a tone rises.
 // A while later something answers: the projection shifts, a faint tone comes back and the lights ripple home.
 import * as T from 'three';
-import { merge, boxAt, canvasTex, crinkleTex, glowTex, smooth, OUT, GLSL_NOISE } from './sky-kit.js?v=1';
+import { merge, boxAt, canvasTex, crinkleMaps, glowTex, smooth, OUT, GLSL_NOISE } from './sky-kit.js?v=2';
 
 export const CONSOLE = { cx: 0, cz: -50, R: 6.8, seg: 9, step: 16 * Math.PI / 180, width: 1.95 };
 export const RING_COLORS = ['#2f6bff', '#2bff7a', '#ffe23a', '#ff2a3c', '#ff8a1e'];
@@ -328,8 +328,10 @@ export function buildControlRoom({ group, K, M, env, envFoil = env, q, rnd, shar
   segs.forEach((sg, si) => { if (sg === centre) return; const p = new T.Vector3(0, 0, .75).applyMatrix4(sg.m4); interact.push({ id: 'desk' + si, kind: 'desk', label: 'Flip the switches', x: p.x, z: p.z, reach: .85, seg: si }); });   // [ph]
 
   // ---------- the foil wedge ----------
-  const crinkle = crinkleTex(rnd); crinkle.wrapS = crinkle.wrapT = T.RepeatWrapping;
-  M.foil = new T.MeshPhysicalMaterial({ vertexColors: true, color: '#ffffff', metalness: 1, roughness: .2, normalMap: crinkle, normalScale: new T.Vector2(.45, .45), iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [260, 760], clearcoat: .6, clearcoatRoughness: .15, envMap: envFoil, envMapIntensity: .95, emissive: '#1a1e30', emissiveIntensity: .2, side: T.DoubleSide });
+  // silver, every small facet catching the room its own way; the purple, copper and green come only from the
+  // iridescent film where the light hits, never painted on
+  const cm = crinkleMaps(rnd), crinkle = cm.normal;
+  M.foil = new T.MeshPhysicalMaterial({ color: '#dde0e7', metalness: 1, roughness: 1, roughnessMap: cm.rough, normalMap: crinkle, normalScale: new T.Vector2(1.1, 1.1), iridescence: .85, iridescenceIOR: 1.6, iridescenceThicknessRange: [240, 720], envMap: envFoil, envMapIntensity: 1.45, side: T.DoubleSide });
   const FZ = 5.5, yTop = H - .02, yBot = 3.25, top = [[-7.4, -62.6 + FZ], [7.4, -62.6 + FZ], [7.4, -71.8 + FZ], [-7.4, -71.8 + FZ]], bot = [[-.9, -66.9 + FZ], [.9, -66.9 + FZ], [.9, -67.5 + FZ], [-.9, -67.5 + FZ]];
   const tl = [], foilFaces = [];
   // big draped folds running down the wedge, a second set across them, and only then the small crumple
@@ -337,7 +339,7 @@ export function buildControlRoom({ group, K, M, env, envFoil = env, q, rnd, shar
   const tints = [new T.Color('#eef0f6'), new T.Color('#e8c4a8'), new T.Color('#c8b8f0'), new T.Color('#e2e8f2')];
   for (let f = 0; f < 4; f++) {
     const a = new T.Vector3(top[f][0], yTop, top[f][1]), b = new T.Vector3(top[(f + 1) % 4][0], yTop, top[(f + 1) % 4][1]), c = new T.Vector3(bot[(f + 1) % 4][0], yBot, bot[(f + 1) % 4][1]), d = new T.Vector3(bot[f][0], yBot, bot[f][1]);
-    const nu = hi ? 56 : 28, nv = hi ? 26 : 14, P = [], C = [], UV = [], I = [];
+    const nu = hi ? 56 : 32, nv = hi ? 30 : 22, P = [], C = [], UV = [], I = [];
     const n = new T.Vector3().crossVectors(new T.Vector3().subVectors(b, a), new T.Vector3().subVectors(d, a)).normalize();
     const mid = a.clone().add(b).add(c).add(d).multiplyScalar(.25); if (n.dot(new T.Vector3(mid.x, 0, mid.z + 67.2 - FZ)) < 0) n.negate();   // outward
     const p = new T.Vector3(), e = new T.Vector3();
@@ -345,10 +347,10 @@ export function buildControlRoom({ group, K, M, env, envFoil = env, q, rnd, shar
       const u = i / nu, v = j / nv;
       p.copy(a).lerp(b, u).multiplyScalar(1 - v).add(e.copy(d).lerp(c, u).multiplyScalar(v));
       // the windows sit in a calm band across the front and the sides (v .28 to .56), so the foil folds around them
-      const band = f === 2 ? 1 : .03 + .97 * smooth(.09, .17, Math.abs(v - .41));
+      const band = f === 2 ? 1 : .02 + .98 * smooth(.13, .21, Math.abs(v - .41));
       const edge = Math.min(u, 1 - u, v, 1 - v) * 8, k = Math.min(1, edge) * band * (1 + .4 * Math.sin(u * 22) * Math.sin(v * 14));
       p.addScaledVector(n, bump(p.x, p.y, p.z) * 2.6 * k + .16 * Math.sin(v * Math.PI) * k);
-      P.push(p.x, p.y, p.z); UV.push(u * a.distanceTo(b) / 4.2, v * a.distanceTo(d) / 4.2);
+      P.push(p.x, p.y, p.z); UV.push(u * a.distanceTo(b) / 3.2, v * a.distanceTo(d) / 3.2);
       const w = .5 + .5 * Math.sin(p.x * .6 + p.y * .9 + f) * Math.sin(p.z * .4 - p.y * .5), tc = tints[Math.floor((w * 3.99 + f) % 4)].clone().lerp(tints[(f + 1) % 4], .3 * Math.sin(p.x + p.y));
       C.push(tc.r, tc.g, tc.b);
     }
@@ -364,10 +366,13 @@ export function buildControlRoom({ group, K, M, env, envFoil = env, q, rnd, shar
   for (const [v, n0] of [[.34, 15], [.48, 13]]) for (let i = 0; i < n0; i++) { const u = .5 + (i - (n0 - 1) / 2) * (.84 / n0) * (1 - v * .5) / .83; wins.push({ m4: onFace(0, u, v), s: u }); }
   for (const f of [1, 3]) for (let i = 0; i < 5; i++) { const u = .2 + i * .15; wins.push({ m4: onFace(f, u, .36), s: f === 1 ? 1.05 + i * .02 : -.05 - i * .02 }); }
   const frameGeo = merge([boxAt(0, .13, 0, .34, .04, .08), boxAt(0, -.13, 0, .34, .04, .08), boxAt(-.15, 0, 0, .04, .22, .08), boxAt(.15, 0, 0, .04, .22, .08), boxAt(0, 0, -.035, .3, .24, .01)]);
-  const winFrame = new T.InstancedMesh(frameGeo, M.consoleDark, wins.length), winPane = new T.InstancedMesh(new T.PlaneGeometry(.26, .22).translate(0, 0, -.028), new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), wins.length);
+  const winFrame = new T.InstancedMesh(frameGeo, M.blackFrame, wins.length), winPane = new T.InstancedMesh(new T.PlaneGeometry(.26, .22).translate(0, 0, -.028), new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), wins.length);
   winFrame.name = 'sky-foil-window-frames'; winPane.name = 'sky-foil-windows';
-  wins.forEach((w, i) => { winFrame.setMatrixAt(i, w.m4); winPane.setMatrixAt(i, w.m4); w.glow = 1.3 + rnd() * .6; w.c = new T.Color(); winPane.setColorAt(i, w.c.setRGB(1, .52, .2).multiplyScalar(w.glow)); });
-  group.add(winFrame, winPane); mirror(winPane);
+  // each window also gets a soft warm halo just in front of its frame, so it reads lit even where the bloom is off
+  const winHalo = new T.InstancedMesh(new T.PlaneGeometry(.62, .54).translate(0, 0, .05), new T.MeshBasicMaterial({ map: glowTex(), transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }), wins.length);
+  winHalo.name = 'sky-foil-window-halos';
+  wins.forEach((w, i) => { winFrame.setMatrixAt(i, w.m4); winPane.setMatrixAt(i, w.m4); winHalo.setMatrixAt(i, w.m4); w.glow = 1.7 + rnd() * .6; w.c = new T.Color(); w.c.setRGB(1, .3, .06).multiplyScalar(w.glow); winPane.setColorAt(i, w.c); winHalo.setColorAt(i, w.c); });
+  group.add(winFrame, winPane, winHalo); mirror(winPane);
 
   // ---------- orbit rings on wires ----------
   const ringDefs = [];
@@ -406,7 +411,7 @@ export function buildControlRoom({ group, K, M, env, envFoil = env, q, rnd, shar
   const galSpill = spill(new T.PlaneGeometry(6, 15).rotateX(-Math.PI / 2).translate(-room.w / 2 + 1.6, .012, -52), new T.Color('#2a6a9a'), .55);
 
   // ---------- the gold satellite ring on its light box ----------
-  M.goldFoil = new T.MeshPhysicalMaterial({ color: '#e0ae4a', metalness: 1, roughness: .32, normalMap: crinkle, normalScale: new T.Vector2(1.2, 1.2), clearcoat: .4, envMap: env, envMapIntensity: 1.4 });
+  M.goldFoil = new T.MeshPhysicalMaterial({ color: '#e0ae4a', metalness: 1, roughness: 1, roughnessMap: cm.rough, normalMap: crinkle, normalScale: new T.Vector2(1.2, 1.2), clearcoat: .4, envMap: env, envMapIntensity: 1.4 });
   const satAt = [9.2, -47.4];
   K(M.lightbox, new T.CylinderGeometry(1.35, 1.38, .07, 48).translate(satAt[0], .035, satAt[1]));
   const satPts = [[.62, 0], [.95, 0], [.98, .03], [.98, .32], [.92, .36], [.66, .36], [.62, .32]].map(([r, y]) => new T.Vector2(r, y));
@@ -501,12 +506,12 @@ export function buildControlRoom({ group, K, M, env, envFoil = env, q, rnd, shar
     // foil windows: warm and dim, then lit one by one, then a blue answer running back
     wins.forEach((w, i) => {
       let v = w.glow * (quiet ? 1 : .85 + .15 * Math.sin(t * .7 + i));
-      col.setRGB(1, .52, .2);
+      col.setRGB(1, .3, .06);
       if (st.send || st.wait) { const at = .3 + w.s * 2.1; const age = (st.send ? st.sendT : 3.4 + st.waitT) - at; if (age > 0) { v = Math.max(v, 2.4 * Math.exp(-age * .35)); col.setRGB(1, .9, .72); } }
       if (st.reply) { const at = (1 - w.s) * 1.8, age = st.replyT - at; if (age > 0 && age < 2.2) { v = Math.max(v, 2.2 * Math.sin(age / 2.2 * Math.PI)); col.setRGB(.45, .7, 1.2); } }
-      winPane.setColorAt(i, col.multiplyScalar(v));
+      winPane.setColorAt(i, col.multiplyScalar(v)); winHalo.setColorAt(i, col);
     });
-    winPane.instanceColor.needsUpdate = true;
+    winPane.instanceColor.needsUpdate = winHalo.instanceColor.needsUpdate = true;
     // satellite ring turns to its new angle
     sat.rotation.y += (st.satSpin - sat.rotation.y) * Math.min(1, dt * 1.2);
   }

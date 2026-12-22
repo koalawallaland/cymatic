@@ -5,8 +5,8 @@
 // Nothing is built until the first visit.
 import * as T from 'three';
 import { EYE } from '@mall/world';
-import { buildSkyNode, ROOMS, roomAt, ARRIVAL, BOUNDS, FLOORS } from './sky-node.js?v=2';
-import { FOG } from './sky-city.js?v=2';
+import { buildSkyNode, ROOMS, roomAt, ARRIVAL, BOUNDS, FLOORS } from './sky-node.js?v=3';
+import { FOG } from './sky-city.js?v=3';
 
 const SX = 12000, SZ = 0;                      // far past every other place: the city's far plane (3.4 km) must not reach any of them
 export const SKY_ENTRY = [SX + ARRIVAL[0], SZ + ARRIVAL[1]];
@@ -23,9 +23,9 @@ const PLAQUE = 'The desk: a ground station of the kind that sent the first comma
 const PENTA = [0, 2, 4, 7, 9];
 
 export function mountSkyNode({ scene, world, player, camera, renderer, morning, hemi, light, pause, enter, travel, getActive, mobile }) {
-  if (window.MallWorldPreview) return { inside: false, label: '', contains: () => false, update() {} };
+  if (window.MallWorldPreview) return { inside: false, label: '', contains: () => false, update() {}, look() {} };
   const $ = id => document.getElementById(id);
-  let hall = null, inside = false, framing = null, cardOpen = false, rodeThisVisit = false;
+  let hall = null, inside = false, framing = null, cardOpen = false, rodeThisVisit = false, looking = false;
   const local = new T.Vector3(), quiet = () => $('dream-quiet')?.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const contains = p => p.x - SX > BOUNDS.minX && p.x - SX < BOUNDS.maxX && p.z - SZ > BOUNDS.minZ && p.z - SZ < BOUNDS.maxZ;
   let saved = null;
@@ -208,6 +208,15 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
       const out = { calls: info.render.calls, triangles: info.render.triangles, geometries: info.memory.geometries, textures: info.memory.textures, lights: hall.lights.length, towers: hall.city.count, keys: hall.control.keys.length, panels: hall.panels.list.length, room: ROOMS[roomAt(player.pos.z - SZ, player.pos.x - SX)].name, buildMs: hall.buildMs };
       info.autoReset = auto; info.reset(); return out;
     },
+    // The night outside, set after every other module has had its turn with the fog and the sky light (main.js calls
+    // this last; update() runs early, so the zone label and the lift display agree on the same frame).
+    look() {
+      if (!looking || !inside) return;
+      scene.background = navy; scene.fog.color.copy(FOG.color); scene.fog.near = FOG.near; scene.fog.far = FOG.far;
+      if (camera.far !== 3400) { camera.far = 3400; camera.updateProjectionMatrix(); }
+      if (hemi) { hemi.intensity = .24; hemi.color.set('#767894'); hemi.groundColor.set('#24090e'); }
+      if (light) { light.intensity = .35; light.color.set('#dfe4ff'); }
+    },
     update(dt, t, active) {
       const was = inside; inside = contains(player.pos);
       if (inside && !hall && !building) { building = true; veil.classList.add('on'); setTimeout(build, 60); }   // let the card paint first
@@ -226,6 +235,7 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
       if (!saved) saved = { bg: scene.background, fog: scene.fog.color.clone(), far: camera.far, hemiC: hemi?.color.clone(), hemiG: hemi?.groundColor.clone(), light: light?.intensity ?? 12, lightC: light?.color.clone() };
       if (!ready) return;
       const qt = quiet();
+      looking = false;
       local.set(player.pos.x - SX, EYE, player.pos.z - SZ);
       // the ride up: inside the lift with the doors shut, the first time each visit
       if (!rodeThisVisit) {
@@ -238,12 +248,9 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
       const r = roomAt(local.z, local.x); if (r !== lastRoom) { lastRoom = r; labelNow = `SKY NODE · 45F · ${ROOMS[r].name}`; }
       if (r === 0 && hall.lift.state !== 'open') labelNow = `SKY NODE · ${String(hall.lift.floor).padStart(2, '0')}F · LIFT`;
       else if (r === 0) labelNow = `SKY NODE · 45F · ${ROOMS[0].name}`;
-      document.body.classList.toggle('sky-riding', hall.lift.state === 'up' || hall.lift.state === 'opening');
-      // the night outside: deep blue fog over the city, the sky light down and cool, the light carried with you low
-      scene.background = navy; scene.fog.color.copy(FOG.color); scene.fog.near = FOG.near; scene.fog.far = FOG.far;
-      if (camera.far !== 3400) { camera.far = 3400; camera.updateProjectionMatrix(); }
-      if (hemi) { hemi.intensity = .24; hemi.color.set('#767894'); hemi.groundColor.set('#24090e'); }
-      if (light) { light.intensity = .35; light.color.set('#dfe4ff'); }
+      // the objective banner stays away from the ride and the open doors until you step out of the car
+      document.body.classList.toggle('sky-riding', hall.lift.state === 'up' || hall.lift.state === 'opening' || r === 0);
+      looking = true;   // the night outside is set in look(), after every other module
       if (framing) {
         framing.t += dt; const k = Math.min(1, framing.t / .9), e = k * k * (3 - 2 * k);
         player.yaw = framing.from[0] + (framing.to[0] - framing.from[0]) * e; player.pitch = framing.from[1] + (framing.to[1] - framing.from[1]) * e;

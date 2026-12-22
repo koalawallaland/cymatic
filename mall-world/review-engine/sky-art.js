@@ -6,7 +6,7 @@
 //  · the aura frames in the red corridor: soft gradients that breathe, with a bright fringe at the edge.
 // Inspired by YOSHIROTTEN's BEYOND EARTH at TOKYO NODE; none of his works is reproduced.
 import * as T from 'three';
-import { canvasTex, glowTex, smooth, OUT, GLSL_NOISE } from './sky-kit.js?v=1';
+import { canvasTex, glowTex, smooth, OUT, GLSL_NOISE } from './sky-kit.js?v=2';
 
 // ---------- the panel wall ----------
 const panelVS = `
