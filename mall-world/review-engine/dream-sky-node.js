@@ -5,10 +5,10 @@
 // Nothing is built until the first visit.
 import * as T from 'three';
 import { EYE } from '@mall/world';
-import { buildSkyNode, ROOMS, roomAt, ARRIVAL, BOUNDS, FLOORS } from './sky-node.js?v=1';
-import { FOG } from './sky-city.js?v=1';
+import { buildSkyNode, ROOMS, roomAt, ARRIVAL, BOUNDS, FLOORS } from './sky-node.js?v=2';
+import { FOG } from './sky-city.js?v=2';
 
-const SX = 6000, SZ = 0;                       // far past every other place, the city included
+const SX = 12000, SZ = 0;                      // far past every other place: the city's far plane (3.4 km) must not reach any of them
 export const SKY_ENTRY = [SX + ARRIVAL[0], SZ + ARRIVAL[1]];
 export const SKY_LABEL = 'Sky Node · 45F';   // [ph]
 // [ph] the floor card's words, for Astra
@@ -94,7 +94,8 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
   #sky-frame::before,#sky-frame::after{content:'';position:absolute;left:0;right:0;height:7vh;background:#000}#sky-frame::before{top:0}#sky-frame::after{bottom:0}
   #sky-frame i{position:absolute;width:42px;height:42px;border:2px solid #a9c0ff}#sky-frame i:nth-child(1){left:6vw;top:calc(7vh + 14px);border-right:0;border-bottom:0}#sky-frame i:nth-child(2){right:6vw;top:calc(7vh + 14px);border-left:0;border-bottom:0}
   #sky-frame i:nth-child(3){left:6vw;bottom:calc(7vh + 14px);border-right:0;border-top:0}#sky-frame i:nth-child(4){right:6vw;bottom:calc(7vh + 14px);border-left:0;border-top:0}
-  #sky-frame b{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s}#sky-frame b.flash{opacity:.5;transition:none}`;
+  #sky-frame b{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s}#sky-frame b.flash{opacity:.5;transition:none}
+  body.sky-riding #objective{display:none!important}`;
   document.head.append(css); document.body.append(dlg);
   const veil = document.createElement('div'); veil.id = 'sky-veil'; veil.setAttribute('aria-hidden', 'true'); veil.innerHTML = '<div>45F<small>SKY NODE</small></div>'; document.body.append(veil);   // [ph]
   const frameEl = document.createElement('div'); frameEl.id = 'sky-frame'; frameEl.setAttribute('aria-hidden', 'true'); frameEl.innerHTML = '<i></i><i></i><i></i><i></i><b></b>'; document.body.append(frameEl);
@@ -104,6 +105,7 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
 
   // ---- what each thing does ----
   const stats = { panels: 0, keys: 0, auras: 0 };
+  const inCar = () => Math.abs(player.pos.x - SX) < 1.1 && player.pos.z - SZ > 2.15;
   function act(item, hit) {
     if (!hall) return;
     const C = hall.control;
@@ -119,7 +121,7 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
       case 'aura': { hall.auras.tap(item.aura); stats.auras++; tone(330, 0, 2.4, .014, 'sine'); tone(495, .08, 2.2, .01, 'sine'); break; }
       case 'spot': frame(item.spot); break;
       case 'card': openCard(); break;
-      case 'ride': if (hall.lift.state === 'open') hall.closeAndGo(() => travel('tokyo')); break;
+      case 'ride': if (hall.lift.state === 'open') hall.closeAndGo(() => { if (inCar()) travel('tokyo'); else hall.reopen(); }); break;   // stepped out while the doors shut: they open again
     }
   }
   function frame(spot) {
@@ -186,11 +188,18 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
     return tv.set(SX + it.x, it.y ?? .5, SZ + it.z);
   }
 
-  let lastRoom = -1, labelNow = SKY_LABEL.toUpperCase();
+  let lastRoom = -1, labelNow = 'SKY NODE · 01F · LIFT';   // [ph]
   return {
     get inside() { return inside; }, get built() { return !!hall; }, get ready() { return ready; }, get hall() { return hall; }, get label() { return labelNow; },
     get riding() { return !!hall && inside && hall.lift.state !== 'open'; }, get stats() { return stats; },
     contains, tapAt, act: id => { const it = hall?.interact.find(i => i.id === id); if (it) act(it); return !!it; }, card: { open: openCard, close: closeCard, get shown() { return cardOpen; } },
+    // The lift's floor display on screen, for the tests: its rectangle, and whether all of it is in front of the camera.
+    displayRect() {
+      if (!hall) return null; const d = hall.display; d.updateMatrixWorld(); const pts = [[-.26, -.16], [.26, -.16], [-.26, .16], [.26, .16]].map(([x, y]) => new T.Vector3(x, y, 0).applyMatrix4(d.matrixWorld).project(camera));
+      if (pts.some(p => p.z > 1 || p.z < -1)) return null;
+      const xs = pts.map(p => (p.x + 1) / 2 * innerWidth), ys = pts.map(p => (1 - p.y) / 2 * innerHeight);
+      return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+    },
     where(id) { const p = worldOf(id); if (!p) return null; p.project(camera); if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) return null; return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight }; },
     // Renderer counts for one plain frame (no post), against the budget.
     renderStats() {
@@ -206,6 +215,7 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
       hall.group.visible = inside && ready;
       if (!inside) {
         if (was) {
+          document.body.classList.remove('sky-riding');
           stopBed(); frameEl.classList.remove('on'); framing = null; rodeThisVisit = false;
           if (saved) { scene.background = saved.bg; scene.fog.color.copy(saved.fog); camera.far = saved.far; camera.updateProjectionMatrix(); if (hemi) { hemi.color.copy(saved.hemiC); hemi.groundColor.copy(saved.hemiG); } if (light) { light.intensity = saved.light; light.color.copy(saved.lightC); } saved = null; }
           if (hall.lift.state !== 'open') hall.lift.state = 'closed';
@@ -220,13 +230,15 @@ export function mountSkyNode({ scene, world, player, camera, renderer, morning, 
       // the ride up: inside the lift with the doors shut, the first time each visit
       if (!rodeThisVisit) {
         rodeThisVisit = true;
-        if (Math.abs(local.x) < 1.15 && local.z > 2.1) { hall.ride(); dispatchEvent(new CustomEvent('mallworld:sky-ride')); } else hall.openNow();
+        if (Math.abs(local.x) < 1.15 && local.z > 2.1) { hall.ride(); player.yaw = 0; player.pitch = .22; dispatchEvent(new CustomEvent('mallworld:sky-ride')); } else hall.openNow();   // face the doors and the floor display
       }
       if (hall.doorWorld) { hall.doorWorld.minX = hall.doorCollider.minX + SX; hall.doorWorld.maxX = hall.doorCollider.maxX + SX; }
+      hall.update(dt, t, { player: local, speed: active ? Math.hypot(player.vel.x, player.vel.z) : 0, quiet: qt, cam: camera });
+      // the label after the update, so it shows the floor the display shows
       const r = roomAt(local.z, local.x); if (r !== lastRoom) { lastRoom = r; labelNow = `SKY NODE · 45F · ${ROOMS[r].name}`; }
       if (r === 0 && hall.lift.state !== 'open') labelNow = `SKY NODE · ${String(hall.lift.floor).padStart(2, '0')}F · LIFT`;
       else if (r === 0) labelNow = `SKY NODE · 45F · ${ROOMS[0].name}`;
-      hall.update(dt, t, { player: local, speed: active ? Math.hypot(player.vel.x, player.vel.z) : 0, quiet: qt, cam: camera });
+      document.body.classList.toggle('sky-riding', hall.lift.state === 'up' || hall.lift.state === 'opening');
       // the night outside: deep blue fog over the city, the sky light down and cool, the light carried with you low
       scene.background = navy; scene.fog.color.copy(FOG.color); scene.fog.near = FOG.near; scene.fog.far = FOG.far;
       if (camera.far !== 3400) { camera.far = 3400; camera.updateProjectionMatrix(); }

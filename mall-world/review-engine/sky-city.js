@@ -8,7 +8,7 @@ import * as T from 'three';
 import { seeded, OUT, GLSL_NOISE } from './sky-kit.js?v=1';
 
 export const GROUND_Y = -200;
-export const FOG = { color: new T.Color('#120c1f'), near: 140, far: 2400 };
+export const FOG = { color: new T.Color('#0a0a17'), near: 220, far: 2600 };
 const BLOCK = 120;
 const isWater = (x, z) => x > 720 + 160 * Math.sin(z / 430) + 90 * Math.sin(z / 170 + 1.3);
 
@@ -35,7 +35,11 @@ ${GLSL_NOISE}
 void main(){
   vec3 col;
   float up = clamp((vW.y + 200.0) / 260.0, 0.0, 1.0);
-  vec3 skin = mix(vec3(.012, .014, .026), vec3(.035, .04, .075), up);
+  // dark facades, each tower a little different: blue glass, warm stone, near-black steel
+  vec3 tintA = mix(vec3(.55, .65, 1.0), vec3(1.0, .82, .7), step(.55, vSeed));
+  vec3 skin = mix(vec3(.006, .007, .013), vec3(.02, .022, .04), up) * mix(tintA, vec3(.7), step(.85, vSeed));
+  // a vertical sheen on one face in two, so the boxes read as solid in the dark
+  skin *= 1.0 + .6 * step(.5, abs(vN.x)) * step(.4, vSeed);
   if (vTop < .5) {
     vec2 cell = vec2(2.7, 3.8) * (1.0 + step(.7, vSeed) * .3);
     vec2 g = vF / cell; vec2 id = floor(g); vec2 f = fract(g);
@@ -49,15 +53,17 @@ void main(){
     vec3 pat = skin + win * (lit * wc * 1.25 * flick + (1.0 - lit) * vec3(.02, .028, .05));
     // far away the windows are smaller than a pixel: show their average instead of a shimmer
     float k = clamp(max(fwidth(g.x), fwidth(g.y)) * 1.4 - .2, 0.0, 1.0);
-    vec3 avg = skin + .45 * (1.0 - litP) * vec3(.95, .8, .65) * .9;
+    vec3 avg = skin + .42 * (1.0 - litP) * vec3(.95, .8, .65) * .9;
     col = mix(pat, avg, k);
     // a lit crown on the tallest
     float fromTop = vH - vF.y;
     col += step(250.0, vH) * vec3(.75, .88, 1.0) * smoothstep(3.0, .0, abs(fromTop - 5.0)) * .9;
     col += step(250.0, vH) * vec3(.6, .7, 1.0) * smoothstep(1.2, .0, abs(fromTop - 1.0)) * .5;
-  } else col = vec3(.014, .015, .022) + step(.8, vSeed) * vec3(.02, .0, .0);
+  } else col = vec3(.01, .011, .016) + step(.8, vSeed) * vec3(.02, .0, .0);
+  // sodium haze low over the streets, then distance fog
+  col += vec3(.09, .045, .02) * exp(-(vW.y + 200.0) / 28.0);
   float d = distance(vW, cameraPosition);
-  col = mix(col, uFog, smoothstep(uFogNear, uFogFar, d));
+  col = mix(col, uFog, smoothstep(uFogNear, uFogFar, d) * .9);
   gl_FragColor = vec4(col, 1.0);
   ${OUT}
 }`;
@@ -109,7 +115,7 @@ ${GLSL_NOISE}
 void main(){
   vec3 dir = normalize(vW - cameraPosition);
   float y = dir.y;
-  vec3 zen = vec3(.012, .014, .045), mid = vec3(.05, .03, .1), hor = vec3(.32, .12, .2);
+  vec3 zen = vec3(.008, .01, .035), mid = vec3(.035, .022, .07), hor = vec3(.24, .09, .14);
   vec3 col = mix(hor, mid, smoothstep(-.02, .12, y));
   col = mix(col, zen, smoothstep(.1, .6, y));
   // the bay side keeps a little more colour; the city side a sodium haze

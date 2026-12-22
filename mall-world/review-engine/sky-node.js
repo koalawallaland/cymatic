@@ -6,8 +6,8 @@
 // rooms run toward -z; the floor is y 0 and the street is y -200).
 import * as T from 'three';
 import { makeKit, boxAt, bar, canvasTex, noise, glowTex, seeded, smooth } from './sky-kit.js?v=1';
-import { buildCity } from './sky-city.js?v=1';
-import { buildControlRoom } from './sky-console.js?v=1';
+import { buildCity } from './sky-city.js?v=2';
+import { buildControlRoom } from './sky-console.js?v=2';
 import { buildPanelWall, buildOrb, buildAuras } from './sky-art.js?v=1';
 
 export const ROOMS = [   // [ph] room names
@@ -67,15 +67,23 @@ export function buildSkyNode({ renderer, q = 1 }) {
   const solid = (minX, maxX, minZ, maxZ) => { const c = { minX, maxX, minZ, maxZ }; colliders.push(c); return c; };
 
   // An environment of our own for the steel, glass, foil and gloss: red walls, a blue strip, magenta, a white slit.
-  let env = null;
-  try {
-    const es = new T.Scene(), bm = c => new T.MeshBasicMaterial({ color: c, side: T.BackSide });
-    es.add(new T.Mesh(new T.BoxGeometry(24, 9, 24), bm('#05040a')));
-    for (const [c, k, x, y, z, w, h, d] of [['#ff2414', 1.8, -11.9, 3, 0, .1, 6, 20], ['#ff3a20', 1.6, 11.9, 3, 0, .1, 6, 20], ['#2f5cff', 2.6, 0, 4.4, -4, 18, .1, 3], ['#ff3a24', 1.6, 0, 4.4, 5, 14, .1, 3], ['#e8ecff', 1.6, 0, 2.5, -11.9, 10, .4, .1], ['#3a8cff', 1.2, 0, 2, 11.9, 12, 4, .1], ['#9a6cff', 1.2, 0, -4.4, 0, 16, .1, 16]]) {
-      const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); es.add(m);
-    }
-    const pm = new T.PMREMGenerator(renderer); env = pm.fromScene(es, .02).texture; pm.dispose(); es.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
-  } catch { env = null; }
+  // Two of them: a cool night one for the lobby, the glass and the window, and a warm one for the control room, whose
+  // steel and foil should catch red walls, a warm soft light overhead, and copper and violet where the light hits.
+  const makeEnv = (box, panels) => {
+    try {
+      const es = new T.Scene();
+      es.add(new T.Mesh(new T.BoxGeometry(24, 9, 24), new T.MeshBasicMaterial({ color: box, side: T.BackSide })));
+      for (const [c, k, x, y, z, w, h, d] of panels) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); es.add(m); }
+      const pm = new T.PMREMGenerator(renderer), t = pm.fromScene(es, .02).texture; pm.dispose(); es.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
+    } catch { return null; }
+  };
+  const env = makeEnv('#05040a', [['#ff2414', 1.8, -11.9, 3, 0, .1, 6, 20], ['#ff3a20', 1.6, 11.9, 3, 0, .1, 6, 20], ['#2f5cff', 2.6, 0, 4.4, -4, 18, .1, 3], ['#ff3a24', 1.6, 0, 4.4, 5, 14, .1, 3], ['#e8ecff', 1.6, 0, 2.5, -11.9, 10, .4, .1], ['#3a8cff', 1.2, 0, 2, 11.9, 12, 4, .1], ['#9a6cff', 1.2, 0, -4.4, 0, 16, .1, 16]]);
+  const envWarm = makeEnv('#3a1a16', [['#ff2a1a', 2.4, -11.9, 3, 0, .1, 8, 24], ['#ff3a20', 2.2, 11.9, 3, 0, .1, 8, 24], ['#ff3424', 2, 0, 3, -11.9, 24, 8, .1], ['#ff4a2a', 1.8, 0, 3, 11.9, 24, 8, .1],
+    ['#ffe6d0', 3.2, 0, 4.45, 0, 12, .1, 8], ['#ff9a4a', 2.4, -6, 4.45, -6, 6, .1, 4], ['#b07cff', 2.2, 6, 4.45, 5, 6, .1, 4], ['#e8eef8', 2.6, 0, 1.6, -11.85, 14, 1.4, .1], ['#5a1a14', 1, 0, -4.45, 0, 24, .1, 24]]);
+  // the foil's own: a silver-grey room, so the crinkle reads as metal, with red walls, a white soft light, and copper
+  // and violet bands to catch where it folds
+  const envFoil = makeEnv('#4a4852', [['#ff2a1a', 2.2, -11.9, 2, 0, .1, 5, 24], ['#ff3a20', 2.2, 11.9, 2, 0, .1, 5, 24], ['#f4f0ff', 1.8, 0, 4.45, 0, 12, .1, 8], ['#ffffff', 1.2, 0, -4.45, 0, 8, .1, 8],
+    ['#ff9440', 2.4, 0, 1, 11.9, 14, 1.2, .1], ['#9a6aff', 2.4, 0, -1, -11.9, 14, 1.2, .1], ['#c8ccd8', 1.6, 0, 3, 11.9, 20, 1.5, .1]]);
 
   const loader = new T.TextureLoader(), scans = {};
   const scan = (name, kind, srgb, rx, ry) => { const key = name + kind; scans[key] ??= loader.load(new URL(`../assets/polyhaven/tex/${name}/${kind}.jpg`, import.meta.url).href, t => { t.needsUpdate = true; }); const t = scans[key].clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); if (srgb) t.colorSpace = T.SRGBColorSpace; scans[key].userData.clones = (scans[key].userData.clones || []).concat(t); return t; };
@@ -92,11 +100,12 @@ export function buildSkyNode({ renderer, q = 1 }) {
     wallRed: new T.MeshStandardMaterial({ color: '#b3170f', roughness: .85, emissive: '#6a0806', emissiveIntensity: .55 }),
     wallVivid: new T.MeshStandardMaterial({ color: '#e2371a', roughness: .8, emissive: '#8a1606', emissiveIntensity: .7 }),
     ceiling: new T.MeshStandardMaterial({ color: '#08080c', roughness: .95 }),
-    slat: new T.MeshStandardMaterial({ color: '#d4ccc6', roughness: .65, envMap: env, envMapIntensity: .25 }),
+    slat: new T.MeshStandardMaterial({ color: '#d4ccc6', roughness: .65, emissive: '#4a1610', emissiveIntensity: .55 }),
     stripRed: new T.MeshBasicMaterial({ color: new T.Color('#ff2a2a').multiplyScalar(1.6), toneMapped: false }),
     stripBlue: new T.MeshBasicMaterial({ color: new T.Color('#3a5cff').multiplyScalar(1.8), toneMapped: false }),
     stripWhite: new T.MeshBasicMaterial({ color: new T.Color('#e8eeff').multiplyScalar(1.5), toneMapped: false }),
-    glass: new T.MeshPhysicalMaterial({ color: '#b8c8ff', roughness: .04, metalness: 0, transparent: true, opacity: .1, envMap: env, envMapIntensity: .8, depthWrite: false, side: T.DoubleSide }),
+    stripWarm: new T.MeshBasicMaterial({ color: new T.Color('#ffa060').multiplyScalar(1.5), toneMapped: false }),
+    glass: new T.MeshPhysicalMaterial({ color: '#8a96bc', roughness: .04, metalness: 0, transparent: true, opacity: .05, envMap: env, envMapIntensity: .3, depthWrite: false, side: T.DoubleSide }),
     mullion: new T.MeshStandardMaterial({ color: '#1a1c22', roughness: .4, metalness: .7, envMap: env, envMapIntensity: .6 }),
     floorBlack: floorGloss('#06060a', null, scan('marble_01', 'nor', false, 10, 10), .8, null),
     floorWood: floorGloss('#8a4a32', scan('herringbone_parquet', 'diff', true, 8, 10), scan('herringbone_parquet', 'nor', false, 8, 10), .86),
@@ -154,25 +163,25 @@ export function buildSkyNode({ renderer, q = 1 }) {
   K(M.steel, boxAt(0, car.h + .05, 3.25, 2.3, .1, 2.6)); K(M.lightbox, new T.PlaneGeometry(1.6, 1.9).rotateX(Math.PI / 2).translate(0, car.h - .01, 3.3));
   K(M.chrome, bar(new T.Vector3(-1.04, .92, 4.42), new T.Vector3(1.04, .92, 4.42), .022, 10));
   for (const s of [-1, 1]) K(M.chrome, bar(new T.Vector3(s * 1.07, .92, 2.5), new T.Vector3(s * 1.07, .92, 4.3), .022, 10));
-  K(M.carSteel, boxAt(0, 2.43, 2.1, 2.2, .34, .1));
+  K(M.carSteel, boxAt(0, 2.35, 2.1, 2.2, .5, .1));
   const disp = displayTex();
-  const display = new T.Mesh(new T.PlaneGeometry(.52, .32), new T.MeshBasicMaterial({ map: disp.t, toneMapped: false })); display.position.set(0, 2.36, 2.16); display.name = 'sky-lift-display'; group.add(display);
+  const display = new T.Mesh(new T.PlaneGeometry(.52, .32), new T.MeshBasicMaterial({ map: disp.t, toneMapped: false })); display.position.set(0, 2.26, 2.16); display.name = 'sky-lift-display'; group.add(display);
   const cpMat = new T.MeshStandardMaterial({ map: carPanelTex(), roughness: .35, metalness: .6, emissive: '#ffffff', emissiveIntensity: .25, envMap: env }); cpMat.emissiveMap = cpMat.map;
   const carPanel = new T.Mesh(new T.PlaneGeometry(.22, .86).rotateY(-Math.PI / 2), cpMat); carPanel.position.set(1.085, 1.25, 2.55); group.add(carPanel);
   // the doors, inside the wall's thickness, and the lobby wall around them
   const doors = [];
-  const doorGeo = new T.BoxGeometry(1.1, 2.3, .04);
-  for (const s of [-1, 1]) { const d = new T.Mesh(doorGeo, M.carSteel); d.position.set(s * .55, 1.15, 2.05); d.name = 'sky-lift-door'; group.add(d); doors.push({ mesh: d, s }); }
+  const doorGeo = new T.BoxGeometry(1.1, 2.1, .04);
+  for (const s of [-1, 1]) { const d = new T.Mesh(doorGeo, M.carSteel); d.position.set(s * .55, 1.05, 2.05); d.name = 'sky-lift-door'; group.add(d); doors.push({ mesh: d, s }); }
   const doorCollider = solid(-1.1, 1.1, 1.95, 2.15);
   const lob = ROOMS[1];
   K(M.wallDark, boxAt(-(lob.w / 2 + 1.1) / 2, lob.h / 2, 2.05, lob.w / 2 - 1.1, lob.h, .2)); K(M.wallDark, boxAt((lob.w / 2 + 1.1) / 2, lob.h / 2, 2.05, lob.w / 2 - 1.1, lob.h, .2));
-  K(M.wallDark, boxAt(0, (lob.h + 2.3) / 2, 2.05, 2.2, lob.h - 2.3, .2));
+  K(M.wallDark, boxAt(0, (lob.h + 2.1) / 2, 2.05, 2.2, lob.h - 2.1, .2));
   solid(-10.3, -1.1, 1.9, 2.25); solid(1.1, 10.3, 1.9, 2.25);
-  for (const s of [-1, 1]) K(M.chrome, boxAt(s * 1.16, 1.2, 1.93, .1, 2.4, .08)); K(M.chrome, boxAt(0, 2.36, 1.93, 2.42, .1, .08));
+  for (const s of [-1, 1]) K(M.chrome, boxAt(s * 1.16, 1.1, 1.93, .1, 2.2, .08)); K(M.chrome, boxAt(0, 2.16, 1.93, 2.42, .1, .08));
   // two more lift doors along the lobby wall, shut, with their own little displays
   const lanternMat = new T.MeshBasicMaterial({ color: '#203040', toneMapped: false });
-  const lantern = new T.Mesh(new T.PlaneGeometry(.5, .14), lanternMat); lantern.position.set(0, 2.62, 1.94); lantern.rotation.y = Math.PI; group.add(lantern);
-  for (const x of [-4.8, 4.8]) { K(M.carSteel, boxAt(x, 1.15, 1.93, 2.2, 2.3, .04)); K(M.blackFrame, boxAt(x, 1.15, 1.92, .01, 2.3, .02)); for (const s of [-1, 1]) K(M.chrome, boxAt(x + s * 1.16, 1.2, 1.93, .1, 2.4, .08)); K(M.chrome, boxAt(x, 2.36, 1.93, 2.42, .1, .08)); K(M.stripWhite, new T.PlaneGeometry(.36, .06).rotateY(Math.PI).translate(x, 2.62, 1.935)); }
+  const lantern = new T.Mesh(new T.PlaneGeometry(.5, .14), lanternMat); lantern.position.set(0, 2.42, 1.94); lantern.rotation.y = Math.PI; group.add(lantern);
+  for (const x of [-4.8, 4.8]) { K(M.carSteel, boxAt(x, 1.05, 1.93, 2.2, 2.1, .04)); K(M.blackFrame, boxAt(x, 1.05, 1.92, .01, 2.1, .02)); for (const s of [-1, 1]) K(M.chrome, boxAt(x + s * 1.16, 1.1, 1.93, .1, 2.2, .08)); K(M.chrome, boxAt(x, 2.16, 1.93, 2.42, .1, .08)); K(M.stripWhite, new T.PlaneGeometry(.36, .06).rotateY(Math.PI).translate(x, 2.42, 1.935)); }
   interact.push({ id: 'ride', kind: 'ride', label: 'Ride down · Tokyo', x: 0, z: 3.6, reach: 1.15 });   // [ph]
 
   // ---------- 1 · the lobby: glass to the east over the city, the sign, the floor card ----------
@@ -206,13 +215,13 @@ export function buildSkyNode({ renderer, q = 1 }) {
   K(M.stripWhite, new T.PlaneGeometry(.06, 29).rotateX(Math.PI / 2).translate(2, ROOMS[2].h - .01, -29));
 
   // ---------- 3 · the control room ----------
-  const control = buildControlRoom({ group, K, M, env, q, rnd, shared, interact, proxies, solid, mirror, room: ROOMS[3] });
+  const control = buildControlRoom({ group, K, M, env: envWarm, envFoil, q, rnd, shared, interact, proxies, solid, mirror, room: ROOMS[3] });
   // the slatted ceiling (here, in the corridor and over the window), red and blue light between the slats
   const slats = [];
   for (const [i, gap] of [[3, .42], [5, .4], [6, .4]]) { const r = ROOMS[i]; for (let z = r.z0 - .3; z > r.z1 + .2; z -= gap) slats.push([r.w, r.h - .25, z]); }
   const slatMesh = new T.InstancedMesh(new T.BoxGeometry(1, .22, .07), M.slat, slats.length); slatMesh.name = 'sky-slats';
   slats.forEach(([w, y, z], i) => slatMesh.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(0, y, z), new T.Quaternion(), new T.Vector3(w, 1, 1)))); slatMesh.computeBoundingSphere(); group.add(slatMesh);
-  { const r = ROOMS[3]; for (let k = 0; k < 6; k++) K(k % 2 ? M.stripBlue : M.stripRed, new T.PlaneGeometry(.3, r.z0 - r.z1).rotateX(Math.PI / 2).translate(-9 + k * 3.6, r.h - .02, (r.z0 + r.z1) / 2)); }
+  { const r = ROOMS[3]; for (let k = 0; k < 6; k++) K(k % 2 ? M.stripWarm : M.stripRed, new T.PlaneGeometry(.3, r.z0 - r.z1).rotateX(Math.PI / 2).translate(-9 + k * 3.6, r.h - .02, (r.z0 + r.z1) / 2)); }
   for (const i of [5, 6]) { const r = ROOMS[i]; K(M.stripRed, new T.PlaneGeometry(.2, r.z0 - r.z1).rotateX(Math.PI / 2).translate(-1, r.h - .02, (r.z0 + r.z1) / 2)); K(M.stripWhite, new T.PlaneGeometry(.12, r.z0 - r.z1).rotateX(Math.PI / 2).translate(1.2, r.h - .02, (r.z0 + r.z1) / 2)); }
 
   // ---------- 4 · the orb ----------
@@ -249,7 +258,7 @@ export function buildSkyNode({ renderer, q = 1 }) {
 
   // ---------- lights: a small pool that takes the nearest settings as you walk ----------
   const LIGHTS = [['#c8d4ff', 6, 10, 0, 2.4, 3.6], ['#b4c4ff', 22, 16, -3, 3.9, -4], ['#8fa8ff', 14, 13, 6, 3.2, -9], ['#6d7cff', 11, 16, 3, 6, -22], ['#ff6a8a', 8, 14, 2, 5, -37],
-    ['#ff2a18', 30, 18, 0, 6.2, -50], ['#ff2414', 26, 12, 0, 2.6, -58.6], ['#b8c4ff', 18, 9, 0, 7.4, -64.5], ['#ff3a10', 18, 15, 8, 5, -70],
+    ['#ff3a1c', 30, 18, 0, 6.2, -46.5], ['#ff6a4a', 26, 12, 0, 2.4, -53.4], ['#ffc49a', 20, 10, 0, 7.2, -57.5], ['#ff3a10', 18, 15, 8, 5, -70], ['#ff6a2a', 12, 12, -8, 5, -63],
     ['#4a6dff', 16, 16, 0, 1.6, -82], ['#ff3fd0', 12, 14, 0, 8, -97], ['#ff5a20', 14, 12, 0, 4.2, -107], ['#ff4818', 14, 12, 0, 4.2, -125], ['#9ab0ff', 10, 14, 0, 4.4, -142]]
     .map(([c, i, d, x, y, z]) => ({ color: new T.Color(c), base: new T.Color(c), i, d, p: new T.Vector3(x, y, z), dist: 0 }));
   const lights = Array.from({ length: hi ? 4 : 3 }, () => { const l = new T.PointLight('#ffffff', 0, 12, 1.6); l.name = 'sky-light'; return l; });
@@ -265,6 +274,7 @@ export function buildSkyNode({ renderer, q = 1 }) {
   const lift = { state: 'closed', t: 0, floor: 1, open: 0, onChime: null, onFloor: null, onArrive: null, rides: 0 };
   function ride() { lift.state = 'up'; lift.t = 0; lift.floor = 1; lift.open = 0; lift.rides++; disp.draw(1, true, false); lanternMat.color.set('#203040'); }
   function openNow() { lift.state = 'open'; lift.open = 1; lift.floor = FLOORS; disp.draw(FLOORS, false, true); }
+  function reopen() { lift.state = 'opening'; lift.t = .55; lift.after = null; }
   function closeAndGo(cb) { lift.state = 'closing'; lift.t = 0; lift.after = cb; }
   const RIDE = 6.4;
   const tintC = { c: new T.Color('#b04aff'), k: 0 };
@@ -297,5 +307,5 @@ export function buildSkyNode({ renderer, q = 1 }) {
     for (const [src, tw] of twins) { if (!src.isInstancedMesh) { tw.matrix.copy(src.matrix); tw.visible = src.visible; } else { tw.count = src.count; tw.instanceColor = src.instanceColor; } }
   }
   update(0, 0, { player: new T.Vector3(...[ARRIVAL[0], 1.6, ARRIVAL[1]]), speed: 0, quiet: true, cam: new T.Object3D() });
-  return { group, colliders, interact, proxies, lights, env, panels, control, orb, auras, city, lift, ride, openNow, closeAndGo, spots: SPOTS, placeLights, twins, mirrorGroup, display, doorCollider, update };
+  return { group, colliders, interact, proxies, lights, env, panels, control, orb, auras, city, lift, ride, openNow, closeAndGo, spots: SPOTS, placeLights, twins, mirrorGroup, display, doorCollider, update, reopen };
 }

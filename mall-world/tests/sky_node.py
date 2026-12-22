@@ -16,10 +16,10 @@ SHOTS = os.environ.get('SHOTS', '/tmp/sky-shots'); os.makedirs(SHOTS, exist_ok=T
 SIZES = {'desk': (1280, 800), 'phone': (390, 844)}; SIZES = {k: v for k, v in SIZES.items() if k in os.environ.get('SIZES', 'desk,phone').split(',')}
 BUDGET = {'desk': (300, 750_000), 'phone': (150, 300_000)}
 ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox']
-SX = 6000
+SX = 12000
 # where to stand in each room and what to look at (floor coordinates)
 VIEWS = [('2-lobby', 5, -9, -8, 2.0, 0), ('3-lobby-city', 7, -3, 40, -25, -20), ('4-panel-wall', 2.5, -17, -9, 4.2, -34),
-         ('5-control-room', 7.5, -45.5, -1, 3.4, -60), ('6-console', 2.6, -57.2, -.6, 1.1, -61.6), ('7-foil', 0, -51.5, 0, 5.4, -66),
+         ('5-control-room', 2.5, -45.2, 0, 2.0, -58), ('6-console', 1.6, -55.6, -.6, 1.0, -57.6), ('7-foil', 0, -47.5, 0, 4.6, -62), ('7b-control-side', -6.5, -46.5, 0, 3.2, -60),
          ('8-alcove', 7.2, -68.5, 12, 2.4, -68.5), ('9-orb', 0, -81.2, 0, 4.4, -89.4), ('10-red-corridor', 0, -101.5, 0, 2.2, -134),
          ('11-window', 0, -146.5, 0, -40, -260)]
 fails = []
@@ -77,6 +77,15 @@ async def run(b, tag, size):
     zone = await pg.evaluate("document.getElementById('zone').textContent")
     floors = await pg.evaluate("__t.skynode.hall.lift.floor")
     C(f'{tag} travel lands inside the lift, riding up', 'LIFT' in zone and await pg.evaluate('__t.skynode.riding'), f'{zone} / floor {floors}')
+    # the floor count is the arrival's main beat: the display must be on screen and nothing of the HUD over it
+    cover = await pg.evaluate("""(()=>{const r=__t.skynode.displayRect();if(!r)return {r:null};
+      const inView=r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;const over=[];const big=innerWidth*innerHeight*.3;
+      for(const e of document.body.querySelectorAll('*')){if(e.closest('#view'))continue;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)continue;
+        const b=e.getBoundingClientRect();if(!b.width||!b.height||b.width*b.height>big)continue;
+        const solid=cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent'||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+        if(!solid)continue;if(b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top)over.push((e.id||e.tagName)+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''));}
+      return {r,inView,over,objective:!!document.getElementById('objective')&&getComputedStyle(document.getElementById('objective')).display!=='none'};})()""")
+    C(f'{tag} the floor display is on screen and nothing covers it', cover['r'] is not None and cover['inView'] and not cover['over'] and not cover['objective'], cover)
     pos0 = await pg.evaluate("__t.player.pos.z")
     await pg.evaluate("__t.player.keys.add('KeyW')"); await pg.wait_for_timeout(1500); await pg.evaluate("__t.player.keys.clear()")
     C(f'{tag} the shut doors hold you in the car', await pg.evaluate("__t.player.pos.z") > 1.9 + 0 * pos0, await pg.evaluate("__t.player.pos.z"))
@@ -119,21 +128,21 @@ async def run(b, tag, size):
         C(f'{tag} a tap on a console key toggles its light', lit1 != lit0, f'{lit0} -> {lit1}')
     else: C(f'{tag} the key is on screen', False)
     # send a signal from the TX key, then wait for the answer
-    await stand(pg, 0, -60.9, 0, 1.0, -62); await pg.wait_for_timeout(500)
+    await stand(pg, 0, -55.9, 0, 1.0, -57); await pg.wait_for_timeout(500)
     await use_button(pg, 'Send a signal')
     await pg.wait_for_timeout(1500)
     sending = await pg.evaluate("(()=>{const s=__t.skynode.hall.control.st;return {send:s.send,sent:s.sent}})()")
     C(f'{tag} the TX key sends', sending['sent'] == 1, sending)
-    await stand(pg, 3.2, -50.5, 0, 4.6, -63); await pg.wait_for_timeout(2200)
+    await stand(pg, 3.2, -45.5, 0, 4.4, -58); await pg.wait_for_timeout(2200)
     await pg.screenshot(path=f'{SHOTS}/{tag}-13-sending.jpg', type='jpeg', quality=86)
     lit_wins = await pg.evaluate("(()=>{const m=__t.skynode.hall.control;let n=0;const c=m.wins.length;return c})()")
-    await stand(pg, 6.5, -48, -11.8, 3.6, -52)
+    await stand(pg, 6.5, -47, -11.8, 3.6, -52)
     await pg.wait_for_function("__t.skynode.hall.control.st.replies>=1", timeout=240000)
     await pg.wait_for_timeout(1600)
     await pg.screenshot(path=f'{SHOTS}/{tag}-14-reply.jpg', type='jpeg', quality=86)
     C(f'{tag} an answer comes back', await pg.evaluate("__t.skynode.hall.control.st.replies") == 1 and await pg.evaluate("__t.skynode.hall.control.galUni.uReply.value") > 0, f'{lit_wins} windows')
     # tune the rings from the mark under them
-    await stand(pg, 0, -54.1, 0, 5, -55.1)
+    await stand(pg, 0, -48.6, 0, 5, -49.6)
     await pg.wait_for_function("__t.skynode.hall.control.st.reply===0", timeout=120000)
     await use_button(pg, 'Tune the orbits')
     await pg.wait_for_function("__t.skynode.hall.control.st.tune>.6", timeout=120000)

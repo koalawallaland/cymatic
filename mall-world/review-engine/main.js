@@ -38,7 +38,7 @@ import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
 import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
 import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=7';
-import {mountSkyNode,SKY_ENTRY,SKY_LABEL} from './dream-sky-node.js?v=1';
+import {mountSkyNode,SKY_ENTRY,SKY_LABEL} from './dream-sky-node.js?v=2';
 import {mountRoof} from './dream-roof.js?v=1';import {mountLobby} from './dream-lobby.js?v=roof1';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
@@ -158,7 +158,7 @@ const wake=mountWake({scene,player,morning,pause,enter,getActive:()=>active});
 const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive:()=>active});
 // Once the scout is built it follows KT along Wilshire, and she can send it up from wherever she is standing.
 const scoutFollow=isTeaser?null:mountScoutFollow({scene,camera,player,morning,wilshire,ready:()=>experience.droneBuilt});
-const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>depths.storySpot()});
+const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>depths.storySpot()||!!skynode?.riding});
 concourse=mountConcourse({scene,world,player,morning,camera});   // the night plaza and the level under it (Dec 2026)
 const poolflowers=mountPoolFlowers({scene,camera,player,morning});
 if (new URLSearchParams(location.search).get('playtest') === 'driver-door') {

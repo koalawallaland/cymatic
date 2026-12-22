@@ -7,9 +7,9 @@
 // Send a signal from the TX key: the keys ripple out, the foil windows light one by one, the rings pulse and a tone rises.
 // A while later something answers: the projection shifts, a faint tone comes back and the lights ripple home.
 import * as T from 'three';
-import { merge, boxAt, canvasTex, crinkleTex, glowTex, OUT, GLSL_NOISE } from './sky-kit.js?v=1';
+import { merge, boxAt, canvasTex, crinkleTex, glowTex, smooth, OUT, GLSL_NOISE } from './sky-kit.js?v=1';
 
-export const CONSOLE = { cx: 0, cz: -55.5, R: 6.4, seg: 9, step: 16 * Math.PI / 180, width: 1.86 };
+export const CONSOLE = { cx: 0, cz: -50, R: 6.8, seg: 9, step: 16 * Math.PI / 180, width: 1.95 };
 export const RING_COLORS = ['#2f6bff', '#2bff7a', '#ffe23a', '#ff2a3c', '#ff8a1e'];
 const KEY_COLORS = ['#fff6e8', '#ffb43a', '#4dff8a', '#5aa8ff', '#ff4a3a'];
 
@@ -105,9 +105,16 @@ function photoTex(kind, rnd) {
       x.strokeStyle = 'rgba(26,26,28,.94)'; x.lineWidth = 6; x.beginPath(); x.arc(210, 118, 36, Math.PI * 1.05, Math.PI * 1.95); x.stroke(); x.fillRect(240, 116, 10, 18);
       x.fillStyle = '#e9e7e0'; x.beginPath(); x.ellipse(205, 214, 62, 64, 0, Math.PI, 0); x.fill();
     }
-    // age: warm fade, grain, a soft vignette
-    x.fillStyle = 'rgba(200,150,90,.16)'; x.fillRect(m, m, iw, ih);
-    for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${rnd() > .5 ? '255,250,240' : '20,16,12'},${rnd() * .12})`; x.fillRect(m + rnd() * iw, m + rnd() * ih, 1.4, 1.4); }
+    // make it read as an old print: soften it (down and up again), take most of the colour out, warm it, lift the
+    // blacks, then grain and a soft vignette
+    const sm = document.createElement('canvas'); sm.width = 140; sm.height = 98; sm.getContext('2d').drawImage(x.canvas, m, m, iw, ih, 0, 0, 140, 98);
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(sm, 0, 0, 140, 98, m, m, iw, ih);
+    x.globalCompositeOperation = 'saturation'; x.fillStyle = 'hsl(30, 14%, 50%)'; x.fillRect(m, m, iw, ih);
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = '#dcc6a4'; x.fillRect(m, m, iw, ih);
+    x.globalCompositeOperation = 'screen'; x.fillStyle = 'rgba(58,48,38,.55)'; x.fillRect(m, m, iw, ih);
+    x.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 26000; i++) { x.fillStyle = `rgba(${rnd() > .5 ? '255,248,236' : '24,18,12'},${rnd() * .16})`; x.fillRect(m + rnd() * iw, m + rnd() * ih, 1.2, 1.2); }
+    for (let i = 0; i < 40; i++) { x.strokeStyle = `rgba(255,250,240,${rnd() * .12})`; x.lineWidth = .6; x.beginPath(); const sx0 = m + rnd() * iw, sy0 = m + rnd() * ih; x.moveTo(sx0, sy0); x.lineTo(sx0 + (rnd() - .5) * 30, sy0 + rnd() * 40); x.stroke(); }
     const v = x.createRadialGradient(w / 2, h / 2, ih * .3, w / 2, h / 2, iw * .7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,20,10,.45)'); x.fillStyle = v; x.fillRect(m, m, iw, ih);
     x.restore();
   });
@@ -148,22 +155,23 @@ uniform float uTime; uniform float uMotion; uniform float uReply; uniform float 
 ${GLSL_NOISE}
 vec3 hue(vec3 c, float h){ const vec3 k = vec3(.57735); float co = cos(h * 6.283); return c * co + cross(k, c) * sin(h * 6.283) + k * dot(k, c) * (1.0 - co); }
 void main(){
-  vec2 p = (vUv - .5) * vec2(2.3, 1.0); float t = uTime * uMotion * .05;
-  float r = length(p - vec2(.15, -.05)); float a = atan(p.y + .05, p.x - .15);
-  vec2 q = vec2(a * 1.2 + r * 3.0 - t * 2.0, r * 2.5);
-  vec2 w = vec2(fbm(p * 2.0 + vec2(t, -t)), fbm(p * 2.0 + vec2(-t * .7, t * 1.3) + 5.2));
-  float f = fbm(p * 2.4 + w * 1.6 + vec2(sin(q.x) * .3, cos(q.x) * .3));
-  float core = exp(-r * 5.0) * 1.4;
-  vec3 col = mix(vec3(.01, .02, .12), vec3(.0, .5, .9), smoothstep(.35, .6, f));
-  col = mix(col, vec3(.2, 1.0, .45), smoothstep(.55, .75, f));
-  col = mix(col, vec3(1.0, .95, .25), smoothstep(.7, .86, f) * .9);
-  col += vec3(1.0, .25, .6) * smoothstep(.78, .95, f) * .9 + vec3(1.0, .9, .8) * core;
-  col *= .55 + .9 * smoothstep(1.2, .1, r);
+  vec2 p = (vUv - .5) * vec2(2.3, 1.0); float t = uTime * uMotion * .04;
+  float r = length(p - vec2(.15, -.05));
+  vec2 w = vec2(fbm(p * 1.6 + vec2(t, -t)), fbm(p * 1.6 + vec2(-t * .7, t * 1.2) + 5.2));
+  float f = fbm(p * 2.2 + w * 1.9);
+  float g = fbm(p * 4.2 - w * 1.3 + 3.1);
+  vec3 col = vec3(.0, .02, .16);
+  col = mix(col, vec3(.0, .2, .85), smoothstep(.28, .46, f));
+  col = mix(col, vec3(.02, .78, .3), smoothstep(.44, .6, f));
+  col = mix(col, vec3(.8, .92, .06), smoothstep(.58, .72, f));
+  col = mix(col, vec3(1.0, .6, .05), smoothstep(.7, .82, f) * .6);
+  col = mix(col, vec3(.0, .55, .95), smoothstep(.62, .8, g) * (1.0 - smoothstep(.55, .7, f)) * .7);
+  col *= .5 + .55 * smoothstep(.25, .75, f);
   float ring = uReply * smoothstep(.06, .0, abs(r - fract(uTime * .35) * 1.3)) * 1.5;
   col += vec3(.6, .85, 1.0) * ring;
   col = hue(col, uHue);
   float edge = smoothstep(.0, .05, vUv.x) * smoothstep(1.0, .95, vUv.x) * smoothstep(.0, .06, vUv.y) * smoothstep(1.0, .94, vUv.y);
-  gl_FragColor = vec4(col * edge * (1.0 + uReply * .5), 1.0);
+  gl_FragColor = vec4(col * edge * .9 * (1.0 + uReply * .4), 1.0);
   ${OUT}
 }`;
 const terrainFS = `
@@ -178,7 +186,7 @@ void main(){
   col = mix(col, vec3(1.0, .85, .2), smoothstep(.55, .7, h)); col = mix(col, vec3(1.0, .2, .7), smoothstep(.68, .85, h));
   float fill = .06 + .08 * smoothstep(.4, .8, h);
   float a = smoothstep(1.0, .7, r);
-  gl_FragColor = vec4(col * (lines * .75 + fill) * a, 1.0);
+  gl_FragColor = vec4(col * (lines * .5 + fill * .8) * a, 1.0);
   ${OUT}
 }`;
 const beamFS = `uniform float uTime; uniform float uBeam; varying vec2 vUv; void main(){ float s = abs(sin(vUv.x * 6.283 * 2.0)); float edge = pow(1.0 - s, 3.0) * .7 + .1; float fl = .55 + .45 * smoothstep(.6, 1.0, sin(vUv.y * 30.0 - uTime * 18.0)); gl_FragColor = vec4(vec3(.55, .8, 1.3) * uBeam * fl * (1.0 - vUv.y * .6) * edge * .55, 1.0); ${OUT} }`;
@@ -198,13 +206,14 @@ function litMaterial(env, key, base = .3, k = 2.4) {
   return m;
 }
 
-export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, proxies, solid, mirror, room }) {
+export function buildControlRoom({ group, K, M, env, envFoil = env, q, rnd, shared, interact, proxies, solid, mirror, room }) {
   const hi = q > .5, { cx, cz, R, seg, step, width } = CONSOLE, H = room.h;
   const st = { send: 0, sendT: -1, wait: 0, replyAt: -1, reply: 0, replyT: -1, sent: 0, replies: 0, tune: 0, tuneT: -1, tuned: 0, hue: 0, near: 0, last: 0 };
   const panel = panelTex(rnd); panel.wrapS = T.ClampToEdgeWrapping;
   M.panel = new T.MeshStandardMaterial({ map: panel, roughness: .45, metalness: .3, envMap: env, envMapIntensity: .75 });
   M.cabinet = new T.MeshStandardMaterial({ map: cabinetTex(rnd), roughness: .5, metalness: .35, envMap: env, envMapIntensity: .7 });
   M.consoleDark = new T.MeshStandardMaterial({ color: '#2b2e33', roughness: .6, metalness: .5, envMap: env, envMapIntensity: .4 });
+  M.consoleSteel = new T.MeshStandardMaterial({ color: '#9ca2a8', roughness: .38, metalness: .5, envMap: env, envMapIntensity: .9 });
   M.desk = new T.MeshPhysicalMaterial({ color: '#8c9298', roughness: .16, metalness: .55, clearcoat: .8, clearcoatRoughness: .08, envMap: env, envMapIntensity: .9 });
 
   // ---------- the arc: segment frames ----------
@@ -217,12 +226,12 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
   function addSegment(m4, k, w = width) {
     K(M.consoleDark, boxAt(0, .045, -.33, w, .09, .54), m4);
     K(M.cabinet, new T.PlaneGeometry(w - .02, .62).translate(0, .41, .002), m4);
-    K(M.steel, boxAt(0, .41, -.31, w, .64, .62), m4);
+    K(M.consoleSteel, boxAt(0, .41, -.31, w, .64, .62), m4);
     K(M.desk, new T.BoxGeometry(w, .035, .42).rotateX(.06).translate(0, .755, .17), m4);
     K(M.consoleDark, boxAt(0, .735, .375, w, .05, .02), m4);
-    K(M.steel, boxAt(0, .9, -.3, w, .26, .5), m4);
-    K(M.steel, boxAt(0, 1.13, -.44, w, .84, .36), m4);
-    K(M.steel, boxAt(0, 1.535, -.465, w, .03, .34), m4);
+    K(M.consoleSteel, boxAt(0, .9, -.3, w, .26, .5), m4);
+    K(M.consoleSteel, boxAt(0, 1.13, -.44, w, .84, .36), m4);
+    K(M.consoleSteel, boxAt(0, 1.535, -.465, w, .03, .34), m4);
     K(M.consoleDark, boxAt(0, 1.52, -.29, w, .03, .04), m4);
     K(M.panel, faceUV(new T.PlaneGeometry(w - .04, .28), k, true).applyMatrix4(loLocal), m4);
     K(M.panel, faceUV(new T.PlaneGeometry(w - .04, .53), k, false).applyMatrix4(upLocal), m4);
@@ -235,7 +244,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
   }
   // the curved back of the desk and its end panels
   const span = step * seg;
-  K(M.steel, new T.CylinderGeometry(R + .63, R + .63, 1.52, 48, 1, true, Math.PI - span / 2, span).translate(cx, .76, cz));
+  K(M.consoleSteel, new T.CylinderGeometry(R + .63, R + .63, 1.52, 48, 1, true, Math.PI - span / 2, span).translate(cx, .76, cz));
   for (const s of [-1, 1]) { const th = s * span / 2, m4 = segMatrix(th); K(M.consoleDark, boxAt(s * .01, .77, -.2, .03, 1.54, 1.0), m4); }
   // a second, straight desk of three sections under the photographs (the alcove), facing into the room
   const alcove = [];
@@ -248,7 +257,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
   const reels = [], racks = [];
   for (const s of [-1, 1]) {
     const th = s * (span / 2 + .13), m4 = segMatrix(th, R + .05);
-    K(M.steel, boxAt(0, .9, -.3, .78, 1.8, .62), m4); K(M.rack, new T.PlaneGeometry(.74, 1.48).translate(0, 1.04, .012), m4); K(M.consoleDark, boxAt(0, 1.82, -.3, .8, .04, .64), m4);
+    K(M.consoleSteel, boxAt(0, .9, -.3, .78, 1.8, .62), m4); K(M.rack, new T.PlaneGeometry(.74, 1.48).translate(0, 1.04, .012), m4); K(M.consoleDark, boxAt(0, 1.82, -.3, .8, .04, .64), m4);
     const p = new T.Vector3().setFromMatrixPosition(m4); solid(p.x - .5, p.x + .5, p.z - .5, p.z + .5);
     racks.push(m4);
     if (s < 0) for (const dx of [-.19, .19]) reels.push(m4.clone().multiply(new T.Matrix4().makeTranslation(dx, 1.5, .025)));
@@ -320,8 +329,8 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
 
   // ---------- the foil wedge ----------
   const crinkle = crinkleTex(rnd); crinkle.wrapS = crinkle.wrapT = T.RepeatWrapping;
-  M.foil = new T.MeshPhysicalMaterial({ vertexColors: true, color: '#ffffff', metalness: 1, roughness: .2, normalMap: crinkle, normalScale: new T.Vector2(.45, .45), iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [260, 760], clearcoat: .6, clearcoatRoughness: .15, envMap: env, envMapIntensity: 2.6, emissive: '#1a1e30', emissiveIntensity: .5, side: T.DoubleSide });
-  const yTop = H - .02, yBot = 3.25, top = [[-7.4, -62.6], [7.4, -62.6], [7.4, -71.8], [-7.4, -71.8]], bot = [[-.9, -66.9], [.9, -66.9], [.9, -67.5], [-.9, -67.5]];
+  M.foil = new T.MeshPhysicalMaterial({ vertexColors: true, color: '#ffffff', metalness: 1, roughness: .2, normalMap: crinkle, normalScale: new T.Vector2(.45, .45), iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [260, 760], clearcoat: .6, clearcoatRoughness: .15, envMap: envFoil, envMapIntensity: .95, emissive: '#1a1e30', emissiveIntensity: .2, side: T.DoubleSide });
+  const FZ = 5.5, yTop = H - .02, yBot = 3.25, top = [[-7.4, -62.6 + FZ], [7.4, -62.6 + FZ], [7.4, -71.8 + FZ], [-7.4, -71.8 + FZ]], bot = [[-.9, -66.9 + FZ], [.9, -66.9 + FZ], [.9, -67.5 + FZ], [-.9, -67.5 + FZ]];
   const tl = [], foilFaces = [];
   // big draped folds running down the wedge, a second set across them, and only then the small crumple
   const bump = (x, y, z) => .1 * Math.sin(x * 1.35 + z * .8 + Math.sin(y * 1.1) * 1.4) + .05 * Math.sin(x * 2.9 - y * 2.2 + z) * Math.sin(y * 3.1 + x * .6) + .018 * Math.sin(x * 9.7 - y * 7.1 + z * 3.3);
@@ -330,12 +339,14 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
     const a = new T.Vector3(top[f][0], yTop, top[f][1]), b = new T.Vector3(top[(f + 1) % 4][0], yTop, top[(f + 1) % 4][1]), c = new T.Vector3(bot[(f + 1) % 4][0], yBot, bot[(f + 1) % 4][1]), d = new T.Vector3(bot[f][0], yBot, bot[f][1]);
     const nu = hi ? 56 : 28, nv = hi ? 26 : 14, P = [], C = [], UV = [], I = [];
     const n = new T.Vector3().crossVectors(new T.Vector3().subVectors(b, a), new T.Vector3().subVectors(d, a)).normalize();
-    const mid = a.clone().add(b).add(c).add(d).multiplyScalar(.25); if (n.dot(new T.Vector3(mid.x, 0, mid.z + 67.2)) < 0) n.negate();   // outward
+    const mid = a.clone().add(b).add(c).add(d).multiplyScalar(.25); if (n.dot(new T.Vector3(mid.x, 0, mid.z + 67.2 - FZ)) < 0) n.negate();   // outward
     const p = new T.Vector3(), e = new T.Vector3();
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const u = i / nu, v = j / nv;
       p.copy(a).lerp(b, u).multiplyScalar(1 - v).add(e.copy(d).lerp(c, u).multiplyScalar(v));
-      const edge = Math.min(u, 1 - u, v, 1 - v) * 8, k = Math.min(1, edge) * (1 + .4 * Math.sin(u * 22) * Math.sin(v * 14));
+      // the windows sit in a calm band across the front and the sides (v .28 to .56), so the foil folds around them
+      const band = f === 2 ? 1 : .03 + .97 * smooth(.09, .17, Math.abs(v - .41));
+      const edge = Math.min(u, 1 - u, v, 1 - v) * 8, k = Math.min(1, edge) * band * (1 + .4 * Math.sin(u * 22) * Math.sin(v * 14));
       p.addScaledVector(n, bump(p.x, p.y, p.z) * 2.6 * k + .16 * Math.sin(v * Math.PI) * k);
       P.push(p.x, p.y, p.z); UV.push(u * a.distanceTo(b) / 4.2, v * a.distanceTo(d) / 4.2);
       const w = .5 + .5 * Math.sin(p.x * .6 + p.y * .9 + f) * Math.sin(p.z * .4 - p.y * .5), tc = tints[Math.floor((w * 3.99 + f) % 4)].clone().lerp(tints[(f + 1) % 4], .3 * Math.sin(p.x + p.y));
@@ -345,17 +356,17 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
     tl.push(g); foilFaces.push({ a, b, c, d, n });
   }
-  tl.push(new T.BoxGeometry(1.8, .06, .6).translate(0, yBot - .02, -67.2));
-  const foil = new T.Mesh(merge(tl), M.foil); foil.name = 'sky-foil'; group.add(foil); mirror(foil);
+  tl.push(new T.BoxGeometry(1.8, .06, .6).translate(0, yBot - .02, -67.2 + FZ));
+  const foil = new T.Mesh(merge(tl), M.foil); foil.name = 'sky-foil'; group.add(foil);
   // rows of small recessed windows, across the front face and the two sides
   const wins = [];
-  const onFace = (f, u, v) => { const F = foilFaces[f], p = F.a.clone().lerp(F.b, u).multiplyScalar(1 - v).add(F.d.clone().lerp(F.c, u).multiplyScalar(v)); const tx_ = new T.Vector3().subVectors(F.b, F.a).normalize(), m = new T.Matrix4().makeBasis(tx_, new T.Vector3().crossVectors(F.n, tx_), F.n); m.setPosition(p.addScaledVector(F.n, .02)); return m; };
+  const onFace = (f, u, v) => { const F = foilFaces[f], p = F.a.clone().lerp(F.b, u).multiplyScalar(1 - v).add(F.d.clone().lerp(F.c, u).multiplyScalar(v)); const tx_ = new T.Vector3().subVectors(F.b, F.a).normalize(), m = new T.Matrix4().makeBasis(tx_, new T.Vector3().crossVectors(F.n, tx_), F.n); m.setPosition(p.addScaledVector(F.n, .045)); return m; };
   for (const [v, n0] of [[.34, 15], [.48, 13]]) for (let i = 0; i < n0; i++) { const u = .5 + (i - (n0 - 1) / 2) * (.84 / n0) * (1 - v * .5) / .83; wins.push({ m4: onFace(0, u, v), s: u }); }
   for (const f of [1, 3]) for (let i = 0; i < 5; i++) { const u = .2 + i * .15; wins.push({ m4: onFace(f, u, .36), s: f === 1 ? 1.05 + i * .02 : -.05 - i * .02 }); }
   const frameGeo = merge([boxAt(0, .13, 0, .34, .04, .08), boxAt(0, -.13, 0, .34, .04, .08), boxAt(-.15, 0, 0, .04, .22, .08), boxAt(.15, 0, 0, .04, .22, .08), boxAt(0, 0, -.035, .3, .24, .01)]);
   const winFrame = new T.InstancedMesh(frameGeo, M.consoleDark, wins.length), winPane = new T.InstancedMesh(new T.PlaneGeometry(.26, .22).translate(0, 0, -.028), new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), wins.length);
   winFrame.name = 'sky-foil-window-frames'; winPane.name = 'sky-foil-windows';
-  wins.forEach((w, i) => { winFrame.setMatrixAt(i, w.m4); winPane.setMatrixAt(i, w.m4); w.glow = .12 + rnd() * .2; w.c = new T.Color(); });
+  wins.forEach((w, i) => { winFrame.setMatrixAt(i, w.m4); winPane.setMatrixAt(i, w.m4); w.glow = 1.3 + rnd() * .6; w.c = new T.Color(); winPane.setColorAt(i, w.c.setRGB(1, .52, .2).multiplyScalar(w.glow)); });
   group.add(winFrame, winPane); mirror(winPane);
 
   // ---------- orbit rings on wires ----------
@@ -380,7 +391,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
 
   // ---------- the floor projection under the rings, the beam ----------
   const terrUni = { ...shared, uTune: { value: 0 } };
-  const terrain = new T.Mesh(new T.CircleGeometry(4.2, 64).rotateX(-Math.PI / 2).translate(cx, .014, cz + .9), new T.ShaderMaterial({ uniforms: terrUni, vertexShader: uvVS, fragmentShader: terrainFS, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+  const terrain = new T.Mesh(new T.CircleGeometry(3.1, 64).rotateX(-Math.PI / 2).translate(cx, .014, cz + .9), new T.ShaderMaterial({ uniforms: terrUni, vertexShader: uvVS, fragmentShader: terrainFS, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
   terrain.name = 'sky-floor-projection'; terrain.renderOrder = 2; group.add(terrain);
   const beamUni = { uTime: shared.uTime, uBeam: { value: 0 } };
   const beam = new T.Mesh(new T.CylinderGeometry(.22, .3, H, 24, 1, true).translate(cx, H / 2, cz + .4), new T.ShaderMaterial({ uniforms: beamUni, vertexShader: uvVS, fragmentShader: beamFS, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
@@ -396,7 +407,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
 
   // ---------- the gold satellite ring on its light box ----------
   M.goldFoil = new T.MeshPhysicalMaterial({ color: '#e0ae4a', metalness: 1, roughness: .32, normalMap: crinkle, normalScale: new T.Vector2(1.2, 1.2), clearcoat: .4, envMap: env, envMapIntensity: 1.4 });
-  const satAt = [8.2, -49.2];
+  const satAt = [9.2, -47.4];
   K(M.lightbox, new T.CylinderGeometry(1.35, 1.38, .07, 48).translate(satAt[0], .035, satAt[1]));
   const satPts = [[.62, 0], [.95, 0], [.98, .03], [.98, .32], [.92, .36], [.66, .36], [.62, .32]].map(([r, y]) => new T.Vector2(r, y));
   const sat = new T.Group(); sat.position.set(satAt[0], .07, satAt[1]); sat.name = 'sky-satellite-ring';
@@ -410,7 +421,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
   st.satSpin = 0;
 
   // ---------- the photographs and the plaque, above the alcove desk ----------
-  const photoMat = k => new T.MeshStandardMaterial({ map: photoTex(k, rnd), roughness: .6, emissive: '#ffffff', emissiveMap: null, emissiveIntensity: .12 });
+  const photoMat = k => new T.MeshStandardMaterial({ map: photoTex(k, rnd), roughness: .55, emissive: '#ffffff', emissiveMap: null, emissiveIntensity: .1 });
   const wallX = room.w / 2 - .14;
   for (const [k, z] of [[0, -66.3], [1, -70.9]]) {
     const pm = photoMat(k); pm.emissiveMap = pm.map;
@@ -422,7 +433,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
   interact.push({ id: 'plaque', kind: 'plaque', label: 'Read the plaque', x: 9.7, z: -68.6, reach: 1.2 });   // [ph]
 
   // ---------- behaviour ----------
-  const col = new T.Color(), wv = new T.Vector3(), up = new T.Vector3(0, 1, 0), side = new T.Vector3(), Zv = new T.Vector3(0, 0, 1), ringQ = new T.Quaternion(), mtx = new T.Matrix4(), sc = new T.Vector3(), cen = new T.Vector3();
+  const violet = new T.Color('#c86bff'), col = new T.Color(), wv = new T.Vector3(), up = new T.Vector3(0, 1, 0), side = new T.Vector3(), Zv = new T.Vector3(0, 0, 1), ringQ = new T.Quaternion(), mtx = new T.Matrix4(), sc = new T.Vector3(), cen = new T.Vector3();
   const sound = { tx: null, rx: null, click: null, tune: null };
   function send() {
     if (st.send || st.wait || st.reply) return false;
@@ -490,7 +501,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
     // foil windows: warm and dim, then lit one by one, then a blue answer running back
     wins.forEach((w, i) => {
       let v = w.glow * (quiet ? 1 : .85 + .15 * Math.sin(t * .7 + i));
-      col.setRGB(1, .62, .32);
+      col.setRGB(1, .52, .2);
       if (st.send || st.wait) { const at = .3 + w.s * 2.1; const age = (st.send ? st.sendT : 3.4 + st.waitT) - at; if (age > 0) { v = Math.max(v, 2.4 * Math.exp(-age * .35)); col.setRGB(1, .9, .72); } }
       if (st.reply) { const at = (1 - w.s) * 1.8, age = st.replyT - at; if (age > 0 && age < 2.2) { v = Math.max(v, 2.2 * Math.sin(age / 2.2 * Math.PI)); col.setRGB(.45, .7, 1.2); } }
       winPane.setColorAt(i, col.multiplyScalar(v));
@@ -516,7 +527,7 @@ export function buildControlRoom({ group, K, M, env, q, rnd, shared, interact, p
       if (st.send && !d.set) { const ord = 4 - i, at = .6 + ord * .35, age = st.sendT - at; if (age > 0) pulse = 2.6 * Math.exp(-age * 1.4); }
       if (st.reply) pulse = Math.max(pulse, .9 * Math.sin(Math.min(1, st.replyT / 4.5) * Math.PI));
       d.pulse = pulse;
-      col.copy(d.color).lerp(new T.Color('#c86bff'), d.set ? 0 : k * .35).multiplyScalar(1.7 + pulse + (d.set ? .2 : .25 * near));
+      col.copy(d.color).lerp(violet, d.set ? 0 : k * .35).multiplyScalar(1.7 + pulse + (d.set ? .2 : .25 * near));
       ringMesh.setColorAt(i, col); haloMesh.setColorAt(i, col);
       // wires from two opposite points to the ceiling
       side.crossVectors(d.n, up); if (side.lengthSq() < .01) side.set(1, 0, 0); side.normalize();
