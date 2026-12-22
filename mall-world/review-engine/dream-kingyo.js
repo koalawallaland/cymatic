@@ -4,7 +4,7 @@
 // Tap a tank (or press E beside it) to feed it; tap a bowl to change its light; stand on a gold mark to frame a shot.
 import * as T from 'three';
 import { EYE } from '@mall/world';
-import { buildKingyoHall, ROOMS, roomAt, ARRIVAL, BOUNDS } from './kingyo-hall.js?v=2';
+import { buildKingyoHall, ROOMS, roomAt, ARRIVAL, BOUNDS } from './kingyo-hall.js?v=3';
 
 const GX = 2200, GZ = 0;                       // the hall's origin in the world, far past every other place
 export const KINGYO_ENTRY = [GX + ARRIVAL[0], GZ + ARRIVAL[1]];
@@ -18,7 +18,7 @@ const CARD = {
   credit: 'Inspired by Art Aquarium Museum GINZA, Hidetomo Kimura. The pieces in this hall are our own.',
 };
 
-export function mountKingyo({ scene, world, player, camera, renderer, morning, hemi, light, pause, enter, travel, getActive, mobile }) {
+export function mountKingyo({ scene, world, player, camera, renderer, morning, hemi, light, pause, enter, travel, getActive, mobile, lanternTide = () => null }) {
   if (window.MallWorldPreview) return { inside: false, label: '', contains: () => false, update() {} };
   const $ = id => document.getElementById(id);
   let hall = null, inside = false, mirror = null, framing = null, cardOpen = false;
@@ -118,6 +118,7 @@ export function mountKingyo({ scene, world, player, camera, renderer, morning, h
     else if (item.kind === 'spot') frame(item.spot);
     else if (item.kind === 'card') openCard();
     else if (item.kind === 'exit') travel('tokyo');
+    else if (item.kind === 'tide') { if (!lanternTide()?.enter?.()) morning.say?.('The door won’t open just now.', 2); }   // down to Lantern Tide; its own exit brings you back here   [ph]
   }
   function frame(spot) {
     const dx = spot.look[0] - spot.x, dy = spot.look[1] - EYE, dz = spot.look[2] - spot.z;

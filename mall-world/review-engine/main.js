@@ -36,8 +36,8 @@ import {mountTags} from './dream-tags.js?v=reaper1';
 import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
-import {mountAquarium} from './dream-aquarium.js?v=shrine1';
-import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=2';
+import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
+import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=3';
 import {mountRoof} from './dream-roof.js?v=1';import {mountLobby} from './dream-lobby.js?v=roof1';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
@@ -178,7 +178,7 @@ const fountain=mountFountain({scene,world});const quietFrame=mountQuiet({morning
 let dronesAt=-1e9,dronesNow=null;const drones=()=>{const t=performance.now();if(t-dronesAt>500){dronesAt=t;dronesNow=readDrones();}return dronesNow;};   // the objective reads it every frame
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player,drones});
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
-kingyo=mountKingyo({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile});
+kingyo=mountKingyo({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile,lanternTide:()=>aquarium});
 aquarium=mountAquarium({scene,world,player,morning,pause,enter,getActive:()=>active,blocked:()=>refuge.inside||coast.driving||!!depths.where()||depths.riding||depths.falling,onArrival:()=>{studioFramed=false;}});
 const chip=mountChip({morning,modes,player});
 music=musicDirector({playlist:morning.setPlaylistActive,chip:chip.setMusicActive,radio:dream.setMusicActive,depth:depths.setMusicActive,sanctuary:refuge.setMusicActive});

@@ -611,6 +611,15 @@ gl_Position = projectionMatrix * mvPosition;`);
       const school = fish.add(new School({ id: 'lily' + lilyTanks.length, kind: 'box', matrix: Mx, ext: new T.Vector3(.72, .13, .48), top: .1, count: n(18, 8), pick: pickW([2, 6, 1, 0, 3]), size: [.08, .13], speed: .8, glow: '#20302c', rng: rnd }), 5);
       const item = { id: 'lily' + lilyTanks.length, kind: 'tank', label: 'Feed the lily tank', x, z, reach: 1.5, school }; item.proxy = hidden(boxAt(x, cy, z, W, H, D), item); interact.push(item); lilyTanks.push(item);
     }
+    // KT, 22 Dec: a quiet door in the back corner, behind the lantern-lit plinths, leads down to Lantern Tide.
+    // Low red lacquer, a gold ring pull, moss at its foot and the temple's green light leaking under it.
+    { const dx = 7.86, dz = -109.4;
+      K(M.lacquer, boxAt(dx, .95, dz, .12, 1.9, 1.34)); K(M.lacquerRed, boxAt(dx - .07, .85, dz, .04, 1.6, 1.0)); K(M.gold, boxAt(dx - .08, 1.66, dz, .02, .02, 1.04));
+      K(M.gold, new T.TorusGeometry(.055, .009, 6, 20).rotateY(Math.PI / 2).translate(dx - .1, .95, dz - .3));
+      bPool.add(new T.PlaneGeometry(1.4, 1.1).rotateX(-Math.PI / 2).translate(dx - .55, .007, dz), new T.Color('#2f8a6a'));
+      for (let k = 0; k < n(10, 5); k++) moss.push([dx - .12 - rnd() * .25, .01, dz + (rnd() - .5) * 1.1, rnd() * 6, 0, .03 + rnd() * .05]);
+      const item = { id: 'tide', kind: 'tide', label: 'Go down to Lantern Tide', x: dx - .7, z: dz, reach: 1.25 };   // [ph]
+      item.proxy = hidden(boxAt(dx - .08, .85, dz, .1, 1.7, 1.1), item); interact.push(item); }
     const mossMesh = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1).scale(1, .45, 1), new T.MeshStandardMaterial({ color: '#ffffff', roughness: .95 }), moss.length), m = new T.Matrix4(), c = new T.Color();
     moss.forEach(([x, y, z, a, , s], i) => { mossMesh.setMatrixAt(i, m.compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), a), new T.Vector3(s, s, s))); mossMesh.setColorAt(i, c.set(['#4e7a2a', '#6b8f32', '#3c6526', '#7d9a3a'][i % 4])); });
     mossMesh.name = 'kingyo-moss'; mossMesh.computeBoundingSphere(); group.add(mossMesh);

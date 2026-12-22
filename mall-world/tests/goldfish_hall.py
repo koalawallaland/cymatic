@@ -1,5 +1,5 @@
 """Kingyo Hall · 8F inside Mall World: it is on the place menu (last, so no place changes pitch) and on the Resonance map,
-travel takes you to the 8F landing, all five rooms draw with no page errors, tapping a tank feeds it (pellets fall in
+travel takes you to the 8F landing, the lily room's door goes down to Lantern Tide and back, all five rooms draw with no page errors, tapping a tank feeds it (pellets fall in
 and the fish come to them), tapping a bowl changes its light, a photo mark frames a shot, and the renderer stays inside
 the budget (desktop 300 calls / 750k triangles, phone 150 / 300k). Desk 1280x800 and phone 390x844.
 Serves the repo root on PORT (default 8772) itself; NODE_MODULES (or THREE_DIR's parent) answers cdn.jsdelivr.net.
@@ -109,6 +109,18 @@ async def run(b, tag, size):
     on = await pg.evaluate("document.getElementById('kingyo-frame').classList.contains('on')")
     C(f'{tag} a photo mark frames the shot', on)
     await pg.screenshot(path=f'{SHOTS}/{tag}-9-photo-mark.jpg', type='jpeg', quality=84)
+    # KT's door: the back corner of the lily room goes down to Lantern Tide, and its exit climbs back up here
+    await pg.wait_for_function("!document.getElementById('kingyo-frame').classList.contains('on')", timeout=30000)   # let the framing finish (game time runs slow in swiftshader)
+    await stand(pg, 4.6, -107.6, 7.86, .9, -109.4); await pg.wait_for_timeout(1500)
+    await pg.screenshot(path=f'{SHOTS}/{tag}-11-tide-door.jpg', type='jpeg', quality=84)
+    await stand(pg, 7.0, -109.4, 7.86, 1.0, -109.4)
+    await pg.wait_for_function("/Lantern Tide/.test(document.getElementById('use').textContent) && !document.getElementById('use').hidden", timeout=8000)
+    await pg.evaluate("document.getElementById('use').click()")
+    await pg.wait_for_function('__t.aquarium.inside', timeout=15000); await pg.wait_for_timeout(1500)
+    await pg.screenshot(path=f'{SHOTS}/{tag}-12-lantern-tide.jpg', type='jpeg', quality=84)
+    C(f'{tag} the lily-room door goes down to Lantern Tide', await pg.evaluate('__t.aquarium.inside && !__t.kingyo.inside'))
+    await pg.evaluate('__t.aquarium.leave()'); await pg.wait_for_timeout(800)
+    C(f'{tag} Lantern Tide\'s exit climbs back up to the hall', await pg.evaluate('__t.kingyo.inside && !__t.aquarium.inside'))
     # the floor card carries the credit
     await pg.evaluate("__t.kingyo.card.open()"); await pg.wait_for_timeout(300)
     credit = await pg.evaluate("document.querySelector('#kingyo-card .credit').textContent")
