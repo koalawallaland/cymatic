@@ -614,6 +614,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     // KT, 22 Dec: a quiet door in the back corner, behind the lantern-lit plinths, leads down to Lantern Tide.
     // Low red lacquer, a gold ring pull, moss at its foot and the temple's green light leaking under it.
     { const dx = 7.62, dz = -109.4;   // stands .2 m proud of the wall (x 7.8), so nothing z-fights and the skirting stays behind it
+      solid(dx - .2, dx + .3, dz - .7, dz + .7);   // you stop at the door instead of pushing your face through it
       K(M.lacquer, boxAt(dx + .1, .95, dz, .32, 1.9, 1.34));   // the frame's back sits inside the wall
       K(M.gold, boxAt(dx - .065, 1.9, dz, .015, .03, 1.38)); for (const s of [-1, 1]) K(M.gold, boxAt(dx - .065, .95, dz + s * .685, .015, 1.9, .03));   // a thin gold edge so the door reads against the velvet
       K(M.doorRed ??= new T.MeshPhysicalMaterial({ color: '#a3141c', emissive: '#3a0508', emissiveIntensity: .7, roughness: .35, clearcoat: 1, clearcoatRoughness: .15, envMap: M.lacquerRed.envMap, envMapIntensity: .6 }), boxAt(dx - .1, .85, dz, .06, 1.6, 1.0)); K(M.gold, boxAt(dx - .14, 1.66, dz, .02, .02, 1.04));   // the panel has its own brighter red, so the door reads against the velvet

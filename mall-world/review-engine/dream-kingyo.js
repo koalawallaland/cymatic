@@ -4,7 +4,7 @@
 // Tap a tank (or press E beside it) to feed it; tap a bowl to change its light; stand on a gold mark to frame a shot.
 import * as T from 'three';
 import { EYE } from '@mall/world';
-import { buildKingyoHall, ROOMS, roomAt, ARRIVAL, BOUNDS } from './kingyo-hall.js?v=4';
+import { buildKingyoHall, ROOMS, roomAt, ARRIVAL, BOUNDS } from './kingyo-hall.js?v=5';
 
 const GX = 2200, GZ = 0;                       // the hall's origin in the world, far past every other place
 export const KINGYO_ENTRY = [GX + ARRIVAL[0], GZ + ARRIVAL[1]];
