@@ -15,5 +15,8 @@ async def main():
         await page.screenshot(path=str(OUT / 'door-wake.jpg'), type='jpeg'); await page.evaluate("document.getElementById('enter').click()"); await page.wait_for_timeout(2500)
         s = await page.evaluate("({from:document.documentElement.classList.contains('from-dive'),intro:document.getElementById('intro').hidden,word:document.getElementById('enter').textContent})"); print(s); assert s['intro'] and not s['from']
         await page.screenshot(path=str(OUT / 'door-open.jpg'), type='jpeg'); await page.goto('http://localhost:8769/mall-world/', wait_until='commit'); await page.wait_for_timeout(1500); assert 'dive' not in page.url; print('second visit goes straight in')
+        # If the ride can't load, the visitor still gets in, and isn't sent back.
+        c2 = await b.new_context(); await c2.add_init_script('window.__diveOnLocal=true'); p2 = await c2.new_page(); await p2.route('https://cdn.jsdelivr.net/**', lambda r: r.abort())
+        await p2.goto('http://localhost:8769/mall-world/', wait_until='commit'); await p2.wait_for_url('**/dive.html'); await p2.wait_for_selector('#go:has-text("Go in anyway")'); await p2.click('#go'); await p2.wait_for_url('**/index.html', wait_until='commit'); await p2.wait_for_timeout(1500); assert 'dive' not in p2.url; print('a broken ride still lets you in')
         await b.close(); print('ERRORS', errs) if errs else print('ALL PASSED'); sys.exit(1 if errs else 0)
 asyncio.run(main())

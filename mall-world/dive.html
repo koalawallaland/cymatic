@@ -40,6 +40,16 @@ h1{margin:0;font:400 clamp(34px,9.4vw,92px)/1.04 Michroma,system-ui,sans-serif;b
 <i class="lid a"></i><i class="lid z"></i>
 <div id="again" hidden><p>And then you wake up.</p><button type="button">Fall again</button></div>
 <noscript><p style="position:fixed;inset:auto 20px 20px;z-index:9">This way in needs JavaScript. <a href="index.html" style="color:#fff">Go to Mall World</a></p></noscript>
-<script type="module">import('./dive.js?v=1').catch(e => { document.getElementById('lead').textContent = 'The way down could not load.'; const b = document.getElementById('go'); b.disabled = false; b.textContent = 'Go in anyway'; b.onclick = () => location.replace(document.body.dataset.next || 'index.html'); console.error(e); });</script>
+<script>
+// Leaving works before the ride has loaded, and without it. Remembering the visit first keeps the door from sending anyone back here.
+window.leaveDive = function () {
+  try { localStorage.setItem('mw-dive-v1', JSON.stringify({ v: 1, at: Date.now() })); sessionStorage.setItem('mw-dived', '1'); } catch (e) {}
+  var next = document.body.dataset.next; document.documentElement.style.setProperty('--lid', 1);
+  setTimeout(function () { if (next) location.replace(next); else { var a = document.getElementById('again'); a.hidden = false; a.querySelector('button').focus(); } }, 350);
+};
+document.getElementById('skip0').onclick = document.getElementById('skip').onclick = window.leaveDive;
+document.querySelector('#again button').onclick = function () { location.reload(); };
+</script>
+<script type="module">import('./dive.js?v=1').catch(e => { document.getElementById('lead').textContent = 'The way down could not load.'; const b = document.getElementById('go'); b.disabled = false; b.textContent = 'Go in anyway'; b.onclick = window.leaveDive; console.error(e); });</script>
 </body>
 </html>

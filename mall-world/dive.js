@@ -20,7 +20,7 @@ const START_Z = 40, SADDLE = -1.05, BASE_Y = 1.25;
 // ---- Set-up ----
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: !touch, powerPreference: 'high-performance' }); }
-catch (e) { $('lead').textContent = 'This browser could not start 3D graphics.'; $('go').textContent = 'Go in anyway'; $('go').disabled = false; $('go').onclick = () => leave(); throw e; }
+catch (e) { $('lead').textContent = 'This browser could not start 3D graphics.'; $('go').textContent = 'Go in anyway'; $('go').disabled = false; throw e; }
 let ratio = Math.min(devicePixelRatio || 1, touch ? 1.75 : 1.75);
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(70, 1, .1, 400);
 const shared = { uTime: { value: 0 }, uDist: { value: 0 }, uFog: { value: new T.Color() }, uFogD: { value: .02 }, uKey: { value: new T.Color('#7fd0ff') }, uPx: { value: 800 } };
@@ -135,8 +135,8 @@ function step(dt) {
   const hx = lerp(cx, 0, home) + steer.x, hz = lerp(cz, -SADDLE, home); let turn = Math.atan2(-Math.sin(-head), Math.cos(head)); turn = Math.atan2(Math.sin(head), Math.cos(head)); const yaw0 = turn * (1 - home);
   sharkAt.position.set(hx, lerp(.03, BASE_Y, up) + steer.y + (up > .99 ? Math.sin(S.idle * .7) * .12 : 0), hz);
   sharkAt.scale.set(1, lerp(.008, 1, s2), 1);
-  const ride = ease(AT.seated, AT.gone, t);
-  sharkAt.rotation.set((steer.vy * .06 + Math.sin(S.idle * .5) * .03 * ride) , yaw0 - steer.vx * .07, -steer.vx * .1 * ride, 'YXZ');
+  const ride = ease(AT.seated, AT.gone, t), tip = calm ? 0 : bump(AT.mall - 3, AT.mall - .6, AT.mall + .2, AT.mall + 3.2, t);   // tip: over the edge, nose down
+  sharkAt.rotation.set((-.3 * tip + steer.vy * .06 + Math.sin(S.idle * .5) * .03 * ride) , yaw0 - steer.vx * .07, -steer.vx * .1 * ride, 'YXZ');
   const u = shark.material.uniforms; u.uLight.value = 1 - ease(AT.rise + .2, AT.seated - .4, t); u.uGlow.value = 1 + .5 * bump(AT.rise, AT.rise + 1.5, AT.seated, AT.gone, t); u.uGain.value = lerp(1, .8, ride);
 
   if (up < 1) { kt.position.set(0, lerp(.02, 0, up), z); kt.rotation.set(0, Math.PI, 0); }
@@ -182,7 +182,7 @@ function step(dt) {
   const [p, l, fov] = shot(t, z, tall), f = ease(AT.gone, 32, t) * .62; p.x += sharkAt.position.x * f; p.y += steer.y * f; l.x += sharkAt.position.x * f * 1.25; l.y += steer.y * f * 1.2;
   if (!S.on) { p.x += Math.sin(S.idle * .3) * .25; p.y += Math.sin(S.idle * .23) * .1; }
   const shake = calm ? 0 : .05 * ease(AT.mall + 8, AT.bottom, t) * (1 - light) + .05 * bump(AT.rise, AT.rise + .4, AT.rise + 1, AT.seated, t); p.x += Math.sin(S.idle * 31) * shake; p.y += Math.sin(S.idle * 37 + 1) * shake;
-  camera.position.copy(p); camera.lookAt(l); roll = calm ? 0 : -steer.vx * .018 * f + .22 * Math.sin((t - AT.mall) * .22) * ease(AT.mall + 2, AT.mall + 10, t) * (1 - light); camera.rotateZ(roll);
+  p.y += 1.7 * tip; p.z += 1.6 * tip; camera.position.copy(p); camera.lookAt(l); camera.rotateX(.17 * bump(AT.mall - 3, AT.mall - 1.4, AT.mall - 1, AT.mall + 1.6, t) * (calm ? 0 : 1) - .2 * bump(AT.mall - .5, AT.mall + 1.6, AT.mall + 2, AT.mall + 4.5, t) * (calm ? 0 : 1)); roll = calm ? 0 : -steer.vx * .018 * f + .22 * Math.sin((t - AT.mall) * .22) * ease(AT.mall + 2, AT.mall + 10, t) * (1 - light); camera.rotateZ(roll);
   const vf = tall ? Math.min(100, fov * 1.13) : fov; if (Math.abs(camera.fov - vf) > .01 || camera.userData.asp !== camera.aspect) { camera.fov = vf; camera.userData.asp = camera.aspect; camera.updateProjectionMatrix(); }
   if (bloom) bloom.intensity = 1.0 + .5 * bump(AT.rim, AT.rim + 4, AT.mall, AT.mall + 6, t) - .75 * light;
 
@@ -195,26 +195,23 @@ const draw = () => { if (composer) composer.render(); else renderer.render(scene
 
 // ---- Out the other side ----
 function leave() {
-  S.done = true; try { localStorage.setItem('mw-dive-v1', JSON.stringify({ v: 1, at: Date.now() })); sessionStorage.setItem('mw-dived', '1'); } catch {}
-  document.documentElement.style.setProperty('--lid', 1); const next = document.body.dataset.next;
-  if (next) setTimeout(() => location.replace(next), 350); else setTimeout(() => { $('again').hidden = false; $('again').querySelector('button').focus(); }, 500);
+  S.done = true; sound.sleep(true); window.leaveDive();
 }
 
 // ---- Page ----
 const go = $('go');
 function begin() { sound.start(); loadFalling(); S.on = true; document.body.classList.add('going'); $('title').inert = true; $('skip').hidden = false; $('view').focus?.(); }
-go.onclick = begin; $('skip').onclick = () => leave(); $('skip0').onclick = () => leave();
-$('again').querySelector('button').onclick = () => location.reload();
+go.onclick = begin; $('skip').onclick = $('skip0').onclick = leave;
 $('mute').onclick = () => { sound.mute(!sound.muted); $('mute').setAttribute('aria-pressed', sound.muted); $('mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; };
 document.addEventListener('visibilitychange', () => sound.sleep(document.hidden));
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (S.on) leave(); });
 size();
 let last = 0, slow = 0, run = true, count = 0;
-function frame(n) { if (!run) return; requestAnimationFrame(frame); const raw = (n - last) / 1000; last = n; if (raw > .5) return; step(Math.min(.05, raw)); draw();
+function frame(n) { if (!run) return; requestAnimationFrame(frame); const raw = (n - last) / 1000; last = n; if (raw > 2) return; for (let left = Math.min(.4, raw); left > .001; left -= .05) step(Math.min(.05, left)); draw();
   // Too slow for two seconds: first fewer pixels, then no glow.
   count++; slow = raw > 1 / 27 ? slow + raw : Math.max(0, slow - raw * .5); if (slow > 2 && count > 90) { slow = 0; if (ratio > 1) { ratio = Math.max(1, ratio * .72); size(); } else if (composer) { composer.dispose(); composer = null; bloom = null; renderer.setRenderTarget(null); size(); } }
 }
-Promise.all([Promise.race([ktReady, new Promise(r => setTimeout(r, 9000))]), loadGlow()]).then(() => { go.disabled = false; go.textContent = 'Step inside'; $('lead').textContent = 'Better with headphones.'; document.body.classList.add('ready'); });
+Promise.all([Promise.race([ktReady, new Promise(r => setTimeout(r, 9000))]), Promise.race([loadGlow(), new Promise(r => setTimeout(r, 6000))])]).then(() => { go.disabled = false; go.textContent = 'Step inside'; $('lead').textContent = 'Better with headphones.'; document.body.classList.add('ready'); });
 step(0); if (!q.has('hold')) requestAnimationFrame(frame);
 window.__dive = { S, AT, steer, camera, renderer, begin, step, draw, ready: ktReady, stop: () => { run = false; }, falling,
   seek(t, h = 1 / 30) { run = false; if (!S.on) begin(); while (S.t < t && !S.done) step(h); draw(); return S.t; } };

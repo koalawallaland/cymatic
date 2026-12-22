@@ -179,8 +179,8 @@ export function whaleMaterial(shared) {
       vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `uniform vec3 uFog;uniform float uFogD,uAmt,uTime;varying vec3 vN,vW;varying vec2 vS,vK;${NOISE}
       void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float up=N.y*.5+.5;vec3 V=normalize(cameraPosition-vW);float rim=pow(1.-clamp(dot(N,V),0.,1.),2.);
-      vec3 c=mix(vec3(.16,.2,.62),vec3(.86,.9,1.),pow(up,.8))+vec3(.5,.55,1.)*rim*.4;
-      float gl=vn(vS*vec2(60.,18.));c+=vec3(1.)*smoothstep(.82,.95,gl)*.8;c*=1.-.25*vK.x;
+      vec3 c=mix(vec3(.05,.1,.5),vec3(.5,.64,.95),pow(up,1.2))+vec3(.3,.5,1.)*rim*.3;
+      float gl=vn(vS*vec2(60.,18.));float groove=smoothstep(.35,.5,abs(fract(vS.y*7.)-.5))*step(vK.x,.5)*smoothstep(.1,-.3,N.y)*smoothstep(.55,.4,vS.x);c*=1.-.45*groove;c+=vec3(.7,.9,1.)*smoothstep(.84,.95,gl)*.55;c*=1.-.25*vK.x;
       float f=1.-exp(-pow(length(vW-cameraPosition)*uFogD*.8,1.6));gl_FragColor=vec4(mix(c,uFog,f*.8),uAmt);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -230,7 +230,7 @@ export function makeJellies(shared, { count, range, rmin, rmax, rich = false, rn
         if(vPart<.5){float f=pow(1.-abs(dot(normalize(vN),V)),1.7);float rib=.5+.5*cos(vU.x*50.265);
           a=.1+.62*f+.16*rib*vU.y+.4*smoothstep(.86,1.,vU.y);c=mix(c,vec3(.88,1.,1.),smoothstep(.45,1.,f)*.65+smoothstep(.35,.0,vU.y)*.3);}
         else a=.34*(1.-vU.y)*(1.-vU.y)+.03;
-        c=mix(c,vec3(1.,.82,.55),vHit*.8);a*=1.+vHit*1.1;
+        c=mix(c,vec3(1.,.55,.3),vHit*.75);a*=1.+vHit*.25;
         gl_FragColor=vec4(c*a*vFade*uAmt,1.);
         #include <colorspace_fragment>
       }`,
