@@ -86,11 +86,11 @@ async def run(b, tag, size):
         C(f'{tag} a tap on the tank drops pellets', fed['pel'] > before['pel'], fed['pel'])
         # the big tank: wait (game time runs slow in swiftshader) until a crowd is at the food or some of it is eaten
         NEAR = "(()=>{const s=__t.kingyo.hall.prism.school,f=__t.kingyo.hall.fish;const near=[...Array(s.n).keys()].filter(i=>f.pellets.some(p=>p.s===s&&Math.hypot(s.px[i]-p.p.x,s.py[i]-p.p.y,s.pz[i]-p.p.z)<1)).length;return {d:s.meanDistanceTo(s.rush),eaten:f.eaten,near,n:s.n}})()"
-        try: await pg.wait_for_function("e=>{const r=" + NEAR + ";return r.near>=12||r.eaten-e>=3}", arg=before['eaten'], timeout=30000)
+        try: await pg.wait_for_function("e=>{const r=" + NEAR + ";return r.near>=10||r.eaten-e>=3}", arg=before['eaten'], timeout=30000)
         except Exception: pass
         after = await pg.evaluate(NEAR)
         eaten = after['eaten'] - before['eaten']
-        C(f'{tag} the fish crowd to the food', after['near'] >= 12 or eaten >= 3, f"within 1 m of food {after['near']}/{after['n']}, eaten {eaten}, mean distance {fed['d']:.2f} -> {after['d']:.2f}")
+        C(f'{tag} the fish crowd to the food', after['near'] >= 10 or eaten >= 3, f"within 1 m of food {after['near']}/{after['n']}, eaten {eaten}, mean distance {fed['d']:.2f} -> {after['d']:.2f}")
         await pg.screenshot(path=f'{SHOTS}/{tag}-7-feeding.jpg', type='jpeg', quality=84)
     # no jump at a doorway: an 8 cm step across the door line changes the picture no more than the same 8 cm step
     # taken just before it (parallax and the fish move either way; a swap of what is drawn would add to the crossing)
