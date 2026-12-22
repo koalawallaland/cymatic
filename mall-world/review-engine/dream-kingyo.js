@@ -4,7 +4,7 @@
 // Tap a tank (or press E beside it) to feed it; tap a bowl to change its light; stand on a gold mark to frame a shot.
 import * as T from 'three';
 import { EYE } from '@mall/world';
-import { buildKingyoHall, ROOMS, roomAt, ARRIVAL, BOUNDS } from './kingyo-hall.js?v=5';
+import { buildKingyoHall, ROOMS, roomAt, ARRIVAL, BOUNDS } from './kingyo-hall.js?v=7';
 
 const GX = 2200, GZ = 0;                       // the hall's origin in the world, far past every other place
 export const KINGYO_ENTRY = [GX + ARRIVAL[0], GZ + ARRIVAL[1]];
@@ -57,9 +57,9 @@ export function mountKingyo({ scene, world, player, camera, renderer, morning, h
       const reflect = mirror.onBeforeRender, off = [];
       const far = new T.Vector3(), sph = new T.Sphere();
       // ... and of the hall, only what is near you (the rooms beyond the doors are hidden in the reflection), and not the
-      // 3D flowers, whose painted canopy reflects in their place.
-      mirror.onBeforeRender = function (r, s, c) { off.length = 0; for (const o of s.children) if (o !== hall.group && !o.isLight && o.visible) { o.visible = false; off.push(o); }
-        for (const o of hall.group.children) { const g = o.geometry; if (!o.visible || o === mirror || !g) continue; if (o.userData.noMirror) { o.visible = false; off.push(o); continue; } const b = o.boundingSphere ?? (g.boundingSphere || g.computeBoundingSphere(), g.boundingSphere); if (!b) continue; sph.copy(b).applyMatrix4(o.matrixWorld); if (sph.center.distanceTo(c.position) - sph.radius > 24) { o.visible = false; off.push(o); } }
+      // 3D flowers, whose painted canopy reflects in their place, nor fish and bamboo from rooms the main view isn't drawing either (same rule, so nothing jumps at a door).
+      mirror.onBeforeRender = function (r, s, c) { off.length = 0; const here = roomAt(c.position.z - GZ); for (const o of s.children) if (o !== hall.group && !o.isLight && o.visible) { o.visible = false; off.push(o); }
+        for (const o of hall.group.children) { const g = o.geometry; if (!o.visible || o === mirror || !g) continue; if (o.userData.noMirror || (o.userData.room !== undefined && Math.abs(o.userData.room - here) > 1)) { o.visible = false; off.push(o); continue; } const b = o.boundingSphere ?? (g.boundingSphere || g.computeBoundingSphere(), g.boundingSphere); if (!b) continue; sph.copy(b).applyMatrix4(o.matrixWorld); if (sph.center.distanceTo(c.position) - sph.radius > 24) { o.visible = false; off.push(o); } }
         try { reflect.call(this, r, s, c); } finally { for (const o of off) o.visible = true; } };
       hall.group.add(mirror);
     }).catch(() => {});

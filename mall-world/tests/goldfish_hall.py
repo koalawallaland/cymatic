@@ -4,7 +4,8 @@ and the fish come to them), tapping a bowl changes its light, a photo mark frame
 the budget (desktop 300 calls / 750k triangles, phone 150 / 300k). Desk 1280x800 and phone 390x844.
 Serves the repo root on PORT (default 8772) itself; NODE_MODULES (or THREE_DIR's parent) answers cdn.jsdelivr.net.
   NODE_MODULES=/tmp/pp SHOTS=/tmp/gh-shots flock /tmp/browser.lock python3 mall-world/tests/goldfish_hall.py"""
-import asyncio, json, os, pathlib, re, subprocess, sys, time
+import asyncio, io, json, os, pathlib, re, subprocess, sys, time
+from PIL import Image
 from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -16,8 +17,8 @@ BUDGET = {'desk': (300, 750_000), 'phone': (150, 300_000)}
 ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox']
 GX = 2200
 # where to stand in each room and what to look at (hall coordinates)
-ROOMS = [('1-landing', 0, 4.2, 0, 1.7, -6), ('2-flower-hall', 0, -4.5, 0, 2.4, -18), ('3-prism-tank', 3.1, -34.2, 0, 1.9, -39.5),
-         ('4-lantern-bowl', 0, -51.2, 0, 1.6, -58.5), ('5-bamboo-spiral', -.3, -70.5, 1, 2.3, -81), ('6-spider-lilies', .2, -100.4, -2.6, .6, -98.4)]
+ROOMS = [('1-landing', 0, 4.2, 0, 1.7, -6), ('2-flower-hall', 0, -4.5, 0, 2.4, -18), ('3-prism-tank', 2.0, -31.6, 0, 2.0, -40),
+         ('4-lantern-bowl', 0, -51.2, 0, 1.6, -58.5), ('5-bamboo-spiral', -.2, -69.6, -1.2, 2.0, -79), ('6-spider-lilies', .2, -100.4, -2.6, .6, -98.4)]
 fails = []
 def C(name, ok, info=''):
     print(('ok   ' if ok else 'FAIL ') + name + (f'  [{info}]' if info != '' else ''), flush=True); ok or fails.append(name)
@@ -73,8 +74,8 @@ async def run(b, tag, size):
     C(f'{tag} draw calls within budget', worst['calls'] <= calls, f"worst {worst['calls']} of {calls}")
     C(f'{tag} triangles within budget', worst['triangles'] <= tris, f"worst {worst['triangles']} of {tris}")
     # tap the prism tank: pellets fall in and the school comes to them
-    await stand(pg, 2.6, -34.6, 0, 1.6, -39.5); await pg.wait_for_timeout(800)
-    before = await pg.evaluate("(()=>{const s=__t.kingyo.hall.prism.school;return {pel:__t.kingyo.hall.fish.pellets.length}})()")
+    await stand(pg, 1.6, -35.3, 0, 1.9, -40); await pg.wait_for_timeout(800)   # close, just outside the bamboo bed
+    before = await pg.evaluate("(()=>{const s=__t.kingyo.hall.prism.school,f=__t.kingyo.hall.fish;return {pel:f.pellets.length,eaten:f.eaten}})()")
     pt = await pg.evaluate("__t.kingyo.where('prism')")
     C(f'{tag} the prism tank is on screen', pt is not None, pt)
     if pt:
@@ -83,10 +84,27 @@ async def run(b, tag, size):
         await pg.wait_for_timeout(300)
         fed = await pg.evaluate("(()=>{const s=__t.kingyo.hall.prism.school;return {pel:__t.kingyo.hall.fish.pellets.length,hungry:s.hungry,d:s.meanDistanceTo(s.rush),rush:[s.rush.x,s.rush.y,s.rush.z]}})()")
         C(f'{tag} a tap on the tank drops pellets', fed['pel'] > before['pel'], fed['pel'])
-        await pg.wait_for_timeout(3500)
-        after = await pg.evaluate("(()=>{const s=__t.kingyo.hall.prism.school,f=__t.kingyo.hall.fish;const near=[...Array(s.n).keys()].filter(i=>f.pellets.some(p=>p.s===s&&Math.hypot(s.px[i]-p.p.x,s.py[i]-p.p.y,s.pz[i]-p.p.z)<.35)).length;return {d:s.meanDistanceTo(s.rush),eaten:f.eaten,near,n:s.n}})()")
-        C(f'{tag} the fish gather to the food', after['d'] < fed['d'] or after['eaten'] > 0, f"mean distance {fed['d']:.2f} -> {after['d']:.2f}, eaten {after['eaten']}, near food {after['near']}/{after['n']}")
+        # the big tank: wait (game time runs slow in swiftshader) until a crowd is at the food or some of it is eaten
+        NEAR = "(()=>{const s=__t.kingyo.hall.prism.school,f=__t.kingyo.hall.fish;const near=[...Array(s.n).keys()].filter(i=>f.pellets.some(p=>p.s===s&&Math.hypot(s.px[i]-p.p.x,s.py[i]-p.p.y,s.pz[i]-p.p.z)<1)).length;return {d:s.meanDistanceTo(s.rush),eaten:f.eaten,near,n:s.n}})()"
+        try: await pg.wait_for_function("e=>{const r=" + NEAR + ";return r.near>=10||r.eaten-e>=3}", arg=before['eaten'], timeout=30000)
+        except Exception: pass
+        after = await pg.evaluate(NEAR)
+        eaten = after['eaten'] - before['eaten']
+        C(f'{tag} the fish crowd to the food', after['near'] >= 10 or eaten >= 3, f"within 1 m of food {after['near']}/{after['n']}, eaten {eaten}, mean distance {fed['d']:.2f} -> {after['d']:.2f}")
         await pg.screenshot(path=f'{SHOTS}/{tag}-7-feeding.jpg', type='jpeg', quality=84)
+    # no jump at a doorway: an 8 cm step across the door line changes the picture no more than the same 8 cm step
+    # taken just before it (parallax and the fish move either way; a swap of what is drawn would add to the crossing)
+    await pg.evaluate("document.getElementById('dream-quiet').checked=true")
+    def changed(a, b):
+        A, B = a.load(), b.load(); return sum(1 for y in range(200) for x in range(320) if max(abs(A[x, y][k] - B[x, y][k]) for k in range(3)) > 30) / 64000
+    for dz, look in ((-30, -40), (-48, -58), (-68, -78)):
+        shots = []
+        for side in (.12, .04, -.04):
+            await stand(pg, 0, dz + side, 0, 1.7, look); await pg.wait_for_timeout(1800)
+            shots.append(Image.open(io.BytesIO(await pg.screenshot())).convert('RGB').resize((320, 200)))
+        control, cross = changed(shots[0], shots[1]), changed(shots[1], shots[2])
+        C(f'{tag} no jump crossing the door at z {dz}', cross - control < .04, f'crossing {cross:.1%}, same step before the door {control:.1%}')
+    await pg.evaluate("document.getElementById('dream-quiet').checked=false")
     # tap a bowl in the flower hall: its light changes
     await stand(pg, -2.6, -15, -4.2, 1.2, -15); await pg.wait_for_timeout(600)
     bt = await pg.evaluate("__t.kingyo.where('bowl2')")
