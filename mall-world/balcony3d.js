@@ -28,6 +28,10 @@ const NIGHT = { top: C('#060b20'), hor: C('#2a2347'), fog: C('#16152a') }, DUSK 
 // gardened in Limbo. Pastel dreamcore skies and physics that quietly break follow ideas seen in awesome-gpt-6.3-astra:
 // @op7418's dreamcore scene in code, @HaileyAILabs' forest of impossible scenes, @LanzhiAI's floating castle and
 // @Densitylucky's Folding City. Ideas only; no code was taken.
+// The second moon and the hanging tower sit where both default views (phone and desk) see open sky: the top of the door
+// glass, about 21 to 31 degrees right of straight out and 7 to 11 degrees up. Directions are in scene terms (x right, -z out).
+const dirAt = (az, el) => new T.Vector3(Math.sin(az * Math.PI / 180) * Math.cos(el * Math.PI / 180), Math.sin(el * Math.PI / 180), -Math.cos(az * Math.PI / 180) * Math.cos(el * Math.PI / 180));
+const MOON2 = dirAt(27.4, 9.3);
 const LIMBO = { clear: { top: '#c3aee6', hor: '#f7cfc5' }, haze: { top: '#cbb8e3', hor: '#f5d6ca' }, marine: { top: '#c6badb', hor: '#e8d6e1' }, rain: { top: '#b2a4cc', hor: '#dac9db' }, santa: { top: '#c0abe5', hor: '#fbccb0' },
   fog: C('#e7d3e3'), fogWet: C('#d9cadf'), band: C('#c4f0d9'), sun: C('#fff3ef'), dusk: { top: C('#8a76b6'), hor: C('#f4acae') }, night: { top: C('#2a1b4c'), hor: C('#5b3a70'), fog: C('#3b2b4d') }, ember: C('#ff6a3c') };
 
@@ -172,7 +176,7 @@ export function mountBalcony3D(container, api) {
   const hits = [], hit = (kind, i, w, h, d, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d)); hitRoot.add(o); o.position.set(x, y, z); o.updateMatrixWorld(); o.userData = { kind, i }; hits.push(o); return o; };
 
   // ---- sky: gradient, sun disc and glow, drifting clouds, stars at night
-  const skyU = { top: { value: C('#3f80cf') }, hor: { value: C('#cfe2ee') }, sunDir: { value: new T.Vector3(0, .5, 1).normalize() }, sunC: { value: C('#fff0d8') }, sunA: { value: 1 }, cloud: { value: .1 }, night: { value: 0 }, t: { value: 0 }, band: { value: C('#c4f0d9') }, bandA: { value: 0 }, emberC: { value: C('#ff6a3c') }, ember: { value: 0 }, emberDir: { value: new T.Vector2(.25, -1).normalize() }, moonDir: { value: new T.Vector3(-.34, .17, -1).normalize() }, moon2: { value: 0 }, drift: { value: 1 } };
+  const skyU = { top: { value: C('#3f80cf') }, hor: { value: C('#cfe2ee') }, sunDir: { value: new T.Vector3(0, .5, 1).normalize() }, sunC: { value: C('#fff0d8') }, sunA: { value: 1 }, cloud: { value: .1 }, night: { value: 0 }, t: { value: 0 }, band: { value: C('#c4f0d9') }, bandA: { value: 0 }, emberC: { value: C('#ff6a3c') }, ember: { value: 0 }, emberDir: { value: new T.Vector2(.25, -1).normalize() }, moonDir: { value: MOON2.clone() }, moon2: { value: 0 }, drift: { value: 1 } };
   const sky = new T.Mesh(new T.SphereGeometry(1800, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
     fragmentShader: `uniform vec3 top, hor, sunDir, sunC, band, emberC, moonDir; uniform float sunA, cloud, night, t, bandA, ember, moon2, drift; uniform vec2 emberDir; varying vec3 vD;
@@ -185,7 +189,11 @@ export function mountBalcony3D(container, api) {
         float sd = max(dot(d, sunDir), 0.); c += sunC * (smoothstep(.9994, .9997, sd) * 14. + pow(sd, 14.) * .35 + pow(sd, 3.) * .08) * sunA * (1. - cloud * .8);
         if (d.y > 0.) { vec2 uv = d.xz / (d.y + .12) * .9 + vec2(t * .006, t * .002) * drift; float k = smoothstep(.62 - cloud * .42, .95 - cloud * .25, fbm(uv)); vec3 cc = mix(vec3(1.05), hor * .92, .35 + cloud * .4) * (1. - night * .88); c = mix(c, cc, k * min(1., .3 + cloud) * smoothstep(0., .12, d.y)); }
         if (night > 0.) { vec2 g = floor(d.xz / (d.y + .25) * 260.); c += step(.9982, h(g)) * night * smoothstep(.04, .3, d.y) * (1. - cloud); }
-        float md = max(dot(d, moonDir), 0.); c = mix(c, vec3(.97, .95, 1.02), moon2 * smoothstep(.99962, .99975, md)); c += vec3(.85, .8, 1.) * moon2 * pow(md, 300.) * .3;
+        // the second moon: a mint-blue disc with a violet rim and soft seas, so it holds against a pastel sky, by day or night
+        float ma = length(d - moonDir), R = .031, disc = 1. - smoothstep(R - .0012, R, ma), rim = smoothstep(R - .0065, R - .0015, ma);
+        vec3 mt = normalize(cross(moonDir, vec3(0., 1., 0.))), mb = cross(mt, moonDir); vec2 mp = vec2(dot(d, mt), dot(d, mb)) / R;
+        vec3 mc = mix(vec3(.54, .86, .92), vec3(.84, .98, 1.), smoothstep(.35, .7, n(mp * 2.2 + 3.))); mc = mix(mc, vec3(.4, .3, .64), rim);
+        c = mix(c, mc, moon2 * disc); c += vec3(.55, .85, 1.) * moon2 * (1. - disc) * exp(-(ma - R) * 90.) * .22;
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -203,17 +211,19 @@ export function mountBalcony3D(container, api) {
   const inst = (geo, mat, n) => { const o = new T.InstancedMesh(geo, mat, n); o.castShadow = o.receiveShadow = false; city.add(o); return o; };
   // Window grids drawn by the shader from world position (no texture, one draw call): darker glass by day, a share of them lit at night.
   const winU = { uNight: { value: 0 }, uGlass: { value: C('#262f3a') } }, towerMat = std({ roughness: .82 });
-  towerMat.onBeforeCompile = sh => { sh.uniforms.uNight = winU.uNight; sh.uniforms.uGlass = winU.uGlass;
-    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);');
-    sh.fragmentShader = 'uniform float uNight; uniform vec3 uGlass; varying vec3 vWp; varying vec3 vWn;\nfloat wh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }\n' + sh.fragmentShader
+  // With glow (the buildings that float in Limbo) the underside and the lowest few metres light up, so the gap under it reads.
+  const winShader = (sh, glow = false) => { sh.uniforms.uNight = winU.uNight; sh.uniforms.uGlass = winU.uGlass;
+    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn; varying float vLow;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal); vLow = position.y * length(instanceMatrix[1].xyz);');
+    sh.fragmentShader = 'uniform float uNight; uniform vec3 uGlass; varying vec3 vWp; varying vec3 vWn; varying float vLow;\nfloat wh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }\n' + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
   float wside = 1. - step(.5, abs(vWn.y)); vec2 wq = vec2(abs(vWn.x) > .5 ? vWp.z : vWp.x, vWp.y + 60.) / vec2(2.6, 3.3), wc = floor(wq), wf = fract(wq);
   float win = wside * step(.16, wf.x) * step(wf.x, .84) * step(.26, wf.y) * step(wf.y, .8), wlit = step(.64, wh(wc + floor(vWp.xz * .013)));
   diffuseColor.rgb = mix(diffuseColor.rgb, uGlass + .1 * wh(wc), win * .78);`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += win * wlit * uNight * vec3(1., .8, .52) * 1.8;'); };
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += win * wlit * uNight * vec3(1., .8, .52) * 1.8;' + (glow ? '\n  totalEmissiveRadiance += vec3(1., .5, .74) * (pow(1. - clamp(vLow / 3.5, 0., 1.), 2.) * 1.8 + step(vLow, .05) * 2.2);' : '')); };
+  towerMat.onBeforeCompile = sh => winShader(sh); const floatMat = std({ roughness: .82 }); floatMat.onBeforeCompile = sh => winShader(sh, true);
   { const unit = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), N = mobile ? 900 : 1400, b = inst(unit, towerMat, N), m = new T.Matrix4(), c = new T.Color(), tones = ['#d8cfbf', '#c4baa8', '#b7ad9c', '#e3dccf', '#9fa5a8', '#c9b79c', '#8e959a', '#b59f86', '#a7a092'];
     for (let i = 0; i < N; i++) { let z = 28 + R() ** 1.3 * 560, x = (R() - .5) * (z * 2.6 + 120), tower = z > 230 && Math.abs(z - 290) < 30 && R() < .45, w = tower ? 14 + R() * 18 : 7 + R() * 16, d = tower ? 14 + R() * 16 : 7 + R() * 14, h = tower ? 22 + R() * 48 : z < 90 ? 3 + R() * 7 : 4 + R() ** 2 * 13;
-      const y = groundY(x, z), ry = (R() - .5) * .08; if (y > FLAT + 20) { i--; continue; } m.compose(V1.set(x, y, z), Q.setFromEuler(E.set(0, ry, 0)), S1.set(w, h, d)); b.setMatrixAt(i, m); if (tower && z < 330 && -x / z > -.3 && -x / z < .5) CITY.float.push({ i, x, y, z, w, h, d, ry, m: m.clone() }); b.setColorAt(i, c.set(tones[i % tones.length]));
+      const y = groundY(x, z), ry = (R() - .5) * .08; if (y > FLAT + 20) { i--; continue; } m.compose(V1.set(x, y, z), Q.setFromEuler(E.set(0, ry, 0)), S1.set(w, h, d)); b.setMatrixAt(i, m); if (!tower && z > 120 && z < 230 && h > 6 && w > 10 && (-x / z > -.34 && -x / z < -.04 || -x / z > .48 && -x / z < .58)) CITY.float.push({ i, x, y, z, w, h, d, ry, m: m.clone(), door: -x / z > 0 }); b.setColorAt(i, c.set(tones[i % tones.length]));
       for (let k = 0, nl = tower ? 18 : R() < .4 ? 2 : 0; k < nl; k++) lights.push(x + (R() - .5) * w, y + 2 + R() * (h - 3), z - d / 2 - .3, R() < .7 ? 1 : 0); }
     const trees = inst(new T.IcosahedronGeometry(1, 1), std({ roughness: 1, flatShading: true }), mobile ? 700 : 1100);
     for (let i = 0; i < trees.count; i++) { const z = 22 + R() ** 1.15 * 650, x = (R() - .5) * (z * 2.7 + 100), y = groundY(x, z), s = 2.5 + R() * 3.5; m.compose(V1.set(x, y + s * .7, z), Q.identity(), S1.set(s, s * .85, s)); trees.setMatrixAt(i, m); trees.setColorAt(i, c.set('#3f5a35').lerp(C('#6d7f45'), R() * .8)); }
@@ -225,9 +235,12 @@ export function mountBalcony3D(container, api) {
     for (let i = 0; i < houses.count; i++) { const z = 700 + R() * 700, x = (R() - .5) * (z * 2.3), y = groundY(x, z); if (y < FLAT + 30) { i--; continue; } const s = 6 + R() * 8; m.compose(V1.set(x, y - 1, z), Q.setFromEuler(E.set(0, R() * 3, 0)), S1.set(s, 4 + R() * 4, s * .8)); houses.setMatrixAt(i, m); houses.setColorAt(i, c.set(R() < .7 ? '#ece7de' : '#c9b49a')); lights.push(x, y + 3, z - s * .4 - .3, 1); }
     for (let gx = -900; gx <= 900; gx += 46) for (let z = 30; z < 400; z += 7 + R() * 5) { if (R() < .55) continue; const x = gx + (R() - .5) * 3; if (Math.abs(x) > z * 1.3 + 60) continue; lights.push(x, groundY(x, z) + 5, z, 0); }
     for (let z = 40; z < 400; z += 38) for (let x = -(z * 1.3 + 60); x < z * 1.3 + 60; x += 6 + R() * 6) lights.push(x, groundY(x, z) + 5, z, 0); }
-  // the towers that float in Limbo (the tallest few in view, lifted off their footprints) and the one that hangs from the sky
-  CITY.float = CITY.float.sort((a, b) => b.h - a.h).slice(0, 6); const floaters = inst(CITY.unit, towerMat, 7); floaters.count = 0; floaters.frustumCulled = false; ['#b9e2cf', '#d2b9ef', '#f2c2d2', '#bfe0e6', '#f4d8b8', '#cdbbea', '#e7a8c4'].forEach((c, i) => floaters.setColorAt(i, C(c)));
-  const HANG = { x: 51, y: 76, z: 320, w: 16, h: 36, d: 14 }, ZERO = new T.Matrix4().makeScale(0, 0, 0);
+  // the buildings that float in Limbo (the biggest few mid-distance ones in the kitchen window and the door glass) and the tower that hangs from the sky
+  // (all in one instanced mesh, one draw call). The hanging tower is darker than the pastel sky behind it and has its roof mast
+  // pointing down; it hangs in the top of the door glass, where the phone and the desk views both see it (see MOON2).
+  { const big = (a, b) => b.h * b.w - a.h * a.w, door = CITY.float.filter(f => f.door).sort(big), win = CITY.float.filter(f => !f.door).sort(big); CITY.float = [0, 1, 2].flatMap(k => [door[k], win[k]]).filter(Boolean); } const floaters = inst(CITY.unit, floatMat, 8); floaters.count = 0; floaters.frustumCulled = false; ['#7fd1b0', '#b08ae6', '#f08fb7', '#7fc6dc', '#f3b37a', '#a98be0'].forEach((c, i) => floaters.setColorAt(i, C(c)));
+  const HANG = (() => { const az = 23.2 * Math.PI / 180, r = 300; return { x: -Math.sin(az) * r, z: Math.cos(az) * r, y: 88, w: 12, h: 52, d: 12, mast: 10 }; })(), ZERO = new T.Matrix4().makeScale(0, 0, 0);
+  const HANG_COL = C('#6f5f97'); floaters.setColorAt(6, HANG_COL); floaters.setColorAt(7, C('#4e4270'));
   const keepCol = o => o.instanceColor ? o.instanceColor.array.slice() : null; for (const k of ['b', 'trees', 'houses']) CITY[k + 'Col'] = keepCol(CITY[k]);
   const glowTex = (() => { const c = cvs(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.25, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
   const lightPts = (() => { const pos = [], col = [], warm = C('#ffcf8a'), cool = C('#e6f0ff'), sodium = C('#ffb357'); for (let i = 0; i < lights.length; i += 4) { pos.push(lights[i], lights[i + 1], lights[i + 2]); const c = lights[i + 3] ? (R() < .8 ? warm : cool) : sodium; col.push(c.r, c.g, c.b); }
@@ -417,14 +430,17 @@ export function mountBalcony3D(container, api) {
     for (const k of ['b', 'trees', 'houses']) { const o = CITY[k]; if (!o.instanceColor) continue; if (on) for (let i = 0; i < o.count; i++) o.setColorAt(i, c.set(PASTEL[k][i % PASTEL[k].length])); else o.instanceColor.array.set(CITY[k + 'Col']); o.instanceColor.needsUpdate = true; }
     CITY.crowns.material.color.set(on ? '#d6eadc' : '#ffffff'); CITY.trunks.material.color.set(on ? '#e3d3d6' : '#6e6253'); }
   function setLimbo(on, d = 0) { on = !!on; d = Math.max(0, d | 0); if (on === limbo && d === depth) return; limbo = on; depth = d; tint(on); placeFloaters(clock, true); weather(); poke(900); }
-  // A few towers lift off and turn (from day 6), one hangs from the sky (from day 18); reduced motion holds them still.
-  const FM = new T.Matrix4(); function placeFloaters(t, hide = false) {
+  // A few buildings lift 26 to 44 m (eight to thirteen storeys) and turn (from day 6), one tower hangs from the sky (from day 18);
+  // reduced motion holds them still. Half float in the kitchen window, half in the door glass, so phone and desk both see some.
+  const FM = new T.Matrix4(), FLOAT = a => 26 + 18 * a; let floatN = 0; function placeFloaters(t, hide = false) {
     const a = limbo ? clamp((depth - 6) / 10) : 0, still = calm.matches; let n = 0;
     CITY.float.forEach((f, k) => { const on = a > 0 && k < Math.ceil(a * CITY.float.length); if (hide) CITY.b.setMatrixAt(f.i, on ? ZERO : f.m); if (!on) return;
-      const lift = a * (12 + (still ? 0 : 5 * Math.sin(t * .22 + k * 1.7))), turn = f.ry + (still ? .3 * k : t * .035 * (k % 2 ? 1 : -1)) * a;
+      const lift = FLOAT(a) + (still ? 0 : 2.5 * Math.sin(t * .22 + k * 1.7)), turn = f.ry + (still ? .3 * k : t * .035 * (k % 2 ? 1 : -1)) * a;   // several storeys clear of the roofs round it
       FM.compose(V1.set(f.x, f.y + lift, f.z), Q.setFromEuler(E.set(0, turn, 0)), S1.set(f.w, f.h, f.d)); floaters.setMatrixAt(n++, FM); });
-    if (limbo && depth >= 18) { FM.compose(V1.set(HANG.x, HANG.y + (still ? 0 : Math.sin(t * .15) * 2), HANG.z), Q.setFromEuler(E.set(Math.PI, still ? .4 : t * .02, 0)), S1.set(HANG.w, HANG.h, HANG.d)); floaters.setMatrixAt(n++, FM); }
-    floaters.count = n; floaters.instanceMatrix.needsUpdate = true; if (hide) CITY.b.instanceMatrix.needsUpdate = true; }
+    if (limbo && depth >= 18) { const y = HANG.y + (still ? 0 : Math.sin(t * .15) * 2); Q.setFromEuler(E.set(Math.PI, still ? .4 : t * .02, 0));
+      for (floatN = n; n < 6; n++) floaters.setMatrixAt(n, ZERO); FM.compose(V1.set(HANG.x, y, HANG.z), Q, S1.set(HANG.w, HANG.h, HANG.d)); floaters.setMatrixAt(n++, FM);
+      FM.compose(V1.set(HANG.x, y - HANG.h, HANG.z), Q, S1.set(1.2, HANG.mast, 1.2)); floaters.setMatrixAt(n++, FM); }
+    else floatN = n; floaters.count = n; floaters.instanceMatrix.needsUpdate = true; if (hide) CITY.b.instanceMatrix.needsUpdate = true; }
   // ---- the hour and the weather: sky, fog, lights, reflections
   function weather() {
     const L = LOOK[wx], a = sunA ?? 2.15, up = Math.sin(a), day = clamp(up * 2.4) * (1 - night), dusk = clamp(1 - up * 2.6) * (1 - night) * clamp(up * 8 + .6);
@@ -435,7 +451,8 @@ export function mountBalcony3D(container, api) {
     scene.fog.color.copy(look.fog); scene.fog.density = mix(L.dens, Math.max(L.dens, .0022), night);
     sun.position.copy(sun.target.position).addScaledVector(dir, 16); sun.intensity = L.sun * day * (limbo ? .85 : 1); sun.color.copy(skyU.sunC.value); sun.castShadow = sun.intensity > .05;
     hemi.intensity = L.hemi * (.18 + .82 * clamp(up * 3 + .3)) * (1 - night * .82); hemi.color.copy(look.top).lerp(C('#ffffff'), limbo ? .8 : .45); hemi.groundColor.set(wx === 'santa' ? '#9a7e60' : '#857a6c').multiplyScalar(1 - night * .7);
-    lamp.intensity = 1.3 + night * 1.8; winU.uNight.value = limbo ? 0 : clamp(night + dusk * .35); winU.uGlass.value.set(limbo ? '#7d7499' : '#262f3a'); M.floor.roughness = L.rain ? .5 : 1; M.floor.envMapIntensity = L.rain ? 1.6 : 1; lightPts.material.opacity = limbo ? 0 : clamp(night * 1.15 + dusk * .25 + (L.cloud > .9 ? .12 : 0)) * (wx === 'marine' ? .55 : 1);   // the grid is down in Limbo renderer.toneMappingExposure = .92 + night * .35 + (L.cloud > .9 ? .08 : 0) - (limbo ? .08 : 0);
+    lamp.intensity = 1.3 + night * 1.8; winU.uNight.value = limbo ? 0 : clamp(night + dusk * .35); winU.uGlass.value.set(limbo ? '#7d7499' : '#262f3a'); M.floor.roughness = L.rain ? .5 : 1; M.floor.envMapIntensity = L.rain ? 1.6 : 1; lightPts.material.opacity = limbo ? 0 : clamp(night * 1.15 + dusk * .25 + (L.cloud > .9 ? .12 : 0)) * (wx === 'marine' ? .55 : 1);   // the grid is down in Limbo
+    renderer.toneMappingExposure = .92 + night * .35 + (L.cloud > .9 ? .08 : 0) - (limbo ? .08 : 0);
     M.land.color.set(limbo ? '#ffe6f4' : wx === 'santa' ? '#e8cfae' : '#ffffff'); M.land.emissive.set(limbo ? '#2a1f33' : '#000000'); rain.material.uniforms.alpha.value = L.rain ? (limbo ? .3 : .38) : 0; rain.material.uniforms.speed.value = limbo ? 4.2 : 9; rain.material.uniforms.color.value.set(limbo ? '#f7e9f3' : '#dfe9f2'); rain.visible = !!L.rain; dust.material.uniforms.alpha.value = L.wind ? .22 : 0; dust.visible = !!L.wind;
     scene.environmentIntensity = .35 + .65 * clamp(up * 3) * (1 - night * .85);
     const key = wx + (limbo ? ':limbo' : ''); if (key !== envKey) { envKey = key; const keep = [skyU.night.value, skyU.sunA.value]; skyU.night.value = 0; skyU.sunA.value = .3; envRT?.dispose(); envRT = pmrem.fromScene(envScene, .04); scene.environment = envRT.texture; [skyU.night.value, skyU.sunA.value] = keep; }
@@ -483,6 +500,10 @@ export function mountBalcony3D(container, api) {
   function placeTag() { const o = tag._o; if (!o || !tag.classList.contains('on')) { sel.visible = false; return; } const h = centerOf(o);
     if (h) { const b = h.geometry.parameters; sel.visible = true; sel.position.set(h.position.x, h.position.y - b.height / 2 + .006, h.position.z); sel.scale.setScalar(Math.max(b.width, b.depth) * .55); const p = toScreen(W2(new T.Vector3(h.position.x, h.position.y + b.height / 2, h.position.z))); tag.style.transform = `translate(${clamp(p.x, half(), w0 - half())}px,${clamp(p.y - 6, top(), h0)}px)`; }
     else { sel.visible = false; const p = tag._at ?? { x: w0 / 2, y: 60 }; tag.style.transform = `translate(${clamp(p.x, half(), w0 - half())}px,${clamp(p.y - 10, top(), h0)}px)`; } }
+
+  // Walls hide a point; the tap zones round the pots and switches don't.
+  function seenAt(v) { frame(); aimCam(performance.now()); camera.updateMatrixWorld(); const p = toScreen(v); if (p.behind || p.x < 0 || p.y < 0 || p.x > w0 || p.y > h0) return null;
+    ndc.set(p.x / w0 * 2 - 1, -p.y / h0 * 2 + 1); ray.setFromCamera(ndc, camera); const got = ray.intersectObjects(hits, false).find(h => !h.object.userData.kind); if (got && got.distance < camera.position.distanceTo(v)) return null; const r = cv.getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; }
 
   // ---- pointer: tap acts, drag looks, mouse hovers
   let down = null; const pt = e => ({ x: e.clientX, y: e.clientY });
@@ -533,7 +554,8 @@ export function mountBalcony3D(container, api) {
   frame(); aimCam(0); raf = requestAnimationFrame(loop);
   return {
     update, canvas: cv, setLimbo,
-    limboInfo: () => ({ limbo, depth, uNight: winU.uNight.value, cityLights: lightPts.material.opacity, floating: floaters.count, hanging: limbo && depth >= 18, moon2: skyU.moon2.value, drift: skyU.drift.value, band: skyU.bandA.value, ember: skyU.ember.value }),
+    // where the second moon and the hanging tower show, in window px, or null when off the picture or behind a wall (for tests)
+    limboInfo: () => ({ moonAt: limbo && depth >= 10 ? seenAt(camera.position.clone().addScaledVector(MOON2, 900)) : null, floatAt: CITY.float.slice(0, floatN).map(f => { const y = f.y + FLOAT(clamp((depth - 6) / 10)); for (const [dx, dy] of [[0, 1], [-.35, 1], [.35, 1], [0, 2.5], [0, 5]]) { const p = seenAt(W2(new T.Vector3(f.x + dx * f.w, y + dy, f.z - f.d / 2))); if (p) return p; } return null; }), hangAt: limbo && depth >= 18 ? seenAt(W2(new T.Vector3(HANG.x, HANG.y - HANG.h + 8, HANG.z))) : null, exposure: renderer.toneMappingExposure, limbo, depth, uNight: winU.uNight.value, cityLights: lightPts.material.opacity, floating: floatN, hanging: limbo && depth >= 18, moon2: skyU.moon2.value, drift: skyU.drift.value, band: skyU.bandA.value, ember: skyU.ember.value }),
     time(a = null, n = 0) { sunA = a; night = n; weather(); poke(400); },
     sing(i) { sing = i ?? -1; }, hop(i) { if (plants[i]) plants[i].hop = 1; },
     // where an object is, in px inside the scene (or in the window with page=true): for the "+1" pop and for tests
@@ -543,7 +565,7 @@ export function mountBalcony3D(container, api) {
       for (const [dx, dy] of [[0, 0], [0, .3], [0, .42], [-.3, .3], [.3, .3], [-.3, 0], [.3, 0], [0, -.3]]) { const p = toScreen(W2(new T.Vector3(h.position.x + dx * b.width, h.position.y + dy * b.height, h.position.z))); if (p.x < 0 || p.y < 0 || p.x > w0 || p.y > h0) continue;
         const hitKind = under(r.left + p.x, r.top + p.y); if (hitKind?.kind === kind && hitKind.i === i && document.elementFromPoint(r.left + p.x, r.top + p.y) === cv) return { x: off.x + p.x, y: off.y + p.y }; }
       const p = toScreen(W2(h.position)); return { x: off.x + p.x, y: off.y + p.y }; },
-    kindAt: (x, y) => under(x, y)?.kind ?? null,
+    kindAt: (x, y) => under(x, y)?.kind ?? null, exposure: () => renderer.toneMappingExposure,
     frames: () => renderer.info.render.frame,   // what a tap at this window point would reach (for tests)
     stats: () => (renderer.render(scene, camera), { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
     render() { frame(); aimCam(performance.now()); renderer.render(scene, camera); },

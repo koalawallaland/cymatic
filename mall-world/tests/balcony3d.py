@@ -47,8 +47,9 @@ async def run(b, tag, size):
         C(f'{tag} pots are a thumb apart', gap >= 44, round(gap, 1))
         fit = await pg.evaluate("(() => { const go = document.querySelector('.go').getBoundingClientRect().top; return ['[data-light=off]', '[data-light=full]', '[data-make=\"-1\"]', '[data-make=\"1\"]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= go; }); })()")
         C(f'{tag} Off/Dim/Full and the water +/- sit above the day button', all(fit), fit)
-        ask = await pg.evaluate("(() => { const go = document.querySelector('.go').getBoundingClientRect().top, a = document.querySelector('.askline'), r = a.getBoundingClientRect(); return { shown: !!a.offsetParent, inside: r.top >= 0 && r.bottom <= go, text: a.textContent }; })()")
+        ask = await pg.evaluate("(() => { const go = document.querySelector('.go').getBoundingClientRect().top, a = document.querySelector('.askline'), r = a.getBoundingClientRect(); return { shown: !!a.offsetParent, inside: r.top >= 0 && r.bottom <= go, text: a.textContent, whole: a.scrollHeight <= a.clientHeight + 2, first: a.firstElementChild?.textContent }; })()")
         C(f'{tag} who is asking shows on first load, above the day button', ask['shown'] and ask['inside'] and 'night clerk' in ask['text'], ask)
+        C(f'{tag} the ask strip puts the need first and shows it whole', ask['whole'] and ask['first'] == '0/2 microgreens', ask)
     # plant: tap the first pot, pick microgreens
     await tap(pg, 'pod', 0, touch); await pg.wait_for_selector('[data-seed=micro]', timeout=5000); await pg.click('[data-seed=micro]')
     C(f'{tag} tapping an empty pot plants it', await pg.evaluate('window.__b.state.pods[0]?.crop') == 'micro')
@@ -58,9 +59,10 @@ async def run(b, tag, size):
     C(f'{tag} tapping the grow light switches it', await pg.evaluate('window.__b.state.lights') != was, was)
     was = await pg.evaluate('window.__b.state.make'); await tap(pg, 'maker', 0, touch, 2 if touch else 1)
     C(f'{tag} tapping the water maker steps it up', await pg.evaluate('window.__b.state.make') == was + .5, was)
-    # the day: only open sky runs it, and only on a second tap. Walls, ceilings, the city and the hills never do.
+    # the day: only open sky runs it, and only on a second tap. Walls, ceilings, the city and the hills never do (spots under the
+    # ask strip are left out: a tap there is a tap on the strip).
     await pg.evaluate("document.querySelector('[data-light=full]').click()")
-    spots = await pg.evaluate("(() => { const c = window.__b.view.canvas.getBoundingClientRect(), out = []; for (let y = c.top + c.height * .04; y < c.top + c.height * .6; y += 9) for (let x = c.left + 8; x < c.right - 8; x += 13) if (window.__b.view.kindAt(x, y) === null) out.push([x, y]); return out.filter((_, i) => i % Math.max(1, Math.floor(out.length / 6)) === 0).slice(0, 6); })()")
+    spots = await pg.evaluate("(() => { const c = window.__b.view.canvas.getBoundingClientRect(), out = []; for (let y = c.top + c.height * .04; y < c.top + c.height * .6; y += 9) for (let x = c.left + 8; x < c.right - 8; x += 13) if (window.__b.view.kindAt(x, y) === null && document.elementFromPoint(x, y) === window.__b.view.canvas) out.push([x, y]); return out.filter((_, i) => i % Math.max(1, Math.floor(out.length / 6)) === 0).slice(0, 6); })()")
     for x, y in spots:
         for _ in range(2): await (pg.touchscreen.tap(x, y) if touch else pg.mouse.click(x, y)); await pg.wait_for_timeout(80)
     C(f'{tag} taps on walls, ceilings, city or hills never run the day', len(spots) >= 3 and await pg.evaluate('window.__b.state.day') == 1, len(spots))
@@ -87,7 +89,9 @@ async def run(b, tag, size):
     edge = await pg.evaluate("(() => { const v = window.__b.view, w = v.canvas.clientWidth; return Math.min(...[...Array(12).keys()].map(i => { const p = v.where('pod', i); return Math.min(p.x, w - p.x); })); })()")
     C(f'{tag} every pot has room from the edge of the picture', edge >= 34, round(edge, 1))
     C(f'{tag} the late garden draws every crop', await pg.evaluate("window.__b.view.stats().calls") <= 150, await pg.evaluate('window.__b.view.stats()'))
-    await pg.evaluate(SET, {**late, 'day': 28}); await pg.evaluate("window.__b.view.time(0.12, 1)"); await pg.wait_for_timeout(400); await shot('8-night'); await pg.evaluate("window.__b.view.time(null, 0)")
+    await pg.evaluate(SET, {**late, 'day': 28}); ex = await pg.evaluate("window.__b.view.exposure()"); await pg.evaluate("window.__b.view.time(0.12, 1)"); await pg.wait_for_timeout(400); await shot('8-night')
+    ex = [ex, await pg.evaluate("window.__b.view.exposure()")]; await pg.evaluate("window.__b.view.time(null, 0)")
+    C(f'{tag} the exposure follows the hour (brighter at night than by day)', ex[1] > ex[0] + .2, ex)
     C(f'{tag} no page errors', not errs, errs[:3]); await ctx.close()
 async def flat(b):
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True); pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -125,6 +129,12 @@ async def limbo(b, tag, size):
     info = await pg.evaluate('window.__b.view.limboInfo()'); st = await pg.evaluate('window.__b.view.stats()')
     C(f'{tag} limbo: deep in, towers float, one hangs from the sky, a second moon, clouds drift the wrong way', info['depth'] >= 50 and info['floating'] >= 4 and info['hanging'] and info['moon2'] > .5 and info['drift'] < 0, info)
     C(f'{tag} limbo: draw calls within budget', st['calls'] <= 150, st); await shot('deep')
+    # the odd sights have to be in the default view, not behind a wall or under the ask strip
+    vis = await pg.evaluate("(() => { const i = window.__b.view.limboInfo(), c = window.__b.view.canvas, open = p => !!p && document.elementFromPoint(p.x, p.y) === c; return { moon: open(i.moonAt), hang: open(i.hangAt), floats: i.floatAt.filter(open).length }; })()")
+    C(f'{tag} limbo: the second moon, the hanging tower and at least two floating buildings are in view', vis['moon'] and vis['hang'] and vis['floats'] >= 2, vis)
+    ex = await pg.evaluate("window.__b.view.exposure()"); await pg.evaluate('window.__b.view.time(0.12, 1)'); await pg.wait_for_timeout(300); await shot('deep-night')
+    vis = await pg.evaluate("(() => { const i = window.__b.view.limboInfo(); return { moon: !!i.moonAt, hang: !!i.hangAt, ex: i.exposure }; })()"); await pg.evaluate('window.__b.view.time(null, 0)')
+    C(f'{tag} limbo: by night too, and the exposure still follows the hour', vis['moon'] and vis['hang'] and vis['ex'] > ex + .2, [ex, vis])
     await pg.evaluate("localStorage.setItem('mw-balcony', JSON.stringify({ day: 1 }))"); await ready('?day'); info = await pg.evaluate('window.__b.view.limboInfo()'); sky = await pg.evaluate(SKY)
     C(f'{tag} ?day overrides: an ordinary day, blue sky', not info['limbo'] and sky is not None and blue(sky), sky); await shot('override-day')
     await pg.goto(URL + '?flat', wait_until='load'); await pg.wait_for_selector('.scene[data-view]'); await pg.wait_for_timeout(400)

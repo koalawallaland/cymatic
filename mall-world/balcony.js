@@ -74,8 +74,10 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
     if (!busy) { const [t, c] = said ? [said, ''] : tipNow(f); tip.textContent = t; tip.className = 'tip ' + c; }
     $('[data-go]').textContent = busy ? 'The day is running' : `Let day ${s.day} run`; $('[data-go]').disabled = busy; $('[data-go]').classList.toggle('wait', f.cut);
     // the ask in one line, for phones with the 3D garden, where the full card sits below the switches  [ph]
-    const al = $('.askline'), need = a ? Object.entries(a.need).filter(([k, n]) => (s.pantry[k] ?? 0) < n).map(([k, n]) => `${CROPS[k].name.toLowerCase()} ${Math.min(n, s.pantry[k] ?? 0)}/${n}`) : [];
-    al.hidden = !a; al.classList.toggle('ready', ok); al.innerHTML = a ? ok ? `<b>${a.who}</b><span>Hand it over</span>` : `<b>${a.who}</b><span>${need.join(', ')}</span>` : '';
+    // What's needed comes first and the asker second, so a narrow phone cuts the name, never the count; it may wrap to two lines.
+    const al = $('.askline'), need = a ? Object.entries(a.need).filter(([k, n]) => (s.pantry[k] ?? 0) < n).map(([k, n]) => `${Math.min(n, s.pantry[k] ?? 0)}/${n} ${CROPS[k].name.toLowerCase()}`) : [];
+    const needs = need.length > 2 ? `${need.slice(0, 2).join(', ')} +${need.length - 2} more` : need.join(', ');
+    al.hidden = !a; al.classList.toggle('ready', ok); al.innerHTML = a ? `<b>${ok ? 'Hand it over' : needs}</b> <span>· ${a.who}</span>` : '';
     // Limbo (after the event): the condo passes its phase; on its own page a saved opening (mw-opening) means Limbo, the way
     // the condo reads it. ?limbo and ?day override, for testing. How long you've gardened in Limbo is kept apart from the save.
     const lim = inLimbo(); if (lim) { const was = readL0(); limbo0 = was ?? limbo0 ?? s.day; if (limbo0 > s.day) limbo0 = s.day; if (was !== limbo0) writeL0(limbo0); }
