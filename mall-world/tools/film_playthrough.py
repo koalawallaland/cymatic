@@ -1,6 +1,7 @@
 """Films a full playthrough preview of Mall World with the frame-stepping clock (see film.py).
 
-Written 22 Dec 2026 for KT's "full playthrough demo preview": the morning at home, walking Boba, tagging the walls and
+Written 22 Dec 2026 for KT's "full playthrough demo preview": the way down (the dream dive that opens the game the
+first time), the morning at home, walking Boba, tagging the walls and
 blinding a W4TCHER, salvaging drone parts and building the scout, then a tour of the mall after closing and the places beyond it,
 Kingyo Hall and Sky Node, the coast, home again, and the Resonance map.
 
@@ -8,7 +9,7 @@ Kingyo Hall and Sky Node, the coast, home again, and the Resonance map.
     THREE_DIR=/path/to/node_modules/three python3 mall-world/tools/film_playthrough.py
 
 OUT sets the video path (default /tmp/mall-world-playthrough.mp4); STILLS=1 takes a frame a second and no video, to
-check framing first. ONLY=name,name films just those scenes' groups (morning, tour, kingyo, skynode, coast, map).
+check framing first. ONLY=name,name films just those scenes' groups (dive, morning, tour, kingyo, skynode, coast, map).
 The Backrooms and Hillsdale pages are not in it: they don't have the film clock yet.
 """
 import asyncio, json, math, os, shutil, sys
@@ -60,6 +61,29 @@ async def chore(f, x, z, label):
     try: await f.at(x, z, label); await f.use()
     except RuntimeError: return   # already done, or the prompt moved
     for _ in range(15): await f.pg.evaluate('__vclock.step(33.3)')   # off camera: let the game take the press (prompts update on frames)
+
+
+DIVE = [  # (start s, seconds, caption, sub): moments of dive.html's one clock (see AT in dive.js)
+    (2.0, 4.5, 'THE WAY DOWN', 'through the arches'), (15.5, 5.0, 'ONTO THE WHALE SHARK', None),
+    (27.0, 4.5, 'A SEA OF JELLYFISH', 'brush one and it rings'), (45.0, 4.0, 'THREE MAGENTA RIMS', None),
+    (56.0, 4.0, 'DOWN AN ATRIUM WITH NO FLOOR', None), (81.0, 4.5, 'OPEN YOUR EYES', None)]
+
+
+async def dive(b):
+    """The way down: dive.html held (?hold), moved on its own clock with __dive.step and drawn once per frame."""
+    ctx, pg, errors = await quest_log.start(b, "localStorage.setItem('mw-quiet','1');", desktop=True)
+    await pg.set_viewport_size({'width': film.W, 'height': film.H})
+    await pg.goto(quest_log.BASE.replace('index.html', '').rstrip('/') + '/dive.html?hold', wait_until='domcontentloaded')
+    await pg.wait_for_function('window.__dive && document.body.classList.contains("ready")', polling=200, timeout=120000)
+    await pg.add_style_tag(content='#bar,#hint,#title,#ask,#again{opacity:0!important}')   # a clean frame: no buttons or steering hint
+    f = film.Film(pg)
+    for start, seconds, caption, sub in DIVE:
+        await pg.evaluate('t=>__dive.seek(t)', start); await pg.wait_for_timeout(400)
+        f.scene('dive%02d' % round(start), caption, sub)
+        for _ in range(max(1, round(seconds * film.FPS))):
+            await pg.evaluate('h=>{if(!__dive.S.done){__dive.step(h)};__dive.draw()}', 1 / film.FPS)
+            await pg.screenshot(path=os.path.join(f.dir, '%04d.jpg' % f.n), type='jpeg', quality=92); f.n += 1
+    s = f.scenes; await ctx.close(); return s, errors
 
 
 async def morning(b):
@@ -180,9 +204,11 @@ async def main():
     scenes, errors = [], []
     async with async_playwright() as p:
         b = await p.chromium.launch(args=quest_log.ARGS)
+        if want('dive'):
+            s, e = await dive(b); scenes += s; errors += e
         if want('morning'):
             s, e = await morning(b); scenes += s; errors += e
-        if not ONLY or ONLY - {'morning'}:
+        if not ONLY or ONLY - {'morning', 'dive'}:
             s, e = await limbo(b); scenes += s; errors += e
         await b.close()
     if STILLS: print('stills in', film.WORK, 'page errors:', errors[:3]); return
