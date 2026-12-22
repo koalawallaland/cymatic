@@ -36,8 +36,8 @@ const figure = (m, n, x, y) => Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI 
 
 // The neon palette. Amber streets, navy water, gold rim, pink reach with a white-hot edge.
 const INK = '#06070b', PINK = '#ff3ea5', HOT = '#fff1f8', GOLD = '#e8b44c', TEAL = '#36e0c8', CORAL = '#ff8a5c', VIOLET = '#b48cff';
-const ROAD = [['#c07a2c', 1.7, .95], ['#94601f', 1.15, .85], ['#6b461a', .85, .75]];   // colour, width, alpha per road class
-const REACH = .45;                                               // at a full lock the reach covers the nearest 45% of a district's streets, so amber stays round it
+const ROAD = [['#d08a36', 1.8, 1], ['#b0712c', 1.25, .95], ['#86561f', .9, .85]];   // colour, width, alpha per road class
+const REACH = .45;                                               // at a full lock the reach covers the nearest 45% of a district's street length, so amber stays round it
 const STREETS_URL = new URL('../atlas-streets.json?v=neon1', import.meta.url);
 // A district place in the menu is "page:district.html?a=<id>"; its id names its streets.
 export const osmIdOf = key => /[?&]a=([\w-]+)/.exec(String(key))?.[1] ?? null;
@@ -51,7 +51,10 @@ function decodeDistrict(raw) {
   const segs = [];
   for (const r of roads) for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i]; segs.push([a[0], a[1], b[0], b[1], Math.max(a[2], b[2]), r.cls]); }
   segs.sort((a, b) => a[4] - b[4]);
-  return { name: raw.n, c: raw.c, roads, segs, water: raw.w.map(w => run(w, 0, 2)), rivers: raw.l.map(l => run(l, 0, 2)), outline: raw.o.map(o => run(o, 0, 2)) };
+  const lens = segs.map(g => Math.hypot(g[2] - g[0], g[3] - g[1])), total = lens.reduce((a, b) => a + b, 0);
+  let acc = 0, k = 0; while (k < segs.length && acc < total * REACH) acc += lens[k++];
+  const reachT = Math.max(1, segs[Math.max(0, k - 1)]?.[4] ?? 99);   // the reach time that covers REACH of the streets
+  return { name: raw.n, c: raw.c, reachT, roads, segs, water: raw.w.map(w => run(w, 0, 2)), rivers: raw.l.map(l => run(l, 0, 2)), outline: raw.o.map(o => run(o, 0, 2)) };
 }
 const path = (g, pts, close) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (close) g.closePath(); };
 // The district drawn once, in the reel's colours: water, the street network, the gold rim. s scales plate units to pixels.
@@ -94,8 +97,10 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
 
   const dlg = document.createElement('dialog');
   dlg.id = 'atlas'; dlg.setAttribute('aria-labelledby', 'atlas-title');
+  dlg.dataset.you = 'plate';
   // New words in this pass: the "You" chip (marked [ph] below) and the "· · ·" under the plate between places, both
-  // placeholders for Astra. "© OpenStreetMap contributors" is the licence's own credit line (ODbL), so it stays as is.
+  // placeholders for Astra. "© OpenStreetMap contributors" (on the plate, and "Street maps © ..." under the grid) is the
+  // licence's credit line (ODbL), so it stays as is.
   dlg.innerHTML = `<style>
     #atlas{width:min(96vw,780px);max-height:92dvh;overflow:auto;color:#f1ebf4;background:${INK};border:1px solid #b8913f;border-radius:20px;padding:clamp(12px,3vw,22px);box-shadow:0 0 0 1px #e8b44c22,0 0 60px #ff3ea514,inset 0 0 80px #10121c}
     #atlas::backdrop{background:#030307d9}
@@ -108,9 +113,12 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     #atlas .top{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:18px;align-items:start;margin-top:12px}
     #atlas figure{margin:0}#atlas .plate{position:relative}
     #atlas canvas#plate{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:${INK};border:1px solid #c9a24a;box-shadow:0 0 18px #e8b44c1f;touch-action:none;cursor:ew-resize}
-    #atlas .osm{position:absolute;right:6px;bottom:6px;font:10px/1.3 system-ui,sans-serif;color:#e6dcc4;background:#06070bd9;padding:2px 6px;border-radius:6px}
-    #atlas .osm a{all:unset;color:#f0c870;text-decoration:underline;cursor:pointer}
-    #atlas .city{margin:10px 0 0;text-align:center;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#f1e3c2;min-height:1.4em}
+    #atlas .osm{position:absolute;right:6px;bottom:6px;font:11px/1.3 system-ui,sans-serif;color:#e6dcc4;background:#06070bd9;padding:0 7px;border-radius:7px}
+    #atlas .osm a{all:unset;display:inline-block;padding:7px 0;color:#f0c870;text-decoration:underline;cursor:pointer}
+    #atlas .city{margin:10px 0 0;text-align:center;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#f1e3c2;height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #atlas .you{display:flex;justify-content:center;align-items:center;gap:7px;margin:6px 0 0;min-height:24px;font:600 12px/1.3 system-ui,sans-serif;color:#f4eef7}#atlas .you[data-on=false]{visibility:hidden}
+    #atlas .you i{width:12px;height:12px;border-radius:50%;border:2px solid ${TEAL};box-shadow:0 0 8px ${TEAL}}
+    #atlas .credit{margin:8px 0 0;font:11px/1.4 system-ui,sans-serif;color:#cfc6b0}#atlas .credit a{color:#f0c870}
     #atlas .read{font:12px/1.7 monospace;letter-spacing:.12em;color:#fff;min-height:1.4em}#atlas .read span{background:#151729;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:1px 0 #ff2d6f,-1px 0 #36e0ff}
     #atlas .big{font:34px Georgia;margin:2px 0;color:#f6f0e4}#atlas .big small{font:13px monospace;color:#c9bfcf}
     #atlas input[type=range]{width:100%;accent-color:${PINK}}
@@ -129,15 +137,17 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
   <header><h2 id="atlas-title"><span class="glow">Resonance map</span> <small>FIELD 7.83 HZ</small></h2><button id="atlas-close" aria-label="Close map">Close</button></header>
   <div class="top"><figure><div class="plate"><canvas id="plate" width="600" height="600" aria-hidden="true"></canvas>
   <small class="osm" id="atlas-osm" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></div>
-  <figcaption class="city" id="atlas-place" aria-hidden="true"></figcaption></figure>
+  <figcaption class="city" id="atlas-place" aria-hidden="true"></figcaption><p class="you" id="atlas-you" data-on="false"><i></i><span></span></p></figure>
   <div><p class="read" role="status"><span id="atlas-state"></span></p><p class="big"><span id="atlas-hz">—</span> <small>Hz</small></p>
   <label>Tune <input id="atlas-tune" type="range" min="${LO}" max="${HI}" step="1" aria-describedby="atlas-help"></label>
   <div class="lock" aria-hidden="true"><i id="atlas-lock"></i></div>
   <div class="row"><button id="go" disabled>Go</button><label><input type="checkbox" id="atlas-sound" checked> Sound</label></div>
   <p id="atlas-help">Drag across the plate or use ← → to change the pitch. When the sand settles into a figure, that place is in tune. Enter to go. Each place's figure is drawn beside its name.</p></div></div>
-  <div class="grid" id="atlas-grid"></div>`;
+  <div class="grid" id="atlas-grid"></div>
+  <p class="credit" id="atlas-credit" hidden>Street maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>`;
   document.body.append(dlg);
   const $ = s => dlg.querySelector(s);
+  const phone = matchMedia('(max-width:560px)');
   const plate = $('#plate'), ctx = plate.getContext('2d'), tune = $('#atlas-tune'), go = $('#go'), W = plate.width, K = W / 300;
 
   // Station buttons, each with its own static figure: the visual twin of its pitch. Real districts swap theirs for a
@@ -172,7 +182,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
         const g = s.thumb.getContext('2d'); g.fillStyle = INK; g.fillRect(0, 0, 72, 72); paintDistrict(g, d, 72 / data.q, .9);
         g.fillStyle = PINK; g.shadowColor = PINK; g.shadowBlur = 6; g.beginPath(); g.arc(d.c[0] * 72 / data.q, d.c[1] * 72 / data.q, 3, 0, 7); g.fill(); g.shadowBlur = 0;
       }
-      dlg.dataset.streets = 'loaded';
+      $('#atlas-credit').hidden = !districts.size; dlg.dataset.streets = 'loaded';
     }).catch(() => { dlg.dataset.streets = 'failed'; });
     return loading;
   }
@@ -207,7 +217,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
   const reachCanvas = canvas(W), rg = reachCanvas.getContext('2d'); let reachKey = '';
   function drawReach(st, T) {
     const key = st.osm + ':' + Math.round(T * 64); if (key === reachKey) return; reachKey = key;
-    const d = st.district, s = W / streets.q, lim = T * REACH * 99, edge = 7;
+    const d = st.district, s = W / streets.q, lim = T * d.reachT, edge = Math.max(4, d.reachT * .16);
     rg.clearRect(0, 0, W, W); if (T <= 0) return;
     const glow = rg.createRadialGradient(d.c[0] * s, d.c[1] * s, 0, d.c[0] * s, d.c[1] * s, (40 + T * 380) * s);
     glow.addColorStop(0, '#ff3ea533'); glow.addColorStop(.7, '#ff3ea514'); glow.addColorStop(1, '#ff3ea500');
@@ -217,7 +227,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     const stroke = (from, to, col, w, a) => { rg.strokeStyle = col; rg.lineWidth = w / s; rg.globalAlpha = a; rg.beginPath(); for (let i = from; i < to; i++) { const g = d.segs[i]; rg.moveTo(g[0], g[1]); rg.lineTo(g[2], g[3]); } rg.stroke(); };
     stroke(0, end, PINK, 5, .22); stroke(0, end, PINK, 1.8, 1);
     let start = end; while (start > 0 && d.segs[start - 1][4] > lim - edge) start--;
-    stroke(start, end, '#ff7cc6', 9, .35); stroke(start, end, HOT, 2.4, 1);
+    stroke(start, end, '#ff8fd0', 12, .42); stroke(start, end, '#ffd9ee', 5.5, .7); stroke(start, end, HOT, 2.8, 1);   // the white-hot edge
     rg.restore(); rg.globalAlpha = 1;
   }
   // Sand lives on its own canvas so it can leave short trails over the pictures.
@@ -231,8 +241,8 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     g.beginPath(); g.arc(x, y, r - 1.6 * K, 0, 7); g.clip();
     g.fillStyle = col; g.beginPath(); g.arc(x, y - 2.4 * K, 2.8 * K, 0, 7); g.fill();
     g.beginPath(); g.ellipse(x, y + 7.2 * K, 5.6 * K, 5 * K, 0, Math.PI, 0); g.fill(); g.restore();
-    g.save(); g.font = `600 ${10.5 * K}px system-ui,sans-serif`;
-    const w = g.measureText(text).width + 14 * K, h = 18 * K;
+    g.save(); g.font = `600 ${12 * K}px system-ui,sans-serif`;
+    const w = g.measureText(text).width + 15 * K, h = 21 * K;
     let cx = Math.max(w / 2 + 4 * K, Math.min(W - w / 2 - 4 * K, x)), cy = y - r - h / 2 - 6 * K;
     if (cy - h / 2 < 4 * K) cy = y + r + h / 2 + 6 * K;
     g.fillStyle = '#0b0c14f2'; g.strokeStyle = col; g.lineWidth = 1.4 * K;
@@ -255,7 +265,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     for (const s of pool) s.button.dataset.near = String(s === near && q > .5);
     const name = near.phantom ? 'A PLACE THAT ISN\'T ON THE MAP' : near.label.toUpperCase();
     say($('#atlas-state'), (q > .9 ? 'IN TUNE · ' + name : q > .3 ? 'NEAR · ' + name : 'BETWEEN PLACES') + (amount >= .9 ? ' · SOMETHING ELSE IS RINGING' : drift ? ' · THE PLATE IS DRIFTING' : ''));
-    say($('#atlas-place'), q > .3 ? (near.phantom ? '— — —' : shortName(near.label)) : '· · ·');   // [ph] between-places mark
+    say($('#atlas-place'), q > .3 ? (near.phantom ? '— — —' : chipName(near.label)) : '· · ·');   // [ph] between-places mark
     const can = q > .9 && !near.phantom; if (go.disabled === can) go.disabled = !can;
     say(go, q > .9 ? (near.phantom ? 'It isn\'t there' : 'Go · ' + near.label) : 'Go');
   }
@@ -299,7 +309,7 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
 
     if (!still) {
       sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = 'rgba(0,0,0,.42)'; sg.fillRect(0, 0, W, W); sg.globalCompositeOperation = 'source-over';
-      const lim = reach * REACH * 99, pull = Math.min(1, dt * 7 * s), sz = 1.6 * K;
+      const lim = reach * (city ? city.d.reachT : 99), pull = Math.min(1, dt * 7 * s), sz = 1.6 * K;
       for (let i = 0; i < N; i++) {
         // Sand hops hard where the plate moves and rests on the still lines. Out of tune, everything shakes.
         const wx = px[i] + warp * Math.sin(py[i] * 9 + now / 900), wy = py[i] + warp * Math.sin(px[i] * 7 - now / 1100);   // impossible geometry at the top of the meter
@@ -312,8 +322,10 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
       // Two passes, one colour each: on a real district the grains inside the reach glow pink, the rest amber.
       const pinkSand = near.phantom ? VIOLET : q > .9 ? '#ffd2ea' : PINK;
       if (city && s > .2) {
-        sg.fillStyle = '#ffb347'; for (let i = 0; i < N; i++) if (city.tt[i] > lim) sg.fillRect(px[i] * W, py[i] * W, sz, sz);
-        sg.fillStyle = '#ff6cbf'; for (let i = 0; i < N; i++) if (city.tt[i] <= lim) sg.fillRect(px[i] * W, py[i] * W, sz, sz);
+        const settle = smooth(.86, .97, q), small = sz * (1 - .4 * settle);   // in tune the streets read first and the sand only glints on them
+        sg.globalAlpha = 1 - .65 * settle; sg.fillStyle = '#ffb347'; for (let i = 0; i < N; i++) if (city.tt[i] > lim) sg.fillRect(px[i] * W, py[i] * W, small, small);
+        sg.globalAlpha = 1 - .35 * settle; sg.fillStyle = '#ff6cbf'; for (let i = 0; i < N; i++) if (city.tt[i] <= lim) sg.fillRect(px[i] * W, py[i] * W, small, small);
+        sg.globalAlpha = 1;
       } else { sg.fillStyle = pinkSand; for (let i = 0; i < N; i++) sg.fillRect(px[i] * W, py[i] * W, sz, sz); }
       ctx.drawImage(sand, 0, 0);
       if (q < .97) {                                    // out of tune the picture splits into its colours, like a bad signal; in tune it comes together
@@ -325,11 +337,15 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
     }
     // Pins: you (teal), and the place you are tuning (coral when near, pink in tune). No one else is placed.
     const here = stations.find(st => st.key === room());
-    const youText = 'You · ' + (here ? chipName(here.label) : '—');   // [ph] chip words, for Astra
+    const youText = 'You · ' + (here ? chipName(here.label) : '—');   // [ph] chip words, for Astra ("You" alone on a phone's plate)
     const centre = city ? [near.district.c[0] * W / streets.q, near.district.c[1] * W / streets.q] : [W / 2, W / 2];
-    if (q > .3 && near === here) pin(centre[0], centre[1], q > .9 ? PINK : TEAL, youText);
+    // On a real district's streets a pin would read as an address, so there "You" sits under the plate instead.
+    const youBelow = drawnOsm, you = $('#atlas-you');
+    if (you.dataset.on !== String(youBelow)) { you.dataset.on = String(youBelow); dlg.dataset.you = youBelow ? 'below' : 'plate'; }
+    say(you.querySelector('span'), youText);
+    if (q > .3 && near === here && !youBelow) pin(centre[0], centre[1], q > .9 ? PINK : TEAL, phone.matches ? 'You' : youText);
     else {
-      pin(42 * K, W - 36 * K, TEAL, youText);
+      if (!youBelow) pin(42 * K, W - 36 * K, TEAL, phone.matches ? 'You' : youText);
       if (q > .3) pin(centre[0], centre[1], near.phantom ? VIOLET : q > .9 ? PINK : CORAL, near.phantom ? '— — —' : chipName(near.label));
     }
   }
@@ -350,9 +366,10 @@ export function mountAtlas({ places, travel, room, pause, enter, getAmount = () 
   plate.onpointerup = plate.onpointercancel = () => drag = null;
   dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
   dlg.addEventListener('keydown', e => {
-    if (e.code === 'Enter' && q > .9) { e.preventDefault(); depart(); }
+    if (e.code === 'Enter' && q > .9 && !e.target.closest?.('a,button')) { e.preventDefault(); depart(); }   // a focused link or button does its own thing
     else if (e.code === 'KeyM') { e.preventDefault(); close(); }
-    else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && e.target !== tune) { e.preventDefault(); setHz(hz + (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
+    // The slider too: the game's movement keys cancel the slider's own arrow handling, so the map tunes it here.
+    else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.target.closest?.('a')) { e.preventDefault(); setHz(hz + (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
   });
   addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !document.querySelector('dialog[open]') && document.getElementById('intro').hidden) open(); });
   const btn = document.createElement('button'); btn.id = 'atlas-open'; btn.textContent = keyLabel('Map · M'); btn.onclick = open; document.querySelector('#hud').append(btn);
