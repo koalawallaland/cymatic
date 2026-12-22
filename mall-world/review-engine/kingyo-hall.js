@@ -497,7 +497,8 @@ gl_Position = projectionMatrix * mvPosition;`);
     const n = pts.length, base = buf.P.length / 3;
     for (let i = 0; i < n; i++) {
       tv.subVectors(pts[Math.min(i + 1, n - 1)], pts[Math.max(i - 1, 0)]).normalize(); const a = across[i]; nv.crossVectors(tv, a).normalize();
-      const off = weave ? Math.sin(i * weave.f + weave.ph) * th * 1.7 : 0, shade = .86 + .14 * Math.sin(i * .37 + col.g * 11);
+      const off = weave ? Math.sin(i * weave.f + weave.ph) * th * 3.5 : 0,   // over and under, a strip's width apart
+        shade = .86 + .14 * Math.sin(i * .37 + col.g * 11);
       for (const [sa, sn] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { const p = pts[i], o = th * sn + off; buf.P.push(p.x + a.x * w * sa + nv.x * o, p.y + a.y * w * sa + nv.y * o, p.z + a.z * w * sa + nv.z * o); const k = sn > 0 ? shade : shade * .76; buf.C.push(col.r * k, col.g * k, col.b * k); }
     }
     for (let i = 0; i < n - 1; i++) { const a0 = base + i * 4, b0 = a0 + 4; for (let f = 0; f < 4; f++) { const f2 = (f + 1) % 4; buf.I.push(a0 + f, b0 + f, a0 + f2, a0 + f2, b0 + f, b0 + f2); } }
@@ -507,7 +508,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     const pts = Array.from({ length: N + 1 }, (_, i) => at(i / N));
     for (let k = 0; k < count; k++) {
       const shift = (k - (count - 1) / 2) * (w + gap), ps = [], ac = [];
-      for (const { p, across } of pts) { ps.push(p.clone().addScaledVector(across, shift)); ac.push(across); }
+      for (const { p, across } of pts) { const q = p.clone().addScaledVector(across, shift); q.y = Math.max(.04, q.y); ps.push(q); ac.push(across); }   // nothing dips under the floor
       slab(buf, ps, ac, w, th, cols[(k + (rnd() * 3 | 0)) % cols.length], { f: weaveF, ph: k * Math.PI });
     }
   }
@@ -517,13 +518,14 @@ gl_Position = projectionMatrix * mvPosition;`);
   const streakTex = canvasTex(64, 8, (x, w) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, 8); }, false);
   M.streak = new T.MeshBasicMaterial({ color: '#bfe9ff', map: streakTex, transparent: true, opacity: .28, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, side: T.DoubleSide });
   // Clear water: blue-green, denser toward the glass edges (a longer path through it), lit from inside.
-  const bClear = new Batch(vEmit(new T.MeshStandardMaterial({ vertexColors: true, color: '#4fb8b0', roughness: .08, transparent: true, depthWrite: false, emissive: '#ffffff', emissiveIntensity: .38, envMap: env, envMapIntensity: .4 }), 'kingyo-clear'), 'kingyo-clear-water');
-  bClear.mat.onBeforeCompile = (sh => s2 => { sh(s2); s2.fragmentShader = s2.fragmentShader.replace('#include <opaque_fragment>', 'float kf = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));\ndiffuseColor.a = mix(.05, .46, pow(kf, 1.8));\n#include <opaque_fragment>'); })(bClear.mat.onBeforeCompile);
+  const bClear = new Batch(vEmit(new T.MeshStandardMaterial({ vertexColors: true, color: '#6fe6f0', roughness: .08, transparent: true, depthWrite: false, emissive: '#ffffff', emissiveIntensity: .95, envMap: env, envMapIntensity: .3 }), 'kingyo-clear'), 'kingyo-clear-water');
+  bClear.mat.onBeforeCompile = (sh => s2 => { sh(s2); s2.fragmentShader = s2.fragmentShader.replace('#include <opaque_fragment>', 'float kf = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));\ndiffuseColor.a = mix(.05, .62, pow(kf, 1.5));\n#include <opaque_fragment>'); })(bClear.mat.onBeforeCompile);
   bClear.mat.customProgramCacheKey = () => 'kingyo-clear-1';
-  const WATER = '#1f9f9a', WATER_GLOW = new T.Color('#0f3f3c');
-  const clearWater = (geo, inner, m) => { bWater.add(geo.clone().scale(inner, inner, inner).applyMatrix4(m), WATER); bClear.add(geo.clone().scale(inner * .995, inner * .995, inner * .995).applyMatrix4(m), '#3fc8c0'); };
+  const WATER = '#0fb8cc', WATER_GLOW = new T.Color('#06161a');   // a faint glow only: cyan added to red greys it
+  // One layer only (it thickens toward the glass); a second, back-face layer frosted the water and greyed the fish.
+  const clearWater = (geo, inner, m) => { bClear.add(geo.clone().scale(inner, inner, inner).applyMatrix4(m), WATER); };
   const bubblers = [];
-  const bamboo2 = slabBuf(), honey = ['#eab04c', '#dc9630', '#f4c96a', '#cf8a26', '#f7d683', '#c27a1f'].map(c => new T.Color(c));
+  const bamboo2 = slabBuf(), honey = ['#f2b948', '#e8a338', '#f7cd68', '#de9c3a', '#f9d985', '#d4902c'].map(c => new T.Color(c));
   const PC = new T.Vector3(0, 0, -40);
   let prism;
   {
@@ -535,7 +537,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     const lift = .55 - Math.min(...corners.map(c => c.y));
     const Mx = new T.Matrix4().makeTranslation(PC.x, lift, PC.z).multiply(local);
     const box = new T.BoxGeometry(HX * 2, HY * 2, HZ * 2);
-    const gm = new T.Mesh(box.clone().applyMatrix4(Mx), M.glass); gm.name = 'kingyo-prism'; group.add(gm);
+    const gm = new T.Mesh(box.clone().applyMatrix4(Mx), M.bowlGlass); gm.name = 'kingyo-prism'; group.add(gm);   // the clearer glass, so the fish keep their colour
     clearWater(box.clone(), .97, Mx);
 
     const cs = corners.map(c => c.clone().add(new T.Vector3(PC.x, lift, PC.z)));
@@ -550,14 +552,20 @@ gl_Position = projectionMatrix * mvPosition;`);
     causticAt(new T.PlaneGeometry(HX * 2 * .96, HZ * 2 * .96).rotateX(-Math.PI / 2).translate(0, -HY * .97, 0).applyMatrix4(Mx), '#7fe8ff');
     causticAt(new T.CircleGeometry(5.2, 48).rotateX(-Math.PI / 2).translate(PC.x, .006, PC.z), '#2f7f86');
     bPool.add(new T.CircleGeometry(4.6, 40).rotateX(-Math.PI / 2).translate(PC.x, .008, PC.z), new T.Color('#c07a20').multiplyScalar(.4));
-    const school = fish.add(new School({ id: 'prism', kind: 'box', matrix: Mx, ext: new T.Vector3(HX - .25, HY - .2, HZ - .25), top: HY - .18, count: n(170, 70), pick: pickW([4, 6, 1, 0, 2]), size: [.18, .3], speed: 1.6, glow: WATER_GLOW, rng: rnd }), 2);
-    prism = { id: 'prism', kind: 'tank', label: 'Feed the prism tank', x: PC.x, z: PC.z, reach: 5.4, school, proxy: gm }; gm.userData.item = prism; interact.push(prism); proxies.push(gm);
+    const school = fish.add(new School({ id: 'prism', kind: 'box', matrix: Mx, ext: new T.Vector3(HX - .25, HY - .2, HZ - .25), top: HY - .18, count: n(170, 70), pick: pickW([7, 4, 1, 0, 1]), size: [.18, .3], speed: 1.6, glow: WATER_GLOW, rng: rnd }), 2);
+    prism = { id: 'prism', kind: 'tank', label: 'Feed the prism tank', x: PC.x, z: PC.z, reach: 6.5, school, proxy: gm }; gm.userData.item = prism; interact.push(prism); proxies.push(gm);
     for (const [bx, bz] of [[-1.2, -.6], [.4, .9], [1.3, -1.1], [-.2, .2]]) bubblers.push({ s: school, x: bx, z: bz, every: .22, t: rnd() });
-    // the bed: seven woven bands sweeping round and under the tank, tilted every which way
-    for (let r = 0; r < 7; r++) {
-      const ra = 3.15 + r * .2, rb = ra * (.72 + rnd() * .14), cy = .42 + rnd() * .38, tilt = (r % 2 ? 1 : -1) * (.12 + rnd() * .16);   // a cradle: low at the front, rising behind and under
-      const rot = new T.Quaternion().setFromEuler(new T.Euler(tilt, rnd() * 3.1, (rnd() - .5) * .35)), nrm = new T.Vector3(0, 1, 0).applyQuaternion(rot), start = rnd() * 6.28, span = r < 3 ? 6.283 : 3.6 + rnd() * 1.8;
-      band(bamboo2, n(96, 56), t => { const th = start + span * t, p = new T.Vector3(Math.cos(th) * ra, 0, Math.sin(th) * rb).applyQuaternion(rot).add(PC); p.y = Math.max(.07, p.y + cy); return { p, across: nrm }; }, n(5, 3), .16, .025, .022, honey);
+    // The bed, after reference 2: two flared rings cradle the bottom quarter of the tank; five arcs rise out of the
+    // floor beside it, sweep up and over its back and come down again. Every band leans outward, and every strip end
+    // rests on the floor. (You look in from the doorway, +z; "behind" is -z.)
+    const out = th => new T.Vector3(Math.cos(th), 0, Math.sin(th)), lean = (th, l) => new T.Vector3(0, Math.cos(l), 0).addScaledVector(out(th), Math.sin(l)).normalize();
+    for (let r = 0; r < 2; r++) {
+      const ra = 3.45 + r * .5, rb = ra * .82, cy = .5 + r * .34, A = .2 + r * .12, ph = rnd() * 6.28, l = .45 + r * .25;
+      band(bamboo2, n(120, 64), t => { const th = t * 6.283; return { p: new T.Vector3(Math.cos(th) * ra, cy + A * Math.sin(2 * th + ph), Math.sin(th) * rb).add(PC), across: lean(th, l) }; }, n(5, 3), .16, .06, .022, honey);
+    }
+    for (let r = 0; r < 5; r++) {
+      const ra = 3.3 + r * .3, rb = ra * (.75 + rnd() * .12), c = -Math.PI / 2 + (r - 2) * .55 + (rnd() - .5) * .3, span = 3.0 + rnd() * 1.2, H = 1.5 + rnd() * 1.6, l = (r % 2 ? 1 : -1) * (.4 + rnd() * .4);
+      band(bamboo2, n(110, 60), t => { const th = c - span / 2 + span * t; return { p: new T.Vector3(Math.cos(th) * ra, .05 + H * Math.pow(Math.sin(Math.PI * t), .85), Math.sin(th) * rb).add(PC), across: lean(th, l) }; }, n(5, 3), .16, .06, .022, honey);
     }
     solid(-4.9, 4.9, PC.z - 4.2, PC.z + 4.2);
   }
@@ -609,7 +617,7 @@ gl_Position = projectionMatrix * mvPosition;`);
       const tilt = (rnd() - .5) * .3;
       const Mx = new T.Matrix4().makeTranslation(x, y, z).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(tilt, rnd() * 3, tilt * .6)));
       const geo = kind === 'diamond' ? new T.OctahedronGeometry(1, 0).scale(1.15, 1.5, 1.15) : new T.CylinderGeometry(1.1, 1.1, 1.6, 6);
-      K(M.glass, geo.clone().applyMatrix4(Mx)); clearWater(geo.clone(), .95, Mx);
+      K(M.bowlGlass, geo.clone().applyMatrix4(Mx)); clearWater(geo.clone(), .95, Mx);
       const vs = []; { const pos = geo.attributes.position; for (let k = 0; k < pos.count; k++) vs.push(new T.Vector3().fromBufferAttribute(pos, k).applyMatrix4(Mx)); }
       const eg = new T.EdgesGeometry(geo, 20), ea = eg.attributes.position, bars = []; for (let k = 0; k < ea.count; k += 2) bars.push(bar(new T.Vector3().fromBufferAttribute(ea, k).applyMatrix4(Mx), new T.Vector3().fromBufferAttribute(ea, k + 1).applyMatrix4(Mx), .02));
       K(M.edgeBright, merge(bars));
