@@ -5,7 +5,7 @@
 // Built once, on the first visit, so the rest of Mall World pays nothing for it. Coordinates are local to the hall
 // (metres; the landing at z 0, the rooms run toward -z).
 import * as T from 'three';
-import { School, FishField } from './kingyo-fish.js?v=1';
+import { School, FishField } from './kingyo-fish.js?v=2';
 
 export const ROOMS = [   // [ph] room names
   { name: '8F LANDING', z0: 10, z1: -2, w: 12, h: 3.6 },
@@ -19,7 +19,7 @@ export const roomAt = z => { for (let i = 0; i < ROOMS.length; i++) if (z <= ROO
 export const ARRIVAL = [0, 4.2];
 export const BOUNDS = { minX: -10, maxX: 10, minZ: -113, maxZ: 11 };
 // The bowls' lights, in the order a tap steps through them. [ph] names
-export const PALETTE = [['warm gold', '#ffc06a'], ['peony pink', '#ff76b4'], ['moon white', '#dfeaff'], ['koi red', '#ff3324'], ['jade', '#4fe0b0']];
+export const PALETTE = [['warm gold', '#ffa33c'], ['peony pink', '#ff76b4'], ['moon white', '#dfeaff'], ['koi red', '#ff3324'], ['jade', '#4fe0b0']];
 
 const rnd = (() => { let s = 20261222; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const pickW = w => { const total = w.reduce((a, b) => a + b, 0); return r => { let x = r * total; for (let i = 0; i < w.length; i++) { x -= w[i]; if (x <= 0) return i; } return w.length - 1; }; };
@@ -70,7 +70,7 @@ function ringFlower(rings, center = .4, segs = 2) {   // a bloom facing +y: ring
   for (let i = 0; i < 5; i++) L.push({ m: orient(0, .01, 0, i * 1.26, 1.2), len: .018, wid: .014, curl: .3, b0: center, b1: center * 1.2, r: 1.15, g: .95, bl: .45 });
   return petals(L, segs);
 }
-const chrysanthemum = () => ringFlower([[16, .085, .016, -.12, .35, .75, 1], [13, .07, .016, .35, .4, .78, 1], [10, .05, .015, .85, .3, .8, 1], [7, .03, .012, 1.25, .2, .82, 1]], .9, 1);
+const chrysanthemum = () => ringFlower([[16, .09, .024, -.3, .9, .62, 1], [14, .075, .024, .15, .8, .7, 1], [11, .058, .022, .62, .6, .78, 1], [8, .04, .02, 1.05, .4, .85, 1]], .9, 2);   // cupped: outer petals droop and curl up, inner ones stand
 const peony = () => ringFlower([[6, .095, .075, .2, .55, .72, 1], [7, .078, .066, .65, .5, .8, 1], [8, .058, .05, 1.05, .4, .85, 1]], .9);
 function orchid() {
   const L = [];
@@ -79,11 +79,11 @@ function orchid() {
   L.push({ m: orient(0, .006, 0, -1.57, .5), len: .035, wid: .026, curl: .8, b0: .45, b1: .7 });
   return petals(L, 1);
 }
-function wisteria(q) {   // a hanging raceme, 1 m long at scale 1: dark at the stem, pale at the tip
-  const L = [], N = q > .5 ? 26 : 16;
+function wisteria(q) {   // a full hanging raceme, 1 m long at scale 1: three florets a tier, dark at the stem, pale at the tip
+  const L = [], N = q > .5 ? 30 : 20;
   for (let i = 0; i < N; i++) {
-    const t = i / N, y = -.04 - t * .96, x = .07 * t * t, r = .05 * (1 - t * .75);
-    for (const k of [0, Math.PI]) { const a = i * 2.4 + k; L.push({ m: orient(x + Math.cos(a) * r * .4, y, Math.sin(a) * r * .4, a, -.75), len: .04 * (1 - t * .45), wid: .03 * (1 - t * .4), curl: .9, b0: .55 + t * .25, b1: .75 + t * .25 }); }
+    const t = i / N, y = -.03 - t * .97, x = .08 * t * t, r = .075 * (1 - t * .7);
+    for (const k of [0, 2.09, 4.19]) { const a = i * 2.4 + k; L.push({ m: orient(x + Math.cos(a) * r * .45, y, Math.sin(a) * r * .45, a, -.7), len: .05 * (1 - t * .45), wid: .036 * (1 - t * .4), curl: .9, b0: .55 + t * .25, b1: .78 + t * .22 }); }
   }
   return petals(L, 1);
 }
@@ -160,11 +160,18 @@ function spotTex() {   // the photo mark on the floor: a ring and four corners o
     x.fillStyle = '#ffd27a'; x.beginPath(); x.arc(w / 2, w / 2, 7, 0, 6.283); x.fill();
   });
 }
-function signTex() {   // [ph] wording for Astra
-  return canvasTex(512, 160, (x, w, h) => {
-    x.fillStyle = '#080506'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b98a3e'; x.lineWidth = 4; x.strokeRect(8, 8, w - 16, h - 16);
-    x.fillStyle = '#e7c06f'; x.font = '600 92px Georgia, serif'; x.textBaseline = 'middle'; x.fillText('8F', 34, h / 2 + 4);
-    x.font = '26px Georgia, serif'; x.fillText('KINGYO HALL', 190, h / 2 - 16); x.font = '15px ui-monospace, monospace'; x.fillStyle = '#c99a50'; x.fillText('GOLDFISH · FLOWERS · LIGHT', 192, h / 2 + 22);
+function signTex(kind) {   // [ph] wording for Astra; the credit line is the real one
+  if (kind === '8F') return canvasTex(512, 160, (x, w, h) => {
+    x.fillStyle = '#080506'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b98a3e'; x.lineWidth = 5; x.strokeRect(8, 8, w - 16, h - 16);
+    x.fillStyle = '#f0c879'; x.font = '600 128px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('8F', w / 2, h / 2 + 6);
+  });
+  return canvasTex(1024, 614, (x, w, h) => {
+    x.fillStyle = '#0a0607'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#f0c879'; x.font = '600 150px Georgia, serif'; x.fillText('8F', w / 2, 130);
+    x.font = '78px Georgia, serif'; x.fillText('KINGYO HALL', w / 2, 285);
+    x.fillStyle = '#d8a85a'; x.font = '34px ui-monospace, Menlo, monospace'; x.fillText('GOLDFISH · FLOWERS · LIGHT', w / 2, 375);
+    x.strokeStyle = '#6a4a2a'; x.lineWidth = 2; x.beginPath(); x.moveTo(150, 440); x.lineTo(w - 150, 440); x.stroke();
+    x.fillStyle = '#efdcbf'; x.font = 'italic 46px Georgia, serif'; x.fillText('Inspired by Art Aquarium Museum GINZA,', w / 2, 505); x.fillText('Hidetomo Kimura', w / 2, 565);
   });
 }
 function cardTex() {   // the floor card's face: one goldfish in gold line, no words
@@ -174,6 +181,16 @@ function cardTex() {   // the floor card's face: one goldfish in gold line, no w
     x.moveTo(50, 0); x.bezierCurveTo(30, -30, -20, -30, -40, -4); x.bezierCurveTo(-60, -36, -96, -30, -104, -12); x.bezierCurveTo(-86, -4, -86, 4, -104, 12); x.bezierCurveTo(-96, 30, -60, 36, -40, 4); x.bezierCurveTo(-20, 30, 30, 30, 50, 0); x.stroke();
     x.beginPath(); x.arc(28, -7, 3, 0, 6.283); x.stroke(); for (const [bx, by, r] of [[70, -30, 6], [84, -54, 4], [76, -74, 3]]) { x.beginPath(); x.arc(bx, by, r, 0, 6.283); x.stroke(); }
   });
+}
+function blossoms(x, w, h, opaque) {   // a painted mass of blossoms and leaves, for the canopy behind the 3D flowers
+  if (opaque) { x.fillStyle = '#1a0d12'; x.fillRect(0, 0, w, h); }
+  const cols = ['#f6b6cf', '#fff1f4', '#f48aa8', '#f7d65a', '#d8283a', '#d9b8f0', '#ffcfe0', '#f2a0c0'];
+  for (let i = 0; i < 70; i++) { x.fillStyle = ['#2d5228', '#3d6b2d', '#24461f'][i % 3]; x.save(); x.translate(Math.random() * w, Math.random() * h); x.rotate(Math.random() * 6.28); x.beginPath(); x.ellipse(0, 0, 26, 9, 0, 0, 6.283); x.fill(); x.restore(); }
+  for (let i = 0; i < 150; i++) {
+    const cx = Math.random() * w, cy = Math.random() * h, r = 10 + Math.random() * 22, c = cols[i % cols.length], n = 6 + (i % 4) * 3;
+    x.fillStyle = c; for (let k = 0; k < n; k++) { const a = k / n * 6.283 + i; x.beginPath(); x.ellipse(cx + Math.cos(a) * r * .55, cy + Math.sin(a) * r * .55, r * .5, r * .26, a, 0, 6.283); x.fill(); }
+    x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(cx, cy, r * .35, 0, 6.283); x.fill(); x.fillStyle = '#f2c14a'; x.beginPath(); x.arc(cx, cy, r * .14, 0, 6.283); x.fill();
+  }
 }
 function rippleTex() {   // a soft normal map for water surfaces
   return canvasTex(256, 256, (x, w, h) => {
@@ -221,19 +238,22 @@ export function buildKingyoHall({ renderer, q = 1, reduced = () => false }) {
     sand: new T.MeshStandardMaterial({ color: '#d8ccb4', roughness: .9 }),
   };
   const ripple = rippleTex(); ripple.wrapS = ripple.wrapT = T.RepeatWrapping;
+  M.bowlGlass = M.glass.clone(); M.bowlGlass.opacity = .055; M.bowlGlass.envMapIntensity = .55; M.bowlGlass.iridescence = .35;
   const ck = checkerTex(); ck.map.wrapS = ck.map.wrapT = ck.rm.wrapS = ck.rm.wrapT = T.RepeatWrapping;
   M.checker = new T.MeshStandardMaterial({ map: ck.map, roughnessMap: ck.rm, metalnessMap: ck.rm, roughness: 1, metalness: 1, envMap: env, envMapIntensity: 1.1 });
   // Caustics: drawn from hall position, so any floor plane can carry them; colour rides on the vertices.
+  // Each patch fades out softly toward its edge (from its own uv), so no square tile shows.
   const caustic = new T.ShaderMaterial({ uniforms: shared, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true, toneMapped: false,
-    vertexShader: 'varying vec3 vW; varying vec3 vC; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vC = color; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float uTime; varying vec3 vW; varying vec3 vC;
+    vertexShader: 'varying vec3 vW; varying vec3 vC; varying vec2 vU; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vC = color; vU = uv; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform float uTime; varying vec3 vW; varying vec3 vC; varying vec2 vU;
       void main(){ vec2 p = vW.xz * 4.2; float t = uTime * .8;
         vec2 w = p + .35 * vec2(sin(p.y * 1.7 + t * .9), sin(p.x * 1.9 - t * .8));
         float a = sin(w.x * 3.1 + t * .6) * sin(w.y * 2.7 - t * .5);
         vec2 w2 = p * 1.37 + .4 * vec2(sin(p.y * 2.3 - t * .7), sin(p.x * 2.1 + t * .75));
         float b = sin(w2.x * 2.9 - t * .4) * sin(w2.y * 3.3 + t * .55);
         float c = pow(max(0.0, 1.0 - abs(a + b)), 6.0);
-        gl_FragColor = vec4(vC * (c * 1.1 + .06), 1.0); }` });
+        float edge = 1.0 - smoothstep(.45, 1.0, length(vU - .5) * 2.0);
+        gl_FragColor = vec4(vC * (c * 1.1 + .06) * edge, 1.0); }` });
   const poolTex = canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }, false);
   const glowMat = c => new T.MeshBasicMaterial({ color: c, map: poolTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false });
   // Water, surfaces, caustics and light pools are each one draw for the whole hall: every piece carries its colour on
@@ -245,7 +265,7 @@ export function buildKingyoHall({ renderer, q = 1, reduced = () => false }) {
     finish() { if (!this.parts.length) return; this.ranges = []; let o = 0; for (const g of this.parts) { const n = g.index ? g.index.count : g.attributes.position.count; this.ranges.push([o, n]); o += n; } this.mesh = new T.Mesh(merge(this.parts), this.mat); this.mesh.name = this.name; group.add(this.mesh); }
     set(i, c) { const [o, n] = this.ranges[i], a = this.mesh.geometry.attributes.color; for (let k = o; k < o + n; k++) a.setXYZ(k, c.r, c.g, c.b); a.needsUpdate = true; }
   }
-  const bWater = new Batch(vEmit(new T.MeshStandardMaterial({ vertexColors: true, color: '#808080', roughness: .1, transparent: true, opacity: .34, emissive: '#ffffff', emissiveIntensity: 1.25, depthWrite: false, side: T.BackSide }), 'kingyo-water'), 'kingyo-water');
+  const bWater = new Batch(vEmit(new T.MeshStandardMaterial({ vertexColors: true, color: '#2a2a2a', roughness: .1, transparent: true, opacity: .42, emissive: '#ffffff', emissiveIntensity: 1.6, depthWrite: false, side: T.BackSide }), 'kingyo-water'), 'kingyo-water');
   const bSurf = new Batch(vEmit(new T.MeshStandardMaterial({ vertexColors: true, color: '#1c2a2c', roughness: .05, metalness: .2, transparent: true, opacity: .32, emissive: '#ffffff', emissiveIntensity: .35, envMap: env, envMapIntensity: 1.4, normalMap: ripple, normalScale: new T.Vector2(.4, .4), depthWrite: false }), 'kingyo-surface'), 'kingyo-surfaces');
   const bCaus = new Batch(caustic, 'kingyo-caustics');
   const bPool = new Batch(new T.MeshBasicMaterial({ vertexColors: true, map: poolTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 'kingyo-light-pools');
@@ -272,7 +292,7 @@ export function buildKingyoHall({ renderer, q = 1, reduced = () => false }) {
   ROOMS.forEach((r, i) => {
     const half = r.w / 2;
     wallX(-half, r.z0, r.z1, r.h, finish[i], 1); wallX(half, r.z0, r.z1, r.h, finish[i], -1);
-    K(i === 4 ? M.charcoal : M.matte, boxAt(0, r.h + .1, (r.z0 + r.z1) / 2, r.w, .2, r.z0 - r.z1));
+    if (i !== 1) K(i === 4 ? M.charcoal : M.matte, boxAt(0, r.h + .1, (r.z0 + r.z1) / 2, r.w, .2, r.z0 - r.z1));
     // a black lacquer skirting with a gold line along both walls
     if (i !== 1) for (const s of [-1, 1]) { K(M.lacquer, boxAt(s * (half - .23), .25, (r.z0 + r.z1) / 2, .06, .5, r.z0 - r.z1)); K(M.gold, boxAt(s * (half - .26), .5, (r.z0 + r.z1) / 2, .02, .02, r.z0 - r.z1)); }
   });
@@ -285,14 +305,18 @@ export function buildKingyoHall({ renderer, q = 1, reduced = () => false }) {
   for (const s of [-1, 1]) K(M.floor, new T.PlaneGeometry(4.8, 4.4).rotateX(-Math.PI / 2).translate(s * 3.6, 0, 7.8));
 
   // ---------- lights: colour per room, warm gold through all of it ----------
-  const lights = [];
-  const L = (c, i, d, x, y, z, room) => { const l = new T.PointLight(c, i, d, 1.6); l.position.set(x, y, z); l.userData.room = room; group.add(l); lights.push(l); };
-  L('#ffcf8a', 10, 13, 0, 3.2, 3, 0);
-  L('#ff9ac8', 14, 15, 0, 3.6, hi ? -9 : -15, 1); if (hi) L('#ffe2bf', 13, 15, 0, 3.6, -22, 1);
-  L('#d8ecff', 18, 12, 1, 4.6, -38, 2);
-  L('#ff2a1c', 20, 16, 0, 4.2, -55, 3); if (hi) L('#ff6a2a', 11, 10, 0, 1.2, -64, 3);
-  L('#ffb347', 18, 16, -3, 4.6, -75, 4); if (hi) L('#38d6c8', 13, 14, 4, 4.2, -85, 4);
-  L('#ff4a22', 24, 16, 0, 3.2, -99, 5); if (hi) L('#ffb070', 14, 12, 0, 3.0, -107, 5);
+  // Each room has its own lights on paper, but only a small pool of real ones (4 on computers, 3 on phones) exists.
+  // They take the nearest settings as you walk, and the farthest fades out before it swaps, so nothing pops.
+  // The pool stays in the scene once built (at zero outside), so the light count never changes and nothing recompiles.
+  const LIGHTS = [['#ffcf8a', 10, 13, 0, 3.2, 3], ['#ff9ac8', 14, 15, 0, 3.6, -9], ['#ffe2bf', 13, 15, 0, 3.6, -22], ['#d8ecff', 18, 12, 1, 4.6, -38],
+    ['#ff2a1c', 20, 16, 0, 4.2, -55], ['#ff6a2a', 11, 10, 0, 1.2, -64], ['#ffb347', 18, 16, -3, 4.6, -75], ['#38d6c8', 13, 14, 4, 4.2, -85], ['#ff4a22', 24, 16, 0, 3.2, -99], ['#ffb070', 14, 12, 0, 3.0, -107]]
+    .map(([c, i, d, x, y, z]) => ({ color: new T.Color(c), i, d, p: new T.Vector3(x, y, z), dist: 0 }));
+  const lights = Array.from({ length: hi ? 4 : 3 }, () => { const l = new T.PointLight('#ffffff', 0, 12, 1.6); l.name = 'kingyo-light'; return l; });
+  const placeLights = (pl, on = 1) => {
+    for (const L of LIGHTS) L.dist = L.p.distanceTo(pl);
+    const order = [...LIGHTS].sort((a, b) => a.dist - b.dist), k = lights.length;
+    lights.forEach((l, i) => { const L = order[i], fade = i === k - 1 ? smoothstepJS(0, 3, order[k].dist - L.dist) : 1; l.color.copy(L.color); l.distance = L.d; l.intensity = L.i * fade * on; l.position.copy(L.p).add(group.position); });
+  };
 
   const fish = new FishField({ group, env, q, rooms: ROOMS.length });
   const glows = [];   // animated colours: {set(color)}
@@ -329,8 +353,10 @@ export function buildKingyoHall({ renderer, q = 1, reduced = () => false }) {
     }
   }
   {
-    const sign = new T.Mesh(new T.PlaneGeometry(1.6, .5), new T.MeshStandardMaterial({ map: signTex(), roughness: .4, emissive: '#ffffff', emissiveMap: null, emissiveIntensity: 0, envMap: env }));
-    sign.material.emissiveMap = sign.material.map; sign.material.emissiveIntensity = .6; sign.position.set(0, 3.33, -1.72); group.add(sign);
+    const signMat = t => new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .7, roughness: .4, envMap: env });
+    const sign = new T.Mesh(new T.PlaneGeometry(1.6, .5), signMat(signTex('8F'))); sign.position.set(0, 3.33, -1.72); group.add(sign);
+    const panel = new T.Mesh(new T.PlaneGeometry(2.7, 1.62), signMat(signTex('panel'))); panel.position.set(-3.85, 1.95, -1.79); group.add(panel);
+    K(M.lacquer, boxAt(-3.85, 1.95, -1.84, 2.84, 1.76, .06)); K(M.gold, boxAt(-3.85, 1.95, -1.81, 2.76, 1.68, .01));
     // the floor card on its stand [ph: the card's words live in dream-kingyo.js]
     K(M.lacquer, boxAt(3.6, .55, 3.4, .12, 1.1, .12)); K(M.lacquer, boxAt(3.6, .02, 3.4, .5, .04, .5));
     const card = new T.Mesh(new T.PlaneGeometry(.46, .58), new T.MeshStandardMaterial({ map: cardTex(), roughness: .5, emissive: '#ffffff', emissiveIntensity: .35 }));
@@ -373,24 +399,39 @@ gl_Position = projectionMatrix * mvPosition;`);
     m.customProgramCacheKey = () => 'kingyo-flower-' + hang;
     return m;
   };
-  const bloomMat = flowerMat(0, .22), hangMat = flowerMat(1, .3), leafMat = flowerMat(0, .05);
+  const bloomMat = flowerMat(0, .32), hangMat = flowerMat(1, .36), leafMat = flowerMat(0, .08);
   const GEO = { chrys: chrysanthemum(), peony: peony(), orchid: orchid(), wist: wisteria(q), leaf: leaf() };
   const COL = {   // bloom colours from the reference room: pink, white, yellow, red, with lilac strands
     chrys: ['#f8f1ea', '#f6c936', '#f08fb0', '#d8283a', '#fff7d0'], peony: ['#f37aa5', '#b5132e', '#fbe9ee', '#ff8f7a', '#ffb7cf'], orchid: ['#fbf6fb', '#e1559b', '#f7e26a', '#f4b6d8'],
-    wist: ['#b9a0e8', '#f4a6c8', '#f6eef0', '#f2e28a', '#d9b8f0'], leaf: ['#2f5a2a', '#3d6b2d', '#24461f'],
+    wist: ['#b9a0e8', '#f4a6c8', '#f6eef0', '#f2e28a', '#d9b8f0'], leaf: ['#2f5a2a', '#3d6b2d', '#24461f'], canopy: ['#ffffff', '#f4e6ee', '#ffe9d6'],
   };
   const inst = (name, geo, mat, list) => {   // list of [x,y,z,yaw,pitch,scale,colorIndex]
     const mesh = new T.InstancedMesh(geo, mat, list.length), m = new T.Matrix4(), c = new T.Color(); mesh.name = 'kingyo-' + name;
-    list.forEach(([x, y, z, yaw, pitch, s, ci], i) => { m.compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(pitch, yaw, 0, 'YXZ')), new T.Vector3(s, s, s)); mesh.setMatrixAt(i, m); c.set(COL[name][ci % COL[name].length]); c.offsetHSL(0, 0, (rnd() - .5) * .06); mesh.setColorAt(i, c); });
-    mesh.computeBoundingSphere(); group.add(mesh); return mesh;
+    list.forEach(([x, y, z, yaw, pitch, s, ci, qq], i) => { m.compose(new T.Vector3(x, y, z), qq ?? new T.Quaternion().setFromEuler(new T.Euler(pitch, yaw, 0, 'YXZ')), new T.Vector3(s, s, s)); mesh.setMatrixAt(i, m); c.set(COL[name][ci % COL[name].length]); c.offsetHSL(0, 0, (rnd() - .5) * .06); mesh.setColorAt(i, c); });
+    mesh.computeBoundingSphere(); mesh.userData.noMirror = name !== 'canopy'; group.add(mesh); return mesh;
   };
   const blooms = { chrys: [], peony: [], orchid: [], leaf: [] }, strands = [];
   const kinds = ['chrys', 'chrys', 'peony', 'orchid'];
-  // the ceiling: a dense layer of blooms facing down, with strands hanging through it
-  const H1 = ROOMS[1].h;
-  for (let i = 0; i < n(1000, 380); i++) { const k = kinds[i % 4], x = (rnd() * 2 - 1) * 8.8, z = -2.4 - rnd() * 27.2, edge = Math.abs(x) > 7.6 ? rnd() * .9 : 0; blooms[k].push([x, H1 - .08 - rnd() * .5 - edge, z, rnd() * 6.28, Math.PI - .25 + rnd() * .5 + (Math.abs(x) > 7.6 ? -Math.sign(x) * .8 : 0), .9 + rnd() * .9, (rnd() * 9) | 0]); }
-  for (let i = 0; i < n(520, 200); i++) blooms.leaf.push([(rnd() * 2 - 1) * 8.8, H1 - .05 - rnd() * .3, -2.4 - rnd() * 27.2, rnd() * 6.28, Math.PI + (rnd() - .5) * .8, 1 + rnd(), (rnd() * 3) | 0]);
-  for (let i = 0; i < n(620, 230); i++) { const x = (rnd() * 2 - 1) * 8.6, z = -2.6 - rnd() * 26.8, centre = Math.abs(x) < 2 ? .7 : 1; strands.push([x, H1 - .12 - rnd() * .25, z, rnd() * 6.28, 0, (.55 + rnd() * .95) * centre, (rnd() * 10) | 0]); }
+  // The ceiling, after reference 1: a solid mass of flowers lit from below. A painted canopy closes every gap
+  // (the ceiling itself and overlapping cards under it), 3D blooms hang from it in masses, wisteria cascades through.
+  const H1 = ROOMS[1].h, Y = new T.Vector3(0, 1, 0);
+  const canopyTex = canvasTex(512, 512, (x, w, h) => blossoms(x, w, h, false)), ceilTex = canvasTex(512, 512, (x, w, h) => blossoms(x, w, h, true));
+  ceilTex.wrapS = ceilTex.wrapT = T.RepeatWrapping; ceilTex.repeat.set(9, 14);
+  M.canopyCeil = new T.MeshStandardMaterial({ map: ceilTex, emissiveMap: ceilTex, emissive: '#ffffff', emissiveIntensity: .32, roughness: .9 });
+  const canopyMat = new T.MeshStandardMaterial({ map: canopyTex, emissiveMap: canopyTex, emissive: '#ffffff', emissiveIntensity: .38, roughness: .85, alphaTest: .45, side: T.DoubleSide });
+  const canopy = [];
+  for (let i = 0; i < n(420, 200); i++) canopy.push([(rnd() * 2 - 1) * 8.6, H1 - .12 - rnd() * .6, -2.4 - rnd() * 27.2, rnd() * 6.28, Math.PI / 2 + (rnd() - .5) * .7, 1.2 + rnd() * 1.1, (rnd() * 3) | 0]);
+  for (const sx of [-1, 1]) for (let i = 0; i < n(60, 26); i++) canopy.push([sx * (8.75 - rnd() * .25), H1 - .4 - rnd() * 1.6, -2.4 - rnd() * 27.2, sx * Math.PI / 2 + (rnd() - .5) * .4, (rnd() - .5) * .5, 1 + rnd() * .9, (rnd() * 3) | 0]);
+  inst('canopy', new T.PlaneGeometry(1, 1), canopyMat, canopy);
+  K(M.canopyCeil, new T.PlaneGeometry(18, 28).rotateX(Math.PI / 2).translate(0, H1, -16));
+  const onSphere = (c, r, k) => { const d = new T.Vector3(rnd() * 2 - 1, -.35 - rnd() * .9, rnd() * 2 - 1).normalize(); const q = new T.Quaternion().setFromUnitVectors(Y, d).multiply(new T.Quaternion().setFromAxisAngle(Y, rnd() * 6.28)); return [c.x + d.x * r, c.y + d.y * r * .8, c.z + d.z * r, 0, 0, k, (rnd() * 9) | 0, q]; };
+  for (let i = 0; i < n(72, 28); i++) {   // hanging masses: blooms on the lower half of a round cluster, facing out and down
+    const c = new T.Vector3((rnd() * 2 - 1) * 8, H1 - .45 - rnd() * .35, -3 - rnd() * 26), r = .45 + rnd() * .4;
+    for (let k = 0; k < n(14, 9); k++) { const kind = kinds[(i + k) % 4], e = onSphere(c, r, (kind === 'orchid' ? 2.4 : 2) + rnd() * 1); blooms[kind].push(e); }
+    for (let k = 0; k < n(5, 2); k++) blooms.leaf.push(onSphere(c, r * 1.05, 2 + rnd()));
+  }
+  for (let i = 0; i < n(200, 70); i++) { const k = kinds[i % 4]; blooms[k].push([(rnd() * 2 - 1) * 8.6, H1 - .2 - rnd() * .4, -2.4 - rnd() * 27.2, rnd() * 6.28, Math.PI - .3 + rnd() * .6, 1.8 + rnd() * 1.1, (rnd() * 9) | 0]); }
+  for (let i = 0; i < n(480, 190); i++) { const x = (rnd() * 2 - 1) * 8.6, z = -2.6 - rnd() * 26.8, centre = Math.abs(x) < 2 ? .75 : 1; strands.push([x, H1 - .15 - rnd() * .3, z, rnd() * 6.28, 0, (.8 + rnd() * 1.0) * centre, (rnd() * 10) | 0]); }
   // the bowls, each on a black pedestal inside a mound of flowers
   const bowls = [];
   const smallProfile = [[0, 0], [.2, 0], [.26, .03], [.4, .12], [.49, .28], [.5, .42], [.45, .56], [.36, .65], [.33, .7]];
@@ -407,7 +448,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   for (const [x, z] of [[-4.2, -8], [4.2, -8], [-4.2, -15], [4.2, -15], [-4.2, -22], [4.2, -22]]) {
     K(M.lacquer, boxAt(x, .45, z, .95, .9, .95)); K(M.gold, boxAt(x, .905, z, .97, .012, .97)); solid(x - .75, x + .75, z - .75, z + .75);
     const i = bowls.length, color = new T.Color(PALETTE[i % 2 ? 1 : 0][1]);
-    K(M.glass, bowlGlass.clone().translate(x, .91, z));
+    K(M.bowlGlass, bowlGlass.clone().translate(x, .91, z));
     const parts = [[bWater.add(waterGeo.clone().translate(x, .91, z), color), 1], [bSurf.add(surfGeo.clone().translate(x, .91 + .58, z), color), 1], [bCaus.add(new T.CircleGeometry(.3, 24).rotateX(-Math.PI / 2).translate(x, .925, z), color), 1],
       [bPool.add(new T.CircleGeometry(1.1, 32).rotateX(-Math.PI / 2).translate(x, .935, z), color.clone().multiplyScalar(.5)), .5], [bPool.add(new T.PlaneGeometry(4.2, 4.2).rotateX(-Math.PI / 2).translate(x, .012, z), color.clone().multiplyScalar(.3)), .3]];
     const school = fish.add(new School({ id: 'bowl' + i, kind: 'sphere', matrix: new T.Matrix4().makeTranslation(x, .91 + .3, z), ext: new T.Vector3(.4, .27, .4), top: .25, count: n(9, 5), pick: pickW([3, 3, 1, 1, 3]), size: [.07, .1], speed: .8, glow: color.clone().multiplyScalar(.35), rng: rnd }), 1);
@@ -494,7 +535,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     solid(-1.9, 1.9, C.z - 1.9, C.z + 1.9);
     const prof = [[0, 0], [.55, 0], [.62, .05], [.9, .25], [1.15, .55], [1.28, .9], [1.3, 1.15], [1.22, 1.45], [1.05, 1.7], [.92, 1.85], [.9, 1.95]];
     const glassG = merge([lathe(prof, 1, 72), flare(.9, 1.95, .52, .34, .075, 9, 96)]).translate(C.x, base, C.z);
-    K(M.glass, glassG);
+    K(M.bowlGlass, glassG);
     const color = new T.Color('#ff3324');
     const wProf = prof.filter(([, y]) => y <= 1.62).map(([r, y]) => [r * .965, y + .015]).concat([[1.065, 1.62]]);
     K(M.glass, new T.SphereGeometry(1.3, 64, 14, 0, 6.283, 0, Math.PI / 2).scale(1, .42, 1).translate(C.x, base + 2.36, C.z));
@@ -680,7 +721,12 @@ gl_Position = projectionMatrix * mvPosition;`);
     if (!quiet) stepT += dt * .42;
     { const slope = Math.tan(Math.PI / 6), u = stepT % .38; for (let k = 0; k < 11; k++) { const along = k * .38 + .38 - u; steps[0].setMatrixAt(k, mtx.makeTranslation(0, -.04 - Math.max(0, along - .3) * slope, 5.7 + along)); } steps[0].instanceMatrix.needsUpdate = true; }
     // the lanterns turn a little on their cords
-    if (room >= 4) {
+    if (room >= 4) placeLanterns(t, quiet);
+    spotMesh.material.opacity = .55 + .35 * Math.sin(t * 2.2) * (quiet ? 0 : 1);
+    placeLights(player, 1);
+  }
+  function placeLanterns(t, quiet) {
+    {
       const { lanterns, lanternMesh, capMesh, tasselMesh } = lanternRig;
       lanterns.forEach(([x, y, z], i) => {
         const sw = quiet ? 0 : Math.sin(t * .6 + i * 1.7) * .03, tw = quiet ? 0 : t * .1 + i;
@@ -691,9 +737,9 @@ gl_Position = projectionMatrix * mvPosition;`);
       });
       lanternMesh.instanceMatrix.needsUpdate = capMesh.instanceMatrix.needsUpdate = tasselMesh.instanceMatrix.needsUpdate = true;
     }
-    spotMesh.material.opacity = .55 + .35 * Math.sin(t * 2.2) * (quiet ? 0 : 1);
   }
+  placeLanterns(0, true);
   update(0, 0, { player: new T.Vector3(0, 1.6, 4), speed: 0, quiet: true });
-  return { group, colliders, interact, proxies, lights, fish, bowls, lilyTanks, hanging, prism, great, spots: SPOTS, env, cycle, feed, update, strandMesh, petals: P, get sway() { return shared.uSway.value; } };
+  return { group, colliders, interact, proxies, lights, fish, bowls, lilyTanks, hanging, prism, great, spots: SPOTS, env, cycle, feed, update, placeLights, strandMesh, petals: P, get sway() { return shared.uSway.value; } };
 }
 function smoothstepJS(a, b, v) { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }

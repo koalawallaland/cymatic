@@ -160,12 +160,12 @@ export class School {
         const dx = px[j] - x, dy = py[j] - y, dz = pz[j] - z, d2 = dx * dx + dy * dy + dz * dz;
         if (d2 > R2) continue;
         cnt++; cx += dx; cy += dy; cz += dz; ux += vx[j]; uy += vy[j]; uz += vz[j];
-        if (d2 < S2) { const k = 1 / Math.max(d2, 1e-4) * .004; ax -= dx * k; ay -= dy * k; az -= dz * k; }
+        if (d2 < S2) { const k = 1 / Math.max(d2, 1e-4) * .006; ax -= dx * k; ay -= dy * k; az -= dz * k; }
       }
-      if (cnt) { ax += cx / cnt * .35 + (ux / cnt - vx[i]) * .9; ay += cy / cnt * .25 + (uy / cnt - vy[i]) * .7; az += cz / cnt * .35 + (uz / cnt - vz[i]) * .9; }
+      if (cnt) { ax += cx / cnt * .1 + (ux / cnt - vx[i]) * .7; ay += cy / cnt * .06 + (uy / cnt - vy[i]) * .5; az += cz / cnt * .1 + (uz / cnt - vz[i]) * .7; }   // loose shoals, not a ball
       // a slow private wander so a still tank still moves
       const sd = this.seed[i] * 40;
-      ax += Math.sin(t * .37 + sd) * .06; az += Math.cos(t * .31 + sd * 1.3) * .06; ay += Math.sin(t * .23 + sd * .7) * .025;
+      ax += Math.sin(t * .37 + sd) * .13; az += Math.cos(t * .31 + sd * 1.3) * .13; ay += Math.sin(t * .23 + sd * .7) * .045;
       // food first, then whatever the visitor is doing
       let fed = false;
       if (food) {

@@ -58,7 +58,7 @@ async def run(b, tag, size):
     C(f'{tag} on the Resonance map', atlas is True or 'Kingyo' in str(atlas), str(atlas)[:80] if atlas is not True else '')
     # the place menu is folded away during the morning, so pick the option the way the menu does
     await pg.evaluate("(()=>{const s=document.getElementById('destination');s.value='goldfish';s.dispatchEvent(new Event('change'))})()")
-    await pg.wait_for_function('__t.kingyo.built && __t.kingyo.inside', timeout=60000)
+    await pg.wait_for_function('__t.kingyo.built && __t.kingyo.ready && __t.kingyo.inside', timeout=60000)
     await pg.wait_for_timeout(2500)
     zone = await pg.evaluate("document.getElementById('zone').textContent")
     C(f'{tag} travel lands on the 8F landing', 'KINGYO HALL' in zone and '8F LANDING' in zone, zone)
