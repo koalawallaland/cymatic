@@ -53,6 +53,8 @@ const TASKS = [
 ];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+// The event, in seconds: the light, the blow a breath and a half later, the alert, and when limbo may begin.
+export const EVENT = { flash: 5, hit: 6.4, alert: 12.2, limbo: 15.5 };
 export function mountMorning({ scene, world, player, camera, mobile, travel, pause, enter, positions = {}, getHz = () => 0, isDriving = () => false, street = null }) {
   const B = world.box;
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
@@ -91,6 +93,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   for (const [dx, c] of [[0, '#f0b9cf'], [.22, '#cfe3b0'], [.42, '#f7d9a8']]) add(new T.DodecahedronGeometry(.08), mat(c), CX + 1.95 + dx, .84, 4.55);          // sculpts
   B(CX + 2.2, .765, 4.15, .3, .03, .22, mat('#d8c6ee')); B(CX + 2.55, .765, 4.2, .24, .03, .2, mat('#f3e2a8'));                                                // notebooks
   const drum = add(new T.CylinderGeometry(.09, .09, .26, 16), white, CX + 1.6, .86, 4.75); drum.rotation.z = Math.PI / 2;
+  // The seismograph's paper: a printed grid and the line the needle leaves. The paper rolls away from the pen (top of the drum, a quarter of the way round).
+  const paper = document.createElement('canvas'); paper.width = 512; paper.height = 192; const pen = paper.getContext('2d'), paperT = new T.CanvasTexture(paper); paperT.colorSpace = T.SRGBColorSpace; let penY = 96;
+  const grid = (x, w) => { pen.fillStyle = '#fbf3ea'; pen.fillRect(x, 0, w, 192); pen.fillStyle = '#e9a9bd'; for (let y = 12; y < 192; y += 24) pen.fillRect(x, y, w, 1); };
+  const roll = (px, amp) => { pen.drawImage(paper, 128, 0, 384 - px, 192, 128 + px, 0, 384 - px, 192); grid(128, px); const y = 96 + (Math.random() - .5) * 2 * amp; pen.strokeStyle = '#8c1f3f'; pen.lineWidth = 2.6; pen.beginPath(); pen.moveTo(128 + px, penY); pen.lineTo(128 + px * .4, y); pen.lineTo(128, penY = 96 + (Math.random() - .5) * 2 * amp); pen.stroke(); paperT.needsUpdate = true; };
+  grid(0, 512); for (let i = 0; i < 130; i++) roll(3, 2.5); drum.material = new T.MeshStandardMaterial({ map: paperT, roughness: .85 }); const brass = mat('#b08a4a', { metalness: .6, roughness: .35 });
+  for (const s of [-1, 1]) { add(new T.BoxGeometry(.018, .2, .16), brass, CX + 1.6 + s * .15, .85, 4.75); add(new T.CylinderGeometry(.03, .03, .02, 14), brass, CX + 1.6 + s * .165, .86, 4.75).rotation.z = Math.PI / 2; } add(new T.BoxGeometry(.36, .025, .26), wood, CX + 1.6, .76, 4.72);
   const needle = add(new T.BoxGeometry(.012, .012, .2), mat('#c0392b'), CX + 1.6, .97, 4.68);                                                                  // seismograph
   // Miffy-style lamp: rechargeable, so it stays on after the power goes.
   const lamp = new T.Group(); lamp.position.set(CX + 5.5, .75, 4.6); scene.add(lamp);
@@ -106,7 +114,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   add(new T.BoxGeometry(.08, .006, .04), mat('#1f7a4a', { emissive: '#1f7a4a', emissiveIntensity: .4 }), .08, .012, .02, deck);                              // receiver board
   const deckGlow = new T.PointLight('#d8ff3e', 0, 3.5); deckGlow.position.set(CX + 3.6, 1.1, 3.9); scene.add(deckGlow);
   const ceil = [new T.PointLight('#ffe7cc', 8, 12), new T.PointLight('#ffe7cc', 8, 12)]; ceil[0].position.set(CX - 3, 2.2, 0); ceil[1].position.set(CX + 4, 2.2, 1);   // lower and softer: at 2.7 they burned the ceiling white scene.add(...ceil);
-  const fire = new T.PointLight('#ff7a3a', 0, 14); fire.position.set(CX - 6.4, 1.8, 0); scene.add(fire);
+  const fire = new T.PointLight('#ff6f9f', 0, 14); fire.position.set(CX - 6.4, 1.8, 0); scene.add(fire);
   // Breakfast, as photographed: egg in a hole in a square pan, the cut-outs toasted beside it.
   const food = new T.Group(); food.visible = false; scene.add(food);
   const toast = mat('#e0a84f'), yolk = lit('#ff9d1c', .5);
@@ -136,7 +144,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   #use{position:fixed;z-index:6;left:50%;bottom:max(64px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:22px;border:1px solid #9e8c9a;background:#24232de8;color:#eee3df;font:13px system-ui}
   #alert{position:fixed;z-index:8;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,380px);background:#2b2b2fee;color:#fff;border-radius:18px;padding:14px 16px;font:14px/1.45 system-ui;box-shadow:0 12px 40px #000a;border:0;text-align:left}
   #alert b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}#alert small{display:block;margin-top:8px;opacity:.6}
-  #flash{position:fixed;inset:0;z-index:7;background:#fff3e0;opacity:0;pointer-events:none}
+  #flash{position:fixed;inset:0;z-index:7;background:#ffe6f3;opacity:0;pointer-events:none}
   #use.waiting{opacity:.6;font-style:italic;border-style:dashed}`;
   document.head.append(css);
   const el = (tag, id) => { const e = document.createElement(tag); e.id = id; document.body.append(e); return e; };
@@ -305,6 +313,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   if (phase === 'day') travel('condo');
   return {
     set purse(p) { purse = p; }, set deckLife(k) { deckLife = k; }, outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
+    startEvent() { if (phase === 'day') { eventT = 0; phase = 'event'; } },   // for filming and tests: the event without cooking breakfast first
     get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { stopMusic, musicTone: (owner, hz, t, dur, vol, type) => { if (audio()) tone(hz,t,dur,vol,type,owner); }, tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, get bus() { return audio() ? master : null; }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, get tasks() { return TASKS.map(t=>({id:t.id,label:t.label,done:done.has(t.id),ready:open(t)})); }, gacha, parts,
     update(dt, time, amount, active, quiet, refuge=false) {
       const home = Math.abs(player.pos.x - CX) < 7.4 && Math.abs(player.pos.z - CZ) < 5.4;
@@ -320,18 +329,23 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (phase === 'event') {
         if (active) eventT += dt; const t = eventT;
         needle.rotation.y = t < 1.5 ? Math.sin(t * 60) * .25 * t : Math.sin(t * 43) * .6;
+        if (active) roll(3, t < .4 ? 3 : t < 1.5 ? 3 + 44 * (t - .4) : t < EVENT.flash ? 52 + 8 * t : t < EVENT.hit ? 3 : 92);   // it leaps before the room does
         if (t > .4 && t - dt <= .4) { say('The needle moves before anything else does. He is already looking at the door.', 3); dog.position.y = 0; dog.rotation.y = Math.PI * .75; }
-        if (t > 1.5 && t - dt <= 1.5) rumble(6.5, .9, 70);
-        if (t > 1.5 && t < 8) shake = quiet ? 0 : Math.sin(clamp((t - 1.5) / 6.5, 0, 1) * Math.PI) * .07;
-        if (t > 5 && t - dt <= 5) {                                                         // the explosion, somewhere outside the window
-          rumble(3.2, 1.2, 180); playlist(false); if (ac) tone(220, ac.currentTime, 1.6, .05, 'sawtooth');
-          if (!quiet) { flash.style.transition = 'none'; flash.style.opacity = .95; requestAnimationFrame(() => { flash.style.transition = 'opacity 2.4s'; flash.style.opacity = 0; }); }
-          sig.grid = 0; sig.radio = 'AM ··· static'; staticOn();
+        if (t > 1.5 && t - dt <= 1.5) rumble(3.5, 1.1, 70);
+        // It builds, the light comes, then nothing at all for a breath and a half, then it hits (KT, 23 Dec: far more pronounced). The look of it is dream-event.js.
+        if (!quiet) shake = t > 1.5 && t < EVENT.flash ? .07 * ((t - 1.5) / 3.5) ** 2 : t > EVENT.hit ? .34 * Math.exp(-(t - EVENT.hit) * 1.5) : 0;
+        if (t > EVENT.flash && t - dt <= EVENT.flash) {                                     // the light, somewhere outside the window: every sound stops but the ringing
+          playlist(false); if (ac) { tone(6100, ac.currentTime, 2.6, .018, 'sine'); tone(6140, ac.currentTime, 2.4, .012, 'sine'); }
+          if (!quiet) { flash.style.transition = 'none'; flash.style.opacity = .95; requestAnimationFrame(() => { flash.style.transition = 'opacity 1.5s cubic-bezier(.5,0,.7,1)'; flash.style.opacity = 0; }); }
+          sig.grid = 0; sig.radio = 'AM ··· static';
         }
-        if (t > 7 && t - dt <= 7) sig.wifi = 0;
-        if (t > 8 && sig.cell > 0) sig.cell = Math.max(0, 4 - Math.floor((t - 8) / .9));
-        if (t > 9 && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · ' + (mobile ? 'tap' : 'press E') + ' to dismiss</small>'; alertEl.hidden = false; }
-        if (t > 13 && !alertOpen) {
+        if (t > EVENT.hit && t - dt <= EVENT.hit) {                                         // then it arrives
+          rumble(5.5, 1.9, 150); rumble(1.4, 1.5, 900); staticOn(); if (ac) { const n = ac.currentTime; tone(41, n, 2.8, .34, 'sine'); tone(62, n, 1.6, .2, 'triangle'); for (let i = 0; i < 26; i++) tone(2400 + Math.random() * 5200, n + .03 + Math.random() * Math.random() * 1.3, .05 + Math.random() * .16, .022, 'triangle'); for (let i = 0; i < 9; i++) tone(i % 2 ? 620 : 830, n + 1.7 + i * .42, .3, .012, 'square'); }   // the blow, the glass, a car alarm streets away
+        }
+        if (t > 8.2 && t - dt <= 8.2) sig.wifi = 0;
+        if (t > 9 && sig.cell > 0) sig.cell = Math.max(0, 4 - Math.floor((t - 9) / .9));
+        if (t > EVENT.alert && !alertShown) { alertShown = alertOpen = true; alertTone(); alertEl.innerHTML = '<b>⚠ ' + COPY.alert[0] + '</b>' + COPY.alert.slice(1).join('<br>') + '<small>now · ' + (mobile ? 'tap' : 'press E') + ' to dismiss</small>'; alertEl.hidden = false; }
+        if (t > EVENT.limbo && !alertOpen) {
           phase = 'limbo'; save();
           // Insanity is Astra's: announce the transition and let dream-loop decide what to do with it (it asked for a one-time rise to 12).
           dispatchEvent(new CustomEvent('mallworld:transition', { detail: { insanity: 12 } }));
@@ -343,13 +357,13 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       // ---- The room's look, only while you are in it ----
       if (home) {
         const fed = phase === 'limbo' && step === 'powered';
-        for (const l of ceil) l.intensity = fed ? 4.5 : 8 * (1 - (phase === 'day' ? 0 : phase === 'event' ? (eventT > 5 ? 1 : 0) : 1));
+        for (const l of ceil) l.intensity = fed ? 4.5 : 8 * (phase === 'day' ? 1 : phase === 'event' && eventT < EVENT.flash ? 1 - (quiet ? 0 : clamp((eventT - 1.2) / 3.8, 0, 1) * (.35 + .35 * Math.sin(eventT * 11) * Math.sin(eventT * 3.1))) : 0);   // the lights sag and swell before they go
         if (hemi) hemi.intensity = hemiBase * (phase === 'day' ? 1 : phase === 'event' ? (eventT > 5 ? .45 : 1) : .45 - .25 * dark);
         const lightsOut = phase !== 'day' && (phase === 'limbo' || eventT > 5);
         apartment.setPower(!lightsOut);
-        windowM.emissive.set(lightsOut ? '#c2542a' : '#ffe9c4'); windowM.color.set(lightsOut ? '#3a2a2a' : '#ffe9c4');
-        windowM.emissiveIntensity = lightsOut ? .35 + (quiet ? 0 : .2 * Math.sin(time * 7) * Math.sin(time * 2.3)) : .9;
-        fire.intensity = lightsOut ? 6 + (quiet ? 0 : 3 * Math.sin(time * 9)) : 0;
+        windowM.emissive.set(lightsOut ? '#c23f6e' : '#ffe9c4'); windowM.color.set(lightsOut ? '#3a2a2a' : '#ffe9c4');
+        if (phase === 'event' && eventT > 2.6 && eventT < EVENT.hit) windowM.emissive.set('#ffd0ea'); windowM.emissiveIntensity = phase === 'event' && eventT > 2.6 && eventT < EVENT.hit ? .9 + 5 * clamp((eventT - 2.6) / 2.4, 0, 1) ** 2 : lightsOut ? .35 + (quiet ? 0 : .2 * Math.sin(time * 7) * Math.sin(time * 2.3)) : .9;
+        fire.intensity = phase === 'event' && eventT < EVENT.hit ? 55 * clamp((eventT - 2.6) / 2.4, 0, 1) ** 2 : lightsOut ? 6 + (quiet ? 0 : 3 * Math.sin(time * 9)) : 0;   // it grows outside before it hits
         lampGlow.intensity = lightsOut ? 1.4 : 2.2; deckGlow.intensity = phase === 'limbo' ? 2.4 : 0; lcdM.emissiveIntensity = phase === 'limbo' ? 1.2 : .15; lcdM.emissive.set(phase === 'limbo' ? '#d8ff3e' : '#cfe0c0');
         if (lightsOut && scene.fog) { scene.fog.color.lerp(new T.Color('#23262b'), .9); }
         if (shake) { camera.position.x += (Math.random() - .5) * shake; camera.position.y += (Math.random() - .5) * shake; camera.rotation.z += (Math.random() - .5) * shake * .3; }

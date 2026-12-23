@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-23 · KT: the event should be a lot more pronounced. **Claude’s choice, pending KT:** everything thrown by the blow freezes in mid-air (time stops keeping up), and the west window stays broken in limbo.
 - 2026-12-23 · KT: blinding guards is OK; they and the watchers should keep following you through the levels, and you keep hiding. One realistic guard model on Meshy (35 credits). Guards still can’t be hurt.
 - 2026-12-23 · KT on movement: walking felt stiff; it should feel like GTA, weighty and cinematic (replaces the quicker 22 Dec pace; the dash stays quick).
 - 2026-12-22 · KT: the pool rooms should just be part of the mall. They sit off the food court on the lower concourse; the place menu and map keep one entry, 'The Mall · Poolrooms'.

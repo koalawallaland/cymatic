@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-23 · The event: checked headless only; its sound hasn’t been heard by a person yet.
 - 2026-12-23 · Guards: checked headless only, desktop and phone sizes. All their lines and the three-tapes goal are stand-ins for Astra. They are also there on a first visit to the lower concourse during Chapter I. Airport, the Del, Jiufen and the other places don’t have them yet.
 - 2026-12-23 · KT movement: checked headless only. Her heels have no toe joint, so a slow turn on the spot can still slide a little.
 - 2026-12-22 · Poolrooms: checked headless only. You stand at the edge now (no walking on the water), so flowers are scooped from up to 3 m.
