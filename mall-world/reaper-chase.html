@@ -79,7 +79,7 @@ background:linear-gradient(260deg,#3a1d52e8,#2a2256e0 58%,#1d3550e0);box-shadow:
 .rear .gap i{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--red),var(--gold) 45%,var(--mint));transition:width .15s}
 .rear .gl{position:absolute;right:8px;top:5px;font:700 11px/1 "Inter Tight",sans-serif;color:#ffffffc0}
 .say{position:absolute;left:50%;top:38%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:4;text-shadow:0 2px 12px #000;width:min(90%,520px)}
-.say b{display:block;font:clamp(20px,3.6vw,32px) Michroma,sans-serif}
+.say b{filter:drop-shadow(0 2px 12px #000e) drop-shadow(0 0 3px #000b);display:block;font:clamp(20px,3.6vw,32px) Michroma,sans-serif}
 .say span{color:var(--ink);font-size:15px}
 .hint{position:absolute;left:50%;bottom:calc(var(--sb) + 112px);transform:translateX(-50%);z-index:4;pointer-events:none;color:var(--ink);font-size:14px;padding:6px 14px;border-radius:999px;background:#0e0a1cb0;white-space:nowrap;transition:opacity .6s}
 .controls{position:absolute;left:0;right:0;bottom:var(--sb);display:flex;justify-content:space-between;align-items:flex-end;padding-inline:max(14px,env(safe-area-inset-left));z-index:4;pointer-events:none;transition:opacity .4s}
@@ -362,7 +362,7 @@ const walks=[-1,1].map(s=>{const m=new T.Mesh(new T.PlaneGeometry(3.6,480,1,160)
 const ground=new T.Mesh(new T.PlaneGeometry(700,700,4,120),new T.MeshStandardMaterial({color:0x1a1230,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.03,-250);scene.add(ground);
 // lot paint for the finale
 const lotTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#0000';g.clearRect(0,0,w,h);g.fillStyle='#d8d0ea';for(let y=0;y<h;y+=64)g.fillRect(0,y,w*.7,5);g.fillRect(w*.7,0,5,h)},{repeat:true});lotTex.repeat.set(3,40);
-const lots=[-1,1].map(s=>{const m=new T.Mesh(new T.PlaneGeometry(40,480,1,120),new T.MeshBasicMaterial({map:lotTex,transparent:true,opacity:.14,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(s*30,.01,-200);if(s<0)m.rotation.z=Math.PI;m.visible=false;scene.add(m);return m});
+const lots=[-1,1].map(s=>{const m=new T.Mesh(new T.PlaneGeometry(40,480,1,120),new T.MeshBasicMaterial({map:lotTex,color:0x8f7fd0,transparent:true,opacity:.14,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(s*30,.01,-200);if(s<0)m.rotation.z=Math.PI;m.visible=false;scene.add(m);return m});
 
 // facades with real window grids (UVs scaled to metres so windows stay square)
 const facadeM=[0,1,2].map(k=>facadeMaterial(k,ANISO));
@@ -938,14 +938,14 @@ function frame(nowT){if(!FILM)requestAnimationFrame(frame);let dt=FILM?filmDt:Ma
   }
   if(sayT&&G*1000>sayT){$('#say').innerHTML='';sayT=0}
   if(!$('#rear').hidden&&!rearRect)measureRear();
-  if(S.act===2&&!$('#rear').hidden){$('#gapBar').style.width=(S.gap*100).toFixed(1)+'%';$('#gapL').textContent=S.gap<.3?'CLOSE':'gap'}
+  if(S.act===2&&!$('#rear').hidden){const ahead=['swoop','strike'].includes(S.reaper.mode);if(ahead!==S.rearDim){S.rearDim=ahead;$('#rear').style.opacity=ahead?'.25':''}$('#gapBar').style.width=(S.gap*100).toFixed(1)+'%';$('#gapL').textContent=S.gap<.3?'CLOSE':'gap'}
   // the blackout reaches the windows as its wave passes; after it only a few candles are left
   street.uDark.value=S.wave?S.wave.z:S.envBase==='dark'?1e4:-1e4;street.uFlash.value=fl;street.uTime.value=S.t%600;street.uRain.value=S.envBase==='tunnel'||RM?0:1;street.uWet.value=S.envBase==='tunnel'?.55:1;
   // draw
   renderer.info.reset();
   if(mirror){if(!mirrorHide.includes(spray.pts))mirrorHide.push(spray.pts);mirror.draw(camera,mirrorHide)}
   if(composer)composer.render(dt);else renderer.render(scene,camera);
-  if(rearRect&&S.act===2&&(S.mode==='play')){rearCam.position.set(S.x,1.25,2.4);rearCam.lookAt(S.x,1.8,40);const wetNow=street.uWet.value;street.uWet.value=0;spray.pts.visible=false;const tm=renderer.toneMapping;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.setScissorTest(true);renderer.setScissor(rearRect.x,rearRect.y,rearRect.w,rearRect.h);renderer.setViewport(rearRect.x,rearRect.y,rearRect.w,rearRect.h);
+  if(rearRect&&S.act===2&&S.mode==='play'&&!S.rearDim){rearCam.position.set(S.x,1.25,2.4);rearCam.lookAt(S.x,1.8,40);const wetNow=street.uWet.value;street.uWet.value=0;spray.pts.visible=false;const tm=renderer.toneMapping;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.setScissorTest(true);renderer.setScissor(rearRect.x,rearRect.y,rearRect.w,rearRect.h);renderer.setViewport(rearRect.x,rearRect.y,rearRect.w,rearRect.h);
     const fogD=scene.fog.density;scene.fog.density=.004;renderer.render(scene,rearCam);scene.fog.density=fogD;street.uWet.value=wetNow;spray.pts.visible=true;renderer.setScissorTest(false);renderer.setViewport(0,0,stage.clientWidth,stage.clientHeight);renderer.toneMapping=tm}
   // a slow device drops to plain rendering after a few seconds
   if(!perfDone&&S.mode==='play'){perfT+=dt;perfN++;if(perfT>4){perfDone=true;const fps=perfN/perfT;if(fps<34&&mirror&&!TEST){mirror=null;const px=new T.DataTexture(new Uint8Array([26,14,38,255]),1,1);px.needsUpdate=true;street.uMirror.value=px}
