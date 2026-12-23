@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-22 · KT: the pool rooms should just be part of the mall. They sit off the food court on the lower concourse; the place menu and map keep one entry, 'The Mall · Poolrooms'.
 - 2026-12-22 · KT on the shrine deer: hyperrealistic but see-through, with an aura and one big third eye, creepy cute; cuttlefish skin from her references (no bow, pearls or rainbow mist); one Meshy model, run on her Mac.
 - 2026-12-22 · KT asked for Nara's pink temple as the Pink Shrine. Built as an original pagoda inspired by Tsubosaka-dera's pink tahōtō in sakura season, credited on the floor card; no photos or plan of the real temple are copied. The shrine stays a refuge (nothing follows you, no chapter nudges inside).
 - 2026-12-22 · KT didn't love the font on the cutscene title cards and the preview-video captions, and asked for softer and dreamier. From four samples she picked **Fraunces italic** and the **soft card**: a frosted plum pill with a pink-to-cyan glow, replacing the slanted pink slab. **Claude's choices** (pending KT): title text stays white with a pink glow on the dark pill, for contrast on phones; the small line under it is lowercase monospace; video captions go into title case, keeping KT, W4TCHERS and names with numbers as written.

@@ -32,12 +32,12 @@ async def main():
         assert await pg.evaluate("__t.concourse.inside")
         await shot(pg, '02-bay', 0, 0)
         await shot(pg, '03-board', 1.5708 * 1, 0)   # turn to the west wall: YOU ARE HERE
-        for x, z, name in [(690, -320, 'north'), (690, -342, 'food'), (690, -358, 'south'), (708, -360, 'service'), (723, -380, 'ramp'), (721, -412, 'p2')]:
+        for x, z, name in [(690, -320, 'north'), (690, -342, 'food'), (703.5, -342, 'poolway'), (719, -336.4, 'pools'), (690, -358, 'south'), (708, -360, 'service'), (723, -380, 'ramp'), (721, -412, 'p2')]:
             await pg.evaluate("([x,z])=>{__t.player.stand();__t.player.pos.set(x,1.6,z);__t.player.vel.set(0,0,0)}", [x, z])
             await pg.wait_for_timeout(500)
             await shot(pg, '04-' + name, 0 if name != 'service' else -1.5708)
         seen = await pg.evaluate("__t.concourse.seen")
-        assert len(seen) == 7, seen
+        assert len(seen) == 9, seen
         assert 'P2' in await pg.evaluate("__t.concourse.label"), await pg.evaluate("__t.concourse.label")
         assert await pg.evaluate("!document.querySelector('canvas[aria-hidden=true]').hidden")
         await at(pg, 721, -422.5, 'Noclip into Level 0')
@@ -46,14 +46,15 @@ async def main():
         await use(pg); await pg.wait_for_timeout(1200)
         assert abs(await pg.evaluate("__t.player.pos.z") + 231) < 5
         # the pools
-        await at(pg, 236, -10, 'Scoop up the')
+        await pg.evaluate("(()=>{const f=__t.poolflowers.flowers.find(f=>f.b===0);f.g.position.x=723;f.g.position.z=-341;f.vx=f.vz=0})()")   # one drifts near the edge
+        await at(pg, 723, -338.6, 'Scoop up the')
         await shot(pg, '06-pool', 0, -.5)
         await use(pg)
         await pg.wait_for_function("document.getElementById('use').textContent.includes('Float the')", timeout=20000)
         await shot(pg, '07-held', 0, -.4)
         await use(pg)
-        await pg.evaluate("__t.poolflowers.flowers.forEach(f=>{if(f.b===0&&f.state==='water')f.g.position.x=Math.min(f.g.position.x,236)})")
-        await pg.evaluate("__t.player.stand();__t.player.pos.set(247,1.6,-9);__t.player.yaw=Math.PI/2;__t.player.pitch=-.5")
+        await pg.evaluate("__t.poolflowers.flowers.forEach(f=>{if(f.b===0&&f.state==='water')f.g.position.x=Math.min(f.g.position.x,718)})")
+        await pg.evaluate("__t.player.stand();__t.player.pos.set(733.6,1.6,-346);__t.player.yaw=Math.PI/2;__t.player.pitch=-.5")
         await pg.wait_for_timeout(400)
         label = await pg.evaluate("document.getElementById('use').textContent")
         assert 'Stir' in label, label

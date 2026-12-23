@@ -35,8 +35,8 @@ import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=drones2';
 import {mountWake} from './dream-wake.js?v=wake2';
 import {mountTags} from './dream-tags.js?v=reaper1';
-import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
-import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
+import {mountConcourse} from './dream-concourse.js?v=pools2';
+import {mountPoolFlowers} from './dream-poolflowers.js?v=pools3';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
 import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
 import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=7';
@@ -134,7 +134,7 @@ if(new URLSearchParams(location.search).get('view')==='characters')travel('studi
 const premium=mountPremium({world,player,travel});
 let concourse=null,kingyo=null,skynode=null,shrine=null;
 const room=()=>{
-  if(concourse?.inside)return 'concourse';
+  if(concourse?.inside)return concourse.inPools?'pools':'concourse';
   if(kingyo?.contains(player.pos))return 'goldfish';
   if(skynode?.contains(player.pos))return 'skynode';
   if(shrine?.contains(player.pos))return 'shrine';
@@ -300,7 +300,7 @@ if(active&&premium.atEntrance(player.pos)){
 }
 const reduced=$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
-light.position.copy(camera.position);skynode.update(dt,clock.elapsedTime,active);shrine.update(dt,clock.elapsedTime,active);const here=room();const zone=here==='concourse'?concourse.label:here==='aquarium'?'GINZA / LANTERN TIDE':here==='goldfish'?kingyo.label:here==='skynode'?skynode.label:here==='shrine'&&shrine.inside?shrine.label:here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
+light.position.copy(camera.position);skynode.update(dt,clock.elapsedTime,active);shrine.update(dt,clock.elapsedTime,active);const here=room();const zone=here==='concourse'||here==='pools'&&concourse.inside?concourse.label:here==='aquarium'?'GINZA / LANTERN TIDE':here==='goldfish'?kingyo.label:here==='skynode'?skynode.label:here==='shrine'&&shrine.inside?shrine.label:here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=!refuge.inside&&!aquarium.inside&&$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
 dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);wake.update(dt,active,quiet);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);roof?.update(dt,clock.elapsedTime,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);reaperAlly.update(dt,clock.elapsedTime);foundTeeth.update(dt,clock.elapsedTime,quiet);morning.deckLife=foundTeeth.has('cell')?3:1;hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);dashFx.update(dt,active);if(morning.phase!==cutPhase){if(morning.phase==='event')director.play('limbo',limboScene({player}));cutPhase=morning.phase;}const sr=skynode.hall?.control?.st?.replies||0;if(sr>skyReplies){if(!skyReplies)director.play('sky-answer',skyAnswerScene({player}));skyReplies=sr;}if(active)director.update(dt);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);kingyo.update(dt,clock.elapsedTime,active);skynode.look();shrine.look();scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
