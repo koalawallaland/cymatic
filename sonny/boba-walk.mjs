@@ -1,6 +1,6 @@
 // Sonny's original puppet + Mall World's own morning street and Boba rig.
 import * as T from 'three';
-import {createChibiSonny} from './sonny-chibi.mjs?v=1';
+import {createRealSonny} from './sonny-real.mjs?v=1';
 import {buildBoba} from '../mall-world/review-engine/dream-boba.js?v=meshy1';
 import {mountStreet} from '../mall-world/review-engine/dream-street.js?v=sonny1';
 
@@ -25,7 +25,7 @@ export function makeBobaWalk({allowCamera=()=>false,allowVR=()=>false,onClose=()
   // Existing street kit, no condo, vehicle or story state. Only the sidewalk is playable.
   const stub={colliders:[],box(x,y,z,w,h,d,m){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);world.add(mesh)}};
   street=mountStreet({scene:world,world:stub,player,mobile:true,renderer:R,getPhase:()=> 'day'});street.update(0,0,1,true,true);
-  actors=new T.Group();scene.add(actors);sonny=await createChibiSonny();avatar=new T.Group();actors.add(avatar);avatar.add(sonny.root);sonny.root.scale.setScalar(1.75);sonny.mood('Happy');dog=new T.Group();actors.add(dog);boba=buildBoba(dog,mat);
+  actors=new T.Group();scene.add(actors);sonny=await createRealSonny();avatar=new T.Group();actors.add(avatar);avatar.add(sonny.root);sonny.mood('Happy');dog=new T.Group();actors.add(dog);boba=buildBoba(dog,mat);
   for(const [i,x] of [0,4,10,17].entries()){const m=ring(.23,'#f3ab36');m.position.set(x,.01,-.56);m.userData.streetOnly=true;actors.add(m);if(i===0)continue;const sign=label(['Home','Flowers','Water','Hedge'][i],'#a15a27');sign.scale.multiplyScalar(.74);sign.position.set(x,.48,-1.02);sign.userData.streetOnly=true;actors.add(sign)}
   const vrNote=label('Trigger: walk  ·  Grip: exit','#256a88');vrNote.name='vr-note';vrNote.scale.set(2.55,.64,1);vrNote.visible=false;actors.add(vrNote);const sonnyName=label('Sonny','#bb5928'),dogName=label('Boba','#256a88');sonnyName.scale.multiplyScalar(.56);dogName.scale.multiplyScalar(.52);sonnyName.name='sonny-name';dogName.name='boba-name';actors.add(sonnyName,dogName);
   leash=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0xe0a133}));leash.frustumCulled=false;actors.add(leash);
@@ -56,7 +56,7 @@ export function makeBobaWalk({allowCamera=()=>false,allowVR=()=>false,onClose=()
   if(autoOn&&!state.walking&&!state.done&&mode!=='vr'){wait-=dt;if(wait<=0)begin();}
   const dv=stepWalk(state,dt);if(shown!==state.stop)updateStops();
   const moving=Math.abs(state.velocity)>.08;avatar.position.set(state.x,0,-.38);
-  // Genuine skeletal movement from the Kenney chibi rig. Face the way she walks; look toward the visitor when stopped.
+  // Genuine skeletal movement from KT’s original Mall World walking rig. Face the way she walks; look toward the visitor when stopped.
   const viewer=R.xr.isPresenting?R.xr.getCamera():cam,v=new T.Vector3();viewer.getWorldPosition(v);actors.worldToLocal(v);const faceYaw=Math.atan2(v.x-state.x,v.z+.38);turnSonny(moving?Math.atan2(state.velocity,Math.max(.14,Math.abs(state.velocity)*.45)):faceYaw,dt);if(t>petUntil)sonny.mood(moving?'Excited':'Happy');sonny.update(t,dt,Math.abs(state.velocity));
   dog.position.set(state.dog,0,.56);const desired=Math.abs(dv)>.08?dv>0?-Math.PI/2:Math.PI/2:Math.atan2(-(v.x-state.dog),-(v.z-.56));dog.rotation.y+=Math.atan2(Math.sin(desired-dog.rotation.y),Math.cos(desired-dog.rotation.y))*Math.min(1,dt*7);
   boba.set({walk:Math.min(1,Math.abs(dv)/1.2),speed:Math.abs(dv),sniff:!state.walking&&state.stop>0&&!state.done&&t>petUntil?1:0,sit:state.done?.8:0,wag:t<petUntil?1:.65,ears:t<petUntil?.8:.25}).update(dt,t);
