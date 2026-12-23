@@ -1,5 +1,7 @@
 # Progress (newest first)
 
+- 2026-12-23 · A second note in Limbo: after the event, a scorched page lies by the broken window with a line of Jung's and Sheldon Kopp's answer to it, each credited (`dream-wake.js`; test `mall-world/tests/limbo_note.py`). Optional, never in the way of the story.
+- 2026-12-23 · Desk left monitor opens with KT playing Mall World (12 s, `desk/desk-kt-feed.*`), then the Mushroom Trail and the Angel Machine as before. The link and tag follow what's on screen. No white flash in this loop.
 - 2026-12-23 · KT's arms swing properly when she walks and runs (KT: they looked a little off). They were pinned inside her jacket, with both hands stuck at her chest in the run. Her legs and body are still the capture; the arms are hand-shaped to clear the jacket, against the opposite leg. The hole in the jacket under her arms is lined. Sonny's AR walk uses the same model, so it gets this too, and the skin-colored patches on Sonny's skirt are gone. The KT plays video is refilmed.
 - 2026-12-23 · KT asked that Sonny and Boba stay on the floor like Coco Beans. The iPad/iPhone entry now uses a direct native Quick Look AR link to a self-contained USDZ, with Sonny’s existing Mall World skeletal gait and Furby Hub’s rigged Boba walking a bounded loop. No in-page camera or headset needed. Street and headset preview remain separate; native placement/animation awaits real iPad verification.
 
