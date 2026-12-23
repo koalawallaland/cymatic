@@ -44,7 +44,7 @@ def pose(G,P,rig,f):
         W[b]=qm(g,np.tile(rest,(len(f),1)))
     leg=np.linalg.norm(P['LeftUpLeg'][0]-P['LeftLeg'][0])+np.linalg.norm(P['LeftLeg'][0]-P['LeftFoot'][0])
     return W,P['Hips'][f]/leg,leg
-def clip(path,rig,mode,start=None,end=None,secs=None,fps=30,period=(.7,1.6),center=0,still=0,stay=0,arms=1):
+def clip(path,rig,mode,start=None,end=None,secs=None,fps=30,period=(.7,1.6),center=0,still=0,stay=0,arms=1,swing=None):
     G,P=bvh(path); n=len(P['Hips']); step=4 if fps==30 else 2; F=np.arange(1+20 if start is None else start,(n-10) if end is None else end,1)
     hips=P['Hips']; 
     if mode=='cycle':
@@ -102,8 +102,24 @@ def clip(path,rig,mode,start=None,end=None,secs=None,fps=30,period=(.7,1.6),cent
         if arms!=1 and r['role'][:-1] in('shoulder','elbow'):   # a bigger arm swing about the same middle, so it reads through a jacket
             mean=q.mean(0); mean/=np.linalg.norm(mean); dq=qm(q,np.tile(qc(mean),(m,1))); dq=np.where(dq[:,3:]<0,-dq,dq); an=np.arccos(np.clip(dq[:,3:],-1,1)); sn=np.sin(an); ax=np.where(sn>1e-6,dq[:,:3]/np.maximum(sn,1e-6),0); g_=1+(arms-1)*(1 if r['role'].startswith('shoulder') else .5); q=qm(np.concatenate([ax*np.sin(an*g_),np.cos(an*g_)],-1),np.tile(mean,(m,1)))
         out[b_]=q.round(5).tolist()
+    if swing: out.update(swung(rig,np.linspace(0,1,m),**swing))
     T=(np.arange(m)*(step/120)).round(4).tolist()
     return dict(times=T,rot=out,hip=H.round(5).tolist(),stride=float(np.hypot(d[0],d[2])),restHip=float(P['Hips'][0][1]/leg))
+def swung(rig,ph,mid,amp,bend,fold,out,tuck=0,at=.1,lag=.05,flick=6):
+    """Hand-shaped arms for a captured gait, in degrees, for someone in a big jacket: the capture's own arms sit inside it.
+    Each arm swings against its leg about `mid` by `amp` (forward is +), held `out` from her side; the elbow bends `bend`,
+    `fold` more as the arm comes forward, and the elbow and wrist follow a little late (`lag`, in strides)."""
+    o={}; R=np.radians; w=lambda t:(lambda a:np.cos(a)+.06*np.cos(3*a))(2*np.pi*t)/1.06; n=lambda v:v/np.linalg.norm(v,axis=-1,keepdims=True)
+    for s,sd,k in(('L',1,-1),('R',-1,.94)):   # the left foot leads the clip, so the left arm starts behind; her right swings a touch less
+        b={r['role']:(name,np.array(r['dir'],float)) for name,r in rig.items() if r['role'][:-1] in('shoulder','elbow','wrist') and r['role'][-1]==s}
+        p=R(mid+amp*k*w(ph-at)); q=R(bend+fold*k*w(ph-at-lag)); u=n(np.stack([np.full_like(p,sd*np.tan(R(out))),-np.cos(p),np.sin(p)],-1))
+        hinge=n(np.cross(u,np.stack([np.full_like(p,-sd*np.sin(R(tuck))),0*p,np.full_like(p,np.cos(R(tuck)))],-1))); fore=n(u*np.cos(q)[:,None]+np.cross(hinge,u)*np.sin(q)[:,None])
+        A=np.array([between(b['shoulder'+s][1],d) for d in u]); rest=rot(A,np.tile(b['elbow'+s][1],(len(p),1))); B=np.array([between(x,y) for x,y in zip(rest,fore)])   # the forearm turns from where the upper arm leaves it, so the sleeve does not wring
+        o[b['shoulder'+s][0]]=A; o[b['elbow'+s][0]]=qm(qc(A),qm(B,A)); o[b['wrist'+s][0]]=axq(0,-flick*k*w(ph-at-2*lag))
+    for q in o.values():
+        for i in range(1,len(q)):
+            if (q[i]*q[i-1]).sum()<0: q[i]=-q[i]
+    return {b:q.round(5).tolist() for b,q in o.items()}
 def yawq(q): v=rot(q,np.tile([0,0,1.],(len(q),1))); a=np.arctan2(v[:,0],v[:,2])/2; z=np.zeros_like(a); return np.stack([z,np.sin(a),z,np.cos(a)],-1)
 if __name__=='__main__':
     rig=json.load(open(sys.argv[1])); clips=json.load(open(sys.argv[2])); json.dump({k:clip('/tmp/mocap/'+v.pop('src')+'.bvh',rig,**v) for k,v in clips.items()},open(sys.argv[3],'w'))

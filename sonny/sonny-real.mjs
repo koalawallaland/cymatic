@@ -17,10 +17,12 @@ function repaintSkin(skin,sourceFace){
  // UV islands are irregular. Classify by mesh position and the original painted material, not a global hue shift.
  const groups=[new Path2D(),new Path2D(),new Path2D(),new Path2D(),new Path2D()];const clip=[],regionIndices=[[],[],[],[]],hairVerts=new Set();const W=c.width,H=c.height;
  const getColor=(i)=>{const px=Math.min(W-1,Math.max(0,Math.floor(u.getX(i)*W))),py=Math.min(H-1,Math.max(0,Math.floor(u.getY(i)*H))),n=(py*W+px)*4;return [p[n],p[n+1],p[n+2]]};
+ // Pale and beside the hip is not enough to be a hand: KT's skirt is pale too. A hand hangs from an arm.
+ const si=skin.geometry.attributes.skinIndex,sw=skin.geometry.attributes.skinWeight,armBones=new Set(skin.skeleton.bones.flatMap((b,i)=>/^(Elbow|Wrist|Grip)/.test(b.name)?[i]:[])),onArm=i=>[0,1,2,3].reduce((t,k)=>t+(armBones.has(si.getComponent(i,k))?sw.getComponent(i,k):0),0)>.5;
  for(let i=0;i<ix.length;i+=3){const ids=[ix[i],ix[i+1],ix[i+2]],x=ids.reduce((s,a)=>s+v.getX(a),0)/3,y=ids.reduce((s,a)=>s+v.getY(a),0)/3,colors=ids.map(getColor),[r,bg,b]=[0,1,2].map(k=>colors.reduce((s,a)=>s+a[k],0)/3),a=Math.abs(x),gray=Math.max(r,bg,b)-Math.min(r,bg,b)<27;
   // The spiral-ear ornament belongs to KT, not Sonny. Drop its grey high side facets only.
   if(y>1.76&&a>.07&&r>145&&Math.abs(r-bg)<45&&Math.abs(bg-b)<45){continue;}
-  const z=ids.reduce((s,a)=>s+v.getZ(a),0)/3;const hand=a>.18&&y>.79&&y<1.10&&r>190&&bg>145&&b>125;
+  const z=ids.reduce((s,a)=>s+v.getZ(a),0)/3;const hand=a>.18&&y>.79&&y<1.10&&r>190&&bg>145&&b>125&&ids.every(onArm);
   // One coherent blue cloth body instead of inheriting the donor's piecemeal jacket texture.
   let k=-1;if(y<.35)k=3;
   else if(y>1.20&&r>bg*1.13&&bg>b*1.03&&r<212&&bg<168&&b<160&&(y>1.53||a>.17||z<-.04))k=0;
@@ -58,8 +60,8 @@ function attachAccessories(root,head,chest){
  const sun=canvas(128,128),s=sun.getContext('2d');s.translate(64,64);s.fillStyle='#e0a238';s.beginPath();for(let i=0;i<24;i++){const a=i*Math.PI/12,r=i%2?34:55;s.lineTo(Math.cos(a)*r,Math.sin(a)*r)}s.closePath();s.fill();s.fillStyle='#ffdb74';s.beginPath();s.arc(0,0,36,0,7);s.fill();s.fillStyle='#81502e';for(const x of[-13,13]){s.beginPath();s.ellipse(x,-5,4,7,0,0,7);s.fill()}s.beginPath();s.arc(0,3,12,.2,Math.PI-.2);s.lineWidth=4;s.strokeStyle='#81502e';s.stroke();const t=new T.CanvasTexture(sun);t.colorSpace=T.SRGBColorSpace;mesh(badge,new T.PlaneGeometry(.115,.115),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),0,0,0);return group;
 }
 export async function createRealSonny(){
- const [g,eyes,art]=await Promise.all([new GLTFLoader().loadAsync(new URL('../mall-world/models/kt.glb?v=pose1',import.meta.url).href),image(ART.eyes),createSonny({still:true})]);const root=g.scene;
- art.update(1,.016,[0,0],false);const faceSource=art.root.children[3]?.material?.uniforms?.t?.value?.image;const face=dressKT(root,{tone:[.89,.88,.87]});const skin=root.getObjectByName('Mesh_0'),parts=root.getObjectByName('Mesh_0_1');repaintSkin(skin,faceSource);repaintEyes(parts,eyes);
+ const [g,eyes,art]=await Promise.all([new GLTFLoader().loadAsync(new URL('../mall-world/models/kt.glb?v=arms1',import.meta.url).href),image(ART.eyes),createSonny({still:true})]);const root=g.scene;
+ art.update(1,.016,[0,0],false);const faceSource=art.root.children[3]?.material?.uniforms?.t?.value?.image;const face=dressKT(root,{tone:[.89,.88,.87]});const skin=root.getObjectByName('Mesh_0'),parts=root.getObjectByName('Mesh_0_1');const lining=root.getObjectByName('KT_Lining');if(lining)lining.visible=false;repaintSkin(skin,faceSource);repaintEyes(parts,eyes);
  const head=root.getObjectByName('Head'),chest=root.getObjectByName('Chest');attachAccessories(root,head,chest);
  const mixer=new T.AnimationMixer(root),actions={};for(const c of g.animations)actions[c.name.toLowerCase()]=mixer.clipAction(c);for(const a of Object.values(actions))a.play();let gait=0,run=0,phase=0,mood='Happy',hop=0;for(const key of ['walk','run'])if(actions[key])actions[key].timeScale=0;
  const B=new T.Box3().setFromObject(root);const scale=1.49/(B.max.y-B.min.y);const holder=new T.Group();root.scale.setScalar(scale);root.position.y=-B.min.y*scale;holder.add(root);let active='idle';
