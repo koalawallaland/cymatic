@@ -4,6 +4,7 @@
 // scratch in code: no photos, no crest, no copy of the real temple's plan. A permanent spring afternoon, a refuge.
 // Local coordinates: you arrive at (0, 6) facing -z; the pagoda stands at (0, -52). The floor is flat (y = 0).
 import * as T from 'three';
+import { haunt, ghostShared } from './shrine-ghost.js?v=2';
 
 export const ARRIVAL = [0, 6];
 export const BOUNDS = { minX: -30, maxX: 30, minZ: -82, maxZ: 12 };
@@ -311,29 +312,23 @@ export function buildPinkShrine({ renderer, q = 1 }) {
   const P = Array.from({ length: NP }, () => ({ x: (rnd() - .5) * 50, y: rnd() * 9, z: -40 + (rnd() - .5) * 90, s: rnd() * 6.3, v: .35 + rnd() * .5, spin: (rnd() - .5) * 6 }));
 
   // ---- two deer of Nara, who wander the grounds and bow back if you bow to them ----
-  const deer = [];
-  const fur = new T.MeshStandardMaterial({ color: '#a8754f', roughness: .9 }), belly = new T.MeshStandardMaterial({ color: '#f1e2cf', roughness: .9 }), hoof = new T.MeshStandardMaterial({ color: '#3b2a24', roughness: .7 });
-  const makeDeer = () => {
-    const g = new T.Group(), body = new T.Mesh(new T.CapsuleGeometry(.24, .62, 6, 12), fur); body.rotation.z = Math.PI / 2; body.position.y = .82; g.add(body);
-    const chest = new T.Mesh(new T.SphereGeometry(.2, 12, 10), belly); chest.position.set(.38, .76, 0); chest.scale.set(.8, 1, 1); g.add(chest);
-    const neckPivot = new T.Group(); neckPivot.position.set(.42, .95, 0); g.add(neckPivot);
-    const neck = new T.Mesh(new T.CylinderGeometry(.08, .12, .5, 10), fur); neck.position.set(.1, .2, 0); neck.rotation.z = -.5; neckPivot.add(neck);
-    const head = new T.Mesh(new T.SphereGeometry(.13, 14, 10), fur); head.scale.set(1.5, .9, .85); head.position.set(.3, .44, 0); neckPivot.add(head);
-    const nose = new T.Mesh(new T.SphereGeometry(.035, 8, 6), hoof); nose.position.set(.5, .41, 0); neckPivot.add(nose);
-    for (const s of [-1, 1]) { const ear = new T.Mesh(new T.ConeGeometry(.05, .16, 8), fur); ear.position.set(.22, .56, s * .1); ear.rotation.set(s * .7, 0, -.4); neckPivot.add(ear); const eye = new T.Mesh(new T.SphereGeometry(.018, 6, 5), hoof); eye.position.set(.38, .48, s * .07); neckPivot.add(eye); }
-    const tail = new T.Mesh(new T.SphereGeometry(.07, 8, 6), belly); tail.position.set(-.55, .9, 0); g.add(tail);
-    const legs = [];
-    for (const [lx, lz] of [[.32, .12], [.32, -.12], [-.36, .12], [-.36, -.12]]) { const pivot = new T.Group(); pivot.position.set(lx, .72, lz); g.add(pivot); const leg = new T.Mesh(new T.CylinderGeometry(.035, .03, .68, 6), fur); leg.position.y = -.34; pivot.add(leg); const h = new T.Mesh(new T.CylinderGeometry(.035, .04, .06, 6), hoof); h.position.y = -.69; pivot.add(h); legs.push(pivot); }
-    const spots = new T.InstancedMesh(new T.SphereGeometry(.025, 6, 4), belly, 10); for (let i = 0; i < 10; i++) { dummy.position.set(-.35 + i * .07, .98 + (i % 2) * .05, (i % 2 ? 1 : -1) * .19); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); spots.setMatrixAt(i, dummy.matrix); } g.add(spots);
-    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    return { g, neckPivot, legs };
-  };
+  const deer = [], ghost = ghostShared(), ktWorld = new T.Vector3();   // the deer are ghosts (KT, 22 Dec): see-through, an aura, a third eye
+  // the body is one Meshy model KT approved (22 Dec), straightened and given bones by tools/rig_deer.mjs: neck, head, four
+  // legs with knees, and a socket for the third eye. It loads after the place is built; deerReady settles either way.
   for (const [x, z] of [[-4.5, -12], [-6, -44]]) {
-    const d = makeDeer(); d.g.userData.keep = true; d.g.position.set(x, 0, z); group.add(d.g);
-    const hit = new T.Mesh(new T.BoxGeometry(1.3, 1.4, .7), new T.MeshBasicMaterial({ visible: false })); hit.position.y = .8; d.g.add(hit);
+    const g = new T.Group(); g.userData.keep = true; g.position.set(x, 0, z); group.add(g);
+    const hit = new T.Mesh(new T.BoxGeometry(1.3, 1.5, .7), new T.MeshBasicMaterial({ visible: false })); hit.position.y = .8; g.add(hit);
     const item = { id: 'deer' + deer.length, kind: 'deer', label: 'Bow to the deer', x, z, reach: 2.4, proxy: hit, deer: deer.length }; hit.userData.item = item; proxies.push(hit); interact.push(item);
-    deer.push({ ...d, home: [x, z], goal: [x, z], heading: rnd() * 6.3, wait: rnd() * 3, bow: 0, walk: 0, item });
+    deer.push({ g, neckPivot: new T.Object3D(), bones: null, ghost: null, home: [x, z], goal: [x, z], heading: rnd() * 6.3, wait: rnd() * 3, bow: 0, walk: 0, gait: 0, item });
   }
+  const deerReady = (async () => {
+    const [{ GLTFLoader }, { clone }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js')]);
+    const src = (await new GLTFLoader().loadAsync(new URL('../models/deer.glb?v=1', import.meta.url).href)).scene;
+    for (const d of deer) {
+      const o = clone(src), bones = {}; o.traverse(n => { if (n.name) bones[n.name] = n; }); d.g.add(o);
+      d.ghost = haunt(o, { shared: ghost, eyeParent: bones.third_eye, eyeSize: .05, motes: hi ? 40 : 16 }); d.bones = bones;
+    }
+  })().catch(e => { console.warn('shrine deer did not load', e); for (const d of deer) { d.g.visible = false; d.item.x = 1e6; d.gone = true; } });
 
   // ---- a place to stand that frames the pagoda through the blossom, as in the reel ----
   const spotRing = new T.Mesh(new T.RingGeometry(.34, .44, 32), new T.MeshBasicMaterial({ color: '#ff8fd0', transparent: true, opacity: .7 })); spotRing.rotation.x = -Math.PI / 2; spotRing.position.set(5.5, .03, -31); group.add(spotRing);
@@ -362,6 +357,13 @@ export function buildPinkShrine({ renderer, q = 1 }) {
   // ---- motion ----
   const st = { gust: 0, rang: 0, washed: 0, bows: 0, ripple: 0 };
   const m4 = new T.Matrix4(), q4 = new T.Quaternion(), e4 = new T.Euler(), v4 = new T.Vector3(), s4 = new T.Vector3(1, 1, 1);
+  // carry one deer's intent (neckPivot, walk, gait) onto its bones: the bend is shared down the neck, knees fold on the way forward
+  const pose = (d, dt) => {
+    const b = d.bones, n = d.neckPivot.rotation; if (!b) return;
+    b.neck.rotation.set(n.x * .35, n.y * .55, n.z * 1.15); b.head.rotation.set(n.x * .9, n.y * .5, n.z < 0 ? n.z * .25 : 0);
+    for (let i = 0; i < 4; i++) { const a = d.walk + [0, Math.PI, Math.PI * 1.5, Math.PI * .5][i], f = i < 2 ? 1 : -1;
+      b['leg' + i].rotation.z = Math.sin(a) * .3 * d.gait; b['shin' + i].rotation.z = -Math.max(0, Math.cos(a)) * .6 * d.gait * (f > 0 ? 1 : .8); }
+  };
   function update(dt, t, { player, quiet } = {}) {
     skyMat.uniforms.uTime.value = t;
     const calm = quiet ? .35 : 1;
@@ -377,23 +379,38 @@ export function buildPinkShrine({ renderer, q = 1 }) {
     }
     petals.instanceMatrix.needsUpdate = true;
     // the deer: wander to a nearby spot, graze, wander again; a bow dips the head twice
+    ghost.uTime.value = t; ghost.uCalm.value = quiet ? 1 : 0;
+    if (player) { ktWorld.set(player.x, 1.6, player.z); group.localToWorld(ktWorld); }
     for (const d of deer) {
+      if (d.gone) continue;
+      pose(d, dt);
+      // the ghost part: they float a hand's width up, the third eye follows KT and shuts for a bow, the aura swells when she's near
+      const near = player ? Math.hypot(player.x - d.g.position.x, player.z - d.g.position.z) : 99;
+      d.g.position.y = .08 + Math.sin(t * 1.3 + d.home[0]) * (quiet ? .01 : .035);
+      d.ghost?.eye.update(dt, player ? ktWorld : null, d.bow > 0 ? Math.sin((1 - d.bow / 1.6) * Math.PI) : 0, quiet);
+      d.pulse = (d.pulse ?? 0) + ((near < 4 ? 1 : 0) - (d.pulse ?? 0)) * Math.min(1, dt * 1.5); ghost.uPulse.value = Math.max(ghost.uPulse.value * .98, d.pulse);
+      // creepy cute: when KT is close and it isn't walking, it turns its head to her and tilts it, and holds the tilt a beat too long
+      const watching = near < 4.5 && d.bow <= 0;
+      const toKT = player ? Math.atan2(-(player.z - d.g.position.z), player.x - d.g.position.x) - d.heading : 0;
+      const yaw = watching ? Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(toKT), Math.cos(toKT)))) : 0;
+      d.neckPivot.rotation.y += (yaw - d.neckPivot.rotation.y) * Math.min(1, dt * 2.2);
+      d.neckPivot.rotation.x += ((watching ? .38 : 0) - d.neckPivot.rotation.x) * Math.min(1, dt * (watching ? .9 : 2.5));
+      if (watching) { d.wait = Math.max(d.wait, .5); d.gait += (0 - d.gait) * Math.min(1, dt * 5); d.neckPivot.rotation.z += (.05 - d.neckPivot.rotation.z) * Math.min(1, dt * 3); }
       if (d.bow > 0) { d.bow = Math.max(0, d.bow - dt); const k = 1 - d.bow / 1.6; d.neckPivot.rotation.z = -(Math.sin(k * Math.PI * 2) ** 2) * .75; continue; }
       d.wait -= dt;
       const dx = d.goal[0] - d.g.position.x, dz = d.goal[1] - d.g.position.z, dist = Math.hypot(dx, dz);
       if (d.wait > 0 || dist < .2) {
         if (d.wait <= 0) { d.wait = 3 + rnd() * 5; d.goal = [d.home[0] + (rnd() - .5) * 6, d.home[1] + (rnd() - .5) * 6]; }
         d.neckPivot.rotation.z += ((d.wait > 2 ? -.9 : 0) - d.neckPivot.rotation.z) * Math.min(1, dt * 2);
-        d.walk *= Math.exp(-dt * 6);
+        d.gait += (0 - d.gait) * Math.min(1, dt * 5);
       } else {
         const want = Math.atan2(-dz, dx); let dh = want - d.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); d.heading += dh * Math.min(1, dt * 2.5);
-        const sp = .55 * Math.min(1, dist); d.g.position.x += Math.cos(d.heading) * sp * dt; d.g.position.z -= Math.sin(d.heading) * sp * dt; d.walk += dt * sp * 9;
+        const sp = .55 * Math.min(1, dist); d.g.position.x += Math.cos(d.heading) * sp * dt; d.g.position.z -= Math.sin(d.heading) * sp * dt; d.walk += dt * sp * 7; d.gait += (1 - d.gait) * Math.min(1, dt * 4);
         d.neckPivot.rotation.z += (0 - d.neckPivot.rotation.z) * Math.min(1, dt * 3);
       }
       // keep clear of KT
       if (player) { const px = player.x - d.g.position.x, pz = player.z - d.g.position.z, pd = Math.hypot(px, pz); if (pd < 1.1) { d.g.position.x -= px / pd * (1.1 - pd); d.g.position.z -= pz / pd * (1.1 - pd); } }
       d.g.rotation.y = d.heading;
-      d.legs.forEach((l, i) => { l.rotation.z = Math.sin(d.walk + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .35 * Math.min(1, d.walk ? 1 : 0); });
       d.item.x = d.g.position.x; d.item.z = d.g.position.z;
     }
     st.ripple = Math.max(0, st.ripple - dt);
@@ -415,7 +432,7 @@ export function buildPinkShrine({ renderer, q = 1 }) {
     for (const c of drop) { c.removeFromParent(); c.geometry.dispose(); }
     for (const [mat, geos] of byMat) { const m = new T.Mesh(mergeGeometries(geos), mat); m.castShadow = true; m.receiveShadow = true; group.add(m); } }
   group.traverse(o => { if (o.isMesh && o !== sky) o.receiveShadow = true; });
-  return { group, colliders, interact, proxies, lights, update, ring, wash, bowDeer, deer, st, sky, sun, counts: { trees: trees.length, blossoms: blossomAt.length, petals: NP, lanterns: lanternAt.length } };
+  return { group, colliders, interact, proxies, lights, update, ring, wash, bowDeer, deer, deerReady, st, sky, sun, counts: { trees: trees.length, blossoms: blossomAt.length, petals: NP, lanterns: lanternAt.length } };
 }
 
 // merge plain geometries (positions, normals, uvs) into one, so the trees draw in one call

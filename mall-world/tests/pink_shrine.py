@@ -65,6 +65,11 @@ async def run(b, tag, size):
     for name, *v in VIEWS:
         await stand(pg, *v); await pg.wait_for_timeout(900)
         await pg.screenshot(path=f'{SHOTS}/{tag}-{name}.png')
+    for k, (ahead, side) in enumerate([(.3, 2.2), (1.25, .25)]):   # the ghost deer, close: from the side, then face to face
+        x, z, fx, fz = await pg.evaluate("(()=>{const d=__t.shrine.place.deer[0],p=d.g.position;return [p.x,p.z,Math.cos(d.heading),-Math.sin(d.heading)]})()")
+        await stand(pg, x + fx * ahead - fz * side, z + fz * ahead + fx * side, x + fx * (.45 if k else 0), 1.4 if k else .9, z + fz * (.45 if k else 0)); await pg.wait_for_timeout(2500)
+        await pg.screenshot(path=f'{SHOTS}/{tag}-deer-{k}.png')
+        C(f'{tag} no graffiti prompt by the deer ({k})', 'Tag' not in await pg.evaluate("(()=>{const u=document.getElementById('use');return u&&!u.hidden?u.textContent:''})()"))
     await stand(pg, 0, -20, 0, 2, -52); await pg.wait_for_timeout(400)
     zone = await pg.evaluate("__t.shrine.label")
     C(f'{tag} HUD names the zone', zone == 'PINK SHRINE · THE APPROACH', zone)
@@ -80,6 +85,7 @@ async def run(b, tag, size):
     await stand(pg, 5.5, -31, 0, 7, -52); await pg.wait_for_timeout(300)
     rs = await pg.evaluate("__t.shrine.renderStats()")
     calls, tris = BUDGET[tag]
+    C(f'{tag} both ghost deer loaded with a third eye', await pg.evaluate("__t.shrine.place.deer.every(d=>d.bones?.third_eye&&d.ghost&&!d.gone)"))
     C(f'{tag} inside budget', rs['calls'] <= calls and rs['triangles'] <= tris, rs)
     await pg.evaluate("(()=>{const s=document.getElementById('destination');s.value='jiufen';s.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(1200)
     out = await pg.evaluate("({inside:__t.shrine.inside,far:__t.camera.far})")

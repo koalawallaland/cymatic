@@ -4,7 +4,7 @@
 // (shrine-place.js). Nothing is built until the first visit. Words on screen are Claude's placeholders [ph] for Astra.
 import * as T from 'three';
 import { EYE } from '@mall/world';
-import { buildPinkShrine, ARRIVAL, BOUNDS, ZONES, zoneAt, PAGODA } from './shrine-place.js?v=10';
+import { buildPinkShrine, ARRIVAL, BOUNDS, ZONES, zoneAt, PAGODA } from './shrine-place.js?v=12';
 
 const NX = -9000, NZ = 0;                      // far from every other place, so its sky and fog never reach them
 export const SHRINE_ENTRY = [NX + ARRIVAL[0], NZ + ARRIVAL[1]];
@@ -14,7 +14,7 @@ const CARD = {   // [ph] words for Astra
   lines: mobile => ['A pink pagoda in cherry blossom, where it is always a spring afternoon. Nothing follows you here.',
     mobile ? 'Tap the water to wash your hands, the rope to ring the bell, a deer to bow. Stand on the pink ring to look up.'
       : 'Press E by the water to wash your hands, by the rope to ring the bell, by a deer to bow. Stand on the pink ring to look up.'],
-  credit: 'Inspired by the pink tahōtō of Tsubosaka-dera (Minami-Hokke-ji) in Takatori, Nara, seen through cherry blossoms. The buildings here are our own.',
+  credit: 'Inspired by the pink tahōtō of Tsubosaka-dera (Minami-Hokke-ji) in Takatori, Nara, seen through cherry blossoms. The buildings here are our own. Deer model made with Meshy.',
 };
 const FOG = { color: new T.Color('#f3dfe8'), near: 40, far: 260 };
 
@@ -32,12 +32,13 @@ export function mountPinkShrine({ scene, world, player, camera, renderer, mornin
     place.group.position.set(NX, 0, NZ); place.group.visible = false; scene.add(place.group);
     for (const l of place.lights) { l.position.x += NX; l.position.z += NZ; if (l.isLight) l.userData.on = l.intensity; scene.add(l); }   // a fixed pool: only intensity changes after this, so no shader recompiles
     const done = () => { if (ready) return; ready = true; veil.classList.remove('on'); if (!seen) setTimeout(openCard, 500); };
-    try {
+    // wait for the deer, then compile everything behind the veil, so nothing hitches on the first step
+    place.deerReady.then(() => {
       const rt = new T.WebGLRenderTarget(1, 1), prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt);
-      place.group.visible = true;
-      const job = renderer.compileAsync ? renderer.compileAsync(place.group, camera, scene) : null; renderer.setRenderTarget(prev);
-      (job ?? Promise.resolve()).then(done, done).finally(() => rt.dispose());
-    } catch { done(); }
+      const was = place.group.visible; place.group.visible = true;
+      const job = renderer.compileAsync ? renderer.compileAsync(place.group, camera, scene) : Promise.resolve();
+      place.group.visible = was; renderer.setRenderTarget(prev); return job.finally(() => rt.dispose());
+    }).then(done, done);
     setTimeout(done, 7000);
     place.buildMs = Math.round(performance.now() - t0);
     for (const c of place.colliders) world.colliders.push({ minX: c.minX + NX, maxX: c.maxX + NX, minZ: c.minZ + NZ, maxZ: c.maxZ + NZ });
