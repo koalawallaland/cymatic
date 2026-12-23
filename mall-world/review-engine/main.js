@@ -47,7 +47,7 @@ Object.assign(destinations,workshopDestinations);
 Object.assign(destinations,morningDestinations);
 Object.assign(destinations,catalinaDestinations);let dreamAmount=0;
 Object.assign(destinations,coastDestinations);
-import {mountWilshireFlight} from './wilshire-flight.js?v=follow2';
+import {mountWilshireFlight} from './wilshire-flight.js?v=dash1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
 import {mountSpores} from './dream-spores.js?v=cr3';
@@ -73,7 +73,7 @@ function setDragLook(enabled){
   player.dom.style.cursor=enabled?'grab':'';
   if(enabled){
     player.locked=true;
-    $('introText').textContent='WASD to walk. Drag to look. Escape to pause.';
+    $('introText').textContent='WASD to walk. Drag to look. Shift to dash, hold to run. Escape to pause.';
   }
 }
 document.addEventListener('keydown',e=>{
@@ -154,7 +154,7 @@ const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const balcony=isTeaser?null:mountCondoEco({world,scene,morning,storage:globalThis.localStorage,pause,enter});
 const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
 const living=mountLiving({scene,player,morning,mobile});
-const dashFx=mountDash({player,sound:morning.sound,mobile,isQuiet:()=>!!$('dream-quiet')?.checked});
+const dashFx=mountDash({player,sound:morning.sound,mobile,isQuiet:()=>!!$('dream-quiet')?.checked,isDriving:()=>coast.driving});
 const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
 const wake=mountWake({scene,player,morning,pause,enter,getActive:()=>active});
 const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive:()=>active});
@@ -291,6 +291,6 @@ light.position.copy(camera.position);skynode.update(dt,clock.elapsedTime,active)
 const horror=!refuge.inside&&!aquarium.inside&&$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
 dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);wake.update(dt,active,quiet);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);roof?.update(dt,clock.elapsedTime,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);reaperAlly.update(dt,clock.elapsedTime);foundTeeth.update(dt,clock.elapsedTime,quiet);morning.deckLife=foundTeeth.has('cell')?3:1;hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);dashFx.update(dt,active);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);kingyo.update(dt,clock.elapsedTime,active);skynode.look();scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
-$('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
+$('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk. Drag the right side to look. Tap DASH, or hold it to run.':'WASD to walk. Mouse to look. Shift to dash, hold to run. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});

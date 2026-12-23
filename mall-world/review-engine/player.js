@@ -147,7 +147,7 @@ export class Player {
     if (this.dashBack) { this.dashDir.x = Math.sin(this.yaw); this.dashDir.y = Math.cos(this.yaw); }   // no direction: a hop back, toward the camera
     else { this.dashDir.x = dx / len; this.dashDir.y = dz / len; }
     this.dashLen = DASH_TIME * (this.dashBack ? 0.85 : 1); this.dashT = this.dashLen; this.dashAt = this.t; this.dashN++;
-    this.sprintHold = !this.dashBack; this.fovKick = this.dashBack ? 3 : 7;
+    this.sprintHold = !this.dashBack; this.fovKick = this.calmFx ? 0 : this.dashBack ? 3 : 7;
     dispatchEvent(new CustomEvent("mallworld:dash", { detail: { back: this.dashBack, n: this.dashN, x: this.dashDir.x, z: this.dashDir.y } }));
     return true;
   }

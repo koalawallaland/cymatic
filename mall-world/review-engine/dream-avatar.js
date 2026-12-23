@@ -32,7 +32,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   const label = () => { button.textContent = third ? 'View · KT' : 'View · eyes'; };
   const toggle = () => { third = !third; label(); try { localStorage.setItem('mw-view', third ? 'third' : 'first'); } catch {} };
   button.onclick = toggle; label(); document.getElementById('characters')?.after(button);
-  if (mobile) button.style.cssText = 'position:fixed;right:12px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 190px);z-index:4';   // off the crowded top bar on phones
+  if (mobile) button.style.cssText = 'position:fixed;right:96px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 190px);z-index:4';   // left of DASH, which sits above Jump   // off the crowded top bar on phones
   addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && ready && !e.target.matches?.('input,textarea,select')) toggle(); });
 
   loadSlot('kt').then(m => {
@@ -89,8 +89,8 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const ease = (v, want, up, down) => v + (want - v) * (1 - Math.exp(-(want > v ? up : down) * dt));
       dashAmt = ease(dashAmt, dashing && !player.dashBack ? 1 : 0, 30, 9); backAmt = ease(backAmt, dashing && player.dashBack ? 1 : 0, 30, 9);
       sprintAmt = ease(sprintAmt, player.sprinting ? 1 : 0, 8, 6); landAmt *= Math.exp(-7 * dt);
-      ghostAt -= dt; if (dashing && ghostAt <= 0 && active) { leaveGhost(); ghostAt = .06; }
-      for (const g of ghosts) if (g.life > 0) { g.life -= active ? dt : 0; const k = Math.max(0, g.life / GHOST_LIFE); g.mat.opacity = .42 * k * k; if (g.life <= 0) g.root.visible = false; }
+      ghostAt -= dt; if (dashing && ghostAt <= 0 && active && !player.calmFx) { leaveGhost(); ghostAt = .06; }   // none in quiet mode or reduced motion
+      for (const g of ghosts) if (g.life > 0) { g.life -= active ? dt : 0; const k = Math.max(0, g.life / GHOST_LIFE); g.mat.opacity = (player.dashBack ? .34 : .24) * k * k; if (g.life <= 0) g.root.visible = false; }   // faint enough that the solid KT always reads on top
       moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-14 * dt)); phase = player.stride * (Math.PI / .75);   // one footfall every .75 m: her body follows the ground, not the clock
       lean += (Math.max(-1, Math.min(1, (player.accel || 0) / 18)) - lean) * (1 - Math.exp(-12 * dt));
       const stepNo = Math.floor(phase / Math.PI); if (moving && stepNo !== lastStep) onStep(speed); lastStep = stepNo;
