@@ -11,7 +11,7 @@ const WATER_Y = .5, STAND_Y = 1.14, HEIGHT = 1.7, FACING = -Math.PI / 2 + .35;  
 // Bone turns, added to the rest pose. Only the spine and head move: her hair and hands are weighted to several
 // bones and stretch if the arms are raised.
 const POSE = { Chest: [.14, 0, 0], Head: [.5, 0, .06] };
-const EYES = [[-.034, .15, .1], [.034, .15, .1]];   // in the Head bone's space, model units
+const EYES = [[-.042, .108, .104], [.042, .108, .104]];   // in the Head bone's space, model units; measured from her blink shape
 
 const lathe = (pts, mat) => { const m = new T.Mesh(new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), 48), mat); m.castShadow = m.receiveShadow = true; return m; };
 
@@ -23,11 +23,11 @@ function bake(root) {
   const eyes = bones.Head ? EYES.map(e => bones.Head.localToWorld(new T.Vector3(...e))) : [];
   const parts = [], v = new T.Vector3(), n = new T.Vector3();
   root.traverse(o => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.material?.name === 'M_KT_FaceParts') return;   // lashes and eye layers are flat cards; the sculpted face is under them
     if (o.isSkinnedMesh) o.skeleton.update();
     const src = o.geometry, P = src.attributes.position, N = src.attributes.normal, pos = new Float32Array(P.count * 3), nor = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) {
-      o.getVertexPosition(i, v);
+      v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v);   // not getVertexPosition: it would add up 58 resting face shapes per point
       if (N) { n.fromBufferAttribute(P, i).addScaledVector(new T.Vector3().fromBufferAttribute(N, i), .01); if (o.isSkinnedMesh) o.applyBoneTransform(i, n); n.sub(v).applyMatrix3(new T.Matrix3().getNormalMatrix(o.matrixWorld)).normalize(); nor.set([n.x, n.y, n.z], i * 3); }
       v.applyMatrix4(o.matrixWorld); pos.set([v.x, v.y, v.z], i * 3);
     }
@@ -49,7 +49,7 @@ export function mountFountain({ scene, world }) {
   const { x, z, r } = FOUNTAIN;
   const root = new T.Group(); root.name = 'Atrium fountain'; root.position.set(x, 0, z); scene.add(root);
   const stone = new T.MeshStandardMaterial({ color: '#e6dccf', roughness: .85, side: T.DoubleSide });
-  const plaster = new T.MeshStandardMaterial({ color: '#f1e9df', roughness: .9 });
+  const plaster = new T.MeshStandardMaterial({ color: '#cfc4b8', roughness: .9 });
   root.add(lathe([[0, 0], [r, 0], [r, .1], [r - .08, .14], [r - .08, .46], [r - .01, .5], [r - .01, .58], [r - .2, .58], [r - .2, .2], [0, .2]], stone));
   root.add(lathe([[0, .2], [.5, .2], [.5, .3], [.4, .36], [.38, 1.0], [.48, 1.06], [.48, STAND_Y], [0, STAND_Y]], stone));
   const water = new T.Mesh(new T.CircleGeometry(r - .2, 48), new T.MeshStandardMaterial({ color: '#8fcfe0', transparent: true, opacity: .82, roughness: .08, metalness: .1, emissive: '#3d8fa8', emissiveIntensity: .35 }));
@@ -62,7 +62,7 @@ export function mountFountain({ scene, world }) {
     const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.wrapS = T.RepeatWrapping; tex.anisotropy = 4;
     const band = new T.Mesh(new T.CylinderGeometry(r - .075, r - .075, .22, 64, 1, true), new T.MeshStandardMaterial({ map: tex, transparent: true, roughness: .9, depthWrite: false }));
     band.position.y = .3; root.add(band); }
-  const glow = new T.PointLight('#dff3ff', 5, 6, 1.6); glow.position.set(0, .9, .9); root.add(glow);
+  const glow = new T.PointLight('#dff3ff', 1.6, 6, 1.6); glow.position.set(0, .9, .9); root.add(glow);
   world.colliders.push({ minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r });
 
   const figure = new T.Group(); figure.rotation.y = FACING; root.add(figure);
@@ -80,7 +80,7 @@ export function mountFountain({ scene, world }) {
     eyes.forEach((e, side) => {
       const fall = e.y - WATER_Y, tEnd = Math.sqrt(fall / 4.9), pts = [];
       for (let i = 0; i <= 12; i++) { const t = tEnd * i / 12; pts.push(new T.Vector3(e.x + (side ? .06 : -.06) * t, e.y - 4.9 * t * t, e.z + .62 * t)); }
-      const tube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, .02, 6), wet); figure.add(tube); streams.push(tube);
+      const tube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, .009, 6), wet); figure.add(tube); streams.push(tube);
       const land = pts.at(-1);
       for (let j = 0; j < 2; j++) { const ring = new T.Mesh(new T.RingGeometry(.86, 1, 28), ringMat()); ring.rotation.x = -Math.PI / 2; ring.position.set(land.x, WATER_Y + .004, land.z); ring.userData.phase = j / 2 + side * .23; figure.add(ring); rings.push(ring); }
     });

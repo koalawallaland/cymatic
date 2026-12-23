@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 const KINDS = {
   scout: {
-    label: 'scout drone', body: '#f2c6e0', glow: '#ff8fd0', zone: 'atrium', home: [6, 1.5, 12], cap: 2, follow: [-1.1, 0.7, 1.0],
+    label: 'scout drone', body: '#f2c6e0', glow: '#ff8fd0', zone: 'atrium', home: [10.5, 1.5, 17.5], cap: 2, follow: [-1.1, 0.7, 1.0],
     lines: ['bzz? you can see me! ( ◜ᴗ◝ )', 'i can show you the mall from other angles. press C, or tap CAM.'],
   },
   hauler: {

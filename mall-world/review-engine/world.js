@@ -7,7 +7,7 @@ constructor(scene,seed,anisotropy){
 this.scene=scene;this.colliders=[];this.nightmares=[];const tex=createTextures(anisotropy);
 const mat=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.75,...extra});
 this.walnut=mat('#503b32');this.wall=mat('#a89ca9',{map:tex.wall});this.tile=mat('#a8b8b3',{roughness:.25});this.metal=mat('#9a939f',{metalness:.65,roughness:.3});this.carpet=mat('#a99aa6',{map:tex.floor});this.cream=mat('#dfd4c1');this.dark=mat('#292832');this.pink=mat('#bb91ab');this.chartreuse=mat('#a8b87b');
-this.box=(x,y,z,w,h,d,m,solid=false)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);scene.add(mesh);if(solid)this.colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});return mesh};
+this.box=(x,y,z,w,h,d,m,solid=false)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);scene.add(mesh);if(solid)this.colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,top:y+h/2});return mesh};
 const B=this.box;
 const room=(x,z,w,d,floor,ceiling=4.5)=>{B(x,-.12,z,w,.24,d,floor);B(x,ceiling,z,w,.18,d,mat('#655f69'));for(let a=x-w/2+4;a<x+w/2;a+=8)for(let b=z-d/2+4;b<z+d/2;b+=8){B(a,ceiling-.14,b,2.2,.08,.65,mat('#f1e8d6',{emissive:'#e3c5b3',emissiveIntensity:1.2}));const l=new THREE.PointLight('#f4d9c4',22,15,1.8);l.position.set(a,ceiling-.4,b);if(a===x-w/2+4&&b===z-d/2+4){l.position.set(x,ceiling-.5,z);l.intensity=100;l.distance=45;scene.add(l)}}};
 room(0,0,32,48,this.cream,6);room(29,2,26,28,this.tile);room(-29,2,26,28,this.carpet);room(0,-41,48,34,this.dark,7);

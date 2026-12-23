@@ -252,7 +252,7 @@ export class Player {
       this.dashT = Math.max(0, this.dashT - dt);
     } else {
       // --- velocity smoothing (frame-rate independent) ---
-      const kSm = 1 - Math.exp(-(len > 0.01 ? ACCEL : DECEL) * dt);
+      const kSm = 1 - Math.exp(-(len > 0.01 ? pace?.accel ?? ACCEL : pace?.decel ?? DECEL) * dt);
       this.vel.x += (dx * speed - this.vel.x) * kSm;
       this.vel.z += (dz * speed - this.vel.z) * kSm;
     }

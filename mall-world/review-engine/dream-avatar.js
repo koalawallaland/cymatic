@@ -3,24 +3,31 @@
 import * as T from 'three';
 import { bindRightHand } from './dream-reach.js';
 import { loadSlot } from '@mall/dream-glb';
+import { dressKT, STORY_FACES } from './kt-look.js?v=1';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 
-// Her pace in metres a second. Quicker than a stroll since 22 Dec (Zenless Zone Zero's pace, KT); the clips speed up
-// with her, and their stride lengthens as she goes faster so her feet still meet the floor.
-const FOOT_PACE = { walk: 1.9, run: 5.4 };
+// Her pace in metres a second, and how much weight she carries (23 Dec, KT: weighty and cinematic). Her walk, run and
+// standing come from motion capture (CMU Graphics Lab, mocap.cs.cmu.edu; see tools/mocap), so the pace fits the stride.
+const FOOT_PACE = { walk: 1.55, run: 4.7, accel: 6.5, decel: 10 };
+const STRIDE = { walk: 1.29, run: 2.35, runAt: 3.2, walkAt: 1.2 };   // metres in one left-to-left stride, and the speed it was captured at
+const FIDGET_AFTER = 9;   // seconds standing still before she shifts and looks about
 const GHOSTS = 3, GHOST_LIFE = .34;   // afterimages a dash leaves behind
 const HEIGHT = 1.66, CAM_DIST = 3.1, CAM_MIN = .7, HEAD = 1.5, SIT_HIP = .86;   // SIT_HIP: how high her hip joints are when she stands
 export function mountAvatar({ scene, world, player, camera, mobile, isDriving = () => false, isFramed = () => false, onStep = () => {} }) {
   const body = new T.Group(); body.visible = false; scene.add(body);
   const inner = new T.Group(); body.add(inner);
-  let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, playing = null, camDist = CAM_DIST, shoulderX = 0, statue = null;
+  // The shadow she stands on: two soft pools, one under each foot's half of her, so she has weight on pale floors.
+  const shade = document.createElement('canvas'); shade.width = shade.height = 64; { const g = shade.getContext('2d'), grad = g.createRadialGradient(32, 32, 2, 32, 32, 31); grad.addColorStop(0, 'rgba(20,8,30,.8)'); grad.addColorStop(.5, 'rgba(20,8,30,.42)'); grad.addColorStop(1, 'rgba(24,12,34,0)'); g.fillStyle = grad; g.fillRect(0, 0, 64, 64); }
+  const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(shade), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, fog: false })); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1; body.add(shadow);
+  let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, camDist = CAM_DIST, shoulderX = 0, statue = null;
   const previous = new T.Vector3(), aim = new T.Vector3();
   let reachTurn = true;
   let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
+  let face = null, feel = 'calm', gazeX = 0, gazeY = 0; const nowFeels = { browL: 0, browR: 0, jaw: 0, pucker: 0 };
   let headBone = null, braceAmt = 0, lookAmt = 0;
-  const actor = { show: false, face: null, brace: 0, look: null };   // a cutscene's hold on her: shown even in first person, which way she faces, a flinch, where she looks
-  const lookQ = new T.Quaternion(), headW = new T.Vector3(), upY = new T.Vector3(0, 1, 0);
-  let chest = null, arms = null, dashAmt = 0, backAmt = 0, sprintAmt = 0, landAmt = 0, ghostAt = 0, bones = [];
+  const actor = { show: false, face: null, brace: 0, look: null, mood: null };   // a cutscene's hold on her: shown even in first person, which way she faces, a flinch, where she looks
+  let neckBone = null; const headW = new T.Vector3(), upY = new T.Vector3(0, 1, 0);
+  let chest = null, arms = null, gait = 0, gaitPhase = 0, still = 0, runAmt = 0, fidgetAmt = 0, stepPhase = 0, lastGait = 0, bank = 0, lastFacing = 0, posed = [], dashAmt = 0, backAmt = 0, sprintAmt = 0, landAmt = 0, ghostAt = 0, bones = [];
   const follow = new T.Vector3(), ghosts = [];
   addEventListener('mallworld:land', () => { landAmt = 1; });
   // An afterimage: a copy of her in flat pink light, posed as she is at that instant, fading where she was.
@@ -50,25 +57,41 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     shoulder = m.scene.getObjectByName('ShoulderR'); elbow = m.scene.getObjectByName('ElbowR');
     const bone = n => m.scene.getObjectByName(n); pelvis = bone('Pelvis');
     legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, hip0: l.hip.quaternion.clone(), knee0: l.knee.quaternion.clone() })); if (legs.length < 2) legs = null;
-    if (m.animations.length) { mixer = new T.AnimationMixer(m.scene); for (const a of m.animations) { const n = a.name.toLowerCase(); for (const key of ['idle', 'walk', 'run']) if (n.includes(key) && !clips[key]) clips[key] = mixer.clipAction(a); } clips.idle ??= mixer.clipAction(m.animations[0]); }
-    chest = bone('Chest'); headBone = bone('Head'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
+    if (m.animations.length) { mixer = new T.AnimationMixer(m.scene); for (const a of m.animations) { const n = a.name.toLowerCase(); for (const key of ['idle', 'walk', 'run', 'fidget']) if (n.includes(key) && !clips[key]) clips[key] = mixer.clipAction(a); } clips.idle ??= mixer.clipAction(m.animations[0]); }
+    chest = bone('Chest'); headBone = bone('Head'); neckBone = bone('Neck'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
     m.scene.traverse(o => { if (o.isBone) bones.push(o); });
+    face = dressKT(m.scene);   // the KT from Talk to KT: same shading, same face
+    posed = bones.map(b => ({ b, q: b.quaternion.clone(), p: b.position.clone() }));   // the last clean pose from the clips, before anything is laid over it
+    for (const key of ['idle', 'walk', 'run', 'fidget']) if (clips[key]) { clips[key].play(); clips[key].setEffectiveWeight(key === 'idle' ? 1 : 0); if (key === 'walk' || key === 'run') clips[key].timeScale = 0; }
     for (let i = 0; i < GHOSTS; i++) {
       const root = new T.Group(), gin = new T.Group(), copy = cloneRig(m.scene), gb = [];
       const mat = new T.MeshBasicMaterial({ color: i % 2 ? 0x7ef9ff : 0xff4fd8, transparent: true, opacity: 0, depthWrite: true, fog: false });   // normal blending, writing depth: one flat silhouette, not every layer of hair and cloth adding up
-      copy.traverse(o => { if (o.isBone) gb.push(o); if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
+      copy.traverse(o => { if (o.isBone) gb.push(o); if (o.isMesh && o.material?.name === 'M_KT_FaceParts') { o.visible = false; return; } if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
       gin.add(copy); root.add(gin); root.visible = false; scene.add(root); ghosts.push({ root, inner: gin, bones: gb, mat, life: 0 });
     }
     facing = player.yaw + Math.PI; ready = true; button.hidden = false;
   });
-  const play = key => { const next = clips[key] ?? clips.walk ?? clips.idle; if (!next || next === playing) return; next.reset().fadeIn(.2).play(); playing?.fadeOut(.2); playing = next; };
+  // Every clip runs at once and only its share changes, so standing melts into walking into running with no hand-over pop.
+  // Walk and run share one stride, starting on the left heel, and it advances with the ground she covers: no sliding feet.
+  const gaits = (dt, speed, moving) => {
+    const ease = (v, want, k) => v + (want - v) * (1 - Math.exp(-k * dt));
+    gait = ease(gait, moving && !player.airborne ? 1 : 0, moving ? 11 : 8); still = moving || player.seat || actor.show || actor.brace > 0 || reach > 0 ? 0 : still + dt;
+    const run = clips.run ? T.MathUtils.smoothstep(speed, 2, 3.4) : 0; runAmt = ease(runAmt, run, 9);
+    const w = STRIDE.walk * Math.pow(Math.max(.55, speed / STRIDE.walkAt), .35), r = STRIDE.run * Math.pow(Math.max(.8, speed / STRIDE.runAt), .62);   // longer strides as she speeds up, not only quicker feet
+    gaitPhase = (gaitPhase + speed * dt / (w + (r - w) * runAmt)) % 1;
+    const f = clips.fidget, fl = f?.getClip().duration, fAt = still - FIDGET_AFTER, fid = !f || fAt < 0 ? 0 : T.MathUtils.smoothstep(fAt, 0, 1.2) * (1 - T.MathUtils.smoothstep(fAt, fl - 1.4, fl - .1));
+    if (f && fAt < 0) f.time = 0; if (f && fAt > fl) still = 0;
+    fidgetAmt = ease(fidgetAmt, fid, fid ? 12 : 7);
+    clips.walk?.setEffectiveWeight(gait * (1 - runAmt)); clips.run?.setEffectiveWeight(gait * runAmt); clips.idle?.setEffectiveWeight((1 - gait) * (1 - fidgetAmt)); f?.setEffectiveWeight((1 - gait) * fidgetAmt);
+    for (const c of [clips.walk, clips.run]) if (c) c.time = gaitPhase * c.getClip().duration;
+  };
   // How far back the camera can sit before it would be inside a wall or a piece of furniture.
   const clear = (hx, hz, dx, dz, want, from = CAM_MIN) => { let ok = from; for (let d = from; d <= want + .001; d += .2) { const x = hx + dx * d, z = hz + dz * d, r = .22; let hit = false;
       for (const b of world.colliders) { if (hx > b.minX && hx < b.maxX && hz > b.minZ && hz < b.maxZ) continue;   // sitting on it: the thing under you does not block the view
         if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) { hit = true; break; } } if (hit) break; ok = d; } return ok; };
 
   return {
-    get third() { return ready && third; }, get ready() { return ready; }, body, actor, get ghosts() { return ghosts; },   // ghosts: for tests
+    get third() { return ready && third; }, get ready() { return ready; }, get face() { return face; }, get feel() { return feel; }, body, actor, get ghosts() { return ghosts; },   // ghosts: for tests
     room: (x, z, dx, dz, want) => clear(x, z, dx, dz, want, .3),   // how far a camera can sit from (x, z) along (dx, dz) before a wall
     get pace() { return ready && third && !isDriving() && !isFramed() ? FOOT_PACE : undefined; },
     setReach(point, weight, turn = true) { if (point) aim.copy(point); reach = weight; reachTurn = turn; },
@@ -92,7 +115,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         // Angle the right shoulder slightly toward the handle. A dash turns her almost at once; a hop back keeps her facing ahead.
         const want = reach > 0 && reachTurn ? Math.atan2(aim.x-player.pos.x,aim.z-player.pos.z)+1.18 : dashing && player.dashBack ? facing : dashing ? Math.atan2(player.dashDir.x, player.dashDir.y) : Math.atan2(dx,dz);
         const delta = want-facing;
-        facing += Math.atan2(Math.sin(delta),Math.cos(delta)) * (1-Math.exp(-(reach > 0 ? 18 : dashing ? 40 : speed > 3 ? 16 : 12)*dt));
+        facing += Math.atan2(Math.sin(delta),Math.cos(delta)) * (1-Math.exp(-(reach > 0 ? 18 : dashing ? 40 : speed > 3 ? 9 : 7.5)*dt));
       }
       // How much of each hand-keyed pose to lay over the clips: quick in, softer out.
       const ease = (v, want, up, down) => v + (want - v) * (1 - Math.exp(-(want > v ? up : down) * dt));
@@ -101,22 +124,19 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       braceAmt = ease(braceAmt, actor.brace, 14, 3); lookAmt = ease(lookAmt, actor.look ? 1 : 0, 5, 4);
       ghostAt -= dt; if (dashing && ghostAt <= 0 && active && !player.calmFx) { leaveGhost(); ghostAt = .06; }   // none in quiet mode or reduced motion
       for (const g of ghosts) if (g.life > 0) { g.life -= active ? dt : 0; const k = Math.max(0, g.life / GHOST_LIFE); g.mat.opacity = (player.dashBack ? .34 : .24) * k * k * Math.min(1, g.root.position.distanceTo(body.position) / 1.2) * inSight(g.root.position); if (g.life <= 0) g.root.visible = false; }   // faint enough that the solid KT always reads on top
-      moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-14 * dt)); phase = player.stride * (Math.PI / .75);   // one footfall every .75 m: her body follows the ground, not the clock
+      moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-14 * dt)); phase = mixer ? (stepPhase += Math.PI * 2 * ((gaitPhase - lastGait + 1) % 1)) : player.stride * (Math.PI / .75); lastGait = gaitPhase;   // a footfall for each half stride: the sound lands with her heel
       lean += (Math.max(-1, Math.min(1, (player.accel || 0) / 18)) - lean) * (1 - Math.exp(-12 * dt));
       const stepNo = Math.floor(phase / Math.PI); if (moving && stepNo !== lastStep) onStep(speed); lastStep = stepNo;
       // Seated: her hips come down to the seat. In the air: she leaves the floor with you.
       body.position.set(player.pos.x, (player.lift || 0) - sitAmt * Math.max(0, SIT_HIP - (seat?.height ?? player.lastSeatHeight ?? .5)), player.pos.z); body.rotation.y = facing;
+      shadow.position.y = .015 - body.position.y; { const up = player.lift || 0, st = Math.abs(Math.cos(gaitPhase * Math.PI * 2)) * gait; shadow.scale.set(.74 + up * .3, .84 + .42 * st + up * .3, 1); shadow.material.opacity = 1 / (1 + up * 2.2); }   // longer as she strides, softer as she leaves the floor
       if (mixer) {
-        // Restore the arm before the mixer samples it; reach is a per-frame overlay.
-        if (hand) { shoulder.quaternion.identity(); elbow.quaternion.identity(); }
-        if (legs) for (const l of legs) { l.hip.quaternion.copy(l.hip0); l.knee.quaternion.copy(l.knee0); }   // same for the legs: a clip with no leg track must not let the sit pose pile up frame after frame
-        const gait = speed > 2.4 && clips.run ? 'run' : 'walk';
-        play(moving && !player.airborne ? gait : 'idle');
-        if (moving && playing === clips[gait]) {
-          const stride = gait === 'run' ? 1.42 * Math.pow(Math.max(1, speed / 3.1), .75) : .99 * Math.pow(Math.max(1, speed / 1.43), .5);   // longer strides, not just quicker feet
-          playing.timeScale = speed * playing.getClip().duration / stride;
-        } else if (playing) playing.timeScale = 1;
+        // Put every bone back to the clips' own last pose first. The mixer only writes what changed, so without this a pose
+        // laid over a still bone would be added to itself every frame (it is what twisted her left arm in the event).
+        for (const o of posed) { o.b.quaternion.copy(o.q); o.b.position.copy(o.p); }
+        gaits(active ? dt : 0, speed, moving);
         mixer.update(active ? dt : 0);
+        for (const o of posed) { o.q.copy(o.b.quaternion); o.p.copy(o.b.position); }
         if (hand && reach > 0) hand(aim,reach);
         // Poses laid over the clip: thighs forward and shins down for sitting, a small tuck in the air.
         if (legs && (sitAmt > .001 || air > .001)) for (const l of legs) { l.hip.rotateX(-(1.5 * sitAmt + .5 * air)); l.knee.rotateX(1.5 * sitAmt + .9 * air); }
@@ -132,16 +152,23 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
           body.updateMatrixWorld(true); headBone.getWorldPosition(headW);
           const lx = actor.look.x - headW.x, ly = actor.look.y - headW.y, lz = actor.look.z - headW.z;
           let yaw = Math.atan2(lx, lz) - facing; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
-          const pitch = Math.max(-.5, Math.min(.5, Math.atan2(ly, Math.hypot(lx, lz)))), turn = Math.max(-1.15, Math.min(1.15, yaw)) * lookAmt;
-          const world = headBone.getWorldQuaternion(lookQ), parent = headBone.parent.getWorldQuaternion(new T.Quaternion());
-          const right = headW.set(Math.cos(facing), 0, -Math.sin(facing));   // her right, on the floor
-          world.premultiply(new T.Quaternion().setFromAxisAngle(right, -pitch * lookAmt)).premultiply(new T.Quaternion().setFromAxisAngle(upY, turn));
-          headBone.quaternion.copy(parent.invert().multiply(world));
+          const pitch = Math.max(-.5, Math.min(.5, Math.atan2(ly, Math.hypot(lx, lz)))), turn = Math.max(-1.05, Math.min(1.05, yaw));
+          // Aim an upright head, not the clip's own tilt plus a turn: a tilt in a close-up reads as posing (KT, 23 Dec).
+          // The neck takes a third of the turn, so it bends instead of swivelling; her eyes finish it.
+          const aimAt = k => new T.Quaternion().setFromEuler(new T.Euler(-pitch * k, facing + turn * k, 0, 'YXZ'));
+          if (neckBone) { const p = neckBone.parent.getWorldQuaternion(new T.Quaternion()); neckBone.quaternion.slerp(p.invert().multiply(aimAt(.35)), lookAmt); neckBone.updateMatrixWorld(true); }
+          const parent = headBone.parent.getWorldQuaternion(new T.Quaternion()); headBone.quaternion.slerp(parent.invert().multiply(aimAt(.8)), lookAmt);
+          gazeX = Math.max(-1, Math.min(1, (yaw - turn * .8) * 1.4)); gazeY = pitch * .5;
+        }
+        if (face) {   // what her face is doing: the scene says, or the moment does
+          feel = actor.mood ?? (actor.brace > .5 ? 'shock' : player.sprinting || dashing ? 'brave' : actor.brace > 0 ? 'wary' : 'calm'); const f = STORY_FACES[feel] ?? STORY_FACES.calm, k = 1 - Math.exp(-(feel === 'calm' ? 3 : 10) * dt);
+          for (const n in nowFeels) nowFeels[n] += ((f[n] ?? 0) - nowFeels[n]) * k; if (lookAmt < .05) { gazeX *= 1 - k; gazeY *= 1 - k; } face.update({ ...nowFeels, gazeX, gazeY }, Math.max(dt, 1e-3));
         }
         if (chest && (d > .001 || bk > .001 || sprintAmt > .001)) chest.rotateX(.14 * d + .08 * sprintAmt - .1 * bk);
-        inner.rotation.x = .15 * d + .07 * sprintAmt - .1 * bk + .06 * Math.max(-1, Math.min(1, lean)) * (1 - d);   // the whole body leans into a dash and a sprint, back on a hop or a stop
-        inner.rotation.z = 0; inner.rotation.y = 0;
-        inner.position.y = -.06 * d - .05 * bk - .07 * ld;
+        inner.rotation.x = .15 * d + .1 * runAmt * gait * (1 - d) + .05 * sprintAmt - .1 * bk + .06 * Math.max(-1, Math.min(1, lean)) * (1 - d);   // the whole body leans into a dash and a sprint, back on a hop or a stop
+        { const turn = dt > 0 ? Math.atan2(Math.sin(facing - lastFacing), Math.cos(facing - lastFacing)) / dt : 0; bank += (Math.max(-1, Math.min(1, turn * speed / 16)) - bank) * (1 - Math.exp(-6 * dt)); }
+        inner.rotation.z = -.13 * bank * (1 - d); inner.rotation.y = 0;   // she leans into a turn, more the faster she goes
+        inner.position.y = -.06 * d - .05 * bk - .07 * ld; lastFacing = facing;
       }
       else if (quiet) { inner.position.y = 0; inner.rotation.set(0, 0, 0); }
       else { const run = Math.min(1.6, speed / 3), land = Math.abs(Math.sin(phase));
@@ -150,7 +177,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         inner.rotation.z = Math.sin(phase) * .07 * moveAmt; inner.rotation.y = Math.sin(phase) * .09 * moveAmt; // hip roll and shoulder twist, alternating with each step
         inner.scale.set(1 + (1 - land) * .012 * moveAmt, 1 - (1 - land) * .02 * moveAmt, 1 + (1 - land) * .012 * moveAmt); }   // a little squash as the foot lands
       // The camera follows a point that trails her a little on a dash, then catches up (a jump cut on travel).
-      if (follow.distanceToSquared(player.pos) > 9) follow.copy(player.pos); else follow.lerp(player.pos, 1 - Math.exp(-(dashing ? 7 : 22) * dt));
+      if (follow.distanceToSquared(player.pos) > 9) follow.copy(player.pos); else follow.lerp(player.pos, 1 - Math.exp(-(dashing ? 6 : 9) * dt));
       const fx = follow.x, fz = follow.z;
       // Camera: orbit her head with the same yaw and pitch the first-person view uses.
       const tall = innerHeight > innerWidth * 1.15, pitch = Math.max(-.55, Math.min(1.1, -player.pitch + (tall ? .3 : .12))), cp = Math.cos(pitch), bx = Math.sin(player.yaw), bz = Math.cos(player.yaw);

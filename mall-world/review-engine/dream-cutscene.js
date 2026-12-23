@@ -45,7 +45,7 @@ export function mountDirector({ camera, player, avatar, mobile, isQuiet = () => 
   function finish(skipped) {
     if (!cur) return; const c = cur; cur = null;
     el.classList.remove('on'); card.classList.remove('in'); line.classList.remove('in'); setTimeout(() => { if (!cur) el.hidden = true; }, 450);
-    document.body.classList.remove('mw-cut'); player.frozen = c.wasFrozen; Object.assign(avatar.actor, { show: false, face: null, brace: 0, look: null });
+    document.body.classList.remove('mw-cut'); player.frozen = c.wasFrozen; Object.assign(avatar.actor, { show: false, face: null, brace: 0, look: null, mood: null });
     if (c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
     dispatchEvent(new CustomEvent('mallworld:cut-end', { detail: { id: c.id, skipped } }));
     c.onEnd?.(skipped);
@@ -65,7 +65,7 @@ export function mountDirector({ camera, player, avatar, mobile, isQuiet = () => 
   }
   function next() {
     cur.i++; cur.t = 0; const s = cur.shots[cur.i]; if (!s) return finish(false);
-    if (s.kt) { const a = avatar.actor; if ('face' in s.kt) a.face = s.kt.face; if ('brace' in s.kt) a.brace = s.kt.brace; if ('look' in s.kt) a.look = s.kt.look ? v3(s.kt.look) : null; }
+    if (s.kt) { const a = avatar.actor; if ('face' in s.kt) a.face = s.kt.face; if ('brace' in s.kt) a.brace = s.kt.brace; if ('mood' in s.kt) a.mood = s.kt.mood; if ('look' in s.kt) a.look = s.kt.look ? v3(s.kt.look) : null; }
     if (s.card) { cardT.textContent = s.card[0]; cardS.textContent = s.card[1] || ''; card.classList.add('in'); sr.textContent = s.card[0] + (s.card[1] ? ', ' + s.card[1] : ''); } else if (s.card === false) card.classList.remove('in');
     if (s.say !== undefined) { line.textContent = s.say || ''; line.classList.toggle('in', !!s.say); }
   }
@@ -100,21 +100,24 @@ export function mountDirector({ camera, player, avatar, mobile, isQuiet = () => 
 // ---- The scenes ----
 
 // The morning breaks (the event, at home): the needle, Boba, the flash outside the west window, the lights dying.
-// Runs alongside dream-morning's own timeline for the event (needle at .4 s, rumble at 1.5 s, the blast at 5 s).
+// Runs alongside dream-morning's own timeline for the event (needle .4 s, rumble 1.5 s, the light at 5 s, the blow at 6.4 s).
 export function limboScene({ player, CX = 870 }) {
   const kt = () => [player.pos.x, 1.35, player.pos.z];
-  const west = -Math.PI / 2;   // the window is on the west wall
+  const tall = typeof innerHeight === 'number' && innerHeight > innerWidth;   // a phone held upright: keep her in the narrow frame
+  const west = -Math.PI / 2, WINDOW = [CX - 7.1, 1.75, 0];   // the window is on the west wall
   return [
     { dur: 1.7, cam: [[CX + .55, 1.5, 3.2], [CX + .8, 1.35, 3.5]], at: [CX + 1.6, .97, 4.68], fov: [44, 38], say: '',
       act: (t) => { if (t > .9 && player.seat) player.stand(); } },   // off camera, she is already out of the chair
-    { dur: 1.6, cam: [[CX - 1.05, .55, 3.35], [CX - 1.3, .5, 3.5]], at: [CX - 2.75, .4, 4.15], fov: 40, kt: { look: [CX - 2.75, .4, 4.15] } },   // Boba in profile
-    // From here the camera is east of her, so the west window (and the flash at 5 s) is behind her in frame.
-    { dur: 1.8, cam: [[CX + 6.4, 2.1, 1.0], [CX + 6.2, 1.9, 1.6]], at: () => { const [x, , z] = kt(); return [x - 3, 1.4, z - .5]; }, fov: 50,
-      kt: { face: west, look: [CX - 7, 1.6, 1] }, shake: k => .006 + .01 * k },
-    { dur: 1.1, cam: () => { const [x, , z] = kt(); return [x + 1.7, 1.5, z + .9]; }, at: () => { const [x, , z] = kt(); return [x - 1, 1.45, z]; }, fov: [50, 58],
-      kt: { brace: .6 }, shake: k => .03 * (1 - k) },
-    { dur: 2.6, cam: k => { const [x, , z] = kt(), a = .5 - .9 * k; return [x + Math.cos(a) * 1.8, .9 + .1 * k, z + Math.sin(a) * 1.8]; },
-      at: () => { const [x, , z] = kt(); return [x - .3, 1.25, z]; }, fov: 52, kt: { brace: 0, look: [CX - 7, 2.2, 1] }, shake: () => .004 },
+    { dur: 1.6, cam: tall ? [[CX - 5.7, .7, 3.3], [CX - 5.4, .64, 3.4]] : [[CX - 4.35, .52, 3.6], [CX - 4.1, .48, 3.7]], at: tall ? [CX - 3.0, .5, 4.3] : [CX - 2.8, .5, 4.1], fov: 44, kt: { look: [CX - 2.75, .4, 4.15] } },   // Boba, three-quarter: ears up, staring at the door
+    // Over her shoulder, pushing in on the west window as the light comes up behind it.
+    { dur: 1.7, cam: k => { const [x, , z] = kt(); return [Math.min(CX + 6.6, x + 2.3) - .7 * k, 1.8, tall ? z + .12 : z - .75 + .15 * k]; }, at: WINDOW, fov: [50, 38], kt: { face: west, mood: 'wary', look: WINDOW }, shake: k => .008 + .03 * k * k },
+    // The light. No sound. Close on her face, dead still.
+    { dur: 1.22, cam: k => { const [x, , z] = kt(); return [x - 1.3 + .12 * k, 1.5, z - .62]; }, at: () => { const [x, , z] = kt(); return [x, 1.47, z]; }, fov: [36, 31], kt: { brace: .3, mood: 'shock', look: WINDOW } },
+    // It arrives: from the far end of the room, low, with everything in the window coming at us past her.
+    { dur: 1.7, cam: k => { const [x, , z] = kt(); return [Math.min(CX + 6.7, x + 1.75), 1.2 + .12 * k, z + .5 - .25 * k]; }, at: () => { const [x, , z] = kt(); return [x - 4, 1.6, z - (tall ? 1.1 : 2.0)]; }, fov: [70, 60], kt: { brace: 1, mood: 'shock' }, shake: k => .3 * (1 - k) ** 2 },
+    // And stops. Glass, books and keycaps hang in the air; she lowers her arms and looks at them.
+    { dur: 3.8, cam: k => { const [x, , z] = kt(), a = tall ? -.5 + .35 * k : -1.0 + .75 * k; return [Math.min(CX + 6.6, x + Math.cos(a) * 1.9), 1.2 + .5 * k, z + Math.sin(a) * 1.9]; },
+      at: k => { const [x, , z] = kt(); return tall ? [x - .3 * k, 1.42 + .1 * k, z - .12 * k] : [x - .5 - .9 * k, 1.42 + .1 * k, z - .2 - .5 * k]; }, fov: [48, 60], kt: { brace: 0, mood: 'wary', look: [CX + 2.6, 2.1, 1.2] }, shake: () => .002 },
   ];
 }
 

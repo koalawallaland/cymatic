@@ -5,6 +5,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { SHARK, sharkGeometry, sharkMaterial, swayAt, whaleGeometry, whaleMaterial, makeJellies, makeCrowd } from './dive-creatures.js?v=1';
 import { MALL, makeArches, makeRoom, makeStream, makeRim, makeMall, makeWater } from './dive-places.js?v=1';
+import { dressKT } from './review-engine/kt-look.js?v=1';
 import { makeSound } from './dive-sound.js?v=1';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
@@ -41,11 +42,11 @@ const sky = new T.HemisphereLight('#bfe0ff', '#4a3cff', 2.1), key = new T.Direct
 document.fonts?.load?.('700 74px "Noto Serif TC"', '唱片鐘錶香水玩具寫真電玩麵包旅行水族館鞋花眼鏡').then(() => document.fonts.load('34px Michroma')).then(() => mall.redraw(), () => {});
 
 // ---- KT, and what falls with her ----
-const kt = new T.Group(); scene.add(kt); let mixer = null, clips = {}, playing = null, legs = [], arms = [], chest = null;
+const kt = new T.Group(); scene.add(kt); let faceKT = null, mixer = null, clips = {}, playing = null, legs = [], arms = [], chest = null;
 const loader = new GLTFLoader(), MODELS = document.body.dataset.models || 'models/';
 const fit = (g, height) => { const b = new T.Box3().setFromObject(g), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = height / s.y, h = new T.Group(); g.scale.setScalar(k); g.position.set(-c.x * k, -b.min.y * k, -c.z * k); h.add(g); return h; };
-const ktReady = new Promise(done => loader.load(MODELS + 'kt.glb?v=walk1', m => {
-  kt.add(fit(m.scene, 1.66)); const bone = n => m.scene.getObjectByName(n);
+const ktReady = new Promise(done => loader.load(MODELS + 'kt.glb?v=face1', m => {
+  const ktFace = dressKT(m.scene); kt.add(fit(m.scene, 1.66)); faceKT = dt => ktFace.update({ browL: .12, browR: .12 }, dt); const bone = n => m.scene.getObjectByName(n);
   legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, h0: l.hip.quaternion.clone(), k0: l.knee.quaternion.clone() }));
   arms = [['ShoulderL', 1], ['ShoulderR', -1]].map(([n, m]) => ({ b: bone(n), m })).filter(a => a.b).map(a => ({ ...a, q0: a.b.quaternion.clone() })); chest = bone('Chest');
   m.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
@@ -147,8 +148,8 @@ function step(dt) {
   if (mixer) {
     for (const l of legs) { l.hip.quaternion.copy(l.h0); l.knee.quaternion.copy(l.k0); }
     for (const m of arms) m.b.quaternion.copy(m.q0);
-    if (!S.on || t > AT.stop - .1) play('idle'); else play('walk'); if (playing === clips.walk) playing.timeScale = START_Z / AT.stop * playing.getClip().duration / .99 * .62;
-    mixer.update(dt);
+    if (!S.on || t > AT.stop - .1) play('idle'); else play('walk'); if (playing === clips.walk) playing.timeScale = START_Z / AT.stop * playing.getClip().duration / 1.29 * .62;
+    mixer.update(dt); faceKT?.(Math.max(dt, 1e-3));
     if (sit > 0) for (const l of legs) { l.hip.rotateX(-1.42 * sit); l.knee.rotateX(1.12 * sit); }
     // Arms float up when the fall takes hold
     const fl = .55 * ride + .5 * ease(AT.mall, AT.mall + 6, t); for (const m of arms) m.b.rotateZ(m.m * fl * (.8 + .2 * Math.sin(S.idle * 1.3 + m.m)));
