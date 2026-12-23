@@ -148,3 +148,14 @@ export function skyAnswerScene({ player, SX = 12000 }) {
       at: k => [player.pos.x, 1.5 + .1 * k, player.pos.z], fov: 50, card: false, kt: { look: rings } },
   ];
 }
+
+// The Pink Shrine, the first time: low under the blossom looking up the spire (as in the reel KT sent), a slow pass
+// round the pagoda, then down behind KT where the walk begins. `at` is the pagoda's place in the world.
+export function shrineScene({ player, at }) {
+  const [px, pz] = at, P = (x, y, z) => [px + x, y, pz + z];
+  return [
+    { dur: 2.8, cam: [P(-4.4, .9, 11.5), P(-3.7, 1.15, 10.6)], at: [P(-.4, 11, 0), P(0, 13.5, 0)], fov: [54, 46], card: ['Pink Shrine', 'spring · always'] },
+    { dur: 2.4, cam: [P(9, 4.8, 12), P(6.2, 3.6, 15.5)], at: [P(0, 7, 0), P(0, 5.5, 0)], fov: 50 },
+    { dur: 1.9, cam: k => [lerp(px + 2.4, player.pos.x, k), lerp(3.2, 2.05, k), lerp(pz + 24, player.pos.z + 3.1, k)], at: k => [player.pos.x, lerp(3.5, 1.35, k), lerp(pz + 8, player.pos.z - 1.2, k)], fov: [50, 70], card: false },
+  ];
+}
