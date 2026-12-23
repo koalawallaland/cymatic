@@ -117,6 +117,7 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {roboKitty,ROBO_COLORS,kittyParts,animateKitty} from '../loona-kitty.mjs?v=1';
 const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- sound: soft and calm, made on the iPad, no files ----------
    Everything runs through one quiet master with a gentle low-pass, a soft limiter and a small
@@ -149,47 +150,7 @@ function meow(baby){if(!fxOn)return;try{const a=ac(),t=a.currentTime,o=a.createO
  v.frequency.value=6;vg.gain.value=8*f;v.connect(vg).connect(o.frequency);bp.type='bandpass';bp.frequency.value=1100*f;bp.Q.value=1;
  env(e,t,.06,rv(baby?.06:.08,.2),len);o.connect(bp).connect(e).connect(fxBus);o.start(t);v.start(t);o.stop(t+len+.8);v.stop(t+len+.8)}catch(x){}}
 
-function roboKitty(col){const g=new THREE.Group();
- const P=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.32,metalness:0,clearcoat:1,clearcoatRoughness:.18,...o});
- const shell=P(col.body),cream=P(col.trim,{roughness:.45}),glow=c=>new THREE.MeshStandardMaterial({color:0x000000,emissive:c,emissiveIntensity:1,roughness:.3});
- const dark=new THREE.MeshPhysicalMaterial({color:0x2b1f3d,roughness:.08,clearcoat:1,clearcoatRoughness:.05}),white=new THREE.MeshBasicMaterial({color:0xffffff});
- const S=(r,w=32,h=24)=>new THREE.SphereGeometry(r,w,h);
- const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,par=g)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);par.add(m);return m};
- // sitting body: wide at the bottom, a cream tummy, two little front paws
- add(S(.26),shell,0,.27,-.02,1.05,.95,1);
- add(S(.17),cream,0,.25,.15,1,1.05,.62);
- for(const s of[-1,1]){add(S(.075),cream,s*.1,.06,.17,1,.75,1.2);add(S(.085),shell,s*.2,.1,.02,1,.8,1.3)}
- const heart=new THREE.Shape();heart.moveTo(0,-.035);heart.bezierCurveTo(.05,0,.035,.04,0,.018);heart.bezierCurveTo(-.035,.04,-.05,0,0,-.035);
- const hm=new THREE.Mesh(new THREE.ExtrudeGeometry(heart,{depth:.012,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2}),glow(col.cheek));hm.position.set(0,.3,.252);g.add(hm);
- // big head (kawaii proportions)
- const head=new THREE.Group();head.position.set(0,.66,.03);g.add(head);head.name='head';
- add(S(.3),shell,0,0,0,1.1,.92,.95,head);
- add(S(.16),cream,0,-.07,.19,1.35,.8,.55,head);                               // cream muzzle and cheeks
- for(const s of[-1,1]){
-  // rounded ears with glowing tips
-  const ear=new THREE.Group();ear.position.set(s*.2,.22,-.02);ear.rotation.z=-s*.42;head.add(ear);
-  add(new THREE.ConeGeometry(.11,.2,24),shell,0,.06,0,1,1,.55,ear);add(new THREE.ConeGeometry(.065,.12,20),cream,0,.045,.03,1,1,.4,ear);
-  add(S(.03),glow(col.glow),0,.165,0,1,1,1,ear).name='eartip';
-  // big glossy eyes with coloured irises and two sparkles
-  const eye=new THREE.Group();eye.position.set(s*.12,.02,.235);head.add(eye);eye.name='eye';
-  add(S(.085),dark,0,0,0,1,1.18,.55,eye);add(S(.05),glow(col.glow),0,-.03,.035,1,.8,.35,eye).material.emissiveIntensity=.7;
-  add(S(.028),white,s*-.022,.04,.04,1,1,.6,eye);add(S(.013),white,s*.025,-.02,.045,1,1,.6,eye);
-  add(S(.032),glow(col.cheek),s*.215,-.075,.19,1,.6,.35,head);                // cheek lights
-  // headphone-style ear pods: the robot bit
-  add(new THREE.CylinderGeometry(.075,.075,.05,28).rotateZ(Math.PI/2),cream,s*.325,-.01,-.01,1,1,1,head);
-  add(new THREE.CylinderGeometry(.045,.045,.056,24).rotateZ(Math.PI/2),glow(col.glow),s*.33,-.01,-.01,1,1,1,head);
- }
- const nose=new THREE.Mesh(new THREE.ExtrudeGeometry(heart,{depth:.008,bevelEnabled:false}),glow(0xff7eb6));nose.scale.setScalar(.55);nose.position.set(0,-.045,.3);nose.rotation.z=Math.PI;head.add(nose);nose.name='nose';
- for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(.017,.0045,6,16,Math.PI),dark);m.rotation.z=Math.PI;m.position.set(s*.017,-.085,.29);head.add(m)}   // little "w" mouth
- // curly antenna tail with a star
- const tail=new THREE.Group();tail.position.set(.06,.16,-.25);g.add(tail);tail.name='tail';
- const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.08,.1,-.08),new THREE.Vector3(.05,.26,-.12),new THREE.Vector3(-.04,.34,-.07),new THREE.Vector3(-.03,.42,0)]);
- tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,.022,10),shell));
- const star=new THREE.Mesh(new THREE.OctahedronGeometry(.05),glow(col.glow));star.position.set(-.03,.46,0);tail.add(star);star.name='star';
- // glowing hover ring instead of feet
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.018,10,48),glow(col.glow));ring.rotation.x=Math.PI/2;ring.position.y=.0;g.add(ring);ring.name='ring';
- return g}
-const ROBO_COLORS={lavender:{body:0xc4b0ff,trim:0xfff8fd,glow:0x6ff0dc,cheek:0xff8fc8},mint:{body:0x8fe3c6,trim:0xfffdf8,glow:0xff8fc8,cheek:0xff9fd0},pink:{body:0xffa6cc,trim:0xfff8fb,glow:0x7fe3ff,cheek:0xff6fb0},sky:{body:0x9fd0ff,trim:0xfbfdff,glow:0xffd76a,cheek:0xff9fc6}};
+
 
 function beep(n){if(!fxOn)return;try{const a=ac();let t=a.currentTime;n=n||2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const o=a.createOscillator(),e=a.createGain(),f=rv(pickOne([880,990,1175,1320]),.03);
  o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*rv(1.15,.1),t+.09);env(e,t,.01,rv(.05,.2),.13);o.connect(e).connect(fxBus);o.start(t);o.stop(t+.5);t+=rv(.13,.25)}}catch(x){}}
@@ -219,14 +180,13 @@ function picoCat(){const g=new THREE.Group(),L=new THREE.TextureLoader(),tex={};
 const kitty=roboKitty(ROBO_COLORS[roboCol]);kitty.scale.setScalar(.5);scene.add(kitty);
 const pico=picoCat();pico.scale.setScalar(.42);pico.renderOrder=2;scene.add(pico);const PC={x:.55,z:.05,face:-.5,hop:0,t:0,on:true,act:null,sleepy:0,zoom:0,tx:0,tz:0,nextZoom:8,stride:0,moving:false};try{PC.on=localStorage.getItem('cb-pico')!=='off'}catch(e){}pico.visible=PC.on;
 const picoShadow=new THREE.Mesh(new THREE.CircleGeometry(.11,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x140c2e,transparent:true,opacity:.45}));picoShadow.position.y=.003;scene.add(picoShadow);picoShadow.visible=PC.on;
-const parts={eyes:[],tips:[]};kitty.traverse(o=>{if(o.name==='eye')parts.eyes.push(o);if(o.name==='eartip')parts.tips.push(o)});for(const n of['tail','star','nose','ring','head'])parts[n]=kitty.getObjectByName(n);
-/* the kitty's chest screen: little symbols that show what she's saying, hearing and doing */
-let chestHeart=null;kitty.traverse(o=>{if(o.isMesh&&o.geometry.type==='ExtrudeGeometry'&&Math.abs(o.position.y-.3)<.01&&Math.abs(o.position.z-.252)<.01)chestHeart=o});if(chestHeart)chestHeart.visible=false;
+const parts=kittyParts(kitty);
+/* Preserve the status screen below the new digital face. */
 const lcdC=document.createElement('canvas');lcdC.width=256;lcdC.height=192;const lcdG=lcdC.getContext('2d'),lcdT=new THREE.CanvasTexture(lcdC);lcdT.colorSpace=THREE.SRGBColorSpace;
 function roundRect(w,h,r){const sh=new THREE.Shape();sh.moveTo(-w/2+r,-h/2);sh.lineTo(w/2-r,-h/2);sh.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);sh.lineTo(w/2,h/2-r);sh.quadraticCurveTo(w/2,h/2,w/2-r,h/2);sh.lineTo(-w/2+r,h/2);sh.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);sh.lineTo(-w/2,-h/2+r);sh.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return sh}
-const bezel=new THREE.Mesh(new THREE.ShapeGeometry(roundRect(.27,.2,.04)),new THREE.MeshStandardMaterial({color:0xfff8fb,roughness:.35}));bezel.position.set(0,.255,.264);
-const lcdGeo=new THREE.ShapeGeometry(roundRect(.245,.18,.032));{const uv=lcdGeo.attributes.uv,pos=lcdGeo.attributes.position;for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/.245+.5,pos.getY(i)/.18+.5)}
-const lcd=new THREE.Mesh(lcdGeo,new THREE.MeshBasicMaterial({map:lcdT}));lcd.position.set(0,.255,.266);kitty.add(bezel,lcd);
+const bezel=new THREE.Mesh(new THREE.ShapeGeometry(roundRect(.23,.143,.035)),new THREE.MeshStandardMaterial({color:0xfff8fb,roughness:.35}));bezel.position.set(0,.239,.264);
+const lcdGeo=new THREE.ShapeGeometry(roundRect(.212,.125,.028));{const uv=lcdGeo.attributes.uv,pos=lcdGeo.attributes.position;for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/.212+.5,pos.getY(i)/.125+.5)}
+const lcd=new THREE.Mesh(lcdGeo,new THREE.MeshBasicMaterial({map:lcdT}));lcd.position.set(0,.239,.266);kitty.add(bezel,lcd);
 let lcdSym='💗',lcdWord='',lcdKey='';
 function chest(sym,word=''){lcdSym=sym;lcdWord=word}
 function drawLcd(t){const k=lcdSym+lcdWord+Math.floor(t*4);if(k===lcdKey)return;lcdKey=k;const g=lcdG;
@@ -275,12 +235,11 @@ function update(dt){K.t+=dt;gameT+=dt;if(sayT>0){sayT-=dt;if(sayT<=0)$('#say').s
  if(game!=='dance')renderer.setClearColor(0,0);
  if(seenT>0)seenT-=dt;if(game!=='talk'&&V.seen&&game!=='peek'){const lf=loonaFace();if(lf!==null&&Math.sin(K.t*.7)>.3)K.face=lf}
  picoUpdate(dt);
+ const travel=Math.hypot(K.x-b.position.x,K.z-b.position.z)/b.scale.x;
  b.position.set(K.x,lift,K.z);b.rotation.set(0,0,0);b.rotation.y+=(K.face-b.rotation.y)*Math.min(1,dt*8);b.rotation.z=tilt+(K.vx?Math.sin(K.bob)*.06:0);
  shadow.position.set(K.x,.003,K.z);shadow.scale.setScalar(1-lift*2);
- parts.tail.rotation.z=Math.sin(K.t*2.5)*.25;parts.star.rotation.y+=dt*2;parts.head.rotation.z=Math.sin(K.t*1.3)*.06;
- drawLcd(K.t);if(game!=='talk'&&!speaking&&lcdSym!=='💗'&&lcdSym!=='😆')chest('💗');
- parts.nose.material.emissiveIntensity=.8+Math.sin(K.t*4)*.2;parts.ring.material.emissiveIntensity=.8+Math.sin(K.t*5)*.2;for(const t of parts.tips)t.material.emissiveIntensity=.8+Math.sin(K.t*3+1)*.2;
- const bl=(K.t%4)>3.85;for(const e of parts.eyes)e.scale.y=bl?.12:1}
+ animateKitty(parts,K.t,dt,travel);
+ drawLcd(K.t);if(game!=='talk'&&!speaking&&lcdSym!=='💗'&&lcdSym!=='😆')chest('💗')}
 
 /* ---------- Pico sits beside the kitty, copies her moves and watches Loona with all three eyes ---------- */
 function picoUpdate(dt){if(!PC.on)return;PC.t+=dt;const pp=pico.userData.parts;
@@ -481,7 +440,7 @@ $('#go').onclick=async()=>{ac();$('#start').hidden=true;document.querySelector('
  if($('#see').checked){openFront();setLive(true)}else setLive(false);running=true;last=0;setGame('laser');showModes();requestAnimationFrame(loop)};
 $('#done').onclick=()=>{endCall(true);running=false;closeMic();try{speechSynthesis.cancel()}catch(e){};$('#talk').classList.remove('on');if(fstream)fstream.getTracks().forEach(t=>t.stop());fstream=null;try{lock&&lock.release()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false;laser.style.display='none'};
-window.__playmate={K,game:()=>game,setGame,seen:()=>seenT>0,talk:{callLoona,picoSpeak,picoZoomies,pico:()=>({...PC}),vision:()=>({...V,look:!!look}),find:()=>look&&findLoona(),teachLoona,setLive,answer,endCall,calling:()=>calling,lcd:()=>lcdSym+' '+lcdWord,playSimon,simon:()=>!!simon,act:()=>act,speaking:()=>speaking,heard:()=>heardT>0,said:()=>$('#say').textContent}};
+window.__playmate={K,model:()=>({wheels:parts.wheels.length,screen:!!kitty.getObjectByName('face-screen'),ears:parts.ears.length,eyes:parts.eyes.length}),game:()=>game,setGame,seen:()=>seenT>0,talk:{callLoona,picoSpeak,picoZoomies,pico:()=>({...PC}),vision:()=>({...V,look:!!look}),find:()=>look&&findLoona(),teachLoona,setLive,answer,endCall,calling:()=>calling,lcd:()=>lcdSym+' '+lcdWord,playSimon,simon:()=>!!simon,act:()=>act,speaking:()=>speaking,heard:()=>heardT>0,said:()=>$('#say').textContent}};
 </script>
 </body>
 </html>

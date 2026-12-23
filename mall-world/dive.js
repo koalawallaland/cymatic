@@ -45,7 +45,7 @@ document.fonts?.load?.('700 74px "Noto Serif TC"', '唱片鐘錶香水玩具寫�
 const kt = new T.Group(); scene.add(kt); let faceKT = null, mixer = null, clips = {}, playing = null, legs = [], arms = [], chest = null;
 const loader = new GLTFLoader(), MODELS = document.body.dataset.models || 'models/';
 const fit = (g, height) => { const b = new T.Box3().setFromObject(g), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = height / s.y, h = new T.Group(); g.scale.setScalar(k); g.position.set(-c.x * k, -b.min.y * k, -c.z * k); h.add(g); return h; };
-const ktReady = new Promise(done => loader.load(MODELS + 'kt.glb?v=face1', m => {
+const ktReady = new Promise(done => loader.load(MODELS + 'kt.glb?v=arms1', m => {
   const ktFace = dressKT(m.scene); kt.add(fit(m.scene, 1.66)); faceKT = dt => ktFace.update({ browL: .12, browR: .12 }, dt); const bone = n => m.scene.getObjectByName(n);
   legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, h0: l.hip.quaternion.clone(), k0: l.knee.quaternion.clone() }));
   arms = [['ShoulderL', 1], ['ShoulderR', -1]].map(([n, m]) => ({ b: bone(n), m })).filter(a => a.b).map(a => ({ ...a, q0: a.b.quaternion.clone() })); chest = bone('Chest');
