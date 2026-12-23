@@ -1,5 +1,7 @@
 # Progress (newest first)
 
+- 2026-12-23 · KT asked that Sonny and Boba stay on the floor like Coco Beans. The iPad/iPhone entry now uses a direct native Quick Look AR link to a self-contained USDZ, with Sonny’s existing Mall World skeletal gait and Furby Hub’s rigged Boba walking a bounded loop. No in-page camera or headset needed. Street and headset preview remain separate; native placement/animation awaits real iPad verification.
+
 - 2026-12-23 · KT requested removal of the extra grown-up PIN from phone/tablet Camera AR. Its explicit tap now goes straight to normal browser camera permission, without headset capability or app PIN. Camera remains local-only and stops on exit; optional motion permission is moved to Recenter AR on browsers that require a separate gesture. Existing room PIN and headset supervision settings remain unchanged.
 
 - 2026-12-23 · Sonny walk hotfix: lazily load the optional walk modules so the original room, Talk, Learn and Play still start even if the 3D walk fails. Give an immediate modal loading state, cancel/retry, a bounded headset capability probe, direct grown-up PIN authorization for camera or headset, and a clear second tap to start the approved camera. Separate Camera AR for phone/tablet works without headset support and can begin during 3D loading; headset-only buttons are hidden when unsupported. AR/headset remain opt-in and camera capture stops on exit.
