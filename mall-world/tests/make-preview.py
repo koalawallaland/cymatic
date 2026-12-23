@@ -14,20 +14,21 @@ def swap(text, old, new):
     return text.replace(old, new)
 
 out = swap(src, '<script src="lock.js"></script>', '<meta name="robots" content="noindex"><script src="preview.js?v=wilshire1"></script>')
+out = swap(out, '<script src="dive-door.js?v=1"></script>', '')   # the teaser doesn't go in by the dive
 out = swap(out, '<title>After Closing · Mall World</title>', '<title>After Closing · preview</title>')
 out = swap(out, 'content="Enter After Closing, a browser-based Mall World dream environment in CRYNET."', 'content="Fly your scout over Wilshire in the 3D world of After Closing."')
 intro = re.search(r'<div id="intro">.*?</div></div>', out, re.S)
 if not intro: sys.exit('make-preview: intro card not found in index.html')
 # Words are Claude's placeholders for Astra. The checkbox ids stay because the game reads them.
 card = ('<div id="intro"><div class="sheet"><p class="eyebrow">CRYNET / MALL WORLD · PREVIEW</p><h1>After closing.</h1>'
-        '<p>Wilshire, just before the lights go out. Your scout is waiting on the balcony.</p><p id="introText">Preparing the world…</p>'
+        '<p>Wilshire, just before the lights go out. Your scout is waiting on the balcony.</p><p id="introText" role="status">Preparing the world…</p>'
         '<button id="enter" disabled>Go to the balcony</button><label><input type="checkbox" id="nightmare"> Horror mode</label>'
-        '<label><input type="checkbox" id="dream-quiet"> Reduced effects</label></div></div>')
+        '<label><input type="checkbox" id="dream-quiet"> Reduced effects</label><p><a href="../home.html">The desk</a></p></div></div>')
 out = out.replace(intro.group(0), card)
 end = ('<div id="preview-end" hidden role="dialog" aria-modal="true" aria-labelledby="preview-end-title"><div>'
        '<p class="eyebrow">CRYNET / MALL WORLD · PREVIEW</p><h2 id="preview-end-title">More soon.</h2>'
-       '<p>The scout made it home. The rest of the block is still dark.</p>'
-       '<button type="button" onclick="location.reload()">Play again</button>'
+       '<p>From up here, you can see just how far the blackout goes.</p>'
+       '<button type="button" onclick="location.reload()">Fly again</button><p><a href="./">Play After Closing →</a></p>'
        '<p><a href="../home.html">← Back to the desk</a></p></div></div>')
 out = swap(out, '<div id="touch" hidden>', end + '<div id="touch" hidden>')
 (here / 'preview.html').write_text(out, encoding='utf-8')

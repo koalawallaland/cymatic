@@ -1,9 +1,10 @@
+// Headlines from the last 48 hours only. With nothing fresh, the panel and the monitor's ticker stay out of the way.
 const banner = document.querySelector('[data-news-banner]');
+const ticker = document.querySelector('.desk-news-banner');
 const panel = document.querySelector('#desk-news');
 const status = panel.querySelector('[data-news-status]');
 const list = panel.querySelector('[data-news-items]');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const featuredCyber = { title: 'Google reports autonomous AI-driven exploitation framework exploit_agent', url: 'https://cyberscoop.com/google-fully-automated-ai-cyberattack/', date: '2026-11-16', source: 'CyberScoop / Google Threat Intelligence' };
 const stories = [
   {
     label: 'Aviation',
@@ -11,13 +12,8 @@ const stories = [
     match: /nationwide ground stop|air traffic control communications/i,
   },
   {
-    label: 'New Orleans',
-    short: 'Tanker collision updates',
-    match: /tanker.{0,90}(riverboat|cruise ship)|(?:riverboat|cruise ship).{0,90}tanker/i,
-  },
-  {
     label: 'Cybersecurity',
-    short: 'AI cyberattacks: autonomous exploit agents',
+    short: 'Cybersecurity headlines',
     match: /cyber.?attack|ransomware|cybersecurity|data breach|government portal|cryptocurrency stolen|stolen.{0,35}cryptocurrency|exploit.agent|autonomous.{0,35}(hack|exploit)|AI.{0,25}(hack|attack)/i,
   },
 ];
@@ -27,23 +23,19 @@ const feeds = [
   'https://abcnews.com/abcnews/technologyheadlines',
 ];
 const freshFor = 48 * 60 * 60 * 1000;
-const archiveHeadline = 'ARCHIVE · Nov 16 · Google AI exploit-agent report';
-let headlines = ['NEWS · Checking source feeds…'];
+let headlines = [];
 let current = 0;
 let timer;
 let lastSuccess = 0;
 
-function featuredRow() {
-  const featured = document.createElement('li');
-  const featureLink = document.createElement('a');
-  featureLink.href = featuredCyber.url;
-  featureLink.textContent = featuredCyber.title;
-  featured.append('Archive · Nov 16 · ', featureLink, ' — reported by ', featuredCyber.source, ' (historical report; not a live incident alert)');
-  return featured;
+function setHeadlines(next) {
+  headlines = next;
+  panel.hidden = ticker.hidden = !headlines.length;
+  updateRotation();
 }
 
 function showHeadline() {
-  banner.textContent = headlines[current];
+  banner.textContent = headlines[current] || '';
 }
 
 function updateRotation() {
@@ -77,13 +69,8 @@ async function refresh() {
   const working = results.filter(result => result.status === 'fulfilled');
   if (!working.length) {
     const recentCache = lastSuccess && Date.now() - lastSuccess <= freshFor;
-    status.textContent = recentCache ? 'Refresh unavailable. Showing previously retrieved headlines; not live.' :
-      'Automatic refresh unavailable. Showing the dated archive only. Open a source below for the latest coverage.';
-    if (!recentCache) {
-      headlines = [archiveHeadline];
-      list.replaceChildren(featuredRow());
-      updateRotation();
-    }
+    if (recentCache) status.textContent = 'Refresh unavailable. Showing previously retrieved headlines; not live.';
+    else { list.replaceChildren(); setHeadlines([]); }
     return;
   }
 
@@ -106,14 +93,11 @@ async function refresh() {
     row.append(`${label} · `, anchor, ' — ', date);
     return row;
   });
-  list.replaceChildren(featuredRow(), ...rows);
+  list.replaceChildren(...rows);
   lastSuccess = Date.now();
   const time = new Date(lastSuccess).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  status.textContent = matches.length
-    ? `ABC News feeds checked at ${time}. ${working.length < feeds.length ? 'Some feeds unavailable.' : 'Refreshes every 2 minutes.'}`
-    : `No matching recent headlines at ${time}. Source links are below.`;
-  headlines = matches.length ? [...matches.map(story => 'NEWS · ' + story.short), archiveHeadline] : [archiveHeadline];
-  updateRotation();
+  status.textContent = `ABC News feeds checked at ${time}. ${working.length < feeds.length ? 'Some feeds unavailable.' : 'Refreshes every 2 minutes.'}`;
+  setHeadlines(matches.map(story => 'NEWS · ' + story.short));
 }
 
 motion.addEventListener('change', updateRotation);
@@ -121,6 +105,5 @@ document.addEventListener('visibilitychange', () => {
   updateRotation();
   if (!document.hidden) refresh();
 });
-updateRotation();
 refresh();
 setInterval(refresh, 120000);

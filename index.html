@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><link rel="stylesheet" href="kwl-assets/kwl-shared.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>koalawallaland. CRYNET</title><meta property="og:type" content="website"><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="koalawallaland"><meta property="og:description" content="It starts at the desk: keycaps, coffee, synths, the resin lab and a journal."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="koalawallaland"><meta name="twitter:description" content="It starts at the desk: keycaps, coffee, synths, the resin lab and a journal."><meta name="twitter:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
-<meta name="description" content="koalawallaland. CRYNET">
+<title>Koalawallaland · After Closing &amp; Perception Rooms</title><meta property="og:type" content="website"><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Koalawallaland · After Closing &amp; Perception Rooms"><meta property="og:description" content="Fly a scout over Wilshire in After Closing, test your senses in Perception Rooms, or explore Koala-T’s desk of synths, keycaps and resin experiments."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Koalawallaland · After Closing &amp; Perception Rooms"><meta name="twitter:description" content="Fly a scout over Wilshire in After Closing, test your senses in Perception Rooms, or explore Koala-T’s desk of synths, keycaps and resin experiments."><meta name="twitter:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<meta name="description" content="Fly a scout over Wilshire in After Closing, test your senses in Perception Rooms, or explore Koala-T’s desk of synths, keycaps and resin experiments.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="prefetch" href="home.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,6 +75,18 @@
 @keyframes russell-waft{0%,100%{transform:translateX(-.6px) scaleX(.88);opacity:.68}50%{transform:translateX(1.1px) scaleX(1.1);opacity:1}}
 @keyframes russell-ember{0%,100%{opacity:.4}50%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){.russell-smoke,.russell-ember{animation:none!important}}
+</style>
+<style>
+  main { overflow-y:auto; justify-content:safe center; padding:108px 12px 24px; }
+  main > * { flex-shrink:0 }
+  .name { font-size:min(10.5vw,104px) }
+  .wallpeek { width:min(190px,48vw) }
+  .entry { display:grid; grid-template-columns:1fr 1fr; width:min(390px,100%); gap:5px; font:600 clamp(13px,3.6vw,16px)/1.3 system-ui,sans-serif }
+  .entry a { display:grid; align-content:center; min-height:46px; padding:6px 3px; border-radius:13px; background:#201127ed; color:#ffebf3; border:1px solid #f6bbd856; text-decoration:none }
+  .entry small { color:#f0bfd7; font-size:12px; font-weight:400 }
+  .entry a:first-child { grid-column:1/-1; color:#321529; background:linear-gradient(#fff1de,#f7bfd9); border-color:#fff1e2 }
+  .entry a:hover,.entry a:focus-visible { outline:2px solid #acffff; outline-offset:1px }
+  @media(max-height:600px){ .lock{width:74px} .name{font-size:min(8vw,48px)} .net{font-size:18px} main{padding-top:12px;padding-bottom:18px} .shrine-entry-shortcut{position:static;margin-top:8px} }
 </style>
 </head>
 <body>
@@ -184,8 +196,14 @@
     </svg>
   </button>
   <h1><span class="name">koalawallaland.</span><span class="net">CRYNET</span></h1>
+  <nav class="entry" aria-label="Explore Koala-T’s work">
+    <a href="home.html">Open Koala-T’s desk</a>
+    <a href="mall-world/">After Closing <small>Play Mall World</small></a>
+    <a href="experiments/">Perception Rooms <small>Test your senses</small></a>
+  </nav>
+  <div class="entry-tools"><button id="watch" type="button" aria-haspopup="dialog">▷ Watch · 12 sec</button><a href="about/">Meet Koala-T</a></div>
   <a class="wallpeek" href="wall/" hidden aria-label="Open the graffiti wall"><canvas width="1200" height="800" aria-hidden="true"></canvas><span>graffiti wall ♡</span></a>
-  <a href="experiments/" aria-label="Open perception experiments" style="position:fixed;left:18px;bottom:18px;color:#23271f;background:#d5e6a7;padding:10px 16px;border-radius:22px;font:600 14px system-ui;text-decoration:none">✧ Experiments ↗</a>
+
 <a class="shrine-entry-shortcut" href="shrine/" aria-label="Enter the Pink Shrine — perpetual incense for James T. Russell, 1931 to 2026"><svg viewBox="0 0 120 142" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <linearGradient id="sp-rose" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9df"/><stop offset=".3" stop-color="#f8accf"/><stop offset=".65" stop-color="#bd5188"/><stop offset="1" stop-color="#743566"/></linearGradient>
@@ -218,11 +236,27 @@
 <text x="60" y="39" text-anchor="middle" font-family="serif" font-size="10" font-weight="bold" fill="#ffe5be">光明</text>
 </svg><span class="shrine-entry-copy"><span class="shrine-entry-name">光明 · Pink shrine</span><span class="shrine-entry-memorial">In memory of James T. Russell</span><span class="shrine-entry-status"><span aria-hidden="true" class="shrine-entry-ember"></span>Incense always lit</span></span></a>
 </main>
+<dialog id="overture" aria-label="After Closing — a short film">
+  <video muted preload="none" playsinline poster="works/cymatic-field/media/right-monitor-clip.jpg" src="works/cymatic-field/media/right-monitor-clip.mp4" aria-label="Pouring coffee"></video>
+  <video muted preload="none" playsinline hidden poster="desk/desk-game-feed.jpg" src="desk/desk-game-feed.mp4?v=1" aria-label="The illuminated corridors of Mall World"></video>
+  <section>
+    <header><span>KOALA-T　/　CRYNET</span><button autofocus data-close>Close ×</button></header>
+    <h2 aria-live="polite"></h2>
+    <nav hidden aria-label="Enter Mall World"><a href="mall-world/">Play After Closing →</a><a href="mall-world/preview.html">Fly over Wilshire</a></nav>
+    <footer><button data-next>Pause</button><button data-sound aria-pressed="false">Sound off</button><button data-skip>Skip →</button></footer>
+  </section>
+</dialog>
+<script type="module" src="kwl-assets/overture.js?v=1"></script>
 <script>
   const l = document.querySelector('.lock');
   const b = document.body;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let opening = false;
+  document.querySelector('.entry a').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    l.click();
+  });
   l.addEventListener('click', () => {
     if (opening) return;
     opening = true;
@@ -253,3 +287,4 @@
 </script>
 </body>
 </html>
+

@@ -1,4 +1,4 @@
-import {mountCondoEco} from './condo-eco.js?v=3';
+import {mountCondoEco} from './condo-eco.js?v=7';
 import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
@@ -15,6 +15,8 @@ import {updateModels} from '@mall/dream-glb';
 import {mountDriverDoor} from './dream-driver-door.js';
 import {mountAvatar} from '@mall/dream-avatar';
 import {mountLiving} from '@mall/dream-living';
+import {mountDash} from '@mall/dream-dash';
+import {mountDirector,limboScene,arrivalScene,skyAnswerScene,shrineScene} from '@mall/dream-cutscene';
 import {mountPixelPort} from '@mall/dream-pixel-port';
 import {mountModes} from '@mall/dream-modes';
 import {mountSequences} from '@mall/dream-sequences';
@@ -31,11 +33,17 @@ import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=drones2';
+import {mountWake} from './dream-wake.js?v=wake2';
 import {mountTags} from './dream-tags.js?v=reaper1';
-import {mountConcourse} from './dream-concourse.js?v=save-recovery1';
-import {mountPoolFlowers} from './dream-poolflowers.js?v=below1';
-import {mountZeptoverse} from './dream-zeptoverse.js?v=z2472';
-import {mountAquarium} from './dream-aquarium.js?v=shrine1';
+import {mountConcourse} from './dream-concourse.js?v=map1';
+import {mountEvent} from './dream-event.js?v=1';
+import {mountPursuit} from './dream-pursuit.js?v=1';
+import {mountPoolFlowers} from './dream-poolflowers.js?v=pools3';
+import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
+import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
+import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=7';
+import {mountSkyNode,SKY_ENTRY,SKY_LABEL} from './dream-sky-node.js?v=3';
+import {mountPinkShrine,SHRINE_ENTRY,SHRINE_AT} from './dream-shrine.js?v=14';
 import {mountRoof} from './dream-roof.js?v=1';import {mountLobby} from './dream-lobby.js?v=roof1';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
@@ -43,7 +51,7 @@ Object.assign(destinations,workshopDestinations);
 Object.assign(destinations,morningDestinations);
 Object.assign(destinations,catalinaDestinations);let dreamAmount=0;
 Object.assign(destinations,coastDestinations);
-import {mountWilshireFlight} from './wilshire-flight.js?v=follow1';
+import {mountWilshireFlight} from './wilshire-flight.js?v=dash1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
 import {mountSpores} from './dream-spores.js?v=cr3';
@@ -51,7 +59,7 @@ import {mountReaperAlly} from './dream-reaper-ally.js?v=2';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=1';
 import {mountChapterWorld} from '../chapter-demo.js?v=3';
-import {mountFountain} from './dream-fountain.js?v=1';
+import {mountFountain} from './dream-fountain.js?v=face1';
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=2';
@@ -69,7 +77,7 @@ function setDragLook(enabled){
   player.dom.style.cursor=enabled?'grab':'';
   if(enabled){
     player.locked=true;
-    $('introText').textContent='WASD to walk. Drag to look. Escape to pause.';
+    $('introText').textContent='WASD to walk. Drag to look. Shift to dash, hold to run. Escape to pause.';
   }
 }
 document.addEventListener('keydown',e=>{
@@ -81,6 +89,12 @@ function enter(){active=true;$('intro').hidden=true;if(mobile||padMode){player.l
   lockTimer=setTimeout(()=>{
     if(active&&!padMode&&!document.pointerLockElement) setDragLook(true);
   },700)}}
+// The same sheet is reused for pause. Keep the controls and retire the opening line.
+if (!$('preview-end')) $('enter').addEventListener('click', () => {
+  if ($('enter').textContent !== 'Enter After Closing') return;
+  $('enter').textContent = 'Resume';
+  $('intro').querySelector('h1 + p').textContent = 'Paused';
+}, {once:true});
 $('enter').onclick=enter;$('pause').onclick=pause;document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){clearTimeout(lockTimer);setDragLook(false);if(!active)document.exitPointerLock();return;}if(!mobile&&active){if(padMode)player.locked=true;else pause();}});
 
 const positions={atrium:[0,16],studio:[-2.25,17],toilets:[18,0],premium:PREMIUM_ENTRY,hotel:[-20,0],tokyo:[0,-30]};
@@ -90,6 +104,12 @@ for(const [key,[label,x,z]] of Object.entries(destinations)){
 }
 // Real places: the Receiving Level and the OpenStreetMap districts are their own pages; picking one goes there.
 for(const [region,ids] of Object.entries(REAL_REGIONS))for(const id of ids)$('destination').add(new Option(region==='Elsewhere'?`Elsewhere · ${REAL_NAMES[id]}`:`Real · ${region} · ${REAL_NAMES[id]}`,'page:'+realUrl(id)));
+// Kingyo Hall (22 Dec), appended last so every place before it keeps its pitch on the map. Not in the teaser.
+if(!$('preview-end')){$('destination').add(new Option(KINGYO_LABEL,'goldfish'));positions.goldfish=KINGYO_ENTRY;}
+// Sky Node · 45F (22 Dec), appended after it for the same reason. Not in the teaser.
+if(!$('preview-end')){$('destination').add(new Option(SKY_LABEL,'skynode'));positions.skynode=SKY_ENTRY;}
+// The Pink Shrine (22 Dec, KT): its own place now, a pink tahoto in cherry blossom. The teaser keeps the old one.
+if(!$('preview-end')&&!window.MallWorldPreview)positions.shrine=SHRINE_ENTRY;
 const dreamMap=buildDreamMap(scene,world);
 const coast=mountCoast({scene,world,player,camera,mobile,renderer});
 const catalina=mountCatalina({scene,world,player,mobile});
@@ -108,15 +128,18 @@ function frameCharacters(){
   player.vel.set(0,0,0);player.bobOffset=0;player.keys.clear();player.touchInput=null;
   player.fov=70;camera.fov=70;camera.updateProjectionMatrix();camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0);
 }
-function travel(destination){if(String(destination).startsWith('page:')){location.href=String(destination).slice(5);return;}if(catalina.aboard)catalina.stepOff();if(aquarium?.inside){$('destination').value=aquarium.returnDestination??'tokyo';return;}if(refuge?.inside){$('destination').value=refuge.returnDestination??'condo';return;}$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;}
+function travel(destination){if(String(destination).startsWith('page:')){location.href=String(destination).slice(5);return;}if(catalina.aboard)catalina.stepOff();if(aquarium?.inside){$('destination').value=aquarium.returnDestination??'tokyo';return;}if(refuge?.inside){$('destination').value=refuge.returnDestination??'condo';return;}$('destination').value=destination;studioFramed=destination==='studio';if(studioFramed){frameCharacters();return;}const p=positions[destination];if(!p)return;player.pos.set(p[0],EYE,p[1]);player.vel.set(0,0,0);player.keys.clear();player.touchInput=null;player.pitch=0;player.yaw=0;dispatchEvent(new CustomEvent('mallworld:arrive',{detail:{destination}}));}
 $('destination').onchange=()=>travel($('destination').value);
 if($('characters'))$('characters').onclick=()=>travel('studio');
 document.addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&!document.querySelector('dialog[open]')&&!e.target.matches?.('input,textarea,select'))travel('studio');if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))studioFramed=false;});
 if(new URLSearchParams(location.search).get('view')==='characters')travel('studio');
 const premium=mountPremium({world,player,travel});
-let concourse=null;
+let concourse=null,kingyo=null,skynode=null,shrine=null;
 const room=()=>{
-  if(concourse?.inside)return 'concourse';
+  if(concourse?.inside)return concourse.inPools?'pools':'concourse';
+  if(kingyo?.contains(player.pos))return 'goldfish';
+  if(skynode?.contains(player.pos))return 'skynode';
+  if(shrine?.contains(player.pos))return 'shrine';
   if(refuge?.inside)return 'zeptoverse';
   if(aquarium?.inside)return 'aquarium';
   if(premium.contains(player.pos))return 'premium';
@@ -136,14 +159,27 @@ const forceDusk=new URLSearchParams(location.search).has('dusk');   // dusk: the
 const street=mountStreet({scene,world,player,mobile,renderer,carModel:coast.carModel,carPaint:coast.carPaint,getPhase:()=>morning.phase,getLanternRestored:()=>experience.laneRestored,getViewPosition:()=>wilshire?.active?wilshire.lightPosition:player.pos,getBlackout:()=>!!wilshire?.blackout,getDusk:()=>{if((isTeaser&&wilshire?.active)||forceDusk)return true;try{return morning.phase==='limbo'&&bloom.healed>=1}catch{return false}}});
 const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const balcony=isTeaser?null:mountCondoEco({world,scene,morning,storage:globalThis.localStorage,pause,enter});
-const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
+const hiding=()=>!!pursuitRef?.hidden;let pursuitRef=null;
+const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed||hiding(),onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
 const living=mountLiving({scene,player,morning,mobile});
+const dashFx=mountDash({player,sound:morning.sound,mobile,isQuiet:()=>!!$('dream-quiet')?.checked,isDriving:()=>coast.driving});
+const director=mountDirector({camera,player,avatar,mobile,isQuiet:()=>!!$('dream-quiet')?.checked});
+let cutPhase=morning.phase,skyReplies=0;
+const NO_ARRIVAL=new Set(['studio','goldfish','skynode','shrine']);   // these have their own way in (the escalator, the lift, the shrine's own opening)
+addEventListener('mallworld:shrine-first',()=>director.play('shrine-first',shrineScene({player,at:SHRINE_AT})));
+addEventListener('mallworld:arrive',e=>{const d=e.detail?.destination;if(!d||NO_ARRIVAL.has(d)||director.active)return;const o=[...$('destination').options].find(x=>x.value===d);if(!o)return;
+  requestAnimationFrame(()=>director.play('arrive:'+d,arrivalScene({player,avatar,title:o.textContent.trim(),sub:'first time here · '+($('zone')?.textContent||'').trim()})));});
 const driverDoor=mountDriverDoor({car:street.playerCar,player,morning,avatar});
+const wake=mountWake({scene,player,morning,pause,enter,getActive:()=>active});
 const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive:()=>active});
 // Once the scout is built it follows KT along Wilshire, and she can send it up from wherever she is standing.
 const scoutFollow=isTeaser?null:mountScoutFollow({scene,camera,player,morning,wilshire,ready:()=>experience.droneBuilt});
-const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>depths.storySpot()});
+const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>depths.storySpot()||!!skynode?.riding||!!shrine?.inside});
 concourse=mountConcourse({scene,world,player,morning,camera});   // the night plaza and the level under it (Dec 2026)
+const rupture=mountEvent({scene,camera,morning,player,avatar,renderer,mobile,isQuiet:()=>!!$('dream-quiet')?.checked||matchMedia('(prefers-reduced-motion: reduce)').matches});
+let depthsRef=null;const chapterOver=()=>!!depthsRef?.ended;
+const pursuit=isTeaser?null:mountPursuit({scene,world,player,camera,avatar,morning,where:()=>concourse.inside?'concourse':chapterOver()&&['atrium','hotel','toilets','tokyo'].includes(room())&&!depthsRef.where()&&!depthsRef.riding&&!depthsRef.falling&&!studioFramed?'wings':null,enabled:()=>$('guards')?.checked!==false});   // guards and a W4TCHER: you're being followed (KT, 23 Dec)
+pursuitRef=pursuit;try{const g=$('guards');if(g){g.checked=localStorage.getItem('mw-guards')!=='off';g.addEventListener('change',()=>localStorage.setItem('mw-guards',g.checked?'on':'off'));}}catch{}
 const poolflowers=mountPoolFlowers({scene,camera,player,morning});
 if (new URLSearchParams(location.search).get('playtest') === 'driver-door') {
   player.pos.set(STREET.carSpot[0] + .5, EYE, STREET.carSpot[1] + 3.3);
@@ -161,11 +197,14 @@ const bloom=mountBloom({scene,player,morning,keys,positions,field,mobile});
 const hail=mountHail({scene,player,morning,bloom,mobile});
 const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,field,pause,enter});
 const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
-const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});
+const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});depthsRef=depths;
 const fountain=mountFountain({scene,world});const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests});
 let dronesAt=-1e9,dronesNow=null;const drones=()=>{const t=performance.now();if(t-dronesAt>500){dronesAt=t;dronesNow=readDrones();}return dronesNow;};   // the objective reads it every frame
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player,drones});
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
+kingyo=mountKingyo({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile,lanternTide:()=>aquarium});
+skynode=mountSkyNode({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile});
+shrine=mountPinkShrine({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,getActive:()=>active,mobile});
 aquarium=mountAquarium({scene,world,player,morning,pause,enter,getActive:()=>active,blocked:()=>refuge.inside||coast.driving||!!depths.where()||depths.riding||depths.falling,onArrival:()=>{studioFramed=false;}});
 const chip=mountChip({morning,modes,player});
 music=musicDirector({playlist:morning.setPlaylistActive,chip:chip.setMusicActive,radio:dream.setMusicActive,depth:depths.setMusicActive,sanctuary:refuge.setMusicActive});
@@ -179,7 +218,7 @@ const sequences=mountSequences({port,modes,morning,dentition,player,mobile});
 const book=mountBook({morning,mobile,read:()=>({phase:morning.phase,step:morning.step,slipping:field.slipping,lucid:field.lucid,sight:field.state.sight,bpm:field.state.bpm,res:field.state.resonance,workshopDoor:workshop.door,built:workshop.built,hail:hail.cut,healed:bloom.healed,crystals:crystals.items.length,key:dentition.key,door019:dentition.door,heard:dentition.heard,lower:depths.arrived,exits:depths.exits,ended:depths.ended,place:$('zone')?.textContent||''})});
 const polish=mountPolish({renderer,scene,player,morning,workshop,bloom,dentition,mobile});
 // Reload puts KT back where she was standing (Chapter I release gate, item 1).
-const resume=mountResume({player,morning,travel,eye:EYE,teaser:isTeaser,busy:()=>coast.driving||!!wilshire?.active||refuge.inside||aquarium.inside||premium.contains(player.pos)||studioFramed||!!depths.falling||!!depths.riding});
+const resume=mountResume({player,morning,travel,eye:EYE,teaser:isTeaser,busy:()=>coast.driving||!!wilshire?.active||refuge.inside||aquarium.inside||premium.contains(player.pos)||studioFramed||!!depths.falling||!!depths.riding||!!skynode?.riding});
 if(resume.restored==='saved'){const r=room();if([...$('destination').options].some(o=>o.value===r))$('destination').value=r;}   // the place picker agrees with where she came back
 if(roof&&new URLSearchParams(location.search).has('roof'))roof.up();   // ?roof opens on the roof
 // The mushroom network: built only once the Mushroom Trail has woken it. Mounted after resume, so a port in from another scene wins.
@@ -192,7 +231,7 @@ const foundTeeth=mountFoundTeeth({scene,world,player,morning,pause,enter,heal:()
 if(!isTeaser)morning.purse=foundTeeth;
 mountChapterWorld({ morning, street: STREET, teaser: isTeaser, healed: () => bloom.healed > 0, resume, travel, blocked: () => coast.driving || !!wilshire?.active || !!depths.where() });
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={camera,balcony,roof,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
+if(new URLSearchParams(location.search).has('debug'))window.__t={rupture,pursuit,director,kingyo,skynode,shrine,renderer,wake,camera,balcony,roof,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -206,7 +245,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 document.addEventListener('mousemove',e=>{if(player.locked&&(e.movementX||e.movementY))studioFramed=false});
 const pollPad=createPadReader();
 const visibleButton=id=>{const b=$(id);return b?.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[hidden],[inert]')?b:null;};
-const padHelp='Controller: left stick move, right stick look, A/✕ use, B/○ back, X/□ jump, Y/△ quest log, LB/L1 instrument, Menu pause. D-pad navigates menus.';
+const padHelp='Controller: left stick move, right stick look, A/✕ use, B/○ dash (hold to sprint; back in menus), X/□ jump, Y/△ quest log, LB/L1 instrument, Menu pause. D-pad navigates menus.';
 let padHelpShown=false;
 function updatePad(dt){
   if($('preview-end')||document.hidden)return;
@@ -236,10 +275,12 @@ function updatePad(dt){
     if(edge[9]||edge[0]&&!$('intro').contains(document.activeElement)){visibleButton('enter')?.click();return;}
     navigatePadMenu($('intro'),edge);return;
   }
+  if(director.active&&(edge[0]||edge[1])){director.skip();return;}
   if(edge[9]){pause();return;}
   if(coast.driving)return; // driving already samples the pad: triggers, steer, A brake, Y exit
   if(!player.frozen){
-    if(forward||side)player.padInput={forward,side,run:!!pressed[10]};
+    if(forward||side)player.padInput={forward,side,run:!!(pressed[10]||pressed[1])};
+    if(edge[1])player.dash();   // B/○: dash, hold to sprint
     if(lookX||lookY){
       studioFramed=false;
       player.yaw-=lookX*2.2*dt;
@@ -266,10 +307,10 @@ if(active&&premium.atEntrance(player.pos)){
 }
 const reduced=$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
-light.position.copy(camera.position);const here=room();const zone=here==='concourse'?concourse.label:here==='aquarium'?'GINZA / LANTERN TIDE':here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
+light.position.copy(camera.position);light.intensity=morning.phase==='event'&&morning.eventT>6.4&&director.active?3.5:12;skynode.update(dt,clock.elapsedTime,active);shrine.update(dt,clock.elapsedTime,active);const here=room();const zone=here==='concourse'||here==='pools'&&concourse.inside?concourse.label:here==='aquarium'?'GINZA / LANTERN TIDE':here==='goldfish'?kingyo.label:here==='skynode'?skynode.label:here==='shrine'&&shrine.inside?shrine.label:here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=!refuge.inside&&!aquarium.inside&&$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);roof?.update(dt,clock.elapsedTime,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);reaperAlly.update(dt,clock.elapsedTime);foundTeeth.update(dt,clock.elapsedTime,quiet);morning.deckLife=foundTeeth.has('cell')?3:1;hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);rupture.update(dt,active);wake.update(dt,active,quiet);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);lobby.update(dt);roof?.update(dt,clock.elapsedTime,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);reaperAlly.update(dt,clock.elapsedTime);foundTeeth.update(dt,clock.elapsedTime,quiet);morning.deckLife=foundTeeth.has('cell')?3:1;hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);if(avatar.third&&avatar.body.visible)light.position.set(player.pos.x+(camera.position.x-player.pos.x)*.95,Math.max(1.9,camera.position.y+.35),player.pos.z+(camera.position.z-player.pos.z)*.95);dashFx.update(dt,active);if(morning.phase!==cutPhase){if(morning.phase==='event')director.play('limbo',limboScene({player}));cutPhase=morning.phase;}const sr=skynode.hall?.control?.st?.replies||0;if(sr>skyReplies){if(!skyReplies)director.play('sky-answer',skyAnswerScene({player}));skyReplies=sr;}if(active)director.update(dt);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);kingyo.update(dt,clock.elapsedTime,active);skynode.look();shrine.look();scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();port.render()}animate();
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
-$('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk. Drag the right side to look.':'WASD to walk. Mouse to look. Escape to pause.';
+$('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk. Drag the right side to look. Tap DASH, or hold it to run.':'WASD to walk. Mouse to look. Shift to dash, hold to run. Escape to pause.';
 
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);pause();$('introText').textContent='3D graphics paused. Tap Reload to reconnect.';$('enter').disabled=false;$('enter').textContent='Reload';$('enter').onclick=()=>location.reload()});

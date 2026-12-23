@@ -5,6 +5,7 @@
 //   voice.level()  -> 0..1, call once per frame
 export function createVoiceDrive() {
   let ctx = null, analyser = null, buf = null, source = null, env = 0, floor = .004, playHead = 0, loudUntil = 0;
+  const queued = new Set();
   function ensure() {
     if (ctx) return ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -27,14 +28,14 @@ export function createVoiceDrive() {
       const loud = Math.sqrt(e / samples.length) > .01;
       if (!loud && playHead - ctx.currentTime > .3) return;   // a slow phone fell behind: skip quiet to catch up
       const b = ctx.createBuffer(1, samples.length, sampleRate); b.copyToChannel(samples, 0);
-      const s = ctx.createBufferSource(); s.buffer = b; s.connect(analyser);
+      const s = ctx.createBufferSource(); s.buffer = b; s.connect(analyser);queued.add(s);s.onended=()=>queued.delete(s);
       playHead = Math.max(playHead, ctx.currentTime + .03); s.start(playHead); playHead += b.duration;
       if (loud) loudUntil = playHead;
       ctx.resume();
     },
     // Haru streams sound the whole time, quiet included, so only chunks you can hear count. The .4 s bridges gaps between words.
     speaking() { return !!ctx && loudUntil + .4 > ctx.currentTime && loudUntil > 0; },
-    stop() { detach(); playHead = 0; loudUntil = 0; env = 0; },
+    stop() { for(const s of queued){try{s.stop();s.disconnect()}catch{}} queued.clear();detach(); playHead = 0; loudUntil = 0; env = 0; },
     level() {
       if (!analyser) return 0;
       analyser.getFloatTimeDomainData(buf);

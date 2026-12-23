@@ -61,7 +61,7 @@ test('physical refuge opens, stations respond, return preserves surface position
   .replace("from 'three'","from "+JSON.stringify(new URL('../squish/vendor/three.module.js',import.meta.url).href))
   .replace("import {EYE} from '@mall/world';","const EYE=1.6;")
   .replace("from '../../zeptoverse/sanctuary.js?v=room2'","from "+JSON.stringify(new URL('../zeptoverse/sanctuary.js',import.meta.url).href))
-  .replace("from '../../zeptoverse/room.js?v=z2472'","from "+JSON.stringify(room))
+  .replace("from '../../zeptoverse/room.js?v=z2473'","from "+JSON.stringify(room))
   .replace("from '@mall/dream-models'","from "+JSON.stringify(models))
   .replace("import {mountSanctuaryPanel} from '../../zeptoverse/sanctuary-ui.js?v=z2472';","const mountSanctuaryPanel=(root,opts)=>({show(id){root.station=id;root.opts=opts;}});");
  const {mountZeptoverse}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));

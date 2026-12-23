@@ -35,7 +35,7 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-50%);font-size:34px;animation:up 1.6s ease-out forwards;white-space:nowrap}
 @keyframes up{0%{opacity:0;margin-top:0}12%{opacity:1}100%{opacity:0;margin-top:-120px}}
-.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--ink);font-weight:700;font-size:19px;padding:7px 14px;border-radius:18px;box-shadow:0 4px 10px #0003;white-space:nowrap;transition:opacity .2s}
+.bub{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:#fff;color:var(--ink);font-weight:700;font-size:19px;padding:7px 14px;border-radius:18px;box-shadow:0 4px 10px #0003;white-space:nowrap;transition:opacity .2s}
 .bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub.mad{background:#ff4d6d;color:#fff;font-size:22px}.bub.mad::after{border-top-color:#ff4d6d}
 .anger{position:absolute;transform:translate(-50%,-50%);font-size:40px;animation:shake .25s infinite}
@@ -46,9 +46,14 @@ a.back{position:fixed;top:14px;left:14px;z-index:30;background:#fff;color:var(--
 #hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 70px 0;pointer-events:none}
 #hint{background:#ffffffe6;padding:10px 18px;border-radius:99px;font-weight:600;font-size:18px;box-shadow:0 4px 12px #0002;text-align:center}
 .seg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.seg button{min-height:48px;padding:0 16px;border-radius:99px;background:#fff;font-weight:600;font-size:16px;color:var(--ink);box-shadow:0 4px 12px #0001}.seg button[aria-pressed=true]{background:var(--pink);color:#fff}
+.robo-pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
 #btns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
 #btns button{min-height:58px;min-width:58px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 12px #0003;color:var(--ink)}
+@media (max-width:600px){#motion{top:calc(env(safe-area-inset-top) + 112px)}#btns{flex-direction:column;align-items:flex-end;gap:7px}#btns button{min-height:48px;min-width:48px;padding:0 14px;font-size:17px}#stage.walking #btns{opacity:.72}}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+#motion{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);min-height:48px;padding:0 18px;border-radius:99px;background:#fff;font-weight:700;font-size:17px;color:var(--ink);box-shadow:0 4px 12px #0003;z-index:5}
+#dbg{position:absolute;left:8px;top:60px;background:#000b;color:#fff;font:12px/1.4 ui-monospace,monospace;padding:6px 8px;border-radius:8px;white-space:pre;pointer-events:none;z-index:6}
+#wake{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5}
 #err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:18px 22px;border-radius:22px;max-width:86%;text-align:center;font-size:18px;box-shadow:0 8px 24px #0003;display:none}
 dialog{border:0;border-radius:24px;padding:22px;font-family:inherit;color:var(--ink);text-align:center}
 dialog::backdrop{background:#3a1f4d88}
@@ -66,10 +71,14 @@ dialog::backdrop{background:#3a1f4d88}
  <p>The cats come out in your camera and play with your real Beanie Bellies. Point the iPad at your Beanies on the floor. Tap a Beanie to show the cats where it is.</p>
  <div class="pick" id="pick" aria-label="Which cats come to the playdate"></div>
  <label class="toggle"><input type="checkbox" id="babies" checked> 🍼 Bring their babies</label>
+ <div class="robo-pick"><label class="toggle"><input type="checkbox" id="robo" checked> 🤖 Bring my robot kitty</label>
+  <label class="toggle">Name <input id="roboName" maxlength="16" value="Robo Kitty" style="font:inherit;width:9em;padding:6px 10px;border-radius:12px;border:2px solid #f1d7e6"></label>
+  <div class="seg" id="roboCol" role="group" aria-label="Robot kitty colour"><button data-c="lavender" aria-pressed="true">💜</button><button data-c="mint" aria-pressed="false">💚</button><button data-c="pink" aria-pressed="false">🩷</button><button data-c="sky" aria-pressed="false">🩵</button></div></div>
  <div class="seg" id="musicPick" role="group" aria-label="Music"><button data-m="calm" aria-pressed="true">🎵 Calm · 432 Hz</button><button data-m="focus" aria-pressed="false">✨ Focus · 528 Hz</button><button data-m="off" aria-pressed="false">🔇 No music</button></div>
  <label class="toggle"><input type="checkbox" id="fxOn" checked> 🐾 Soft cat sounds</label>
  <p class="small">Babies follow their mom. Pick one up and mom gets MAD. She growls and follows you until you give it back (tap mom or the baby).</p>
  <button class="big" id="go">📷 Open camera</button>
+ <p class="small"><a href="../playmate/" style="color:var(--pink);font-weight:700">📺 Screen Playmate</a>: put your robot kitty on the screen so your real robot can see it and play.</p>
  <p class="small">The camera picture stays on this iPad. Nothing is uploaded.</p>
 </main>
 
@@ -77,9 +86,12 @@ dialog::backdrop{background:#3a1f4d88}
  <video id="src" playsinline muted autoplay></video>
  <div id="fx"></div>
  <div id="hud"><div id="hint">Point at your Beanies</div></div>
- <div id="btns"><button id="mus" aria-label="Change the music">🎵</button><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
+ <div id="btns"><button id="friend" aria-label="Show the robot kitty your robot">🤖</button><button id="leash" aria-label="Take a cat for a walk">🦮</button><button id="mus" aria-label="Change the music">🎵</button><button id="snap" aria-label="Take a photo">📸</button><button id="stop">✋ Done</button></div>
  <div id="flash"></div>
  <div id="err"></div>
+ <button id="wake" class="big" hidden>📷 Tap to wake the camera</button>
+ <button id="motion" hidden>🧭 Keep the cats on the floor</button>
+ <div id="dbg" hidden></div>
 </section>
 
 <dialog id="dlgGate"><h2 style="margin:0 0 6px">Grown-up check</h2><p id="gateQ" style="font-size:20px;margin:0"></p><div id="gateAns"></div><div class="keys" id="keys"></div>
@@ -88,6 +100,7 @@ dialog::backdrop{background:#3a1f4d88}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {roboKitty,ROBO_COLORS,kittyParts,animateKitty} from '../loona-kitty.mjs?v=1';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -176,8 +189,8 @@ function fitLens(){const cv=cover(),[sw,sh]=srcDims();focal=cv&&sw?(Math.max(sw,
 function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H);cam.aspect=W/H;fitLens()}
 addEventListener('resize',resize);resize();
 
-let ori=null;
-addEventListener('deviceorientation',e=>{if(e.beta==null)return;ori={a:e.alpha||0,b:e.beta,g:e.gamma||0}});
+let ori=null,motionPerm='not asked',alignYaw=false,yawFix=0;
+addEventListener('deviceorientation',e=>{if(e.beta==null)return;if(!oriEvents++){const m=document.getElementById('motion');if(m)m.hidden=true}ori={a:e.alpha||0,b:e.beta,g:e.gamma||0}});
 const zee=new THREE.Vector3(0,0,1),eul=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),qT=new THREE.Quaternion();
 const FIXED=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.62,0,0,'YXZ'));
 // Which way the screen is turned. Some iPads don't report it to the page, so it is worked out
@@ -188,8 +201,45 @@ function screenTurn(){upDev.set(0,1,0).applyQuaternion(qDev.clone().invert());
  if(Math.hypot(upDev.x,upDev.z)>.1){const wide=W>H;
   turn=wide?(upDev.x>=0?Math.PI/2:-Math.PI/2):(-upDev.z>=0?0:Math.PI)}
  return turn}
-function aimCamera(){if(!ori){cam.quaternion.copy(FIXED);return}const d=Math.PI/180;
- eul.set(ori.b*d,ori.a*d,-ori.g*d,'YXZ');qDev.setFromEuler(eul);qT.copy(qDev).multiply(q1).multiply(q0.setFromAxisAngle(zee,-screenTurn()));cam.quaternion.slerp(qT,.6)}
+/* ---------- backup: follow the camera picture when the motion sensors are silent ----------
+   If the iPad sends no motion readings (permission missed or blocked), the page turns its 3D camera
+   by how the camera picture slides: small textured spots are matched against a held reference frame.
+   That keeps the cats on the floor when Coco turns or tilts the iPad. */
+const FW=160;let fc=null,fg=null,refG=null,appT={x:0,y:0},lastVT2=-1,fbYaw=0,fbPitch=-.62,oriEvents=0,trackMode='none';
+function grabGray(){const sw=src.videoWidth,sh=src.videoHeight;if(!sw)return null;const fh=Math.round(FW*sh/sw);
+ if(!fc){fc=document.createElement('canvas');fg=fc.getContext('2d',{willReadFrequently:true})}
+ if(fc.width!==FW||fc.height!==fh){fc.width=FW;fc.height=fh;refG=null}
+ fg.drawImage(src,0,0,FW,fh);const d=fg.getImageData(0,0,FW,fh).data,g=new Float32Array(FW*fh);
+ for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;return{g,w:FW,h:fh}}
+function half(f){const w=f.w>>1,h=f.h>>1,o=new Float32Array(w*h),g=f.g,W0=f.w;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=2*y*W0+2*x;o[y*w+x]=(g[i]+g[i+1]+g[i+W0]+g[i+W0+1])*.25}return{g:o,w,h}}
+function sad(a,b,w,x0,y0,x1,y1,r,cap){let s=0;for(let dy=-r;dy<=r;dy++){const ra=(y0+dy)*w+x0,rb=(y1+dy)*w+x1;for(let dx=-r;dx<=r;dx++)s+=Math.abs(a[ra+dx]-b[rb+dx]);if(s>cap)return s}return s}
+function find(A,B,x,y,px,py,R,r){let best=1e12,bx=px,by=py,second=1e12;
+ for(let oy=-R;oy<=R;oy++)for(let ox=-R;ox<=R;ox++){const X=px+ox,Y=py+oy;if(X<r||Y<r||X>=A.w-r||Y>=A.h-r)continue;
+  const v=sad(A.g,B.g,A.w,x,y,X,Y,r,best*1.5);if(v<best){second=best;best=v;bx=X;by=Y}else if(v<second)second=v}return[bx,by,best,second]}
+function slide(A,B){const p1=half(A),c1=half(B),pts=[],r=3,m=10;
+ for(let y=m;y<A.h-m;y+=8)for(let x=m;x<A.w-m;x+=8){let e=0;const g=A.g,w=A.w;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=(y+dy)*w+x+dx;e+=Math.abs(g[i+1]-g[i-1])+Math.abs(g[i+w]-g[i-w])}pts.push([x,y,e])}
+ pts.sort((a,b)=>b[2]-a[2]);const use=pts.filter(p=>p[2]>250).slice(0,90);if(use.length<12)return null;const D=[];
+ for(const[x,y]of use){const hx=x>>1,hy=y>>1;if(hx<r+1||hy<r+1||hx>=p1.w-r-1||hy>=p1.h-r-1)continue;
+  const[cx,cy]=find(p1,c1,hx,hy,hx,hy,9,2);const[fx,fy,best,second]=find(A,B,x,y,cx*2,cy*2,2,r);
+  if(best>(2*r+1)**2*14||second<best*1.08)continue;D.push([fx-x,fy-y])}
+ if(D.length<10)return null;const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+ const tx=med(D.map(d=>d[0])),ty=med(D.map(d=>d[1])),n=D.filter(d=>Math.hypot(d[0]-tx,d[1]-ty)<3).length;
+ return n>=8&&n>=D.length*.4?{x:tx,y:ty}:null}
+function followPicture(){if(src.tagName!=='VIDEO'||src.readyState<2||src.currentTime===lastVT2)return;lastVT2=src.currentTime;
+ const cur=grabGray();if(!cur)return;if(!refG||refG.h!==cur.h){refG=cur;appT={x:0,y:0};return}
+ const M=slide(refG,cur);
+ if(M){const dx=M.x-appT.x,dy=M.y-appT.y;appT={x:M.x,y:M.y};const px=src.videoWidth/FW*(cover()?.k||1);
+  fbYaw+=dx*px/focal;fbPitch=Math.max(-1.45,Math.min(.2,fbPitch+dy*px/focal))}
+ if(!M||Math.hypot(M.x,M.y)>7){refG=cur;appT={x:0,y:0}}}
+
+function aimCamera(){if(!ori){trackMode=src.tagName==='VIDEO'&&running?'picture':'none';if(trackMode==='picture')try{followPicture()}catch(e){}
+ cam.quaternion.setFromEuler(new THREE.Euler(fbPitch,fbYaw,0,'YXZ'));return}if(trackMode==='picture'){alignYaw=true}trackMode='sensors';const d=Math.PI/180;
+ eul.set(ori.b*d,ori.a*d,-ori.g*d,'YXZ');qDev.setFromEuler(eul);qT.copy(qDev).multiply(q1).multiply(q0.setFromAxisAngle(zee,-screenTurn()));
+ // sensors switched on mid-play: keep facing the same way so the cats don't jump
+ if(alignYaw){alignYaw=false;const fNew=new THREE.Vector3(0,0,-1).applyQuaternion(qT),fCur=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);yawFix=Math.atan2(-fCur.x,-fCur.z)-Math.atan2(-fNew.x,-fNew.z)}
+ if(yawFix)qT.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yawFix));cam.quaternion.slerp(qT,.6)}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),FLOOR=new THREE.Plane(new THREE.Vector3(0,1,0),0),tmp=new THREE.Vector3();
 function toFloor(sx,sy){ndc.set(sx/W*2-1,1-sy/H*2);ray.setFromCamera(ndc,cam);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(FLOOR,p))return null;return p.distanceTo(cam.position)<7?p:null}
 function toScreen(v){tmp.copy(v).project(cam);return{x:(tmp.x+1)/2*W,y:(1-tmp.y)/2*H,ok:tmp.z>-1&&tmp.z<1}}
@@ -231,11 +281,11 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.l
 
 /* ---------- Beanies the cats can see (positions on the floor) ---------- */
 let found=[],manual=[];
-const targets=()=>[...found,...manual];
+const targets=()=>[...found,...manual,...friends];
 const markEls=new Map();
 function boxOf(t){const b=toScreen(t.p),top=toScreen(new THREE.Vector3(t.p.x,t.h,t.p.z));if(!b.ok)return null;const d=t.p.distanceTo(cam.position),w=t.w*focal/d;return{x:b.x,y:(b.y+top.y)/2,w,h:Math.max(20,b.y-top.y)}}
 function drawMarks(){const live=new Set();
- for(const t of targets()){const bx=boxOf(t);if(!bx)continue;live.add(t);let e=markEls.get(t);if(!e){e=document.createElement('div');e.className='mark'+(t.manual?' manual':'');e.innerHTML=`<span>${t.manual?'🧸 here!':'🧸 Beanie!'}</span>`;fx.prepend(e);markEls.set(t,e)}
+ for(const t of targets()){const bx=boxOf(t);if(!bx)continue;live.add(t);let e=markEls.get(t);if(!e){e=document.createElement('div');e.className='mark'+(t.manual?' manual':'');e.innerHTML=`<span>${t.robot?'🤖 robot friend':t.manual?'🧸 here!':'🧸 Beanie!'}</span>`;fx.prepend(e);markEls.set(t,e)}
   Object.assign(e.style,{left:bx.x+'px',top:bx.y+'px',width:bx.w+'px',height:bx.h+'px'})}
  for(const[t,e]of markEls)if(!live.has(t)){e.remove();markEls.delete(t)}}
 let detector=null,detecting=false,lastDet=0,everFound=false;
@@ -257,15 +307,39 @@ function onScreen(v){const s=toScreen(v);return s.ok&&s.x>0&&s.x<W&&s.y>0&&s.y<H
 let hintT=0;function hint(t,sec=5){$('#hint').textContent=t;hintT=sec}
 
 /* ---------- what cats do ---------- */
-const ACTS=['sniff','bonk','groom','pounce','snuggle','friend'],ACT_LEN={sniff:2.6,bonk:2.8,groom:3,pounce:3.6,snuggle:4.2,friend:2.4};
+const ACTS=['sniff','bonk','groom','pounce','snuggle','friend'],ROBO_ACTS=['scan','spin','dance','bonk','friend','zoom'],GAMES=['ball','tag','peekaboo','danceoff','follow','ball'],ACT_LEN={ball:5.6,tag:5,peekaboo:3.4,danceoff:5.2,follow:5.5,sniff:2.6,bonk:2.8,groom:3,pounce:3.6,snuggle:4.2,friend:2.4,scan:2.6,spin:2.2,dance:3.2,zoom:3.4};
 function beside(c,t){const v=t.p.clone().sub(cam.position);v.y=0;v.normalize();const right=new THREE.Vector3(-v.z,0,v.x);
  return t.p.clone().addScaledVector(right,c.side*(t.w/2+c.h*.45)).addScaledVector(v,-.02)}
-function startAct(c){c.act=pickOne(ACTS);c.actT=0;c._h=0;c._s=0;
+function startAct(c){const game=c.robo&&c.tgt&&c.tgt.robot;c.act=pickOne(game?GAMES:c.robo?ROBO_ACTS:ACTS);c.actT=0;c._h=0;c._s=0;c._fp=c.tgt&&c.tgt.p.clone();
+ if(game){say(c,{ball:'want to play ball? ⚽',tag:'let\'s play tag! 🏃',peekaboo:'let\'s play peekaboo! 🙈',danceoff:'DANCE-OFF! 💃 my turn!',follow:'follow the leader! you lead 🚂'}[c.act],2.2);beep(3);return}
+ if(c.robo){const fr=c.tgt&&c.tgt.robot;say(c,{scan:fr?'beep boop… scanning my friend 📡':'beep boop… scanning 📡',spin:'✨ spin! ✨',dance:fr?'dance party with my robot friend! 🎶':'dance party! 🎶',bonk:'*boop* 💕',friend:fr?'hi robot friend! 🤖💕':'hi Beanie! 🧸',zoom:fr?'tag! you\'re it! 💨':'zoom zoom! 💨'}[c.act],2);beep();return}
  if(c.act==='sniff')say(c,'sniff sniff…');if(c.act==='bonk')say(c,'*head bonk*');if(c.act==='groom')say(c,'lick lick 👅');
  if(c.act==='pounce')say(c,'POUNCE!');if(c.act==='snuggle'){say(c,'so soft… 💤',2.6);purr(2.4)}if(c.act==='friend'){say(c,pickOne(['this is my friend!','best friends!','you\'re so squishy!']));if(Math.random()<.4)meow()}}
 function doAct(c,dt){const t=c.tgt;c.actT+=dt;const k=c.actT,b=c.body;b.position.set(0,0,0);b.rotation.set(0,0,0);b.scale.set(1,1,1);c.lift=0;
- const spot=beside(c,t);c.p.copy(spot);faceTo(c,t.p);
+ const spot=beside(c,t);if(t.robot){walkTo(c,spot,dt,.7)}else c.p.copy(spot);faceTo(c,t.p);
  switch(c.act){
+  case'ball':{if(!c.ball){c.ball=new THREE.Mesh(new THREE.SphereGeometry(.028,20,14),new THREE.MeshStandardMaterial({color:0xffd36e,roughness:.5,emissive:0x5a3a00,emissiveIntensity:.15}));scene.add(c.ball)}
+   const from=c.p.clone(),to=t.p.clone(),moved=t.p.distanceTo(c._fp)>.06,B=c.ball;let u=0;
+   if(k<.6){u=0;b.scale.set(1.06,.9,1.06)}
+   else if(k<1.8){u=(k-.6)/1.2;if(!c._h){c._h=1;beep(1)}}
+   else if(k<4.2&&!moved){u=1;if(!c._s){c._s=1;say(c,'your turn, robot friend! ⚽',2)}}
+   else{if(c._s<2){c._s=2;c._k=k;say(c,moved?'nice kick!! 🎉':'I\'ll get it!',1.6);if(moved)popAt('🎉',new THREE.Vector3(t.p.x,t.h,t.p.z),2);beep(2)}u=Math.max(0,1-(k-c._k)/1.2)}
+   B.position.lerpVectors(from,to,u).setY(.028);B.rotation.x+=dt*(k>.6?9:0);break}
+  case'tag':{const away=c.p.clone().sub(t.p).setY(0).normalize();
+   if(k<1){c.p.lerp(t.p,.06);if(k>.8&&!c._h){c._h=1;say(c,'tag! you\'re it! 👉',1.6);beep(2);popAt('✨',new THREE.Vector3(t.p.x,t.h,t.p.z),2)}}
+   else{const goal=t.p.clone().addScaledVector(away,.55+Math.sin(k)*.1);walkTo(c,goal,dt,.9);b.position.y=Math.abs(Math.sin(k*14))*.08;
+    if(k>2.4&&!c._s){c._s=1;say(c,'can\'t catch me! 😜',1.6)}if(t.p.distanceTo(c.p)<.26&&c._s<2){c._s=2;say(c,'you got me! 😆',1.8);beep(4)}}break}
+  case'peekaboo':if(k<2.2){faceTo(c,c.p.clone().addScaledVector(c.p.clone().sub(t.p).setY(0).normalize(),1));b.scale.set(1,.92,1);if(!c._h){c._h=1;say(c,'1… 2… 3…',2)}}
+   else{b.position.y=Math.abs(Math.sin((k-2.2)*10))*.12;if(!c._s){c._s=1;say(c,'PEEKABOO! 👀',1.6);beep(3);popAt('💗',headOf(c),3)}}break;
+  case'danceoff':if(k<2){b.rotation.z=Math.sin(k*8)*.3;b.position.y=Math.abs(Math.sin(k*8))*.14;if(Math.random()<dt*2.5)popAt('🎵',headOf(c),1,26)}
+   else if(k<4){if(!c._h){c._h=1;say(c,'your turn, robot friend! 🎶',2)}if(Math.random()<dt*2.5)popAt(pickOne(['🎶','✨']),new THREE.Vector3(t.p.x,t.h,t.p.z),1,26)}
+   else{if(!c._s){c._s=1;say(c,'you win!! 🏆',1.6);beep(4);popAt('🏆',new THREE.Vector3(t.p.x,t.h,t.p.z),1,34)}b.rotation.y=(k-4)*7}break;
+  case'follow':{const goal=t.p.clone().addScaledVector(c.p.clone().sub(t.p).setY(0).normalize(),t.w/2+c.h*.7);walkTo(c,goal,dt,.8);faceTo(c,t.p);b.position.y=Math.abs(Math.sin(k*12))*.05;
+   if(t.p.distanceTo(c._fp)>.08&&!c._s){c._s=1;say(c,'wait for me! 🚂',1.6);beep(2)}break}
+  case'scan':b.rotation.x=.2;b.rotation.y=Math.sin(k*5)*.5;if(Math.random()<dt*1.5)popAt('📡',headOf(c),1,24);break;
+  case'spin':b.rotation.y=k*9;c.lift=Math.sin(Math.min(1,k/2.2)*Math.PI)*.06;if(k>2&&!c._s){c._s=1;popAt('✨',headOf(c),3)}break;
+  case'dance':b.rotation.z=Math.sin(k*8)*.25;b.position.y=Math.abs(Math.sin(k*8))*.12;if(Math.random()<dt*2)popAt(pickOne(['🎵','🎶','💗']),headOf(c),1,26);break;
+  case'zoom':{const a=k*2.4,r=t.w/2+c.h*.9;c.p.set(t.p.x+Math.cos(a)*r,0,t.p.z+Math.sin(a)*r);c.head=a+Math.PI;if(k>3.2&&!c._s){c._s=1;popAt('💨',headOf(c),2)}break}
   case'sniff':b.rotation.x=.25+Math.sin(k*14)*.05;break;
   case'bonk':{const p=Math.max(0,Math.sin(k*5));c.p.lerp(t.p,p*.18);b.rotation.x=p*.15;if(Math.sin(k*5)>.97&&!c._h){c._h=1;popAt('💗',new THREE.Vector3(t.p.x,t.h,t.p.z))}if(Math.sin(k*5)<.5)c._h=0;break}
   case'groom':b.position.y=Math.abs(Math.sin(k*9))*.03;b.rotation.x=.15;break;
@@ -300,27 +374,111 @@ function update(c,dt){
   case'mad':{c.lift=0;c.ang.hidden=false;const there=walkTo(c,madSpot(c),dt,.6);
    if(there){faceCam(c);b.rotation.set(0,0,Math.sin(c.t*30)*.03);b.scale.set(1+Math.sin(c.t*4)*.03,1-Math.sin(c.t*4)*.03,1)}
    if((c.growlT-=dt)<0){c.growlT=rnd(3.5,6);if(Math.random()<.7)growl();say(c,pickOne(['GRRRR!','Give my baby back!','HISSSS!','That\'s MY baby!','grrr… 😾']),1.5,true);if(Math.random()<.2)setTimeout(huff,600)}break}
+  case'leash':{walkLeash(c,dt);break}
   case'happy':{c.actT+=dt;c.ang.hidden=true;faceCam(c);b.position.y=Math.abs(Math.sin(c.actT*8))*.1;b.scale.set(1,1,1);b.rotation.set(0,0,0);
    if(Math.random()<dt*3)popAt('💗',headOf(c),1,30);if(c.actT>3){c.state='wander';c.dest=null}break}}
  if(!c.baby&&(c.state==='wander'||c.state==='toPlush')){b.rotation.set(0,0,c.walk?Math.sin(c.walk*14)*.07:0);b.position.y=c.walk?Math.abs(Math.sin(c.walk*14))*.06:0;b.scale.set(1,1,1)}
- c.root.position.set(c.p.x,c.lift,c.p.z);c.root.scale.setScalar(c.h);
+ c.root.position.set(c.p.x,c.lift+(c.robo&&c.state!=='carried'?.025+Math.sin(c.t*3)*.012:0),c.p.z);c.root.scale.setScalar(c.h);animRobo(c,dt);if(c.ball)c.ball.visible=c.state==='act'&&c.act==='ball';
  let dh=c.head-c.root.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.root.rotation.y+=dh*Math.min(1,dt*8);
  const carried=c.state==='carried';c.sh.visible=!carried;c.sh.position.set(c.p.x,.002+(c.lift>.02&&!carried?c.lift:0),c.p.z);c.sh.scale.setScalar(c.h*(c.lift>.02?.8:1.1));
  const hs=toScreen(headOf(c)),vis=hs.ok&&hs.x>-50&&hs.x<W+50&&hs.y>-50&&hs.y<H+50;c.bub.style.display=vis?'':'none';
  c.bub.style.left=hs.x+'px';c.bub.style.top=hs.y+'px';c.ang.style.display=vis&&!c.ang.hidden?'':'none';
  if(!c.ang.hidden){c.ang.style.left=(hs.x+30)+'px';c.ang.style.top=(hs.y+10)+'px'}}
 
+/* ---------- leash walks ----------
+   Tap 🦮, then a cat: she gets a pink collar and a leash to Coco's hand at the bottom of the screen.
+   She walks a little ahead of Coco wherever Coco turns. When the iPad feels Coco's steps she keeps
+   walking; when Coco stops she waits. Now and then she sniffs, flops over, pulls ahead or spots a butterfly. */
+let leashPick=false,leashed=null,stepping=0,accE=0;
+addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x==null)return;const m=a.x*a.x+a.y*a.y+a.z*a.z;accE+=(m-accE)*.08;stepping=Math.sqrt(accE)>.9?1.2:Math.max(0,stepping-.02)});
+const leashMat=new THREE.MeshStandardMaterial({color:0xf27bb3,roughness:.7,emissive:0x5a1030,emissiveIntensity:.06}),collarMat=new THREE.MeshStandardMaterial({color:0xff5fa8,roughness:.4,emissive:0x5a0f2e,emissiveIntensity:.25});
+let leashMesh=null;const lA=new THREE.Vector3(),lB=new THREE.Vector3(),lC=new THREE.Vector3();
+function clipOn(c){if(leashed)unclip(true);leashed=c;leashPick=false;c.state='leash';c.dest=null;c.lev=null;c.levT=rnd(3,6);
+ const g=new THREE.TorusGeometry(.15,.035,8,24);const col=new THREE.Mesh(g,collarMat);col.rotation.x=Math.PI/2;col.position.y=.56;c.body.add(col);c.collar=col;
+ say(c,pickOne(c.robo?['walk mode: ON 🤖','beep! let\'s go!']:['walkies!! 🐾','let\'s go!','adventure time!']),2);c.robo?beep(3):meow();popAt('💗',headOf(c),2);
+ $('#leash').textContent='🏠';$('#leash').setAttribute('aria-label','Take off the leash');hint(`Walk with ${c.name}! 🐾`,4);stage.classList.add('walking')}
+function unclip(quiet){const c=leashed;leashed=null;if(leashMesh){scene.remove(leashMesh);leashMesh.geometry.dispose();leashMesh=null}
+ $('#leash').textContent='🦮';$('#leash').setAttribute('aria-label','Take a cat for a walk');stage.classList.remove('walking');
+ if(!c)return;if(c.collar){c.body.remove(c.collar);c.collar.geometry.dispose();c.collar=null}
+ if(c.state==='leash'){c.state='wander';c.dest=null;c.lev=null;resetBody(c)}if(!quiet){say(c,'that was fun! 💗',2);purr();hint('Walk all done 💗',3)}}
+function resetBody(c){c.body.position.set(0,0,0);c.body.rotation.set(0,0,0);c.body.scale.set(1,1,1);c.lift=0}
+function drawLeash(){if(!leashed){return}const c=leashed;
+ lA.set(0,.58,-.12).applyMatrix4(c.body.matrixWorld);           // clipped on at the back of her collar
+ lB.copy(cam.position).add(new THREE.Vector3(.06,-.16,-.32).applyQuaternion(cam.quaternion)); // Coco's hand, bottom of the screen
+ const span=lA.distanceTo(lB),slack=Math.max(0,1.25-span);
+ lC.copy(lA).lerp(lB,.5);lC.y-=.05+slack*.5;
+ const curve=new THREE.QuadraticBezierCurve3(lA.clone(),lC.clone(),lB.clone()),geo=new THREE.TubeGeometry(curve,24,.0048,8,false);
+ if(!leashMesh){leashMesh=new THREE.Mesh(geo,leashMat);scene.add(leashMesh)}else{leashMesh.geometry.dispose();leashMesh.geometry=geo}}
+// what a cat on a leash does, each frame
+function walkLeash(c,dt){const b=c.body,cf=camFloor();c.lift=0;c.levT-=dt;
+ if(!c.lev&&c.levT<=0){c.levT=rnd(4,8);const ts=targets().filter(t=>onScreen(t.p));
+  c.lev=ts.length&&Math.random()<.5?{k:'beanie',t:ts[0],T:0}:{k:pickOne(['sniff','flop','pull','butterfly']),T:0};
+  if(c.lev.k==='sniff')say(c,pickOne(['sniff sniff… 🌼','what\'s this?','ooh, a smell']),2);
+  if(c.lev.k==='flop'){say(c,pickOne(['nope 😼','I\'m not walking','*flop*']),2.5);huff()}
+  if(c.lev.k==='pull')say(c,'this way! this way!',1.8);
+  if(c.lev.k==='butterfly'){say(c,'ooh! 🦋',1.8);popAt('🦋',new THREE.Vector3(c.p.x,c.h*1.8,c.p.z),1,34)}
+  if(c.lev.k==='beanie')say(c,'hi Beanie! 🧸',1.8)}
+ const ev=c.lev;let spot=cf.pos.clone().addScaledVector(cf.fwd,.85).addScaledVector(cf.right,Math.sin(c.t*.5)*(W<600?.07:.16));
+ resetBody(c);
+ if(ev){ev.T+=dt;
+  if(ev.k==='sniff'){b.rotation.x=.3+Math.sin(ev.T*14)*.05;if(ev.T>2.2)c.lev=null;spot=null}
+  else if(ev.k==='flop'){b.scale.set(1.15,.62,1.15);b.rotation.z=.5;spot=null;if(ev.T>4.5){c.lev=null;say(c,'ok fine 😽',1.5)}}
+  else if(ev.k==='pull'){spot.addScaledVector(cf.fwd,.35);if(ev.T>2.2)c.lev=null}
+  else if(ev.k==='butterfly'){b.rotation.x=-.35;b.position.y=Math.abs(Math.sin(ev.T*6))*.12;spot=null;if(ev.T>2)c.lev=null}
+  else if(ev.k==='beanie'){spot=beside(c,ev.t);if(ev.T>4||!targets().includes(ev.t))c.lev=null}}
+ if(spot){keepAway(spot);const there=walkTo(c,spot,dt,.5);
+  if(!there||stepping>0){c.walk+=there?dt:0;b.rotation.z=Math.sin(c.walk*14)*.07;b.position.y=Math.abs(Math.sin(c.walk*14))*.06}
+  if(there)faceTo(c,cf.pos.clone().addScaledVector(cf.fwd,3))}
+ else if(!ev||ev.k!=='beanie')faceCam(c)}
+
+/* ---------- Coco's robot kitty (an original design) ----------
+   A white wheeled robot with a digital kitty face and coloured ear accents. It beeps instead of meowing. */
+
+function beep(n){if(!fxOn)return;try{const a=ac();let t=a.currentTime;n=n||2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const o=a.createOscillator(),e=a.createGain(),f=rv(pickOne([880,990,1175,1320]),.03);
+ o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*rv(1.15,.1),t+.09);env(e,t,.01,rv(.05,.2),.13);o.connect(e).connect(fxBus);o.start(t);o.stop(t+.5);t+=rv(.13,.25)}}catch(x){}}
+function animRobo(c,dt){const u=c.robo;if(!u)return;
+ const travel=u.lastPos?c.p.distanceTo(u.lastPos)/Math.max(c.h,.01):0;
+ if(!u.lastPos)u.lastPos=c.p.clone();else u.lastPos.copy(c.p);
+ animateKitty(u,c.t,dt,travel)}
+// her real robot: tap it once and the kitty keeps an eye on it through the camera picture
+let friendPick=false,friends=[];const TW=160;let tc=null,tg=null,lastTT=-1;
+function trackGray(){const sw=src.videoWidth,sh=src.videoHeight;if(!sw)return null;const th=Math.round(TW*sh/sw);
+ if(!tc){tc=document.createElement('canvas');tg=tc.getContext('2d',{willReadFrequently:true})}if(tc.width!==TW||tc.height!==th){tc.width=TW;tc.height=th}
+ tg.drawImage(src,0,0,TW,th);const d=tg.getImageData(0,0,TW,th).data,g=new Float32Array(TW*th);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;return{g,w:TW,h:th}}
+function toSmall(x,y){const cv=cover();if(!cv)return null;const f=src.videoWidth/TW*cv.k;return{x:(x-cv.ox)/f,y:(y-cv.oy)/f,f,cv}}
+function fromSmall(x,y){const cv=cover(),f=src.videoWidth/TW*cv.k;return{x:x*f+cv.ox,y:y*f+cv.oy}}
+const PR=7;
+function grabPatch(F,x,y){const P=new Float32Array((2*PR+1)**2);let i=0;for(let dy=-PR;dy<=PR;dy++)for(let dx=-PR;dx<=PR;dx++)P[i++]=F.g[(y+dy)*F.w+x+dx];return P}
+function matchPatch(F,P,x0,y0,R){let best=1e12,bx=x0,by=y0;for(let oy=-R;oy<=R;oy++)for(let ox=-R;ox<=R;ox++){const X=x0+ox,Y=y0+oy;if(X<PR||Y<PR||X>=F.w-PR||Y>=F.h-PR)continue;
+  let s=0,i=0;for(let dy=-PR;dy<=PR&&s<best;dy++)for(let dx=-PR;dx<=PR;dx++)s+=Math.abs(F.g[(Y+dy)*F.w+X+dx]-P[i++]);if(s<best){best=s;bx=X;by=Y}}return{x:bx,y:by,s:best/((2*PR+1)**2)}}
+function addFriend(x,y){const s=src.tagName==='VIDEO'?toSmall(x,y):null,p=toFloor(x,Math.min(H-1,y+30));if(!p){pop('👇 tap your robot on the floor',x,y,20);return}
+ const F=s&&trackGray(),ok=F&&s.x>=PR&&s.y>=PR&&s.x<F.w-PR&&s.y<F.h-PR;
+ friends=[{p,w:.2,h:.2,robot:true,manual:true,at:performance.now(),trk:ok?{x:Math.round(s.x),y:Math.round(s.y),P:grabPatch(F,Math.round(s.x),Math.round(s.y)),lost:0}:null}];
+ const k=cats.find(c=>c.robo);if(k&&(k.state==='wander'||k.state==='toPlush'||k.state==='act')){k.tgt=friends[0];k.side=Math.random()<.5?-1:1;k.state='toPlush'}
+ for(const c of cats)if(!c.baby&&!c.robo&&c.state==='wander'&&Math.random()<.4){c.tgt=friends[0];c.side=Math.random()<.5?-1:1;c.state='toPlush'}
+ hint(`${roboName} sees your robot friend! 🤖💕`,4);beep(3)}
+function trackFriends(){if(src.tagName!=='VIDEO'||src.readyState<2||src.currentTime===lastTT)return;lastTT=src.currentTime;
+ const t=friends[0];if(!t||!t.trk)return;const F=trackGray();if(!F)return;const k=t.trk,m=matchPatch(F,k.P,k.x,k.y,k.lost>0?16:9);
+ if(m.s<26){k.x=m.x;k.y=m.y;k.lost=0;const N=grabPatch(F,m.x,m.y);for(let i=0;i<N.length;i++)k.P[i]=k.P[i]*.9+N[i]*.1;   // slowly re-learn its look as it turns
+  const s=fromSmall(m.x,m.y),p=toFloor(s.x,Math.min(H-1,s.y+30));if(p)t.p.lerp(p,.5)}
+ else k.lost++}
+
 /* ---------- taps ---------- */
 function rectOf(c){const f=toScreen(new THREE.Vector3(c.p.x,c.lift,c.p.z)),h=toScreen(headOf(c));if(!f.ok||!h.ok)return null;const ht=Math.max(68,f.y-h.y),w=Math.max(34,ht*.45);return{x:f.x,top:f.y-ht,bot:f.y+Math.max(20,ht*.1),w}}
 function hit(x,y){let best=null,bs=-1e9;for(const c of cats){const r=rectOf(c);if(!r)continue;if(x>r.x-r.w&&x<r.x+r.w&&y>r.top&&y<r.bot){
-  const back=c.baby?c.state==='carried':c.kid&&c.kid.state==='carried',sc=(back?2e5:c.baby?1e5:0)+r.bot;if(sc>bs){bs=sc;best=c}}}return best}
+  const back=c.baby?c.state==='carried':c.kid&&c.kid.state==='carried',sc=(back?2e5:c.state==='leash'?1.5e5:c.baby?1e5:0)+r.bot;if(sc>bs){bs=sc;best=c}}}return best}
 function giveBack(kid){const m=kid.mom;kid.state='follow';kid.p.copy(m.p).add(new THREE.Vector3(Math.sin(m.head+1.9),0,Math.cos(m.head+1.9)).multiplyScalar(m.h*.75));kid.lift=0;m.state='happy';m.actT=0;m.ang.hidden=true;
  say(m,pickOne(['my baby!! 💗','thank you!','*happy purr*']),2);hint(`${m.name} has her baby back 💗`,3);purr(2.2);popAt('💗',headOf(m),5)}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ac();const x=e.clientX,y=e.clientY,c=hit(x,y);
+ if(friendPick){friendPick=false;addFriend(x,y);return}
+ if(leashPick&&c&&!c.baby&&c.state!=='mad'){clipOn(c);return}
+ if(leashPick&&c&&c.baby&&c.state!=='carried'&&c.mom.state!=='mad'){clipOn(c.mom);return}
  if(c&&c.baby&&c.state==='carried'){giveBack(c);return}
- if(c&&c.baby){c.state='carried';c.nextSay=0;const m=c.mom;m.state='mad';m.growlT=.2;m.dest=null;m.ang.hidden=false;m.lift=0;m.body.position.set(0,0,0);m.body.rotation.set(0,0,0);m.body.scale.set(1,1,1);
+ if(c&&c.baby){if(c.mom===leashed)unclip(true);c.state='carried';c.nextSay=0;const m=c.mom;m.state='mad';m.growlT=.2;m.dest=null;m.ang.hidden=false;m.lift=0;m.body.position.set(0,0,0);m.body.rotation.set(0,0,0);m.body.scale.set(1,1,1);
   hint(`You took ${m.name}'s baby! She's coming for you… tap her to give it back`,6);return}
  if(c&&!c.baby&&c.kid&&c.kid.state==='carried'){giveBack(c.kid);return}
+ if(c&&c.state==='leash'&&c.lev&&c.lev.k==='flop'){c.lev=null;say(c,'ok ok, let\'s go! 😸',1.6);purr();return}
+ if(c&&c.robo){say(c,pickOne(['beep boop 💗','*happy whirr*','pets = 100% charged! 🔋']));beep();popAt('💗',headOf(c),3);if(c.state==='wander')faceCam(c);return}
  if(c&&!c.baby){say(c,pickOne(['purrrr 💗','mrrp!','more pets!']));purr();popAt('💗',headOf(c),3);if(c.state==='wander')faceCam(c);return}
  const p=toFloor(x,y);if(!p){pop('👇 tap the floor',x,y,22);return}
  const t={p,w:.17,h:.18,manual:true,at:performance.now()};manual.push(t);if(manual.length>3)manual.shift();
@@ -330,37 +488,82 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ac
 /* ---------- start / stop ---------- */
 let running=false,stream=null,last=0,lostT=0;
 function loop(now){if(!running)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
- aimCamera();cam.updateMatrixWorld();
+ aimCamera();cam.updateMatrixWorld();watchCamera();
  if(src.tagName==='VIDEO'&&src.readyState>=2||src.tagName==='IMG')detect(now);
  found=found.filter(o=>now-o.seen<1500||!onScreen(o.p)&&now-o.seen<60000);manual=manual.filter(m=>now-m.at<120000);
- for(const c of cats)update(c,dt);drawMarks();
+ try{trackFriends()}catch(e){}
+ for(const c of cats)update(c,dt);for(const c of cats)c.root.updateMatrixWorld();drawLeash();drawMarks();
  const seen=cats.some(c=>onScreen(new THREE.Vector3(c.p.x,c.lift+c.h*.5,c.p.z)));lostT=seen?0:lostT+dt;
  if(lostT>2.5&&hintT<=0)hint('Where did the cats go? Turn around and look 👀',3);
  if(hintT>0){hintT-=dt;if(hintT<=0)$('#hint').textContent=targets().length?'Tap a baby to pick it up… if you dare 😼':'Tap your Beanies so the cats can find them 🧸'}
  renderer.render(scene,cam);requestAnimationFrame(loop)}
 function fail(msg){const e=$('#err');e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',7000)}
+
+/* ---------- keeping the camera picture alive ----------
+   iPads sometimes give a black picture: from the Home Screen icon, after switching apps or a call,
+   or when sound starts. The page checks the picture keeps moving; if it stops, it tries again, pauses
+   the music, and then offers a big "wake the camera" button (a tap lets the iPad restart it). */
+let camStall=0,lastCT=-1,camTries=0,musicHeld=false;
+async function openCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;src.srcObject=null;
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+ src.muted=true;src.setAttribute('playsinline','');src.srcObject=stream;
+ const tr=stream.getVideoTracks()[0];if(tr){tr.onunmute=()=>src.play().catch(()=>{});tr.onended=()=>{camStall=9}}
+ await Promise.race([src.play().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);camStall=0;lastCT=-1;$('#wake').hidden=true;watchFrames();
+ src.addEventListener('loadedmetadata',resize,{once:true})}
+// counts real new pictures (a stalled camera can still look like it's playing) and spots an all-black picture
+let frames=0,seenFrames=-1,rvfc=false,darkT=0,lumaT=0;const lumaC=document.createElement('canvas');lumaC.width=lumaC.height=8;const lumaG=lumaC.getContext('2d',{willReadFrequently:true});
+function watchFrames(){if(rvfc||!('requestVideoFrameCallback' in HTMLVideoElement.prototype))return;rvfc=true;const tick=()=>{frames++;if(src.tagName==='VIDEO')src.requestVideoFrameCallback(tick)};src.requestVideoFrameCallback(tick)}
+function looksBlack(){try{lumaG.drawImage(src,0,0,8,8);const d=lumaG.getImageData(0,0,8,8).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];return t/(64*3)<4}catch(e){return false}}
+let lastWatch=0;
+function watchCamera(){const now=performance.now(),dt=lastWatch?Math.min(1,(now-lastWatch)/1000):0;lastWatch=now;if(src.tagName!=='VIDEO'||!stream||!$('#wake').hidden)return;
+ const tr=stream.getVideoTracks()[0],live=tr&&tr.readyState==='live'&&!tr.muted;
+ if((lumaT+=dt)>1){lumaT=0;darkT=src.readyState>=2&&looksBlack()?darkT+1:0}
+ const fresh=rvfc?frames!==seenFrames:src.currentTime!==lastCT;
+ if(live&&src.readyState>=2&&fresh&&darkT<3){seenFrames=frames;lastCT=src.currentTime;camStall=0;return}
+ seenFrames=frames;lastCT=src.currentTime;
+ camStall+=dt;
+ if(camStall>1.2&&camStall-dt<=1.2)src.play().catch(()=>{});
+ if(camStall>2.5&&!musicHeld&&drone){musicHeld=true;stopMusic();if(musicBus&&AC)musicBus.gain.setTargetAtTime(0,AC.currentTime,.2);hint('Music paused so the camera keeps working. Tap 🎵 to bring it back',6)}
+ if(camStall>3.5&&camTries<1){camTries++;camStall=1.3;openCamera().catch(()=>{})}
+ else if(camStall>5)$('#wake').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running&&src.tagName==='VIDEO'){camTries=0;camStall=0;
+ const tr=stream&&stream.getVideoTracks()[0];if(!tr||tr.readyState!=='live')openCamera().catch(()=>{$('#wake').hidden=false});else src.play().catch(()=>{})}});
 $('#go').onclick=async()=>{ac();
  const ask=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission?DeviceOrientationEvent.requestPermission().catch(()=>'denied'):null;
  $('#start').hidden=true;document.querySelector('a.back').hidden=true;stage.classList.add('on');resize();
  const img=Q.get('img');
  if(img){const i=new Image();i.crossOrigin='anonymous';i.id='src';i.src=img;await i.decode().catch(()=>{});src.replaceWith(i);src=i}
- else{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});src.srcObject=stream;await src.play().catch(()=>{})}
+ else{try{camTries=0;musicHeld=false;await openCamera()}
   catch(e){fail('The camera didn\'t open. A grown-up can allow the camera for this site in Settings. You can still play: tap the floor to make a pretend Beanie.')}}
- if(ask&&await ask!=='granted')hint('Tip: allow "motion" so the cats stay on the floor when you move the iPad',6);else hint('Point at your Beanies on the floor 🧸',4);
- resize();if(src.tagName==='VIDEO')src.addEventListener('loadedmetadata',resize,{once:true});
+ motionPerm=ask?await ask:'not needed';hint('Point at your Beanies on the floor 🧸',4);setTimeout(()=>{if(running&&!oriEvents&&window.DeviceOrientationEvent)$('#motion').hidden=false},1800);
+ resize();
  await new Promise(r=>setTimeout(r,ori?150:400));for(let i=0;i<10;i++)aimCamera();cam.updateMatrixWorld();
  home=toFloor(W/2,H*.5)||camFloor().pos.addScaledVector(camFloor().fwd,1.2);
  const tpls={};await Promise.all([...chosen].map(async id=>tpls[id]=await template(id).catch(()=>null)));
+ if($('#robo').checked){roboName=($('#roboName').value.trim()||'Robo Kitty').slice(0,16);try{localStorage.setItem('cb-robo',JSON.stringify({name:roboName,col:roboCol}))}catch(e){}
+  const def={id:'robo',name:roboName,robot:true,hi:['beep boop!','*whirr*','zoom zoom!','I love you! 💗']},k=makeCat(def,roboKitty(ROBO_COLORS[roboCol]),false);k.h=.17;const m=k.body.children[0];k.robo=kittyParts(m)}
+
  for(const def of CATS){if(!chosen.has(def.id)||!tpls[def.id])continue;const m=makeCat(def,tpls[def.id],false);if($('#babies').checked)makeCat(def,tpls[def.id],true,m)}
- running=true;last=0;requestAnimationFrame(loop);startDetector();startMusic()};
-function stop(){running=false;stopMusic();stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
+ running=true;last=0;requestAnimationFrame(loop);startDetector();
+ const t0=performance.now();while(src.tagName==='VIDEO'&&stream&&!(src.readyState>=2&&src.currentTime>0)&&performance.now()-t0<4000)await new Promise(r=>setTimeout(r,150));
+ if(running&&!musicHeld)startMusic()};
+function stop(){running=false;friends=[];friendPick=false;unclip(true);leashPick=false;stopMusic();$('#wake').hidden=true;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;for(const c of cats){if(c.ball)scene.remove(c.ball);scene.remove(c.root);scene.remove(c.sh);c.bub.remove();c.ang.remove()}cats.length=0;found=[];manual=[];drawMarks();
  stage.classList.remove('on');$('#start').hidden=false;document.querySelector('a.back').hidden=false}
 $('#stop').onclick=stop;
+$('#motion').onclick=async()=>{$('#motion').hidden=true;try{motionPerm=DeviceOrientationEvent.requestPermission?await DeviceOrientationEvent.requestPermission():'not needed'}catch(e){motionPerm='error: '+e.name}
+ setTimeout(()=>{if(!oriEvents)hint(motionPerm==='denied'?'Motion is blocked on this iPad. The cats follow the camera picture instead 📷':'The cats will follow the camera picture instead 📷',5);else hint('Cats are on the floor now 🐾',3)},1200)};
+if(Q.get('debug')){const D=$('#dbg');D.hidden=false;setInterval(()=>{if(!running)return;const tr=stream&&stream.getVideoTracks()[0];
+ D.textContent=`camera: ${src.tagName==='VIDEO'?(src.videoWidth+'x'+src.videoHeight+' '+(tr?tr.readyState+(tr.muted?' muted':''):'no track')+' frames '+frames+' dark '+darkT):'picture'}\nmotion: ${motionPerm} · readings ${oriEvents}\nfollowing: ${trackMode}\nturned ${Math.round(screenTurn()*57.3)}° · stall ${camStall.toFixed(1)}\naudio: ${AC?AC.state:'off'} · music ${drone?'on':'off'}`},500)}
+$('#friend').onclick=()=>{ac();friendPick=!friendPick;hint(friendPick?`Tap your robot so ${roboName} can find it 🤖`:'Maybe later 🤖',friendPick?6:2)};
+let roboName='Robo Kitty',roboCol='lavender';try{const v=JSON.parse(localStorage.getItem('cb-robo')||'null');if(v){roboName=v.name||roboName;roboCol=ROBO_COLORS[v.col]?v.col:roboCol;$('#roboName').value=roboName}}catch(e){}
+for(const b of document.querySelectorAll('#roboCol button')){b.setAttribute('aria-pressed',b.dataset.c===roboCol);b.onclick=()=>{roboCol=b.dataset.c;for(const x of document.querySelectorAll('#roboCol button'))x.setAttribute('aria-pressed',x===b)}}
+$('#leash').onclick=()=>{ac();if(leashed){unclip();return}leashPick=!leashPick;hint(leashPick?'Tap a cat to clip on her leash 🦮':'Maybe later 🐾',leashPick?6:2)};
+$('#wake').onclick=async()=>{$('#wake').hidden=true;camTries=0;try{await openCamera();hint(musicHeld?'Camera\'s back! Music is off so the camera keeps working. Tap 🎵 to try it again':'Camera\'s back! 🐾',5)}catch(e){$('#wake').hidden=false;fail('The camera still won\'t start. Close this page and open it again, from Safari (not the Home Screen icon).')}};
 for(const b of document.querySelectorAll('#musicPick button'))b.onclick=()=>{musicMode=b.dataset.m;for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x===b)};
 $('#fxOn').onchange=e=>{fxOn=e.target.checked;if(fxBus)fxBus.gain.value=fxOn?1:0};
-$('#mus').onclick=()=>{const order=['calm','focus','off'];musicMode=order[(order.indexOf(musicMode)+1)%3];startMusic();if(musicMode==='off'&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.4);hint(MUSIC[musicMode].label,2.5);
+$('#mus').onclick=()=>{musicHeld=false;const order=['calm','focus','off'];musicMode=order[(order.indexOf(musicMode)+1)%3];startMusic();if(musicMode==='off'&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.4);hint(MUSIC[musicMode].label,2.5);
  for(const x of document.querySelectorAll('#musicPick button'))x.setAttribute('aria-pressed',x.dataset.m===musicMode)};
-window.__playdate={sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
+window.__playdate={robo:{addFriend:(x,y)=>addFriend(x,y),friend:()=>friends[0]&&{p:friends[0].p.toArray(),trk:!!friends[0].trk,lost:friends[0].trk&&friends[0].trk.lost},kitty:()=>{const k=cats.find(c=>c.robo);return k&&{state:k.state,act:k.act,tgtRobot:!!(k.tgt&&k.tgt.robot),p:k.p.toArray()}}},leash:{clipOn:i=>clipOn(cats.filter(c=>!c.baby)[i]),unclip:()=>unclip(),pick:()=>{$('#leash').click()},state:()=>leashed&&{name:leashed.name,state:leashed.state,ev:leashed.lev&&leashed.lev.k},setStep:v=>{stepping=v},mesh:()=>!!leashMesh},cam2:{stall:()=>camStall,wakeShown:()=>!$('#wake').hidden,music:()=>!!drone,held:()=>musicHeld},sound:{ac,purr,growl,meow,huff,startMusic,setMode:m=>{musicMode=m},master:()=>master},cats,targets,cam,toScreen,hit:(x,y)=>stage.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true})),setOri:o=>{ori=o}};
 
 /* ---------- photo, saved after a grown-up check ---------- */
 $('#snap').onclick=()=>{const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});

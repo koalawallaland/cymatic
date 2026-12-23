@@ -238,6 +238,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
       local.append(chairButton);
       route('View the desk & characters','studio');
       const rhythm=document.createElement('a'); rhythm.href='konpira.html'; rhythm.textContent='Play Konpira with KT'; local.append(rhythm);
+      route('Down to the poolrooms','pools');
       route('Go to the airport','airport');
     }
     if(here==='airport')route('Board Flight 220','aircraft');
@@ -249,7 +250,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
     if(here==='jiufen')route('Follow the pink lanterns','shrine');
     if(here==='shrine')route('Back to Jiufen','jiufen');
     if(here==='standard'||here==='hotel')route('Take the stairs to the pools','pools');
-    if(here==='pools')route('Return to the hotel','hotel');
+    if(here==='pools'){route('Back up to the atrium','atrium');route('Return to the hotel','hotel');}
     if(del.includes(here)){
       for(const key of del)if(key!==here)route(destinations[key][0],key);
     }

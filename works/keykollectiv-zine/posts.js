@@ -1,5 +1,6 @@
 // KeyKollectiv zine · Issue 00: The Archives.
 // The posts of the old keykollectiv.com blog (2015 to 2017), recovered word for word from the Wayback Machine in December 2026.
+// Eight lines that only led to an old link, or were a page header, are left out.
 // Written by KT (Koala-T) and Joey (Kudos). One entry per post: { title, date, by, body: [paragraphs], imgs: [{src,w,h}], video: [links] }.
 window.ZINE_POSTS = [
  {
@@ -147,7 +148,6 @@ window.ZINE_POSTS = [
   "body": [
    "A few months ago, I decided to perform the soft landing silencing mod on a few of my Realforce keyboards. I know– it’s been done a million times. I made a few modifications to the preparation process and made a comparison video. Enjoy.",
    "After reading up on silence mods. I decided to try a mod written up by spiceBar over on Geekhack:",
-   "https://geekhack.org/index.php?topic=49046.0",
    "These are soft landing pads I bought from Elitekeyboards.com",
    "In his write-up, he recommends using a clothing iron to flatten landing pads to minimize the loss in travel distance. The thought of flattening 240 pads seemed daunting. I decided to try using my go’s flat iron.",
    "Flat iron was able to flatten to roughly 0.3 mm width though I wanted something even thinner.",
@@ -301,8 +301,6 @@ window.ZINE_POSTS = [
   "date": "October 5, 2015",
   "by": "Kudos",
   "body": [
-   "Meowcaps: A tale of Trials and Tribulations Part 2",
-   "Posted on October 5, 2015by keycollectiv",
    "The EK Realforce sold for way less than I would’ve preferred. The Leopold 660C in white. The one I longed for and finally got my hands on. That one sold too. I couldn’t keep going on this way. The pain was now a fixture in my life. It kept my slumber shallow. Every meal provoked it to lash out on me. Suddenly I understood how people got hooked on pain medication.",
    "Koala was buried in schoolwork. I scraped what little cash I had to buy silicone and resin. During that time, I was even afraid to show my face in the community. We vanished from the mech world but the mech world followed me wherever I went. This wasn’t fun anymore.",
    "The buy took its toll on me. Restless nights and unsurmountable orders left me a shadow of my former self. Koala and I had our share of “heated debates” on whether we should push on. What began as a passionate desire to learn a craft turned into a grueling chore that I begrudgingly performed.",
@@ -577,8 +575,7 @@ window.ZINE_POSTS = [
    "And here we are, on the threshold of a new year. Our sketchbooks filled to the brim with concepts. Ambitious ideas that we yearn to bring to life. And though the countless, grueling hours compel us to rest on our laurels for a little while, we realize that our accomplishments exist only because you do. That’s right. You.",
    "The few community members who encouraged me to keep trying after posting photos of my first attempts. The compassion and support that people poured on us when we announced that we couldn’t fulfill MeowCaps V1. To those who didn’t think twice to send us donor keycaps. Those who offered their help in our darkest hours. The many friends we’ve made along the way. Thank you. Thank you from the deepest depths of our hearts. Thank you for believing in us. Thank you for acknowledging that we are people and not some faceless company. Thank you for the photos of keyboards adorn with KeyKollectiv caps. Thank you for your enthusiasm and allowing us to make your day. Thank you for being part of this Kollectiv — for being an integral part of KeyKollectiv. Here’s to you.",
    "In our infancy, we look to our horizon and look forward to a new year. We look forward to meeting new friends and celebrating the bonds we’ve kept. And most importantly, we look forward to sharing this passion with you. Happy New Years!",
-   "-Kudos and Koala-T",
-   "Watch a quick time-lapse of me drawing the logo image Here"
+   "-Kudos and Koala-T"
   ],
   "imgs": [
    {
@@ -671,10 +668,7 @@ window.ZINE_POSTS = [
    "Koala-T has always had a sweet tooth. People would joke about how our caps looked like candy. It’s hard to see bright colored cubes and not think that. How would I incorporate this concept while paying tribute to her? A few days of concept sketching and I thought of it. Gummy bears! They are the quintessential gummy candy and would be perfect to showcase colors. But, gummy bears are long. How would I squeeze down the dimensions to work with a keyboard switch without losing that iconic form factor?",
    "My workbench was a graveyard of deformed ursine gummy. Ever take a gummy bear and squish it down? The end result usually looks less of a bear and more of a meatball with limbs. After some pretty hilarious and horrifying revisions, I had a master that resembled a gummy bear. She squealed when I showed her the first draft but that familiar nagging feeling haunted me. Was it cute? Sure. But it felt incomplete at best.",
    "It was so obvious that I felt stupid for not thinking of it earlier. Koala gummy bears. Of course! Within the hour, I extended the ears and carved that iconic koala nose. After that, all the pieces of the puzzle fell into place. Color and styles followed organically. We would call it Key-Wala.",
-   "It was missing something. That familiar Kudos creepiness. Since releasing Furt, we’ve been getting a lot of inquiries about a new release. Though Furt V2 is still deep in development, we wanted to extend his influence to our other collections. With that, Furt X Kill-Wala was born. A keycap of cuteness injected with the macabre!",
-   "Sale Information!",
-   "Menu Album",
-   "http://imgur.com/a/fY8IC"
+   "It was missing something. That familiar Kudos creepiness. Since releasing Furt, we’ve been getting a lot of inquiries about a new release. Though Furt V2 is still deep in development, we wanted to extend his influence to our other collections. With that, Furt X Kill-Wala was born. A keycap of cuteness injected with the macabre!"
   ],
   "imgs": [
    {
@@ -830,8 +824,7 @@ window.ZINE_POSTS = [
    "As our countdown approached launch date, KeyKollectiv and Booper discussed the prospects of a video teaser. I admit, my video editing skills are not up to par so Booper took on the task. By the end of the day, the video was complete and ready to go. But before we did, I had one last puzzle for our hungry fans. By taking the word “KOSMONAVT”, we reversed the order, matched each letter to a number, converted to roman numerals and translated it to Morse code. To our amazement, a handful of people were able to crack the code. For their efforts, we will be sending them one-offs of Kosmonavt as a reward.",
    "X-15 Kosmonavt",
    "All in all, though production has been a harrowing experience, the “! X KK” collaboration project has been the most rewarding and challenging launch for KeyKollectiv. We hope this joint effort will be first among many (another one lined up after). We’d like to thank Booper for giving us the opportunity to work with her along with the countless friends who helped to make this project a reality. Kosmonavt marks our one year anniversary as KeyKollectiv and we wanted to show our gratitude to the community for supporting us along our journey. Without you, we would not be where we are today. Until next time, kudos and godspeed.",
-   "Check out Booper’s website at: omniclectic.com and sign up for her newsletter!",
-   "Read a brief interview that we had with LivingSpeedBump and Booper over at: keychatter"
+   "Check out Booper’s website at: omniclectic.com and sign up for her newsletter!"
   ],
   "imgs": [
    {
