@@ -2,7 +2,7 @@
     python3 -m http.server 8769 (repo root); THREE_DIR=… python3 mall-world/tests/kt_movement.py"""
 import asyncio, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'tools'), HERE]
-sys.argv = sys.argv[:1]
+ARGS = sys.argv[1:]; sys.argv = sys.argv[:1]
 import film, quest_log
 from playwright.async_api import async_playwright
 BONES = "(()=>{const q={};__t.avatar.body.traverse(o=>{if(/^(Shoulder|Elbow|Hip|Knee)[LR]$|^(Chest|Head)$/.test(o.name))q[o.name]=o.quaternion.toArray()});return q})()"
@@ -12,6 +12,7 @@ async def main():
     def ok(name, good, note=''): print('  ok ' if good else 'FAIL ', name, note); bad.append(name) if not good else None
     async with async_playwright() as p:
         b = await p.chromium.launch(args=quest_log.ARGS); ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));")
+        if '--guards' not in ARGS: await pg.evaluate("document.getElementById('guards') && (document.getElementById('guards').checked=false)")   # a guard would catch her mid-test; pursuit.py covers them
         async def step(s):
             for _ in range(round(s * 30)): await pg.evaluate('__vclock.step(33.333)')
         await f.stand(709, -330, 0); await step(1.5)
@@ -28,6 +29,7 @@ async def main():
             await step(1.0); z0 = await pg.evaluate('__t.player.pos.z'); seen = []
             for _ in range(20): await step(1 / 30); seen.append(await pg.evaluate(BONES))
             z1 = await pg.evaluate('__t.player.pos.z')
+            if '--guards' in ARGS: print('    word:', await pg.evaluate("document.querySelector('#pursuit .word')?.textContent"), 'frozen:', await pg.evaluate('__t.player.frozen'))
             for k in keys: await pg.keyboard.up(k)
             v = abs(z1 - z0) / (20 / 30); swing = max(deg(seen[0], s)['HipL'] for s in seen)
             ok(f'she {name}s at a {name}', lo < v < hi, '%.1f m/s' % v); ok(f'her legs carry the {name}', swing > 18, '%.0f deg' % swing)
