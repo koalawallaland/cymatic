@@ -1,5 +1,7 @@
 # Progress (newest first)
 
+- 2026-12-23 · Sonny has AR Boba Walk: her existing drawing and face rig with a matching walking lower body, Mall World’s actual morning street and animated Boba, a leash, three stops, petting, manual and auto walk. Camera preview uses the existing Furby Hub turning anchor; immersive AR uses real WebXR surface hit-testing and immersive VR uses headset stereo with controller-triggered walks and discrete recentering. Both camera and headset options default off behind the grown-up PIN; no recording or uploads. Hardware XR sessions still need a supported-device test.
+
 - 2026-12-23 · Coco Beans Screen Playmate and Playdate share an original Loona-inspired robot-cat model: white molded shell, four wheels, a golden digital kitty face, animated triangular ears, whiskers, small curled tail and the four existing colour choices. The chest status screen, Pico and all existing games remain. The separately baked AR Room models are unchanged.
 
 - 2026-12-23 · The KT plays video uses KT's refined titles (KT: the first ones were meh): the game's own cutscene card, Fraunces italic on the frosted plum pill with the pink-to-cyan glow. Her lines match. New file name so nobody gets the old one from cache.
