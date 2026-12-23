@@ -9,7 +9,7 @@ Kingyo Hall and Sky Node, the coast, home again, and the Resonance map.
     THREE_DIR=/path/to/node_modules/three python3 mall-world/tools/film_playthrough.py
 
 OUT sets the video path (default /tmp/mall-world-playthrough.mp4); STILLS=1 takes a frame a second and no video, to
-check framing first. ONLY=name,name films just those scenes' groups (dive, morning, tour, kingyo, skynode, coast, map).
+check framing first. ONLY=name,name films just those scenes' groups, in the order of GROUPS below.
 The Backrooms and Hillsdale pages are not in it: they don't have the film clock yet.
 """
 import asyncio, json, math, os, shutil, sys
@@ -97,7 +97,7 @@ async def morning(b):
     await chore(f, 864.2, -1.55, 'water purifier'); await chore(f, 864.2, -2.7, 'Switch on the garden'); await chore(f, 864.6, 4.0, 'Put on your shoes')
     await f.at(866, 4.3, 'Take Boba out'); await f.use(); await f.skip(3)
     f.scene('street', 'WALK BOBA', 'and tag the walls · hot pink · chartreuse · lilac')
-    await f.stand(859.5, 7.0, -math.pi / 2 + .35, .05); await f.walk(3.2)
+    await f.stand(859.5, 7.0, -math.pi / 2 + .35, .05); await f.walk(5.0)
     f.scene('watcher', 'BLIND THE W4TCHERS', 'the watched watch back')
     await f.stand(866.8, 7.4, 0, .7); await f.frames(.6); await f.use(); await f.frames(2.4)
     f.scene('tag', 'WE ARE ALL CAM GIRLS')
@@ -177,7 +177,6 @@ async def limbo(b):
     if want('coast'):
         await tour(f, 'airport', 0, 'SUNSET TERMINAL', 'gate 22 · boarding')
         await tour(f, 'aircraft', 0, 'FLIGHT 220')
-        await tour(f, 'pools', 0, 'POOLROOMS', 'pool closed · water still running')
         await tour(f, 'standard', 0, 'THE STANDARD', 'rooftop · downtown LA')
         await tour(f, 'delgrounds', 0, 'THE DEL', 'grounds and beach')
         await tour(f, 'catalina', 2, 'CATALINA · AVALON')
@@ -199,18 +198,118 @@ async def limbo(b):
     s = f.scenes; await ctx.close(); return s, errors
 
 
+async def pools(b):
+    """Down the plaza escalator, through the food court and into the Poolrooms, all one mall; then the dash."""
+    ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));")
+    await pg.add_style_tag(content=CLEAN + '#vn,#drone-toast,#tag-kit{opacity:0!important}')
+    f.scene('plaza', 'DOWN THE ESCALATOR', 'the plaza · running since 1972')
+    await f.stand(708, -226.5, 0, -.12); await f.walk(1.6)
+    await f.at(708, -231.5, 'Ride the escalator down'); await f.use(); await pg.wait_for_timeout(2500); await f.skip(1)
+    f.scene('food', 'THE LOWER CONCOURSE', 'shops · food court · this way to the pools')
+    await f.stand(692.5, -341.8, -math.pi / 2, 0); await f.walk(3.4)
+    f.scene('pools', 'POOLROOMS', 'part of the mall now · water still running')
+    await f.stand(708.2, -339.2, -1.32, -.04); await f.walk(3.2)
+    f.scene('dash', 'DASH · SPRINT', 'shift to dash · hold to run')
+    await f.stand(711.5, -335.6, -math.pi / 2, -.08); await pg.keyboard.down('KeyW'); await f.frames(.5)
+    for _ in range(2): await pg.keyboard.press('ShiftLeft'); await f.frames(.42)
+    await pg.keyboard.down('ShiftLeft'); await f.frames(1.5); await pg.keyboard.up('ShiftLeft'); await pg.keyboard.up('KeyW'); await f.frames(.5)
+    s = f.scenes; await ctx.close(); return s, errors
+
+
+async def drones(b):
+    """Stray drones in limbo: befriend the scout, then see the mall through it."""
+    ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'parts',got:['inverter']}));")
+    await pg.add_style_tag(content='#objective,#use,#hint{opacity:0!important}'); await until(f, "__t.morning.phase==='limbo'", 12)
+    f.scene('scout', 'BEFRIEND DRONES IN LIMBO', 'scout · hauler · jammer')
+    await f.stand(7.6, 20.4, -.95, .02); await f.walk(.9); await pg.keyboard.press('KeyF'); await f.frames(2.0)
+    f.scene('dronecam', 'DRONE CAM', 'see the mall from above'); await f.stand(3, 17.5, .2, 0); await pg.keyboard.press('KeyX'); await f.walk(3.0)
+    s = f.scenes; await ctx.close(); return s, errors
+
+
+async def slip(b):
+    """The slip into limbo, as the cutscene plays it (automated browsers normally skip cutscenes, so say we aren't one)."""
+    ctx, pg, errors, f = await film.open_game(b, "Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('mw-opening',JSON.stringify({step:'parts',got:['inverter']}));")
+    await pg.evaluate("(async()=>{const m=await import('@mall/dream-cutscene');__t.player.pos.set(869,1.6,3.2);__t.director.play('limbo-film',m.limboScene({player:__t.player}))})()"); await pg.wait_for_timeout(300)
+    f.scene('limbo', None)
+    for _ in range(18 * film.FPS):
+        await f.frames(1 / film.FPS)
+        if f.n > film.FPS and not await pg.evaluate("document.body.classList.contains('mw-cut')"): break
+    s = f.scenes; await ctx.close(); return s, errors
+
+
+async def shrine(b):
+    """The Pink Shrine and its ghost deer."""
+    ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-shrine-seen','1');localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));")
+    await pg.add_style_tag(content=CLEAN + '#shrine-frame{display:none}')
+    await go(f, 'shrine', 1.0); await until(f, "!!(__t.shrine && __t.shrine.ready)", 60); await f.skip(1.5); NX = -9000
+    f.scene('shrine', 'THE PINK SHRINE', 'always spring · nothing follows you here')
+    await f.stand(NX, 5, 0, .04); await f.walk(3.0)
+    f.scene('pagoda', 'THROUGH THE BLOSSOM')
+    await f.stand(NX + 5.5, -31, *look(5.5, -31, 0, 7, -52)); await f.frames(2.6)
+    await pg.keyboard.press('KeyV'); await f.skip(.3)   # first person, so she isn't in the way
+    f.scene('deer', 'GHOST DEER', 'the third eye follows you')
+    await pg.evaluate("(()=>{const d=__t.shrine.place.deer[0];d.g.position.set(-5,0,-14);d.heading=.2;d.goal=[2,-15];d.home=[-2,-14];d.wait=0})()")
+    await f.stand(NX - 3.2, -10.6, *look(-3.2, -10.6, -3.4, 1.1, -14)); await f.frames(2.6)
+    f.scene('bow', 'BOW · THEY BOW BACK')
+    d = await pg.evaluate("(()=>{const d=__t.shrine.place.deer[0];d.wait=9;const p=d.g.position;return [p.x,p.z,Math.cos(d.heading),-Math.sin(d.heading)]})()")
+    x, z = d[0] + d[2] * 2.1, d[1] + d[3] * 2.1;
+    await f.stand(NX + x, z, *look(x, z, d[0] + d[2] * .4, 1.2, d[1] + d[3] * .4)); await f.frames(2.2); await pg.evaluate("__t.shrine.act('deer0')"); await f.frames(2.2)
+    s = f.scenes; await ctx.close(); return s, errors
+
+
+async def chase(b):
+    """The Reaper chase page, on its own frame clock (?film), wide."""
+    ctx, pg, errors = await quest_log.start(b, '', desktop=True); await pg.set_viewport_size({'width': film.W, 'height': film.H})
+    await pg.goto(quest_log.BASE.replace('index.html', '').rstrip('/') + '/reaper-chase.html?film', wait_until='load')
+    await pg.wait_for_function('!!(window.__chase&&window.__step)', polling=300, timeout=120000)
+    ev = pg.evaluate; f = film.Film(pg)
+    async def frames(sec, each=None, shoot=True):
+        for i in range(round(sec * film.FPS)):
+            if each and await each(i) is False: return
+            await ev('__step(%f)' % (1000 / film.FPS))
+            if shoot: await pg.screenshot(path=os.path.join(f.dir, '%04d.jpg' % f.n), type='jpeg', quality=92); f.n += 1
+    async def until_(js, sec, each=None, shoot=True):
+        async def g(i):
+            if each: await each(i)
+            return bool(await ev(js))
+        await frames(sec, g, shoot)
+    for _ in range(20): await ev('__step(33)')
+    await pg.evaluate("document.getElementById('go').click()"); await frames(7.3, shoot=False); await ev('__chase.god(true)')
+    async def hunt(i):
+        x = await ev('__chase.camX()')
+        if x is not None: await ev(f'__chase.steer({x})')
+        s = await ev('__chase()')
+        if s['target'] is not None and s['mode'] == 'play': await ev('__chase.charge();__chase.fire()')
+    f.scene('drive', 'THE DRIVE TO THE MALL', 'flash the cameras before they lock on'); await until_('__chase().cams<2', 5, hunt); await frames(.6)
+    await ev('__chase.cams(5)'); await frames(1.0, shoot=False); await until_('__chase().cams<6', 12, hunt, shoot=False)
+    f.scene('reaper', None); await until_("!(__chase().act===2&&__chase().mode==='play')", 12)
+    f.scene('reaper2', None); await ev('__chase.boost(true)'); await frames(2.0); await ev('__chase.boost(false)'); await ev('__chase.gap(.17)'); await until_("__chase().reaper!=='strike'", 3); await frames(.8)
+    s = f.scenes; await ctx.close(); return s, errors
+
+
+# Every group, in the order it plays. `limbo` films several at once from one visit.
+GROUPS = [('dive', dive), ('morning', morning), ('slip', slip), ('drones', drones), ('tour', limbo), ('pools', pools), ('kingyo', limbo), ('skynode', limbo), ('shrine', shrine), ('chase', chase), ('coast', limbo), ('map', limbo)]
+
+
+async def record(b, groups=GROUPS):
+    """Film the groups in order. Returns the scenes and any page errors."""
+    global want
+    scenes, errors = [], []
+    for name, fn in groups:
+        if ONLY and name not in ONLY: continue
+        want = lambda g, name=name: g == name
+        print('filming', name, flush=True); s, e = await fn(b); errors += e
+        moved = []   # each visit numbers its folders from 0, so give the group its own
+        for d, cap, sub in s:
+            to = os.path.join(film.WORK, 'g%02d-%s' % (len(scenes) + len(moved), os.path.basename(d))); shutil.rmtree(to, ignore_errors=True); os.rename(d, to); moved.append((to, cap, sub))
+        scenes += moved
+    return scenes, errors
+
+
 async def main():
     shutil.rmtree(film.WORK, ignore_errors=True); os.makedirs(film.WORK)
-    scenes, errors = [], []
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=quest_log.ARGS)
-        if want('dive'):
-            s, e = await dive(b); scenes += s; errors += e
-        if want('morning'):
-            s, e = await morning(b); scenes += s; errors += e
-        if not ONLY or ONLY - {'morning', 'dive'}:
-            s, e = await limbo(b); scenes += s; errors += e
-        await b.close()
+        b = await p.chromium.launch(args=quest_log.ARGS); scenes, errors = await record(b); await b.close()
     if STILLS: print('stills in', film.WORK, 'page errors:', errors[:3]); return
     film.render(scenes, OUT, title=[('MALL WORLD', 150, PINK), ('AFTER CLOSING', 56, LIME), ('a playthrough', 34, LILAC)],
                 end=[('MALL WORLD', 96, PINK), ('AFTER CLOSING', 44, LIME), ('koalawallaland.github.io/cymatic', 36, LILAC)])

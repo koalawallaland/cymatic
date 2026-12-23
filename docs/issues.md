@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-22 · Poolrooms: checked headless only. You stand at the edge now (no walking on the water), so flowers are scooped from up to 3 m.
 - 2026-12-22 · Shrine deer: they can walk through lanterns and trees (they're ghosts, but it isn't staged); walking gait checked in stills only.
 - 2026-12-22 · Pink Shrine: checked headless only (no motion, sound or real-phone frame rate yet; the flower cards are alpha-cut). The deer are still simple; the azalea row is even; the old box shrine in `dream-map.js` (600,72) is kept only for the teaser, where the new place doesn't load.
 - 2026-12-22 · Cutscenes: in the morning event Boba is still seen rump-first; turning him to the camera needs a hook into his own behaviour in `dream-morning.js`. The Reaper card's subtitle "W4TCHERS · aerial unit" and every cutscene card's words are placeholders [ph] for Astra. (Claude)

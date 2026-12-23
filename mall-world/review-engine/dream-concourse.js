@@ -6,14 +6,17 @@
 import * as T from 'three';
 import { EYE } from '@mall/world';
 import { material } from '@mall/dream-models';
+import { dressPools, POOL_H, POOL_ENTRY, inPools } from './dream-poolhall.js?v=2';
 
 export const PLAZA = [708, -230];   // well south of Mission Beach (x 690, z -22..110)
-const H = 3.2;            // ceiling height below ground
+const HALL = 3.2, H = HALL;   // ceiling height below ground (a room can set its own h)
 const BRICK = '#8c3b2e', CREAM = '#e4d6c3';
 export const ROOMS = [
   { id: 'bay', name: 'Escalator Bay', x0: 684, x1: 696, z0: -306, z1: -296, floor: BRICK, wall: 'tile' },
   { id: 'north', name: 'Lower Concourse', x0: 686.5, x1: 693.5, z0: -334, z1: -306, floor: BRICK, wall: CREAM, shops: true },
   { id: 'food', name: 'Food Court', x0: 679, x1: 701, z0: -350, z1: -334, floor: '#d9cfc0', wall: CREAM, food: true },
+  { id: 'poolway', name: 'To the Pools', x0: 701, x1: 706, z0: -344, z1: -340, floor: '#cfe3df', wall: '#dff0ec', pool: true },
+  { id: 'pools', name: 'Poolrooms', x0: 706, x1: 736, z0: -356, z1: -324, floor: '#cfe3df', wall: '#dff0ec', pool: true, h: POOL_H },
   { id: 'south', name: 'Lower Concourse · South', x0: 686.5, x1: 693.5, z0: -366, z1: -350, floor: BRICK, wall: CREAM, shops: true },
   { id: 'service', name: 'Service Corridor', x0: 693.5, x1: 725, z0: -362, z1: -358, floor: '#77746f', wall: '#9c9a94', pipes: true },
   { id: 'ramp', name: 'Ramp to P2', x0: 721, x1: 725, z0: -398, z1: -362, floor: '#5d5b57', wall: '#7d7a74', pipes: true, dim: true },
@@ -135,13 +138,14 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   let shopIndex = 0;
   for (const r of ROOMS) {
     const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, w = r.x1 - r.x0, d = r.z1 - r.z0;
-    const wallMat = r.wall === 'tile' ? tile : lit(r.wall, r.yellow ? .3 : .07);
+    const wallMat = r.wall === 'tile' ? tile : lit(r.wall, r.yellow ? .3 : .07), H = r.h ?? HALL;
     add(B(cx, -.02, cz, w, .04, d, lit(r.floor, r.yellow ? .2 : .1)));
     add(B(cx, H + .05, cz, w, .1, d, lit(r.yellow ? '#d8cf9a' : '#cfcac2', r.dim ? .04 : .12)));
     for (const e of edges(r)) for (const [a, b] of wallRuns(r, e)) {
       const m = (a + b) / 2, len = b - a;
       add(e.axis === 'z' ? B(m, H / 2, e.at, len, H, .2, wallMat, true) : B(e.at, H / 2, m, .2, H, len, wallMat, true));
     }
+    if (r.pool) continue;   // dressed by dream-poolhall.js
     // fluorescent panels on a grid; a few flicker, a few are dead
     const step = r.dim ? 8 : r.yellow ? 4 : 4.5;
     for (let x = r.x0 + step / 2; x < r.x1; x += step) for (let z = r.z0 + step / 2; z < r.z1; z += step) {
@@ -164,7 +168,7 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
         for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) add(B(x + dx, .45, z + dz, .42, .06, .42, lit('#c0409c', .15)));
       }
       world.sign('FOOD COURT · CLOSED', r.x0 + .14, 2.7, (r.z0 + r.z1) / 2, Math.PI / 2, 5); add(scene.children.at(-1));
-      add(B(r.x1 - .14, 1.9, (r.z0 + r.z1) / 2, .06, 1.2, 6, lit('#202022', .02)));   // a dead menu board
+      add(B(r.x1 - .14, 1.9, r.z0 + 13, .06, 1.2, 5, lit('#202022', .02)));   // a dead menu board
     }
     if (r.id === 'service') { world.sign('EMPLOYEES ONLY', 695, 2.85, -360, -Math.PI / 2, 3.4); add(scene.children.at(-1)); }
     if (r.pipes) {
@@ -188,6 +192,7 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
       add(B(NOCLIP[0], 1.1, r.z0 + .12, 1.1, 2.2, .04, new T.MeshBasicMaterial({ color: '#0b0a08' })));   // a gap in the wall
     }
   }
+  const pools = dressPools({ group: below, world, add });
   // the escalator bay: the up escalator, mirrored columns, the YOU ARE HERE board
   for (const s of [-1.1, 1.1]) for (let i = 0; i < 12; i++) { const t = i / 11; add(B(690 + s, t * (H - .3) + .06, -302 + t * 5.6, 1.6, .12, .55, tread)); }
   add(B(690, H / 2, -299.2, 4.6, H, 5.6, glass, true));
@@ -238,12 +243,13 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
     here = r?.id ?? here;
     if (under) {
       if (active) startHum();
+      pools.update(t);
       const g = mini.getContext('2d'); g.clearRect(0, 0, 300, 300);
       drawMap(g, 300, { here: r?.id, px: player.pos.x, pz: player.pos.z, yaw: player.yaw, seen, title: false });
       g.fillStyle = '#eee3df'; g.font = '15px monospace'; g.textAlign = 'center'; g.fillText((r?.zone ?? r?.name ?? '').toUpperCase(), 150, 290);
       for (const p of flick) p.material = Math.sin(t * 23 + p.position.x) > .7 || Math.random() < .02 ? dead : panel;
     }
-    if (hum) hum.g.gain.setTargetAtTime(under && active ? (r?.yellow ? .03 : .012) : 0, hum.ac.currentTime, .4);
+    if (hum) hum.g.gain.setTargetAtTime(under && active ? (r?.yellow ? .03 : r?.pool ? .004 : .012) : 0, hum.ac.currentTime, .4);
     if (!active || busy || player.seat) return null;
     const near = (p, d) => Math.hypot(player.pos.x - p[0], player.pos.z - p[1]) < d;
     if (near(BAY_TOP, 3.4)) return { label: 'Ride the escalator down', run: () => go(BAY_FOOT[0], BAY_FOOT[1], 0, 'The escalator is still running. Nobody has turned it off since 1972.') };
@@ -255,6 +261,7 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   return {
     get inside() { return inside(); },
     get label() { const r = roomAt(player.pos.x, player.pos.z); return 'THE CONCOURSE · ' + (r?.zone ?? r?.name ?? 'below').toUpperCase(); },
+    get inPools() { return inPools(player.pos.x, player.pos.z); }, poolEntry: POOL_ENTRY,
     get seen() { return [...seen]; },
     rooms: ROOMS,
   };
