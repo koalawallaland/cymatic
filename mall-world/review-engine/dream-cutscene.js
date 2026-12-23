@@ -3,7 +3,7 @@
 // where she looks), and a title card. Skip with E, Esc, Enter or Space, the SKIP button, or A or B on a controller.
 // Time is the game's own (update(dt)), so the film tools can step through a cutscene frame by frame.
 // Automated browsers don't get cutscenes (navigator.webdriver), so test routes keep their timing; ?cutscenes turns them on.
-// The title card is our own design: a slanted slab with condensed type, not any game's interface art.
+// The title card is our own design (KT, 22 Dec: softer and dreamier): a frosted plum pill with a pink-to-cyan glow and Fraunces italic (OFL), not any game's interface art.
 // Words on screen are Claude's placeholders [ph] for Astra.
 import * as T from 'three';
 
@@ -18,13 +18,17 @@ export function mountDirector({ camera, player, avatar, mobile, isQuiet = () => 
   const css = document.createElement('style');
   css.textContent = `#cut{position:fixed;inset:0;z-index:8;pointer-events:none}#cut[hidden]{display:none}
   #cut i{position:absolute;left:0;right:0;height:0;background:#07040b;transition:height .45s cubic-bezier(.2,.8,.2,1)}#cut i.t{top:0}#cut i.b{bottom:0}#cut.on i{height:11.5vh}
-  #cut-card{position:absolute;left:0;bottom:calc(11.5vh + 76px);transform:translateX(-110%) skewX(-12deg);transition:transform .5s cubic-bezier(.2,.9,.2,1);padding:12px 46px 14px 7vw;background:linear-gradient(90deg,#ff2f9e,#ff4fd8 70%,#ff4fd8cc);box-shadow:8px 8px 0 #7ef9ff}
-  #cut-card.in{transform:translateX(-2%) skewX(-12deg)}#cut-card b{display:block;transform:skewX(12deg);font:900 italic clamp(22px,4.2vw,52px)/.95 "Inter Tight",system-ui,sans-serif;letter-spacing:-.01em;color:#16081d;text-transform:uppercase}
-  #cut-card small{display:block;transform:skewX(12deg);margin-top:6px;font:700 clamp(12px,1.5vw,15px) ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#16081d;text-transform:uppercase}
-  #cut-card::after{content:'';position:absolute;left:0;right:-30px;bottom:-12px;height:3px;background:#d8ff3e;transform-origin:left;transform:scaleX(0);transition:transform .6s .25s}#cut-card.in::after{transform:scaleX(1)}
+  @font-face{font-family:'Fraunces';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/files/fraunces-latin-500-italic.woff2) format('woff2')}
+  #cut-card{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:calc(11.5vh + 64px);max-width:min(560px,86vw);padding:12px 30px 13px 24px;border-radius:999px;
+  background:linear-gradient(100deg,#3a1d52e8,#2a2256e0 58%,#1d3550e0);box-shadow:0 0 0 1px #ffd1f399,0 0 34px #ff8fdc55,0 0 70px #8fe9ff33;
+  opacity:0;transform:translateY(10px);filter:blur(6px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),filter .7s ease}
+  #cut-card.in{opacity:1;transform:none;filter:none}
+  #cut-card b{display:block;font:500 italic clamp(26px,4.4vw,48px)/1.02 'Fraunces',Georgia,serif;color:#fff;text-shadow:0 0 14px #ff7fd6aa,0 0 2px #fff}
+  #cut-card small{display:block;margin-top:6px;font:600 clamp(12px,1.4vw,14px) ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#ffd9f4;text-transform:lowercase}
+  #cut-card::after{content:'';position:absolute;left:26px;right:30px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ff8fdc,#d9c2ff,#8fe9ff);opacity:0;transition:opacity .9s .3s}#cut-card.in::after{opacity:.85}
   #cut-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(11.5vh + 12px);pointer-events:auto;padding:8px 14px;min-height:44px;border:1px solid #ffffff55;border-radius:999px;background:#07040bcc;color:#f4ecfb;font:600 12px ui-monospace,monospace;letter-spacing:.14em}
   #cut-line{position:absolute;left:0;right:0;bottom:calc(11.5vh + 64px);text-align:center;font:italic 500 clamp(15px,2.1vw,22px)/1.35 "Inter Tight",system-ui,sans-serif;color:#fff;text-shadow:0 2px 12px #000c;padding:0 8vw;opacity:0;transition:opacity .4s}#cut-line.in{opacity:1}
-  @media (prefers-reduced-motion: reduce){#cut i,#cut-card,#cut-card::after{transition:none}}
+  @media (prefers-reduced-motion: reduce){#cut i,#cut-card,#cut-card::after{transition:none;filter:none}}
   #cut-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   body.mw-cut :is(#use,#quiet-bar,#tooth-chip,#objective,#zone,#mode-toast,#drone-prompt,#drone-toast,#dash,#jump,#touch,#hud,#dream-hud,#chatwin,#pd-dock,#view-mode,#sig,#atmosphere,#hint){visibility:hidden!important}`;
   document.head.append(css);

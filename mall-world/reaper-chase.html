@@ -41,11 +41,13 @@ a{color:var(--pink)}
 .lb{position:absolute;left:0;right:0;height:0;background:#000;z-index:6;transition:height .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .lb.t{top:0}.lb.b{bottom:0}
 .stage.cine .lb{height:11vh;height:11svh}
-/* The Reaper's name card at its entrance (22 Dec, KT's cutscene ask): our own slanted slab, same family as Mall World's cutscene card. Words [ph] for Astra. */
-#bossCard{position:absolute;right:0;top:74%;z-index:6;pointer-events:none;visibility:hidden;padding:10px 6vw 12px 40px;background:linear-gradient(270deg,#ff2a3c,#ff2f9e 72%,#ff2f9ecc);box-shadow:-8px 8px 0 #7ef9ff;transform:translateX(110%) skewX(12deg);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
-#bossCard.on{transform:translateX(2%) skewX(12deg);visibility:visible}#bossCard b{display:block;transform:skewX(-12deg);font:900 italic clamp(26px,5.4vw,64px)/.95 "Inter Tight",system-ui,sans-serif;color:#16081d;text-transform:uppercase;text-align:right}
-#bossCard small{display:block;transform:skewX(-12deg);margin-top:6px;text-align:right;font:700 clamp(12px,1.5vw,15px) ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#16081d;text-transform:uppercase}
-@media (prefers-reduced-motion: reduce){#bossCard{transition:none}}
+/* The Reaper's name card at its entrance (KT, 22 Dec: cutscene cards, softer and dreamier): the same frosted plum pill and Fraunces italic (OFL) as Mall World's cutscene card. Words [ph] for Astra. */
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/files/fraunces-latin-500-italic.woff2) format('woff2')}
+#bossCard{position:absolute;right:max(22px,env(safe-area-inset-right));top:72%;z-index:6;pointer-events:none;visibility:hidden;max-width:min(520px,80vw);padding:12px 28px 13px 26px;border-radius:999px;text-align:right;
+background:linear-gradient(260deg,#3a1d52e8,#2a2256e0 58%,#1d3550e0);box-shadow:0 0 0 1px #ffd1f399,0 0 34px #ff8fdc55,0 0 70px #8fe9ff33;opacity:0;transform:translateY(10px);filter:blur(6px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),filter .7s ease}
+#bossCard.on{opacity:1;transform:none;filter:none;visibility:visible}#bossCard b{display:block;font:500 italic clamp(26px,4.6vw,52px)/1.02 'Fraunces',Georgia,serif;color:#fff;text-shadow:0 0 14px #ff7fd6aa,0 0 2px #fff}
+#bossCard small{display:block;margin-top:6px;font:600 clamp(12px,1.4vw,14px) ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#ffd9f4;text-transform:lowercase}
+@media (prefers-reduced-motion: reduce){#bossCard{transition:none;filter:none}}
 .stage.cine .hud,.stage.cine .controls,.stage.cine .rear,.stage.cine .hint{opacity:0;pointer-events:none}
 .title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:7;pointer-events:none;opacity:0;transition:opacity 1s}
 .title.on{opacity:1}
