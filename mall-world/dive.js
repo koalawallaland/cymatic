@@ -44,7 +44,7 @@ document.fonts?.load?.('700 74px "Noto Serif TC"', '唱片鐘錶香水玩具寫�
 const kt = new T.Group(); scene.add(kt); let mixer = null, clips = {}, playing = null, legs = [], arms = [], chest = null;
 const loader = new GLTFLoader(), MODELS = document.body.dataset.models || 'models/';
 const fit = (g, height) => { const b = new T.Box3().setFromObject(g), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = height / s.y, h = new T.Group(); g.scale.setScalar(k); g.position.set(-c.x * k, -b.min.y * k, -c.z * k); h.add(g); return h; };
-const ktReady = new Promise(done => loader.load(MODELS + 'kt.glb?v=walk1', m => {
+const ktReady = new Promise(done => loader.load(MODELS + 'kt.glb?v=mocap1', m => {
   kt.add(fit(m.scene, 1.66)); const bone = n => m.scene.getObjectByName(n);
   legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, h0: l.hip.quaternion.clone(), k0: l.knee.quaternion.clone() }));
   arms = [['ShoulderL', 1], ['ShoulderR', -1]].map(([n, m]) => ({ b: bone(n), m })).filter(a => a.b).map(a => ({ ...a, q0: a.b.quaternion.clone() })); chest = bone('Chest');
@@ -147,7 +147,7 @@ function step(dt) {
   if (mixer) {
     for (const l of legs) { l.hip.quaternion.copy(l.h0); l.knee.quaternion.copy(l.k0); }
     for (const m of arms) m.b.quaternion.copy(m.q0);
-    if (!S.on || t > AT.stop - .1) play('idle'); else play('walk'); if (playing === clips.walk) playing.timeScale = START_Z / AT.stop * playing.getClip().duration / .99 * .62;
+    if (!S.on || t > AT.stop - .1) play('idle'); else play('walk'); if (playing === clips.walk) playing.timeScale = START_Z / AT.stop * playing.getClip().duration / 1.29 * .62;
     mixer.update(dt);
     if (sit > 0) for (const l of legs) { l.hip.rotateX(-1.42 * sit); l.knee.rotateX(1.12 * sit); }
     // Arms float up when the fall takes hold
