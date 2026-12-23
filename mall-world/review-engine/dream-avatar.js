@@ -17,6 +17,9 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   const previous = new T.Vector3(), aim = new T.Vector3();
   let reachTurn = true;
   let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
+  let headBone = null, braceAmt = 0, lookAmt = 0;
+  const actor = { show: false, face: null, brace: 0, look: null };   // a cutscene's hold on her: shown even in first person, which way she faces, a flinch, where she looks
+  const lookQ = new T.Quaternion(), headW = new T.Vector3(), upY = new T.Vector3(0, 1, 0);
   let chest = null, arms = null, dashAmt = 0, backAmt = 0, sprintAmt = 0, landAmt = 0, ghostAt = 0, bones = [];
   const follow = new T.Vector3(), ghosts = [];
   addEventListener('mallworld:land', () => { landAmt = 1; });
@@ -48,7 +51,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     const bone = n => m.scene.getObjectByName(n); pelvis = bone('Pelvis');
     legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, hip0: l.hip.quaternion.clone(), knee0: l.knee.quaternion.clone() })); if (legs.length < 2) legs = null;
     if (m.animations.length) { mixer = new T.AnimationMixer(m.scene); for (const a of m.animations) { const n = a.name.toLowerCase(); for (const key of ['idle', 'walk', 'run']) if (n.includes(key) && !clips[key]) clips[key] = mixer.clipAction(a); } clips.idle ??= mixer.clipAction(m.animations[0]); }
-    chest = bone('Chest'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
+    chest = bone('Chest'); headBone = bone('Head'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
     m.scene.traverse(o => { if (o.isBone) bones.push(o); });
     for (let i = 0; i < GHOSTS; i++) {
       const root = new T.Group(), gin = new T.Group(), copy = cloneRig(m.scene), gb = [];
@@ -65,12 +68,13 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) { hit = true; break; } } if (hit) break; ok = d; } return ok; };
 
   return {
-    get third() { return ready && third; }, get ready() { return ready; }, body, get ghosts() { return ghosts; },   // ghosts: for tests
+    get third() { return ready && third; }, get ready() { return ready; }, body, actor, get ghosts() { return ghosts; },   // ghosts: for tests
+    room: (x, z, dx, dz, want) => clear(x, z, dx, dz, want, .3),   // how far a camera can sit from (x, z) along (dx, dz) before a wall
     get pace() { return ready && third && !isDriving() && !isFramed() ? FOOT_PACE : undefined; },
     setReach(point, weight, turn = true) { if (point) aim.copy(point); reach = weight; reachTurn = turn; },
     gripWorld(out) { return grip && body.visible ? grip.getWorldPosition(out) : null; },
     update(dt, active, quiet) {
-      const on = ready && third && !isDriving() && !isFramed();
+      const on = ready && (third || actor.show) && !isDriving() && !isFramed();
       body.visible = on;
       document.body.classList.toggle('third-person', on); // no first-person aiming dot over KT’s shoulder
       statue ??= scene.getObjectByName('model:kt')?.parent ?? null; if (statue) statue.visible = !on;   // one KT at a time: the studio's stands in only when you are not her
@@ -83,7 +87,8 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const dashing = !!player.dashing && !seat;
       sitAmt += ((seat ? 1 : 0) - sitAmt) * (1 - Math.exp(-9 * dt)); air += ((player.airborne ? 1 : 0) - air) * (1 - Math.exp(-16 * dt));
       if (seat && seat.yaw !== undefined) { const d = seat.yaw + Math.PI - facing; facing += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-10 * dt)); }   // sit facing the way the seat faces
-      if (moving || (reach > 0 && reachTurn)) {
+      if (actor.face !== null) { const d = actor.face - facing; facing += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-6 * dt)); }   // a cutscene turns her
+      else if (moving || (reach > 0 && reachTurn)) {
         // Angle the right shoulder slightly toward the handle. A dash turns her almost at once; a hop back keeps her facing ahead.
         const want = reach > 0 && reachTurn ? Math.atan2(aim.x-player.pos.x,aim.z-player.pos.z)+1.18 : dashing && player.dashBack ? facing : dashing ? Math.atan2(player.dashDir.x, player.dashDir.y) : Math.atan2(dx,dz);
         const delta = want-facing;
@@ -93,6 +98,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const ease = (v, want, up, down) => v + (want - v) * (1 - Math.exp(-(want > v ? up : down) * dt));
       dashAmt = ease(dashAmt, dashing && !player.dashBack ? 1 : 0, 30, 9); backAmt = ease(backAmt, dashing && player.dashBack ? 1 : 0, 30, 9);
       sprintAmt = ease(sprintAmt, player.sprinting ? 1 : 0, 8, 6); landAmt *= Math.exp(-7 * dt);
+      braceAmt = ease(braceAmt, actor.brace, 14, 3); lookAmt = ease(lookAmt, actor.look ? 1 : 0, 5, 4);
       ghostAt -= dt; if (dashing && ghostAt <= 0 && active && !player.calmFx) { leaveGhost(); ghostAt = .06; }   // none in quiet mode or reduced motion
       for (const g of ghosts) if (g.life > 0) { g.life -= active ? dt : 0; const k = Math.max(0, g.life / GHOST_LIFE); g.mat.opacity = (player.dashBack ? .34 : .24) * k * k * Math.min(1, g.root.position.distanceTo(body.position) / 1.2) * inSight(g.root.position); if (g.life <= 0) g.root.visible = false; }   // faint enough that the solid KT always reads on top
       moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-14 * dt)); phase = player.stride * (Math.PI / .75);   // one footfall every .75 m: her body follows the ground, not the clock
@@ -116,12 +122,22 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         if (legs && (sitAmt > .001 || air > .001)) for (const l of legs) { l.hip.rotateX(-(1.5 * sitAmt + .5 * air)); l.knee.rotateX(1.5 * sitAmt + .9 * air); }
         // Hand-keyed moves (22 Dec), laid over the clips. Dash: low and forward, lead leg reaching, arms swept back.
         // Hop back: weight back, knees soft, arms forward for balance. Landing: a quick knee bend.
-        const d = dashAmt, bk = backAmt, ld = landAmt * (1 - sitAmt);
+        const d = dashAmt, bk = backAmt + .7 * braceAmt, ld = landAmt * (1 - sitAmt) + .5 * braceAmt;   // a flinch borrows the hop back's weight and the landing's knees
         if (legs && (d > .001 || bk > .001 || ld > .001)) {
           legs[0].hip.rotateX(-.42 * d - .3 * bk - .35 * ld); legs[0].knee.rotateX(.22 * d + .45 * bk + .7 * ld);
           legs[1].hip.rotateX(.3 * d - .15 * bk - .35 * ld); legs[1].knee.rotateX(.5 * d + .45 * bk + .7 * ld);
         }
-        if (arms) for (const a of arms) if (d > .001 || bk > .001) { a.up.rotateX(.5 * d - .45 * bk); a.low.rotateX(-.35 * d - .3 * bk); }
+        if (arms) for (const a of arms) if (d > .001 || bk > .001) { a.up.rotateX(.5 * d - .45 * bk - .3 * braceAmt); a.low.rotateX(-.35 * d - .3 * bk - .55 * braceAmt); }
+        if (headBone && lookAmt > .001 && actor.look) {   // turn her head toward a point: at most about 65° side to side and 30° up or down
+          body.updateMatrixWorld(true); headBone.getWorldPosition(headW);
+          const lx = actor.look.x - headW.x, ly = actor.look.y - headW.y, lz = actor.look.z - headW.z;
+          let yaw = Math.atan2(lx, lz) - facing; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+          const pitch = Math.max(-.5, Math.min(.5, Math.atan2(ly, Math.hypot(lx, lz)))), turn = Math.max(-1.15, Math.min(1.15, yaw)) * lookAmt;
+          const world = headBone.getWorldQuaternion(lookQ), parent = headBone.parent.getWorldQuaternion(new T.Quaternion());
+          const right = headW.set(Math.cos(facing), 0, -Math.sin(facing));   // her right, on the floor
+          world.premultiply(new T.Quaternion().setFromAxisAngle(right, -pitch * lookAmt)).premultiply(new T.Quaternion().setFromAxisAngle(upY, turn));
+          headBone.quaternion.copy(parent.invert().multiply(world));
+        }
         if (chest && (d > .001 || bk > .001 || sprintAmt > .001)) chest.rotateX(.14 * d + .08 * sprintAmt - .1 * bk);
         inner.rotation.x = .15 * d + .07 * sprintAmt - .1 * bk + .06 * Math.max(-1, Math.min(1, lean)) * (1 - d);   // the whole body leans into a dash and a sprint, back on a hop or a stop
         inner.rotation.z = 0; inner.rotation.y = 0;

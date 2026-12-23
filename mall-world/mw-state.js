@@ -88,7 +88,7 @@ export const SAVES = {
   'mw-bentov': 'Bentov lab', 'mw-bloom': 'bloom', 'mw-book': 'the Book', 'mw-chapter': 'chapter cards', 'mw-concourse-v1': 'the concourse', 'mw-crystals': 'crystals',
   'mw-day': 'day cycle', 'mw-desk-note': 'desk note', 'mw-dive-v1': 'been down the way in', 'mw-dived': 'just arrived from the dive (this tab only)', 'mw-dive-try': 'a storage check, removed at once', 'mw-dex': 'collection dex', 'mw-drone-workbench-v1': 'drone workbench', 'mw-extra': 'extras', 'mw-feed-tag': 'the Feed',
   'mw-field': 'field sight', 'mw-flight': 'flight', 'mw-found-teeth': 'found teeth', 'mw-haru-backup': "Haru's backup", 'mw-mode': '3D / 8-bit mode', 'mw-morning-sidequests-v1': 'morning side quests', 'mw-note-v1': 'the note on the floor', 'mw-shrooms-v1': 'the garden mushrooms',
-  'mw-seq': 'sequences seen', 'mw-spore-plans': 'spore plans', 'mw-spores': 'spores', 'mw-tags-v1': 'tags', 'mw-tags-v1-mine': 'your tags', 'mw-teeth': 'teeth', 'mw-view': 'view settings',
+  'mw-seq': 'sequences seen', 'mw-cut': 'cutscenes seen', 'mw-spore-plans': 'spore plans', 'mw-spores': 'spores', 'mw-tags-v1': 'tags', 'mw-tags-v1-mine': 'your tags', 'mw-teeth': 'teeth', 'mw-view': 'view settings',
   'mw-where': 'last place', 'mw-workshop': 'the workshop',
 };
 export function reader(store) { return k => { try { const v = JSON.parse(store?.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }; }

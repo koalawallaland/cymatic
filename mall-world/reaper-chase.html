@@ -41,6 +41,11 @@ a{color:var(--pink)}
 .lb{position:absolute;left:0;right:0;height:0;background:#000;z-index:6;transition:height .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .lb.t{top:0}.lb.b{bottom:0}
 .stage.cine .lb{height:11vh;height:11svh}
+/* The Reaper's name card at its entrance (22 Dec, KT's cutscene ask): our own slanted slab, same family as Mall World's cutscene card. Words [ph] for Astra. */
+#bossCard{position:absolute;right:0;top:68%;z-index:6;pointer-events:none;visibility:hidden;padding:10px 6vw 12px 40px;background:linear-gradient(270deg,#ff2a3c,#ff2f9e 72%,#ff2f9ecc);box-shadow:-8px 8px 0 #7ef9ff;transform:translateX(110%) skewX(12deg);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+#bossCard.on{transform:translateX(2%) skewX(12deg);visibility:visible}#bossCard b{display:block;transform:skewX(-12deg);font:900 italic clamp(26px,5.4vw,64px)/.95 "Inter Tight",system-ui,sans-serif;color:#16081d;text-transform:uppercase;text-align:right}
+#bossCard small{display:block;transform:skewX(-12deg);margin-top:6px;text-align:right;font:700 clamp(12px,1.5vw,15px) ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#16081d;text-transform:uppercase}
+@media (prefers-reduced-motion: reduce){#bossCard{transition:none}}
 .stage.cine .hud,.stage.cine .controls,.stage.cine .rear,.stage.cine .hint{opacity:0;pointer-events:none}
 .title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:7;pointer-events:none;opacity:0;transition:opacity 1s}
 .title.on{opacity:1}
@@ -189,7 +194,7 @@ a{color:var(--pink)}
     <button type="button" class="ring beam" id="beam" aria-label="High beams"><span id="beamT">Flash</span></button>
   </div>
   <div class="lb t"></div><div class="lb b"></div>
-  <div class="title" id="title"><h2 class="chrome">THE NIGHT RUN</h2><p class="px">MALL WORLD · AFTER CLOSING</p></div>
+  <div id="bossCard" aria-live="polite"><b></b><small></small></div><div class="title" id="title"><h2 class="chrome">THE NIGHT RUN</h2><p class="px">MALL WORLD · AFTER CLOSING</p></div>
   <div class="sub" id="sub"></div>
   <button type="button" class="skip" id="skip" hidden>Skip ›</button>
   <div class="card" id="intro"><div class="in">
@@ -224,7 +229,7 @@ import * as T from 'three';
 import {resetDrive, pace, steer, startTraffic, advanceDriver, bankPass} from './night-run-drive.js?v=rain1';
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=3';
 import { makeReaperAngel } from './reaper-angel.js?v=1';
-import { mountHud } from './mw-hud.js?v=9'; // shared Seen meter (Claude, issue #5)
+import { mountHud } from './mw-hud.js?v=10'; // shared Seen meter (Claude, issue #5)
 let mwPaused = false; // the progress panel holds the chase still while it's open, without the Paused card
 const mwHud = mountHud({ here: 'the Night Run', hidden: true, avoid: ['.row1', '#obj'],
   onOpen: () => { if ((S.mode === 'play' || S.mode === 'cine') && !S.paused) { mwPaused = true; S.paused = true; releaseControls(); A.ctx?.suspend(); } },
@@ -568,7 +573,7 @@ function startAct(n,fresh=true){
   if(fresh){
     if(cine){
       cine=null;stage.classList.remove('cine');$('#skip').hidden=true;
-      $('#sub').textContent='';$('#title').classList.remove('on');
+      $('#sub').textContent='';$('#title').classList.remove('on');$('#bossCard').classList.remove('on');
     }
     S.speed=24;S.x=S.tx=0;S.shake=0;S.ts=1;S.beamFlash=0;S.envSwitch=null;
     mall.userData.eyes.forEach(e=>e.visible=true);mall.userData.doors.material.color.setRGB(.4,.3,.6);
@@ -614,14 +619,14 @@ function playCine(def){
   S.atk=null;
   ZONES.forEach(z=>{z.m.visible=false;z.arc.visible=false});
   cine={...def,t:0,fired:0};S.mode='cine';stage.classList.add('cine');$('#skip').hidden=false;$('#sub').innerHTML='';camCut=true}
-function endCine(){const c=cine;if(!c)return;while(c.fired<c.ev.length)c.ev[c.fired++][1]();cine=null;stage.classList.remove('cine');$('#skip').hidden=true;$('#sub').innerHTML='';$('#title').classList.remove('on');S.ts=1;c.done()}
+function endCine(){const c=cine;if(!c)return;while(c.fired<c.ev.length)c.ev[c.fired++][1]();cine=null;stage.classList.remove('cine');$('#skip').hidden=true;$('#sub').innerHTML='';$('#title').classList.remove('on');$('#bossCard').classList.remove('on');S.ts=1;c.done()}
 const subt=h=>()=>{$('#sub').innerHTML=h};
 const sh=(d,fn,cut)=>({d,fn,cut});
 const CINE={
   open:()=>({shots:[sh(3.4,(k)=>{camGoal.p.set(S.x+2.6-k*1.2,.6+k*.2,-7.5+k*1.5);camGoal.l.set(S.x,.8,0);camGoal.fov=48},true),sh(3.6,(k)=>{const e=ease(k);camGoal.p.set(S.x*.5,lerp(16,camBase.y,e),lerp(18,camBase.z,e));camGoal.l.set(S.x*.8,1,lerp(-40,-12,e));camGoal.fov=lerp(55,camBase.fov,e)})],
     ev:[[.3,()=>$('#title').classList.add('on')],[2.9,()=>$('#title').classList.remove('on')],[3.5,subt('<b>KT:</b> Six LOCK cameras between here and the mall. They read every plate, and something reads them.')]],done:()=>{startAct(1);showHint()}}),
   blackout:()=>({shots:[sh(2.6,(k)=>{camGoal.p.set(S.x*.5,camBase.y+1.4,camBase.z+1);camGoal.l.set(S.x*.6,3,-60);camGoal.fov=camBase.fov}),sh(2.8,(k)=>{camGoal.p.set(S.x+1.8,.8,3.4);camGoal.l.set(S.x*.3,lerp(14,5,ease(k)),30);camGoal.fov=58},true),sh(2.6,(k)=>{camGoal.p.set(S.x-4.5+k*1.5,2.2,6+k*2);camGoal.l.set(S.reaper.x,S.reaper.y,S.reaper.z);camGoal.fov=50},true)],
-    ev:[[.1,()=>{subt('<b>KT:</b> Last one. Okay.')();S.wave={z:ZFAR-20};S.envBase='dark'}],[1.9,()=>{lightning(1);SFX.thunder(.25)}],[2.7,()=>{Object.assign(S.reaper,{mode:'descend',x:S.x,y:46,z:34,t:0,s:2});reaper.visible=true;subt('')()}],
+    ev:[[.1,()=>{subt('<b>KT:</b> Last one. Okay.')();S.wave={z:ZFAR-20};S.envBase='dark'}],[1.9,()=>{lightning(1);SFX.thunder(.25)}],[2.7,()=>{Object.assign(S.reaper,{mode:'descend',x:S.x,y:46,z:34,t:0,s:2});reaper.visible=true;subt('')()}],[3.0,()=>{if(!RM)S.ts=.35;const c=$('#bossCard');c.querySelector('b').textContent='The Reaper';c.querySelector('small').textContent='a drone with wings';c.classList.add('on')}],[3.9,()=>{S.ts=1}],[5.3,()=>{$('#bossCard').classList.remove('on')}],
       [4.6,()=>{SFX.scream();lightning(.7)}],[5.5,subt('<b>KT:</b> …that drone has wings.')]],done:()=>startAct(2,false)}),
   tunnel:()=>({shots:[sh(1.7,(k)=>{camGoal.p.set(S.x+3.4,1.1,2+k*2);camGoal.l.set(S.x,3,-6);camGoal.fov=60},true),sh(1.8,(k)=>{camGoal.p.set(S.x*.5,camBase.y+.6,camBase.z);camGoal.l.set(S.reaper.x,3,-20);camGoal.fov=camBase.fov})],
     ev:[[.05,()=>{Object.assign(S.reaper,{mode:'overtake',t:0,fx:S.reaper.x,fy:S.reaper.y,fz:S.reaper.z});SFX.scream()}],[.8,subt('<b>KT:</b> It got ahead of me. Into the overpass, go!')]],done:()=>startAct(3,false)}),
