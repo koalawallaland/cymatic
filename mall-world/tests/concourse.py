@@ -23,7 +23,7 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=ARGS, executable_path=os.environ.get('CHROMIUM'))
         ctx, pg, errors = await start(browser, "localStorage.setItem('mw-quiet','1');localStorage.removeItem('mw-concourse-v1')", desktop=True)
-        await pg.click('#enter')
+        await pg.click('#enter'); await pg.evaluate("document.getElementById('guards').checked=false")   # the guards have their own test (pursuit.py)
         await at(pg, 708, -231.5, 'Ride the escalator down')
         await shot(pg, '01-plaza', 0, -.25)
         await use(pg); await pg.wait_for_timeout(1200)

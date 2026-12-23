@@ -35,7 +35,8 @@ import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=drones2';
 import {mountWake} from './dream-wake.js?v=wake2';
 import {mountTags} from './dream-tags.js?v=reaper1';
-import {mountConcourse} from './dream-concourse.js?v=pools2';
+import {mountConcourse} from './dream-concourse.js?v=map1';
+import {mountPursuit} from './dream-pursuit.js?v=1';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=pools3';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
 import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
@@ -157,7 +158,8 @@ const forceDusk=new URLSearchParams(location.search).has('dusk');   // dusk: the
 const street=mountStreet({scene,world,player,mobile,renderer,carModel:coast.carModel,carPaint:coast.carPaint,getPhase:()=>morning.phase,getLanternRestored:()=>experience.laneRestored,getViewPosition:()=>wilshire?.active?wilshire.lightPosition:player.pos,getBlackout:()=>!!wilshire?.blackout,getDusk:()=>{if((isTeaser&&wilshire?.active)||forceDusk)return true;try{return morning.phase==='limbo'&&bloom.healed>=1}catch{return false}}});
 const condo=mountCondo({scene,world,getPhase:()=>morning.phase});
 const balcony=isTeaser?null:mountCondoEco({world,scene,morning,storage:globalThis.localStorage,pause,enter});
-const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed,onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
+const hiding=()=>!!pursuitRef?.hidden;let pursuitRef=null;
+const avatar=mountAvatar({scene,world,player,camera,mobile,isDriving:()=>coast.driving,isFramed:()=>studioFramed||hiding(),onStep:sp=>{try{const s=morning.sound;if(s.now!==undefined)s.tone(70+Math.random()*30+sp*4,s.now+.001,.05,.025,'triangle')}catch{}}});
 const living=mountLiving({scene,player,morning,mobile});
 const dashFx=mountDash({player,sound:morning.sound,mobile,isQuiet:()=>!!$('dream-quiet')?.checked,isDriving:()=>coast.driving});
 const director=mountDirector({camera,player,avatar,mobile,isQuiet:()=>!!$('dream-quiet')?.checked});
@@ -173,6 +175,9 @@ const experience=mountMorningExperience({scene,player,camera,morning,avatar,livi
 const scoutFollow=isTeaser?null:mountScoutFollow({scene,camera,player,morning,wilshire,ready:()=>experience.droneBuilt});
 const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>depths.storySpot()||!!skynode?.riding||!!shrine?.inside});
 concourse=mountConcourse({scene,world,player,morning,camera});   // the night plaza and the level under it (Dec 2026)
+let depthsRef=null;const chapterOver=()=>!!depthsRef?.ended;
+const pursuit=isTeaser?null:mountPursuit({scene,world,player,camera,avatar,morning,where:()=>concourse.inside?'concourse':chapterOver()&&['atrium','hotel','toilets','tokyo'].includes(room())&&!depthsRef.where()&&!depthsRef.riding&&!depthsRef.falling&&!studioFramed?'wings':null,enabled:()=>$('guards')?.checked!==false});   // guards and a W4TCHER: you're being followed (KT, 23 Dec)
+pursuitRef=pursuit;try{const g=$('guards');if(g){g.checked=localStorage.getItem('mw-guards')!=='off';g.addEventListener('change',()=>localStorage.setItem('mw-guards',g.checked?'on':'off'));}}catch{}
 const poolflowers=mountPoolFlowers({scene,camera,player,morning});
 if (new URLSearchParams(location.search).get('playtest') === 'driver-door') {
   player.pos.set(STREET.carSpot[0] + .5, EYE, STREET.carSpot[1] + 3.3);
@@ -190,7 +195,7 @@ const bloom=mountBloom({scene,player,morning,keys,positions,field,mobile});
 const hail=mountHail({scene,player,morning,bloom,mobile});
 const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,field,pause,enter});
 const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
-const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});
+const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});depthsRef=depths;
 const fountain=mountFountain({scene,world});const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests});
 let dronesAt=-1e9,dronesNow=null;const drones=()=>{const t=performance.now();if(t-dronesAt>500){dronesAt=t;dronesNow=readDrones();}return dronesNow;};   // the objective reads it every frame
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player,drones});
@@ -224,7 +229,7 @@ const foundTeeth=mountFoundTeeth({scene,world,player,morning,pause,enter,heal:()
 if(!isTeaser)morning.purse=foundTeeth;
 mountChapterWorld({ morning, street: STREET, teaser: isTeaser, healed: () => bloom.healed > 0, resume, travel, blocked: () => coast.driving || !!wilshire?.active || !!depths.where() });
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={director,kingyo,skynode,shrine,renderer,wake,camera,balcony,roof,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
+if(new URLSearchParams(location.search).has('debug'))window.__t={pursuit,director,kingyo,skynode,shrine,renderer,wake,camera,balcony,roof,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};

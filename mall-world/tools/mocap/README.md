@@ -15,3 +15,5 @@ KT's walk, run and standing, and the mall guards' moves, are real people's movem
 
     python3 retarget.py kt.rig.json kt.clips.json kt.out.json      # BVH files in /tmp/mocap
     node bake.mjs in.glb kt.out.json x out.glb Pelvis .781         # hip bone, leg length in metres
+
+The guard (`models/guard.glb`) is a Meshy model made for this game from a text prompt on KT's account, rigged by Meshy; hip bone `Hips`, leg .814, and `100` as the last argument (his bones are in centimetres).

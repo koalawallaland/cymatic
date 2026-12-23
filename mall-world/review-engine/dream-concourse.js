@@ -205,7 +205,7 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   boardMesh.position.set(684.13, 1.6, -301.5); boardMesh.rotation.y = Math.PI / 2; below.add(boardMesh);
 
   // ---- minimap, only below ground; rooms fill in as you walk into them ----
-  const mini = document.createElement('canvas'); mini.width = mini.height = 300;
+  const mini = document.createElement('canvas'); mini.width = mini.height = 300; mini.id = 'concourse-map';
   mini.style.cssText = 'position:fixed;inset:auto;right:10px;top:150px;width:150px;height:150px;z-index:6;border:1px solid #bfa5bf;border-radius:10px;pointer-events:none';
   mini.hidden = true; mini.setAttribute('aria-hidden', 'true'); document.body.append(mini);
   const fade = document.createElement('div');
