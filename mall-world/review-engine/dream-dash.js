@@ -34,7 +34,7 @@ export function mountDash({ player, sound, mobile, isQuiet = () => false, isDriv
     } catch {}
   };
   let pulse = 0, spin = 0;
-  addEventListener('mallworld:dash', e => { if (calm()) return; pulse = e.detail?.back ? .45 : .8; whoosh(e.detail?.back, e.detail?.n || 1); });
+  addEventListener('mallworld:dash', e => { if (calm()) return; pulse = e.detail?.back ? .3 : .5; whoosh(e.detail?.back, e.detail?.n || 1); });
 
   return {
     update(dt, active) {

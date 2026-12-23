@@ -21,6 +21,10 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   const follow = new T.Vector3(), ghosts = [];
   addEventListener('mallworld:land', () => { landAmt = 1; });
   // An afterimage: a copy of her in flat pink light, posed as she is at that instant, fading where she was.
+  // How much an afterimage may show: almost none when it sits between the camera and KT (seen from behind, it would cover her).
+  const sightV = new T.Vector3(), sightW = new T.Vector3();
+  const inSight = p => { sightV.subVectors(body.position, camera.position); sightW.subVectors(p, camera.position); const t = sightW.dot(sightV) / Math.max(1e-6, sightV.lengthSq());
+    if (t >= 1 || t <= 0) return 1; return Math.min(1, .12 + sightW.addScaledVector(sightV, -t).length() / .8); };
   const leaveGhost = () => {
     const g = ghosts.find(x => x.life <= 0) ?? ghosts.reduce((a, b) => (a && a.life < b.life ? a : b), null); if (!g) return;
     g.root.position.copy(body.position); g.root.rotation.copy(body.rotation); g.inner.position.copy(inner.position); g.inner.rotation.copy(inner.rotation);
@@ -48,7 +52,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     m.scene.traverse(o => { if (o.isBone) bones.push(o); });
     for (let i = 0; i < GHOSTS; i++) {
       const root = new T.Group(), gin = new T.Group(), copy = cloneRig(m.scene), gb = [];
-      const mat = new T.MeshBasicMaterial({ color: i % 2 ? 0x7ef9ff : 0xff4fd8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+      const mat = new T.MeshBasicMaterial({ color: i % 2 ? 0x7ef9ff : 0xff4fd8, transparent: true, opacity: 0, depthWrite: true, fog: false });   // normal blending, writing depth: one flat silhouette, not every layer of hair and cloth adding up
       copy.traverse(o => { if (o.isBone) gb.push(o); if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
       gin.add(copy); root.add(gin); root.visible = false; scene.add(root); ghosts.push({ root, inner: gin, bones: gb, mat, life: 0 });
     }
@@ -61,7 +65,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) { hit = true; break; } } if (hit) break; ok = d; } return ok; };
 
   return {
-    get third() { return ready && third; }, get ready() { return ready; }, body,
+    get third() { return ready && third; }, get ready() { return ready; }, body, get ghosts() { return ghosts; },   // ghosts: for tests
     get pace() { return ready && third && !isDriving() && !isFramed() ? FOOT_PACE : undefined; },
     setReach(point, weight, turn = true) { if (point) aim.copy(point); reach = weight; reachTurn = turn; },
     gripWorld(out) { return grip && body.visible ? grip.getWorldPosition(out) : null; },
@@ -90,7 +94,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       dashAmt = ease(dashAmt, dashing && !player.dashBack ? 1 : 0, 30, 9); backAmt = ease(backAmt, dashing && player.dashBack ? 1 : 0, 30, 9);
       sprintAmt = ease(sprintAmt, player.sprinting ? 1 : 0, 8, 6); landAmt *= Math.exp(-7 * dt);
       ghostAt -= dt; if (dashing && ghostAt <= 0 && active && !player.calmFx) { leaveGhost(); ghostAt = .06; }   // none in quiet mode or reduced motion
-      for (const g of ghosts) if (g.life > 0) { g.life -= active ? dt : 0; const k = Math.max(0, g.life / GHOST_LIFE); g.mat.opacity = (player.dashBack ? .34 : .24) * k * k; if (g.life <= 0) g.root.visible = false; }   // faint enough that the solid KT always reads on top
+      for (const g of ghosts) if (g.life > 0) { g.life -= active ? dt : 0; const k = Math.max(0, g.life / GHOST_LIFE); g.mat.opacity = (player.dashBack ? .34 : .24) * k * k * Math.min(1, g.root.position.distanceTo(body.position) / 1.2) * inSight(g.root.position); if (g.life <= 0) g.root.visible = false; }   // faint enough that the solid KT always reads on top
       moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-14 * dt)); phase = player.stride * (Math.PI / .75);   // one footfall every .75 m: her body follows the ground, not the clock
       lean += (Math.max(-1, Math.min(1, (player.accel || 0) / 18)) - lean) * (1 - Math.exp(-12 * dt));
       const stepNo = Math.floor(phase / Math.PI); if (moving && stepNo !== lastStep) onStep(speed); lastStep = stepNo;
