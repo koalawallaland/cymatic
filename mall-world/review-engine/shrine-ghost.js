@@ -51,7 +51,7 @@ export function ghostAura(shared) {
     vertexShader: `uniform float uTime; uniform float uCalm; varying vec3 vN; varying vec3 vV; varying vec3 vP;
       #include <common>
       #include <skinning_pars_vertex>
-      void main(){ float breathe = .03 + .014 * sin(uTime * (1.4 - uCalm)) ;
+      void main(){ float breathe = .013 + .005 * sin(uTime * (1.4 - uCalm)) ;
         #include <beginnormal_vertex>
         #include <skinbase_vertex>
         #include <skinnormal_vertex>
@@ -63,7 +63,7 @@ export function ghostAura(shared) {
     fragmentShader: `uniform float uTime; uniform float uPulse; varying vec3 vN; varying vec3 vV; varying vec3 vP;
       void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 1.6);
         vec3 c = .55 + .45 * cos(6.2831 * (vP.y * 1.4 + vP.x * .5 - uTime * .12 + vec3(0., .33, .67)));
-        gl_FragColor = vec4(c * f * (.45 + .55 * uPulse), f * .7); }`,
+        gl_FragColor = vec4(c * f * (.45 + .55 * uPulse), f * .4); }`,
   });
 }
 
@@ -93,7 +93,7 @@ export function thirdEye(size = .06) {
         float k = max(0., 1. - vQ.y * vQ.y / 1.1), w = .62 * k * (1. - uShut);              // half-width of the opening at this height
         float open = smoothstep(.02, -.03, abs(vQ.x) - w) * step(.001, k);
         vec2 q = vQ - uLook * vec2(.2, .3); float r = length(q);
-        vec3 ball = mix(vec3(1., .93, .97), vec3(.86, .62, .78), smoothstep(.0, .5, abs(vQ.x) / max(w, .01) * .5));
+        vec3 ball = mix(vec3(.74, .62, .68), vec3(.52, .32, .42), smoothstep(.0, .5, abs(vQ.x) / max(w, .01) * .5));
         float ang = atan(q.y, q.x), fib = .5 + .5 * sin(ang * 46. + sin(ang * 13.) * 2.);
         vec3 iris = mix(vec3(.78, .62, 1.), vec3(.30, .10, .78), smoothstep(.08, .46, r)) * (.75 + .4 * fib);
         iris += vec3(.2, .5, .6) * smoothstep(.2, 0., abs(r - .22));
@@ -103,8 +103,8 @@ export function thirdEye(size = .06) {
         ball += smoothstep(.1, .05, length(vQ - vec2(.15, .26))) + .5 * smoothstep(.06, .03, length(vQ - vec2(-.14, -.24)));   // wet glints
         ball *= .72 + .28 * smoothstep(0., .22, w - abs(vQ.x));                             // the lid's shadow
         float edge = abs(vQ.x) - w, body = 1. - smoothstep(.55, 1.2, length(vQ * vec2(1.2, .86)));
-        vec3 lid = mix(vec3(.24, .05, .13), vec3(.93, .55, .62), smoothstep(.0, .13, edge));
-        float a = max(open, body * (1. - smoothstep(.06, .4, edge)) * .95);
+        vec3 lid = mix(vec3(.24, .05, .13), vec3(.72, .50, .47), smoothstep(.0, .16, edge));
+        float a = max(open, body * (1. - smoothstep(.02, .5, edge)) * .8);
         gl_FragColor = vec4(mix(lid, ball, open), a);
         #include <colorspace_fragment>
       }` });

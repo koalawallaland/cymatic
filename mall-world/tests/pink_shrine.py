@@ -65,7 +65,7 @@ async def run(b, tag, size):
     for name, *v in VIEWS:
         await stand(pg, *v); await pg.wait_for_timeout(900)
         await pg.screenshot(path=f'{SHOTS}/{tag}-{name}.png')
-    for k, (ahead, side) in enumerate([(.3, 2.2), (1.25, .25)]):   # the ghost deer, close: from the side, then face to face
+    for k, (ahead, side) in enumerate([(.3, 2.2), (2.0, .3)]):   # the ghost deer, close: from the side, then face to face
         x, z, fx, fz = await pg.evaluate("(()=>{const d=__t.shrine.place.deer[0],p=d.g.position;return [p.x,p.z,Math.cos(d.heading),-Math.sin(d.heading)]})()")
         await stand(pg, x + fx * ahead - fz * side, z + fz * ahead + fx * side, x + fx * (.45 if k else 0), 1.4 if k else .9, z + fz * (.45 if k else 0)); await pg.wait_for_timeout(2500)
         await pg.screenshot(path=f'{SHOTS}/{tag}-deer-{k}.png')

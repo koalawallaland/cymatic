@@ -4,7 +4,7 @@
 // scratch in code: no photos, no crest, no copy of the real temple's plan. A permanent spring afternoon, a refuge.
 // Local coordinates: you arrive at (0, 6) facing -z; the pagoda stands at (0, -52). The floor is flat (y = 0).
 import * as T from 'three';
-import { haunt, ghostShared } from './shrine-ghost.js?v=2';
+import { haunt, ghostShared } from './shrine-ghost.js?v=3';
 
 export const ARRIVAL = [0, 6];
 export const BOUNDS = { minX: -30, maxX: 30, minZ: -82, maxZ: 12 };
@@ -409,7 +409,7 @@ export function buildPinkShrine({ renderer, q = 1 }) {
         d.neckPivot.rotation.z += (0 - d.neckPivot.rotation.z) * Math.min(1, dt * 3);
       }
       // keep clear of KT
-      if (player) { const px = player.x - d.g.position.x, pz = player.z - d.g.position.z, pd = Math.hypot(px, pz); if (pd < 1.1) { d.g.position.x -= px / pd * (1.1 - pd); d.g.position.z -= pz / pd * (1.1 - pd); } }
+      if (player) { const px = player.x - d.g.position.x, pz = player.z - d.g.position.z, pd = Math.hypot(px, pz); if (pd < 1.8 && pd > .01) { const k = (1.8 - pd) * Math.min(1, dt * 4); d.g.position.x -= px / pd * k; d.g.position.z -= pz / pd * k; } }
       d.g.rotation.y = d.heading;
       d.item.x = d.g.position.x; d.item.z = d.g.position.z;
     }

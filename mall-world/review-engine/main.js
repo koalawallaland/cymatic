@@ -41,7 +41,7 @@ import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
 import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
 import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=7';
 import {mountSkyNode,SKY_ENTRY,SKY_LABEL} from './dream-sky-node.js?v=3';
-import {mountPinkShrine,SHRINE_ENTRY,SHRINE_AT} from './dream-shrine.js?v=13';
+import {mountPinkShrine,SHRINE_ENTRY,SHRINE_AT} from './dream-shrine.js?v=14';
 import {mountRoof} from './dream-roof.js?v=1';import {mountLobby} from './dream-lobby.js?v=roof1';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';

@@ -4,7 +4,7 @@
 // (shrine-place.js). Nothing is built until the first visit. Words on screen are Claude's placeholders [ph] for Astra.
 import * as T from 'three';
 import { EYE } from '@mall/world';
-import { buildPinkShrine, ARRIVAL, BOUNDS, ZONES, zoneAt, PAGODA } from './shrine-place.js?v=12';
+import { buildPinkShrine, ARRIVAL, BOUNDS, ZONES, zoneAt, PAGODA } from './shrine-place.js?v=13';
 
 const NX = -9000, NZ = 0;                      // far from every other place, so its sky and fog never reach them
 export const SHRINE_ENTRY = [NX + ARRIVAL[0], NZ + ARRIVAL[1]];
