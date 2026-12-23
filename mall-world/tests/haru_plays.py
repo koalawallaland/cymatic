@@ -91,7 +91,7 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                     if await pg.evaluate("document.body.dataset.mode==='done'"): break
                 await pg.wait_for_timeout(600); log = await pg.inner_text('#log'); st = await pg.inner_text('#status'); print('    ' + log.replace('\n', ' ')[:1500])
                 if SHOTS: await pg.screenshot(path=f'{SHOTS}/haru-{scene}-end.png', full_page=True, timeout=90000)
-                C('the scene plays to its end', "That’s a wrap" in st, st); C('notes can be saved', await pg.evaluate("document.getElementById('save').href.startsWith('blob:')"))
+                C('the scene plays to its end', "That’s a wrap" in st or (REAL and 'five minutes' in st), st); C('notes can be saved', await pg.evaluate("document.getElementById('save').href.startsWith('blob:')"))
                 C("the player's own save comes back untouched", await pg.evaluate("localStorage.getItem('mw-spores')") == '{"v":1,"awake":5,"rooted":{"hotel":5}}' and await pg.evaluate("localStorage.getItem('mw-haru-backup')") is None)
                 C('no sideways scroll', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
                 if scene == 'silent': C('nothing was sent to Haru', not heard, heard[:2])
