@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-23 · KT movement: checked headless only. Her heels have no toe joint, so a slow turn on the spot can still slide a little.
 - 2026-12-22 · Poolrooms: checked headless only. You stand at the edge now (no walking on the water), so flowers are scooped from up to 3 m.
 - 2026-12-22 · KT Live: the shorter-turns card (#89930a3) is in the repo but NOT on the Mac, on purpose. With the real Haru it did worse than bridge 2026-12-20a: she recited her card, talked about what she must not talk about, and looped within 22 s of silence (one run each). The Mac stays on 2026-12-20a. She still rambles and talks over questions.
 - 2026-12-22 · Watch KT Play · Roam: checked headless with software 3D only, not on a real iPhone or iPad. Her lines there are written, spoken by the device voice, not Haru.
