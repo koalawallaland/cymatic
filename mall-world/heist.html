@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Gate 0, a small heist in Mall World. Watch the guards from the mezzanine, put out what they see with, slip into Lost &amp; Found, take the pass and get out without being noticed."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Gate 0 · Mall World"><meta property="og:description" content="A small heist. Watch, sneak, take the pass, get out."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/heist.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><link rel="canonical" href="https://koalawallaland.github.io/cymatic/mall-world/heist.html">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12142c">
+<title>Gate 0 · Mall World</title>
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js":"sha384-pK8zo1cGi3nIm4Yh/hrezBkXvN2riHD+7kg4agEXeMxDNqiAKGO2Ds20+xjzcYgZ","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/objects/Reflector.js":"sha384-uy51/zJ3hBzluFaHymzpB1wbBosSl2DBK122LIusdAb3xSMted2kutsMYQZTQpAj","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/environments/RoomEnvironment.js":"sha384-TlDPARjVgMhSd1roZ9PZpcSHbdj1Y4qgGZu3/iKQ1kWO8t0j9p+ZWUMnlUEWHQCU","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#f3f1ea;--dim:#b4b9cc;--pink:#ff9fd0;--hot:#ff3f9f;--ice:#8fd8ff;--amber:#ffc04a;--red:#ff4766;--glass:#10122ad9;--s:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;background:#0b0e1f;color:var(--ink);font:17px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+h1,h2{font:400 28px/1.15 Michroma,system-ui,sans-serif;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}a{color:var(--pink)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#view,#touchlook{position:fixed;inset:0}#view canvas{display:block;width:100%!important;height:100%!important}#touchlook{touch-action:none;display:none}.mob #touchlook{display:block}
+button,.btn{font:700 17px/1.15 "Inter Tight",system-ui,sans-serif;color:var(--ink);background:#262a4d;border:1px solid #555c90;border-radius:12px;min-height:52px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:active{transform:translateY(1px)}.go{background:var(--pink);border-color:var(--pink);color:#23101c}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim)}
+#menuBtn{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:48px;min-height:48px;padding:0;border-radius:50%;background:var(--glass);z-index:5}
+.goalbox{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--glass);border-radius:14px;padding:10px 16px;max-width:min(560px,calc(100vw - 140px));width:max-content;text-align:center;font-weight:700;font-size:16px;line-height:1.3;z-index:4;pointer-events:none}
+#tell{position:fixed;left:0;right:0;bottom:25%;text-align:center;font-weight:700;font-size:18px;text-shadow:0 1px 3px #000,0 0 14px #000;opacity:0;transition:opacity .25s;pointer-events:none}#tell.on{opacity:1}
+.state{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(20px + var(--s));display:flex;align-items:center;gap:14px;pointer-events:none}
+#gem{--l:0;width:46px;height:46px;border-radius:50%;border:2px solid #ffffff55;position:relative;overflow:hidden;background:#0a0c1c}#gem::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff6df,#ffc97e 60%,#e8923a);opacity:var(--l);transition:opacity .2s}#gem::after{content:'';position:absolute;inset:9px;border-radius:50%;background:#0a0c1c;opacity:calc(1 - var(--l));transform:translate(7px,-4px)}#gem[data-s=lit]{border-color:#ffd9a0;box-shadow:0 0 18px #ffc97e88}
+#gemWord::before{content:'In the dark'}#gem[data-s=dim]+#gemWord::before{content:'Half lit'}#gem[data-s=lit]+#gemWord::before{content:'In the light'}#gemWord{font-size:14px;font-weight:700;text-shadow:0 1px 4px #000}
+#shots{display:flex;gap:5px;position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(24px + var(--s));pointer-events:none}#shots i{width:11px;height:24px;border-radius:6px 6px 3px 3px;border:1.5px solid #ffffff70}#shots i.on{background:var(--paint);border-color:#fff}
+#use{position:fixed;left:50%;bottom:calc(24px + var(--s));transform:translateX(-50%);background:var(--ink);color:#1a1b33;border-color:var(--ink);z-index:5}#use:disabled{background:#1b1e3ce6;color:var(--ink);border-color:#6a709f}#use[data-k]::before{content:attr(data-k);border:1.5px solid currentColor;border-radius:6px;padding:3px 7px;font-size:14px}
+#marks,#arcs{position:fixed;inset:0;pointer-events:none;overflow:hidden}#arcs{display:grid;place-items:center}
+.pin{position:absolute;left:-7px;top:-18px;width:14px;height:14px;background:var(--ice);clip-path:polygon(0 0,100% 0,50% 100%)}.pin[data-s=warm]{background:var(--amber)}.pin[data-s=hot]{background:var(--red)}
+.bark{position:absolute;left:0;top:0;font-size:16px;background:#0c0e20d9;padding:4px 10px;border-radius:9px;white-space:nowrap}
+.arc{grid-area:1/1;width:min(56vmin,400px);aspect-ratio:1;position:relative}.arc::before{content:'';position:absolute;left:50%;top:0;width:96px;height:26px;margin-left:-48px;background:linear-gradient(90deg,#ffffff38,#ffffff38);clip-path:path('M0 26 Q48 -8 96 26 Q48 6 0 26Z')}.arc::after{content:'';position:absolute;left:50%;top:0;width:96px;height:26px;margin-left:-48px;background:var(--amber);clip-path:path('M0 26 Q48 -8 96 26 Q48 6 0 26Z');transform:scaleX(var(--f))}.arc[data-s=hot]::after{background:var(--red)}
+#dot{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;opacity:.75;pointer-events:none}.scoped #dot{display:none}
+#scope{position:fixed;inset:0;display:none;pointer-events:none;--r:min(41vh,46vw)}.scoped #scope{display:block}
+#scope::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent calc(var(--r) - 5px),#05060f calc(var(--r)),#05060f 100%)}
+#scope svg{position:absolute;left:50%;top:50%;width:calc(var(--r)*2);height:calc(var(--r)*2);transform:translate(-50%,-50%);color:#fff}
+#drop{position:absolute;left:50%;top:50%;width:13px;height:13px;margin-top:-6.5px;border:2px solid var(--hot);border-radius:50%;box-shadow:0 0 0 1px #0008}
+#range{position:absolute;left:calc(50% + var(--r)*.42);top:calc(50% + var(--r)*.3);font:400 14px/1 Michroma,sans-serif;text-shadow:0 1px 4px #000}
+#breath{position:absolute;left:50%;top:calc(50% + var(--r)*.72);width:110px;height:5px;margin-left:-55px;border-radius:3px;background:#0009}#breath::after{content:'';display:block;height:100%;width:calc(var(--b,1)*100%);border-radius:3px;background:#fff}
+#person{position:absolute;left:50%;top:calc(50% - var(--r)*.5);transform:translateX(-50%);font-weight:700;opacity:0;text-shadow:0 1px 5px #000;white-space:nowrap}#scope.person #person{opacity:1}#scope.person #drop{border-color:#fff;opacity:.35}#scope.no svg{animation:no .25s}@keyframes no{30%{transform:translate(calc(-50% - 5px),-50%)}70%{transform:translate(calc(-50% + 5px),-50%)}}
+#hit{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0;background:linear-gradient(45deg,transparent 46%,#fff 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46% 54%,transparent 54%);-webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px)}#hit.on{animation:hit .4s}@keyframes hit{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
+#wand{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,transparent 0 46%,#7dffd833 49%,#7dffd8cc 50%,#7dffd833 51%,transparent 54%);background-size:100% 200%;animation:wand 1.5s ease-in-out infinite alternate}@keyframes wand{from{background-position:0 0}to{background-position:0 100%}}
+.touch{display:none}.mob .touch{display:block}.mob .state{bottom:calc(190px + var(--s))}.mob #shots{right:auto;left:calc(80px + env(safe-area-inset-left));bottom:calc(201px + var(--s))}.mob #gemWord{display:none}.mob #use{bottom:calc(236px + var(--s))}.mob #tell{bottom:46%}.mob.scoped #tell{bottom:33%}
+#pad{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(28px + var(--s));width:136px;height:136px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff45;touch-action:none}#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#ffffff66}
+.acts{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(26px + var(--s));display:grid;grid-template-columns:76px 76px;gap:10px}.acts button{width:76px;min-height:64px;padding:0;font-size:15px;border-radius:18px;background:#1c2045d9;touch-action:manipulation}.acts [aria-pressed=true]{background:var(--ink);color:#1a1b33}.acts #bFire{background:var(--hot);border-color:#ffb8dd;color:#22000f}
+#bFire,#bBreath{display:none!important}.scoped #bFire,.scoped #bBreath{display:inline-flex!important}.scoped #bCrouch,.scoped #bDash{display:none}
+#zoomRow{display:none}.mob.scoped #zoomRow{display:block;position:fixed;right:18px;bottom:calc(188px + var(--s));width:150px}#zoom{width:100%;height:44px;accent-color:var(--hot)}
+.card{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0a0c2044,#0a0c20cc);padding:max(20px,env(safe-area-inset-top)) 20px max(20px,var(--s));overflow:auto;z-index:50}.card>div{width:min(560px,100%);background:#14173af2;border:1px solid #444b82;border-radius:18px;padding:24px;display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 150px}
+#title{place-items:end start;background:linear-gradient(90deg,#0a0c20e6,#0a0c2000 78%)}#title>div{background:none;border:0;padding:0 0 12px 12px;max-width:470px}#title h1{font-size:clamp(46px,9vw,84px);line-height:1;letter-spacing:-.02em}.mob #title{background:linear-gradient(#0a0c2000,#0a0c20f2 46%)}.mob #title>div{padding:0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:var(--dim)}.keys b{color:var(--ink)}.mob .desk,body:not(.mob) .phone{display:none}#intel b{color:var(--pink)}#record{font-size:15px;color:var(--dim)}#record:empty{display:none}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}dt{color:var(--dim)}dd{margin:0;font-weight:700}
+@media(max-height:480px){.mob .acts button{min-height:52px}.mob .state{bottom:calc(20px + var(--s));left:176px}.mob #shots{bottom:calc(31px + var(--s));left:234px}.mob.scoped #tell{bottom:12%}.mob #use{bottom:calc(24px + var(--s))}.mob.scoped #zoomRow{bottom:calc(150px + var(--s))}#title h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){#wand{animation:none;background-position:0 50%}#scope.no svg,#hit.on{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<main>
+<div id="view" aria-label="Gate 0, in 3D"></div><div id="touchlook" aria-hidden="true"></div>
+<p id="loading">Waiting for the last flight to leave…</p>
+<div id="hud" hidden>
+  <div id="marks"></div><div id="arcs" aria-hidden="true"></div><div id="dot"></div>
+  <div id="scope" aria-hidden="true"><svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor"><path d="M-98 0H-9M9 0H98M0-98V-9M0 9V98" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/><path d="M-98 0H-9M9 0H98M0-98V-9M0 9V98" stroke-width=".7"/><path d="M-98 0H-55M55 0H98M0 55V98" stroke-width="2"/><path d="M-4 16H4M-3 26H3M-2.4 36H2.4" stroke-width=".8"/></svg><div id="drop"></div><div id="hit"></div><span id="range"></span><div id="breath"></div><span id="person">Not people.</span></div>
+  <button id="menuBtn" aria-label="Pause">☰</button><p class="goalbox" id="goal" aria-live="polite"></p><p id="tell" aria-live="polite"></p>
+  <div class="state"><div id="gem"></div><span id="gemWord"></span></div><div id="shots" role="img"></div>
+  <button id="use" hidden></button>
+  <div class="touch"><div id="pad" aria-label="Move"><div id="knob"></div></div><div id="zoomRow"><input id="zoom" type="range" min="9" max="34" value="17" aria-label="Zoom"></div>
+    <div class="acts"><button id="bDash">Dash</button><button id="bBreath">Hold breath</button><button id="bCrouch" aria-pressed="false">Crouch</button><button id="bFire">Fire</button><span></span><button id="bScope">Scope</button></div></div>
+</div>
+<div id="wand" aria-hidden="true"></div>
+
+<section class="card" id="title" hidden><div>
+  <h1>Gate 0</h1>
+  <p>There’s a boarding pass on hold in Lost &amp; Found with your name on it. Take it, then leave by the gate.</p>
+  <p id="intel"></p>
+  <div class="keys desk"><b>WASD</b><span>walk, <b>Shift</b> to run, <b>Space</b> to dash</span><b>C</b><span>crouch</span><b>Right mouse</b><span>scope, scroll to zoom, <b>Shift</b> to hold your breath</span><b>Left mouse</b><span>fire paint</span><b>E</b><span>open, hide, take</span></div>
+  <p class="phone">Left thumb walks, right thumb looks. Push the stick all the way to run.</p>
+  <p id="record"></p>
+  <div class="row"><button class="go" id="start">Start</button><a class="btn" href="story-map.html">Back</a></div>
+</div></section>
+
+<section class="card" id="menu" hidden><div>
+  <h2>Paused</h2>
+  <p>Guards see you by light, so the dark is the way through. They hear running, doors and paint landing. Paint puts out cameras, lamps, the drone and the red door sensor, and a loud thing hit from far away pulls a guard toward it. The rifle won’t fire at people.</p>
+  <div class="keys desk"><b>WASD</b><span>walk, <b>Shift</b> to run, <b>Space</b> to dash</span><b>C</b><span>crouch</span><b>Right mouse, F</b><span>scope, scroll to zoom, <b>Shift</b> to hold your breath</span><b>Left mouse</b><span>fire paint</span><b>E</b><span>open, hide, take</span></div>
+  <div class="row"><button class="go" id="resume">Resume</button><button data-again>Start over</button><button id="mute">Sound: on</button><a class="btn" href="story-map.html">Leave</a></div>
+</div></section>
+
+<section class="card" id="caughtCard" hidden><div>
+  <h2>They ran the wand over you.</h2>
+  <p>It clicked twice. They took the pass, if you had it, and wrote something down.</p>
+  <p>You wake on the bench upstairs. Whatever you painted is still painted.</p>
+  <div class="row"><button class="go" id="wakeUp">Wake up</button><button data-again>Start over</button></div>
+</div></section>
+
+<section class="card" id="wonCard" hidden><div>
+  <h2 id="wonGrade"></h2>
+  <p id="wonNote"></p>
+  <dl id="wonStats"></dl>
+  <div class="row"><button class="go" data-again>Go again</button><a class="btn" href="story-map.html">Leave</a></div>
+</div></section>
+<noscript><p style="padding:20px">This page needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
+</main>
+<script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
+<script type="module" src="heist.js?v=1"></script>
+</body>
+</html>
