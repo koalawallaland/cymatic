@@ -171,7 +171,7 @@ export function mountField({ scene, world, morning, mobile, player = null, getIn
       // ----- chat -----
       if (active) {
         if (!said) { said = true; if (phase === 'day') fire('start'); else { fired.add('limbo'); listeners = 3; } }
-        if (phase === 'event') { if (eT > 2) fire('quake'); if (eT > 5.6) fire('blast'); if (eT > 7.4) { fire('lost'); listeners = 0; } }
+        if (phase === 'event') { if (eT > 2) fire('quake'); if (eT > 7) fire('blast'); if (eT > 8.6) { fire('lost'); listeners = 0; } }
         if (phase === 'limbo'&&!refuge) {
           if (wasPhase !== 'limbo') { listeners = 0; nextAt = time + 6; }
           fire('limbo'); if (fired.has('limbo') && queue.length === 0 && listeners < 3) listeners = 3;

@@ -6,75 +6,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KeyKollectiv · Issue 00: The Archives</title>
 <meta name="description" content="A zine of the old KeyKollectiv blog, by KT and Joey. The relaunch is coming soon.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap">
 <style>
-:root{--ink:#0f0e11;--paper:#f4efe6;--pink:#e84c88;--desk:#17141c}
+/* The booklet from the desk, opened: pearl paper, wine ink, the pink spine, and the desk's own night sky behind it. */
+:root{--ink:#3a1030;--paper:#fcf8ff;--pink:#b3206f;--hot:#ff7ab8;--edge:#e6d6f5;--body:var(--kwl-font-body);--mono:var(--kwl-font-mono);--word:var(--kwl-font-word);
+  --pearl:linear-gradient(135deg,#ffd3ea,#e6c9ff 24%,#c9d6ff 47%,#e3c6fb 66%,#ffc4e2 84%,#c8f1f7)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--desk);color:var(--paper);font:16px/1.55 Georgia,"Times New Roman",serif;display:flex;flex-direction:column;min-height:100dvh;
-  background-image:radial-gradient(#ffffff0d 1px,transparent 1.4px);background-size:7px 7px}
+body{background:var(--kwl-aura-soft),radial-gradient(#ffffff12 1px,transparent 1.4px) 0 0/7px 7px,var(--kwl-night);color:var(--kwl-ink);font:16px/1.55 var(--body);display:flex;flex-direction:column;min-height:100dvh}
 a{color:inherit}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left));font:600 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
-.bar a,.bar button{color:var(--paper);background:none;border:1px solid #f4efe655;border-radius:99px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font:inherit;letter-spacing:inherit;cursor:pointer}
-.bar a:hover,.bar button:hover{border-color:var(--pink);color:var(--pink)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left));font:700 13px/1.2 var(--mono)}
+.bar a,.bar button,.nav button{color:var(--kwl-ink);background:#16131bb0;border:1px solid #ffffff33;border-radius:99px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:inherit;cursor:pointer;transition:border-color .15s,color .15s}
+.bar a,.bar button{padding:9px 16px}
+.bar a:hover,.bar button:hover,.nav #prev:hover:not(:disabled){border-color:var(--hot);color:var(--kwl-blush)}
 main{flex:1;display:grid;place-items:center;padding:8px 12px 4px}
-.zine{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(1040px,100%,calc((100dvh - 168px)*1.42));aspect-ratio:1.42;filter:drop-shadow(0 18px 26px #000a)}
-.page{position:relative;background:var(--paper);color:var(--ink);padding:6.5% 7.5% 9.5%;overflow:hidden;display:flex;flex-direction:column;
-  background-image:radial-gradient(#0f0e1114 .7px,transparent 1px);background-size:4px 4px}
-.page.l{border-radius:3px 0 0 3px;box-shadow:inset -22px 0 26px -20px #0006}
-.page.r{border-radius:0 3px 3px 0;box-shadow:inset 22px 0 26px -20px #0006}
-.page.blank{background:transparent;box-shadow:none;background-image:none}
-.zine:before,.zine:after{content:"";position:absolute;left:calc(50% - 2px);width:4px;height:7%;background:linear-gradient(#ddd,#8e8e94);border-radius:2px;z-index:3;top:22%}
+.zine{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(1040px,100%,calc((100dvh - 168px)*1.42));aspect-ratio:1.42;filter:drop-shadow(0 18px 26px #0a0410b0)}
+.page{position:relative;container-type:inline-size;background:linear-gradient(160deg,#fff7fc,var(--paper) 40%,#f3edff);color:var(--ink);padding:6.5% 7.5% 9.5%;overflow:hidden;display:flex;flex-direction:column}
+.page.l{border-radius:10px 0 0 10px;box-shadow:inset 0 0 0 1px var(--edge),inset -22px 0 26px -20px #5b2a6b70}
+.page.r{border-radius:0 10px 10px 0;box-shadow:inset 0 0 0 1px var(--edge),inset 22px 0 26px -20px #5b2a6b70}
+.page.blank{background:transparent;box-shadow:none}
+.zine:before,.zine:after{content:"";position:absolute;left:calc(50% - 2.5px);width:5px;height:7%;background:linear-gradient(#fff,#b9aecb 50%,#f4eefb);box-shadow:0 0 0 .5px #7b5f86;border-radius:3px;z-index:3;top:22%}
 .zine:after{top:71%}
-.zine.closed:before,.zine.closed:after{left:calc(50% + 6px)}
-.no{position:absolute;bottom:3.2%;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;opacity:.6}.l .no{left:7.5%}.r .no{right:7.5%}
+.zine.closed:before,.zine.closed:after,.zine:has(.cover):before,.zine:has(.cover):after{display:none}
+.no{position:absolute;bottom:3.2%;font:400 12px var(--mono);color:#7a5475}.l .no{left:7.5%}.r .no{right:7.5%}
 h1,h2,h3,p{margin:0}
-.kicker{font:700 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
-.riso{font:900 clamp(26px,5.2cqw,58px)/.95 "Arial Black",Impact,Haettenschweiler,sans-serif;letter-spacing:-.02em;text-transform:uppercase;text-shadow:.06em .05em 0 var(--pink)}
-.page{container-type:inline-size}
-.body p{font-size:calc(clamp(12.5px,3.1cqw,17px)*var(--k,1));line-height:1.5;margin-top:.8em;hyphens:auto;overflow-wrap:anywhere}.body p.cont{margin-top:.8em}
-.riso.post{font-size:clamp(19px,5.4cqw,34px);line-height:1}
+.kicker{font:700 12px/1.35 var(--mono);color:var(--pink)}
+.big{font:800 clamp(24px,7.4cqw,38px)/1.02 var(--word);letter-spacing:-.01em}
+.body p{font-size:calc(clamp(13.5px,3.15cqw,17px)*var(--k,1));line-height:1.5;margin-top:.8em;hyphens:auto;overflow-wrap:anywhere}.body p.cont{margin-top:.8em}
+.big.post{font-size:clamp(19px,5.2cqw,32px);line-height:1.08}
 .page>*{flex-shrink:0}
-.pic{margin:4% 0 1%;align-self:center;width:min(100%,calc(54cqw*var(--k,1)*var(--ar,1)));border:2px solid var(--ink);box-shadow:5px 5px 0 var(--pink);background:#fff;line-height:0;transform:rotate(-.6deg)}.pic img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,1)}
+.pic{margin:4% 0 1%;align-self:center;width:min(100%,calc(54cqw*var(--k,1)*var(--ar,1)));padding:6px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--edge),0 7px 16px #5b2a6b3d;line-height:0;transform:rotate(-.6deg)}.pic img{display:block;width:100%;height:auto;border-radius:4px;aspect-ratio:var(--ar,1)}
 .page .link{align-self:flex-start}
-.body.first p:first-child:first-letter{float:left;font:900 3.1em/.8 "Arial Black",Impact,sans-serif;padding:.06em .1em 0 0;color:var(--pink)}
-.rule{height:5px;background:var(--ink);margin:4% 0 3%}.rule.p{background:var(--pink);height:3px}
-.stamp{align-self:flex-start;border:3px solid var(--pink);color:var(--pink);font:900 clamp(11px,2.6cqw,15px)/1 "Arial Black",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .7em;transform:rotate(-5deg);margin-top:5%}
-.cover{background:var(--ink);color:var(--paper);align-items:center;justify-content:center;text-align:center;gap:3%;background-image:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px)}
-.cover svg{width:44%;height:auto}
-.cover .riso{font-size:clamp(22px,8.4cqw,46px);text-shadow:.07em .06em 0 var(--pink)}
-.cover .kicker{color:var(--paper)}
-.cover .pulse{margin-top:3%;border:2px solid var(--pink);color:var(--pink);border-radius:99px;padding:.5em 1em;font:700 clamp(10px,2.6cqw,13px) ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 7px #e84c8822}}
-.toc{list-style:none;padding:0;margin:4% 0 0}.toc li{display:flex;gap:.6em;align-items:baseline;border-bottom:1px dashed #0f0e1155;padding:.38em 0;font-size:calc(clamp(12px,2.9cqw,16px)*var(--k,1));line-height:1.25}
-.toc button{all:unset;cursor:pointer;flex:1;font-weight:700}.toc button:hover,.toc button:focus-visible{color:var(--pink);text-decoration:underline}.toc small{font:600 11px ui-monospace,Menlo,monospace;opacity:.7}
-.tape{position:relative;margin-top:6%;padding:9% 7%;border:2px dashed #0f0e1166;text-align:center;font:italic clamp(13px,3.1cqw,16px)/1.5 Georgia,serif;transform:rotate(1.2deg)}
-.tape:before,.tape:after{content:"";position:absolute;top:-9px;width:64px;height:20px;background:#e84c8866}.tape:before{left:-18px;transform:rotate(-32deg)}.tape:after{right:-18px;transform:rotate(32deg)}
-.link{display:inline-block;margin-top:6%;font:700 clamp(12px,2.9cqw,15px) ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--ink);border-bottom:3px solid var(--pink);text-decoration:none;padding-bottom:2px}
-.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 12px max(14px,env(safe-area-inset-bottom));font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.14em}
-.nav button{min-width:96px;min-height:46px;border-radius:99px;border:1px solid #f4efe655;background:none;color:var(--paper);font:inherit;letter-spacing:inherit;text-transform:uppercase;cursor:pointer}
-.nav button:hover:not(:disabled){border-color:var(--pink);color:var(--pink)}.nav button:disabled{opacity:.3;cursor:default}
-:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-@media(max-width:720px){.zine{grid-template-columns:1fr;aspect-ratio:.71;width:min(460px,100%,calc((100dvh - 168px)*.71))}.zine:before,.zine:after{left:5px}.zine.closed:before,.zine.closed:after{left:5px}.page.l,.page.r{border-radius:3px;box-shadow:inset 18px 0 22px -18px #0006}.page.blank{display:none}}
-@media(prefers-reduced-motion:reduce){.cover .pulse{animation:none}}
+.body.first p:first-child:first-letter{float:left;font:800 3em/.82 var(--word);padding:.06em .1em 0 0;color:var(--pink)}
+.rule{height:4px;border-radius:4px;background:var(--kwl-aura);margin:3.4% 0 3%}
+.tape{margin-top:6%;padding:8% 7%;border-radius:12px;background:var(--pearl);text-align:center;font:italic clamp(13.5px,3.1cqw,16px)/1.5 var(--body)}
+.cover{padding:0;background:var(--pearl);align-items:center;justify-content:center;text-align:center;gap:3%}
+.page.cover{box-shadow:none}.zine.closed .cover{border-radius:10px}
+.cover>img{position:absolute;inset:0;width:100%;height:100%}
+.cover svg{width:40%;height:auto}
+.cover .kicker{max-width:78%;color:#7a124b}
+.cover .soon{position:absolute;left:54.2%;bottom:5.4%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;border-radius:99px;padding:.55em 1.1em;font:700 clamp(11px,2.7cqw,14px) var(--mono)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.toc{list-style:none;padding:0;margin:3% 0 0}.toc li{display:flex;gap:.6em;align-items:baseline;border-bottom:1px solid var(--edge);font-size:calc(clamp(13.5px,3.05cqw,16.5px)*var(--k,1));line-height:1.25}
+.toc button{all:unset;cursor:pointer;flex:1;font-weight:700;padding:.56em 0}.toc button:hover,.toc button:focus-visible{color:var(--pink);text-decoration:underline;text-underline-offset:3px}.toc button:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:4px}.toc small{font:400 12px var(--mono);color:#7a5475;white-space:nowrap}
+.link{display:inline-block;margin-top:6%;font:700 clamp(13px,2.9cqw,15px) var(--mono);color:var(--ink);text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:3px;text-underline-offset:5px}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 12px max(14px,env(safe-area-inset-bottom));font:700 13px var(--mono)}
+#count{min-width:5.5em;text-align:center}
+.nav button{min-width:96px;min-height:46px}
+.nav #next{background:var(--kwl-aura);color:var(--kwl-night);border-color:transparent}.nav #next:hover:not(:disabled){filter:brightness(1.1)}.nav button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}.page :focus-visible{outline-color:var(--pink)}
+/* On a phone the corner keeps the desk link; one page at a time with the pink spine down its left side. */
+@media(max-width:720px){.zine{grid-template-columns:1fr;aspect-ratio:.71;width:min(460px,100%,calc((100dvh - 168px)*.71))}.zine:before,.zine:after{left:4px;width:4px}.page.l,.page.r{border-radius:8px;padding-left:9.5%;box-shadow:inset 0 0 0 1px var(--edge)}.page.r:not(.cover):before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(90deg,#8c1556,#ff8cc9 30%,#e83f97 55%,#a41c66)}.page.cover{padding:0}.page.blank{display:none}}
 </style>
 </head>
 <body>
 <header class="bar"><a href="../../home.html" data-t="back">← The desk</a><button type="button" id="lang" aria-label="Switch language">中文</button></header>
 <main><div class="zine" id="zine" aria-live="polite"></div></main>
 <nav class="nav" aria-label="Pages"><button type="button" id="prev" data-t="prev">Prev</button><span id="count"></span><button type="button" id="next" data-t="next">Next</button></nav>
-<script src="posts.js?v=2"></script>
+<script src="posts.js?v=3"></script>
 <script>
 const T = {
   en: { back: '← The desk', prev: 'Prev', next: 'Next', issue: 'Issue 00 · The Archives', soon: 'Relaunch · coming soon', by: 'Artisan keycaps by KT and Joey',
-    hello: 'We are coming back.', helloP: ['KeyKollectiv is KT and Joey, and the keycaps the two of us make by hand. On the old blog we signed as Koala-T and Kudos.', 'The shop is being rebuilt. While it is, this zine holds the old keykollectiv.com blog, 2015 to 2017, word for word.'],
+    hello: 'We are coming back.', helloP: ['KeyKollectiv is KT and Joey, and the keycaps the two of us make by hand. On the old blog we signed as Koala-T and Kudos.', 'The shop is being rebuilt. While it is, this zine holds the old keykollectiv.com blog, 2015 to 2017, word for word, without the old links.'],
     board: 'Try a cap on the 65% board →', contents: 'In this issue', printer: 'This page is still at the printer. The words of this post are being brought over from the old site, exactly as they were written.',
-    none: 'No posts are in yet.', end: 'More soon.', endP: 'Recovered from the Wayback Machine, December 2026.', stamp: 'From the archives', undated: 'From the archives', video: '▶ Watch the video', lang: '中文' },
+    none: 'No posts are in yet.', end: 'More soon.', endP: 'Recovered from the Wayback Machine, December 2026.', undated: 'From the archives', video: '▶ Watch the video', lang: '中文' },
   zh: { back: '← 回到書桌', prev: '上一頁', next: '下一頁', issue: '第 00 期 · 檔案庫', soon: '重新開張 · 即將推出', by: 'KT 與 Joey 的手作鍵帽',
-    hello: '我們要回來了。', helloP: ['KeyKollectiv 是 KT 和 Joey，以及我們兩人親手做的鍵帽。在舊部落格上，我們的署名是 Koala-T 和 Kudos。', '商店正在重建。在那之前，這本小誌一字不改地收錄了舊站 keykollectiv.com 2015 到 2017 年的文章（原文為英文）。'],
+    hello: '我們要回來了。', helloP: ['KeyKollectiv 是 KT 和 Joey，以及我們兩人親手做的鍵帽。在舊部落格上，我們的署名是 Koala-T 和 Kudos。', '商店正在重建。在那之前，這本小誌一字不改地收錄了舊站 keykollectiv.com 2015 到 2017 年的文章（原文為英文，舊連結已移除）。'],
     board: '在 65% 鍵盤上試一顆鍵帽 →', contents: '本期內容', printer: '這一頁還在印刷廠。這篇文章的原文正從舊站一字不改地搬過來。',
-    none: '目前還沒有文章。', end: '很快還有更多。', endP: '2026 年 12 月自 Wayback Machine 找回。', stamp: '來自檔案庫', undated: '來自檔案庫', video: '▶ 看影片', lang: 'EN' } };
+    none: '目前還沒有文章。', end: '很快還有更多。', endP: '2026 年 12 月自 Wayback Machine 找回。', undated: '來自檔案庫', video: '▶ 看影片', lang: 'EN' } };
 let lang = 'en'; try { lang = localStorage.getItem('kk-zine-lang') === 'zh' ? 'zh' : 'en'; } catch {}
-const LOGO = '<svg viewBox="0 0 120 112" aria-hidden="true"><path fill="#e84c88" transform="translate(4 4)" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z"/><path fill="#f4efe6" fill-rule="evenodd" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z M47 41l27 1-1 27-27-1z M59 26l-9 10 22 1z M31 55l11 8 1-17z M79 47l-1 17 12-9z M49 75l12 11 11-10z"/></svg>';
+const LOGO = '<svg viewBox="0 0 120 112" aria-hidden="true"><path fill="#ff7ab8" fill-opacity=".55" fill-rule="evenodd" transform="translate(2 2.2)" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z M47 41l27 1-1 27-27-1z M59 26l-9 10 22 1z M31 55l11 8 1-17z M79 47l-1 17 12-9z M49 75l12 11 11-10z"/><path fill="#4b0e34" fill-rule="evenodd" d="M60 7c5 21 15 36 28 41l22 7c-24 6-40 21-49 42-7-20-24-35-51-41 23-6 42-26 50-49z M47 41l27 1-1 27-27-1z M59 26l-9 10 22 1z M31 55l11 8 1-17z M79 47l-1 17 12-9z M49 75l12 11 11-10z"/></svg>';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const posts = (window.ZINE_POSTS || []).filter(p => p && p.title);
 // Laying a post out: paragraphs are poured into a hidden page of the real size until it is full; a paragraph that
@@ -86,7 +87,7 @@ const sentences = t => t.match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g)
 function layout(post, t) { const m = measurePage.page, imgs = post.imgs || [], out = []; let k = 0, pg, body;
   const full = () => m.scrollHeight > m.clientHeight + 1;
   const open = head => { m.replaceChildren(); pg = { head, img: null, paras: [] }; body = null;
-    if (head) m.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ') || t.undated), el('div', 'rule p'), el('h2', 'riso post', post.title));
+    if (head) m.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ') || t.undated), el('div', 'rule'), el('h2', 'big post', post.title));
     if (imgs[k]) { pg.img = imgs[k++]; const f = el('figure', 'pic'); f.style.setProperty('--ar', pg.img.w / pg.img.h); f.append(new Image()); m.append(f); }
     m.append(el('span', 'no', '00')); };
   const put = (text, cont) => { if (!body) { body = el('div', 'body' + (pg.head ? ' first' : '')); m.append(body); } const p = el('p', cont ? 'cont' : '', text); body.append(p); return p; };
@@ -99,22 +100,22 @@ function layout(post, t) { const m = measurePage.page, imgs = post.imgs || [], o
       pg.paras.push({ t: rest.slice(0, n).join('').trim(), cont }); rest = rest.slice(n); cont = true; if (rest.length) { out.push(pg); open(false); } } }
   out.push(pg); while (k < imgs.length) { open(false); out.push(pg); }
   if (!(post.body || []).length && !imgs.length) out[0].empty = true; out.at(-1).video = post.video || []; return out; }
-function build() { const t = T[lang], pages = [], PER = 13, tocPages = Math.max(1, Math.ceil(posts.length / PER));
-  pages.push(p => { p.classList.add('cover'); p.innerHTML = LOGO; p.append(el('h1', 'riso', 'KeyKollectiv'), el('p', 'kicker', t.issue), el('p', 'pulse', t.soon)); });
-  pages.push(p => { p.append(el('p', 'kicker', t.by), el('div', 'rule'), el('h2', 'riso', t.hello)); const b = el('div', 'body'); t.helloP.forEach(x => b.append(el('p', '', x))); p.append(b);
+function build() { const t = T[lang], pages = [], PER = wide() ? 15 : 11, tocPages = Math.max(1, Math.ceil(posts.length / PER));
+  pages.push(p => { p.classList.add('cover'); const im = new Image(); im.src = 'cover.svg?v=1'; im.alt = ''; p.append(im, el('h1', 'vh', 'KeyKollectiv. ' + t.issue), el('p', 'soon', t.soon)); });
+  pages.push(p => { p.append(el('p', 'kicker', t.by), el('div', 'rule'), el('h2', 'big', t.hello)); const b = el('div', 'body'); t.helloP.forEach(x => b.append(el('p', '', x))); p.append(b);
     const a = el('a', 'link', t.board); a.href = '../keykollectiv-65/'; p.append(a); });
   const starts = []; let n = 2 + tocPages;
   measurePage.page = measurePage();
   const postPages = posts.map(post => { const lay = layout(post, t); starts.push(n); n += lay.length; return lay.map(pg => p => {
-    if (pg.head) p.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ') || t.undated), el('div', 'rule p'), el('h2', 'riso post', post.title));
+    if (pg.head) p.append(el('p', 'kicker', [post.date, post.by].filter(Boolean).join(' · ') || t.undated), el('div', 'rule'), el('h2', 'big post', post.title));
     if (pg.img) { const f = el('figure', 'pic'), im = new Image(); f.style.setProperty('--ar', pg.img.w / pg.img.h); im.src = pg.img.src; im.alt = post.title; f.append(im); p.append(f); }
-    if (pg.empty) p.append(el('p', 'stamp', t.stamp), el('p', 'tape', t.printer));
+    if (pg.empty) p.append(el('p', 'tape', t.printer));
     if (pg.paras.length) { const b = el('div', 'body' + (pg.head ? ' first' : '')); pg.paras.forEach(x => b.append(el('p', x.cont ? 'cont' : '', x.t))); p.append(b); }
     for (const v of pg.video || []) { const a = el('a', 'link', t.video); a.href = v; a.rel = 'noopener'; p.append(a); } }); }).flat();
-  for (let c = 0; c < tocPages; c++) pages.push(p => { p.append(el('p', 'kicker', t.issue + (tocPages > 1 ? ' · ' + (c + 1) + '/' + tocPages : '')), el('div', 'rule'), el('h2', 'riso', t.contents)); if (!posts.length) { p.append(el('p', 'tape', t.none)); return; }
+  for (let c = 0; c < tocPages; c++) pages.push(p => { p.append(el('p', 'kicker', t.issue + (tocPages > 1 ? ' · ' + (c + 1) + '/' + tocPages : '')), el('div', 'rule'), el('h2', 'big', t.contents)); if (!posts.length) { p.append(el('p', 'tape', t.none)); return; }
     const ul = el('ul', 'toc'); posts.slice(c * PER, c * PER + PER).forEach((post, i) => { const li = el('li'), b = el('button', '', post.title); b.type = 'button'; b.onclick = () => go(starts[c * PER + i]); li.append(b, el('small', '', (post.date || '').replace(/^(\w{3})\w* (\d+), (\d+)$/, '$1 $3'))); ul.append(li); }); p.append(ul); });
   pages.push(...postPages);
-  pages.push(p => { p.classList.add('cover'); p.innerHTML = LOGO; p.append(el('h2', 'riso', t.end), el('p', 'kicker', t.endP)); });
+  pages.push(p => { p.classList.add('cover'); p.innerHTML = LOGO; p.append(el('h2', 'big', t.end), el('p', 'kicker', t.endP)); });
   return pages; }
 let pages = [], at = 0;
 const wide = () => matchMedia('(min-width:721px)').matches;

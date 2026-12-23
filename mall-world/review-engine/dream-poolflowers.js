@@ -3,7 +3,8 @@
 // The flower-pool post was the reference; the rooms stay Poolrooms: tile, fluorescent hum, no sky.
 import * as T from 'three';
 
-const BASINS = [[240, -9, 19, 10, 10], [252, 7, 12, 8, 6]];   // x, z, width, depth, flowers (matches dream-map's basins)
+import { BASINS, inPools } from './dream-poolhall.js?v=2';   // x, z, width, depth, flowers
+
 const WATER = .06;
 const KINDS = {
   plumeria: { petals: 5, color: '#fff4e2', center: '#ffd25a', len: .15, wid: .085 },
@@ -66,9 +67,10 @@ export function mountPoolFlowers({ scene, camera, player, morning }) {
 
   morning.hooks.push(({ active, dt }) => {
     t += dt;
-    const px = player.pos.x, pz = player.pos.z, here = Math.abs(px - 240) < 24 && Math.abs(pz) < 22;
+    const px = player.pos.x, pz = player.pos.z, here = inPools(px, pz);
     if (hum) hum.g.gain.setTargetAtTime(here && active ? .008 : 0, hum.ac.currentTime, .6);
-    if (Math.abs(px - 240) > 70 || Math.abs(pz) > 70) return null;
+    const close = Math.hypot(px - 721, pz + 340) < 60; for (const f of flowers) if (f.state === 'water') f.g.visible = close; for (const sw of swirl) sw.m.visible = close;
+    if (!close && !held) return null;
     if (here && active) startHum();
     swirl.forEach((sw, b) => { sw.s = Math.max(0, sw.s - dt / 10); sw.m.material.opacity = Math.min(.85, sw.s * 1.4); sw.m.rotation.z -= dt * (.6 + sw.s * 3); });
     for (const f of flowers) {
@@ -107,7 +109,7 @@ export function mountPoolFlowers({ scene, camera, player, morning }) {
         },
       };
     }
-    let best = null, bd = 2.3;
+    let best = null, bd = 3.1;   // you stand on the edge now, so she can lean out for one
     for (const f of flowers) { const dd = Math.hypot(f.g.position.x - px, f.g.position.z - pz); if (dd < bd && f.g.position.y > WATER - .05) { bd = dd; best = f; } }
     if (best) return {
       label: 'Scoop up the ' + best.kind,

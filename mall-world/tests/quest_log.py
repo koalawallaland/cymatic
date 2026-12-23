@@ -5,6 +5,7 @@ Optional CHROMIUM and THREE_DIR select a local browser and Three.js package.
 """
 import asyncio, os, re, sys
 from playwright.async_api import async_playwright
+from wake_chores import do_wake
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 THREE_DIR = os.environ.get('THREE_DIR')
@@ -73,6 +74,7 @@ async def main():
         await pg.wait_for_function("__t.player.locked")
         print('PASS quiet-mode journal available from pause and in game; no remote desk progression', flush=True)
         street_turn = await pg.evaluate("async () => (await import('@mall/dream-street')).STREET.turn")
+        await do_wake(pg)
         await at(pg, 866, 4.3, 'Take Boba out')
         await use(pg)
         await pg.wait_for_function("__t.lobby.inside")
@@ -113,7 +115,7 @@ async def main():
         await at(pg, 876.5, 6.85, 'Collect · Electronics recycling box')
         await use(pg)
         await pg.wait_for_function("__t.experience.collected.length===7")
-        await pg.evaluate("__t.player.pos.set(6,1.6,12);__t.player.vel.set(0,0,0)")
+        await pg.evaluate("__t.player.pos.set(10.5,1.6,19);__t.player.vel.set(0,0,0)")
         await pg.wait_for_function("!document.getElementById('drone-prompt').hidden")
         assert await pg.locator('#drone-prompt').is_visible()
         assert 'Befriend scout drone' in await pg.locator('#drone-prompt').inner_text()

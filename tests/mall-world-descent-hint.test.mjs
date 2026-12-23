@@ -55,7 +55,9 @@ test('side-quest counters fold away only while Chapter I is being played in the 
 });
 
 test('the morning objective moves on as chores are done', () => {
-  assert.match(dayObjective([]), /^Boba first/);
+  assert.match(dayObjective([]), /^Morning\. Radio on, water, garden, shoes\. Then Boba\./);
+  assert.equal(dayObjective(['radio', 'garden']), 'Morning. Water, shoes. Then Boba.');
+  assert.match(dayObjective(['radio', 'purifier', 'garden', 'shoes']), /^Boba first/);
   assert.match(dayObjective(['door']), /^Coffee/);
   assert.equal(dayObjective(['door', 'kettle', 'pc', 'sculpts']), 'At your desk: a playlist, the news.');
   const desk = ['door', 'kettle', 'pc', 'speaker', 'news', 'sculpts'];

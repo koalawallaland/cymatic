@@ -3,7 +3,8 @@ import { material, mesh, models } from '@mall/dream-models';
 
 export const destinations = {
   airport: ['Sunset Terminal',150,0], aircraft: ['Flight 220',150,78],
-  pools: ['Poolrooms',240,0], standard: ['The Standard · Downtown LA',330,0],
+  pools: ['The Mall · Poolrooms',719,-336.4],   // under the plaza, off the food court (dream-poolhall.js)
+  standard: ['The Standard · Downtown LA',330,0],
   ahwahnee: ['The Ahwahnee · Great Lounge',420,0],
   victorian: ['The Del · The Victorian',510,0], cabanas: ['The Del · The Cabanas',510,72],
   views: ['The Del · The Views',510,144], village: ['The Del · Beach Village',510,216],
@@ -93,13 +94,6 @@ export function buildDreamMap(scene, world) {
   }
   signs('FLIGHT 220',150,2.15,65,4);
   jet(161,4,62,2);
-
-  floor(240,0);
-  basin(240,-9,19,10);basin(252,7,12,8);
-  B(240,5.4,-3,46,.25,29,cream);
-  for(const x of [225,230,249,255])for(const z of [-15,-4,6]) B(x,2.7,z,.7,5.4,.7,cream,true);
-  for(let i=-9;i<=9;i++) B(240+i*2.25,1.6,-18.2,2.2,3.2,.17,i%2?cream:mauve,true);
-  signs('POOL CLOSED · WATER STILL RUNNING',240,3.6,-17.8,15);
 
   floor(330,0,red);
   basin(333,-7,20,10);

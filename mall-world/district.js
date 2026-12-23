@@ -5,8 +5,8 @@ import * as D from './district-data.js?v=2';
 import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
-import { mountHud } from './mw-hud.js?v=1';
-import { SEEN } from './mw-state.js?v=1';
+import { mountHud } from './mw-hud.js?v=11';
+import { SEEN } from './mw-state.js?v=9';
 let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);
@@ -183,7 +183,7 @@ async function boot() {
   $('attr').textContent = `${map.attribution}.${map.aerial ? ' Aerial: USGS (public domain).' : ''} Public art: OpenStreetMap and Wikidata. ${PROP_CREDIT}.`;
   if (!map.art.length) $('placeHow').textContent = 'The streets, buildings, parks and water here are real, from OpenStreetMap. No public art is mapped here yet, so there are no rings to find: walk or drive and look around.';
   buildPlaces(); hud();
-  mwHud = mountHud({ here: D.NAMES[id] || map.name, hidden: true, onOpen: () => { paused = true; }, onClose: () => { if ($('art').hidden && $('menu').hidden) { paused = false; lock(); } } });
+  mwHud = mountHud({ here: D.NAMES[id] || map.name, hidden: true, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { if ($('art').hidden && $('menu').hidden) { paused = false; lock(); } } });
   $('loading').hidden = true; $('title').hidden = false;
   if (debug) window.__dt = { map, me, carS, st: () => st, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => Object.assign(me, { x, z, inCar: false }), look: (y, p) => { me.yaw = y; me.pitch = p; }, near, use, toggleCar, keys, overview: v => { overview = v; } };
   let last = performance.now();
@@ -220,7 +220,7 @@ function driveCar(dt, f, s) {
   const p = { x: carS.x - Math.sin(carS.yaw) * carS.v * dt, z: carS.z - Math.cos(carS.yaw) * carS.v * dt }, ox = carS.x, oz = carS.z;
   walls.resolve(p, 1.3, s => s[4] === 'pole'); clampIn(p); carS.x = p.x; carS.z = p.z;
   if (Math.hypot(carS.x - ox, carS.z - oz) < Math.abs(carS.v) * dt * .5 && Math.abs(carS.v) > 2) carS.v *= .5;
-  if (carS.v > 25) { speedAcc += SEEN.speeding * dt; if (speedAcc >= 2) { mwHud?.bump(speedAcc, 'speeding past a LOCK camera'); speedAcc = 0; } }
+  if (carS.v > 25) { speedAcc += SEEN.speeding * dt; if (speedAcc >= 2) { mwHud?.bump(speedAcc, `speeding · ${D.NAMES[id] || map.name}`); speedAcc = 0; } }
   me.x = carS.x; me.z = carS.z; car.userData.tail.emissiveIntensity = f < 0 ? 3 : .9;
   for (const w of car.userData.wheels) w.children.forEach(c => c.rotation.x -= carS.v * dt / .36);
 }

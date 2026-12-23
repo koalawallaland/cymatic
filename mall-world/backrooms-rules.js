@@ -11,7 +11,13 @@ export const LEVELS = [
   { id: 0, name: 'Level 0 · The Yellow', zh: '第 0 層 · 黃色', wall: .3, pillar: .06, fog: '#bfae62', note: 'Wet carpet, yellow wallpaper, and the hum of fluorescent lights.' },
   { id: 1, name: 'Level 1 · Back of House', zh: '第 1 層 · 後場', wall: .22, pillar: .12, fog: '#5d6066', note: 'Service corridors of a mall nobody built: concrete, pipes, a loading door that never opens.' },
   { id: 2, name: 'Level 2 · After Closing', zh: '第 2 層 · 打烊後', wall: .18, pillar: .04, fog: '#2a1f3a', note: 'A dark concourse with the shutters down. The exit signs are brighter here.' },
+  { id: 3, name: 'Level 3 · The Dream Archive', zh: '第 3 層 · 夢的檔案館', wall: .92, pillar: 0, fog: '#b89488', note: 'Vaulted tile halls over a flooded checkerboard floor, hung with gold-framed auras.' },
 ];
+// REAL: Level 3's look (vaulted pink ceilings, glazed tile, a wet checkerboard floor, globe lamps and luminous framed
+// works) and its name come from Naomi Katz's "Antiques of 2095" and her reel "The Dream Archive 001" (naomikatzart.com), a Melbourne artist's hand-made light,
+// mirror, resin and gold-leaf works shown as artifacts of a future. Her works are not reproduced here: the frames hold
+// Mall World's own aura records, drawn from what the player has done. STORY: the archive and its records are ours.
+export const ARCHIVE = 3, ARCHIVE_CROSS = 5;
 export const RECEIPTS_FOR_COMPASS = 3;
 
 // deterministic hash → [0, 1)
@@ -30,6 +36,12 @@ export function wallsOf(seed, level, cx, cz) {
     let p = L.wall;
     if (level === 1) p = gx % 3 === 0 ? .78 : .1;                  // long service corridors running north–south
     if (level === 2 && gz % 4 === 0) p = .05;                        // wide concourse aisles
+    if (level === ARCHIVE) {                                          // long vaulted halls along z, crossed every 5 cells
+      const w = !open(gx, gz) && !open(gx - 1, gz) && gz % ARCHIVE_CROSS !== 0 && rand(seed, gx, gz, 23) < p;
+      if (w) out.push([x, z, x, z + CELL]);
+      if (!open(gx, gz) && gz % ARCHIVE_CROSS !== 0 && (gz + 1) % ARCHIVE_CROSS !== 0 && rand(seed, gx, gz, 24) < .015) out.push([x, z, x + CELL, z]);
+      continue;
+    }
     const n = !open(gx, gz) && !open(gx, gz - 1) && rand(seed, gx, gz, level * 7 + 1) < (level === 1 ? .1 : p);
     const w = !open(gx, gz) && !open(gx - 1, gz) && rand(seed, gx, gz, level * 7 + 2) < p;
     if (n && w && rand(seed, gx, gz, level * 7 + 3) < .5) { out.push([x, z, x + CELL, z]); }   // keep a gap
@@ -53,6 +65,47 @@ export function itemsOf(seed, level, cx, cz) {
   if (level < LEVELS.length - 1 && far >= 1 && rand(seed, cx, cz, 300 + level) < .09) { const [x, z] = at(2); out.push({ kind: 'stairs', id: `s${level}:${cx}:${cz}`, x, z }); }
   return out;
 }
+// Level 3: frames hang on the hall walls, globe lamps between them. A frame is { x, z, face (+1 faces +x), n }, where n
+// picks which record it shows; a lamp is { x, y, z, flicker }.
+export function archiveOf(seed, cx, cz) {
+  const frames = [], lamps = [];
+  for (const [x0, z0, x1, z1] of wallsOf(seed, ARCHIVE, cx, cz)) {
+    if (x0 !== x1) continue;
+    const gx = Math.round(x0 / CELL), gz = Math.round(z0 / CELL), zc = (z0 + z1) / 2;
+    for (const face of [1, -1]) {
+      const r = rand(seed, gx * 2 + (face > 0 ? 1 : 0), gz, 70);
+      if (r < .34) frames.push({ x: x0 + face * .13, z: zc, face, n: Math.floor(rand(seed, gx, gz * 2 + face, 71) * 997) });
+      if (gz % 2 === 0) lamps.push({ x: x0 + face * .3, y: 2.35, z: z0, face, flicker: rand(seed, gx, gz, 72 + face) > .9 });
+    }
+  }
+  return { frames, lamps };
+}
+// The records the frames hold, from the shared progress (mw-state.js progress()). A record is lit once you've done the
+// thing; until then its frame stays dark. Hues are degrees. Words are Claude's placeholders for Astra (issue #5).
+export function recordsOf(p) {
+  const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  return [
+    { key: 'seen', title: 'Seen', detail: `${p.seen.tier} · ${p.seen.value} / 100`, hue: 150 - p.seen.value * 1.4, lit: true, glow: .5 + p.seen.value / 100 },
+    { key: 'receiving', title: 'The Receiving Level', detail: `${p.receiving.impressions} of ${p.receiving.of} impressions`, hue: 190, lit: p.receiving.impressions > 0, glow: p.receiving.impressions / p.receiving.of },
+    { key: 'reaper', title: 'The Night Run', detail: p.reaper, hue: 275, lit: p.reaper !== 'Not yet', glow: p.reaper === 'With you' ? 1 : .5 },
+    { key: 'places', title: 'Real places', detail: `${p.places.visited} visited · ${n(p.places.art, 'artwork')} read`, hue: 38, lit: p.places.visited > 0, glow: Math.min(1, p.places.visited / 8) },
+    { key: 'receipts', title: 'Receipts', detail: n(p.backrooms.receipts, 'receipt'), hue: 58, lit: p.backrooms.receipts > 0, glow: Math.min(1, p.backrooms.receipts / 9) },
+    { key: 'exits', title: 'EXITs found', detail: n(p.backrooms.exits, 'door'), hue: 128, lit: p.backrooms.exits > 0, glow: Math.min(1, p.backrooms.exits / 3) },
+    { key: 'chapter', title: 'Chapter I', detail: p.chapter.ended ? 'Ending reached' : `${String(p.chapter.stop + 1).padStart(2, '0')} · ${p.chapter.name}`, hue: 325, lit: p.chapter.stop > 0 || p.chapter.ended, glow: p.chapter.ended ? 1 : (p.chapter.stop + 1) / p.chapter.of },
+  ];
+}
+// Two lines by Astra for frames that are still dark: one on the first dark frame you read, the other on a later one at
+// least DEEPER metres further in. Each shows once per visit; after that a dark frame only says it isn't archived yet.
+export const DARK = ['The frames were empty before you came.', 'Not every memory belongs to the person who carries it.'];
+export const DEEPER = 18;
+export function darkLine(v, x, z) {
+  if (!v.first) { v.first = { x, z }; return DARK[0]; }
+  if (!v.second && Math.hypot(x - v.first.x, z - v.first.z) >= DEEPER) { v.second = true; return DARK[1]; }
+  return '';
+}
+// How deep the standing water is on Level 3, in metres: a skin at Seen 0, knee-deep at 100.
+export const waterDepth = seen => .015 + Math.max(0, Math.min(100, seen)) / 100 * .42;
+
 // the nearest EXIT within a few chunks of (x, z), for the compass
 export function nearestExit(seed, level, x, z, reach = 4) {
   const ccx = Math.floor(x / SPAN), ccz = Math.floor(z / SPAN); let best = null, bd = Infinity;

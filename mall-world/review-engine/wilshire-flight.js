@@ -5,6 +5,13 @@ export const SCOUT_HOME=Object.freeze([863.9, .52, 6.55]);
 export const SCOUT_SITE=Object.freeze([880, 5.2, 12.2]);
 export const SCOUT_SAVE='mw-eyes-above-survey-v1';
 export const inRange=(p,point,r)=>Math.hypot(p.x-point[0],p.z-point[2])<=r;
+// Steering uses +x for forward and +z for right, even while the camera eases.
+export function flightCue(pos,target,returning){
+ const x=target[0]-pos.x, z=target[2]-pos.z;
+ if(inRange(pos,target,returning?2.4:2.25))return returning?'Land':'Scan';
+ const directions=['↑ Forward','↗ Forward + right','→ Right','↘ Back + right','↓ Back','↙ Back + left','← Left','↖ Forward + left'];
+ return directions[(Math.round(Math.atan2(z,x)*4/Math.PI)+8)%8];
+}
 export function surveySaved(storage){try{const s=JSON.parse(storage.getItem(SCOUT_SAVE));return s?.version===1&&s.street==='Lantern Lane';}catch{return false;}}
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function flightStep(p,x,z,dt){return {x:clamp(p.x+x*dt*7.1,858,889),z:clamp(p.z+z*dt*6.4,6.55,16.65)};}
@@ -35,7 +42,7 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
  panel.innerHTML=`<style>
  #wilshire-flight[hidden]{display:none!important}
  #wilshire-flight{position:fixed;z-index:40;inset:max(13px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;color:#fff4f8;text-shadow:0 1px 2px #21132b;font:15px/1.38 system-ui}
- body.mw-flight :is(#quiet-bar,#hud,#dream-hud,#touch,#use,#jump,#alert,#mode-toast,#quest-button,#zone,#hint,#drones-hud,#dialogue){visibility:hidden!important}
+ body.mw-flight :is(#quiet-bar,#hud,#dream-hud,#touch,#use,#jump,#dash,#alert,#mode-toast,#quest-button,#zone,#hint,#drones-hud,#dialogue){visibility:hidden!important}
  #wilshire-flight .brief,#wilshire-flight .deck{width:min(100%,460px);box-sizing:border-box;border:1px solid #d4a8c9;border-radius:14px;background:#20172bef;padding:10px 13px;pointer-events:auto}
  #wilshire-flight .deck{align-self:center;display:grid;gap:8px}
  #wilshire-flight .kicker{font:750 11px/1.2 ui-monospace,monospace;letter-spacing:.16em;color:#efbada}
@@ -57,7 +64,7 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
   const message=hint||(mode==='loading'?'Waking up the scout…':mode==='ready'?(preview?'There’s still light on Wilshire. Put your scout in the air.':'Your scout is beside you. Put it in the air.'):mode==='landing'?'Bringing the scout home.':mode==='done'?'Lantern Lane surveyed. Scout home.':(black?'The street just went dark. Follow the amber ring home.':scanned?'Survey recorded. Follow the amber ring back to you.':nearScan()?'Over Lantern Lane. Scan the block.':preview?'Fly toward the pink marker across Wilshire.':'Fly anywhere on the block. The pink marker is Lantern Lane.'));
   if(message!==lastText){q('[data-note]').textContent=message;lastText=message;}
   const v=route(),dist=Math.round(Math.hypot(pos.x-v[0],pos.z-v[2]));
-  const feed=flying?(scanned?(preview?'RETURN TO BALCONY':'BACK TO KT'):'LANTERN LANE')+' · '+dist+' m':'';
+  const feed=flying?(scanned?(preview?'RETURN TO BALCONY':'BACK TO KT'):'LANTERN LANE')+' · '+dist+' m · '+flightCue(pos,v,scanned):'';
   if(q('[data-track]').textContent!==feed)q('[data-track]').textContent=feed;
   move.forEach(b=>{b.disabled=!flying;});
   for(const b of action){const a=b.dataset.flight;b.disabled=a==='launch'?mode!=='ready':a==='scan'?(!flying||scanned||!nearScan()):a==='land'?(!flying||(preview&&!scanned)||!nearHome()):false;}

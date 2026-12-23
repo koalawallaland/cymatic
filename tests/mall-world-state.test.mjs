@@ -10,9 +10,11 @@ const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null
 test('Seen moves by named amounts, stays in 0..100, and reports tier changes', () => {
   const s = S.fresh(0);
   let r = S.bump(s, 'noclip', 'test', 0); assert.equal(s.seen, 8); assert.equal(r.rose, false);
-  for (let i = 0; i < 3; i++) r = S.bump(s, 'noclip', 'x', 0); assert.equal(s.seen, 32); assert.equal(r.tier.name, 'Noticed'); assert.equal(r.rose, true);
-  S.bump(s, 500, 'huge', 0); assert.equal(s.seen, 100); assert.equal(S.tierOf(s.seen).name, 'Found');
-  r = S.bump(s, -80, 'calm', 0); assert.equal(s.seen, 20); assert.equal(r.fell, true);
+  for (let i = 0; i < 2; i++) r = S.bump(s, 'noclip', 'x', 0); assert.equal(s.seen, 24); assert.equal(r.tier.name, 'Trace detected'); assert.equal(r.rose, true);
+  S.bump(s, 500, 'huge', 0); assert.equal(s.seen, 100); assert.equal(S.tierOf(s.seen).name, 'It knows you');
+  r = S.bump(s, -80, 'calm', 0); assert.equal(s.seen, 20); assert.equal(r.fell, true); assert.equal(r.tier.index, 1);
+  assert.deepEqual([0, 19, 20, 40, 60, 80, 99, 100].map(v => S.tierOf(v).index), [0, 0, 1, 2, 3, 4, 4, 5]);
+  const c = S.fresh(0); c.seen = 19.99; r = S.bump(c, 20, 'cooled a little', 0); assert.equal(r.tier.index, 2); assert.equal(r.rose, true);
   S.bump(s, -999, 'calm', 0); assert.equal(s.seen, 0);
   assert.ok(s.log.length <= 12);
 });
@@ -54,4 +56,13 @@ test('every save key used in the game is in the registry, and the lock key is ne
   assert.deepEqual(missing, [], 'save keys not in mw-state.js SAVES');
   assert.ok(!('mw-unlock' in S.SAVES));
   assert.doesNotMatch(readFileSync(new URL('mw-state.js', dir), 'utf8').split('export const SAVES')[1], /'mw-unlock'/);
+});
+
+test("Seen's words are Astra's, exactly, and every level has its Traditional Chinese", () => {
+  const hud = readFileSync(new URL('../mall-world/mw-hud.js', import.meta.url), 'utf8');
+  assert.deepEqual(S.TIERS.map(t => t[1]), ['Unobserved', 'Trace detected', 'Pattern recognized', 'Presence registered', 'You are remembered', 'It knows you']);
+  for (const l of ['Something shifted.', "You've been here before.", 'Your absence would be noticed.', 'Even when you leave.', 'It always has.']) assert.ok(hud.includes(l), l);
+  const zh = hud.slice(hud.indexOf('const ZH'), hud.indexOf('const HOW'));
+  for (const [, name] of S.TIERS) assert.ok(zh.includes(`${name.includes(' ') ? `'${name}'` : name}: '`), name);
+  assert.equal((zh.match(/lines: \{([^}]*)\}/)[1].match(/\d: '/g) || []).length, S.TIERS.length - 1);
 });

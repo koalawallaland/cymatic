@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="../../../kwl-assets/kwl-shared.css"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Brown Note · Smoothbrain Labs</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1060px,92%);background:radial-gradient(#dcd6eb .8px,transparent 1px) 0 0/17px 17px #f6f4fa;color:#251c39;font:17px/1.5 system-ui}nav,.row,label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+nav,small,label,button,.tag{font: bold 12px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}nav{padding:23px 0;border-bottom:1px solid #c6bbd6}a{color:#593d8a;text-underline-offset:4px}
+h1,h2,p{margin:0 0 15px}h1{font:italic clamp(46px,9vw,105px)/1 Georgia;letter-spacing:-.06em;margin-top:30px}h1 span{color:#7450a4}h2{font: bold 29px/1.15 Georgia}header p{max-width:710px;margin-bottom:25px}
+main,article{display:grid;grid-template-columns:1.16fr 1fr;border-radius:25px;overflow:hidden;background:white;border:1px solid #d9d1ea;box-shadow:0 8px 0 #e7e1ef}
+section,aside{padding:clamp(19px,3vw,34px);min-width:0}section{background:radial-gradient(ellipse at 50% 40%,#49396b,transparent 70%),#19162f;color:#e6dcff;display:flex;flex-direction:column;justify-content:space-between}svg,canvas{width:100%;display:block}svg{max-height:320px}canvas{margin:15px 0 7px}small{color:#66517c}section small{color:#99f3dc}strong{display:block;font: bold clamp(62px,8vw,90px)/1.14 Georgia;color:#563b85;letter-spacing:-.055em}#count{font-size:15px}label{margin:21px 0 6px;font-size:13px}output{font-size:16px;color:#563b85}input{width:100%;margin:0;accent-color:#674395;height:28px}button{border:1px solid #674395;background:white;color:#543477;border-radius:24px;padding:12px 16px;cursor:pointer}button:first-child{background:#553685;color:white}button:hover{box-shadow:0 0 0 3px #bcacf4}#delta{background:#f2eef9;border-radius:14px;padding:14px;font-size:15px;margin:16px 0}
+article{margin:28px 0 50px;box-shadow:none}article aside+aside{background:#eee8fb}details{font-size:15px}summary{cursor:pointer;font-weight:bold;padding:10px 0}.tag{color:#9bf5d8}#pulse{stroke-dasharray:2 13;animation:flow 5s linear infinite}@keyframes flow{to{stroke-dashoffset:-150}}@media(prefers-reduced-motion:reduce){#pulse{animation:none}}@media(max-width:730px){main,article{grid-template-columns:1fr}svg{max-height:205px}nav{font-size:10px}header p{font-size:16px}section{padding-bottom:14px}strong{font-size:58px}}
+</style>
+<nav><a href="../../">← Cymatic Studio / Experiments</a> Smoothbrain Labs ✦ 02</nav>
+<header><h1>The <span>Brown Note</span></h1><p>Can a bass note make you poop? A viral clip claimed 871 successes in 1,000 simulations at 12 Hz. We rigged a toy model to get the same number. See how fast you can make it disappear.</p></header>
+<a class="kwl-home" href="../../../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<main>
+<section>
+<div class="row"><small>Fig. 01　/　The gut</small><span class="tag">Silent · schematic</span></div>
+<svg viewBox="0 0 460 300" role="img" aria-label="Illustrated colon surrounded by twelve imaginary speakers. The opening at the bottom reflects the toy score.">
+<defs><linearGradient id="tube" x2="1" y2="1"><stop stop-color="#ffd4bb"/><stop offset=".5" stop-color="#ff96b7"/><stop offset="1" stop-color="#c68ef7"/></linearGradient>
+<g id="box" stroke="#b9aff3" fill="#28223f"><rect x="-14" y="-17" width="28" height="34" rx="6"/><circle r="9" cy="3"/><circle r="4" cy="3" fill="#8ff6db"/><path d="M-5 -10H5"/></g>
+<path id="gut" d="M155 199 Q142 165 148 95 Q149 58 185 73 Q230 93 273 70 Q316 51 315 96 L312 190 Q313 218 278 210 Q226 197 230 246"/>
+</defs>
+<g fill="none" stroke="#aa9fdf" opacity=".35"><ellipse cx="230" cy="148" rx="191" ry="134" stroke-dasharray="2 6"/><ellipse cx="230" cy="148" rx="153" ry="112"/><path d="M18 148H442M230 8V290"/></g>
+<g id="array"></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M163 180H254 Q282 180 282 161 Q282 148 260 148 H204 Q180 148 180 130 Q180 114 202 114H276" stroke="#ad94e0" stroke-width="19"/>
+<use href="#gut" stroke="#140e29" stroke-width="43"/><use href="#gut" stroke="url(#tube)" stroke-width="36"/><use href="#gut" stroke="#572350" opacity=".27" stroke-width="37" stroke-dasharray=".1 18" stroke-linecap="butt"/>
+<use href="#gut" id="pulse" stroke="#fff9e6" stroke-width="5"/></g>
+<circle cx="230" cy="247" r="21" fill="#a6f8df"/><circle id="gate" cx="230" cy="247" r="13" fill="#201932"/>
+</svg>
+<div class="row"><small>1 dot per trial</small><small>Mint = passed</small></div>
+<canvas width="800" height="320" aria-label="Grid showing the number of synthetic trials passing the rule"></canvas>
+</section>
+<aside>
+<small>Model result　/　0 human subjects</small>
+<div aria-live="polite"><strong id="score"></strong><div id="count"></div></div>
+<label for="cut">Release threshold <output id="limit"></output></label>
+<input type="range" min="70" max="155" value="100" id="cut" aria-label="Threshold in hundredths of a score unit">
+<label for="bias">Assumed effect of sound <output id="gain"></output></label>
+<input type="range" min="0" max="50" value="30" id="bias" aria-label="Assumed effect in hundredths of a score unit">
+<p id="delta"></p>
+<div class="row"><button id="control">Zero the effect</button><button id="reset">Reset to viral claim</button></div>
+</aside></main>
+<article><aside><small>01　/　Inside the trick</small><h2>We supplied the punchline.</h2>
+<p>Every dot starts with a made-up score. Move the first slider to change what counts as a success. The second slider adds the same bonus to every dot. Zero it out and some dots can still pass.</p>
+<details><summary>Show the math</summary><p>For i from 0 to 999, the starting score is 0.6356 + 0.0005 × i. Add the bonus, then count scores above the threshold. At +0.30 and 1.00, the first passing index is 129. That leaves 871 dots. We reorder their positions for display.</p>
+<p>There’s no frequency in this equation. We chose the starting scores to fit a headline. The illustration follows the percentage and has no anatomical scale. This is an independent demonstration, not a reconstruction of the original code.</p></details>
+</aside><aside><small>02　/　Field notes</small><h2>Where the vibration goes</h2>
+<p>The <a href="https://x.com/303/status/2133813867142942839">original post</a> describes twelve speakers. The clip reports a digital signal level, which alone can’t tell us the pressure reaching a body. A <a href="https://internationalskeptics.com/fact-check/brown-note-ai-simulation-false">frame-by-frame review</a> found a programmed release rule and no human measurements.</p>
+<p>There’s a real twist. Researchers have studied <a href="https://pubmed.ncbi.nlm.nih.gov/39126191/">swallowed vibrating capsules</a> for chronic constipation. A device vibrating inside the gut delivers a very different stimulus from bass moving through a room. That study can’t tell us whether a 12 Hz sound would trigger an accident.</p>
+</aside></article>
+<script>
+const el=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d');
+for(let i=0;i<12;i++){
+ const a=Math.PI*(i+.5)/6;
+ el('array').insertAdjacentHTML('beforeend','<use href="#box" x="'+(230+191*Math.cos(a))+'" y="'+(148+134*Math.sin(a))+'"/>')
+}
+function render(){
+ const t=+el('cut').value,b=+el('bias').value;
+ let n=0,base=0;
+ ctx.clearRect(0,0,800,320);
+ for(let j=0;j<1000;j++){
+ const s=6356+5*((j*387)%1000),pass=s+b*100>t*100;
+ n+=pass;base+=s>t*100;
+ ctx.fillStyle=pass?'#97f6db':'#655c82';
+ ctx.beginPath();ctx.arc(j%50*16+8,Math.floor(j/50)*16+8,5,0,Math.PI*2);ctx.fill()
+ }
+ el('limit').value=(t/100).toFixed(2);el('gain').value='+'+(b/100).toFixed(2);
+ el('score').textContent=(n/10).toFixed(1)+'%';
+ el('count').textContent=n.toLocaleString('en-US')+' of 1,000 synthetic trials passed.';
+ el('gate').setAttribute('r',2+15*n/1000);
+ el('delta').textContent='Without the bonus, '+base+' pass. '+(b?'Your assumption adds '+(n-base)+' successes.':'The sound effect is now zero. Try lowering the threshold.');
+ el('control').textContent=b?'Zero the effect':'Restore +0.30'
+}
+el('control').onclick=()=>{el('bias').value=+el('bias').value?0:30;render()};
+el('reset').onclick=()=>{el('cut').value=100;el('bias').value=30;render()};
+document.querySelectorAll('input').forEach(i=>i.oninput=render);render()
+</script></html>

@@ -19,3 +19,59 @@
   #premium-hud { top: calc(max(8px, env(safe-area-inset-top)) + 94px); right: 8px; }
   #premium-hud button { min-height: 44px; }
 }
+
+/* Keep the live 3D view visible as it comes online. */
+#intro {
+  overflow:auto; place-items:safe center start;
+  padding:clamp(18px,5vw,80px);
+  background:linear-gradient(90deg,#110b1cef 0%,#150f22c7 37%,#160d210c 90%),
+    linear-gradient(0deg,#0f0b1b88,transparent 60%);
+}
+#intro .sheet {
+  width:min(100%,510px);max-width:100%;min-width:0;
+  border:0;border-radius:0;box-shadow:none;background:none;
+  padding:clamp(14px,3vw,42px) 0;
+  color:#fff2e5; overflow-wrap:anywhere;
+}
+#intro .sheet::before {
+  content:"";display:block;height:2px;width:84px;background:var(--kwl-aura);margin-bottom:20px;
+}
+#intro h1,#preview-end.on #preview-end-title {
+  font:italic clamp(48px,7.2vw,102px)/.98 Georgia,serif;
+  letter-spacing:-.065em;color:#fff2e5;text-shadow:0 4px 22px #1a091e;
+}
+#intro .eyebrow {font:600 12px/1.5 monospace;letter-spacing:.16em;color:#ffbfdc}
+#intro .sheet>p:not(.eyebrow){max-width:38ch;font-size:16px;line-height:1.5;color:#fcdfef}
+#intro #introText:not(.eyebrow){color:#bcf6f5;font-size:14px;min-height:2.8em;max-width:46ch}
+#intro #enter,#preview-end.on button {
+  min-height:48px;border-radius:28px;background:#ffdae0;color:#2c1527;
+  font:bold 16px system-ui;border:0;box-shadow:0 4px 24px #ed72b12b;
+}
+#intro #enter:disabled{opacity:.68}
+#intro #enter:enabled:hover,#preview-end.on button:hover{background:#bbf6fa}
+#intro label {display:inline-flex;align-items:center;min-height:44px;margin:0 14px 0 0;color:#f7e9f9;font-size:14px}
+#intro input{accent-color:#ffa3ce;width:18px;height:18px;margin-right:8px}
+#intro small{display:block;line-height:1.6;color:#e5dbe9;max-width:50ch}
+#intro a,#preview-end.on a{color:#ffdaea;font-size:14px;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+#intro :focus-visible,#preview-end.on :focus-visible {outline:3px solid #acffff;outline-offset:4px}
+#intro #enter {display:block}
+#preview-end.on {
+  overflow:auto;place-items:safe center;
+  background:linear-gradient(#12091a77,#12091af5),url('../desk/desk-game-feed.jpg') center/cover;
+}
+#preview-end.on div {width:min(100%,600px);border:0;box-shadow:none;background:#150e20cf;border-radius:20px}
+#preview-end.on #preview-end-title{font-size:clamp(40px,6vw,68px)}
+@media(max-width:760px){
+  #intro{background:linear-gradient(0deg,#100b1bf7,#100b1bbb 76%,#100b1b66);align-items:safe end}
+  #intro .sheet{padding:8px 0}
+  #intro h1{margin:12px 0}
+  #intro .sheet p{margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){#preview-end.on{transition:none}}
+body:has(#intro:not([hidden])) :is(#hud,#zone,#hint,#credits,#dream-hud,#quiet-bar) {visibility:hidden}
+#intro:has(#enter:disabled),#intro:has(#introText[data-failed]) {
+  background:linear-gradient(90deg,#130e1ff7,#150a20ad 52%,#12081e44),url('../desk/desk-game-feed.jpg') center/cover;
+}
+#preview-end.on div {box-sizing:border-box}
+#wilshire-flight .brief [data-track]{font-variant-numeric:tabular-nums;color:#a9f4f7}
+#wilshire-flight .deck button[data-move]:active{background:#ffdbeb;color:#251528}

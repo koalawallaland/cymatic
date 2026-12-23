@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+<defs>
+<radialGradient id="wall" cx=".42" cy=".56" r=".51"><stop stop-color="#a489d8"/><stop offset=".35" stop-color="#593e83"/><stop offset=".7" stop-color="#30204e"/><stop offset="1" stop-color="#18132e"/></radialGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#181344"/><stop offset=".46" stop-color="#694a9f"/><stop offset=".83" stop-color="#d597c5"/><stop offset="1" stop-color="#ffddd1"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#403666"/><stop offset="1" stop-color="#15112f"/></linearGradient>
+<linearGradient id="beam" x2=".65" y2="1"><stop stop-color="#ffdfdf"/><stop offset="1" stop-color="#9d75eb" stop-opacity=".36"/></linearGradient>
+<filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+<path id="arch" d="M270 214V99a66 66 0 0 1 132 0v115Z"/>
+<path id="ray" d="M270 214h132l314 115H390Z"/>
+<path id="moon" d="M321 67a22 22 0 1 0 8 33 21 21 0 0 1-8-33"/>
+<path id="star" d="M0-8Q1-1 5 0Q1 1 0 8Q-1 1-5 0Q-1-1 0-8Z"/>
+</defs>
+<rect width="800" height="320" fill="url(#wall)"/>
+<g stroke="#b08adc" opacity=".25" fill="none"><path d="M0 207H800M0 202H800M120 0V202H214V0M458 0V202H552V0M576 0V202H670V0M694 0V202H788V0M2 0V202H96V0"/><path d="M249 202V99a87 87 0 0 1 174 0v103"/></g>
+<path fill="url(#floor)" d="M0 214H800V320H0Z"/>
+<use href="#ray" fill="#d794ff" filter="url(#blur)"/>
+<use href="#ray" fill="url(#beam)"/>
+<path d="M333 214l208 106h18L339 214M304 247h188l-11-4H300" fill="#36205b" opacity=".72"/>
+<g stroke="#151130" fill="none" opacity=".52"><path d="M0 225H800M0 241H800M0 265H800M0 301H800M30 214L-105 320M107 214L52 320M184 214L210 320M261 214L367 320M338 214L525 320M415 214L682 320M492 214L840 320M569 214L997 320M646 214L1155 320M723 214L1312 320"/></g>
+<use href="#arch" stroke="#e6abff" stroke-width="12" filter="url(#blur)"/>
+<use href="#arch" stroke="#e4cbff" stroke-width="10" fill="url(#sky)"/>
+<use href="#arch" stroke="#8f75b8" stroke-width="5" fill="none"/>
+<use href="#moon" fill="#ff9dd5" filter="url(#blur)"/>
+<use href="#moon" fill="#ffcedd"/>
+<g fill="#ffefd8">
+<use href="#star" x="363" y="84"/><use href="#star" x="290" y="129"/><use href="#star" x="380" y="115"/><use href="#star" x="320" y="52"/>
+<path d="M284 104h2v2h-2ZM299 58h2v2h-2ZM388 88h2v2h-2ZM347 60h2v2h-2ZM306 118h2v2h-2ZM358 142h2v2h-2ZM351 106h2v2h-2ZM372 68h2v2h-2Z"/>
+</g>
+<path d="M273 188Q295 166 322 182T399 175V211H273" fill="#a075b2"/>
+<path d="M273 182Q300 176 348 194T399 192V211H273" fill="#554984"/>
+<path d="M336 35V214M271 156H401" stroke="#bc9cdc" stroke-width="6"/>
+<path d="M334 35V214M271 154H401M263 214H408" stroke="#ffecd9" stroke-width="2"/>
+<g fill="#ffdbed" opacity=".78"><use href="#star" x="445" y="189"/><use href="#star" x="219" y="137"/><use href="#star" x="511" y="248"/><circle cx="476" cy="214" r="1.5"/><circle cx="232" cy="166" r="1.4"/><circle cx="420" cy="151" r="1.4"/></g>
+</svg>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="stylesheet" href="../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Coco Draw School</title>
+<meta name="description" content="Coco Draw School: learn to draw cats and anime step by step. Trace along, color it in, then draw it all by yourself.">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Coco Draw School"><meta property="og:description" content="Learn to draw cats and anime, step by step.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/coco-draw/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff5fa8;--ink:#3a1f4d;--mint:#8ff0d6;--lav:#c6b2ff;--paper:#fffdf8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#fbefff;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;border:0}
+a.back{position:fixed;top:12px;left:12px;z-index:30;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:99px;box-shadow:0 4px 12px #0002}
+/* ---- home: lesson shelves ---- */
+#home{min-height:100%;padding:70px 18px 60px;background:radial-gradient(circle at 20% 10%,#fff,#fbefff 50%,#e9fbf5)}
+#home h1{margin:0 0 4px;text-align:center;color:var(--pink);font-size:clamp(32px,6vw,52px)}
+#home .sub{text-align:center;margin:0 auto 22px;max-width:620px;font-size:19px}
+.shelf{max-width:1000px;margin:0 auto 26px}
+.shelf h2{margin:0 0 10px 6px;font-size:26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:#fff;border-radius:24px;padding:12px;box-shadow:0 6px 16px #6a4fb022;text-align:center;color:var(--ink);display:flex;flex-direction:column;gap:6px;align-items:center}
+.card canvas{width:100%;aspect-ratio:1;border-radius:16px;background:var(--paper)}
+.card b{font-size:18px}
+.card .stars{font-size:20px;letter-spacing:2px;min-height:26px}
+.card .lvl{font-size:14px;opacity:.7}
+/* ---- lesson ---- */
+#lesson{position:fixed;inset:0;display:none;flex-direction:column;background:#fbefff}
+#lesson.on{display:flex}
+#top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px}
+#top .t{flex:1;min-width:0}
+#top .t b{display:block;font-size:15px;opacity:.7}
+#say{font-size:clamp(19px,2.7vw,26px);font-weight:700;line-height:1.2;min-height:2.4em;display:flex;align-items:center}
+.pill{min-height:52px;padding:0 16px;border-radius:99px;background:#fff;font-weight:700;font-size:17px;color:var(--ink);box-shadow:0 3px 10px #0002;white-space:nowrap}
+.pill.go{background:linear-gradient(180deg,#ff86bd,#ff5fa8);color:#fff;box-shadow:0 5px 14px #ff5fa866,inset 0 -4px 0 #e04590}
+.pill.go:disabled{opacity:.45}
+#dots{display:flex;gap:6px;justify-content:center;padding:0 0 6px}
+#dots i{width:12px;height:12px;border-radius:50%;background:#e4d8f5}
+#dots i.done{background:var(--mint)}#dots i.now{background:var(--pink);transform:scale(1.25)}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 10px;position:relative}
+#paper{position:relative;width:300px;height:300px;flex:none;border-radius:22px;background:var(--paper);box-shadow:0 8px 24px #6a4fb033;overflow:hidden;touch-action:none}
+#paper canvas{position:absolute;inset:0;width:100%;height:100%}
+#cheer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);font-size:clamp(28px,5vw,46px);font-weight:700;color:var(--pink);background:#fff;padding:14px 26px;border-radius:30px;box-shadow:0 8px 24px #0003;opacity:0;transition:.25s;pointer-events:none;text-align:center}
+#cheer.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#ref{position:absolute;right:16px;top:8px;width:min(22%,150px);aspect-ratio:1;border-radius:14px;background:#fff;box-shadow:0 4px 12px #0002;display:none}
+#lesson.solo #ref{display:block}
+#tools{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px)}
+.sw{width:44px;height:44px;border-radius:50%;box-shadow:0 2px 6px #0003,inset 0 0 0 3px #fff}
+.sw[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+.tb{min-height:48px;min-width:48px;padding:0 12px;border-radius:99px;background:#fff;font-size:20px;box-shadow:0 3px 10px #0002}
+.tb[aria-pressed=true]{background:var(--ink);color:#fff}
+#colorTools,#solo{display:none;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+#lesson.coloring #colorTools{display:flex}
+body.drawing .kwl-home{display:none}
+@media (max-width:640px){.pill{min-height:46px;font-size:15px;padding:0 12px}#top{flex-wrap:wrap;justify-content:flex-end}#top .t{order:-1;flex-basis:100%}#top #home-btn{margin-right:auto}}
+@media (orientation:portrait) and (max-width:1000px){#top{flex-wrap:wrap;justify-content:flex-end}#top .t{order:-1;flex-basis:100%}#top #home-btn{margin-right:auto}}
+</style>
+</head>
+<body>
+<a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
+<a class="back" href="../coco-toons/">← Coco Toons</a>
+<main id="home">
+ <h1>✏️ Coco Draw School</h1>
+ <p class="sub">Learn to draw cats and anime, one step at a time. <b>Trace</b> the pink dashes, <b>color it in</b>, then try it <b>all by yourself</b>!</p>
+ <div id="shelves"></div>
+</main>
+<section id="lesson" aria-label="Drawing lesson">
+ <div id="top">
+  <button class="pill" id="home-btn">🏠</button>
+  <div class="t"><b id="lname"></b><div id="say" role="status" aria-live="polite"></div></div>
+  <button class="pill" id="hear" aria-label="Say it again">🔊</button>
+  <button class="pill" id="show">👀 Show me</button>
+  <button class="pill go" id="next">Next ➜</button>
+ </div>
+ <div id="dots"></div>
+ <div id="wrap"><div id="paper"><canvas id="cColor"></canvas><canvas id="cGuide"></canvas><canvas id="cInk"></canvas><canvas id="cDemo"></canvas><div id="cheer"></div></div><canvas id="ref" width="300" height="300"></canvas></div>
+ <div id="tools">
+  <button class="tb" id="undo" aria-label="Undo">↩️</button>
+  <span id="pens"></span>
+  <div id="colorTools"><button class="tb" id="bucket" aria-pressed="false" aria-label="Fill">🪣</button><button class="tb" id="brush" aria-pressed="true" aria-label="Brush">🖌️</button><button class="tb" id="guides" aria-pressed="true" aria-label="Show the guide lines">📐</button><button class="tb" id="save" aria-label="Save my picture">💾</button></div>
+ </div>
+</section>
+<script type="module">
+import {LESSONS,SHELVES} from './lessons.js?v=2';
+const $=s=>document.querySelector(s),pick=a=>a[Math.floor(Math.random()*a.length)];
+const N=600;   // every lesson is drawn on a 600×600 page
+let prog={};try{prog=JSON.parse(localStorage.getItem('coco-draw')||'{}')}catch(e){}
+const saveProg=()=>{try{localStorage.setItem('coco-draw',JSON.stringify(prog))}catch(e){}};
+
+/* ---------- points along each guide line (for the "show me" pencil and to check tracing) ---------- */
+const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');svg.style.cssText='position:absolute;width:0;height:0';document.body.appendChild(svg);
+const sampCache=new Map();
+function samples(d){if(sampCache.has(d))return sampCache.get(d);const p=document.createElementNS(svgNS,'path');p.setAttribute('d',d);svg.appendChild(p);
+ const len=p.getTotalLength(),n=Math.max(8,Math.round(len/12)),pts=[];for(let i=0;i<=n;i++){const q=p.getPointAtLength(len*i/n);pts.push([q.x,q.y])}p.remove();const r={pts,len};sampCache.set(d,r);return r}
+
+/* ---------- home shelves with little previews ---------- */
+function preview(cv,L,w=6){const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.save();g.scale(cv.width/N,cv.height/N);g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#3a1f4d';for(const s of L.steps)for(const p of s.paths)g.stroke(new Path2D(p));g.restore()}
+function renderHome(){const box=$('#shelves');box.innerHTML='';
+ for(const sh of SHELVES){const d=document.createElement('section');d.className='shelf';d.innerHTML=`<h2>${sh.name}</h2><div class="cards"></div>`;box.appendChild(d);
+  for(const L of LESSONS.filter(l=>l.shelf===sh.id)){const c=document.createElement('button');c.className='card';const st=prog[L.id]?.stars||0;
+   c.innerHTML=`<canvas width="240" height="240"></canvas><b>${L.name}</b><span class="lvl">${'✏️'.repeat(L.level)} ${['','easy','medium','tricky'][L.level]}</span><span class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</span>`;
+   preview(c.querySelector('canvas'),L);c.onclick=()=>openLesson(L);d.querySelector('.cards').appendChild(c)}}}
+
+/* ---------- the drawing page ---------- */
+const paper=$('#paper'),cvs={color:$('#cColor'),guide:$('#cGuide'),ink:$('#cInk'),demo:$('#cDemo')},ctx={};for(const k in cvs)ctx[k]=cvs[k].getContext('2d',{willReadFrequently:k==='ink'||k==='color'});
+let PX=1200;   // canvas pixels across
+function sizeCanvases(){const keep={};for(const k of['color','ink'])if(cvs[k].width>1){keep[k]=document.createElement('canvas');keep[k].width=cvs[k].width;keep[k].height=cvs[k].height;keep[k].getContext('2d').drawImage(cvs[k],0,0)}
+ const wr=$('#wrap'),side=Math.max(200,Math.floor(Math.min(wr.clientWidth-20,wr.clientHeight)));paper.style.width=paper.style.height=side+'px';
+ PX=Math.min(1400,Math.round(paper.clientWidth*Math.min(devicePixelRatio,2)))||1200;for(const k in cvs){cvs[k].width=cvs[k].height=PX}
+ for(const k in keep)ctx[k].drawImage(keep[k],0,0,PX,PX);drawGuides()}
+const PENS=['#3a1f4d','#ff5fa8','#6a4fd6','#2f9fe0','#2bbf8a','#ffb020','#ff6a3d','#8a5a3c'],FILLS=['#ffd1e6','#ffe9a8','#c9f2e2','#cfe6ff','#e3d6ff','#ffcfb0','#ffffff','#b8b0c8','#ff8fc8','#8ff0d6','#ffd23f','#9ad0ff'];
+let L=null,step=0,mode='trace',penColor=PENS[0],fillColor=FILLS[0],tool='brush',showGuides=true;
+const strokes=[];   // her strokes: {pts:[[x,y]...], color, width, layer, step}
+function setPens(list,cur,onPick){const box=$('#pens');box.innerHTML='';for(const c of list){const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label','colour');b.setAttribute('aria-pressed',c===cur);b.onclick=()=>{onPick(c);for(const x of box.children)x.setAttribute('aria-pressed',x===b)};box.appendChild(b)}}
+
+function drawGuides(){const g=ctx.guide,k=PX/N;g.clearRect(0,0,PX,PX);if(!L)return;g.save();g.scale(k,k);g.lineCap='round';g.lineJoin='round';
+ if(mode==='solo'){g.restore();return}
+ if(mode==='color'){if(showGuides){g.strokeStyle='#3a1f4d22';g.lineWidth=5;for(const s of L.steps)for(const p of s.paths)g.stroke(new Path2D(p))}g.restore();return}
+ // finished steps: faint grey; this step: big pink dashes
+ g.strokeStyle='#3a1f4d1f';g.lineWidth=6;for(let i=0;i<step;i++)for(const p of L.steps[i].paths)g.stroke(new Path2D(p));
+ g.setLineDash([14,12]);g.strokeStyle='#ff5fa8';g.lineWidth=9;g.globalAlpha=.75;for(const p of L.steps[step].paths)g.stroke(new Path2D(p));g.restore()}
+function redrawInk(){const g=ctx.ink,k=PX/N;g.clearRect(0,0,PX,PX);g.save();g.scale(k,k);g.lineCap='round';g.lineJoin='round';
+ for(const s of strokes.filter(s=>s.layer==='ink')){g.strokeStyle=s.color;g.lineWidth=s.width;g.beginPath();s.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(s.pts.length===1)g.lineTo(s.pts[0][0]+.1,s.pts[0][1]);g.stroke()}g.restore()}
+
+/* ---------- drawing with a finger or pencil ---------- */
+let cur=null;
+const toPage=e=>{const r=paper.getBoundingClientRect();return[(e.clientX-r.left)/r.width*N,(e.clientY-r.top)/r.height*N]};
+paper.addEventListener('pointerdown',e=>{if(!L)return;e.preventDefault();paper.setPointerCapture(e.pointerId);const p=toPage(e);stopDemo();
+ if(mode==='color'&&tool==='bucket'){fill(p);return}
+ const layer=mode==='color'?'color':'ink';cur={pts:[p],color:layer==='color'?fillColor:penColor,width:layer==='color'?26:(e.pointerType==='pen'?6:8),layer,step};strokes.push(cur);paintSeg(cur,0)});
+paper.addEventListener('pointermove',e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){cur.pts.push(toPage(ev));paintSeg(cur,cur.pts.length-2)}});
+const end=()=>{if(!cur)return;const s=cur;cur=null;if(mode==='trace')checkTrace();if(s.layer==='color')snapColor()};
+paper.addEventListener('pointerup',end);paper.addEventListener('pointercancel',end);
+function paintSeg(s,i){const g=ctx[s.layer],k=PX/N;g.save();g.scale(k,k);g.lineCap='round';g.lineJoin='round';g.strokeStyle=s.color;g.lineWidth=s.width;g.beginPath();
+ const a=s.pts[Math.max(0,i)],b=s.pts[Math.min(s.pts.length-1,i+1)]||a;g.moveTo(a[0],a[1]);g.lineTo(b[0]+(a===b?.1:0),b[1]);g.stroke();g.restore()}
+
+/* ---------- did she trace this step? most of the pink dots should be close to her lines ---------- */
+function coverage(){const mine=strokes.filter(s=>s.layer==='ink'&&s.step===step).flatMap(s=>s.pts);if(!mine.length)return 0;let hit=0,tot=0;
+ for(const p of L.steps[step].paths){for(const [x,y] of samples(p).pts){tot++;for(const [a,b] of mine){if((a-x)**2+(b-y)**2<26*26){hit++;break}}}}return hit/tot}
+let passed=false;
+function checkTrace(){const c=coverage();if(!passed&&c>=.62){passed=true;$('#next').disabled=false;cheer(pick(['Great job! ⭐','Wow, so good! 💖','Perfect! ✨','You did it! 🎉']));chime()}}
+function cheer(t){const c=$('#cheer');c.textContent=t;c.classList.add('on');clearTimeout(cheer.t);cheer.t=setTimeout(()=>c.classList.remove('on'),1200)}
+
+/* ---------- "show me": a pencil draws the step slowly ---------- */
+let demoRaf=0;
+function stopDemo(){cancelAnimationFrame(demoRaf);demoRaf=0;ctx.demo.clearRect(0,0,PX,PX)}
+function demo(){stopDemo();if(!L||mode!=='trace')return;const paths=L.steps[step].paths.map(samples),total=paths.reduce((a,p)=>a+p.len,0),dur=Math.min(4500,1200+total*4);let t0=0;
+ const tick=now=>{if(!t0)t0=now;const u=Math.min(1,(now-t0)/dur);let left=u*total;const g=ctx.demo,k=PX/N;g.clearRect(0,0,PX,PX);g.save();g.scale(k,k);g.lineCap='round';g.lineJoin='round';g.strokeStyle='#6a4fd6';g.lineWidth=7;let tip=null;
+  for(const p of paths){if(left<=0)break;const frac=Math.min(1,left/p.len),n=Math.max(1,Math.round(frac*(p.pts.length-1)));g.beginPath();p.pts.slice(0,n+1).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();tip=p.pts[n];left-=p.len}
+  if(tip){g.font='44px system-ui,"Apple Color Emoji"';g.fillText('✏️',tip[0]-6,tip[1]-6)}g.restore();
+  if(u<1)demoRaf=requestAnimationFrame(tick);else setTimeout(()=>{if(!demoRaf||true)ctx.demo.clearRect(0,0,PX,PX)},700)};
+ demoRaf=requestAnimationFrame(tick)}
+
+/* ---------- color it in: brush under the lines, or a fill bucket that stops at her lines ---------- */
+function fill([px,py]){const W=PX,x0=Math.floor(px/N*W),y0=Math.floor(py/N*W);if(x0<0||y0<0||x0>=W||y0>=W)return;
+ const ink=ctx.ink.getImageData(0,0,W,W).data,col=ctx.color.getImageData(0,0,W,W),cd=col.data;
+ // walls: her lines (made a little thicker so tiny gaps don't leak) plus the guide lines while they show
+ const wall=new Uint8Array(W*W);for(let i=0;i<W*W;i++)if(ink[i*4+3]>60)wall[i]=1;
+ if(showGuides){const gd=ctx.guide.getImageData(0,0,W,W).data;for(let i=0;i<W*W;i++)if(gd[i*4+3]>20)wall[i]=1}
+ const r=Math.max(1,Math.round(W/300)),wall2=new Uint8Array(W*W);for(let y=0;y<W;y++)for(let x=0;x<W;x++)if(wall[y*W+x])for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<W)wall2[Y*W+X]=1}
+ if(wall2[y0*W+x0])return;
+ const [R,G,B]=[1,3,5].map(i=>parseInt(fillColor.slice(i,i+2),16)),seen=new Uint8Array(W*W),st=[x0+y0*W];let n=0;
+ while(st.length){const i=st.pop();if(seen[i]||wall2[i])continue;seen[i]=1;n++;const x=i%W,y=(i-x)/W;cd[i*4]=R;cd[i*4+1]=G;cd[i*4+2]=B;cd[i*4+3]=255;
+  if(x>0)st.push(i-1);if(x<W-1)st.push(i+1);if(y>0)st.push(i-W);if(y<W-1)st.push(i+W)}
+ // grow the fill under the lines so there's no white rim
+ for(let k=0;k<r+1;k++){const grow=[];for(let i=0;i<W*W;i++)if(!seen[i]&&wall2[i]){const x=i%W;if((x>0&&seen[i-1]===1)||(x<W-1&&seen[i+1]===1)||(i>=W&&seen[i-W]===1)||(i<W*W-W&&seen[i+W]===1))grow.push(i)}for(const i of grow){seen[i]=2;cd[i*4]=R;cd[i*4+1]=G;cd[i*4+2]=B;cd[i*4+3]=255}}
+ ctx.color.putImageData(col,0,0);snapColor();pop()}
+const colorHist=[];function snapColor(){colorHist.push(ctx.color.getImageData(0,0,PX,PX));if(colorHist.length>15)colorHist.shift()}
+
+/* ---------- lesson flow ---------- */
+function setStep(i){step=i;passed=false;mode='trace';$('#lesson').classList.remove('coloring','solo');$('#next').disabled=true;$('#next').textContent=i===L.steps.length-1?'Done ➜':'Next ➜';
+ $('#say').textContent=`${i+1}. ${L.steps[i].say}`;$('#show').hidden=false;dots();drawGuides();setPens(PENS,penColor,c=>penColor=c);speak(L.steps[i].say);setTimeout(demo,350)}
+function dots(){const d=$('#dots');d.innerHTML='';L.steps.forEach((_,i)=>{const e=document.createElement('i');if(mode!=='trace'||i<step)e.className='done';else if(i===step)e.className='now';d.appendChild(e)})}
+function startColor(){mode='color';stopDemo();$('#lesson').classList.add('coloring');$('#say').textContent='🎨 Color it in! Tap 🪣 to fill a shape, or 🖌️ to paint.';$('#show').hidden=true;
+ $('#next').disabled=false;$('#next').textContent='Draw it alone ➜';dots();drawGuides();setPens(FILLS,fillColor,c=>fillColor=c);speak('Now color it in! Pick a color and fill the shapes.');snapColor()}
+function startSolo(){mode='solo';const k=PX/N;stars(2);$('#lesson').classList.remove('coloring');$('#lesson').classList.add('solo');strokes.length=0;ctx.ink.clearRect(0,0,PX,PX);ctx.color.clearRect(0,0,PX,PX);colorHist.length=0;
+ preview($('#ref'),L,7);$('#say').textContent='🌟 Now draw it all by yourself! Look at the little picture.';$('#show').hidden=true;$('#next').disabled=false;$('#next').textContent='I finished! ⭐';drawGuides();setPens(PENS,penColor,c=>penColor=c);speak('Now draw it all by yourself! Look at the little picture.')}
+function finishSolo(){stars(3);cheer('3 stars! You are an artist! 🌟');chime();setTimeout(()=>{closeLesson()},1800)}
+function stars(n){prog[L.id]={stars:Math.max(n,prog[L.id]?.stars||0)};saveProg()}
+$('#next').onclick=()=>{if(mode==='trace'){if(step<L.steps.length-1)setStep(step+1);else{stars(1);cheer('You drew it! 🎉');chime();setTimeout(startColor,900)}}else if(mode==='color')startSolo();else finishSolo()};
+$('#show').onclick=demo;$('#hear').onclick=()=>speak(mode==='trace'?L.steps[step].say:$('#say').textContent.replace(/^[^\w]+/,''));
+$('#undo').onclick=()=>{if(mode==='color'){if(colorHist.length>1){colorHist.pop();ctx.color.putImageData(colorHist.at(-1),0,0)}else ctx.color.clearRect(0,0,PX,PX);return}
+ for(let i=strokes.length-1;i>=0;i--)if(strokes[i].layer==='ink'){strokes.splice(i,1);break}redrawInk();if(mode==='trace'&&passed&&coverage()<.62){passed=false;$('#next').disabled=true}};
+$('#bucket').onclick=()=>{tool='bucket';$('#bucket').setAttribute('aria-pressed',true);$('#brush').setAttribute('aria-pressed',false)};
+$('#brush').onclick=()=>{tool='brush';$('#brush').setAttribute('aria-pressed',true);$('#bucket').setAttribute('aria-pressed',false)};
+$('#guides').onclick=()=>{showGuides=!showGuides;$('#guides').setAttribute('aria-pressed',showGuides);drawGuides()};
+$('#save').onclick=async()=>{const c=document.createElement('canvas');c.width=c.height=PX;const g=c.getContext('2d');g.fillStyle='#fffdf8';g.fillRect(0,0,PX,PX);g.drawImage(cvs.color,0,0);g.drawImage(cvs.ink,0,0);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],`coco-${L.id}.png`,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:L.name});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click()};
+function openLesson(l){L=l;strokes.length=0;colorHist.length=0;showGuides=true;tool='brush';$('#guides').setAttribute('aria-pressed',true);$('#brush').setAttribute('aria-pressed',true);$('#bucket').setAttribute('aria-pressed',false);
+ $('#home').hidden=true;document.querySelector('a.back').hidden=true;document.body.classList.add('drawing');$('#lesson').classList.add('on');$('#lname').textContent=(l.shelf==='cats'?'🐱 ':'✨ ')+l.name;sizeCanvases();ctx.ink.clearRect(0,0,PX,PX);ctx.color.clearRect(0,0,PX,PX);setStep(0)}
+function closeLesson(){stopDemo();try{speechSynthesis.cancel()}catch(e){}$('#lesson').classList.remove('on','coloring','solo');$('#home').hidden=false;document.querySelector('a.back').hidden=false;document.body.classList.remove('drawing');L=null;renderHome()}
+$('#home-btn').onclick=closeLesson;
+addEventListener('resize',()=>{if(L)sizeCanvases()});
+
+/* ---------- a friendly voice and happy sounds ---------- */
+let voiceOn=true;
+function speak(t){if(!voiceOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'')),v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));const pv=v.find(v=>/Nicky|Samantha/i.test(v.name))||v[0];if(pv)u.voice=pv;u.pitch=1.35;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+let AC=null;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,t0,d,v=.12){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}catch(e){}}
+function chime(){[784,988,1319].forEach((f,i)=>tone(f,i*.09,.35))}function pop(){tone(660,0,.12,.08)}
+renderHome();
+window.__draw={LESSONS,open:openLesson,state:()=>({mode,step,passed,lesson:L&&L.id}),coverage:()=>L&&coverage(),samples};
+</script>
+</body>
+</html>
