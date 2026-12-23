@@ -89,6 +89,8 @@ function panel() {
 }
 
 function popup() {
+  // The macaron note goes first; wait until it's closed so the two don't stack.
+  if (document.querySelector('.mm')) { document.addEventListener('kt-macarons-closed', () => setTimeout(popup, 4000), { once: true }); return; }
   if (document.querySelector('.stage.playing')) return;   // never over KT's live play
   if (!FORCE && Date.now() - store.get() < QUIET_DAYS * 864e5) return;
   const p = el(`<aside class="ap-pop" role="complementary" aria-label="New in Mall World: the Angel Machine">
@@ -116,3 +118,13 @@ document.head.append(el(`<style id="angel-promo-style">${css}</style>`));
 panel();
 const show = () => setTimeout(popup, FORCE ? 300 : 4000);
 document.visibilityState === 'visible' ? show() : document.addEventListener('visibilitychange', show, { once: true });
+
+// Put the longer route next to the four existing Watch KT Play buttons.
+const watchButtons = document.querySelector('#watch .buttons');
+if (watchButtons) {
+  const roam = document.createElement('a');
+  roam.href = './roam.html';
+  roam.textContent = '✦ Roam Mall World';
+  roam.style.cssText = 'align-self:center;padding:10px 15px;border-radius:24px;background:#bafadf;color:#211634;font-weight:650';
+  watchButtons.prepend(roam);
+}
