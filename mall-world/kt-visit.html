@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>KT’s game window</title>
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<body style="background:#100e20;color:#fff"><p id="load">Opening Mall World…</p><a href="../home.html">The desk</a>
+<script>
+(async()=>{
+// Only load local game entries. Keep the game's scripts, import map and access gate intact.
+// Each observer frame gets disposable game state, including position and auto-saves.
+const q=new URLSearchParams(location.search);
+const allowed=['index.html','district.html','hillsdale.html','dive.html','unreal/mushroom-trail/index.html','angel-machine.html','reaper-chase.html','backrooms.html'];
+const file=q.get('page');
+try {
+ if(!allowed.includes(file))throw Error('Unknown scene');
+ const response=await fetch('./'+file);
+ if(!response.ok)throw Error('Cannot load '+file);
+ const html=await response.text();
+ const url=new URL(file,location.href);url.searchParams.set('debug','1');
+ if(file==='district.html')url.searchParams.set('a',q.get('a')||'shibuya');
+ if(file==='backrooms.html')url.searchParams.set('from','shibuya');
+ if(['angel-machine.html','reaper-chase.html','unreal/mushroom-trail/index.html'].includes(file))url.searchParams.set('test','1');
+ history.replaceState(null,'',url);
+ let savedGate;try{savedGate=localStorage.getItem('mw-unlock')}catch{}
+ function scratch(){
+  const map=new Map();
+  return {getItem(k){return map.get(String(k))??null},setItem(k,v){map.set(String(k),String(v))},
+   removeItem(k){map.delete(String(k))},clear(){map.clear()},key(n){return [...map.keys()][n]??null},get length(){return map.size}}
+ }
+ const local=scratch();if(savedGate)local.setItem('mw-unlock',savedGate);
+ if(file==='index.html'&&q.get('era')==='limbo')local.setItem('mw-opening','limbo');
+ if(file==='angel-machine.html')local.setItem('angel-tips','off');
+ Object.defineProperties(window,{localStorage:{value:local},sessionStorage:{value:scratch()}});
+ document.open();document.write(html);document.close();
+ // The wall transition schedules a navigation 650 ms later. Hand it back to the
+ // controller immediately, even when animation timers are suspended in the background.
+ if(file==='district.html'&&window.frameElement){
+  const observer=new MutationObserver(()=>{
+   if(!document.body?.classList.contains('noclip'))return;
+   observer.disconnect();
+   window.frameElement?.dispatchEvent(new Event('kt-backrooms'))
+  });
+  observer.observe(document,{subtree:true,attributes:true,attributeFilter:['class']})
+ }
+}catch(e){document.getElementById('load').textContent='Could not open this scene. '+e.message;window.visitFailed=true}
+})();
+</script></body></html>
