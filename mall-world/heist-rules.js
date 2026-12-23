@@ -154,7 +154,7 @@ function navGrid() {
   if (nav) return nav; nav = new Uint8Array(NX * NZ);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const x = (i + .5) * CELL, z = (j + .5) * CELL, h = heightAt(x, z);
-    if (inR(x, z, BELT)) continue;
+    if (inR(x, z, TUNNEL)) continue;
     if (SOLIDS.some(b => b.y0 < h + 1.7 && b.y1 > h + .2 && x > b.x0 - .27 && x < b.x1 + .27 && z > b.z0 - .27 && z < b.z1 + .27)) continue;
     nav[j * NX + i] = 1;
   }
@@ -176,7 +176,7 @@ export function findPath(ax, az, bx, bz, shut = false) {
     const h = heightAt((ci + .5) * CELL, (cj + .5) * CELL);
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
       if (!di && !dj) continue; const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= NX || j >= NZ) continue; const n = j * NX + i;
-      if (!g[n] || (shut && (j + .5) * CELL > SHUTTER.z0 - .3 && (j + .5) * CELL < SHUTTER.z1 + .3 && (i + .5) * CELL > SHUTTER.x0 && (i + .5) * CELL < SHUTTER.x1) || (di && dj && (!g[cj * NX + i] || !g[j * NX + ci])) || Math.abs(heightAt((i + .5) * CELL, (j + .5) * CELL) - h) > .55) continue;
+      if (!g[n] || (shut && (j + .5) * CELL > SHUTTER.z0 - .3 && (j + .5) * CELL < SHUTTER.z1 && (i + .5) * CELL > SHUTTER.x0 && (i + .5) * CELL < SHUTTER.x1) || (di && dj && (!g[cj * NX + i] || !g[j * NX + ci])) || Math.abs(heightAt((i + .5) * CELL, (j + .5) * CELL) - h) > .55) continue;
       const nc = cost[c] + (di && dj ? 1.414 : 1); if (nc < cost[n] - 1e-4) { cost[n] = nc; from[n] = c; heap.push([nc + Math.hypot(i - ei, j - ej), n]); up(heap.length - 1); }
     }
   }
@@ -261,6 +261,9 @@ export function createHeist({ ways = {}, seen = 0, rand = Math.random } = {}) {
       if (g.lost < .8) g.goal = [p.x, p.z];                   // a moment of guessing right
       if (v > .02 && d < 1.25 && Math.abs(p.y - g.y) < 1.3) { g.st = 'grab'; g.yaw = Math.atan2(p.x - g.x, p.z - g.z); w.state = 'caught'; w.caught++; emit('caught', { g: g.id }); return; }
       const near = walk(g, g.goal[0], g.goal[1], 3.9, dt); if (near && v > .02) g.yaw += clamp(turn(g.yaw, Math.atan2(p.x - g.x, p.z - g.z)), -dt * 6, dt * 6);
+      g.stuck = v > .02 && g.spd < .1 && d > 1.3 ? (g.stuck || 0) + dt : 0;                 // can see you, can't get to you
+      if (g.stuck > 3.5 && d < 5 && inR(p.x, p.z, TUNNEL)) { g.st = 'grab'; w.state = 'caught'; w.caught++; emit('caught', { g: g.id }); p.z = p.z > 15 ? 22.4 : 7.6; g.x = p.x; g.z = p.z + (p.z > 15 ? 1.2 : -1.2); g.y = heightAt(g.x, g.z); g.yaw = Math.atan2(p.x - g.x, p.z - g.z); return; }   // they wait at the mouth and pull you out
+      if (g.stuck > 6) { g.stuck = 0; g.sus = .3; g.lost = 9; }
       if (g.lost > 2.6 || (near && g.lost > .8)) { g.st = 'search'; g.t = 0; g.route = []; say(g, 'lost'); }
       return;
     }
@@ -319,7 +322,7 @@ export function createHeist({ ways = {}, seen = 0, rand = Math.random } = {}) {
     if (n.kind === 'door') { n.d.want = n.d.want ? 0 : 1; n.d.timer = 0; emit('door', { id: n.d.id }); noise(n.d.x, n.d.z, 2.4, 'door'); }
     if (n.kind === 'hide') { p.hide = n.i; p.back = [p.x, p.z]; const l = LOCKERS[n.i]; p.x = l.hx; p.z = l.hz; p.moving = 0; emit('hide'); const s = w.guards.find(g => g.st === 'chase' && g.seeing); if (s) s.knows = true; }
     if (n.kind === 'unhide') { p.hide = -1; [p.x, p.z] = p.back; for (const g of w.guards) g.knows = false; emit('unhide'); }
-    if (n.kind === 'prize') { w.prize = true; w.shutter = true; emit('prize'); const g = w.guards.find(q => q.id === 'east'); if (g) { g.path = [[44, 4, 3, 0], [41.2, 6.4, 1.2], [44, 10.6, 3, 3.1], [46.6, 6, 1]]; g.i = 0; g.route = []; } }
+    if (n.kind === 'prize') { w.prize = true; w.shutter = true; emit('prize'); for (const q of w.guards) q.route = []; const g = w.guards.find(q => q.id === 'east'); if (g) { g.path = [[44, 4, 3, 0], [41.2, 6.4, 1.2], [44, 10.6, 3, 3.1], [46.6, 6, 1]]; g.i = 0; g.route = []; } }
     if (n.kind === 'exit') { w.state = 'won'; emit('won'); }
     return n;
   };

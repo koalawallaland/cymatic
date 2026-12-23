@@ -132,7 +132,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'The lights are holding. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
       arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
-      far: !!player && !sameBuilding(player.pos) && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile,
+      far: !!player && !sameBuilding(player.pos) && player.pos.x > -8000 && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile,
       route: routeBeat(), drones: drones?.(), atrium: !!player && Math.hypot(player.pos.x + 3, player.pos.z - 23.3) < 32 });
     if (descent != null) return descent;
     if (n(dentition.heard) >= 5) return OBJECTIVES.done; if (/019/.test(where())) return OBJECTIVES.chamber;

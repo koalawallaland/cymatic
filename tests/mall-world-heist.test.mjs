@@ -57,3 +57,6 @@ test('no safe spot in the open: a guard reaches you on the carousel', () => {
 test('guards go round the barrier, and forget a hiding place once they give up', () => {
   assert.ok(H.findPath(24, 16, 24, 30, true).length); assert.ok(H.findPath(24, 16, 24, 30, true).some(([x]) => x < 5), 'round by the staff stairs'); const w = H.createHeist({ rand: seeded() }); w.guards[0].knows = true; Object.assign(w.p, { x: H.LOCKERS[1].x, z: H.LOCKERS[1].z, y: 0 }); w.use(); w.use(); assert.equal(w.guards[0].knows, false);
 });
+test('no stand-off at the barrier or in the tunnel', () => {
+  for (const [x, z, shut] of [[24, 20.35, true], [38, 9, false]]) { const w = H.createHeist({ rand: seeded() }); w.shutter = shut; Object.assign(w.p, { x, z, y: H.heightAt(x, z), crouch: true }); w.guards.forEach((g, i) => { g.x = x > 30 ? 36 - i * .7 : 24 + i * .6 - 1; g.z = x > 30 ? 5 : 17; g.sus = 1; }); let chase = 0; for (let i = 0; i < 60 * 60 && w.state === 'play'; i++) { w.step(1 / 60, { crouch: true }); if (w.guards.some(g => g.st === 'chase')) chase++; } assert.ok(w.state === 'caught' || chase < 60 * 40, `${x},${z}: chased for ${chase / 60} s`); }
+});
