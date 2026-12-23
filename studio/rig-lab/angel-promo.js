@@ -89,6 +89,8 @@ function panel() {
 }
 
 function popup() {
+  // The macaron note goes first; wait until it's closed so the two don't stack.
+  if (document.querySelector('.mm')) { document.addEventListener('kt-macarons-closed', () => setTimeout(popup, 4000), { once: true }); return; }
   if (document.querySelector('.stage.playing')) return;   // never over KT's live play
   if (!FORCE && Date.now() - store.get() < QUIET_DAYS * 864e5) return;
   const p = el(`<aside class="ap-pop" role="complementary" aria-label="New in Mall World: the Angel Machine">
