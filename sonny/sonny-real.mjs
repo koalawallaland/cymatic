@@ -15,20 +15,19 @@ function repaintSkin(skin,sourceFace){
  const original=skin.material.map,src=original.image,c=canvas(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
  const m=canvas(c.width,c.height),mg=m.getContext('2d'),v=skin.geometry.attributes.position,u=skin.geometry.attributes.uv,ix=skin.geometry.index.array;
  // UV islands are irregular. Classify by mesh position and the original painted material, not a global hue shift.
- const groups=[new Path2D(),new Path2D(),new Path2D(),new Path2D(),new Path2D()];const clip=[],hairVerts=new Set();const W=c.width,H=c.height;
+ const groups=[new Path2D(),new Path2D(),new Path2D(),new Path2D(),new Path2D()];const clip=[],regionIndices=[[],[],[],[]],hairVerts=new Set();const W=c.width,H=c.height;
  const getColor=(i)=>{const px=Math.min(W-1,Math.max(0,Math.floor(u.getX(i)*W))),py=Math.min(H-1,Math.max(0,Math.floor(u.getY(i)*H))),n=(py*W+px)*4;return [p[n],p[n+1],p[n+2]]};
  for(let i=0;i<ix.length;i+=3){const ids=[ix[i],ix[i+1],ix[i+2]],x=ids.reduce((s,a)=>s+v.getX(a),0)/3,y=ids.reduce((s,a)=>s+v.getY(a),0)/3,colors=ids.map(getColor),[r,bg,b]=[0,1,2].map(k=>colors.reduce((s,a)=>s+a[k],0)/3),a=Math.abs(x),gray=Math.max(r,bg,b)-Math.min(r,bg,b)<27;
   // The spiral-ear ornament belongs to KT, not Sonny. Drop its grey high side facets only.
-  if(y>1.77&&a>.076&&gray&&r>92){continue;}
-  const hand=a>.24&&y>.80&&y<1.08&&r>195&&bg>148&&b>128;
-  let k=-1;if(y<.34&&r<140)k=3;
-  else if(y>1.12&&r>bg*1.13&&bg>b*1.03&&r<212&&bg<168&&b<160)k=0;
-  else if(y>.76&&y<1.54&&a>.155&&!hand)k=2;
-  else if(y>.31&&y<1.505&&!hand&&(r>165&&bg>125&&b>110||a<.135&&y>1.12))k=1;
-  else if(y>.76&&y<1.54&&a>.075&&r<183&&!hand)k=2;
-  if(k===0&&y<1.54&&a<.075&&ids.reduce((s,a)=>s+v.getZ(a),0)/3<-.04)continue;clip.push(...ids);if(k===0)ids.forEach(i=>hairVerts.add(i));if(k<0)continue;const path=groups[k];path.moveTo(u.getX(ids[0])*W,u.getY(ids[0])*H);path.lineTo(u.getX(ids[1])*W,u.getY(ids[1])*H);path.lineTo(u.getX(ids[2])*W,u.getY(ids[2])*H);path.closePath();
+  if(y>1.76&&a>.07&&r>145&&Math.abs(r-bg)<45&&Math.abs(bg-b)<45){continue;}
+  const z=ids.reduce((s,a)=>s+v.getZ(a),0)/3;const hand=a>.18&&y>.79&&y<1.10&&r>190&&bg>145&&b>125;
+  // One coherent blue cloth body instead of inheriting the donor's piecemeal jacket texture.
+  let k=-1;if(y<.35)k=3;
+  else if(y>1.20&&r>bg*1.13&&bg>b*1.03&&r<212&&bg<168&&b<160&&(y>1.53||a>.17||z<-.04))k=0;
+  else if(y<1.535&&!hand)k=1;
+  if(k===0&&y<1.54&&a<.075&&ids.reduce((s,a)=>s+v.getZ(a),0)/3<-.04)continue;clip.push(...ids);regionIndices[k===1?1:k===2?2:k===3?3:0].push(...ids);if(k===0)ids.forEach(i=>hairVerts.add(i));if(k<0)continue;const path=groups[k];path.moveTo(u.getX(ids[0])*W,u.getY(ids[0])*H);path.lineTo(u.getX(ids[1])*W,u.getY(ids[1])*H);path.lineTo(u.getX(ids[2])*W,u.getY(ids[2])*H);path.closePath();
  }
- const geo=skin.geometry.clone();geo.setIndex(clip);const P=geo.attributes.position;for(const i of hairVerts){const y=P.getY(i),x=P.getX(i),z=P.getZ(i);if(y<1.66&&y>1.12&&Math.abs(x)>.075){const amount=T.MathUtils.smoothstep(1.68-y,0,.22)*.63,target=Math.sign(x)*(.17+.045*Math.sin((1.66-y)*7));P.setXYZ(i,T.MathUtils.lerp(x,target,amount),y-(1.66-y)*.30*amount,z-.055*amount);}}P.needsUpdate=true;geo.computeBoundingSphere();skin.geometry=geo;
+ const geo=skin.geometry.clone();geo.setIndex(regionIndices.flat());geo.clearGroups();let idx=0;regionIndices.forEach((a,k)=>{geo.addGroup(idx,a.length,k);idx+=a.length;});const P=geo.attributes.position;for(const i of hairVerts){const y=P.getY(i),x=P.getX(i),z=P.getZ(i);if(y<1.66&&y>1.12&&Math.abs(x)>.075){const amount=T.MathUtils.smoothstep(1.68-y,0,.22)*.63,target=Math.sign(x)*(.17+.045*Math.sin((1.66-y)*7));P.setXYZ(i,T.MathUtils.lerp(x,target,amount),y-(1.66-y)*.30*amount,z-.055*amount);}}P.needsUpdate=true;geo.computeBoundingSphere();skin.geometry=geo;
  for(const [k,group] of groups.entries()){mg.fillStyle=`rgb(${(k+1)*45},0,0)`;mg.strokeStyle=mg.fillStyle;mg.lineWidth=3.6;mg.lineJoin="round";mg.fill(group);mg.stroke(group);}
  const mask=mg.getImageData(0,0,W,H).data;for(let i=0;i<p.length;i+=4){const k=Math.round(mask[i]/45)-1;if(k<0||k>3||mask[i+3]<60)continue;const r=p[i],gg=p[i+1],b=p[i+2],l=.299*r+.587*gg+.114*b;
   let rgb;if(k===0)rgb=[l*.68+22,l*.49+14,l*.36+10];else if(k===1)rgb=[l*.48+10,l*.67+31,l*.83+34];else if(k===2)rgb=[191+l*.18,167+l*.23,119+l*.28];else rgb=[160+l*.56,135+l*.56,105+l*.55];
@@ -40,7 +39,7 @@ function repaintSkin(skin,sourceFace){
    // The irises/lids use their own animated 3D geometry, so don't paint over those holes.
    pg.globalCompositeOperation='destination-in';pg.save();pg.scale(sx,sy);const grad=pg.createRadialGradient(182,1307,69,182,1307,182);grad.addColorStop(0,'#fff');grad.addColorStop(.7,'#fff');grad.addColorStop(1,'#fff0');pg.fillStyle=grad;pg.fillRect(0,1144,370,321);pg.restore();pg.globalCompositeOperation='destination-out';pg.save();pg.scale(sx,sy);for(const x of[88,274]){pg.beginPath();pg.ellipse(x,1256,50,37,0,0,Math.PI*2);pg.fill();}pg.restore();g.drawImage(paint,0,0);}
 
- skin.material.map=makeTex(c);skin.material.needsUpdate=true;
+ skin.material.map=makeTex(c);skin.material.needsUpdate=true;const base=skin.material;const clean=(color)=>new T.MeshToonMaterial({color,gradientMap:base.gradientMap,side:T.FrontSide});skin.material=[base,clean('#78b1cf'),clean('#e1c692'),clean('#dbbd8e')];
 }
 function repaintEyes(parts,eyes){const original=parts.material.map,src=original.image,c=canvas(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];if(b>r*1.13&&b>gg*1.04&&gg>r*.94){const l=.3*r+.5*gg+.2*b;p[i]=Math.min(255,l*1.08+44);p[i+1]=Math.min(255,l*.83+26);p[i+2]=l*.45+8;}}g.putImageData(d,0,0);
  // Iris disks use the actual amber iris pixels from Sonny's original art. The eyelids and
