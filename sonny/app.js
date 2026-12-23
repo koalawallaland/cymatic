@@ -2,7 +2,7 @@ import * as L from './lines.js?v=2';
 import {reply,tidy} from './brain.js?v=2';
 import {createVoice} from './voice.js?v=2';
 import {createRoom,picture} from './room.js?v=2';
-import {makeBobaWalk} from './boba-walk.mjs?v=1';
+import {makeBobaWalk} from './boba-walk.mjs?v=2';
 const $=i=>document.getElementById(i),{SAY}=L,still=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='sonny-room-v1';
 let D={v:1,ready:false,pin:'',mic:false,walkAR:false,walkVR:false,limit:20,sound:true,done:{},jar:[],flags:[],used:0,rest:0};
 try{Object.assign(D,JSON.parse(localStorage[KEY]||'{}'))}catch{}
