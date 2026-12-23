@@ -1,5 +1,7 @@
 # Known issues (newest first)
 
+- 2026-12-22 · Shrine deer: they can walk through lanterns and trees (they're ghosts, but it isn't staged); walking gait checked in stills only.
+- 2026-12-22 · Pink Shrine: checked headless only (no motion, sound or real-phone frame rate yet; the flower cards are alpha-cut). The deer are still simple; the azalea row is even; the old box shrine in `dream-map.js` (600,72) is kept only for the teaser, where the new place doesn't load.
 - 2026-12-22 · Cutscenes: in the morning event Boba is still seen rump-first; turning him to the camera needs a hook into his own behaviour in `dream-morning.js`. The Reaper card's subtitle "W4TCHERS · aerial unit" and every cutscene card's words are placeholders [ph] for Astra. (Claude)
 - 2026-12-22 · Older scenery the new cutscenes put on screen, flagged by the art review against "original art only" (none changed here; KT's call): a "HYPER-POP" book on KT's desk that looks like a real published cover with a known-character figure (source file not found); the condo lamp described as "Miffy-style" in `dream-morning.js`; the hotel sign reading "PARK HYATT / DREAM LOBBY" in `world.js`, a real brand. (Claude)
 - 2026-12-22 · Cutscenes: checked in headless Chromium only. The arrival shot keeps its camera out of walls with the same check as the follow camera, but tight spots may still crowd it. The title card's subtitle and the event's framing are Claude's first pass, and its words are placeholders [ph] for Astra. (Claude)
