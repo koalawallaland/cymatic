@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-23: KT: her face in the game is the one from Talk to KT, and the head tilt in the event was too strong. One model everywhere; no comic marks on her face in the story.
 - 2026-12-23 · KT: the event should be a lot more pronounced. **Claude’s choice; asked, KT said to use best discretion (23 Dec), so it stays unless she changes it:** everything thrown by the blow freezes in mid-air (time stops keeping up), and the west window stays broken in limbo.
 - 2026-12-23 · KT: blinding guards is OK; they and the watchers should keep following you through the levels, and you keep hiding. One realistic guard model on Meshy (35 credits). Guards still can’t be hurt.
 - 2026-12-23 · KT on movement: walking felt stiff; it should feel like GTA, weighty and cinematic (replaces the quicker 22 Dec pace; the dash stays quick).

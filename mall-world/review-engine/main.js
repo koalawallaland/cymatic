@@ -59,7 +59,7 @@ import {mountReaperAlly} from './dream-reaper-ally.js?v=2';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=1';
 import {mountChapterWorld} from '../chapter-demo.js?v=3';
-import {mountFountain} from './dream-fountain.js?v=1';
+import {mountFountain} from './dream-fountain.js?v=face1';
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=2';

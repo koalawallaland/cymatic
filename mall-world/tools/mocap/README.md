@@ -17,3 +17,7 @@ KT's walk, run and standing, and the mall guards' moves, are real people's movem
     node bake.mjs in.glb kt.out.json x out.glb Pelvis .781         # hip bone, leg length in metres
 
 The guard (`models/guard.glb`) is a Meshy model made for this game from a text prompt on KT's account, rigged by Meshy; hip bone `Hips`, leg .814, and `100` as the last argument (his bones are in centimetres).
+
+## KT's model
+
+`kt_model.mjs` turns the Talk to KT model (`studio/rig-lab/models/kt-3d.glb`) into the game's: `node kt_model.mjs kt-3d.glb base.glb kt.rig.json`, then `retarget.py` and `bake.mjs` as above. It keeps the 58 face shapes, renames the bones and makes every rest turn zero. Do not quantize positions: the face shapes are lost.

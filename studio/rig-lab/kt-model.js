@@ -251,7 +251,7 @@ export function makeMarks(model, B, height) {
 
 // Three tones with soft edges, sampled by light: shadow, half, lit.
 let ramp = null;
-function celRamp() {
+export function celRamp() {
   if (ramp) return ramp;
   const n = 64, d = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
