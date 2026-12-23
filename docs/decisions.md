@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-23 · KT: Mall World is her interactive Red Book, after Jung's. She asked for a quote to go in, placed at Claude's discretion. It was circulating as one Jung quote but is two: Jung wrote the first sentence, Sheldon Kopp the second (1972), so both are credited, following her 21 Dec rule. **Claude's choices** (pending KT): it is the note that comes in through the broken window in Limbo, pairing with the morning's *Aion* note.
 - 2026-12-23 · KT: stealth is a huge component of Mall World (sneaking, sniping, heists), and yes to building one small heist now with guards you can't shoot. **Claude's choices** (pending KT and Astra): its own page off Chapter I's path; the name Gate 0, the boarding pass and every line on screen; paint as the only ammunition; no takedowns; getting caught costs the pass and some Seen, never the run.
 - 2026-12-23: KT: her face in the game is the one from Talk to KT, and the head tilt in the event was too strong. One model everywhere; no comic marks on her face in the story.
 - 2026-12-23 · KT: the event should be a lot more pronounced. **Claude’s choice; asked, KT said to use best discretion (23 Dec), so it stays unless she changes it:** everything thrown by the blow freezes in mid-air (time stops keeping up), and the west window stays broken in limbo.

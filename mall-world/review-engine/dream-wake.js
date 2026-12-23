@@ -13,6 +13,13 @@ export const NOTE = {
   cite: 'C. G. Jung, Aion (1951), Collected Works 9ii, ¶126',
 };
 export const NOTE_AT = [CX - 1.4, 2.9];
+// KT, 23 Dec: this game is her interactive Red Book. In Limbo a second note has come in through the broken window. It was
+// sent to us as one Jung quote, but it is two people: Jung wrote the first sentence, and Sheldon Kopp answered it in 1972.
+export const NOTE2_KEY = 'mw-note2-v1', NOTE2_AT = [CX - 4.6, .6];
+export const NOTE2 = [
+  { line: 'Everything good is costly, and the development of the personality is one of the most costly of all things.', cite: 'C. G. Jung, commentary on The Secret of the Golden Flower (1929), trans. Cary F. Baynes' },
+  { line: 'It will cost you your innocence, your illusions, your certainty.', cite: 'Sheldon B. Kopp, If You Meet the Buddha on the Road, Kill Him! (1972)' },
+];
 // KT, 21 Dec: what the mushrooms say when you look closely. KT's line, in their own voice; it is not credited to anyone,
 // because no source for it as a McKenna (or Leary) quote could be found.
 export const SHROOM_KEY = 'mw-shrooms-v1', SHROOM_LINE = 'There are others out there like you. Find them.';
@@ -48,6 +55,8 @@ export function mountWake({ scene, player, morning, pause, enter, getActive = ()
   #wake-note article{max-width:420px;width:100%;background:#f3ede0;color:#2b2622;border-radius:4px;padding:28px 26px 20px;box-shadow:0 20px 60px #000a;transform:rotate(-1.2deg);
     font:19px/1.55 Georgia,'Iowan Old Style',serif}
   #wake-note p{margin:0 0 18px}#wake-note small{display:block;font:12px/1.4 ui-monospace,Menlo,monospace;color:#6b5f55;margin-bottom:18px}
+  #wake-note p.answer{font-style:italic;color:#6b2f4a;margin-left:22px}#wake-note small.answer{margin-left:22px}
+  #wake-note article.scorched{transform:rotate(1.4deg);background:radial-gradient(120% 90% at 0 0,#8a6a4a 0,#d9c7a6 7%,#f3ede0 20%)}
   #wake-note button{min-height:44px;min-width:120px;border:1px solid #2b2622;background:transparent;color:#2b2622;border-radius:22px;font:15px ui-sans-serif,system-ui;cursor:pointer}`;
   document.head.append(css);
   const el = (tag, id, cls) => { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; document.body.append(e); return e; };
@@ -56,8 +65,11 @@ export function mountWake({ scene, player, morning, pause, enter, getActive = ()
   const keys = el('div', 'wake-keys'); keys.setAttribute('aria-hidden', 'true');
   keys.innerHTML = '<svg viewBox="0 0 76 96" width="76" height="96"><circle cx="38" cy="14" r="11" fill="none" stroke="#e9dcc8" stroke-width="4"/><g fill="#d9c27a" stroke="#7a6a3a" stroke-width="1.5"><path d="M30 24h8v44h-8zM30 52h-7v5h7zM30 62h-5v4h5z"/><circle cx="34" cy="30" r="8"/></g><g fill="#c9ccd6" stroke="#5b5e6a" stroke-width="1.5" transform="rotate(16 38 14)"><path d="M41 24h7v40h-7zM48 50h6v5h-6z"/><rect x="38" y="22" width="13" height="12" rx="3"/></g></svg>';
   const card = el('div', 'wake-note'); card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', 'A note on the floor');
-  card.innerHTML = `<article><p></p><small></small><button type="button">Keep it</button></article>`;
-  card.querySelector('p').textContent = NOTE.line; card.querySelector('small').textContent = NOTE.cite;
+  card.innerHTML = `<article><div></div><button type="button">Keep it</button></article>`;
+  const write = (lines, scorched) => {   // the first voice, then anyone answering it
+    card.querySelector('article').classList.toggle('scorched', !!scorched); card.setAttribute('aria-label', scorched ? 'A note from the broken window' : 'A note on the floor');
+    card.querySelector('div').replaceChildren(...lines.flatMap(({ line, cite }, i) => [['p', line], ['small', cite]].map(([t, x]) => { const e = document.createElement(t); e.textContent = x; if (i) e.className = 'answer'; return e; })));
+  };
 
   // ---- The chores' props: shoes by the door, a knob on the water maker, a grow light over the shelf ----
   const mat = (c, x = {}) => new T.MeshStandardMaterial({ color: c, roughness: .7, ...x });
@@ -98,6 +110,9 @@ export function mountWake({ scene, player, morning, pause, enter, getActive = ()
   const fold = new T.Mesh(new T.PlaneGeometry(.18, .012), mat('#d8cfbe')); fold.rotation.set(-Math.PI / 2, 0, .5); fold.position.y = .014; note.add(fold);
   const halo = new T.Mesh(new T.TorusGeometry(.14, .014, 8, 24), new T.MeshStandardMaterial({ color: '#dcff87', emissive: '#dcff87', emissiveIntensity: .8 })); halo.rotation.x = Math.PI / 2; halo.position.y = .45; note.add(halo);
 
+  const note2 = new T.Group(); note2.name = 'A note from the broken window'; note2.position.set(NOTE2_AT[0], 0, NOTE2_AT[1]); note2.visible = false; scene.add(note2);
+  { const a = paper.clone(), b = fold.clone(), c = halo.clone(); a.rotation.z = b.rotation.z = -.8; c.material = halo.material.clone(); c.material.color.set('#ffb3e2'); c.material.emissive.set('#ff8fdc'); note2.add(a, b, c); note2.userData.halo = c; }
+  let read2 = false, which = 1; try { read2 = storage?.getItem(NOTE2_KEY) === '1'; } catch {}
   let read = false; try { read = storage?.getItem(NOTE_KEY) === '1'; } catch {}
   let wakeT = -1, woke = false, wasActive = false, tintA = 0, glitchT = 4, glitchOn = 0, wasOut = false, cardOpen = false, resume = false;
   addEventListener('mallworld:task', e => {
@@ -112,22 +127,29 @@ export function mountWake({ scene, player, morning, pause, enter, getActive = ()
     keys.classList.remove('go'); void keys.offsetWidth; keys.classList.add('go'); setTimeout(() => keys.classList.remove('go'), 1700);
   });
   const closeNote = () => {
-    if (!cardOpen) return; cardOpen = false; card.hidden = true; read = true; note.visible = false;
+    if (!cardOpen) return; cardOpen = false; card.hidden = true;
+    if (which === 2) {
+      read2 = true; note2.visible = false; try { storage?.setItem(NOTE2_KEY, '1'); } catch {}
+      if (resume) enter(); morning.say('Two different hands. This one came in through the window.', 6); return;   // [ph] for Astra
+    }
+    read = true; note.visible = false;
     try { storage?.setItem(NOTE_KEY, '1'); } catch {}
     if (resume) enter(); morning.say('No name on it. The door was locked the whole time.', 6);   // [ph] for Astra
   };
-  const openNote = () => {
-    if (cardOpen) return; cardOpen = true; resume = getActive(); pause(); document.getElementById('intro')?.setAttribute('hidden', '');
+  const openNote = (n = 1) => {
+    if (cardOpen) return; cardOpen = true; which = n; write(n === 2 ? NOTE2 : [NOTE], n === 2); resume = getActive(); pause(); document.getElementById('intro')?.setAttribute('hidden', '');
     card.hidden = false; card.querySelector('button').focus();
   };
   card.querySelector('button').addEventListener('click', closeNote);
   addEventListener('keydown', e => { if (cardOpen && (e.key === 'Escape' || e.key === 'e' || e.key === 'E' || e.key === 'Enter')) { e.preventDefault(); closeNote(); } }, true);
+  const note2Waiting = () => !read2 && morning.phase === 'limbo';
   const noteWaiting = () => !read && morning.phase === 'day' && morning.done.includes('door') && !morning.walkStage;
   morning.hooks.push(({ dist, home }) => shrooms.visible && !heard && home && morning.phase === 'day' && dist(SHROOM_AT[0], SHROOM_AT[1]) < 1.3 ? { label: 'Look closer at the mushrooms', run: listen } : null);
-  morning.hooks.push(({ dist, home }) => noteWaiting() && home && dist(NOTE_AT[0], NOTE_AT[1]) < 1.3 ? { label: 'Pick up the note', run: openNote } : null);
+  morning.hooks.push(({ dist, home }) => noteWaiting() && home && dist(NOTE_AT[0], NOTE_AT[1]) < 1.3 ? { label: 'Pick up the note', run: () => openNote() } : null);
+  morning.hooks.push(({ dist, home }) => note2Waiting() && home && dist(NOTE2_AT[0], NOTE2_AT[1]) < 1.2 ? { label: 'Pick up the note', run: () => openNote(2) } : null);
 
   return {
-    get woke() { return woke; }, get waking() { return wakeT >= 0; }, get tint() { return tintA; }, get noteShown() { return note.visible; }, get mushrooms() { return shrooms.visible; }, get mushroomsHeard() { return heard; }, listen, get noteRead() { return read; }, get noteOpen() { return cardOpen; },
+    get woke() { return woke; }, get waking() { return wakeT >= 0; }, get tint() { return tintA; }, get noteShown() { return note.visible; }, get mushrooms() { return shrooms.visible; }, get mushroomsHeard() { return heard; }, listen, get noteRead() { return read; }, get noteOpen() { return cardOpen; }, get note2Shown() { return note2.visible; }, get note2Read() { return read2; },
     openNote, closeNote,
     update(dt, active, quiet) {
       // Wake up the first time the game starts on a fresh morning.
@@ -159,6 +181,7 @@ export function mountWake({ scene, player, morning, pause, enter, getActive = ()
       const back = morning.done.includes('door') || morning.phase !== 'day';
       shrooms.visible = back; shroomLight.intensity = back ? 2.4 + (quiet ? 0 : .5 * Math.sin(performance.now() / 900)) : 0;
       if (back && !shroomSeen && morning.phase === 'day' && home && Math.hypot(P.x - AT.shelf[0], P.z - AT.shelf[1]) < 3.4) { shroomSeen = true; morning.say('Mushrooms in the garden. They weren’t there this morning. They’re glowing.', 5); }   // [ph] for Astra
+      note2.visible = note2Waiting(); if (note2.visible && !quiet) note2.userData.halo.position.y = .45 + Math.sin(performance.now() / 520) * .04;
       // The note on the floor, once you are back from the walk.
       note.visible = noteWaiting(); if (note.visible && !quiet) halo.position.y = .45 + Math.sin(performance.now() / 400) * .04;
     },
