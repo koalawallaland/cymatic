@@ -55,3 +55,7 @@ test('a software renderer never counts as a slow game', () => {
   const bugs = findBugs(run); assert.deepEqual(bugs.map(b => b.sev), ['polish']); assert.match(bugs[0].title, /draws in software/); assert.equal(verdict(run, bugs).pass, true);
   assert.equal(findBugs({ ...run, gpu: 'Apple M4' })[0].sev, 'major');
 });
+test("her voice's five-minute limit is the clock, not a game bug", () => {
+  const run = { scene, finished: false, why: 'That was the full five minutes.', events: [], checks: { 0: { ok: true } }, perf: frameStats(Array(200).fill(16)), said: [], notes: [] };
+  const bugs = findBugs(run); assert.deepEqual(bugs.map(b => b.sev), ['polish']); assert.match(bugs[0].title, /five minutes/);
+});

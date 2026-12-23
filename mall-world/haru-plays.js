@@ -4,7 +4,7 @@
 // An autopilot does the fast parts. Everything she says is kept as play-test notes.
 import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk4';
 import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice3';
-import { createWatchdog, findBugs, installProbe, reportMd, scores, verdict } from './kt-qa.js?v=qa2';
+import { createWatchdog, findBugs, installProbe, reportMd, scores, verdict } from './kt-qa.js?v=qa5';
 
 // ---- understanding her answers ----
 const WORDS = {
@@ -20,6 +20,9 @@ export function heard(kind, text) {
 // She may chat first and then answer, so the last full run of the right length counts.
 export const answer = (kind, n) => text => { const h = heard(kind, text); return h.length >= n ? h.slice(-n) : null; };
 export const calls = text => /\b(flash(?:ing|ed)?|lights?|beams?|now|shoot|fire|hit it|get it)\b/i.test(text) || null;
+// Her test plan: before a scene she hears what it should do and picks what to try, the way a tester explores.
+export const STRAIGHT = { id: 'play', label: 'play it straight', re: /\b(straight|normal(ly)?|just play|regular|as (it|you) (is|planned)|the usual)\b/i };
+export const pickPlan = (plans, text) => [...plans, STRAIGHT].find(p => p.re.test(text))?.id ?? null;
 export const clip = (t, n = 280) => { t = String(t).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); const end = c.lastIndexOf('. ') + 1; return c.slice(0, end > n / 2 ? end : c.lastIndexOf(' ')).trim(); };
 
 // ---- what to say next: never talk over her, never more than the bridge accepts, drop news that went stale ----
@@ -53,9 +56,10 @@ const WATCH = {
   trail: 'header,#touch,#hint,#zone,#quest,.spore-here,#arrival .x,#arrival .row,#arrival h2,#spore-play .again{display:none!important}#arrival{bottom:12px!important}#entry{display:none!important}',
   angel: '.back,nav,header,.spore-here{display:none!important}', night: '#pauseB,.back,.spore-here{display:none!important}', backrooms: '#pad,#touchlook,#use,#menuBtn,.spore-here{display:none!important}',
 };
-const listing = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const listing = (a, w = 'and') => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ` ${w} ` + a.at(-1);
 export const SCENES = {
   trail: { title: 'Mushroom Trail', url: 'unreal/mushroom-trail/index.html?test', intro: 'We are walking the Mushroom Trail, a dark hall of glowing mushrooms that talk to each other in little pops. Three tall ones each carry a spore. We collect all three, then say their words back.',
+    plans: [{ id: 'wrong', label: 'play a wrong tune on purpose, to see if the mushrooms notice', re: /\b(wrong|mistake|mess|break|trick|fail|backwards?)\b/i }],
     checks: ['All three tall mushrooms give up their spore', 'The first tune can be played back', 'The longer tune can be played back', 'The mushroom network wakes and its map opens'],
     progress: w => { const a = w.document.getElementById('app'), s = w.__spores; return `${a?.dataset.cues}|${a?.dataset.cueCount}|${s?.round}|${s?.turn}|${!!w.document.getElementById('spore-play')}`; }, stuckAfter: 45,
     async play(g) {
@@ -68,15 +72,16 @@ export const SCENES = {
       for (let round = 0; round < 2; round++) for (;;) {
         await g.until(() => S().turn && S().round === round, 40); const tune = S().tune, names = listing(tune.map(i => CAP[i]));
         const say = await g.ask(`${misses ? 'That was not it. ' : ''}The mushrooms sang: ${names}. Say those colours back to me in order and I will press them.`, answer('caps', tune.length), 20);
-        const press = say ?? tune; if (say) g.beat(`Played back ${listing(say.map(i => CAP[i]))}`); else g.helped('pressed the notes');
+        let press = say ?? tune; if (g.plan === 'wrong' && round === 0 && !misses) { press = [...tune].reverse(); if (press.every((v, k) => v === tune[k])) press = tune.map(i => (i + 1) % 3); g.beat(`Pressed ${listing(press.map(i => CAP[i]))} on purpose, as KT planned`); } else if (say) g.beat(`Played back ${listing(say.map(i => CAP[i]))}`); else g.helped('pressed the notes');
         for (const i of press) { g.$(`#spore-play .pads button:nth-child(${i + 1})`)?.click(); await g.sleep(.35); }
-        await g.sleep(.6); if (press.every((v, k) => v === tune[k])) { g.check(1 + round, true); g.tell(round ? 'Yes! Glowing roots are racing up the screen, and all the lights of Tokyo just turned mint, lilac and amber.' : 'Yes, they answered you! Now they want a longer one.', round ? 'laugh' : 'happy'); misses = 0; break; }
+        await g.sleep(.6); if (g.plan === 'wrong' && round === 0 && !misses && !press.every((v, k) => v === tune[k])) g.beat(S().round > 0 || g.$('button.spore-open') ? 'Bug: the mushrooms took a wrong tune' : 'Her plan worked: the mushrooms would not take a wrong tune', S().round > 0); if (press.every((v, k) => v === tune[k])) { g.check(1 + round, true); g.tell(round ? 'Yes! Glowing roots are racing up the screen, and all the lights of Tokyo just turned mint, lilac and amber.' : 'Yes, they answered you! Now they want a longer one.', round ? 'laugh' : 'happy'); misses = 0; break; }
         g.beat('Wrong notes', true); g.face('pout'); if (++misses > 1) { await g.until(() => S().turn, 30); for (const i of S().tune) { g.$(`#spore-play .pads button:nth-child(${i + 1})`)?.click(); await g.sleep(.35); } await g.sleep(.8); g.check(1 + round, S().round > round || !!g.$('button.spore-open'), 'after the autopilot played it'); g.beat('The autopilot helped with this tune', true); misses = 0; break; }
       }
       await g.until(() => g.$('button.spore-open'), 12); g.beat('Woke the mushroom network'); await g.sleep(4); g.$('button.spore-open').click(); await g.sleep(1.5); g.check(3, !!g.$('#spore-map')?.open, g.$('#spore-map') ? '' : 'no map dialog');
       g.tell('A map opened. The mushrooms now connect thirty-three places, and we can jump to any one we unlock. Trail, Tokyo and home are glowing.', 'wow'); await g.sleep(9);
     } },
   angel: { title: 'The Angel Machine', url: 'angel-machine.html?test', intro: 'We found the Angel Machine: an angel locked in a metal box behind stained glass. Eight locks. You match shapes to free it.',
+    plans: [{ id: 'wrong', label: 'ring the wrong shapes on purpose, to see what the glass does', re: /\b(wrong|mistake|mess|break|trick|fail)\b/i }],
     checks: ['The window opens and the first lock can be played', 'The right shapes break lock 1', 'The right shapes break lock 2'],
     progress: w => { try { const a = w.__angel(); return JSON.stringify([a.seq, a.locked, a.state, a.rings]); } catch { return ''; } },
     async play(g) {
@@ -88,9 +93,9 @@ export const SCENES = {
         const want = open().map(i => A().target[i]), n = want.length; let tries = 0, left = open();
         while (A().state === 'play') {
           const aim = left.map(i => A().target[i]); const say = await g.ask(`${tries ? 'Some glass went red. ' : `Lock ${lock}. `}Gold sand on ${left.length} panes makes ${listing(aim.map(v => SHAPE[v]))}. Say those shapes back in order and I will tune the glass.`, answer('shapes', aim.length), 20);
-          const pick = say ?? aim; if (say) g.beat(`Called ${listing(say.map(v => SHAPE[v]))}`); else g.helped('matched the shapes');
+          const prank = g.plan === 'wrong' && lock === 1 && !tries; const pick = prank ? aim.map(v => (v + 1) % SHAPE.length) : say ?? aim; if (prank) g.beat('Rang the wrong shapes on purpose, as KT planned'); else if (say) g.beat(`Called ${listing(say.map(v => SHAPE[v]))}`); else g.helped('matched the shapes');
           for (let k = 0; k < left.length; k++) await set(left[k], Math.min(pick[k], g.win.document.querySelectorAll('.key').length)); await g.sleep(.8); g.$('#ring').click(); await g.sleep(n * .09 + 1.4);
-          left = open().filter(i => A().seq[i] !== A().target[i]);
+          left = open().filter(i => A().seq[i] !== A().target[i]); if (prank) g.beat(!left.length ? 'Bug: the glass took the wrong shapes' : 'Her plan worked: the wrong shapes did not break the lock', !left.length);
           if (A().state === 'caught') { g.beat('The W4TCHERS heard us', true); g.tell('Oh no. The watchers heard us and an alarm went off. We can try again.', 'sad'); await g.sleep(4); g.$('#cardA').click(); await g.sleep(1); left = open().filter(i => A().seq[i] !== A().target[i]); for (const i of left) await set(i, A().target[i]); g.beat('The autopilot fixed the last panes', true); g.$('#ring').click(); await g.sleep(2); }
           else if (left.length) { g.beat(`${left.length} pane${left.length > 1 ? 's' : ''} rang wrong`, true); g.face('pout'); if (++tries > 1) { for (const i of left) await set(i, A().target[i]); g.beat('The autopilot fixed the last panes', true); g.$('#ring').click(); await g.sleep(2); } }
         }
@@ -99,12 +104,13 @@ export const SCENES = {
       }
     } },
   night: { title: 'The Night Run', url: 'reaper-chase.html?test', intro: 'This is the Night Run. I drive, you are beside me. When you shout flash, I hit the high beams.',
+    plans: [{ id: 'miss', label: 'let one camera through on purpose, to see what it does to us', re: /\b(miss|skip|let (one|it|a camera)|through|ignore|spotted|don'?t flash)\b/i }],
     checks: ['All six cameras can be blinded', 'The Reaper can be driven back in the chase', 'The Reaper can be hit four times in the tunnel', 'The Night Run can be won'],
     progress: w => { try { const s = w.__chase(); return [s.mode, s.act, s.cams, s.hits, s.cine, s.passes, s.hearts, Math.round(s.eta), Math.round(s.x), Math.round(s.rz), Math.round(s.gap * 10), Math.round(s.fuel * 10)].join('|'); } catch { return ''; } },
     async play(g) {
       await g.until(() => g.win.__chase, 60); await g.sleep(1.5); g.$('#go').click(); const C = g.win.__chase;
       g.rule('It is raining and the city is all purple neon. Six watcher cameras hang over the road. Every time I say camera, shout flash and I will blind it with the high beams.', 'happy');
-      let was = C(), held = 0, aimed = 0, calledAt = 0, crash = 0, t0 = g.ran(), result = '', calls1 = 0, cue = null, dive = null; const told = new Set(), once = (k, ...a) => { if (!told.has(k)) { told.add(k); g.tell(...a); } };
+      let was = C(), held = 0, aimed = 0, calledAt = 0, crash = 0, t0 = g.ran(), result = '', calls1 = 0, cue = null, dive = null, letting = 0, let1 = false; const told = new Set(), once = (k, ...a) => { if (!told.has(k)) { told.add(k); g.tell(...a); } };
       const off = g.onWords(t => { if (calls(t)) calledAt = g.ran(); });
       try { while (g.ran() - t0 < 235) {
         await g.sleep(.05); const s = C(), t = g.ran();
@@ -116,7 +122,9 @@ export const SCENES = {
           // back a few seconds); then the beams fire as soon as the camera locks on. Without her call the autopilot fires
           // just before the camera slips past. A camera that gets by, or a restarted act, gets a fresh cue.
           if (s.act === 1) { if (s.cams < was.cams || was.act !== 1) cue = null; if (cue?.item.sent && !cue.heard) cue.heard = t;
-            const x = C.camX(); if (x !== null) { C.steer(x); const n = s.cams + 1; if (n <= 6 && (cue?.n !== n || (t - cue.at > 7 * g.slow() && s.target === null))) { const side = x - s.x < -1 ? 'on the left' : x - s.x > 1 ? 'on the right' : 'dead ahead'; cue = { n, at: t, heard: 0, item: g.cue(`${result}Camera ${n} ${side}! Say flash!`, 'wow') }; result = ''; } }
+            const x = C.camX(); if (x !== null) { C.steer(x); const n = s.cams + 1; if (n <= 6 && (cue?.n !== n || (t - cue.at > 7 * g.slow() && s.target === null))) { const side = x - s.x < -1 ? 'on the left' : x - s.x > 1 ? 'on the right' : 'dead ahead', skip = g.plan === 'miss' && n === 2 && !let1; cue = { n, at: t, heard: 0, item: g.cue(skip ? `${result}Camera ${n} ${side}. We are letting this one through, like you planned. Hold on!` : `${result}Camera ${n} ${side}! Say flash!`, 'wow') }; result = ''; } }
+            if (was.eta - s.eta > 1.5) g.beat(`A camera spotted us: the Reaper's clock dropped ${Math.round(was.eta - s.eta)} s`, g.plan !== 'miss' || s.cams !== 1);
+            if (g.plan === 'miss' && s.cams === 1 && !let1) { if (s.target !== null) letting = 1; else if (letting) { let1 = true; letting = 0; g.beat('Let camera 2 slip past, as KT planned'); } aimed = 0; } else
             if (s.target !== null) { aimed ||= t; const by = !!(cue?.n === s.cams + 1 && cue.heard && calledAt >= cue.heard); if (by || t - aimed > 1.9 * g.slow()) { const before = s.cams, heard = !!cue?.heard; C.fire(); await g.sleep(.1); if (C().cams > before) { calls1 += by ? 1 : 0; g.beat(`Camera ${before + 1} blinded${by ? ', on her call' : ', by the autopilot'}`); result = by ? (before === 0 ? 'You got it! Sparks everywhere. ' : 'Got it! ') : heard ? 'Too slow for us, so I hit that one. ' : 'That one came up fast, so I hit it. '; if (before === 5) { g.tell(by ? 'That was the last one! You got it!' : 'That was the last one.', 'laugh'); result = ''; } } aimed = 0; } } else aimed = 0; }
           if (s.act === 2) { C.boost(s.gap < .6 && s.fuel > .08); if (s.reaper === 'strike' || s.reaper === 'swoop') { if (!dive) dive = { heard: 0, item: g.cue('It is diving at us! Say flash!', 'wow') }; if (dive.item.sent && !dive.heard) dive.heard = t; C.steer(s.rx); if (Math.abs(s.rx - s.x) < 1.4) { held ||= t; if ((dive.heard && calledAt >= dive.heard) || t - held > 1.6 * g.slow()) { C.fire(); held = 0; calledAt = 0; } } } else { held = 0; dive = null; if (was.reaper === 'strike' && s.reaper === 'retreat') { g.beat('Drove the Reaper back'); g.check(1, true); once('back', 'We blinded it and it flew off screaming! Keep going!', 'laugh'); } } once('run', 'It is right behind us, a drone like an angel, six wings made of blades and one red camera eye. I am flooring it!', 'wow'); }
           if (s.act === 3) { const z = C.zones(), bad = z.find(([x, w]) => Math.abs(s.x - x) < w / 2 + 1); if (bad) { const [x, w] = bad, d = w / 2 + 1.5, a = x - d, b = x + d; C.steer(a < -5.4 ? b : b > 5.4 ? a : Math.abs(s.x - a) < Math.abs(s.x - b) ? a : b); } else if (!z.length) { C.steer(s.rx); if (s.reaper === 'front' && Math.abs(s.rx - s.x) < 1.4) C.fire(); } once('tunnel', 'We are in a tunnel and it is flying in front of us now. Red marks on the road show where its wings cut.', 'wow'); if (s.hits > was.hits) { g.beat(`Hit the Reaper, ${s.hits} of 4`); if (s.hits >= 4) g.check(2, true); if (s.hits === 1) g.tell('It burst into white moths and came back, and some of its red lights turned gold! I think it remembers something.', 'wow'); } }
@@ -128,6 +136,7 @@ export const SCENES = {
     } },
   // The newest place (19 Dec): she walks it for real with the keys, so walls, the Watcher and dead ends are hers to find.
   backrooms: { title: 'The Backrooms', url: 'backrooms.html?debug&from=shibuya', intro: 'We leaned into a wall in Shibuya until we fell through it. Now we are in the Backrooms: endless rooms. We look for receipts, and they point to an EXIT.',
+    plans: [{ id: 'exit', label: 'run straight for an EXIT without any receipts', re: /\b(exit|way out|straight out|skip (the )?receipts|no receipts)\b/i }, { id: 'watcher', label: 'let the Watcher catch us once, to see what happens', re: /\b(watcher|caught|catch|stare|chase|monster|scary)\b/i }],
     checks: ['Stepping in builds rooms around you', 'Three receipts can be found and read', 'With three receipts the compass appears', 'An EXIT can be reached and opened', 'The EXIT card names a real place to go'],
     progress: w => { const b = w.__br; if (!b) return ''; const open = [...w.document.querySelectorAll('.card')].filter(c => !c.hidden).map(c => c.id).join(); return `${Math.round(b.me.x)}|${Math.round(b.me.z)}|${b.st().receipts.length}|${b.st().level}|${open}`; },
     async play(g) {
@@ -139,7 +148,7 @@ export const SCENES = {
       const nearestOf = kind => { const b = R(), st = b.st(), B = b.B, cx = Math.floor(b.me.x / B.SPAN), cz = Math.floor(b.me.z / B.SPAN); let best = null, bd = 1e9;
         for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const it of B.itemsOf(st.seed, st.level, cx + i, cz + j)) if (it.kind === kind && !(kind === 'receipt' && st.receipts.includes(it.id))) { const d = Math.hypot(it.x - b.me.x, it.z - b.me.z); if (d < bd) { bd = d; best = it; } }
         return best; };
-      const wake = async () => { caught++; keys().clear(); g.beat('The Watcher caught us; we woke up and went back in'); g.tell(caught > 1 ? 'It got us again! I looked away for too long.' : 'Something tall was right behind us. Everything went black and the words came up: It found you. We are going back in.', 'sad'); await g.sleep(3); g.$('#again')?.click(); await g.sleep(1.5); };
+      const wake = async () => { caught++; keys().clear(); g.beat(g.plan === 'watcher' && caught === 1 ? 'Let the Watcher catch us, as KT planned; we woke up and went back in' : 'The Watcher caught us; we woke up and went back in'); g.tell(caught > 1 ? 'It got us again! I looked away for too long.' : 'Something tall was right behind us. Everything went black and the words came up: It found you. We are going back in.', 'sad'); await g.sleep(3); g.$('#again')?.click(); await g.sleep(1.5); };
       // Plan a route through the rooms the way a player reads a maze: cell to cell through the gaps in the walls, around
       // pillars and doors. Built from the same rules the game builds its rooms from, so it sees no more than a map would.
       function route(from, it) {
@@ -171,7 +180,7 @@ export const SCENES = {
           await g.sleep(.1); if (card('caughtCard')) { await wake(); it = nearestOf(kind); if (!it) return null; pts = route(R().me, it); best = 1e9; bestAt = g.ran(); continue; }
           const b = R(), t = g.ran();
           if (b.near()?.id === it.id) return it;
-          const w = b.watcher; if (w.on && Math.hypot(w.x - b.me.x, w.z - b.me.z) < 10) { b.look(Math.atan2(-(w.x - b.me.x), -(w.z - b.me.z))); keys().clear(); keys().add('KeyS'); g.once('watcher', 'Something tall is close, I think through the wall. It comes faster when we look away, so I am backing off and staring right at it.', 'wow'); await g.sleep(.6); pts = route(R().me, it); bestAt = g.ran(); continue; }
+          const w = b.watcher; if (w.on && Math.hypot(w.x - b.me.x, w.z - b.me.z) < 10 && !(g.plan === 'watcher' && !caught)) { b.look(Math.atan2(-(w.x - b.me.x), -(w.z - b.me.z))); keys().clear(); keys().add('KeyS'); g.once('watcher', 'Something tall is close, I think through the wall. It comes faster when we look away, so I am backing off and staring right at it.', 'wow'); await g.sleep(.6); pts = route(R().me, it); bestAt = g.ran(); continue; }
           while (pts?.length > 1 && Math.hypot(pts[0].x - b.me.x, pts[0].z - b.me.z) < .7) pts.shift();
           const aim = pts?.[0] || it, dx = aim.x - b.me.x, dz = aim.z - b.me.z, d = Math.hypot(dx, dz) + (pts ? pts.length * B_CELL : 0);
           if (d < best - .3) { best = d; bestAt = t; }
@@ -182,6 +191,7 @@ export const SCENES = {
       }
       const B_CELL = R().B.CELL;
       const press = () => { const u = g.$('#use'); if (u && !u.hidden && u.offsetParent) u.click(); else R().use(); };
+      if (g.plan === 'exit') { g.tell('Your plan: skip the receipts and look for an EXIT anyway. Let us see if the rooms let us out.', 'wow'); const ex = await reach('exit', 60); if (ex) { press(); await g.sleep(.8); } g.beat(card('exitCard') ? 'An EXIT opened with no receipts at all' : ex ? 'Reached an EXIT with no receipts, and it stayed shut' : 'Found no EXIT without the receipts'); if (card('exitCard')) { g.check(3, true, 'with no receipts'); g.$('#exitCard [data-close]')?.click(); await g.sleep(.5); } }
       for (let k = 0; k < 3; k++) {
         const it = await reach('receipt', 30); if (!it) break; press(); await g.sleep(.5);
         if (!card('receipt')) { g.beat('A receipt was in reach but no card opened', true); continue; }
@@ -225,7 +235,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   const STOP = Symbol('stop');
   function kit(r) {
     const alive = () => { if (r.over) throw STOP; }; const win = () => frame.contentWindow;
-    return { get win() { return win(); }, $: s => win().document.querySelector(s), ran: () => (performance.now() - r.t0) / 1000,
+    return { get win() { return win(); }, get plan() { return r.plan; }, $: s => win().document.querySelector(s), ran: () => (performance.now() - r.t0) / 1000,
       sleep: s => new Promise((ok, no) => setTimeout(() => { try { alive(); ok(); } catch (e) { no(e); } }, s * 1000)),
       async until(f, s) { const end = performance.now() + s * 1000; for (;;) { alive(); let v; try { v = f(); } catch {} if (v) return v; if (performance.now() > end) throw Error('The game did not respond in time'); await new Promise(k => setTimeout(k, 100)); } },
       face: feel, helped: t => { r.helped++; log('game', r.voice ? `No clear answer, so the autopilot ${t}` : `The autopilot ${t}`, r.voice); }, beat: (t, flag) => log('game', t, flag), onWords(f) { r.ears.add(f); return () => r.ears.delete(f); },
@@ -253,7 +263,12 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
       frame.src = scene.url; $('poster').hidden = true; if (STAGE) lighten(); attach(r); await g.until(() => win0()?.document.readyState === 'complete' && win0().location.href !== 'about:blank', 60); if (withVoice) await g.until(() => r.teller.size === 0, 30);
       if (STAGE) { const s = win0().document.createElement('style'); s.textContent = WATCH[id]; win0().document.head.append(s); }
       // Soft locks: if what the scene reports hasn't changed for a while (and nobody is waiting on KT), write it down.
-      r.dog = createWatchdog({ limit: scene.stuckAfter || 25 }); watch = setInterval(() => { let sig = ''; try { sig = scene.progress?.(win0()) ?? ''; } catch {} const idle = r.dog.see(sig); if (idle) found(r, { kind: 'stuck', text: `Nothing changed for ${Math.round(idle)} s after “${r.notes.findLast(n => n.who === 'game')?.text || 'the start'}”` }); }, 1000);
+      r.dog = createWatchdog({ limit: () => (scene.stuckAfter || 25) * g.slow() });   // a slow device gets longer before it counts as stuck watch = setInterval(() => { let sig = ''; try { sig = scene.progress?.(win0()) ?? ''; } catch {} const idle = r.dog.see(sig); if (idle) found(r, { kind: 'stuck', text: `Nothing changed for ${Math.round(idle)} s after “${r.notes.findLast(n => n.who === 'game')?.text || 'the start'}”` }); }, 1000);
+      // She picks her own test plan: what the part should do, and what she wants to try or break.
+      const plans = scene.plans || [], asked = new URLSearchParams(location.search).get('plan');
+      if (plans.length) { let pick = [...plans, STRAIGHT].some(p => p.id === asked) ? asked : null;
+        if (!pick && withVoice) { pick = await g.ask(`Tester plan. This part should: ${listing(scene.checks.slice(0, 3).map(c => c.toLowerCase()))}. What do you want to test? We can play it straight, or ${listing(plans.map(p => p.label), 'or')}. You pick.`, x => pickPlan(plans, x), 16); if (!pick) g.helped('chose to play it straight'); }
+        r.plan = pick || 'play'; const p = plans.find(x => x.id === r.plan); r.planLabel = p?.label || STRAIGHT.label; g.beat(`KT's plan: ${r.planLabel}`); if (p && withVoice) g.tell(`Okay, your plan: ${p.label}. Here we go!`, 'laugh'); }
       r.probe?.reset(); await scene.play(g); clearInterval(watch);
       if (withVoice) { await g.ask('That is the end of this part. Tester time: from one to five, how fun was it? From one to five, how clear was what to do? And what was the most confusing moment?', () => null, 18); r.verdictText = r.notes.slice(r.askedAt ?? r.notes.length).filter(n => n.who === 'kt').map(n => n.text).join(' '); r.scores = scores(r.verdictText) || undefined; for (let k = 0; k < 60 && voice.speaking(); k++) await g.sleep(.25); }   // let her finish, but a long goodbye is not an error
     } catch (e) { if (e !== STOP) { why = String(e?.message || e).slice(0, 160); log('game', why, true); } else why = r.why || 'Stopped.'; }
@@ -271,7 +286,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   function found(r, e) { if (r.over) return; e.t = stamp(); e.steps = steps(r); r.events.push(e); log('game', `Bug noted: ${e.text}${e.where ? ` (${e.where})` : ''}`, true); feel('shy', 4); if (r.probe) r.shots.push(r.probe.shot().then(x => { e.shot = x; })); }
   function report(r) {
     const bugs = findBugs({ ...r, said: r.notes.filter(n => n.who === 'kt' && n.text) }), v = r.qa = verdict(r, bugs), said = r.notes.filter(n => n.who === 'kt' && n.text);
-    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru16' };
+    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru19', plan: r.planLabel || null };
     $('result').hidden = false;
     $('summary').textContent = `${v.pass ? 'PASS' : 'FAIL'} · ${v.passed} of ${v.of} checks · ${v.blocker} blocker, ${v.major} major, ${v.minor} minor, ${v.polish} polish${r.perf?.frames && !/swiftshader|llvmpipe|software/i.test(r.gpu || '') ? ` · ${r.perf.fps} fps` : ''}${r.scores ? ` · KT gave it ${r.scores.fun}/5 for fun${r.scores.clear ? `, ${r.scores.clear}/5 for clarity` : ''}` : ''}${r.helped ? ` · the autopilot stepped in ${r.helped} time${r.helped === 1 ? '' : 's'}` : ''}.`;
     $('summary').dataset.pass = v.pass;
