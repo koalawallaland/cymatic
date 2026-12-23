@@ -42,9 +42,9 @@ export function diveBeat(t){
  if(t>=20)return 'I’m riding a whale shark';
  return 'I walked through the arches'
 }
-export function observation(game,doc){
+export function observation(game,doc,heard=true){
  const said=doc.getElementById('said');
- if(said?.style.opacity==='1'&&said.textContent.trim())return said.textContent.trim();
+ if(heard&&said?.style.opacity==='1'&&said.textContent.trim())return said.textContent.trim();
  if(game.kingyo?.inside&&game.kingyo.ready)return game.kingyo.label;
  if(game.aquarium?.inside)return 'I found Lantern Tide';
  if(game.refuge?.inside)return 'I stepped inside the refuge';

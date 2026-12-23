@@ -1,6 +1,6 @@
 import {perform} from './roam-performances.mjs?v=1';
 import {createMemory} from './roam-memory.mjs?v=1';
-import {route,diveBeat,narrator,observation} from './roam-route.mjs?v=1';
+import {route,diveBeat,narrator,observation} from './roam-route.mjs?v=2';
 import {NAMES} from '../../mall-world/district-data.js?v=2';
 const $=id=>document.getElementById(id);
 const path='../../mall-world/',menu=$('places'),log=$('log'),screenBox=$('screen');
@@ -166,7 +166,10 @@ function tick(r){
   // Stop walking when near an interaction instead of holding a movement key into a wall.
   if(s.id==='condo'&&!r.origin)r.origin={x:game.player.pos.x,z:game.player.pos.z};
   if(game.kingyo?.card?.shown)game.kingyo.card.close();
-  record(r,s.id==='roof'?'I’m up on the roof':s.id==='balcony'?'I opened the balcony garden':observation(game,d));
+  // New places greet you with a card. Leave it up long enough to read, then close it so the view is clear.
+  const card=d.querySelector('dialog[open]');
+  if(card&&s.id!=='balcony'){r.card??=now;if(now-r.card>3500){card.close();r.card=undefined}}else r.card=undefined;
+  record(r,s.id==='roof'?'I’m up on the roof':s.id==='balcony'?'I opened the balcony garden':observation(game,d,s.id==='condo'||age>9));
   if(s.id==='condo'&&game.morning.phase==='day'){
    const task=game.morning.tasks.find(t=>t.ready&&!t.done&&targets[t.id]);
    if(task){
@@ -226,7 +229,8 @@ async function face(){
  function resize(){
   const {clientWidth:w,clientHeight:h}=$('portrait');
   camera.aspect=w/Math.max(1,h);const height=Math.max(.72,.6/camera.aspect)*rig.height/1.9;
-  camera.position.set(0,rig.faceY-height*.1,height/.592);camera.lookAt(0,rig.faceY-height*.1,0);camera.updateProjectionMatrix();
+  const y=(rig.seatedFaceY??rig.faceY)-height*.08; // she sits at her desk, lower than when she stands
+  camera.position.set(0,y,height/.592);camera.lookAt(0,y,0);camera.updateProjectionMatrix();
   renderer.setSize(Math.max(1,w),Math.max(1,h),false)
  }
  resize();new ResizeObserver(resize).observe($('portrait'));

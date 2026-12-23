@@ -1,5 +1,7 @@
 # Known issues (newest first)
 
+- 2026-12-22 · KT Live: the shorter-turns card (#89930a3) is in the repo but NOT on the Mac, on purpose. With the real Haru it did worse than bridge 2026-12-20a: she recited her card, talked about what she must not talk about, and looped within 22 s of silence (one run each). The Mac stays on 2026-12-20a. She still rambles and talks over questions.
+- 2026-12-22 · Watch KT Play · Roam: checked headless with software 3D only, not on a real iPhone or iPad. Her lines there are written, spoken by the device voice, not Haru.
 - 2026-12-22 · Shrine deer: they can walk through lanterns and trees (they're ghosts, but it isn't staged); walking gait checked in stills only.
 - 2026-12-22 · Pink Shrine: checked headless only (no motion, sound or real-phone frame rate yet; the flower cards are alpha-cut). The deer are still simple; the azalea row is even; the old box shrine in `dream-map.js` (600,72) is kept only for the teaser, where the new place doesn't load.
 - 2026-12-22 · Cutscenes: in the morning event Boba is still seen rump-first; turning him to the camera needs a hook into his own behaviour in `dream-morning.js`. The Reaper card's subtitle "W4TCHERS · aerial unit" and every cutscene card's words are placeholders [ph] for Astra. (Claude)

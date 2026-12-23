@@ -7,8 +7,8 @@ nav,.row,form,header{display:flex;align-items:center;gap:8px}nav,header{justify-
 a{color:#ebdcff;text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit;font-size:15px;color:inherit;border:1px solid #584969;background:#282037;border-radius:14px;padding:9px 13px;max-width:100%;min-height:44px}button,select,summary{cursor:pointer}button:hover,button[aria-pressed=true]{background:#49365f}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b7ffdf}
 .primary{color:#1f1532;background:#bafadf;font-weight:650}.primary:hover{background:#d8ffef}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);gap:16px}
-section,aside{border-radius:22px;overflow:hidden;background:#191526;border:1px solid #423651;min-width:0}
-#screen{position:relative;aspect-ratio:16/10;min-height:320px;background:linear-gradient(#17102430,#0e0a1fd9),url('../../desk/mall-world-feed.webp') center/cover;isolation:isolate}
+section,aside{border-radius:22px;overflow:clip;background:#191526;border:1px solid #423651;min-width:0}
+#screen{position:relative;overflow:clip;aspect-ratio:16/10;min-height:320px;background:linear-gradient(#17102430,#0e0a1fd9),url('../../desk/mall-world-feed.webp') center/cover;isolation:isolate}
 iframe{border:0;width:100%;height:100%;position:absolute;inset:0}#cover{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:16px;text-align:center;padding:20px;background:#120f20aa}#cover strong{font:italic 32px Georgia,serif}#cover[hidden]{display:none}
 .bar{padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}select,input{min-width:0;flex:1}select{min-width:150px}#state{padding:0 16px 14px;color:#d5c7e1;font-size:14px}
 aside{display:flex;flex-direction:column;padding:13px;gap:10px}
@@ -34,4 +34,4 @@ aside{display:flex;flex-direction:column;padding:13px;gap:10px}
 </aside></div>
 <details><summary id="count">Travel diary</summary><div id="journal"></div><p>Only places and observations stay in this browser. Your messages disappear when you end the tour.</p><button id="forget">Clear diary</button></details>
 <footer><a href="../../home.html">The desk</a><a href="../../mall-world/">Play Mall World yourself ↗</a><a href="./#watch">Original performances</a><span>Voice uses your device’s speech synthesizer.</span></footer>
-</main><script type="module" src="./roam.js?v=1"></script></html>
+</main><script type="module" src="./roam.js?v=2"></script></html>
