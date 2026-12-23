@@ -1,4 +1,4 @@
-// player.js — pointer lock, WASD+SHIFT movement, collision, head bob / FOV kick.
+// player.js — pointer lock, WASD movement, Shift dash into sprint, collision, head bob / FOV kick.
 import * as THREE from 'three';
 import { CELL, EYE } from '@mall/world';
 
@@ -13,6 +13,15 @@ const JUMP_SPEED = 4.3; // m/s upward: a hop of about 0.75 m
 const GRAVITY = 12.5; // m/s²
 const SEAT_EYE = 0.62; // eye height above the seat you are sitting on
 const SKIN = 1e-4; // touching a wall is not the same as being inside it
+// The dash (Zenless Zone Zero's feel, our own numbers): tap Shift, B/○, the right mouse button or DASH on a phone.
+// A quick burst the way you are pushing, or a hop back with no direction; keep holding and you sprint.
+const DASH_TIME = 0.2;     // seconds
+const DASH_SPEED = 15;     // m/s at the start of the burst, easing out into a run
+const BACKSTEP = 0.62;     // a hop back covers less ground
+const DASH_CHAIN = 3;      // dashes in a row before a short breath
+const CHAIN_WINDOW = 0.8;  // seconds: a dash this soon after the last one counts toward the chain
+const DASH_REST = 0.5;     // seconds after the third
+const SPRINT = 1.22;       // holding after a dash: this much faster than a run
 const MOVE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
 // Signed distance to a box: outside is positive; inside is negative, even when
@@ -43,6 +52,9 @@ export class Player {
     this.vy = 0;
     this.seat = null;   // { x, z, yaw, height, exit:[x,z], ... } while sitting; see sit()
     this.sitAmt = 0;    // 0 standing .. 1 settled in the seat
+    this.t = 0;         // seconds of play, from update(): the dash keeps time with the game, never the wall clock
+    this.dashT = 0; this.dashLen = DASH_TIME; this.dashDir = { x: 0, y: 0 }; this.dashBack = false; this.dashN = 0; this.dashAt = -9; this.dashQueued = -1;   // dashDir: the dash's heading on the floor (x, z)
+    this.sprintHold = false; this.fovKick = 0; this.touchRun = false; this.mouseRun = false; this.lastX = 0; this.lastZ = 0;
 
     camera.rotation.order = "YXZ";
 
@@ -57,9 +69,12 @@ export class Player {
         e.preventDefault();
       }
       if (e.code === "Space" && !e.repeat && !e.target.matches?.("input,textarea,select,button")) { e.preventDefault(); this.jump(); }
+      if ((e.code === "ShiftLeft" || e.code === "ShiftRight") && !e.repeat && !e.target.matches?.("input,textarea,select")) this.dash();
       this.keys.add(e.code);
     };
     this.onKeyUp = (e) => this.keys.delete(e.code);
+    this.onMouseDown = (e) => { if (e.button === 2 && this.locked && document.pointerLockElement === this.dom) { this.mouseRun = true; this.dash(); } };
+    this.onMouseUp = (e) => { if (e.button === 2) this.mouseRun = false; };
     this.onMouseMove = (e) => {
       if (!this.locked || (this.dragLook && !(e.buttons & 1))) return;
       this.yaw -= e.movementX * MOUSE_SENS;
@@ -68,15 +83,17 @@ export class Player {
     };
     this.onLockChange = () => {
       this.locked = document.pointerLockElement === this.dom;
-      if (!this.locked) this.keys.clear();
+      if (!this.locked) { this.keys.clear(); this.mouseRun = false; }
     };
-    this.onBlur = () => this.keys.clear();
+    this.onBlur = () => { this.keys.clear(); this.mouseRun = false; this.touchRun = false; };
   }
 
   attach() {
     document.addEventListener("keydown", this.onKeyDown);
     document.addEventListener("keyup", this.onKeyUp);
     document.addEventListener("mousemove", this.onMouseMove);
+    document.addEventListener("mousedown", this.onMouseDown);
+    document.addEventListener("mouseup", this.onMouseUp);
     document.addEventListener("pointerlockchange", this.onLockChange);
     window.addEventListener("blur", this.onBlur);
   }
@@ -85,6 +102,8 @@ export class Player {
     document.removeEventListener("keydown", this.onKeyDown);
     document.removeEventListener("keyup", this.onKeyUp);
     document.removeEventListener("mousemove", this.onMouseMove);
+    document.removeEventListener("mousedown", this.onMouseDown);
+    document.removeEventListener("mouseup", this.onMouseUp);
     document.removeEventListener("pointerlockchange", this.onLockChange);
     window.removeEventListener("blur", this.onBlur);
   }
@@ -108,6 +127,28 @@ export class Player {
     if (this.airborne) return false;
     this.vy = JUMP_SPEED; this.lift = 0.002;
     dispatchEvent(new CustomEvent("mallworld:jump"));
+    return true;
+  }
+
+  // Ask for a dash. It starts on the next update, in the direction you are pushing then; a press during the last
+  // moment of a dash is kept for a quarter of a second, so chaining one into the next never eats a press.
+  dash() {
+    if (this.frozen || !this.locked || this.seat) return false;
+    this.dashQueued = this.t; return true;
+  }
+  get dashing() { return this.dashT > 0; }
+  get sprinting() { return this.sprintHold && this.isRunning && this.dashT <= 0 && Math.hypot(this.vel.x, this.vel.z) > 1; }
+
+  startDash(dx, dz, len) {
+    if (this.dashT > 0.06 || this.airborne) return false;                     // mid-dash or mid-hop: keep the press for a moment
+    if (this.t - this.dashAt > CHAIN_WINDOW) this.dashN = 0;
+    if (this.dashN >= DASH_CHAIN) { if (this.t - this.dashAt < DASH_REST) return false; this.dashN = 0; }
+    this.dashBack = len < 0.1;
+    if (this.dashBack) { this.dashDir.x = Math.sin(this.yaw); this.dashDir.y = Math.cos(this.yaw); }   // no direction: a hop back, toward the camera
+    else { this.dashDir.x = dx / len; this.dashDir.y = dz / len; }
+    this.dashLen = DASH_TIME * (this.dashBack ? 0.85 : 1); this.dashT = this.dashLen; this.dashAt = this.t; this.dashN++;
+    this.sprintHold = !this.dashBack; this.fovKick = this.calmFx ? 0 : this.dashBack ? 3 : 7;
+    dispatchEvent(new CustomEvent("mallworld:dash", { detail: { back: this.dashBack, n: this.dashN, x: this.dashDir.x, z: this.dashDir.y } }));
     return true;
   }
 
@@ -139,7 +180,7 @@ export class Player {
   }
 
   get isRunning() {
-    return !!this.padInput?.run || this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+    return !!this.padInput?.run || this.touchRun || this.mouseRun || this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
   }
 
   update(dt, pace) {
@@ -157,7 +198,10 @@ export class Player {
     const stick=active&&(this.touchInput||this.padInput);
     const f=stick?stick.forward:keyF;
     const s=stick?stick.side:keyS;
-    const speed = active && this.isRunning ? (pace?.run ?? RUN_SPEED) : (pace?.walk ?? WALK_SPEED);
+    this.t += dt;
+    if (!this.isRunning) this.sprintHold = false;
+    const run = pace?.run ?? RUN_SPEED;
+    const speed = active && this.isRunning ? run * (this.sprintHold ? SPRINT : 1) : (pace?.walk ?? WALK_SPEED);
 
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
@@ -173,6 +217,7 @@ export class Player {
 
     // --- sitting: you stay put and can look around; pushing the stick stands you up ---
     this.sitAmt += ((this.seat ? 1 : 0) - this.sitAmt) * (1 - Math.exp(-9 * dt));
+    if (this.seat || !active) { this.dashT = 0; if (this.seat) this.dashQueued = -1; }
     if (this.seat) {
       this.seatedFor = (this.seatedFor || 0) + dt;
       if (len > 0.45 && this.seatedFor > 0.5) this.stand();
@@ -191,10 +236,26 @@ export class Player {
       if (this.lift <= 0) { this.lift = 0; this.vy = 0; dispatchEvent(new CustomEvent("mallworld:land")); }
     }
 
-    // --- velocity smoothing (frame-rate independent) ---
-    const kSm = 1 - Math.exp(-(len > 0.01 ? ACCEL : DECEL) * dt);
-    this.vel.x += (dx * speed - this.vel.x) * kSm;
-    this.vel.z += (dz * speed - this.vel.z) * kSm;
+    // --- the dash: a burst that eases out into whatever you are doing next ---
+    if ((this.pos.x - this.lastX) ** 2 + (this.pos.z - this.lastZ) ** 2 > 9) { this.dashT = 0; this.dashQueued = -1; }   // moved by the game (travel, a door): no dash carries over
+    if (this.dashQueued >= 0) {
+      if (!active || this.t - this.dashQueued > 0.25) this.dashQueued = -1;
+      else if (this.startDash(dx, dz, len)) this.dashQueued = -1;
+    }
+    if (this.dashT > 0) {
+      if (len > 0.1 && !this.dashBack) {   // steer a little while dashing
+        const k = 1 - Math.exp(-6 * dt); this.dashDir.x += (dx / len - this.dashDir.x) * k; this.dashDir.y += (dz / len - this.dashDir.y) * k; const n = Math.hypot(this.dashDir.x, this.dashDir.y) || 1; this.dashDir.x /= n; this.dashDir.y /= n;
+      }
+      const left = this.dashT / this.dashLen, v = DASH_SPEED * (this.dashBack ? BACKSTEP : 1) * (0.35 + 0.65 * Math.pow(left, 0.7));
+      const floor = this.dashBack ? 0 : Math.min(v, speed);   // the burst never ends slower than the run it hands over to
+      this.vel.x = this.dashDir.x * Math.max(v, floor); this.vel.z = this.dashDir.y * Math.max(v, floor);
+      this.dashT = Math.max(0, this.dashT - dt);
+    } else {
+      // --- velocity smoothing (frame-rate independent) ---
+      const kSm = 1 - Math.exp(-(len > 0.01 ? ACCEL : DECEL) * dt);
+      this.vel.x += (dx * speed - this.vel.x) * kSm;
+      this.vel.z += (dz * speed - this.vel.z) * kSm;
+    }
 
     // --- move with per-axis collision ---
     // In small steps, so a slow frame or a fast run can never carry you past a thin wall.
@@ -213,16 +274,19 @@ export class Player {
       Math.sin(this.bobPhase) * 0.028 * Math.min(1, hSpeed / WALK_SPEED);
     this.bobOffset += (bobTarget - this.bobOffset) * (1 - Math.exp(-10 * dt));
 
-    const targetFov = active && this.isRunning && hSpeed > 1 ? 74 : 70;
+    const targetFov = active && this.isRunning && hSpeed > 1 ? (this.sprinting ? 77 : 74) : 70;
     this.fov += (targetFov - this.fov) * (1 - Math.exp(-8 * dt));
-    if (Math.abs(this.fov - this.camera.fov) > 0.01) {
-      this.camera.fov = this.fov;
+    this.fovKick *= Math.exp(-9 * dt);   // the dash's punch: a few degrees wider for an instant
+    const fov = this.fov + this.fovKick;
+    if (Math.abs(fov - this.camera.fov) > 0.01) {
+      this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
     }
 
     // --- camera ---
     this.camera.position.set(this.pos.x, this.eye + (this.airborne ? 0 : this.bobOffset), this.pos.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0);
+    this.lastX = this.pos.x; this.lastZ = this.pos.z;
   }
 
   // Move along one axis. If that puts the player's circle inside a wall or a piece of furniture, back up to where

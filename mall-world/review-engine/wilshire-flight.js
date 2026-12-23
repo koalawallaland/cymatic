@@ -42,7 +42,7 @@ export function mountWilshireFlight({scene,camera,preview,pause,enter,getActive,
  panel.innerHTML=`<style>
  #wilshire-flight[hidden]{display:none!important}
  #wilshire-flight{position:fixed;z-index:40;inset:max(13px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;color:#fff4f8;text-shadow:0 1px 2px #21132b;font:15px/1.38 system-ui}
- body.mw-flight :is(#quiet-bar,#hud,#dream-hud,#touch,#use,#jump,#alert,#mode-toast,#quest-button,#zone,#hint,#drones-hud,#dialogue){visibility:hidden!important}
+ body.mw-flight :is(#quiet-bar,#hud,#dream-hud,#touch,#use,#jump,#dash,#alert,#mode-toast,#quest-button,#zone,#hint,#drones-hud,#dialogue){visibility:hidden!important}
  #wilshire-flight .brief,#wilshire-flight .deck{width:min(100%,460px);box-sizing:border-box;border:1px solid #d4a8c9;border-radius:14px;background:#20172bef;padding:10px 13px;pointer-events:auto}
  #wilshire-flight .deck{align-self:center;display:grid;gap:8px}
  #wilshire-flight .kicker{font:750 11px/1.2 ui-monospace,monospace;letter-spacing:.16em;color:#efbada}
