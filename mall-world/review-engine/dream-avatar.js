@@ -15,6 +15,9 @@ const HEIGHT = 1.66, CAM_DIST = 3.1, CAM_MIN = .7, HEAD = 1.5, SIT_HIP = .86;   
 export function mountAvatar({ scene, world, player, camera, mobile, isDriving = () => false, isFramed = () => false, onStep = () => {} }) {
   const body = new T.Group(); body.visible = false; scene.add(body);
   const inner = new T.Group(); body.add(inner);
+  // The shadow she stands on: two soft pools, one under each foot's half of her, so she has weight on pale floors.
+  const shade = document.createElement('canvas'); shade.width = shade.height = 64; { const g = shade.getContext('2d'), grad = g.createRadialGradient(32, 32, 2, 32, 32, 31); grad.addColorStop(0, 'rgba(20,8,30,.8)'); grad.addColorStop(.5, 'rgba(20,8,30,.42)'); grad.addColorStop(1, 'rgba(24,12,34,0)'); g.fillStyle = grad; g.fillRect(0, 0, 64, 64); }
+  const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(shade), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, fog: false })); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1; body.add(shadow);
   let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, camDist = CAM_DIST, shoulderX = 0, statue = null;
   const previous = new T.Vector3(), aim = new T.Vector3();
   let reachTurn = true;
@@ -55,7 +58,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     if (m.animations.length) { mixer = new T.AnimationMixer(m.scene); for (const a of m.animations) { const n = a.name.toLowerCase(); for (const key of ['idle', 'walk', 'run', 'fidget']) if (n.includes(key) && !clips[key]) clips[key] = mixer.clipAction(a); } clips.idle ??= mixer.clipAction(m.animations[0]); }
     chest = bone('Chest'); headBone = bone('Head'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
     m.scene.traverse(o => { if (o.isBone) bones.push(o); });
-    m.scene.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial && !o.material.userData.matte) { o.material.roughness = Math.min(4, (o.material.roughness || 1) * 2.2); o.material.metalness *= .3; o.material.userData.matte = true; } });   // hair and cloth, not plastic: ceiling lights used to burn her white
+    m.scene.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial && !o.material.userData.matte) { o.material.roughness = Math.min(4, (o.material.roughness || 1) * 2.2); o.material.metalness = 0; o.material.normalScale?.multiplyScalar(.35); o.material.userData.matte = true; } });   // hair and cloth, not plastic
     posed = bones.map(b => ({ b, q: b.quaternion.clone(), p: b.position.clone() }));   // the last clean pose from the clips, before anything is laid over it
     for (const key of ['idle', 'walk', 'run', 'fidget']) if (clips[key]) { clips[key].play(); clips[key].setEffectiveWeight(key === 'idle' ? 1 : 0); if (key === 'walk' || key === 'run') clips[key].timeScale = 0; }
     for (let i = 0; i < GHOSTS; i++) {
@@ -124,6 +127,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const stepNo = Math.floor(phase / Math.PI); if (moving && stepNo !== lastStep) onStep(speed); lastStep = stepNo;
       // Seated: her hips come down to the seat. In the air: she leaves the floor with you.
       body.position.set(player.pos.x, (player.lift || 0) - sitAmt * Math.max(0, SIT_HIP - (seat?.height ?? player.lastSeatHeight ?? .5)), player.pos.z); body.rotation.y = facing;
+      shadow.position.y = .015 - body.position.y; { const up = player.lift || 0, st = Math.abs(Math.cos(gaitPhase * Math.PI * 2)) * gait; shadow.scale.set(.74 + up * .3, .84 + .42 * st + up * .3, 1); shadow.material.opacity = 1 / (1 + up * 2.2); }   // longer as she strides, softer as she leaves the floor
       if (mixer) {
         // Put every bone back to the clips' own last pose first. The mixer only writes what changed, so without this a pose
         // laid over a still bone would be added to itself every frame (it is what twisted her left arm in the event).
@@ -153,7 +157,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
           headBone.quaternion.copy(parent.invert().multiply(world));
         }
         if (chest && (d > .001 || bk > .001 || sprintAmt > .001)) chest.rotateX(.14 * d + .08 * sprintAmt - .1 * bk);
-        inner.rotation.x = .15 * d + .07 * sprintAmt - .1 * bk + .06 * Math.max(-1, Math.min(1, lean)) * (1 - d);   // the whole body leans into a dash and a sprint, back on a hop or a stop
+        inner.rotation.x = .15 * d + .1 * runAmt * gait * (1 - d) + .05 * sprintAmt - .1 * bk + .06 * Math.max(-1, Math.min(1, lean)) * (1 - d);   // the whole body leans into a dash and a sprint, back on a hop or a stop
         { const turn = dt > 0 ? Math.atan2(Math.sin(facing - lastFacing), Math.cos(facing - lastFacing)) / dt : 0; bank += (Math.max(-1, Math.min(1, turn * speed / 16)) - bank) * (1 - Math.exp(-6 * dt)); }
         inner.rotation.z = -.13 * bank * (1 - d); inner.rotation.y = 0;   // she leans into a turn, more the faster she goes
         inner.position.y = -.06 * d - .05 * bk - .07 * ld; lastFacing = facing;
