@@ -1,0 +1,5 @@
+Sonny chibi body: Kenney Mini Characters (character-female-b), CC0 1.0 Universal.
+Original pack: https://kenney.nl/assets/mini-characters
+Source mirror: https://github.com/shorepine/kenney/tree/main/3d/mini-characters
+The rig, mesh and authored animation clips are from Kenney. Palette customized to Sonny, unused clips omitted, and texture embedded for offline use. Original Sonny character art, sun badge, hair/head accessories and facial presentation remain the site's own. No Roblox model or proprietary animation is redistributed.
+https://creativecommons.org/publicdomain/zero/1.0/
