@@ -51,3 +51,9 @@ test('they post a guard on the way in you repeat', () => {
   const w = H.createHeist({ ways: { belt: 3 } }); assert.equal(w.post, 'belt'); assert.equal(w.guards.length, 5); for (const q of ['stair', 'escalator', 'belt']) { const g = H.createHeist({ ways: { [q]: 3 } }).guards[4]; assert.ok(H.walkable(g.x, g.z), q); }
 });
 test('the save survives nonsense', () => { for (const v of ['null', '[]', '{"v":1,"ways":7,"wins":"x"}', 'oops']) { const s = H.load({ getItem: () => v }); assert.equal(s.wins, 0); assert.equal(s.ways.belt, 0); } });
+test('no safe spot in the open: a guard reaches you on the carousel', () => {
+  const w = H.createHeist({ rand: seeded() }); Object.assign(w.p, { x: 41.5, z: 24.6, y: .5 }); const g = w.guards[1]; Object.assign(g, { x: 41, z: 19.6, yaw: 0, sus: .99 }); for (let i = 0; i < 60 * 20 && w.state === 'play'; i++) w.step(1 / 60); assert.equal(w.state, 'caught');
+});
+test('guards go round the barrier, and forget a hiding place once they give up', () => {
+  assert.ok(H.findPath(24, 16, 24, 30, true).length); assert.ok(H.findPath(24, 16, 24, 30, true).some(([x]) => x < 5), 'round by the staff stairs'); const w = H.createHeist({ rand: seeded() }); w.guards[0].knows = true; Object.assign(w.p, { x: H.LOCKERS[1].x, z: H.LOCKERS[1].z, y: 0 }); w.use(); w.use(); assert.equal(w.guards[0].knows, false);
+});

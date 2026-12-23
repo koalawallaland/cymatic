@@ -54,6 +54,7 @@ export const SOLIDS = [
   S(33.2, 11.4, 34.6, 13.6, 0, 1.25, 'scanner'),
   // office: shelves and file cabinets to work around
   S(19.6, 4.2, 25.6, 4.9, 0, 1.3, 'cabinet'), S(20.6, 7, 23, 7.6, 0, 1.3, 'cabinet'), S(27.2, 1.2, 29.6, 2.1, 0, 1.0, 'table'), S(18, 2.1, 19.2, 3.1, 0, .95, 'plinth'), S(26, 6.6, 28.4, 7.5, 0, .78, 'table'),
+  S(20.4, .1, 26.4, .6, 0, 2.1, 'shelf'),
   // staff room
   S(7, 4, 10.4, 5.2, 0, .78, 'table'), S(5, .2, 13, .75, 0, 1.95, 'locker'),
   // baggage room
@@ -153,7 +154,7 @@ function navGrid() {
   if (nav) return nav; nav = new Uint8Array(NX * NZ);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const x = (i + .5) * CELL, z = (j + .5) * CELL, h = heightAt(x, z);
-    if (inR(x, z, CAROUSEL) || inR(x, z, BELT)) continue;
+    if (inR(x, z, BELT)) continue;
     if (SOLIDS.some(b => b.y0 < h + 1.7 && b.y1 > h + .2 && x > b.x0 - .27 && x < b.x1 + .27 && z > b.z0 - .27 && z < b.z1 + .27)) continue;
     nav[j * NX + i] = 1;
   }
@@ -165,7 +166,7 @@ export function nearestWalk(x, z) {
   for (let r = 0; r < 14; r++) { for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) { if (i < 0 || j < 0 || i >= NX || j >= NZ || Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r || !g[j * NX + i]) continue; const d = Math.hypot((i + .5) * CELL - x, (j + .5) * CELL - z); if (d < bd) { bd = d; best = [i, j]; } } if (best) return best; }
   return [ci, cj];
 }
-export function findPath(ax, az, bx, bz) {
+export function findPath(ax, az, bx, bz, shut = false) {
   const g = navGrid(), [si, sj] = nearestWalk(ax, az), [ei, ej] = nearestWalk(bx, bz), N = NX * NZ, s = sj * NX + si, e = ej * NX + ei;
   const cost = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), heap = [[0, s]]; cost[s] = 0;
   const up = i => { while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
@@ -175,7 +176,7 @@ export function findPath(ax, az, bx, bz) {
     const h = heightAt((ci + .5) * CELL, (cj + .5) * CELL);
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
       if (!di && !dj) continue; const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= NX || j >= NZ) continue; const n = j * NX + i;
-      if (!g[n] || (di && dj && (!g[cj * NX + i] || !g[j * NX + ci])) || Math.abs(heightAt((i + .5) * CELL, (j + .5) * CELL) - h) > .55) continue;
+      if (!g[n] || (shut && (j + .5) * CELL > SHUTTER.z0 - .3 && (j + .5) * CELL < SHUTTER.z1 + .3 && (i + .5) * CELL > SHUTTER.x0 && (i + .5) * CELL < SHUTTER.x1) || (di && dj && (!g[cj * NX + i] || !g[j * NX + ci])) || Math.abs(heightAt((i + .5) * CELL, (j + .5) * CELL) - h) > .55) continue;
       const nc = cost[c] + (di && dj ? 1.414 : 1); if (nc < cost[n] - 1e-4) { cost[n] = nc; from[n] = c; heap.push([nc + Math.hypot(i - ei, j - ej), n]); up(heap.length - 1); }
     }
   }
@@ -238,7 +239,7 @@ export function createHeist({ ways = {}, seen = 0, rand = Math.random } = {}) {
 
   function walk(g, x, z, speed, dt) {                        // toward a spot by the grid; true when there
     if (Math.hypot(g.x - x, g.z - z) < .35) { g.spd = 0; return true; }
-    if (!g.route.length || g.rx !== x || g.rz !== z) { g.route = findPath(g.x, g.z, x, z); g.rx = x; g.rz = z; if (!g.route.length) { g.spd = 0; return true; } }
+    if (!g.route.length || g.rx !== x || g.rz !== z) { g.route = findPath(g.x, g.z, x, z, w.shutter); g.rx = x; g.rz = z; if (!g.route.length) { g.spd = 0; return true; } }
     let [tx, tz] = g.route[0], dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz);
     while (d < .22 && g.route.length > 1) { g.route.shift(); [tx, tz] = g.route[0]; dx = tx - g.x; dz = tz - g.z; d = Math.hypot(dx, dz); }
     if (d < .22) { g.route = []; g.spd = 0; return true; }
@@ -275,7 +276,7 @@ export function createHeist({ ways = {}, seen = 0, rand = Math.random } = {}) {
       g.look0 = Math.sin(w.t * 1.7 + g.x) * .6 * (g.spd < .1 ? 1 : .3);
       if (g.goal && walk(g, g.goal[0], g.goal[1], g.t < 6 ? 3 : 1.9, dt)) { g.goal = null; g.wait = 1.5 + rand(); }
       if (!g.goal) { g.wait -= dt; g.spd = 0; g.yaw += dt * .5; if (g.wait <= 0) { const c = g.last || [g.x, g.z], a = rand() * 6.28, r = 2 + rand() * 4, q = nearestWalk(clamp(c[0] + Math.sin(a) * r, 1, W - 1), clamp(c[1] + Math.cos(a) * r, 1, D - 1)); g.goal = [(q[0] + .5) * CELL, (q[1] + .5) * CELL]; g.route = []; } }
-      if (g.t > 17 && !w.alarm) { g.st = 'return'; g.look0 = 0; g.goal = null; g.route = []; g.last = null; say(g, 'giveup'); }
+      if (g.t > 17 && !w.alarm) { g.st = 'return'; g.look0 = 0; g.goal = null; g.route = []; g.last = null; g.knows = false; say(g, 'giveup'); }
       return;
     }
     // patrol: pause at stops, glance about, and notice what has changed
@@ -309,14 +310,15 @@ export function createHeist({ ways = {}, seen = 0, rand = Math.random } = {}) {
     if (w.prize && Math.hypot(p.x - EXIT.x, p.z - EXIT.z) < 1.5) return { kind: 'exit', label: 'Board at Gate 0' };
     const h = LOCKERS.findIndex(l => Math.hypot(p.x - l.x, p.z - l.z) < 1.15); if (h >= 0 && p.y < 1) return { kind: 'hide', i: h, label: 'Hide' };
     const d = w.doors.filter(q => Math.hypot(p.x - q.x, p.z - q.z) < 1.5 && p.y < 1.2).sort((a, b) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(p.x - b.x, p.z - b.z))[0];
-    if (d) return d.locked ? { kind: 'locked', d, label: 'Locked · hit the red sensor' } : { kind: 'door', d, label: d.want ? 'Close' : 'Open' };
+    if (d) return d.locked && d.open < .3 ? { kind: 'locked', d, label: 'Locked · hit the red sensor' } : { kind: 'door', d, label: d.want ? 'Close' : 'Open' };
     return null;
   };
   w.use = () => {
     if (w.state !== 'play') return null; const n = w.near(), p = w.p; if (!n) return null;
+    if (n.kind === 'door' && n.d.want && Math.abs(n.d.axis === 'x' ? p.z - n.d.z : p.x - n.d.x) < PLAYER.r + .1) return null;   // not on yourself
     if (n.kind === 'door') { n.d.want = n.d.want ? 0 : 1; n.d.timer = 0; emit('door', { id: n.d.id }); noise(n.d.x, n.d.z, 2.4, 'door'); }
     if (n.kind === 'hide') { p.hide = n.i; p.back = [p.x, p.z]; const l = LOCKERS[n.i]; p.x = l.hx; p.z = l.hz; p.moving = 0; emit('hide'); const s = w.guards.find(g => g.st === 'chase' && g.seeing); if (s) s.knows = true; }
-    if (n.kind === 'unhide') { p.hide = -1; [p.x, p.z] = p.back; emit('unhide'); }
+    if (n.kind === 'unhide') { p.hide = -1; [p.x, p.z] = p.back; for (const g of w.guards) g.knows = false; emit('unhide'); }
     if (n.kind === 'prize') { w.prize = true; w.shutter = true; emit('prize'); const g = w.guards.find(q => q.id === 'east'); if (g) { g.path = [[44, 4, 3, 0], [41.2, 6.4, 1.2], [44, 10.6, 3, 3.1], [46.6, 6, 1]]; g.i = 0; g.route = []; } }
     if (n.kind === 'exit') { w.state = 'won'; emit('won'); }
     return n;

@@ -61,11 +61,17 @@ async def run(b, tag, size):
     await E('__heist.step(10)'); C(f'{tag} carrying it', await E('__heist.w.prize && __heist.w.shutter')); await E("__heist.w.way='belt'; __heist.put(44, 2, 0); __heist.view.yaw=0; __heist.step(6)"); await shot('9-gate')
     if touch: await pg.click('#use')
     else: await pg.keyboard.press('e')
-    await E('__heist.step(4)'); await pg.wait_for_timeout(900); C(f'{tag} out', await pg.is_visible('#wonCard')); await shot('10-won'); s = await E("JSON.parse(localStorage.getItem('mw-heist'))"); C(f'{tag} saved', s['wins'] == 1 and s['caught'] == 1 and s['ways']['belt'] == 1, s)
+    await E('__heist.step(4)'); await pg.wait_for_selector('#wonCard', state='visible', timeout=20000); C(f'{tag} out', True); await shot('10-won'); s = await E("JSON.parse(localStorage.getItem('mw-heist'))"); C(f'{tag} saved', s['wins'] == 1 and s['caught'] == 1 and s['ways']['belt'] == 1, s)
     # use a way twice and someone is waiting there
     await E("(()=>{const s=JSON.parse(localStorage.getItem('mw-heist'));s.ways.belt=3;localStorage.setItem('mw-heist',JSON.stringify(s))})()"); await pg.click('#wonCard [data-again]'); await E('__heist.step(3)'); C(f'{tag} they expect the belt next time', await E("__heist.w.post") == 'belt' and await E('__heist.w.guards.length') == 5)
     small = await E("[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&(b.getBoundingClientRect().height<44||b.getBoundingClientRect().width<44)).map(b=>b.id||b.textContent)"); C(f'{tag} tap targets are 44 px or more', not small, small)
     out = await E("[...document.querySelectorAll('#hud button,#pad,#gem')].filter(b=>b.offsetParent).filter(b=>{const r=b.getBoundingClientRect();return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight}).map(b=>b.id)"); C(f'{tag} controls stay on screen', not out, out)
+    # two thumbs at once, and a screen faster than 60 Hz
+    await E("__heist.w.guards.length=0; __heist.w.cams.forEach(c=>c.blind=true); __heist.w.drone.down=true; __heist.w.drone.landed=true; __heist.put(24,24+8,0); __heist.view.yaw=-Math.PI/2; __heist.step(4)")
+    if touch:
+        cdp = await ctx.new_cdp_session(pg); r = await pg.locator('#pad').bounding_box(); q = await pg.locator('#bCrouch').bounding_box(); A = {'x': r['x'] + r['width'] / 2, 'y': r['y'] + 20, 'id': 1}; B = {'x': q['x'] + 20, 'y': q['y'] + 20, 'id': 2}
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [A]}); await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [A, B]}); C(f'{tag} crouch works while the other thumb walks', await E('__heist.touch.crouch && __heist.touch.y < -.3')); await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await E('__heist.touch.crouch=false')
+    n = await E("(()=>{let n=0;const h=__heist;h.keys.add('KeyW');for(let i=0;i<10;i++){h.put(16,32.7,0);h.view.yaw=-Math.PI/2;h.w.p.dashCool=0;h.w.p.dash=0;h.step(1+i%2,1/144);h.keys.add('dash');h.step(4,1/144);if(h.w.p.dashCool>0)n++}h.put(20,32.9,0);h.view.yaw=-Math.PI/2;h.step(60,1/144);h.keys.clear();return [n,h.kt.rotation.y]})()"); C(f'{tag} every dash counts at 144 Hz', n[0] == 10, n[0]); C(f'{tag} she faces the way she walks at 144 Hz', abs(n[1] % 6.2832 - 1.5708) < .1, round(n[1], 2))
     print('     draw', await E('__heist.info()')); C(f'{tag} no page errors', not errs, errs[:2]); await ctx.close()
 
 async def main():
