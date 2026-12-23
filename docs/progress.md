@@ -1,5 +1,7 @@
 # Progress (newest first)
 
+- 2026-12-23 · Coco Beans Screen Playmate and Playdate share an original Loona-inspired robot-cat model: white molded shell, four wheels, a golden digital kitty face, animated triangular ears, whiskers, small curled tail and the four existing colour choices. The chest status screen, Pico and all existing games remain. The separately baked AR Room models are unchanged.
+
 - 2026-12-23 · The KT plays video uses KT's refined titles (KT: the first ones were meh): the game's own cutscene card, Fraunces italic on the frosted plum pill with the pink-to-cyan glow. Her lines match. New file name so nobody gets the old one from cache.
 - 2026-12-23 · KT Live has a 68-second video under Watch KT play: KT on facecam playing the ten newest things in Mall World, filmed from the current game after her new look landed (`mall-world/media/kt-plays-ten-2.mp4`). Scripted shots, written lines, original music.
 - 2026-12-23: KT looks like KT. The game, the event, the dive and the fountain statue now use the model, shading and live face from Talk to KT (blinks, gaze, story expressions). Her head stays level in close-ups: the neck shares the turn and her eyes finish it.
