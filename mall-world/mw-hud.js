@@ -1,7 +1,7 @@
 // The shared HUD: a small eye in the corner that every page can mount. It shows the Seen meter (mw-state.js) as five
 // bars, names the level when it rises, and opens a panel with where KT is across the whole game.
 // Usage: const hud = mountHud({ onOpen, onClose, avoid: ['.top'] }); hud.bump('noclip'); hud.give('receipt'). J or a tap opens the panel.
-import * as S from './mw-state.js?v=9';
+import * as S from './mw-state.js?v=10';
 const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
 
 const CSS = `
@@ -26,10 +26,10 @@ const ZH = {
   tiers: { Unobserved: '未被觀測', 'Trace detected': '偵測到痕跡', 'Pattern recognized': '辨識出規律', 'Presence registered': '存在已登錄', 'You are remembered': '你被記住了', 'It knows you': '它認識你' },
   lines: { 1: '有什麼變了。', 2: '你以前來過這裡。', 3: '你若不在，會被察覺。', 4: '就算你離開了也一樣。', 5: '它一直都認識你。' },
   reaper: { 'With you': '站在你這邊', Met: '見過了', 'Not yet': '還沒有' },
-  how: '你穿牆、在夜奔中被撞、在後室被抓住、在真實地點超速或撿起收據時，被看見值會上升。你弄瞎 LOCK 監視器、感知印象、閱讀公共藝術或指南、找到出口或完成夜奔時，它會下降。你離開時它會慢慢冷卻。',
+  how: '你穿牆、在夜奔中被撞、在後室被抓住、在零號登機門觸動警報或被掃描、在真實地點超速或撿起收據時，被看見值會上升。你弄瞎監視器、感知印象、閱讀公共藝術或指南、找到出口、完成夜奔或逃出零號登機門時，它會下降。你離開時它會慢慢冷卻。',
 };
 // What actually moves Seen today; the panel lists only these.
-const HOW = 'Seen rises when you noclip, get hit in the Night Run, get caught in the Backrooms, speed in a real place or pick up a receipt. It falls when you blind a LOCK camera, perceive an impression, read public art or the directory, find an EXIT or clear the Night Run. It cools while you\'re away.';
+const HOW = 'Seen rises when you noclip, get hit in the Night Run, get caught in the Backrooms, trip the alarm or get scanned at Gate 0, speed in a real place or pick up a receipt. It falls when you blind a camera, perceive an impression, read public art or the directory, find an EXIT, clear the Night Run or get out of Gate 0. It cools while you\'re away.';
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 
 export function mountHud({ store = (() => { try { return localStorage; } catch { return null; } })(), onOpen, onClose, here = '', hidden = false, top = '', avoid = [], minTop = 0, zh = false } = {}) {

@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-23 · KT: stealth is a huge component of Mall World (sneaking, sniping, heists), and yes to building one small heist now with guards you can't shoot. **Claude's choices** (pending KT and Astra): its own page off Chapter I's path; the name Gate 0, the boarding pass and every line on screen; paint as the only ammunition; no takedowns; getting caught costs the pass and some Seen, never the run.
 - 2026-12-23: KT: her face in the game is the one from Talk to KT, and the head tilt in the event was too strong. One model everywhere; no comic marks on her face in the story.
 - 2026-12-23 · KT: the event should be a lot more pronounced. **Claude’s choice; asked, KT said to use best discretion (23 Dec), so it stays unless she changes it:** everything thrown by the blow freezes in mid-air (time stops keeping up), and the west window stays broken in limbo.
 - 2026-12-23 · KT: blinding guards is OK; they and the watchers should keep following you through the levels, and you keep hiding. One realistic guard model on Meshy (35 credits). Guards still can’t be hurt.
