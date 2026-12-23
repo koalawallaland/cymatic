@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { bindRightHand } from './dream-reach.js';
 import { loadSlot } from '@mall/dream-glb';
+import { dressKT, STORY_FACES } from './kt-look.js?v=1';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 
 // Her pace in metres a second, and how much weight she carries (23 Dec, KT: weighty and cinematic). Her walk, run and
@@ -22,9 +23,10 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   const previous = new T.Vector3(), aim = new T.Vector3();
   let reachTurn = true;
   let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
+  let face = null, feel = 'calm', gazeX = 0, gazeY = 0; const nowFeels = { browL: 0, browR: 0, jaw: 0, pucker: 0 };
   let headBone = null, braceAmt = 0, lookAmt = 0;
-  const actor = { show: false, face: null, brace: 0, look: null };   // a cutscene's hold on her: shown even in first person, which way she faces, a flinch, where she looks
-  const lookQ = new T.Quaternion(), headW = new T.Vector3(), upY = new T.Vector3(0, 1, 0);
+  const actor = { show: false, face: null, brace: 0, look: null, mood: null };   // a cutscene's hold on her: shown even in first person, which way she faces, a flinch, where she looks
+  let neckBone = null; const headW = new T.Vector3(), upY = new T.Vector3(0, 1, 0);
   let chest = null, arms = null, gait = 0, gaitPhase = 0, still = 0, runAmt = 0, fidgetAmt = 0, stepPhase = 0, lastGait = 0, bank = 0, lastFacing = 0, posed = [], dashAmt = 0, backAmt = 0, sprintAmt = 0, landAmt = 0, ghostAt = 0, bones = [];
   const follow = new T.Vector3(), ghosts = [];
   addEventListener('mallworld:land', () => { landAmt = 1; });
@@ -56,15 +58,15 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     const bone = n => m.scene.getObjectByName(n); pelvis = bone('Pelvis');
     legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, hip0: l.hip.quaternion.clone(), knee0: l.knee.quaternion.clone() })); if (legs.length < 2) legs = null;
     if (m.animations.length) { mixer = new T.AnimationMixer(m.scene); for (const a of m.animations) { const n = a.name.toLowerCase(); for (const key of ['idle', 'walk', 'run', 'fidget']) if (n.includes(key) && !clips[key]) clips[key] = mixer.clipAction(a); } clips.idle ??= mixer.clipAction(m.animations[0]); }
-    chest = bone('Chest'); headBone = bone('Head'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
+    chest = bone('Chest'); headBone = bone('Head'); neckBone = bone('Neck'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
     m.scene.traverse(o => { if (o.isBone) bones.push(o); });
-    m.scene.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial && !o.material.userData.matte) { o.material.roughness = Math.min(4, (o.material.roughness || 1) * 2.2); o.material.metalness = 0; o.material.normalScale?.multiplyScalar(.35); o.material.userData.matte = true; } });   // hair and cloth, not plastic
+    face = dressKT(m.scene);   // the KT from Talk to KT: same shading, same face
     posed = bones.map(b => ({ b, q: b.quaternion.clone(), p: b.position.clone() }));   // the last clean pose from the clips, before anything is laid over it
     for (const key of ['idle', 'walk', 'run', 'fidget']) if (clips[key]) { clips[key].play(); clips[key].setEffectiveWeight(key === 'idle' ? 1 : 0); if (key === 'walk' || key === 'run') clips[key].timeScale = 0; }
     for (let i = 0; i < GHOSTS; i++) {
       const root = new T.Group(), gin = new T.Group(), copy = cloneRig(m.scene), gb = [];
       const mat = new T.MeshBasicMaterial({ color: i % 2 ? 0x7ef9ff : 0xff4fd8, transparent: true, opacity: 0, depthWrite: true, fog: false });   // normal blending, writing depth: one flat silhouette, not every layer of hair and cloth adding up
-      copy.traverse(o => { if (o.isBone) gb.push(o); if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
+      copy.traverse(o => { if (o.isBone) gb.push(o); if (o.isMesh && o.material?.name === 'M_KT_FaceParts') { o.visible = false; return; } if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
       gin.add(copy); root.add(gin); root.visible = false; scene.add(root); ghosts.push({ root, inner: gin, bones: gb, mat, life: 0 });
     }
     facing = player.yaw + Math.PI; ready = true; button.hidden = false;
@@ -89,7 +91,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) { hit = true; break; } } if (hit) break; ok = d; } return ok; };
 
   return {
-    get third() { return ready && third; }, get ready() { return ready; }, body, actor, get ghosts() { return ghosts; },   // ghosts: for tests
+    get third() { return ready && third; }, get ready() { return ready; }, get face() { return face; }, get feel() { return feel; }, body, actor, get ghosts() { return ghosts; },   // ghosts: for tests
     room: (x, z, dx, dz, want) => clear(x, z, dx, dz, want, .3),   // how far a camera can sit from (x, z) along (dx, dz) before a wall
     get pace() { return ready && third && !isDriving() && !isFramed() ? FOOT_PACE : undefined; },
     setReach(point, weight, turn = true) { if (point) aim.copy(point); reach = weight; reachTurn = turn; },
@@ -150,11 +152,17 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
           body.updateMatrixWorld(true); headBone.getWorldPosition(headW);
           const lx = actor.look.x - headW.x, ly = actor.look.y - headW.y, lz = actor.look.z - headW.z;
           let yaw = Math.atan2(lx, lz) - facing; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
-          const pitch = Math.max(-.5, Math.min(.5, Math.atan2(ly, Math.hypot(lx, lz)))), turn = Math.max(-1.15, Math.min(1.15, yaw)) * lookAmt;
-          const world = headBone.getWorldQuaternion(lookQ), parent = headBone.parent.getWorldQuaternion(new T.Quaternion());
-          const right = headW.set(Math.cos(facing), 0, -Math.sin(facing));   // her right, on the floor
-          world.premultiply(new T.Quaternion().setFromAxisAngle(right, -pitch * lookAmt)).premultiply(new T.Quaternion().setFromAxisAngle(upY, turn));
-          headBone.quaternion.copy(parent.invert().multiply(world));
+          const pitch = Math.max(-.5, Math.min(.5, Math.atan2(ly, Math.hypot(lx, lz)))), turn = Math.max(-1.05, Math.min(1.05, yaw));
+          // Aim an upright head, not the clip's own tilt plus a turn: a tilt in a close-up reads as posing (KT, 23 Dec).
+          // The neck takes a third of the turn, so it bends instead of swivelling; her eyes finish it.
+          const aimAt = k => new T.Quaternion().setFromEuler(new T.Euler(-pitch * k, facing + turn * k, 0, 'YXZ'));
+          if (neckBone) { const p = neckBone.parent.getWorldQuaternion(new T.Quaternion()); neckBone.quaternion.slerp(p.invert().multiply(aimAt(.35)), lookAmt); neckBone.updateMatrixWorld(true); }
+          const parent = headBone.parent.getWorldQuaternion(new T.Quaternion()); headBone.quaternion.slerp(parent.invert().multiply(aimAt(.8)), lookAmt);
+          gazeX = Math.max(-1, Math.min(1, (yaw - turn * .8) * 1.4)); gazeY = pitch * .5;
+        }
+        if (face) {   // what her face is doing: the scene says, or the moment does
+          feel = actor.mood ?? (actor.brace > .5 ? 'shock' : player.sprinting || dashing ? 'brave' : actor.brace > 0 ? 'wary' : 'calm'); const f = STORY_FACES[feel] ?? STORY_FACES.calm, k = 1 - Math.exp(-(feel === 'calm' ? 3 : 10) * dt);
+          for (const n in nowFeels) nowFeels[n] += ((f[n] ?? 0) - nowFeels[n]) * k; if (lookAmt < .05) { gazeX *= 1 - k; gazeY *= 1 - k; } face.update({ ...nowFeels, gazeX, gazeY }, Math.max(dt, 1e-3));
         }
         if (chest && (d > .001 || bk > .001 || sprintAmt > .001)) chest.rotateX(.14 * d + .08 * sprintAmt - .1 * bk);
         inner.rotation.x = .15 * d + .1 * runAmt * gait * (1 - d) + .05 * sprintAmt - .1 * bk + .06 * Math.max(-1, Math.min(1, lean)) * (1 - d);   // the whole body leans into a dash and a sprint, back on a hop or a stop
