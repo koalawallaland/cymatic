@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-23 · Gate 0 is checked in headless Chromium (swiftshader) only: nobody has heard it, felt the scope on a real mouse, phone or controller, or measured its frame rate on KT's Mac and iPhone (about 440 draw calls, 325k triangles; it lowers its resolution if it runs slow). Difficulty is tuned by a search that found an unseen run by all three routes with the cameras painted (the front door is the hardest by far), not by a person. Guards' lines and the cards are Claude's placeholders for Astra. (Claude)
 - 2026-12-23 · The event: checked headless only; its sound hasn’t been heard by a person yet.
 - 2026-12-23 · Guards: checked headless only, desktop and phone sizes. All their lines and the three-tapes goal are stand-ins for Astra. They are also there on a first visit to the lower concourse during Chapter I. Airport, the Del, Jiufen and the other places don’t have them yet.
 - 2026-12-23 · KT movement: checked headless only. Her heels have no toe joint, so a slow turn on the spot can still slide a little.
