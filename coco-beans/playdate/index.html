@@ -100,6 +100,7 @@ dialog::backdrop{background:#3a1f4d88}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {roboKitty,ROBO_COLORS,kittyParts,animateKitty} from '../loona-kitty.mjs?v=1';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -431,54 +432,14 @@ function walkLeash(c,dt){const b=c.body,cf=camFloor();c.lift=0;c.levT-=dt;
  else if(!ev||ev.k!=='beanie')faceCam(c)}
 
 /* ---------- Coco's robot kitty (an original design) ----------
-   A round pastel robo-cat built from simple shapes: big glossy eyes, a glowing heart nose,
-   a star-tipped antenna tail and four glowing hover-pods instead of paws. It beeps instead of meowing. */
-function roboKitty(col){const g=new THREE.Group();
- const P=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.32,metalness:0,clearcoat:1,clearcoatRoughness:.18,...o});
- const shell=P(col.body),cream=P(col.trim,{roughness:.45}),glow=c=>new THREE.MeshStandardMaterial({color:0x000000,emissive:c,emissiveIntensity:1,roughness:.3});
- const dark=new THREE.MeshPhysicalMaterial({color:0x2b1f3d,roughness:.08,clearcoat:1,clearcoatRoughness:.05}),white=new THREE.MeshBasicMaterial({color:0xffffff});
- const S=(r,w=32,h=24)=>new THREE.SphereGeometry(r,w,h);
- const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,par=g)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);par.add(m);return m};
- // sitting body: wide at the bottom, a cream tummy, two little front paws
- add(S(.26),shell,0,.27,-.02,1.05,.95,1);
- add(S(.17),cream,0,.25,.15,1,1.05,.62);
- for(const s of[-1,1]){add(S(.075),cream,s*.1,.06,.17,1,.75,1.2);add(S(.085),shell,s*.2,.1,.02,1,.8,1.3)}
- const heart=new THREE.Shape();heart.moveTo(0,-.035);heart.bezierCurveTo(.05,0,.035,.04,0,.018);heart.bezierCurveTo(-.035,.04,-.05,0,0,-.035);
- const hm=new THREE.Mesh(new THREE.ExtrudeGeometry(heart,{depth:.012,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2}),glow(col.cheek));hm.position.set(0,.3,.252);g.add(hm);
- // big head (kawaii proportions)
- const head=new THREE.Group();head.position.set(0,.66,.03);g.add(head);head.name='head';
- add(S(.3),shell,0,0,0,1.1,.92,.95,head);
- add(S(.16),cream,0,-.07,.19,1.35,.8,.55,head);                               // cream muzzle and cheeks
- for(const s of[-1,1]){
-  // rounded ears with glowing tips
-  const ear=new THREE.Group();ear.position.set(s*.2,.22,-.02);ear.rotation.z=-s*.42;head.add(ear);
-  add(new THREE.ConeGeometry(.11,.2,24),shell,0,.06,0,1,1,.55,ear);add(new THREE.ConeGeometry(.065,.12,20),cream,0,.045,.03,1,1,.4,ear);
-  add(S(.03),glow(col.glow),0,.165,0,1,1,1,ear).name='eartip';
-  // big glossy eyes with coloured irises and two sparkles
-  const eye=new THREE.Group();eye.position.set(s*.12,.02,.235);head.add(eye);eye.name='eye';
-  add(S(.085),dark,0,0,0,1,1.18,.55,eye);add(S(.05),glow(col.glow),0,-.03,.035,1,.8,.35,eye).material.emissiveIntensity=.7;
-  add(S(.028),white,s*-.022,.04,.04,1,1,.6,eye);add(S(.013),white,s*.025,-.02,.045,1,1,.6,eye);
-  add(S(.032),glow(col.cheek),s*.215,-.075,.19,1,.6,.35,head);                // cheek lights
-  // headphone-style ear pods: the robot bit
-  add(new THREE.CylinderGeometry(.075,.075,.05,28).rotateZ(Math.PI/2),cream,s*.325,-.01,-.01,1,1,1,head);
-  add(new THREE.CylinderGeometry(.045,.045,.056,24).rotateZ(Math.PI/2),glow(col.glow),s*.33,-.01,-.01,1,1,1,head);
- }
- const nose=new THREE.Mesh(new THREE.ExtrudeGeometry(heart,{depth:.008,bevelEnabled:false}),glow(0xff7eb6));nose.scale.setScalar(.55);nose.position.set(0,-.045,.3);nose.rotation.z=Math.PI;head.add(nose);nose.name='nose';
- for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(.017,.0045,6,16,Math.PI),dark);m.rotation.z=Math.PI;m.position.set(s*.017,-.085,.29);head.add(m)}   // little "w" mouth
- // curly antenna tail with a star
- const tail=new THREE.Group();tail.position.set(.06,.16,-.25);g.add(tail);tail.name='tail';
- const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.08,.1,-.08),new THREE.Vector3(.05,.26,-.12),new THREE.Vector3(-.04,.34,-.07),new THREE.Vector3(-.03,.42,0)]);
- tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,.022,10),shell));
- const star=new THREE.Mesh(new THREE.OctahedronGeometry(.05),glow(col.glow));star.position.set(-.03,.46,0);tail.add(star);star.name='star';
- // glowing hover ring instead of feet
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.018,10,48),glow(col.glow));ring.rotation.x=Math.PI/2;ring.position.y=.0;g.add(ring);ring.name='ring';
- return g}
-const ROBO_COLORS={lavender:{body:0xc4b0ff,trim:0xfff8fd,glow:0x6ff0dc,cheek:0xff8fc8},mint:{body:0x8fe3c6,trim:0xfffdf8,glow:0xff8fc8,cheek:0xff9fd0},pink:{body:0xffa6cc,trim:0xfff8fb,glow:0x7fe3ff,cheek:0xff6fb0},sky:{body:0x9fd0ff,trim:0xfbfdff,glow:0xffd76a,cheek:0xff9fc6}};
+   A white wheeled robot with a digital kitty face and coloured ear accents. It beeps instead of meowing. */
+
 function beep(n){if(!fxOn)return;try{const a=ac();let t=a.currentTime;n=n||2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const o=a.createOscillator(),e=a.createGain(),f=rv(pickOne([880,990,1175,1320]),.03);
  o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*rv(1.15,.1),t+.09);env(e,t,.01,rv(.05,.2),.13);o.connect(e).connect(fxBus);o.start(t);o.stop(t+.5);t+=rv(.13,.25)}}catch(x){}}
-function animRobo(c,dt){const u=c.robo;if(!u)return;u.tail.rotation.z=Math.sin(c.t*2.5)*.25;u.star.rotation.y+=dt*2;u.head.rotation.z=Math.sin(c.t*1.3)*.06;
- u.nose.material.emissiveIntensity=.8+Math.sin(c.t*4)*.2;u.ring.material.emissiveIntensity=.8+Math.sin(c.t*5)*.2;u.ring.scale.setScalar(1+Math.sin(c.t*5)*.04);
- for(const t of u.tips)t.material.emissiveIntensity=.8+Math.sin(c.t*3+1)*.2;const bl=(c.t%4)>3.85;for(const e of u.eyes)e.scale.y=bl?.12:1}
+function animRobo(c,dt){const u=c.robo;if(!u)return;
+ const travel=u.lastPos?c.p.distanceTo(u.lastPos)/Math.max(c.h,.01):0;
+ if(!u.lastPos)u.lastPos=c.p.clone();else u.lastPos.copy(c.p);
+ animateKitty(u,c.t,dt,travel)}
 // her real robot: tap it once and the kitty keeps an eye on it through the camera picture
 let friendPick=false,friends=[];const TW=160;let tc=null,tg=null,lastTT=-1;
 function trackGray(){const sw=src.videoWidth,sh=src.videoHeight;if(!sw)return null;const th=Math.round(TW*sh/sw);
@@ -580,7 +541,8 @@ $('#go').onclick=async()=>{ac();
  home=toFloor(W/2,H*.5)||camFloor().pos.addScaledVector(camFloor().fwd,1.2);
  const tpls={};await Promise.all([...chosen].map(async id=>tpls[id]=await template(id).catch(()=>null)));
  if($('#robo').checked){roboName=($('#roboName').value.trim()||'Robo Kitty').slice(0,16);try{localStorage.setItem('cb-robo',JSON.stringify({name:roboName,col:roboCol}))}catch(e){}
-  const def={id:'robo',name:roboName,robot:true,hi:['beep boop!','*whirr*','zoom zoom!','I love you! 💗']},k=makeCat(def,roboKitty(ROBO_COLORS[roboCol]),false);k.h=.17;const m=k.body.children[0],eyes=[],tips=[];m.traverse(o=>{if(o.name==='eye')eyes.push(o);if(o.name==='eartip')tips.push(o)});k.robo={tail:m.getObjectByName('tail'),star:m.getObjectByName('star'),nose:m.getObjectByName('nose'),ring:m.getObjectByName('ring'),head:m.getObjectByName('head'),eyes,tips}}
+  const def={id:'robo',name:roboName,robot:true,hi:['beep boop!','*whirr*','zoom zoom!','I love you! 💗']},k=makeCat(def,roboKitty(ROBO_COLORS[roboCol]),false);k.h=.17;const m=k.body.children[0];k.robo=kittyParts(m)}
+
  for(const def of CATS){if(!chosen.has(def.id)||!tpls[def.id])continue;const m=makeCat(def,tpls[def.id],false);if($('#babies').checked)makeCat(def,tpls[def.id],true,m)}
  running=true;last=0;requestAnimationFrame(loop);startDetector();
  const t0=performance.now();while(src.tagName==='VIDEO'&&stream&&!(src.readyState>=2&&src.currentTime>0)&&performance.now()-t0<4000)await new Promise(r=>setTimeout(r,150));
