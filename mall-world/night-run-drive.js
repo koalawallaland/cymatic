@@ -17,19 +17,20 @@ export function pace(s, dt, brake, boost, cruise, top) {
   return target;
 }
 
-// Velocity-limited rubber on wet asphalt. Substeps keep flicks consistent on low-end phones.
+// A heavy car on wet asphalt (KT, 23 Dec: "GTA: weighty"). It takes a beat to lean in, carries its speed across the lanes and
+// takes a beat to come back, so a lane change is something you commit to. Substeps keep flicks consistent on low-end phones.
 export function steer(s, dt, limit) {
   const count = Math.max(1, Math.ceil(dt*120)), h = dt/count;
   const wet = clamp((s.speed-18)/30,0,1);
   for (let i=0; i<count; i++) {
-    const wanted = clamp((s.tx-s.x)*10,-15,15);
-    const accel = (wanted-s.vx)*(24-8*wet);
-    s.vx += clamp(accel,-132,132)*h;
+    const wanted = clamp((s.tx-s.x)*6.2,-12.5,12.5);
+    const accel = (wanted-s.vx)*(15-4*wet);
+    s.vx += clamp(accel,-74,74)*h;
     s.x = clamp(s.x+s.vx*h, -limit, limit);
     if (s.x*s.vx>0 && Math.abs(s.x)===limit) s.vx=0;
-    const slip = clamp((Math.abs(accel)-50)/150,0,1)*(.4+.6*wet);
+    const slip = clamp((Math.abs(accel)-34)/90,0,1)*(.4+.6*wet);
     s.slip = follow(s.slip, slip, 8, h);
-    s.lean = follow(s.lean, clamp(accel/132,-1,1), 9, h);
+    s.lean = follow(s.lean, clamp(accel/74,-1,1), 9, h);
   }
 }
 

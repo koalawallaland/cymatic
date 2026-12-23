@@ -28,3 +28,10 @@ models/boba.glb ("White Samoyed Dog", Boba) and models/tender-forever.glb
 own images, 3 December 2026. Model created with Meshy. If they were made on
 Meshy's free plan they are licensed CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/); on a paid plan they are KT's.
+
+models/loaner.glb (the neighbour's car in the Night Run) is adapted from "Car
+Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, licensed
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from the Khronos glTF
+Sample Assets (https://github.com/KhronosGroup/glTF-Sample-Assets). It started
+from a public-domain concept car by Unity Fan. Changes: logos and plate removed,
+repainted, small parts removed, joined and slimmed.

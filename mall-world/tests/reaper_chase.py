@@ -14,6 +14,8 @@ BASE = os.environ.get('BASE', 'http://localhost:8769/mall-world/reaper-chase.htm
 NM = os.environ.get('NODE_MODULES')
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/reaper-chase'
 os.makedirs(OUT, exist_ok=True)
+PATIENCE = float(os.environ.get('PATIENCE', 1))   # a machine with no graphics card draws about a frame a second: give it 6
+ONLY = os.environ.get('ONLY')
 fails, notes = [], []
 
 
@@ -46,7 +48,7 @@ def run(pw, name, vp, touch):
     shot = lambda n: pg.screenshot(path=f'{OUT}/{name}-{n}.png')
 
     def until(js, secs=30):
-        t0 = time.time()
+        t0 = time.time(); secs *= PATIENCE
         while time.time() - t0 < secs:
             if pg.evaluate(js):
                 return True
@@ -170,8 +172,8 @@ def run(pw, name, vp, touch):
 
 
 with sync_playwright() as pw:
-    run(pw, 'phone', {'width': 390, 'height': 844}, True)
-    run(pw, 'desktop', {'width': 1280, 'height': 800}, False)
+    if ONLY != 'desktop': run(pw, 'phone', {'width': 390, 'height': 844}, True)
+    if ONLY != 'phone': run(pw, 'desktop', {'width': 1280, 'height': 800}, False)
 print('\n'.join(notes))
 print(f'{len(fails)} failed')
 sys.exit(1 if fails else 0)
