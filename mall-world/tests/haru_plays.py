@@ -11,7 +11,7 @@ from quest_log import ARGS
 from spores import routes
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 ONLY = sys.argv[2:] or ['silent', 'trail', 'angel', 'night', 'backrooms']
-ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); REAL = bool(os.environ.get('KT_REAL')); REPORT = os.environ.get('REPORT'); SMALL = bool(os.environ.get('SMALL'));   # SMALL: a smaller desktop window, for slow CI machines fails = []; heard = []
+ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); REAL = bool(os.environ.get('KT_REAL')); REPORT = os.environ.get('REPORT'); SMALL = bool(os.environ.get('SMALL')); fails = []; heard = []   # SMALL: a smaller desktop window, for slow CI machines
 def check(n, ok, got=''):
     print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  -> {got}'), flush=True)
     if not ok: fails.append(n)
