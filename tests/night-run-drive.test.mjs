@@ -22,7 +22,7 @@ test('Cross-lane flicks and braking stay consistent at 20, 60 and 120 Hz',()=>{
     for(let i=0;i<fps;i++){
       if(i===fps/2)s.tx=-5.4;
       pace(s,1/fps,.75,false,32,48);steer(s,1/fps,5.4);
-      assert(Math.abs(s.x)<=5.4 && Math.abs(s.vx)<=15);
+      assert(Math.abs(s.x)<=5.4 && Math.abs(s.vx)<=12.5);
     }
     return s;
   }
@@ -30,7 +30,7 @@ test('Cross-lane flicks and braking stay consistent at 20, 60 and 120 Hz',()=>{
   for(const s of [run(20),run(60)]){
     assert(Math.abs(s.speed-fast.speed)<.32);
     assert(Math.abs(s.x-fast.x)<.15);
-    assert(s.x<0);
+    assert(s.vx<-8 && s.x<4);   // a heavy car: half a second in it is well on its way back, not already across
   }
 });
 test('A merging driver signals before moving, backs off if the lane closes and never changes late',()=>{
