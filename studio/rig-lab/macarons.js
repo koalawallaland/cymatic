@@ -6,7 +6,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Our own pixel macaron, 20 x 13. o outline, l light, m main, d dark, c cream. The last one has a bite out of it.
 const SHELL = ['....oooooooooooo....', '..oollllllllmmmmoo..', '.ollllllmmmmmmmmmmo.', 'ollmmmmmmmmmmmmmmmdo', 'ommmmmmmmmmmmmmmmddo', 'odmdmdmdmdmdmdmdmddo', '.occcccccccccccccco.', '.occcccccccccccccco.', 'odmdmdmdmdmdmdmdmddo', 'ommmmmmmmmmmmmmmdddo', '.odmmmmmmmmmmmmdddo.', '..oodddddddddddddoo.', '....oooooooooooo....'];
-const BITE = ['....ooooooo.........', '..oolllllllo........', '.olllllmmmo.........', 'ollmmmmmmmmo........', 'ommmmmmmmmmo........', 'odmdmdmdmdo.........', '.occcccccco......o..', '.occccccccco........', 'odmdmdmdmdmo...o....', 'ommmmmmmmmo.........', '.odmmmmmmmdo.....o..', '..ooddddddo.........', '....oooooo..........'];
+const BITE = ['....ooooooo.........', '..oolllllllo........', '.olllllmmmo.........', 'ollmmmmmmmmo........', 'ommmmmmmmmmo........', 'odmdmdmdmdo.........', '.occcccccco......m..', '.occccccccco........', 'odmdmdmdmdmo...m....', 'ommmmmmmmmo.........', '.odmmmmmmmdo.....m..', '..ooddddddo.........', '....oooooo..........'];
 const COLORS = [['#ffe0f3', '#f3a9d8', '#c56fa9'], ['#e9ddff', '#b9a0f0', '#8467c4'], ['#f4fbd6', '#daed9f', '#9fb75f']];
 function macaron(rows, [l, m, d], x, y) {
   const fill = { o: '#3b2550', l, m, d, c: '#fff6ea' }; let s = '';
