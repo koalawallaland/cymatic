@@ -108,9 +108,9 @@ export function limboScene({ player, CX = 870 }) {
     { dur: 1.8, cam: [[CX + 6.4, 2.1, 1.0], [CX + 6.2, 1.9, 1.6]], at: () => { const [x, , z] = kt(); return [x - 3, 1.4, z - .5]; }, fov: 50,
       kt: { face: west, look: [CX - 7, 1.6, 1] }, shake: k => .006 + .01 * k },
     { dur: 1.1, cam: () => { const [x, , z] = kt(); return [x + 1.7, 1.5, z + .9]; }, at: () => { const [x, , z] = kt(); return [x - 1, 1.45, z]; }, fov: [50, 58],
-      kt: { brace: 1 }, shake: k => .03 * (1 - k) },
-    { dur: 2.6, cam: k => { const [x, , z] = kt(), a = .5 - .9 * k; return [x + Math.cos(a) * 1.8, .62 + .1 * k, z + Math.sin(a) * 1.8]; },
-      at: () => { const [x, , z] = kt(); return [x - .3, 1.5, z]; }, fov: 52, kt: { brace: 0, look: [CX - 7, 2.2, 1] }, shake: () => .004 },
+      kt: { brace: .6 }, shake: k => .03 * (1 - k) },
+    { dur: 2.6, cam: k => { const [x, , z] = kt(), a = .5 - .9 * k; return [x + Math.cos(a) * 1.8, .9 + .1 * k, z + Math.sin(a) * 1.8]; },
+      at: () => { const [x, , z] = kt(); return [x - .3, 1.25, z]; }, fov: 52, kt: { brace: 0, look: [CX - 7, 2.2, 1] }, shake: () => .004 },
   ];
 }
 
@@ -141,6 +141,6 @@ export function skyAnswerScene({ player, SX = 12000 }) {
     { dur: 2.6, cam: [[SX - 2.5, 1.4, -46], [SX - 3, 2.6, -44.5]], at: [[SX, 2.0, -52], rings], fov: [52, 60], card: ['Something answers', 'Sky Node · 45F'], kt: { look: rings } },
     { dur: 2.4, cam: k => { const dx = rings[0] - player.pos.x, dz = rings[2] - player.pos.z, n = Math.hypot(dx, dz) || 1, a = .5 + .4 * k;
         return [player.pos.x + dx / n * 1.7 + dz / n * a, .75 + .15 * k, player.pos.z + dz / n * 1.7 - dx / n * a]; },
-      at: k => [player.pos.x, 1.5 + .4 * k, player.pos.z], fov: 50, card: false, kt: { look: rings } },
+      at: k => [player.pos.x, 1.5 + .1 * k, player.pos.z], fov: 50, card: false, kt: { look: rings } },
   ];
 }
