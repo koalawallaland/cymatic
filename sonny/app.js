@@ -2,7 +2,6 @@ import * as L from './lines.js?v=2';
 import {reply,tidy} from './brain.js?v=2';
 import {createVoice} from './voice.js?v=2';
 import {createRoom,picture} from './room.js?v=2';
-import {makeBobaWalk} from './boba-walk.mjs?v=4';
 const $=i=>document.getElementById(i),{SAY}=L,still=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='sonny-room-v1';
 let D={v:1,ready:false,pin:'',mic:false,walkAR:false,walkVR:false,limit:20,sound:true,done:{},jar:[],flags:[],used:0,rest:0};
 try{Object.assign(D,JSON.parse(localStorage[KEY]||'{}'))}catch{}
@@ -76,34 +75,45 @@ $('mic').onclick=async()=>{if(mic)return stopMic();voice.stop();let text='';cons
 const stage=$('stage'),pt=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1]};
 stage.addEventListener('pointermove',e=>room?.pointer(...pt(e),performance.now()/1000));
 stage.addEventListener('click',e=>{if(!room||!started||resting)return;const hit=room.tap(...pt(e));if(hit==='sonny'&&!voice.speaking){room.sonny.hop();say(next(SAY.tap,turn++),'Giggle')}});
-(async()=>{try{await document.fonts?.load('700 40px Fredoka').catch(()=>{});room=await createRoom($('view'),{still});room.shelf(finished());const loop=ms=>{const t=ms/1000;if(!$('boba-walk').open)room.frame(t,voice.heard(t),voice.speaking);if(!window.hold)requestAnimationFrame(loop)};window.sonnyRoom={loop,room,hear,say,voice,D};requestAnimationFrame(loop)}catch(e){console.error(e);$('view').replaceChildren(el('p',{className:'no3d'},"Sonny's room needs 3D graphics, and this browser doesn't have them turned on. You can still talk to her here."))}$('load').hidden=true})();
+(async()=>{try{await document.fonts?.load('700 40px Fredoka').catch(()=>{});room=await createRoom($('view'),{still});room.shelf(finished());const loop=ms=>{const t=ms/1000;if(!$('boba-walk')?.open)room.frame(t,voice.heard(t),voice.speaking);if(!window.hold)requestAnimationFrame(loop)};window.sonnyRoom={loop,room,hear,say,voice,D};requestAnimationFrame(loop)}catch(e){console.error(e);$('view').replaceChildren(el('p',{className:'no3d'},"Sonny's room needs 3D graphics, and this browser doesn't have them turned on. You can still talk to her here."))}$('load').hidden=true})();
 
 // ---------- start, breaks ----------
-const bobaWalk=makeBobaWalk({allowCamera:()=>D.walkAR,allowVR:()=>D.walkVR});
-$('walk-launch').onclick=()=>{if(!started||resting||!D.ready||!$('alert').hidden)return;++game;stopMic();voice.stop();bobaWalk.launch()};
+// Optional walk loads only when asked for. A failed 3D import never blocks Sonny's original chat or games.
+let bobaWalk=null,walkEpoch=0,walkLoading=false;
+const walkDialog=$('boba-walk');
+function closeWalk(){walkEpoch++;walkLoading=false;bobaWalk?.close();if(walkDialog?.open)walkDialog.close();}
+function authorizeWalk(kind){pinThen(()=>{if(resting||!walkDialog?.open)return;if(kind==='camera')D.walkAR=true;else if(kind==='mr'){D.walkAR=true;D.walkVR=true;}else D.walkVR=true;save();bobaWalk?.permissionChanged(kind);});$('lo').textContent=kind==='camera'?'Enable AR camera · Grown-up PIN':'Enable headset · Grown-up PIN';if($('pinAction')){$('pinAction').hidden=false;$('pinAction').textContent=kind==='camera'?'Enter the PIN to enable local-only camera AR. Nothing is recorded or uploaded.':'Enter the PIN to enable supervised, age-appropriate headset play.';}}
+async function openWalk(){if(!started||resting||!D.ready||!$('alert').hidden||!walkDialog||walkLoading||bobaWalk?.active)return;const ticket=++walkEpoch;walkLoading=true;++game;stopMic();voice.stop();if(!walkDialog.open)walkDialog.showModal();$('walk-status').textContent='Loading Sonny and Boba… You can close this any time.';
+ for(const id of ['walk-step','walk-pet','walk-auto','walk-ar','walk-mr','walk-vr','walk-home'])if($(id))$(id).disabled=true;
+ try{if(!bobaWalk){const mod=await import('./boba-walk.mjs?v=6');if(ticket!==walkEpoch||!walkDialog.open||resting)return;bobaWalk=mod.makeBobaWalk({allowCamera:()=>D.walkAR,allowVR:()=>D.walkVR,onRequestPermission:authorizeWalk,onClose:()=>{walkEpoch++;walkLoading=false;}});}if(ticket!==walkEpoch||!walkDialog.open||resting)return;await bobaWalk.launch();}
+ catch(err){if(ticket===walkEpoch){console.warn('Walk is optional',err);$('walk-status').textContent='The walk could not load. Close it and reload the page to retry. Sonny’s room still works.';}}
+ finally{if(ticket===walkEpoch)walkLoading=false;}}
+if($('walk-launch'))$('walk-launch').onclick=openWalk;
+if($('walk-close'))$('walk-close').onclick=closeWalk;
+walkDialog?.addEventListener('cancel',e=>{if(!bobaWalk?.active){e.preventDefault();closeWalk()}});
 $('start').onclick=async()=>{await voice.unlock().catch(()=>{});$('hello').hidden=true;$('panel').inert=false;started=true;voice.load('talk');voice.load('learn');voice.load('play');chips(START);say(D.used>30?SAY.back:SAY.welcome,'Excited')};
-const restNow=()=>{bobaWalk.close();resting=true;$('panel').inert=true;$('rest').hidden=false;mood('Sleepy')};
+const restNow=()=>{closeWalk();resting=true;$('panel').inert=true;$('rest').hidden=false;mood('Sleepy')};
 if(D.rest>Date.now()){$('hello').hidden=true;restNow()}else if(D.rest||Date.now()-(D.last||0)>18e5){D.used=0;D.rest=0}
-setInterval(async()=>{if(document.hidden&&!bobaWalk.immersive)return;if(resting){if(D.rest&&D.rest<Date.now())wake();return}if(!started)return;D.used+=5;D.last=Date.now();save();if(D.limit&&D.used>=D.limit*60&&!voice.speaking&&$('alert').hidden){++game;stopMic();bobaWalk.close();resting=true;$('panel').inert=true;D.rest=Date.now()+18e5;save();await say(SAY.timeUp,'Wink');restNow()}},5000);
+setInterval(async()=>{if(document.hidden&&!bobaWalk?.immersive)return;if(resting){if(D.rest&&D.rest<Date.now())wake();return}if(!started)return;D.used+=5;D.last=Date.now();save();if(D.limit&&D.used>=D.limit*60&&!voice.speaking&&$('alert').hidden){++game;stopMic();closeWalk();resting=true;$('panel').inert=true;D.rest=Date.now()+18e5;save();await say(SAY.timeUp,'Wink');restNow()}},5000);
 function wake(){D.rest=0;D.used=0;save();resting=false;$('rest').hidden=true;mood('Happy');if(!started)$('hello').hidden=false;else{$('panel').inert=false;tab('talk')}}
 
 $('sound').onclick=()=>{D.sound=!D.sound;voice.on=D.sound;save();soundUI()};const soundUI=()=>{$('sound').textContent=D.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',D.sound)};soundUI();
 
 // ---------- grown-ups ----------
 const G=$('grown');let gate=null;
-function pinThen(fn){gate=fn;$('pin').value='';$('pinMsg').textContent='';$('lock').showModal()}
+function pinThen(fn){if($('lo'))$('lo').textContent='Grown-up PIN';if($('pinAction'))$('pinAction').hidden=true;gate=fn;$('pin').value='';$('pinMsg').textContent='';$('lock').showModal()}
 $('lockForm').onsubmit=e=>{e.preventDefault();if($('pin').value===D.pin){$('lock').close();gate?.()}else{$('pin').value='';$('pinMsg').textContent="That isn't the PIN."}};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 $('setup').addEventListener('cancel',e=>e.preventDefault());
-$('setupForm').onsubmit=e=>{e.preventDefault();const p=$('newPin').value;if(!/^\d{4}$/.test(p)){$('setupMsg').textContent='Use four numbers.';return}D.pin=p;D.mic=$('setMic').checked;D.limit=+$('setLimit').value;D.ready=true;save();micUI();$('newPin').value='';$('setup').close()};
+$('setupForm').onsubmit=e=>{e.preventDefault();const p=$('newPin').value;if(!/^\d{4}$/.test(p)){$('setupMsg').textContent='Use four numbers.';return}D.pin=p;D.mic=$('setMic').checked;D.walkAR=!!$('setWalkAR')?.checked;D.limit=+$('setLimit').value;D.ready=true;save();micUI();$('newPin').value='';$('setup').close()};
 if(!D.ready)$('setup').showModal();micUI();
 $('grownBtn').onclick=()=>{voice.stop();pinThen(openGrown)};$('wake').onclick=()=>pinThen(wake);
-function openGrown(){$('gWalkAR').checked=D.walkAR;$('gWalkVR').checked=D.walkVR;$('gMic').checked=D.mic;$('gLimit').value=D.limit;const open=D.jar.filter(j=>!j.a).length;$('jarHead').textContent=D.jar.length?`Question jar: ${open} waiting`:'Question jar';
+function openGrown(){if($('gWalkAR'))$('gWalkAR').checked=D.walkAR;if($('gWalkVR'))$('gWalkVR').checked=D.walkVR;$('gMic').checked=D.mic;$('gLimit').value=D.limit;const open=D.jar.filter(j=>!j.a).length;$('jarHead').textContent=D.jar.length?`Question jar: ${open} waiting`:'Question jar';
  $('jar').replaceChildren(...(D.jar.length?D.jar.map((j,i)=>{const a=el('textarea',{id:'ans'+i,value:j.a,rows:2,maxLength:300,placeholder:'Write what Sonny should say'}),b=el('button',{type:'button',on:()=>{j.a=a.value.trim();save();b.textContent='Saved'}},'Save answer'),x=el('button',{type:'button',className:'plain',on:()=>{D.jar.splice(i,1);save();openGrown()}},'Remove');a.oninput=()=>b.textContent='Save answer';return el('li',{},el('label',{htmlFor:'ans'+i},j.q),a,el('div',{className:'row'},b,x))}):[el('li',{},'Empty for now. Questions Sonny can’t answer land here if your child says yes. Once you write an answer, Sonny knows it.')]));
  $('flags').textContent=D.flags.length?`Sonny has told your child to go find a grown-up ${D.flags.length} ${D.flags.length===1?'time':'times'}, most recently ${new Date(D.flags.at(-1).d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}. The words aren’t saved, so check in gently.`:'No safety messages so far.';
  const n=Object.values(D.done).reduce((s,x)=>s+x.length,0);$('prog').textContent=`${n} of 24 lessons finished. ${finished().length} of 8 squishies on the shelf.`;G.open||G.showModal()}
-$('gWalkVR').onchange=()=>{D.walkVR=$('gWalkVR').checked;save()};
-$('gWalkAR').onchange=()=>{D.walkAR=$('gWalkAR').checked;save()};
+if($('gWalkVR'))$('gWalkVR').onchange=()=>{D.walkVR=$('gWalkVR').checked;save()};
+if($('gWalkAR'))$('gWalkAR').onchange=()=>{D.walkAR=$('gWalkAR').checked;save()};
 $('gMic').onchange=()=>{D.mic=$('gMic').checked;save();micUI()};$('gLimit').onchange=()=>{D.limit=+$('gLimit').value;save()};
 $('all').ontoggle=()=>{if(!$('all').open||$('allList').childElementCount)return;const add=(h,l)=>$('allList').append(el('h4',{},h),el('ul',{},...l.map(x=>el('li',{},x))));add('Safety',Object.values(L.SAFE).map(x=>x.say));add('Chat',L.CHAT.flatMap(x=>x.say));add('Feelings',L.FEEL.flatMap(x=>x.say));add('Questions',L.FACTS.map(x=>`${x.q} ${x.a}`));add('Lessons',L.LEARN.flatMap(t=>t.l.map(l=>`${l.t}: ${l.i} ${l.q} ${l.w}`)));add('Games',[...L.JOKES.map(j=>j.join(' ')),...L.RIDDLES.map(r=>`${r.q} ${r.w}`),...L.RATHER.map(r=>r[0]),...L.RATHERSAY,L.STORY.start,...L.STORY.ask,...L.STORY.parts.flat().map(p=>p[1]),L.STORY.end,...Object.values(L.NUMBER).flat(),...Object.values(L.BREATHE)]);add('Everything else',[...Object.values(SAY).flat(),...Object.values(L.TOPICS).map(x=>x[1]),'It’s 0! to It’s 144! for math'])};
 let sure=0;$('erase').onclick=()=>{if(!sure){sure=1;$('erase').textContent='Tap again to erase everything';setTimeout(()=>{sure=0;$('erase').textContent='Erase everything on this device'},4000);return}try{localStorage.removeItem(KEY)}catch{}location.reload()};
