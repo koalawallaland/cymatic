@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-24 · KT: yes to keeping the name Code Bench for the Bentov lab's instrument 07.
 - 2026-12-24: Claude's choices on the Coast Road, for KT to keep or change: the rising tide and the wave, the causeway, the tide stopping at the top, a drive without the tide, and the name.
 - 2026-12-23: KT: the Tesla drive goes along the beach, then up the spiral mountain. The car could use her Meshy credits, at Claude's discretion (one car, 20 credits).
 - 2026-12-23 · KT: yes to adapting the laser code experiments for the Bentov lab first. **Claude's choices** (pending KT): the name Code Bench, seventh in line after the Gateway Terminal, no drug instructions anywhere, and not in Mall World's Pendulum Room yet.
