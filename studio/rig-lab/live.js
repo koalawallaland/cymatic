@@ -338,34 +338,43 @@ $('pullTarot').onclick=async()=>(await getOracle()).tarot();
 $('castIching').onclick=async()=>(await getOracle()).iching();
 function showDraws(d){getOracle().then(o=>o.setKTDraw(d));const el=$('talkDraws');el.hidden=false;el.textContent='KT\'s draw for you · Tarot: '+d.tarot.join(' / ')+' · I Ching: '+d.iching+' · Ask her for a reading, a science lesson or the news, or tap Pull tarot / Cast I Ching to see it.'}
 $('typeForm').onsubmit=e=>{e.preventDefault();const t=$('typeText').value.trim();if(t&&talk?.say(t)){const r=reactionTo(t);faceOn(r.name,r.secs,r.strength);$('typeText').value='';captionEl.dataset.live='';showCaption('You: '+t+'  ')}};
+const ORD=['','You\'re next','You\'re 2nd in line','You\'re 3rd in line'],pageTitle=document.title;let lineWait=()=>'',lineNow=null;
+// Waiting in line: your place, the longest it could take, and what happens next.
+function queueWords(m){if(!m.place)return 'It\'s your turn! KT is getting ready…';const p=ORD[m.place]||`You're ${m.place}th in line`;return m.testing&&m.place===1?`${p}! KT will be right with you.`:`${p}, ${lineWait(m.wait)}. Keep this page open and KT will say hi. She can't hear you yet.`}
+function showLine(l){lineNow=l;const el=$('talkLine'),n=l?.waiting||0,on=!!(l&&(l.talking||n));el.hidden=!on;if(on)el.textContent=`KT is chatting with someone${n?`, and ${n} ${n===1?'person is':'people are'} waiting`:''}. ${$('talkConsent').checked?'Tap':'Tick the recording box, then tap'} Talk to KT to get in line (${lineWait(l.wait)}).`}
 function talkUI(s,m){
-  watchButtons(s==='live'||s==='connecting');
-  const on=s==='live'||s==='connecting';$('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;$('myTurn').hidden=s!=='live';
-  const msg={connecting:'Connecting to KT…',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is chatting with someone else. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
+  if(s==='closed'&&m?.waiting){s='error';m={message:'You lost your place in line because the connection dropped. Tap to join again.'}}
+  const inLine=s==='queue';if(s!=='closed')document.title=inLine?(m.place?`#${m.place} in line · KT Live`:'KT is ready for you! · KT Live'):pageTitle;
+  $('talkStop').textContent=inLine?'Leave the line':'End chat';if(inLine||s==='live')$('talkLine').hidden=true;
+  // What you agreed to when you joined holds until the chat is over.
+  $('talkConsent').disabled=s==='connecting'||s==='live'||inLine;$('libraryMode').disabled=s==='connecting'||inLine;
+  const on=s==='live'||s==='connecting'||inLine;watchButtons(on);
+  $('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;$('myTurn').hidden=s!=='live';
+  const msg={connecting:'Connecting to KT…',queue:inLine?queueWords(m):'',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is busy with other visitors. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':m?.reason==='left'?'You left the line. Come back any time!':m?.reason==='quiet'?'KT couldn\'t hear anyone, so she went to see the next person in line. Tap to come back.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
   if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
   $('stageStart').hidden=on||capturing;
-  if(s==='live')count('talk');else if(s==='busy')count('busy');
-  if(s==='live')displayState('TALKING',true);else if(!on&&!capturing)displayState('ON STAGE');
+  if(s==='live')count('talk');else if(s==='busy'||inLine&&m.place)count('busy');
+  if(s==='live')displayState('TALKING',true);else if(inLine)displayState('IN LINE');else if(!on&&!capturing)displayState('ON STAGE');
 }
 async function checkHaru(){
-  const {haruEndpoint,haruOnline}=await import('./haru-talk.js?v=talk4');haruURL=await haruEndpoint();
-  const up=await haruOnline(haruURL);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
+  const {haruEndpoint,haruOnline,haruLine,waitWords}=await import('./haru-talk.js?v=talk5');haruURL=await haruEndpoint();
+  lineWait=waitWords;const up=await haruOnline(haruURL);const line=up?await haruLine(haruURL):null;if(!talk?.active)showLine(line);$('haruState').textContent=up?'ONLINE':'OFFLINE';$('haruState').classList.toggle('live',up);
   $('talkStart').dataset.up=up?'1':'';talkReady();
   const offMsg='KT\'s voice is offline right now. You can still pull tarot, cast the I Ching or do today\'s lessons.';
   if(!up)setTimeout(()=>{if(!document.hidden&&!$('talkStart').dataset.up)count('offline')},3000);
   if(!up)setStatus('talkStatus',offMsg);else if($('talkStatus').textContent===offMsg)setStatus('talkStatus','');
 }
 $('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart').textContent=lib?'Type to KT ⌨':'Talk to KT 🎙';if(talk?.active&&lib){$('typeForm').hidden=false;$('typeText').focus()}};
-$('talkConsent').onchange=talkReady;
+$('talkConsent').onchange=()=>{talkReady();if(!talk?.active)showLine(lineNow)};
 $('talkStart').onclick=async()=>{
   if(watching||!$('talkConsent').checked)return;
-  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk4'),import('./voice-drive.js?v=voice4')]);
+  try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk5'),import('./voice-drive.js?v=voice4')]);
     voice??=createVoiceDrive();heardBuf='';talk??=createHaruTalk({voice,onHold:held=>{$("myTurn").textContent=held?"Resume KT":"My turn";if(held)heardBuf=""},onState:(s,m)=>{heardBuf='';talkUI(s,m)},onText:t=>{showCaption(t);hearKT(t)},onDraws:d=>{showDraws(d);faceOn('wow',2.5)}});await talk.start(haruURL,{library:$('libraryMode').checked})}
   catch(e){talkUI('error',{message:e.name==='NotAllowedError'?'Microphone permission denied. Allow the mic to talk to KT.':'Couldn\'t start: '+String(e.message||e).slice(0,120)});talk?.stop()}
 };
 $('myTurn').onclick=()=>talk?.interrupt();
-$('talkStop').onclick=()=>{talk?.stop();talkUI('ended',{})};
-checkHaru();setInterval(()=>{if(!talk?.active&&!watching)checkHaru()},60000);
+$('talkStop').onclick=()=>{const left=$('talkStop').textContent==='Leave the line';talk?.stop();talkUI('ended',{reason:left?'left':''})};
+checkHaru();setInterval(()=>{if(!talk?.active&&!watching&&!document.hidden)checkHaru()},20000);
 
 // ---- Watch KT play (KT, 17 Dec). mall-world/haru-plays.html?stage runs the scene in a frame on the stage;
 // her voice is made here, so her 3D model lip-syncs and reacts next to the game.
