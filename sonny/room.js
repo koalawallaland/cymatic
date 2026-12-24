@@ -1,8 +1,8 @@
 // Sonny's gaming room: the sunny sister of KT's desk. Shapes and drawn textures only, no logos.
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {createSonny} from './sonny.js?v=2';
-import {LEARN} from './lines.js?v=2';
+import {createSonny} from './sonny.js?v=3';
+import {LEARN} from './lines.js?v=3';
 const INK='#4a2a22',TOP=.75;
 const rbox=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2.01,h/2.01,d/2.01));
 const lathe=(p,n=32)=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n);
@@ -45,7 +45,13 @@ export async function createRoom(el,{still=false}={}){
  neon(()=>sunPath(g,672,300,60),'#ffd23a');neon(()=>{g.beginPath();g.arc(672,304,25,.35,2.8)},'#ffd23a');
  add(scene,new T.PlaneGeometry(5.2,3.05),new T.MeshBasicMaterial({map:tx(wc),toneMapped:false}),0,1.12,-1.35,false);
  const nc=canvas(640,200),n=nc.getContext('2d');n.font='700 118px Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif';n.textAlign='center';n.lineJoin='round';for(const[b,w]of[[46,12],[20,10]]){n.shadowColor='#7fe6ff';n.shadowBlur=b;n.strokeStyle='#8deaff';n.lineWidth=w;n.strokeText('SONNY',320,140)}n.shadowBlur=0;n.strokeStyle='#f4feff';n.lineWidth=4;n.strokeText('SONNY',320,140);
- const nm=add(scene,new T.PlaneGeometry(.62,.194),new T.MeshBasicMaterial({map:tx(nc),transparent:true,toneMapped:false,depthWrite:false}),.92,1.74,-1.33,false);
+ const nm=add(scene,new T.PlaneGeometry(.62,.194),new T.MeshBasicMaterial({map:tx(nc),transparent:true,toneMapped:false,depthWrite:false}),.92,2.17,-1.33,false);
+ // Sonny's note about her best friend, taped up over the monitor.
+ const bc=canvas(640,400),b=bc.getContext('2d');b.translate(320,200);b.shadowColor='#7a2f3a66';b.shadowBlur=14;b.shadowOffsetY=8;b.fillStyle='#fffaf0';b.fillRect(-285,-160,570,320);b.shadowColor='transparent';b.strokeStyle='#ffd9df';b.lineWidth=3;for(let y=-105;y<150;y+=52){b.beginPath();b.moveTo(-285,y);b.lineTo(285,y);b.stroke()}
+ b.fillStyle='#ffd24ad8';for(const s of[-1,1]){b.save();b.translate(s*255,-150);b.rotate(s*.6);b.fillRect(-52,-17,104,34);b.restore()}
+ b.textAlign='center';b.lineJoin='round';const pen=(t,y,size,c)=>{b.font=`700 ${size}px Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif`;b.fillStyle=c;b.fillText(t,0,y)};pen('Sunny + Victoria',-38,66,'#c9412c');pen('= BFF 4EVR',58,80,'#256a88');
+ const heart=(x,y,s,c)=>{b.save();b.translate(x,y);b.scale(s,s);b.beginPath();b.moveTo(0,8);b.bezierCurveTo(-22,-8,-10,-24,0,-11);b.bezierCurveTo(10,-24,22,-8,0,8);b.fillStyle=c;b.fill();b.restore()};heart(-215,122,1.7,'#ff8fa8');heart(0,126,2.1,'#e4573d');heart(215,122,1.7,'#ff8fa8');
+ const bff=add(scene,new T.PlaneGeometry(.6,.375),new T.MeshBasicMaterial({map:tx(bc),transparent:true,toneMapped:false}),.92,1.74,-1.24,false);bff.rotation.z=.05;
  // String lights
  const cord=new T.CatmullRomCurve3([[-2.2,1.98],[-1.2,1.86],[-.3,1.95],[.6,1.85],[1.4,1.95],[2.3,1.88]].map(p=>new T.Vector3(p[0],p[1],-1.25)));add(scene,new T.TubeGeometry(cord,60,.004,6),new T.MeshBasicMaterial({color:INK}),0,0,0,false);
  const bulbs=[];for(let i=0;i<19;i++){const p=cord.getPoint((i+.5)/19),b=add(scene,new T.SphereGeometry(.026,12,10),glow(['#fff0a8','#ffb3c4','#a8ecff'][i%3]),p.x,p.y-.03,p.z,false);bulbs.push(b)}

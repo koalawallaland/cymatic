@@ -4,8 +4,8 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {dressKT} from '../mall-world/review-engine/kt-look.js?v=1';
-import {createSonny} from './sonny.js?v=2';
-import {ART} from './art.js?v=2';
+import {createSonny} from './sonny.js?v=3';
+import {ART} from './art.js?v=3';
 const surface=(color)=>new T.MeshStandardMaterial({color,roughness:.75,metalness:.04});
 const mesh=(p,g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};

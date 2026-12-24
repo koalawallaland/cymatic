@@ -136,3 +136,8 @@
 /* The poster is a still of the 3D Boba in his resting pose, framed like the canvas, so the live one takes over in place. */
 .boba-stage .boba-fallback{inset:0;width:100%;height:100%;object-position:50% 50%;filter:none}
 .boba-ar-dog #boba-ar-fallback{inset:0;width:100%;height:100%;object-position:50% 50%;filter:none;transform:scale(1.058)}
+
+/* The two doors to Boba's Backyard (yard/). */
+.boba-yard-link{flex:1 1 100%;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:16px;font-weight:800;font-size:15px;line-height:1.2;text-align:center;text-decoration:none;color:#2b1d42}
+.boba-yard-link.potty{background:#ffe27a}.boba-yard-link.trouble{background:#ff9ed8}
+.boba-yard-link:focus-visible{outline:3px solid #b8ff9a;outline-offset:3px}
