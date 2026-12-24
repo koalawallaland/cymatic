@@ -20,8 +20,9 @@ The Mac runs its own copies in `~/haru-bridge/`. The voice model, the reference 
 
 The two engines behave differently. Haru talks and listens at once. KT's own voice takes turns: it answers about two seconds
 after the visitor stops, stops when they talk over it, and gets typed messages as text instead of hearing the Mac read them.
-If a visitor says something that sounds like they may want to die or hurt themselves, she gives a written answer
-(`DANGER_SAYS`), never an improvised one, and stays gentle for the rest of the visit.
+When a visitor's words match `DANGER` (ways people say they want to die or hurt themselves), she gives a written answer
+(`DANGER_SAYS`) with where to get help, picks it up again if she is cut off, and stays gentle for the rest of the visit. It is a
+word list, so it can miss things; for anything it misses, `RULES` tells her to drop the jokes and point to real help.
 
 Try a change without touching the live one: run `kt_engine.py --socket /tmp/t.sock`, then
 `bridge.py --engine-socket /tmp/t.sock --engine-text --port 8792 --log-dir /tmp/chats`, then `talk_test.py --port 8792`

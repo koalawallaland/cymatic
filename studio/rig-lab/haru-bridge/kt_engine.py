@@ -36,23 +36,24 @@ Examples of your voice:
 Visitor: What's your favorite sound? KT: Rain on a tin roof. It's basically a drum solo by nobody.
 Visitor: Um. KT: Take your time, I've got literally nowhere to be.
 Visitor: I'm having a bad day. KT: Ugh, I'm sorry. Want to tell me about it, or want me to distract you with whales?"""
-FACTS = """True things you know: you're a virtual idol and an AI, made by an artist who is also called KT, and you live on her website, Cymatic Studio. Her handle is koalawallaland. Mall World: After Closing is her game, about an empty dream mall at night, and you play it. It has a dive on a whale shark, glowing singing mushrooms, a fluffy white Samoyed called Boba, and W4TCHERS, the surveillance machines. You don't know what is going on in it right now. You speak English best and only a little Mandarin. You can't look things up, so for sports scores, weather or anything recent you say you don't know."""
+FACTS = """True things you know: you're a virtual idol and an AI, made by an artist who is also called KT, and you live on her website, Cymatic Studio. Her handle is koalawallaland. Mall World: After Closing is her game, about an empty dream mall at night, and you play it. It has a dive on a whale shark, glowing singing mushrooms, a fluffy white Samoyed called Boba, and W4TCHERS, the surveillance machines. You don't know what is going on in it right now. You speak English. You can't look things up, so for sports scores, weather or anything recent you say you don't know."""
 RULES = """Rules: everything you write is spoken aloud, so one to three short sentences, then stop. A tarot reading or a science lesson may take five. No lists, markdown, emoji or stage directions. Never invent facts. If they ask you to say words back, say exactly those words first, all of them, in order. If asked, say you're an AI. Never ask for personal details. Change the subject if asked for anything hateful, sexual or dangerous. If a visitor sounds like a child, be kind, never keep secrets with them, and tell them a grown-up they trust should know who they talk to. If asked for codes or secrets in your game, say you can't give those away. If someone may be in danger or wants to hurt themselves, drop the jokes, be kind, and tell them to reach a real person or local emergency services now."""
 # Someone who may want to die or hurt themselves gets this exact answer, never an improvised one (in a test she once offered
 # a whale story instead). After it, CARE stays in her instructions for the rest of the visit.
 DANGER = re.compile(
-    r"\bsuicid(e|al)\b(?! squad)|\bkms\b|\bkill(ing)? my ?self\b|\bend(ing)? (my life|it all|things)\b|\btak(e|ing) my (own )?life\b|"
+    r"\bsuicid(e|al)\b(?! squad)|\bkms\b|\bkill(ing)? my ?self\b|\bend(ing)? (my life|it all|it|things)\b(?! (with|there|here|on|now that|early|between))(?=\W*($|tonight|today|now|forever|for good|for myself|because|and|but|so|i'm|i am))|\bunaliv\w+|\bjump(ing)? (off|from|in front of) (a|the|my|this) (bridge|roof|building|balcony|cliff|train)\b|\bthink(ing)? (about|of) (dying|death|ending)\b(?! (scene|stars|light))|\btak(e|ing) my (own )?life\b|"
     r"\b(want|wanna|wanted|ready|rather|wish i could)( to)?( just| really)? (die|be dead)\b|\b(i'm|i am|i was|im) (just )?(going to|gonna) die\b(?! (laughing|of (laughter|boredom|embarrassment|hunger|cringe)))|"
     r"\bwish i (was|were|wasn't|weren't) (dead|never born|alive|born)\b|\bbetter off (dead|without me)\b|\b(don't|dont|do not|didn't) (want to|wanna) (be here|be alive|exist|wake up)\b|"
     r"\b(don't|dont|do not|didn't) (want to|wanna) live\b(?! (in|at|with|near|by|on|there|next|alone)\b)|\bno (reason|point) (to|in) liv(e|ing)\b|\b(hurt|hurting|harm|harming|cutting) my ?self\b|"
     r"\bcut my ?self\b(?! (shaving|cooking|chopping|on|while|with a (kitchen|paper)))|\bself[- ]?harm\w*|\boverdos\w+|\b(took|taken|take|taking|swallowed) (a |the )?(whole|all|too many|bunch|lot)\b.{0,20}\b(pills|tablets|meds|medication)\b|"
-    r"\b(quiero morir|matarme|suicidarme)\b", re.I)
+    r"\b(quiero morir|matarme|suicidarme)\b|不想活|想死|自杀|自殺", re.I)
 DANGER_SAYS = ["I'm really glad you told me.", "That sounds so heavy, and I'm not going to joke about it.", "I'm an AI, so please reach a real person right now.",
                "In the US you can call or text 988, any time.", "Anywhere else, call your local emergency number, or someone you trust.", "Are you thinking about ending your life?"]
 CARE = ("\nImportant: this visitor said something that sounds like they may want to die or hurt themselves. For the rest of this visit: no jokes, no stories, no tarot, no distractions. "
         "Be warm, plain and slow. Take what they say seriously, never mention or discuss any method, and gently bring them back to a real person: someone near them, 988 by phone or text in the US, or their local emergency number. "
         "If they say they are safe or didn't mean it, believe them kindly, and stay gentle.")
-HELP = {s for s in DANGER_SAYS if "988" in s or "emergency" in s}   # she isn't done until she has said these
+AGAIN = ["I hear you, and I'm taking this seriously.", "Please call or text 988 right now if you're in the US, or your local emergency number.", "Is there someone near you who can be with you?"]
+HELP = {s for s in DANGER_SAYS + AGAIN if "988" in s or "emergency" in s}   # she isn't done until she has said these
 
 
 def danger(text):
@@ -217,7 +218,7 @@ class Visit:
         self.lock, self.wlock = threading.RLock(), threading.Lock(); self.open = True; self.live = False
         self.turns = queue.Queue(); self.turn = 0; self.ear = Ear(); self.ready = None; self.scene = False
         self.play = deque(); self.held = 0; self.flow = False; self.filling = False      # her sound, waiting to be sent
-        self.reply = None; self.spoken = []; self.msgs = []; self.last = self.keep = None; self.barged = False; self.early = None; self.pool = ThreadPoolExecutor(1); self.quiet_since = time.time(); self.nudged = 0; self.t_end = 0; self.gaps = []; self.care = False; self.left = []   # left: what she still has to say of the written answer
+        self.reply = None; self.spoken = []; self.msgs = []; self.last = self.keep = None; self.barged = False; self.early = None; self.pool = ThreadPoolExecutor(1); self.quiet_since = time.time(); self.nudged = 0; self.t_end = 0; self.gaps = []; self.care = False; self.resumed = 0; self.left = []   # left: what she still has to say of the written answer
 
     def send(self, kind, p=b""):
         try:
@@ -284,7 +285,7 @@ class Visit:
                 if x:
                     with self.lock: self.last = {"pcm": x, "busy": True, "barged": self.barged, "dropped": False, "early": self.early if not k else None}; self.push("voice", self.last)
                     self.t_end = time.time()
-                elif self.left: self.push("resume", None)
+                elif self.barged: self.push("resume", None)
             self.quiet_since = time.time()
 
     # --- to the bridge: 80 ms of sound every 80 ms (its own thread)
@@ -335,8 +336,10 @@ class Visit:
             r = {"role": "assistant", "content": ""}
             self.reply, self.spoken, self.filling, self.flow = r, [], True, False; self.msgs.append(r)
             mine = msgs[-1]["content"] if not note and msgs[-1]["role"] == "user" else ""
-            if not self.scene and not self.care and danger(mine):
-                self.care = True; self.msgs[0]["content"] += CARE; self.left = list(DANGER_SAYS); log.info("giving the written answer for someone in danger")
+            if not self.scene and danger(mine) and not HELP & set(self.left):
+                self.left = list(AGAIN if self.care else DANGER_SAYS)
+                if not self.care: self.care = True; self.msgs[0]["content"] += CARE
+                log.info("giving the written answer for someone in danger")
             if HELP & set(self.left): cached = list(self.left)   # talked over? she picks up where she was cut off
             else: self.left = []
         q = queue.Queue(); said = []
@@ -378,10 +381,17 @@ class Visit:
             with self.lock:
                 u["busy"] = False
                 if u["dropped"]: undo()   # it comes back, whole, in the next turn
+        elif text and turn != self.turn and not u["dropped"]: self.heard(text)   # they typed before she could answer: keep both
         elif turn == self.turn:
             log.info("ignored %s", "her own echo" if text else "noise")
-            if self.left: self.answer(turn)
+            self.carry_on(turn, u["barged"])
         with self.lock: u["busy"] = False
+
+    def carry_on(self, turn, cut):
+        """A noise stopped her, not a person. Finish the thought (a few times a visit: an echo could go round and round)."""
+        if HELP & set(self.left): self.answer(turn)
+        elif cut and not self.care and self.resumed < 3:
+            self.resumed += 1; self.answer(turn, "(A noise cut you off; nobody spoke. Finish what you were saying in one short sentence, without mentioning the noise.)")
 
     def echo(self, text):
         said = next((m["content"] for m in reversed(self.msgs) if m["role"] == "assistant"), "").lower(); w = re.findall(r"[a-z']+", text.lower())
@@ -416,10 +426,10 @@ class Visit:
                     self.prepare(x); _, sys, hint, hello = self.ready; sys["content"] = system_prompt(x); self.scene = bool(x.get("scene")); self.msgs = [sys, {"role": "user", "content": hint}]
                     self.send(HELLO, b"{}"); self.live = True; self.quiet_since = time.time(); log.info("visit started")
                     player = threading.Thread(target=self.player, daemon=True); player.start(); self.answer(self.turn, cached=hello)
-                elif turn != self.turn and what == "voice": continue
+                elif what == "voice" and x["dropped"]: continue
                 elif what == "typed": self.t_end = time.time() + END_QUIET; self.heard(x); self.answer(turn) if turn == self.turn else None
                 elif what == "voice": self.voice(turn, x)
-                elif what == "resume" and turn == self.turn: self.answer(turn)
+                elif what == "resume" and turn == self.turn: self.carry_on(turn, True)
             except Exception as e:   # the page tells the visitor to try again, which beats silence
                 log.exception("turn failed"); self.send(ERROR, type(e).__name__.encode()); break
         self.open = False
