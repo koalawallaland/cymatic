@@ -1,6 +1,6 @@
 # Bentov Resonance Laboratory
 
-Nine instruments in the browser. No accounts, no uploads, no purchases. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
+Ten instruments in the browser. No accounts, no uploads, no purchases. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
 
 | File | Holds |
 |---|---|
@@ -8,6 +8,7 @@ Nine instruments in the browser. No accounts, no uploads, no purchases. Results 
 | `head.js` | Instrument 03, The Head. |
 | `phonon.js`, `phonon-math.js` | Instrument 05, The Phonon Lattice, and its physics. |
 | `code.js`, `code-math.js` | Instrument 07, The Code Bench, and its maths. |
+| `chain.js`, `chain-math.js` | Instrument 08, The Doubling Chain, its number list and its maths. |
 | `lab.js`, `ui.js` | The instruments, and the knobs, screens, audio and ledger they share. |
 | `archive.js` | The archive records and the notes on the 1983 Gateway report. Paraphrase only, each with its limit. |
 
@@ -32,6 +33,11 @@ Nine instruments in the browser. No accounts, no uploads, no purchases. Results 
   - *Two observers:* six fields, three secretly swapped, all 20 ways to sort them counted. The best possible result is 1 in 20, so one run can only hint.
   - *In the brain:* the log map and plane waves. The visitor picks the wave; the model doesn't predict which one appears.
   - *Sealed glyphs:* 1 in 8, 24 tries, answer fixed by a SHA-256 fingerprint before the guess.
+- **The Doubling Chain:** chapter 30 of Cleary's *Flower Ornament Scripture* as 104 exponents.
+  - *The list:* copied digit for digit from two web copies with the same comma typos, so probably one scan. The printed book is unchecked. 21 lines are not double the line above, from 17 separate slips: 11 carry on into later lines (line 84 only partly), 6 are right again on the next line (two of those lost a digit), and 4 lines are right but follow a miscopied one. Lines 79 to 81 and 84 are restored by hand in `chain-math.js`.
+  - *Sound:* the remainder after 108 picks one of eleven notes. That mapping is ours.
+  - *The prism:* squared Fourier size of the six remainders, strongest set to 1. The dashed bars were read by eye off the chart in the posts.
+  - *The breath:* 320 Hz and 320 Hz plus a difference. Reading an exponent as a pitch is the posts' idea, not ours.
 - **Blind session:** binaural beat or plain tone, chosen with `crypto.getRandomValues`, hidden until the ratings are in. A listener may hear the difference, so the guess is saved too.
 - **Sound opens a gap:** a standard Haldane honeycomb. The bands, gap and Chern number are computed. The step from sound wave to second-neighbour hopping is one line of ours, not the calculation in arXiv:2612.16299.
 - **Time sense:** interval production, mean of actual / target, and its scatter.
@@ -40,4 +46,4 @@ Nine instruments in the browser. No accounts, no uploads, no purchases. Results 
 
 The 1978 interview and Bentov's original recordings have not been found. The Gateway paragraph numbers came from a machine-read copy and need checking against the scan. The chest and head tests have only been tried with simulated motion.
 
-Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs tests/code-bench.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`, `mall-world/tests/code_bench.py`
+Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs tests/code-bench.test.mjs tests/doubling-chain.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`, `mall-world/tests/code_bench.py`, `mall-world/tests/doubling_chain.py`
