@@ -29,7 +29,7 @@ def run(pw, name, size, phone):
         if s['mode'] == 'under': break
         if t in (12, 40, 70, 100): shot(f'2-t{t}')
     ok(tide, f'{name}: the tide starts'); ok(wave, f'{name}: you look back at the wave'); ok(reached, f'{name}: a steady driver reaches the top ({t} s, closest tide {low:.0f} m)'); ok((ev('window.__h||0')) < 25, f'{name}: without grinding along the rail ({ev("window.__h||0")} knocks)')
-    ev('void __coast.auto(null)'); go(15.5); s = info(); ok(s['mode'] == 'play' and s['night'] > .9 and not s['on'], f'{name}: the summit scene plays, it is night and the water has stopped'); ok(ev("localStorage.getItem('mw-coast-top')") == '1', f'{name}: the climb is saved'); shot('3-top')
+    ev('void __coast.auto(null)'); go(17.6); s = info(); ok(s['mode'] == 'play' and s['night'] > .9 and not s['on'], f'{name}: the summit scene plays, it is night and the water has stopped'); ok(ev("localStorage.getItem('mw-coast-top')") == '1', f'{name}: the climb is saved'); shot('3-top'); go(45); ok(info()['tide'] < 0, f'{name}: the water goes back down, so you can drive down')
     ev('void(__coast.S.tide.done=false,__coast.put(1100,0),__coast.auto({go:0}),__coast.tide(__coast.car.y-3))'); go(9); under = info()['mode']; go(9); ok(under in ('under', 'play') and info()['mode'] == 'play' and info()['y'] > info()['tide'], f'{name}: stop too long and the water takes you, then you are back above it'); ok(not errs, f'{name}: no page errors {errs[:3]}'); b.close()
 if OUT: os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as pw:

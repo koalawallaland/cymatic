@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-24: Claude's choices on the Coast Road, for KT to keep or change: the rising tide and the wave, the causeway, the tide stopping at the top, a drive without the tide, and the name.
 - 2026-12-23: KT: the Tesla drive goes along the beach, then up the spiral mountain. The car could use her Meshy credits, at Claude's discretion (one car, 20 credits).
 - 2026-12-23 · KT: her own voice (Gemma 4 E4B with Qwen3-TTS) replaces Haru in Talk to KT, using voice A, the clone made from the introduction in her recording. Haru stays installed as the backup.
 - 2026-12-23 · **Claude's choice** (pending KT): when a visitor seems to be thinking of suicide or self-harm, KT gives a written answer (988 in the US, the local emergency number elsewhere) instead of improvising, and drops jokes, stories and tarot for the rest of that visit.

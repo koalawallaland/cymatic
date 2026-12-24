@@ -16,7 +16,7 @@ function plateTexture() {
 export async function loadModelY({ env = null, envMapIntensity = 1, plate = true } = {}) {
   const g = (await (file ??= new GLTFLoader().loadAsync(new URL('./models/model-y.glb?v=1', import.meta.url).href))).scene.clone(true);
   const S = (color, roughness, metalness, more) => new T.MeshStandardMaterial({ color, roughness, metalness, envMap: env, envMapIntensity, ...more });
-  const paint = new T.MeshPhysicalMaterial({ color: '#1d2029', roughness: .36, metalness: .42, clearcoat: 1, clearcoatRoughness: .04, iridescence: .5, iridescenceIOR: 1.5, iridescenceThicknessRange: [300, 460], envMap: env, envMapIntensity: envMapIntensity * .6, side: T.DoubleSide });
+  const paint = new T.MeshPhysicalMaterial({ color: '#242734', roughness: .36, metalness: .42, clearcoat: 1, clearcoatRoughness: .04, iridescence: .5, iridescenceIOR: 1.5, iridescenceThicknessRange: [300, 460], envMap: env, envMapIntensity: envMapIntensity * .6, side: T.DoubleSide });
   const M = { paint, glass: S('#06070b', .05, .55, { envMapIntensity: envMapIntensity * 1.25, side: T.DoubleSide }), trim: S('#0c0d10', .82, 0, { side: T.DoubleSide }), head: S('#e6ecf6', .12, .2, { emissive: '#fff3dc', emissiveIntensity: .7 }), tail: S('#7a0c18', .3, 0, { emissive: '#ff1e3c', emissiveIntensity: 1 }), lens: S('#3a0610', .14, .2, { emissive: '#ff1e3c', emissiveIntensity: .06 }), tyre: S('#0f0f12', .92, 0), rim: S('#7d8089', .34, .9), disc: S('#2c2d33', .5, .8) };
   g.traverse(o => { if (o.isMesh) { o.material = M[o.material.name] ?? M.trim; o.castShadow = true; } });
   const root = new T.Group(), shell = new T.Group(), hubs = [], wheels = [], one = g.getObjectByName('WheelFrontL'); root.name = 'model-y'; root.add(shell);
