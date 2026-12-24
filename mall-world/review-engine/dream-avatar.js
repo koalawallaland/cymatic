@@ -187,7 +187,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const close = Math.max(0, Math.min(1, (2.1 - camDist) / 1)), wantSide = (mobile ? 0 : .35 * Math.min(1, camDist / CAM_DIST)) * (1 - close) + (.5 - .38 * lift * lift) * close;
       // A tall phone screen is too narrow for that: she would fill it. There the camera rises over her head and looks down past her instead, and slides out as before when you look up.
       const over = close * lift;
-      const roomy = close > 0 ? Math.max(0, clear(fx + bx * cp * camDist, fz + bz * cp * camDist, bz, -bx, wantSide, .1)) : wantSide;
+      const roomy = close > 0 ? Math.max(0, clear(fx + bx * cp * camDist, fz + bz * cp * camDist, bz, -bx, tall ? .5 : wantSide, .1)) : wantSide;
       shoulderX += (Math.min(wantSide, roomy) - shoulderX) * (1 - Math.exp(-8 * dt)); const side = shoulderX;
       const head = HEAD + (player.lift || 0) * .6 - sitAmt * .42;                                                 // the camera follows her head down into a chair, and part of the way up on a jump
       const y = Math.max(.35, Math.min(2.75, head + Math.sin(pitch) * camDist + .85 * over));
