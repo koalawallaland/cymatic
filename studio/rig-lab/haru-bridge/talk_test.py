@@ -46,7 +46,7 @@ async def main():
     rng = np.random.default_rng(1); r, w = await asyncio.open_connection("127.0.0.1", a.port, limit=1 << 22)
     w.write((f"GET /talk HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\nOrigin: http://localhost:8769\r\n\r\n").encode())
     print((await r.readuntil(b"\r\n\r\n")).split(b"\r\n")[0].decode()); tc = time.time()
-    w.write(frame(1, json.dumps({"type": "start", "consent": True, **({"mode": "play", "scene": a.play} if a.play else {})}).encode()))
+    w.write(frame(1, json.dumps({"type": "start", "consent": True, "tester": True, **({"mode": "play", "scene": a.play} if a.play else {})}).encode()))
     S = {"ready": 0, "loud": 0, "first": 0, "texts": [], "end": None}; mic, me, kt, out = [], [], [], {"buf": np.zeros(0, np.float32), "until": 0}
 
     async def reader():

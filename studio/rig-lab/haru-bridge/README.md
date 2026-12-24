@@ -30,7 +30,10 @@ Try a change without touching the live one: run `kt_engine.py --socket /tmp/t.so
 The public address goes in `studio/rig-lab/haru-endpoint.json`; an empty `url` shows KT's voice as offline.
 
 ## Rules it enforces
-- One conversation at a time (either engine takes one client). Others see "busy".
+- One conversation at a time (either engine takes one client). Others wait in line, up to `--line-max 8` (two per address), and
+  see their place and the longest it could take. Someone silent for 75 seconds is let go when others are waiting.
+- People come first: the automatic playtester (a headless browser, or `"tester": true`) is hung up on when a person arrives, and
+  never waits in line. `GET /line` tells the page and the playtester who is ahead: counts only, nothing about anyone.
 - 5 minutes max, ends after 30 s without audio, 6 conversations per visitor per hour.
 - Only the site's origin (and local testing) may connect.
 - Visitors must tick the recording notice before the mic turns on; the bridge refuses a start without it.

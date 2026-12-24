@@ -24,6 +24,17 @@ export async function haruOnline(url) {
   } catch { return false; }
 }
 
+// Who she's with and how many are waiting: {talking, testing, waiting, wait}. null when the bridge is older or away.
+export async function haruLine(url) {
+  try {
+    const r = await fetch(url.replace(/^ws/, 'http').replace(/\/talk.*$/, '/line'), { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+// "up to 4 minutes", from the longest wait in seconds
+export const waitWords = s => s < 50 ? 'under a minute' : `up to ${Math.ceil(s / 60)} minute${s > 60 ? 's' : ''}`;
+
 export function createHaruTalk({ voice, onState, onText, onDraws, onHold }) {
   let ws = null, mic = null, node = null, src = null, quiet = 0;
   const state = (s, extra) => onState?.(s, extra);
@@ -54,8 +65,8 @@ export function createHaruTalk({ voice, onState, onText, onDraws, onHold }) {
       const sink = ctx.createGain(); sink.gain.value = 0; src.connect(node).connect(sink).connect(ctx.destination);
     }
     ws = new WebSocket(url); ws.binaryType = 'arraybuffer';
-    let live = false;
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'start', consent: true, ...(play && { mode: 'play', scene: play }) }));
+    let live = false, waiting = false;
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'start', consent: true, ...(play ? { mode: 'play', scene: play } : { queue: true }) }));
     if (node) node.port.onmessage = e => { if (live && ws?.readyState === 1) ws.send(e.data); };
     else {
       // Haru keeps time by the visitor's audio, so keep sending quiet 40 ms chunks in real time.
@@ -83,14 +94,15 @@ export function createHaruTalk({ voice, onState, onText, onDraws, onHold }) {
         voice.pushPCM(f, 48000); return;
       }
       const m = JSON.parse(e.data);
-      if (m.type === 'ready') { live = true; state('live', m); }
+      if (m.type === 'queue') { waiting = true; state('queue', m); }
+      else if (m.type === 'ready') { live = true; waiting = false; state('live', m); }
       else if (m.type === 'text' && !held) onText?.(m.text);
       else if (m.type === 'draws') onDraws?.(m);
-      else if (m.type === 'busy') state('busy');
-      else if (m.type === 'error') state('error', m);
-      else if (m.type === 'end') state('ended', m);
+      else if (m.type === 'busy') { waiting = false; state('busy'); }
+      else if (m.type === 'error') { waiting = false; state('error', m); }
+      else if (m.type === 'end') { waiting = false; state('ended', m); }
     };
-    ws.onclose = () => { if(ws!==socket)return;ws = null; cleanup(); state('closed'); };
+    ws.onclose = () => { if(ws!==socket)return;ws = null; cleanup(); state('closed', { waiting }); };
     ws.onerror = () => state('error', { message: "Couldn't reach KT right now." });
   }
   function say(text) {

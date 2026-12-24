@@ -3,7 +3,7 @@ The stand-in greets, then answers each thing the page says: a wrong answer first
 Usage: THREE_DIR=... python3 mall-world/tests/haru_plays.py [base-url] [scene ...]   (SHOTS=<dir> saves screenshots)
 KT_REAL=1 plays with the real KT through her public endpoint instead of the stand-in (exit code 3 if her voice is off),
 and checks only what the game does, not what she says. REPORT=<dir> saves her test pass for each scene (.md and .json)."""
-import asyncio, json, os, re, struct, sys, tempfile, time
+import asyncio, json, os, re, struct, sys, tempfile, time, urllib.request
 import numpy as np
 from pathlib import Path
 from playwright.async_api import async_playwright
@@ -15,6 +15,21 @@ ROOT = Path(__file__).resolve().parents[2]; SHOTS = os.environ.get('SHOTS'); REA
 def check(n, ok, got=''):
     print(('ok   ' if ok else 'FAIL ') + n + ('' if ok else f'  -> {got}'), flush=True)
     if not ok: fails.append(n)
+AWAY = 'the test stepped aside'; tries = {}; skipped = []; patience = {'waited': 0}
+def her_line():
+    """Who is with the real KT right now ({} when her bridge is older or can't say)."""
+    try:
+        url = json.loads((ROOT / 'studio/rig-lab/haru-endpoint.json').read_text())['url'].replace('wss://', 'https://').replace('/talk', '/line')
+        return json.loads(urllib.request.urlopen(url, timeout=8).read())
+    except Exception: return {}
+async def her_turn():
+    """Visitors come first: wait until nobody has been with KT, or waiting for her, for 20 seconds. All the waiting in a run adds up to 25 minutes at most."""
+    free = 0
+    while patience['waited'] < 25 * 60:
+        l = await asyncio.to_thread(her_line); free = 0 if l.get('talking') or l.get('testing') or l.get('waiting') else free + 1
+        if free >= 3 or not l: return True
+        await asyncio.sleep(10); patience['waited'] += 10
+    return False
 wrong = {'n': 0}; scene_now = {'id': ''}
 PLAN = {'trail': 'Ooh, let us play a wrong one on purpose!', 'angel': 'Just play it straight.', 'night': 'Let one camera through and see what happens!', 'backrooms': 'Let the watcher catch us, I want to see it.'}
 def reply(t):
@@ -72,7 +87,10 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
         br = None if REAL else await asyncio.create_subprocess_exec(sys.executable, os.environ.get('BRIDGE') or str(ROOT / 'studio/rig-lab/haru-bridge/bridge.py'), '--engine-socket', str(d / 'haru.sock'), '--tts', str(tts), '--log-dir', str(d / 'log'), '--per-hour', '50', '--max-seconds', '900', stderr=open(d / 'bridge.log', 'w'))
         async with async_playwright() as p:
             b = await p.chromium.launch(args=ARGS + ['--autoplay-policy=no-user-gesture-required'])
-            for scene in ONLY:
+            todo = list(ONLY)
+            while todo:
+                scene = todo.pop(0); tries[scene] = tries.get(scene, 0) + 1
+                if REAL and (tries[scene] > 3 or not await her_turn()): print(f'    note: KT was with visitors, so she did not play {scene} this time'); skipped.append(scene); continue
                 phone = scene in ('trail', 'silent'); c = await b.new_context(viewport={'width': 390, 'height': 844} if phone else {'width': 800, 'height': 540} if SMALL else {'width': 1280, 'height': 860}, has_touch=phone, is_mobile=phone); await routes(c)
                 scene_now['id'] = scene; errs = []; pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:300])); heard.clear(); wrong['n'] = 0 if scene == 'trail' else 1 if scene == 'angel' else 9
                 await pg.goto(BASE + ('haru-plays.html?test' if REAL else 'haru-plays.html?test&haru=ws://localhost:8791/talk')); await pg.evaluate("localStorage.setItem('mw-spores','{\"v\":1,\"awake\":5,\"rooted\":{\"hotel\":5}}')")
@@ -85,11 +103,15 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                     C('no scene can start before a choice is made', await pg.locator('[data-scene=trail]').is_disabled()); await pg.check('#silent')
                 else: await pg.check('#consent')
                 await pg.click(f'[data-scene={"trail" if scene == "silent" else scene}]')
+                aside = False
                 for k in range(330):
                     await pg.wait_for_timeout(1000)
+                    if REAL and 'talking with someone else' in await pg.inner_text('#status'): aside = True; break   # someone got to her first
                     if SHOTS and k in (18, 45, 75): await pg.screenshot(path=f'{SHOTS}/haru-{scene}-{k}.png', timeout=90000)
                     if await pg.evaluate("document.body.dataset.mode==='done'"): break
-                await pg.wait_for_timeout(600); log = await pg.inner_text('#log'); st = await pg.inner_text('#status'); print('    ' + log.replace('\n', ' ')[:1500])
+                await pg.wait_for_timeout(600); log = await pg.inner_text('#log'); st = await pg.inner_text('#status')
+                if REAL and (aside or AWAY in st): print(f'    {scene}: a visitor came for KT, so this waits and starts over'); await c.close(); todo.insert(0, scene); continue
+                print('    ' + log.replace('\n', ' ')[:1500])
                 if SHOTS: await pg.screenshot(path=f'{SHOTS}/haru-{scene}-end.png', full_page=True, timeout=90000)
                 C('the scene plays to its end', "That’s a wrap" in st or (REAL and 'five minutes' in st), st); C('notes can be saved', await pg.evaluate("document.getElementById('save').href.startsWith('blob:')"))
                 C("the player's own save comes back untouched", await pg.evaluate("localStorage.getItem('mw-spores')") == '{"v":1,"awake":5,"rooted":{"hotel":5}}' and await pg.evaluate("localStorage.getItem('mw-haru-backup')") is None)
@@ -120,5 +142,7 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
             await b.close()
         if br: br.terminate(); await br.wait()
         if fails and br: print((d / 'bridge.log').read_text()[-1500:])
+    if REPORT and REAL: Path(REPORT).mkdir(parents=True, exist_ok=True); (Path(REPORT) / 'skipped.txt').write_text(' '.join(skipped))   # the workflow has the stand-in play these
+    if skipped: print('Not played by KT: ' + ', '.join(skipped))
     print('\nALL PASSED' if not fails else f'\n{len(fails)} FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)
 if __name__ == '__main__': asyncio.run(main())
