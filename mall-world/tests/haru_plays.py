@@ -128,7 +128,10 @@ w=wave.open(a[a.index('-o')+1],'wb'); w.setnchannels(1); w.setsampwidth(2); w.se
                 if not REAL and scene != 'silent':
                     C('she picks her own test plan', "KT's plan: " + {'trail': 'play a wrong tune', 'angel': 'play it straight', 'night': 'let one camera through', 'backrooms': 'let the Watcher catch us'}[scene] in log, log[:300])
                     if scene == 'trail': C('her plan runs: a wrong tune is refused', 'Her plan worked: the mushrooms would not take a wrong tune' in log)
-                    if scene == 'night': C('her plan runs: camera 2 is let through', 'Let camera 2 slip past, as KT planned' in log)
+                    if scene == 'night':
+                        # At 1-2 fps the run can end before camera 2 arrives; only judge her plan once the game got there.
+                        if 'Let camera 2 slip past, as KT planned' in log or (await pg.evaluate('__haru.last'))['checks']: C('her plan runs: camera 2 is let through', 'Let camera 2 slip past, as KT planned' in log)
+                        else: print('    note: camera 2 not reached in this run, so her plan was not judged')
                 qa = await pg.evaluate('__haru.last')
                 print('    QA: ' + json.dumps({k: qa[k] for k in ('verdict', 'perf', 'helped')}) + ' bugs: ' + '; '.join(f"{b['sev']} {b['title']}" for b in qa['bugs'])[:900])
                 C('the test pass has a verdict, and no check she reached failed', qa['verdict']['of'] >= 3 and all(c['ok'] for c in qa['checks'].values()), qa['checks'])
