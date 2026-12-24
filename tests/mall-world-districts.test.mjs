@@ -67,6 +67,14 @@ test('the Backrooms are the same rooms for the same seed, never sealed at the sp
   const me = { x: 0, z: 0, yaw: 0 }, a = { on: true, x: 20, z: 0, t: 0 }, b = { on: true, x: 20, z: 0, t: 0 };
   B.watcherStep(a, me, 1, { looking: true, lit: false, level: 0 }); B.watcherStep(b, me, 1, { looking: false, lit: false, level: 0 }); assert.ok(b.x < a.x);
   const c = { on: true, x: 3, z: 0, t: 0 }; let got = false; for (let k = 0; k < 10 && !got; k++) got = B.watcherStep(c, me, .5, { looking: false, lit: false, level: 0 }).caught; assert.ok(got);
+  // in the dark (the lights blink while it's near) it closes in faster than anything else
+  const dk = { on: true, x: 20, z: 0, t: 0 }; B.watcherStep(dk, me, 1, { looking: true, lit: true, level: 0, dark: true }); assert.ok(dk.x < b.x, 'it moves in the dark even while watched');
+  // the rooms aren't empty: notes and things left behind, never at the spawn, on an item or a pillar
+  let notes = 0, props = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (const lv of [0, 1, 2]) {
+    const it = B.itemsOf(0x5eed, lv, i, j), ps = B.propsOf(0x5eed, lv, i, j), busy = new Set([...it.map(o => `${o.x},${o.z}`), ...B.pillarsOf(0x5eed, lv, i, j).map(([x, z]) => `${x},${z}`)]);
+    notes += it.filter(o => o.kind === 'note').length; props += ps.length; assert.ok(it.filter(o => o.kind === 'note').every(o => o.id.startsWith('n') && B.NOTES.includes(B.noteText(0x5eed, o.id))));
+    for (const p of ps) { assert.ok(B.PROPS.includes(p.kind)); assert.ok(!busy.has(`${p.x},${p.z}`)); assert.ok(Math.abs(Math.floor(p.x / B.CELL)) + Math.abs(Math.floor(p.z / B.CELL)) > 2); busy.add(`${p.x},${p.z}`); } }
+  assert.ok(notes > 20 && props > 300, `${notes} notes, ${props} props`); assert.deepEqual(B.propsOf(0x5eed, 3, 1, 1), []);
   // saves
   const mem = new Map(), store = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) }; const s = B.fresh(); B.take(s, '0:1:1'); assert.equal(B.take(s, '0:1:1'), false); B.descend(s); B.save(store, s);
   const t = B.load(store); assert.equal(t.level, 1); assert.equal(t.deepest, 1); assert.equal(B.receiptsHere(t, 0), 1); assert.equal(B.load({ getItem: () => '{' }).level, 0);

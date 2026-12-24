@@ -63,6 +63,36 @@ export function itemsOf(seed, level, cx, cz) {
   if (rand(seed, cx, cz, 100 + level) < .45) { const [x, z] = at(0); out.push({ kind: 'receipt', id: `${level}:${cx}:${cz}`, x, z }); }
   if (far >= 2 && rand(seed, cx, cz, 200 + level) < (level === 2 ? .2 : .1)) { const [x, z] = at(1); out.push({ kind: 'exit', id: `x${level}:${cx}:${cz}`, x, z }); }
   if (level < LEVELS.length - 1 && far >= 1 && rand(seed, cx, cz, 300 + level) < .09) { const [x, z] = at(2); out.push({ kind: 'stairs', id: `s${level}:${cx}:${cz}`, x, z }); }
+  if (level !== ARCHIVE && far >= 1 && rand(seed, cx, cz, 500 + level) < .3) { const [x, z] = at(3); out.push({ kind: 'note', id: `n${level}:${cx}:${cz}`, x, z }); }
+  return out;
+}
+// Notes on little sign stands: what people who got here before you left behind. Mall World's own lines.
+export const NOTES = [
+  'If the lights hum in C, keep walking. If they hum lower, stop and listen.',
+  'LOST: one left shoe, size 6. If found, do not bring it back.',
+  'Day 3. The food court is always two rooms away.',
+  'Do not count the doors. It counts them back.',
+  'It does not move while you watch it. The lights know that. They blink.',
+  'The mall closes at nine. It has been 8:59 for a long time.',
+  'Someone keeps leaving me receipts. The times are all wrong.',
+  'STAFF ONLY. Staff never left.',
+  'I sat in the chair for one minute. When I got up the room was different.',
+  'If a phone rings in here, let it ring.',
+];
+export function noteText(seed, id) { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return NOTES[Math.abs(h ^ seed) % NOTES.length]; }
+// Things left behind, so a room is never only wallpaper: a chair still turning, a wet-floor sign, a cart, shopping
+// bags, a vending machine that glows, a phone on the carpet. Never in the cells around the spawn, an item's cell or a pillar's.
+export const PROPS = ['chair', 'sign', 'cart', 'bags', 'vending', 'phone'];
+export function propsOf(seed, level, cx, cz) {
+  if (level === ARCHIVE) return [];
+  const taken = new Set([...itemsOf(seed, level, cx, cz).map(o => `${o.x},${o.z}`), ...pillarsOf(seed, level, cx, cz).map(([x, z]) => `${x},${z}`)]), out = [];
+  const n = 2 + Math.floor(rand(seed, cx, cz, 400 + level) * 3);
+  for (let k = 0; k < n + 3 && out.length < n; k++) {
+    const gx = cx * CHUNK + Math.floor(rand(seed, cx, cz, 410 + k * 3 + level) * CHUNK), gz = cz * CHUNK + Math.floor(rand(seed, cz, cx, 411 + k * 3 + level) * CHUNK);
+    const x = gx * CELL + CELL / 2, z = gz * CELL + CELL / 2;
+    if (Math.abs(gx) + Math.abs(gz) <= 2 || taken.has(`${x},${z}`)) continue; taken.add(`${x},${z}`);
+    out.push({ kind: PROPS[Math.floor(rand(seed, gx, gz, 420 + level) * PROPS.length)], x, z, yaw: rand(seed, gx, gz, 421) * 6.283 });
+  }
   return out;
 }
 // Level 3: frames hang on the hall walls, globe lamps between them. A frame is { x, z, face (+1 faces +x), n }, where n
@@ -125,10 +155,11 @@ export function receiptText(seed, id) {
 
 // The Watcher: something tall at the end of a corridor. It passes through walls. It closes in slowly while you watch
 // it, and fast while you don't; standing near a working light keeps it further off. It reaches you at 1.4 m.
-export function watcherStep(w, me, dt, { looking, lit, level, delay }) {
+// It barely moves while you watch it, and closes in fast while you don't, or while the lights are out (dark).
+export function watcherStep(w, me, dt, { looking, lit, level, delay, dark }) {
   if (!w.on) { w.t += dt; if (w.t > (delay ?? (level === 2 ? 25 : 45))) { w.on = true; const a = w.spawnAngle ?? me.yaw + Math.PI; w.x = me.x + Math.sin(a) * 34; w.z = me.z + Math.cos(a) * 34; } return { d: Infinity, caught: false }; }
   const dx = me.x - w.x, dz = me.z - w.z, d = Math.hypot(dx, dz) || 1e-6;
-  let v = looking ? .45 : 2.6; if (lit) v *= .55; v *= 1 + level * .2;
+  let v = dark ? 6.5 : looking ? .45 : 2.6; if (lit && !dark) v *= .55; v *= 1 + level * .2;
   if (d > 60) { w.x = me.x - dx / d * 40; w.z = me.z - dz / d * 40; }        // never drifts too far behind
   const step = Math.min(d, v * dt); w.x += dx / d * step; w.z += dz / d * step;
   const nd = Math.hypot(me.x - w.x, me.z - w.z);
