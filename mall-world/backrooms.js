@@ -1,6 +1,6 @@
 // The Backrooms: an endless back-of-house under every real place in Mall World. You arrive by noclipping through a
 // wall. Rooms are built 32 m at a time around you from a seed (backrooms-rules.js) and dropped behind you.
-import * as B from './backrooms-rules.js?v=4';
+import * as B from './backrooms-rules.js?v=5';
 import * as W from './mw-state.js?v=10';
 import { mountHud } from './mw-hud.js?v=12';
 import * as D from './district-data.js?v=2';
@@ -66,6 +66,7 @@ function exitSign(color = '#3dff7a', text = 'EXIT') { const c = document.createE
 function watcherTex() { const c = document.createElement('canvas'); c.width = 128; c.height = 512; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, 'rgba(8,6,4,.95)'); g.addColorStop(1, 'rgba(8,6,4,.6)'); x.fillStyle = g;
   x.beginPath(); x.ellipse(64, 58, 20, 30, 0, 0, 6.283); x.fill();                           // head
   x.beginPath(); x.moveTo(40, 90); x.quadraticCurveTo(64, 80, 88, 90); x.lineTo(96, 300); x.lineTo(80, 500); x.lineTo(70, 500); x.lineTo(64, 320); x.lineTo(58, 500); x.lineTo(48, 500); x.lineTo(32, 300); x.closePath(); x.fill();
+  x.fillStyle = 'rgba(236,230,214,.92)'; x.shadowColor = '#fff'; x.shadowBlur = 6; for (const ex of [56, 72]) { x.beginPath(); x.ellipse(ex, 54, 2.6, 1.4, 0, 0, 6.283); x.fill(); } x.shadowBlur = 0;   // two pale eyes, very small
   x.lineWidth = 7; x.strokeStyle = 'rgba(8,6,4,.9)'; x.beginPath(); x.moveTo(40, 100); x.quadraticCurveTo(14, 260, 22, 420); x.moveTo(88, 100); x.quadraticCurveTo(114, 260, 106, 420); x.stroke();   // long arms
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 
@@ -91,10 +92,11 @@ function buildChunk(cx, cz) {
   for (const it of B.itemsOf(seed, level, cx, cz)) {
     if (it.kind === 'receipt' && st.receipts.includes(it.id)) continue;
     const o = makeItem(it); g.add(o); items.push({ ...it, o });
-    if (it.kind !== 'receipt') segs.push([it.x - .9, it.z - .35, it.x + .9, it.z - .35, .15]);
+    if (it.kind !== 'receipt') segs.push(it.kind === 'note' ? [it.x - .3, it.z, it.x + .3, it.z, .2] : [it.x - .9, it.z - .35, it.x + .9, it.z - .35, .15]);
   }
+  const props = B.propsOf(seed, level, cx, cz).map(p => { const o = makeProp(p); g.add(o); const r = PROP_R[p.kind]; if (r) segs.push([p.x - r, p.z, p.x + r, p.z, r]); return { ...p, o }; });
   scene.add(g);
-  return { g, segs, spots, flick, im, items };
+  return { g, segs, spots, flick, im, items, props };
 }
 // Level 3: a barrel vault over every hall, a rib at each cross hall, gold frames with aura records, globe lamps.
 const R2 = B.CELL / 2;
@@ -160,8 +162,24 @@ function loadRecords() {
 function whiteColors(im) { im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count * 3).fill(1), 3); }
 function fixUV(geo, L) { const uv = geo.attributes.uv, p = geo.attributes.position, n = geo.attributes.normal; for (let i = 0; i < uv.count; i++) { const nx = Math.abs(n.getX(i)), nz = Math.abs(n.getZ(i)); const u = nx > .5 ? p.getZ(i) : nz > .5 ? p.getX(i) : p.getX(i); uv.setXY(i, (u + L / 2) / 2.2, (p.getY(i) + B.H / 2) / 2.2); } }
 const itemGeo = {};
+// Things left behind (backrooms-rules.js propsOf), made of a few boxes each. PROP_R: how much floor each one blocks.
+const PROP_R = { chair: .35, sign: .3, cart: .45, bags: .25, vending: .55, phone: 0 };
+const box = (k, w, h, d) => itemGeo[k] ||= new T.BoxGeometry(w, h, d);
+const pm = (k, o) => itemGeo[k + 'M'] ||= new T.MeshStandardMaterial({ roughness: .7, ...o });
+function makeProp(p) {
+  const g = new T.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = p.yaw; const add = (geo, mat, x, y, z, rx = 0, rz = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); return m; };
+  if (p.kind === 'chair') { const dark = pm('chair', { color: '#2b2730' }); add(box('seat', .5, .08, .5), dark, 0, .46, 0); add(box('back', .48, .5, .06), dark, 0, .78, -.24); add(box('pole', .05, .42, .05), mats.trim, 0, .23, 0); add(box('foot', .56, .04, .08), mats.trim, 0, .03, 0); add(box('foot', .56, .04, .08), mats.trim, 0, .03, 0).rotation.y = Math.PI / 2; g.userData.turn = .25 + B.rand(seed, p.x | 0, p.z | 0, 9) * .4; }
+  else if (p.kind === 'sign') { const y = pm('wet', { color: '#f2c230', roughness: .4 }); add(box('panel', .42, .66, .03), y, 0, .31, .13, -.4); add(box('panel', .42, .66, .03), y, 0, .31, -.13, .4); add(box('stripe', .43, .07, .035), mats.trim, 0, .45, .16, -.4); add(box('stripe', .43, .07, .035), mats.trim, 0, .45, -.16, .4); }
+  else if (p.kind === 'cart') { const wire = pm('wire', { color: '#9aa0a8', metalness: .8, roughness: .35, wireframe: true }); add(box('basket', .55, .42, .85), wire, 0, .72, 0); add(box('cbar', .6, .04, .04), mats.trim, 0, 1, -.48); for (const [x, z] of [[-.22, -.35], [.22, -.35], [-.22, .35], [.22, .35]]) add(box('wheel', .05, .1, .1), mats.trim, x, .05, z); g.rotation.z = .02; }
+  else if (p.kind === 'bags') { [['#f1b6d2', -.16, 0, .1], ['#b8d8f0', .14, .08, -.2], ['#f3ecdc', .02, -.18, .5]].forEach(([c, x, z, r], k) => { const b = add(box('bag', .32, .4, .14), pm('bag' + k, { color: c, roughness: .9 }), x, .2, z); b.rotation.y = r; }); }
+  else if (p.kind === 'vending') { add(box('vend', .9, 1.9, .75), pm('vend', { color: '#3a3f4a', metalness: .3 }), 0, .95, 0); const glow = add(box('vendGlow', .62, 1.2, .02), itemGeo.vendGlowM ||= new T.MeshBasicMaterial({ color: '#5f9fd6', toneMapped: false }), -.08, 1.15, .38); for (let r = 0; r < 4; r++) add(box('shelf', .58, .03, .04), mats.trim, -.08, .72 + r * .28, .4); g.userData.glow = glow; }
+  else { add(box('phone', .2, .05, .1), pm('phoneB', { color: '#1b1b1f' }), 0, .03, 0); g.userData.led = add(box('led', .03, .02, .03), itemGeo.ledM ||= new T.MeshBasicMaterial({ color: '#ff3b3b', toneMapped: false }), .06, .06, .03); }
+  return g;
+}
+function add2(g, geo, mat, x, y, z, rx = 0) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; g.add(m); return m; }
 function makeItem(it) {
   const g = new T.Group(); g.position.set(it.x, 0, it.z);
+  if (it.kind === 'note') { add2(g, box('stand', .5, .9, .04), pm('stand', { color: '#e8d27a', roughness: .5 }), 0, .45, 0, -.18); add2(g, box('npaper', .3, .38, .01), itemGeo.paperM2 ||= new T.MeshStandardMaterial({ color: '#f6f1e2', emissive: '#fff6d8', emissiveIntensity: .25 }), 0, .56, .07, -.18); g.rotation.y = B.rand(seed, it.x | 0, it.z | 0, 7) * 6.283; return g; }
   if (it.kind === 'receipt') { const p = new T.Mesh(itemGeo.paper ||= new T.PlaneGeometry(.22, .42), itemGeo.paperM ||= new T.MeshStandardMaterial({ color: '#f6f1e2', emissive: '#fff6d8', emissiveIntensity: .35, roughness: .9, side: T.DoubleSide })); p.rotation.set(-Math.PI / 2, 0, B.rand(seed, it.x | 0, it.z | 0) * 6); p.position.y = .02; g.add(p);
     const halo = new T.Mesh(itemGeo.halo ||= new T.RingGeometry(.35, .42, 32), itemGeo.haloM ||= new T.MeshBasicMaterial({ color: '#fff3c0', transparent: true, opacity: .5, toneMapped: false })); halo.rotation.x = -Math.PI / 2; halo.position.y = .015; g.add(halo); g.userData.spin = halo; }
   else if (it.kind === 'exit') { const frame = new T.Mesh(itemGeo.frame ||= new T.BoxGeometry(1.4, 2.3, .25), mats.trim); frame.position.y = 1.15; g.add(frame);
@@ -189,7 +207,7 @@ function collide(p) {
     if (d < need) { const k = d > 1e-6 ? (need - d) / d : 0; p.x += ex * k; p.z += ez * k; p.hit = true; }
   }
 }
-let stepT = 0, flickT = 0, lightT = 0, panelLit = false, staminaT = 6;
+let stepT = 0, flickT = 0, lightT = 0, panelLit = false, staminaT = 6, blinkT = 4, darkT2 = 0, hemiBase = .55;
 function frame(dt) {
   me.t += dt; const k = c => keys.has(c);
   let f = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0), s = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
@@ -206,12 +224,21 @@ function frame(dt) {
   // flicker and the light pool
   flickT -= dt; if (flickT < 0) { flickT = .05 + Math.random() * .25; for (const c of chunks.values()) for (const i of c.flick) { const on = Math.random() > .35; c.im.setColorAt(i, new T.Color(on ? 0xffffff : 0x222222)); c.im.instanceColor.needsUpdate = true; } if (Math.random() < .15) audio?.buzz(); }
   lightT -= dt; if (lightT < 0) { lightT = .2; const near = []; for (const c of chunks.values()) for (const sp2 of c.spots) near.push([sp2, (sp2.x - me.x) ** 2 + (sp2.z - me.z) ** 2]); near.sort((a, b) => a[1] - b[1]);
-    lights.forEach((l, i) => { const n = near[i]; if (!n) { l.intensity = 0; return; } l.position.set(n[0].x, n[0].y ?? B.H - .25, n[0].z); l.intensity = (n[0].flicker ? 3 + Math.random() * 6 : 9) * (level === A3 ? .6 : 1); }); panelLit = near[0] && near[0][1] < 9 && !near[0][0].flicker; }
+    lights.forEach((l, i) => { const n = near[i]; if (!n) { l.intensity = 0; return; } l.position.set(n[0].x, n[0].y ?? B.H - .25, n[0].z); l.intensity = (n[0].flicker ? 3 + Math.random() * 6 : 9) * (level === A3 ? .6 : 1) * (watcher.on && Math.hypot(n[0].x - watcher.x, n[0].z - watcher.z) < 7 ? (Math.random() < .5 ? .08 : .5) : 1); if (darkT2) l.intensity = 0; }); panelLit = near[0] && near[0][1] < 9 && !near[0][0].flicker; }
   // the Watcher
   const lookDir = { x: -Math.sin(me.yaw) * Math.cos(me.pitch), z: -Math.cos(me.yaw) * Math.cos(me.pitch) }; const wx = watcher.x - me.x, wz = watcher.z - me.z, wd = Math.hypot(wx, wz) || 1;
   const looking = watcher.on && (lookDir.x * wx + lookDir.z * wz) / (Math.hypot(lookDir.x, lookDir.z) * wd) > .9 && wd < 45;
-  const r = B.watcherStep(watcher, me, dt, { looking, lit: panelLit, level, delay: W.watcherDelay(level === 2 ? 25 : 45, mwHud?.seen || 0) });
-  watcherSprite.visible = watcher.on; watcherSprite.position.set(watcher.x, 1.35, watcher.z);
+  // The lights blink while it's near. In the dark you can't watch it, and it uses that.
+  if (watcher.on && wd < 28 && !darkT2) { blinkT -= dt; if (blinkT < 0) { darkT2 = .42; blinkT = 3.5 + Math.random() * 3; audio?.thud(); } }
+  if (darkT2) { darkT2 = Math.max(0, darkT2 - dt); lights.forEach(l => { l.intensity = 0; }); hemi.intensity = .04; if (!darkT2) { hemi.intensity = hemiBase; lightT = 0; } }
+  const r = B.watcherStep(watcher, me, dt, { looking: looking && !darkT2, lit: panelLit, level, delay: W.watcherDelay(level === 2 ? 25 : 45, mwHud?.seen || 0), dark: darkT2 > 0 });
+  watcherSprite.visible = watcher.on && !darkT2; watcherSprite.position.set(watcher.x, 1.35, watcher.z);
+  { const close = Math.max(0, 1 - r.d / 8); watcherSprite.scale.set(1.05 + (looking ? Math.sin(me.t * 31) * .03 * close : 0), 2.7 + close * .5, 1); watcherSprite.position.y = 1.35 + close * .25; watcherSprite.material.rotation = Math.sin(me.t * .7) * .04 * close; }
+  for (const c of chunks.values()) for (const p of c.props || []) {
+    if (p.o.userData.turn) p.o.rotation.y += p.o.userData.turn * dt;
+    if (p.o.userData.glow) p.o.userData.glow.visible = darkT2 ? false : Math.random() > .015;
+    if (p.o.userData.led) { p.o.userData.led.visible = (me.t % 1.2) < .6; if (!p.rang && Math.hypot(p.x - me.x, p.z - me.z) < 7) { p.rang = true; audio?.ring(); } }
+  }
   audio?.dread(watcher.on ? Math.max(0, 1 - r.d / 30) : 0);
   if (r.caught || dead) return caught();
   for (const c of chunks.values()) for (const it of c.items) if (it.o.userData.spin) it.o.userData.spin.rotation.z += dt;
@@ -233,6 +260,7 @@ function near() {
 function use() {
   const it = near(); if (!it) return;
   if (it.kind === 'receipt') { B.take(st, it.id); B.save(store, st); mwHud?.give('receipt'); mwHud?.bump('receipt', 'picked up a receipt'); it.o.parent?.remove(it.o); for (const c of chunks.values()) c.items = c.items.filter(x => x !== it); audio?.chime(); showReceipt(it.id); refreshRecords(); return; }
+  if (it.kind === 'note') { audio?.chime(); $('nText').textContent = B.noteText(seed, it.id); card('noteCard'); return; }
   if (it.kind === 'stairs') { audio?.door(); B.descend(st); B.save(store, st); setLevel(st.level, true); if (st.level === A3) card('archiveCard'); return; }
   if (it.kind === 'exit') { audio?.door(); st.exits++; B.save(store, st); mwHud?.bump('exit', 'found an EXIT in the Backrooms'); refreshRecords(); const to = B.exitTo(places, it.id); card('exitCard'); $('exitWhere').textContent = D.NAMES[to]; $('exitGo').href = D.urlFor(to); }
 }
@@ -243,8 +271,8 @@ function caught() {
 }
 function setLevel(lv, announce) {
   level = lv; st.level = lv; dead = false; clearChunks(); mats = levelMats(lv);
-  if (lv === A3) { darkSeen = {}; lastRead = ''; darkT = 0; loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = .28; R3.toneMappingExposure = .82; scene.environmentIntensity = .45; if (bloom) bloom.luminanceMaterial.threshold = .92; }
-  else { scene.environment = null; scene.fog.density = .05; if (water) water.visible = false; if (mirror) mirror.visible = false; hemi.intensity = .55; R3.toneMappingExposure = 1.05; scene.environmentIntensity = 1; if (bloom) bloom.luminanceMaterial.threshold = .7; } Object.assign(me, { x: 2, z: 2, t: 0 }); Object.assign(watcher, { on: false, t: 0 });
+  if (lv === A3) { darkSeen = {}; lastRead = ''; darkT = 0; loadRecords(); archiveEnv ||= new T.PMREMGenerator(R3).fromScene(new RoomEnvironment(), .04).texture; scene.environment = archiveEnv; scene.fog.density = .036; water.visible = !mirror; if (mirror) mirror.visible = true; hemi.intensity = hemiBase = .28; R3.toneMappingExposure = .82; scene.environmentIntensity = .45; if (bloom) bloom.luminanceMaterial.threshold = .92; }
+  else { scene.environment = null; scene.fog.density = .05; if (water) water.visible = false; if (mirror) mirror.visible = false; hemi.intensity = hemiBase = .55; R3.toneMappingExposure = 1.05; scene.environmentIntensity = 1; if (bloom) bloom.luminanceMaterial.threshold = .7; } Object.assign(me, { x: 2, z: 2, t: 0 }); Object.assign(watcher, { on: false, t: 0 }); blinkT = 4; darkT2 = 0;
   scene.fog.color.set(B.LEVELS[lv].fog); scene.background.set(B.LEVELS[lv].fog).multiplyScalar(.5); lights.forEach(l => l.color.set(lv === 1 ? '#dfe9ff' : lv === 2 ? '#c9b8ff' : lv === A3 ? '#ffd8b0' : '#fff1c0'));
   updateChunks(); if (announce) say(B.LEVELS[lv].name, 4);
 }
@@ -257,7 +285,7 @@ function hud(wd, dt = 1 / 30) {
   const n = B.receiptsHere(st, level), L = B.LEVELS[level];
   $('goal').textContent = n >= B.RECEIPTS_FOR_COMPASS ? 'Find an EXIT. The receipts point the way.' : `Find an EXIT. Receipts here: ${n} of ${B.RECEIPTS_FOR_COMPASS}`;
   $('coords').textContent = `${L.name.toUpperCase()} · ${fmt(me.t)}`;
-  const it = near(); $('use').hidden = !it; if (it) $('use').textContent = it.kind === 'receipt' ? 'Pick up the receipt' : it.kind === 'exit' ? 'Open the EXIT' : 'Go down';
+  const it = near(); $('use').hidden = !it; if (it) $('use').textContent = it.kind === 'receipt' ? 'Pick up the receipt' : it.kind === 'exit' ? 'Open the EXIT' : it.kind === 'note' ? 'Read the note' : 'Go down';
   const ex = n >= B.RECEIPTS_FOR_COMPASS ? B.nearestExit(seed, level, me.x, me.z) : null; $('compass').hidden = !ex;
   if (ex) { const a = Math.atan2(ex.x - me.x, ex.z - me.z), rel = a - (me.yaw + Math.PI); $('compass').style.transform = `rotate(${-rel}rad)`; }
   $('stam').style.setProperty('--s', staminaT / 6);
@@ -278,7 +306,8 @@ function makeAudio() {
   const nb = A.createBuffer(1, A.sampleRate * .4, A.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (A.sampleRate * .05));
   const burst = (gain, freq, rate = 1) => { const s = A.createBufferSource(), g = A.createGain(), f = A.createBiquadFilter(); s.buffer = nb; s.playbackRate.value = rate; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = gain; s.connect(f); f.connect(g); g.connect(out); s.start(); };
   const tone = (fr, t = .3, g0 = .1, type = 'sine') => { const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = fr; g.gain.setValueAtTime(g0, A.currentTime); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + t); o.connect(g); g.connect(out); o.start(); o.stop(A.currentTime + t); };
-  return { A, step: wet => wet ? (burst(.22, 2400, 1.3 + Math.random() * .3), burst(.12, 700, .6)) : burst(.18, level === 0 ? 400 : 1400, .8 + Math.random() * .3), buzz: () => burst(.05, 3000, 2), chime: () => { tone(880, .4, .08); setTimeout(() => tone(1320, .5, .06), 90); }, door: () => { burst(.4, 200, .5); tone(70, .8, .2, 'triangle'); }, slam: () => { burst(.8, 120, .4); tone(45, 1.4, .4, 'sawtooth'); },
+  return { A, step: wet => wet ? (burst(.22, 2400, 1.3 + Math.random() * .3), burst(.12, 700, .6)) : burst(.18, level === 0 ? 400 : 1400, .8 + Math.random() * .3), buzz: () => burst(.05, 3000, 2), chime: () => { tone(880, .4, .08); setTimeout(() => tone(1320, .5, .06), 90); }, door: () => { burst(.4, 200, .5); tone(70, .8, .2, 'triangle'); }, slam: () => { burst(.8, 120, .4); tone(45, 1.4, .4, 'sawtooth'); }, thud: () => { burst(.55, 90, .35); tone(42, .7, .25, 'triangle'); },
+    ring: () => { for (let k = 0; k < 4; k++) setTimeout(() => { tone(440, .35, .05); tone(480, .35, .05); }, k * 500 + (k > 1 ? 900 : 0)); },
     dread: v => { dg.gain.setTargetAtTime(v * .35, A.currentTime, .3); dr.frequency.setTargetAtTime(38 + v * 30, A.currentTime, .3); hg.gain.setTargetAtTime(.045 * (1 - v * .7), A.currentTime, .3); } };
 }
 
@@ -318,7 +347,7 @@ async function boot() {
   $('fromName').textContent = from ? `You pushed through a wall in ${D.NAMES[from]}.` : 'You pushed through a wall.';
   $('wake').href = $('wakeUp').href = from ? D.urlFor(from) : 'index.html'; $('levelName').textContent = B.LEVELS[level].name; $('levelNote').textContent = B.LEVELS[level].note; $('levelCredit').hidden = level !== A3;
   $('loading').hidden = true; card('title');
-  if (debug) window.__br = { me, watcher, st: () => st, B, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => { me.x = x; me.z = z; updateChunks(); }, near, use, keys, setLevel, chunks: () => chunks.size, records: () => records, water: () => water, scene: () => scene, look: (y, p = 0) => { me.yaw = y; me.pitch = p; } };
+  if (debug) window.__br = { me, watcher, st: () => st, B, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => { me.x = x; me.z = z; updateChunks(); }, near, use, keys, setLevel, chunks: () => chunks.size, records: () => records, water: () => water, scene: () => scene, look: (y, p = 0) => { me.yaw = y; me.pitch = p; }, dark: () => darkT2 > 0, props: () => [...chunks.values()].flatMap(c => c.props || []) };
   let last = performance.now();
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (started && !paused) frame(dt); render(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);

@@ -95,6 +95,11 @@ body.near #view{animation:shake .14s infinite}@keyframes shake{50%{transform:tra
   <div class="row"><button class="go" data-close>Keep it</button></div>
 </div></section>
 
+<section class="card" id="noteCard" hidden><div>
+  <div class="slip"><h3>NOTICE</h3><p id="nText" style="font-size:18px;line-height:1.45;margin:14px 0 6px"></p><p style="text-align:center;margin-top:10px">Taped to a sign stand. The tape is still sticky.</p></div>
+  <div class="row"><button class="go" data-close>Leave it</button></div>
+</div></section>
+
 <section class="card" id="exitCard" hidden><div>
   <h2>EXIT</h2>
   <p>The door opens onto daylight that is the wrong colour. On the other side: <b id="exitWhere"></b>.</p>
@@ -125,6 +130,6 @@ body.near #view{animation:shake .14s infinite}@keyframes shake{50%{transform:tra
 <noscript><p style="padding:20px">This page needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
 </main>
 <script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
-<script type="module" src="backrooms.js?v=15"></script>
+<script type="module" src="backrooms.js?v=16"></script>
 </body>
 </html>

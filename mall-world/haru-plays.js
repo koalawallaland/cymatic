@@ -144,7 +144,14 @@ export const SCENES = {
       const R = () => g.win.__br, card = id => !g.$('#' + id)?.hidden, keys = () => R().keys;
       g.check(0, R().chunks() >= 9, `${R().chunks()} chunks of rooms`); g.beat('Fell through into Level 0');
       g.tell('It is a maze of yellow wallpaper and wet carpet, with fluorescent lights buzzing. It goes on forever. The card says: find an EXIT.', 'wow');
-      let caught = 0, carried = 0, carriedR = 0;
+      let caught = 0, carried = 0, carriedR = 0, wasDark = false; const read = new Set(), seen = new Set();
+      // What she'd notice on the way: the notes (read aloud), the things left behind, and the lights going out.
+      const SEE = { chair: 'An office chair in the middle of the room, still turning slowly. Nobody is in it.', sign: 'A yellow wet floor sign, standing on dry carpet.', cart: 'A shopping cart, empty, pushed against nothing.', bags: 'Three shopping bags on the floor, like someone put them down to tie a shoe.', vending: 'A vending machine glowing blue. The glow keeps skipping.', phone: 'A phone on the carpet with a red light blinking. It just started ringing!' };
+      const notice = async () => { const b = R();
+        if (b.dark?.() && !wasDark) g.once('blink', 'The lights all went out for a second! When they came back on, it was closer. It moves in the dark.', 'wow'); wasDark = !!b.dark?.();
+        const p = (b.props?.() || []).find(p => !seen.has(p.kind) && Math.hypot(p.x - b.me.x, p.z - b.me.z) < 5); if (p) { seen.add(p.kind); g.beat(`Passed a ${p.kind === 'bags' ? 'pile of shopping bags' : p.kind === 'sign' ? 'wet floor sign' : p.kind === 'vending' ? 'vending machine' : p.kind}`); g.tell(SEE[p.kind], 'wow'); }
+        const n = b.near(); if (n?.kind === 'note' && !read.has(n.id)) { read.add(n.id); keys().clear(); press(); await g.sleep(.5); if (card('noteCard')) { g.beat(`Read note ${read.size}`); g.tell(`A note taped to a sign stand. It says: ${g.$('#nText').textContent}`, 'wow'); await g.sleep(3); g.$('#noteCard [data-close]')?.click(); await g.sleep(.4); } return true; }
+        return false; };
       const nearestOf = kind => { const b = R(), st = b.st(), B = b.B, cx = Math.floor(b.me.x / B.SPAN), cz = Math.floor(b.me.z / B.SPAN); let best = null, bd = 1e9;
         for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const it of B.itemsOf(st.seed, st.level, cx + i, cz + j)) if (it.kind === kind && !(kind === 'receipt' && st.receipts.includes(it.id))) { const d = Math.hypot(it.x - b.me.x, it.z - b.me.z); if (d < bd) { bd = d; best = it; } }
         return best; };
@@ -158,6 +165,7 @@ export const SCENES = {
           for (const [x0, z0, x1, z1] of B.wallsOf(st.seed, st.level, cx, cz)) wall.add((z0 === z1 ? 'n' : 'w') + K(cell(x0 + .1), cell(z0 + .1)));
           for (const [x, z] of B.pillarsOf(st.seed, st.level, cx, cz)) solid.add(K(cell(x), cell(z)));
           for (const o of B.itemsOf(st.seed, st.level, cx, cz)) if (o.kind !== 'receipt') solid.add(K(cell(o.x), cell(o.z)));
+          for (const o of B.propsOf?.(st.seed, st.level, cx, cz) || []) if (o.kind !== 'phone') solid.add(K(cell(o.x), cell(o.z)));
         }
         const open = (x, z, dx, dz) => dz === -1 ? !wall.has('n' + K(x, z)) : dz === 1 ? !wall.has('n' + K(x, z + 1)) : dx === -1 ? !wall.has('w' + K(x, z)) : !wall.has('w' + K(x + 1, z));
         const prev = new Map([[K(sx, sz), null]]), q = [[sx, sz]];
@@ -180,6 +188,7 @@ export const SCENES = {
           await g.sleep(.1); if (card('caughtCard')) { await wake(); it = nearestOf(kind); if (!it) return null; pts = route(R().me, it); best = 1e9; bestAt = g.ran(); continue; }
           const b = R(), t = g.ran();
           if (b.near()?.id === it.id) return it;
+          if (await notice()) { bestAt = g.ran(); continue; }
           const w = b.watcher; if (w.on && Math.hypot(w.x - b.me.x, w.z - b.me.z) < 10 && !(g.plan === 'watcher' && !caught)) { b.look(Math.atan2(-(w.x - b.me.x), -(w.z - b.me.z))); keys().clear(); keys().add('KeyS'); g.once('watcher', 'Something tall is close, I think through the wall. It comes faster when we look away, so I am backing off and staring right at it.', 'wow'); await g.sleep(.6); pts = route(R().me, it); bestAt = g.ran(); continue; }
           while (pts?.length > 1 && Math.hypot(pts[0].x - b.me.x, pts[0].z - b.me.z) < .7) pts.shift();
           const aim = pts?.[0] || it, dx = aim.x - b.me.x, dz = aim.z - b.me.z, d = Math.hypot(dx, dz) + (pts ? pts.length * B_CELL : 0);
@@ -286,7 +295,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   function found(r, e) { if (r.over) return; e.t = stamp(); e.steps = steps(r); r.events.push(e); log('game', `Bug noted: ${e.text}${e.where ? ` (${e.where})` : ''}`, true); feel('shy', 4); if (r.probe) r.shots.push(r.probe.shot().then(x => { e.shot = x; })); }
   function report(r) {
     const bugs = findBugs({ ...r, said: r.notes.filter(n => n.who === 'kt' && n.text) }), v = r.qa = verdict(r, bugs), said = r.notes.filter(n => n.who === 'kt' && n.text);
-    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru20', plan: r.planLabel || null };
+    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru21', plan: r.planLabel || null };
     $('result').hidden = false;
     $('summary').textContent = `${v.pass ? 'PASS' : 'FAIL'} · ${v.passed} of ${v.of} checks · ${v.blocker} blocker, ${v.major} major, ${v.minor} minor, ${v.polish} polish${r.perf?.frames && !/swiftshader|llvmpipe|software/i.test(r.gpu || '') ? ` · ${r.perf.fps} fps` : ''}${r.scores ? ` · KT gave it ${r.scores.fun}/5 for fun${r.scores.clear ? `, ${r.scores.clear}/5 for clarity` : ''}` : ''}${r.helped ? ` · the autopilot stepped in ${r.helped} time${r.helped === 1 ? '' : 's'}` : ''}.`;
     $('summary').dataset.pass = v.pass;
