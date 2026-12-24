@@ -8,15 +8,16 @@
 <body data-mode="potty">
 <main><h1 class="sr">Boba's Backyard</h1>
 <div id="stage"><video id="cam" muted playsinline autoplay aria-hidden="true"></video><canvas id="view" tabindex="0" aria-label="Boba, a white Samoyed, in a sunny backyard. Drag or use the arrow keys to look around."></canvas></div>
-<header><a href="../#boba-corner">Back to Furby Hub</a><button id="mute" aria-pressed="false">Sound on</button></header>
+<header><button id="leave">Done</button><a href="../#boba-corner">Back to Furby Hub</a><button id="mute" aria-pressed="false">Sound on</button></header>
 <div id="load"><p>Letting Boba out...</p></div>
-<div id="start" role="dialog" aria-label="Boba in your room" hidden><div><h2>Boba is coming to your room</h2><p>He'll need the camera, so get a grown-up to say yes. The picture stays on this device and isn't saved.</p><p>Stand in one safe spot, point at the floor and turn to follow him.</p><button id="camgo">Turn on the camera</button><button id="nocam">Play in the yard</button></div></div>
+<div id="start" role="dialog" aria-modal="true" aria-label="Boba in your room" hidden><div><h2>Boba is coming to your room</h2><p>He'll need the camera, so get a grown-up to say yes. The picture stays on this device and isn't saved.</p><p>Stand in one safe spot, point at the floor and turn to follow him.</p><button id="camgo">Turn on the camera</button><button id="nocam">Play in the yard</button></div></div>
 <button id="where" hidden></button>
 <section id="panel" aria-label="Controls"><p id="say" role="status" aria-live="polite"></p>
 <div class="modes"><button id="m-potty" aria-pressed="true">Potty time</button><button id="m-trouble" aria-pressed="false">Make trouble</button></div>
 <div class="row for-potty"><button id="scoop" disabled>Scoop the poop</button><button id="again">Go again</button></div>
 <div class="for-trouble"><div class="row"><span id="meter">Trouble: 0 of 6</span><button id="no">Boba, no!</button><button id="clean">Clean up</button></div><div id="sins" aria-label="Pick some trouble"></div></div>
-<div class="roomtools"><button id="here">Put Boba here</button><label>Size <input id="size" type="range" min="40" max="100" value="70"></label><button id="leave">Done</button></div>
+<p id="hint" class="hint" hidden>Drag the picture to look around.</p>
+<div class="roomtools"><button id="here">Put Boba here</button><label>Size <input id="size" type="range" min="40" max="100" value="70"></label></div>
 <button id="room">Bring Boba into my room</button>
 <button id="vr" hidden>Step into the yard in VR</button>
 <p id="novr" class="small">Got a VR headset? Open this page in its browser, with a grown-up, to stand in the yard with him.</p>
