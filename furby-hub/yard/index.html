@@ -1,22 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Boba's Backyard</title><meta name="description" content="KT's Samoyed, Boba, in 3D and VR. Take him out to go potty, or let him cause trouble.">
+<title>Boba's Backyard</title><meta name="description" content="KT's Samoyed, Boba, in 3D, AR and VR. Take him out to go potty, or let him cause trouble.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"../../studio-room/vendor/three.module.min.js","three/addons/":"../../studio-room/vendor/addons/"}}</script>
-<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><link rel="stylesheet" href="yard.css?v=1"><meta property="og:title" content="Boba's Backyard"><meta property="og:description" content="Take Boba out to go potty, or let him cause trouble."><meta property="og:image" content="https://koalawallaland.github.io/cymatic/furby-hub/yard/share.jpg"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/furby-hub/yard/"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><link rel="stylesheet" href="yard.css?v=2"><meta property="og:title" content="Boba's Backyard"><meta property="og:description" content="Take Boba out to go potty, or let him cause trouble."><meta property="og:image" content="https://koalawallaland.github.io/cymatic/furby-hub/yard/share.jpg"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/furby-hub/yard/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,"></head>
 <body data-mode="potty">
 <main><h1 class="sr">Boba's Backyard</h1>
-<div id="stage"><canvas id="view" tabindex="0" aria-label="Boba, a white Samoyed, in a sunny backyard. Drag or use the arrow keys to look around."></canvas></div>
+<div id="stage"><video id="cam" muted playsinline autoplay aria-hidden="true"></video><canvas id="view" tabindex="0" aria-label="Boba, a white Samoyed, in a sunny backyard. Drag or use the arrow keys to look around."></canvas></div>
 <header><a href="../#boba-corner">Back to Furby Hub</a><button id="mute" aria-pressed="false">Sound on</button></header>
 <div id="load"><p>Letting Boba out...</p></div>
+<div id="start" role="dialog" aria-label="Boba in your room" hidden><div><h2>Boba is coming to your room</h2><p>He'll need the camera, so get a grown-up to say yes. The picture stays on this device and isn't saved.</p><p>Stand in one safe spot, point at the floor and turn to follow him.</p><button id="camgo">Turn on the camera</button><button id="nocam">Play in the yard</button></div></div>
+<button id="where" hidden></button>
 <section id="panel" aria-label="Controls"><p id="say" role="status" aria-live="polite"></p>
 <div class="modes"><button id="m-potty" aria-pressed="true">Potty time</button><button id="m-trouble" aria-pressed="false">Make trouble</button></div>
 <div class="row for-potty"><button id="scoop" disabled>Scoop the poop</button><button id="again">Go again</button></div>
 <div class="for-trouble"><div class="row"><span id="meter">Trouble: 0 of 6</span><button id="no">Boba, no!</button><button id="clean">Clean up</button></div><div id="sins" aria-label="Pick some trouble"></div></div>
+<div class="roomtools"><button id="here">Put Boba here</button><label>Size <input id="size" type="range" min="40" max="100" value="70"></label><button id="leave">Done</button></div>
+<button id="room">Bring Boba into my room</button>
 <button id="vr" hidden>Step into the yard in VR</button>
 <p id="novr" class="small">Got a VR headset? Open this page in its browser, with a grown-up, to stand in the yard with him.</p>
 <p class="small"><a class="kwl-home is-inline" href="../../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a></p>
 <details class="small"><summary>Credits</summary><p>Boba's model made with Meshy from KT's own dog. Trash can, plant and crate: <a href="https://polyhaven.com">Poly Haven</a>, CC0. Everything else, sounds included, is made in code.</p></details>
 </section></main>
-<script type="module" src="main.mjs?v=1"></script></body></html>
+<script type="module" src="main.mjs?v=2"></script></body></html>
