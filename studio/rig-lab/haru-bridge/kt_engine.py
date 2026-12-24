@@ -28,7 +28,7 @@ AUDIO, START, PREPARE, TYPED = 0x01, 0x02, 0x03, 0x04
 HELLO, FRAME, TEXT, ERROR, READY = 0x10, 0x11, 0x12, 0x14, 0x15
 RATE, TICK = 48_000, 3840            # 80 ms frames, like Haru
 HOP = 960                            # the ear works in 20 ms steps
-PAUSE, END_QUIET, BARGE, MAX_TURN = .26, .5, .4, 25.0   # seconds: start writing down what they said; end of a turn; talking over her; longest turn
+PAUSE, END_QUIET, BARGE, MAX_TURN = .26, .5, .32, 25.0   # seconds: start writing down what they said; end of a turn; talking over her; longest turn
 NUDGE_AFTER, NUDGES = 25, 1
 
 VOICE = """How you talk: like a funny, warm friend on a late-night call. Plain everyday words, contractions, short sentences. You say what you actually think and give a real, specific answer first. You're into space, sound, synths, anime, myths and strange science, and you explain them simply, with one concrete picture. You're dry and a little goofy, never lofty: no words like narrative, landscape, resonance, notion, framework or profound. Don't analyse the visitor. Don't end every turn with a question; only ask one when you're really curious, at most every third turn. Never repeat a question they asked back at them. If someone is sad or lonely, be simply kind first.
@@ -111,6 +111,23 @@ def speakable(s):
     return " ".join(s.split())
 
 
+def tidy(chunks, hush=.008, longest=.45):
+    """Qwen pads sentences with up to a second of silence. Drop it at both ends, and cap the pauses in between."""
+    step, wait, begun = RATE // 100, [], False
+    for x in chunks:
+        out = []
+        for i in range(0, x.size, step):
+            f = x[i:i + step]
+            if np.abs(f).max() < hush:
+                wait.append(f)
+                if not begun: wait = wait[-3:]
+                continue
+            n = int(longest * 100); out += wait if len(wait) <= n else wait[:n // 2] + wait[-(n - n // 2):]
+            out.append(f); wait, begun = [], True
+        if out: yield np.concatenate(out)
+    if begun and wait: yield np.concatenate(wait[:5])
+
+
 # ---------------------------------------------------------------- KT's voice (MLX: only ever used from the main thread)
 class Mouth:
     def __init__(self, home, key="A", gain=1.0):
@@ -122,6 +139,9 @@ class Mouth:
 
     def speak(self, text):
         """48 kHz float32 chunks of KT saying `text`."""
+        return tidy(self.raw(text))
+
+    def raw(self, text):
         from scipy.signal import lfilter
         zi = np.zeros(len(self.fir) - 1)
         for r in self.model.generate(text=text, ref_audio=self.ref, ref_text=self.words, lang_code="English", stream=True, streaming_interval=.4, verbose=False):
@@ -137,7 +157,7 @@ class Ear:
     """Finds where the visitor starts and stops talking, from loudness and pitch. feed() returns events."""
     def __init__(self):
         self.rest = np.zeros(0, np.float32); self.prev = np.zeros(HOP, np.float32); self.floor = .002; self.pre = deque(maxlen=15)   # 0.3 s kept from before the first sound
-        self.recent = deque(maxlen=30); self.buf = []; self.on = False; self.quiet = self.voiced = 0
+        self.recent = deque(maxlen=40); self.buf = []; self.on = False; self.quiet = self.voiced = 0
 
     @staticmethod
     def look(f):
@@ -155,8 +175,8 @@ class Ear:
             self.floor = min(self.floor * 1.004 + 1e-6, max(e, 3e-4), .02) if not self.on else min(self.floor * 1.001, .02)
             loud = e > max(self.floor * 3.5, .02 if talking else .006); self.recent.append((loud, loud and pitch))
             if not self.on:
-                self.pre.append(f); w = int((BARGE if talking else .12) / .02); last = list(self.recent)[-int(w * 1.4):]
-                if sum(l for l, _ in last) >= w and sum(v for _, v in last) >= w * .5:
+                self.pre.append(f); w = int((BARGE if talking else .12) / .02); last = list(self.recent)[-int(w * (1.8 if talking else 1.4)):]
+                if sum(l for l, _ in last) >= w and sum(v for _, v in last) >= w * (.4 if talking else .5):
                     self.on = True; self.buf = list(self.pre); self.quiet = 0; self.voiced = sum(v for _, v in last); out.append(("began", None))
                     if talking: self.buf = self.buf[-min(len(self.buf), len(last) + 5):]
             else:
@@ -300,7 +320,7 @@ class Visit:
                 self.add(turn, text); said.append(text)
                 for a in chunks if chunks is not None else self.mouth.speak(text):
                     if not self.add(turn, a): return
-                self.add(turn, np.zeros(int(.12 * RATE), np.float32))
+                self.add(turn, np.zeros(int(.22 * RATE), np.float32))
         finally:
             with self.lock:
                 if ok(): r["content"] = " ".join(said); self.filling = False
