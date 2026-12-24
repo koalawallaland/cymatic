@@ -121,8 +121,8 @@ def speakable(s):
     return " ".join(s.split())
 
 
-def tidy(chunks, hush=.008, longest=.45):
-    """Qwen pads sentences with up to a second of silence. Drop it at both ends, and cap the pauses in between."""
+def tidy(chunks, hush=.02, longest=.35):
+    """Qwen pads sentences with up to a second of silence or faint breath. Drop it at both ends, and cap the pauses in between."""
     step, wait, begun = RATE // 100, [], False
     for x in chunks:
         out = []
@@ -130,12 +130,12 @@ def tidy(chunks, hush=.008, longest=.45):
             f = x[i:i + step]
             if np.abs(f).max() < hush:
                 wait.append(f)
-                if not begun: wait = wait[-3:]
+                if not begun: wait = wait[-6:]
                 continue
             n = int(longest * 100); out += wait if len(wait) <= n else wait[:n // 2] + wait[-(n - n // 2):]
             out.append(f); wait, begun = [], True
         if out: yield np.concatenate(out)
-    if begun and wait: yield np.concatenate(wait[:5])
+    if begun and wait: yield np.concatenate(wait[:9])
 
 
 # ---------------------------------------------------------------- KT's voice (MLX: only ever used from the main thread)
@@ -406,7 +406,7 @@ class Visit:
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--socket", required=True); p.add_argument("--home", default="~/kt-voice-engine"); p.add_argument("--voice", default="A")
-    p.add_argument("--model", default="kt-gemma"); p.add_argument("--ollama", default="http://localhost:11434"); p.add_argument("--gain", type=float, default=1.0)
+    p.add_argument("--model", default="kt-gemma"); p.add_argument("--ollama", default="http://localhost:11434"); p.add_argument("--gain", type=float, default=1.25)
     a = p.parse_args(); logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", datefmt="%H:%M:%S")
     brain = Brain(a.model, a.ollama); mouth = Mouth(Path(a.home).expanduser(), a.voice, a.gain); list(mouth.speak("Hello there."))
     path = os.path.expanduser(a.socket)
