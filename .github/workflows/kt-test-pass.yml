@@ -46,6 +46,8 @@ jobs:
           sleep 1; who=kt; code=0
           KT_REAL=1 REPORT=kt-report python3 mall-world/tests/haru_plays.py http://localhost:8769/mall-world/ $SCENES || code=$?
           if [ "$code" = 3 ]; then who=stand-in; code=0; rm -rf kt-report; REPORT=kt-report python3 mall-world/tests/haru_plays.py http://localhost:8769/mall-world/ $SCENES || code=$?; fi
+          SKIPPED=$(cat kt-report/skipped.txt 2>/dev/null || true)   # visitors had her for these, so a stand-in plays them
+          if [ -n "$SKIPPED" ]; then REPORT=kt-report python3 mall-world/tests/haru_plays.py http://localhost:8769/mall-world/ $SKIPPED || code=$?; fi
           python3 mall-world/tests/kt_ci.py comment kt-report $who > kt-comment.md
           cat kt-comment.md >> "$GITHUB_STEP_SUMMARY"
           echo "code=$code" >> "$GITHUB_OUTPUT"

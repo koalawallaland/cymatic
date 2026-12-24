@@ -28,13 +28,13 @@ def comment(d, who):
     out = ['<!-- kt-test-pass -->', "## KT's test pass", '']
     out.append('KT played the scenes this change touches, through her own voice.' if who == 'kt' else
                "KT's voice was off, so a stand-in played her part. The checks, frame times and bugs come from the game itself. Her own words come with the next run while she's online.")
-    if not list(Path(d).glob('*.json')): return '\n'.join(out[:3] + ['KT did not play this time: visitors had her, or the run stopped early (the run log says which). Run the check again for her test pass.'])
+    if not list(Path(d).glob('*.json')): return '\n'.join(out[:3] + ['No scene was played: the run stopped early. The run log says why.'])
     out += ['', '| Scene | Verdict | Checklist | Bugs | Autopilot |', '|---|---|---|---|---|']
-    details = []
+    details = []; stood_in = []
     for s in ALL:
         j = Path(d) / f'{s}.json'
         if not j.exists(): continue
-        r = json.loads(j.read_text()); v = r['verdict']; bugs = r['bugs']
+        r = json.loads(j.read_text()); v = r['verdict']; stood_in += [TITLE[s]] if who == 'kt' and not r.get('real') else []; bugs = r['bugs']
         sev = ', '.join(f"{v[k]} {k}" for k in ('blocker', 'major', 'minor', 'polish') if v.get(k)) or 'none'
         broke = v.get('blocker') or v.get('major') or any(not c['ok'] for c in r['checks'].values())
         mark = '✅ PASS' if v['pass'] else '❌ FAIL' if broke else '⏳ ran out of time'
@@ -42,6 +42,7 @@ def comment(d, who):
         real = [b for b in bugs if not b['title'].startswith('Frame rate not judged') and not (who != 'kt' and b['title'].startswith('KT:'))]
         if real: details.append(f"**{TITLE[s]}**\n\n" + '\n'.join(f"- {b['sev'].upper()}: {b['title']}" for b in real[:8]))
     if len(out) == 7: return ''
+    if stood_in: out += ['', f"KT was with visitors, so a stand-in played her part in: {', '.join(stood_in)}."]
     for x in details: out += ['', x]
     out += ['', 'Checks not reached usually mean the test browser (software graphics, about 8 fps) ran out of time, not a bug. Full reports, with steps to reproduce, are in the run\'s **kt-test-pass** artifact.']
     return '\n'.join(out)

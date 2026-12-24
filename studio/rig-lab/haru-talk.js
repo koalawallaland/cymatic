@@ -33,7 +33,7 @@ export async function haruLine(url) {
 }
 
 // "up to 4 minutes", from the longest wait in seconds
-export const waitWords = s => s < 50 ? 'under a minute' : `up to ${Math.round(s / 60)} minute${s >= 90 ? 's' : ''}`;
+export const waitWords = s => s < 50 ? 'under a minute' : `up to ${Math.ceil(s / 60)} minute${s > 60 ? 's' : ''}`;
 
 export function createHaruTalk({ voice, onState, onText, onDraws, onHold }) {
   let ws = null, mic = null, node = null, src = null, quiet = 0;
@@ -99,8 +99,8 @@ export function createHaruTalk({ voice, onState, onText, onDraws, onHold }) {
       else if (m.type === 'text' && !held) onText?.(m.text);
       else if (m.type === 'draws') onDraws?.(m);
       else if (m.type === 'busy') { waiting = false; state('busy'); }
-      else if (m.type === 'error') state('error', m);
-      else if (m.type === 'end') state('ended', m);
+      else if (m.type === 'error') { waiting = false; state('error', m); }
+      else if (m.type === 'end') { waiting = false; state('ended', m); }
     };
     ws.onclose = () => { if(ws!==socket)return;ws = null; cleanup(); state('closed', { waiting }); };
     ws.onerror = () => state('error', { message: "Couldn't reach KT right now." });

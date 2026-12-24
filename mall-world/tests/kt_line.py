@@ -57,7 +57,7 @@ async def main():
     with tempfile.TemporaryDirectory() as d:
         await asyncio.start_unix_server(engine, d + '/e.sock')
         src = (ROOT / 'studio/rig-lab/haru-bridge/bridge.py').read_text().replace('QUIET_SECONDS, LOOP_WORDS, LOOP_DISTINCT = 75', 'QUIET_SECONDS, LOOP_WORDS, LOOP_DISTINCT = 5').replace('NEWS_FEEDS = [', 'NEWS_FEEDS = [] and ['); Path(d, 'bridge.py').write_text(src)
-        br = await asyncio.create_subprocess_exec(sys.executable, d + '/bridge.py', '--engine-socket', d + '/e.sock', '--engine-text', '--port', str(PORT), '--log-dir', d + '/log', '--per-hour', '50', '--line-max', '3', stderr=open(d + '/b.log', 'w'))
+        br = await asyncio.create_subprocess_exec(sys.executable, d + '/bridge.py', '--engine-socket', d + '/e.sock', '--engine-text', '--port', str(PORT), '--log-dir', d + '/log', '--per-hour', '50', '--line-max', '3', '--max-seconds', '20', stderr=open(d + '/b.log', 'w'))
         try:
             await asyncio.sleep(1.5); check('nobody is there at first', await line() == {'talking': False, 'testing': False, 'waiting': 0, 'wait': 0}, await line())
             bot = await Person().come('9.9.9.9', CI, mode='play', scene='trail'); check('the playtester plays when she is free', await until(lambda: bot.has('ready')), bot.said); check('the line says it is only a test', (await line())['testing'])
@@ -65,12 +65,14 @@ async def main():
             bot2 = await Person().come('9.9.9.9', CI, mode='play', scene='trail'); check('the playtester never cuts in on a visitor', await until(lambda: bot2.has('busy')) and not a.has('end'), bot2.said)
             old = await Person().come('5.5.5.5'); check('a page that cannot wait is told she is busy', await until(lambda: old.has('busy')), old.said)
             b = await Person().come('2.2.2.2', queue=True); await until(lambda: b.has('queue')); c = await Person().come('3.3.3.3', queue=True); await until(lambda: c.has('queue')); e = await Person().come('4.4.4.4', queue=True); await until(lambda: e.has('queue'))
-            check('people get their place in line', [p.last('queue').get('place') for p in (b, c, e)] == [1, 2, 3], [p.said for p in (b, c, e)]); w = [p.last('queue')['wait'] for p in (b, c, e)]; check('with the longest they could wait', 200 < w[0] < w[1] < w[2] < 1000, w)
+            check('people get their place in line', [p.last('queue').get('place') for p in (b, c, e)] == [1, 2, 3], [p.said for p in (b, c, e)]); w = [p.last('queue')['wait'] for p in (b, c, e)]; check('with the longest they could wait', 14 < w[0] < w[1] < w[2] < 100, w)
             l = await line(); check('the page can see the line', l['talking'] and l['waiting'] == 3, l); f = await Person().come('6.6.6.6', queue=True); check('a full line says busy', await until(lambda: f.has('busy')), f.said)
             c.leave(); check('someone leaves and the rest move up', await until(lambda: e.last('queue').get('place') == 2), e.said); check('the next in line stays next', b.last('queue')['place'] == 1)
             a.leave(); check("when a chat ends, the next person gets KT", await until(lambda: b.has('ready')), b.said); check('and was told it was their turn', any(m.get('place') == 0 for m in b.said)); check('the one behind is next', await until(lambda: e.last('queue').get('place') == 1), e.said); check('only one talks at a time', not e.has('ready'))
             b.loud = False; check('a silent visitor is let go while others wait', await until(lambda: b.last('end').get('reason') == 'quiet', 12), b.said[-2:]); check('and the last one gets KT', await until(lambda: e.has('ready')), e.said)
             e.loud = False; await asyncio.sleep(7); check('silence is fine when nobody waits', not e.has('end'), e.said[-2:]); e.leave(); await asyncio.sleep(.5); check('the line is empty again', await line() == {'talking': False, 'testing': False, 'waiting': 0, 'wait': 0}, await line())
+            deaf = await Person().come('8.8.8.8', queue=True); await until(lambda: deaf.has('ready')); deaf.jobs[0].cancel(); h = await Person().come('8.8.4.4', queue=True)   # sends sound but never listens
+            check('a page that stops listening does not hold up the line', await until(lambda: h.has('ready'), 30), h.said); h.leave(); deaf.leave(); await asyncio.sleep(1)
             bot3 = await Person().come('9.9.9.9', CI, mode='play', scene='trail'); await until(lambda: bot3.has('ready')); g = await Person().come('7.7.7.7', mode='play', scene='night'); check('watching KT play also sends the playtester away', await until(lambda: g.has('ready')), g.said); g.leave()
         finally: br.terminate(); await br.wait()
         if fails or 'Traceback' in Path(d, 'b.log').read_text(): print(Path(d, 'b.log').read_text()[-3000:]); 'Traceback' in Path(d, 'b.log').read_text() and fails.append('bridge log is clean')

@@ -392,6 +392,8 @@ class Bridge:
             me = {"tester": msg.get("tester") is True or "HeadlessChrome" in info["ua"], "ip": ip_hash, "stop": False, "since": 0.0}
             if not await self.wait_turn(me, reader, say, msg.get("queue") is True): return
             try:
+                if self.limited(ip_hash):   # again: an earlier chat of theirs may have started while they waited
+                    await say({"type": "error", "message": "You've chatted a lot this hour. Come back a bit later!"}); return
                 self.recent.setdefault(ip_hash, []).append(time.time())
                 scene = msg.get("scene") if msg.get("mode") == "play" else None
                 await self.converse(reader, send, say, info, ip_hash, scene if isinstance(scene, str) and scene in PLAY_SCENES else None)
@@ -649,7 +651,7 @@ class Bridge:
                 await asyncio.sleep(1)
                 if time.time() - t0 > self.a.max_seconds: return "time limit"
                 if self.current and self.current["stop"]: return "visitor"  # a person is here: the playtester steps aside
-                if self.line and started and time.time() - max(heard, t0) > QUIET_SECONDS: return "quiet"  # nobody there, and others are waiting
+                if self.line and started and not play and time.time() - max(heard, t0) > QUIET_SECONDS: return "quiet"  # nobody there, and others are waiting
                 if time.time() - last_audio > self.a.idle_seconds: return "idle"
 
         tasks = [asyncio.ensure_future(c) for c in (from_engine(), from_browser(), clock())]
@@ -658,7 +660,8 @@ class Bridge:
             r = next(iter(done))
             if not r.cancelled() and isinstance(r.result(), str): rec.reason = r.result()
             elif r.exception(): rec.reason = type(r.exception()).__name__
-            try: await say({"type": "end", "reason": rec.reason})
+            for t in tasks: t.cancel()   # first: one of them may be stuck sending to a page that stopped listening
+            try: await asyncio.wait_for(say({"type": "end", "reason": rec.reason}), 2)
             except Exception: pass
         finally:
             for t in tasks: t.cancel()

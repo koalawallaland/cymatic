@@ -338,17 +338,19 @@ $('pullTarot').onclick=async()=>(await getOracle()).tarot();
 $('castIching').onclick=async()=>(await getOracle()).iching();
 function showDraws(d){getOracle().then(o=>o.setKTDraw(d));const el=$('talkDraws');el.hidden=false;el.textContent='KT\'s draw for you · Tarot: '+d.tarot.join(' / ')+' · I Ching: '+d.iching+' · Ask her for a reading, a science lesson or the news, or tap Pull tarot / Cast I Ching to see it.'}
 $('typeForm').onsubmit=e=>{e.preventDefault();const t=$('typeText').value.trim();if(t&&talk?.say(t)){const r=reactionTo(t);faceOn(r.name,r.secs,r.strength);$('typeText').value='';captionEl.dataset.live='';showCaption('You: '+t+'  ')}};
-const ORD=['','You\'re next','You\'re 2nd in line','You\'re 3rd in line'],pageTitle=document.title;let lineWait='';
+const ORD=['','You\'re next','You\'re 2nd in line','You\'re 3rd in line'],pageTitle=document.title;let lineWait=()=>'',lineNow=null;
 // Waiting in line: your place, the longest it could take, and what happens next.
-function queueWords(m){if(!m.place)return 'It\'s your turn! KT is getting ready…';const p=ORD[m.place]||`You're ${m.place}th in line`;return `${p}. ${m.testing&&m.place===1?'KT is finishing up a test and will be right with you.':`KT is with someone else. Your wait: ${lineWait(m.wait)}.`} Keep this page open and she'll say hi when it's your turn. She can't hear you yet.`}
-function showLine(l){const el=$('talkLine'),n=l?.waiting||0,on=!!(l&&(l.talking||n));el.hidden=!on;if(on)el.textContent=`KT is chatting with someone${n?`, and ${n} ${n===1?'person is':'people are'} waiting`:''}. Tap below to get in line. The wait is ${lineWait(l.wait)}.`}
+function queueWords(m){if(!m.place)return 'It\'s your turn! KT is getting ready…';const p=ORD[m.place]||`You're ${m.place}th in line`;return m.testing&&m.place===1?`${p}! KT will be right with you.`:`${p}, ${lineWait(m.wait)}. Keep this page open and KT will say hi. She can't hear you yet.`}
+function showLine(l){lineNow=l;const el=$('talkLine'),n=l?.waiting||0,on=!!(l&&(l.talking||n));el.hidden=!on;if(on)el.textContent=`KT is chatting with someone${n?`, and ${n} ${n===1?'person is':'people are'} waiting`:''}. ${$('talkConsent').checked?'Tap':'Tick the recording box, then tap'} Talk to KT to get in line (${lineWait(l.wait)}).`}
 function talkUI(s,m){
   if(s==='closed'&&m?.waiting){s='error';m={message:'You lost your place in line because the connection dropped. Tap to join again.'}}
   const inLine=s==='queue';if(s!=='closed')document.title=inLine?(m.place?`#${m.place} in line · KT Live`:'KT is ready for you! · KT Live'):pageTitle;
   $('talkStop').textContent=inLine?'Leave the line':'End chat';if(inLine||s==='live')$('talkLine').hidden=true;
+  // What you agreed to when you joined holds until the chat is over.
+  $('talkConsent').disabled=s==='connecting'||s==='live'||inLine;$('libraryMode').disabled=s==='connecting'||inLine;
   const on=s==='live'||s==='connecting'||inLine;watchButtons(on);
   $('typeForm').hidden=!(s==='live'&&$('libraryMode').checked);if(s==='live'&&$('libraryMode').checked)$('typeText').focus();$('talkStart').hidden=on;$('talkStop').hidden=!on;$('myTurn').hidden=s!=='live';
-  const msg={connecting:'Connecting to KT…',queue:inLine?queueWords(m):'',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is chatting with someone and the line is full. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':m?.reason==='left'?'You left the line. Come back any time!':m?.reason==='quiet'?'KT couldn\'t hear anyone, so she went to see the next person in line. Tap to come back.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
+  const msg={connecting:'Connecting to KT…',queue:inLine?queueWords(m):'',live:$('libraryMode').checked?'Library mode: type below and KT answers out loud.':'You\'re live with KT. Just talk!',busy:'KT is busy with other visitors. Try again in a few minutes.',ended:m?.reason==='time limit'?'Time\'s up! Thanks for visiting KT.':m?.reason==='left'?'You left the line. Come back any time!':m?.reason==='quiet'?'KT couldn\'t hear anyone, so she went to see the next person in line. Tap to come back.':'Chat ended. Thanks for visiting!',closed:'',error:m?.message||'Something went wrong.'}[s];
   if(msg!==undefined&&!(s==='closed'&&$('talkStatus').textContent))setStatus('talkStatus',msg,s==='error'||s==='busy');
   $('stageStart').hidden=on||capturing;
   if(s==='live')count('talk');else if(s==='busy'||inLine&&m.place)count('busy');
@@ -363,7 +365,7 @@ async function checkHaru(){
   if(!up)setStatus('talkStatus',offMsg);else if($('talkStatus').textContent===offMsg)setStatus('talkStatus','');
 }
 $('libraryMode').onchange=()=>{const lib=$('libraryMode').checked;$('talkStart').textContent=lib?'Type to KT ⌨':'Talk to KT 🎙';if(talk?.active&&lib){$('typeForm').hidden=false;$('typeText').focus()}};
-$('talkConsent').onchange=talkReady;
+$('talkConsent').onchange=()=>{talkReady();if(!talk?.active)showLine(lineNow)};
 $('talkStart').onclick=async()=>{
   if(watching||!$('talkConsent').checked)return;
   try{const [{createHaruTalk},{createVoiceDrive}]=await Promise.all([import('./haru-talk.js?v=talk5'),import('./voice-drive.js?v=voice4')]);
