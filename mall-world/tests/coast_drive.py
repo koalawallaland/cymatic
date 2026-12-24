@@ -23,12 +23,12 @@ def run(pw, name, size, phone):
     else:
         p.keyboard.down('w'); go(2); v = info()['v']; ok(v > 8, f'{name}: W drives ({v} m/s)'); d0 = ev('__coast.car.d'); p.keyboard.down('a'); go(.8); p.keyboard.up('a'); d1 = ev('__coast.car.d'); ok(d1 < d0 - .5, f'{name}: A steers left ({d0:.1f} -> {d1:.1f})'); p.keyboard.up('w'); p.keyboard.down('s'); go(2.6); ok(info()['v'] < .5, f'{name}: S stops and backs up ({info()["v"]})'); p.keyboard.up('s')
         for k in range(3): p.keyboard.press('c'); go(.2); shot(f'view{k}')
-    ev('void __coast.put(6,0,2.4)'); reached = tide = night = False; t = 0; hits = 0; low = 99
+    ev('void __coast.put(6,0,2.4)'); reached = tide = wave = False; t = 0; hits = 0; low = 99
     while t < 260 and not reached:
-        ev('void((()=>{for(let i=0;i<30;i++){__coast.pilot(30);__step(33.33,true);if(__coast.car.hit>2)window.__h=(window.__h||0)+1}__step(1)})())'); t += 1; s = info(); tide |= s['on']; reached = s['top']; low = min(low, s['y'] - s['tide']) if s['on'] else low
+        ev('void((()=>{for(let i=0;i<30;i++){__coast.pilot(30);__step(33.33,true);if(__coast.car.hit>2)window.__h=(window.__h||0)+1}__step(1)})())'); t += 1; s = info(); tide |= s['on']; wave |= ev('__coast.S.back>0'); reached = s['top']; low = min(low, s['y'] - s['tide']) if s['on'] else low
         if s['mode'] == 'under': break
         if t in (12, 40, 70, 100): shot(f'2-t{t}')
-    ok(tide, f'{name}: the tide starts'); ok(reached, f'{name}: a steady driver reaches the top ({t} s, closest tide {low:.0f} m)'); ok((ev('window.__h||0')) < 25, f'{name}: without grinding along the rail ({ev("window.__h||0")} knocks)')
+    ok(tide, f'{name}: the tide starts'); ok(wave, f'{name}: you look back at the wave'); ok(reached, f'{name}: a steady driver reaches the top ({t} s, closest tide {low:.0f} m)'); ok((ev('window.__h||0')) < 25, f'{name}: without grinding along the rail ({ev("window.__h||0")} knocks)')
     ev('void __coast.auto(null)'); go(15.5); s = info(); ok(s['mode'] == 'play' and s['night'] > .9 and not s['on'], f'{name}: the summit scene plays, it is night and the water has stopped'); ok(ev("localStorage.getItem('mw-coast-top')") == '1', f'{name}: the climb is saved'); shot('3-top')
     ev('void(__coast.S.tide.done=false,__coast.put(1100,0),__coast.auto({go:0}),__coast.tide(__coast.car.y-3))'); go(9); under = info()['mode']; go(9); ok(under in ('under', 'play') and info()['mode'] == 'play' and info()['y'] > info()['tide'], f'{name}: stop too long and the water takes you, then you are back above it'); ok(not errs, f'{name}: no page errors {errs[:3]}'); b.close()
 if OUT: os.makedirs(OUT, exist_ok=True)

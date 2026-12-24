@@ -1,5 +1,5 @@
 // coast-line.js — the road from Mission Beach up the mountain, and how a car behaves on it. No graphics in here, so it can be tested.
-// KT's dream: "a very steep, impossibly twisty mountain road, like a spiral up" (23 Dec). A boulevard, a causeway over the water,
+// A boulevard, a causeway over the water,
 // then four and a quarter turns that tighten as they climb, one stacked over the last, to a flat top.
 // Coordinates: metres, y up, the drive sets off towards -z with the ocean on the left.
 export const TOP_R = 30, STEP = 2, WHEELBASE = 2.89;

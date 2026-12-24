@@ -121,7 +121,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   // KT's car: 2021 Model Y proportions (4.75 m long, 1.92 wide, 1.62 tall), charcoal pearl paint.
   const car = new T.Group();
   const D = T.DoubleSide;
-  const bodyM = new T.MeshPhysicalMaterial({ color: '#2a2c33', roughness: .36, metalness: .78, clearcoat: 1, clearcoatRoughness: .07, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [180, 620], envMap: sky, envMapIntensity: .42, side: D });
+  const bodyM = new T.MeshPhysicalMaterial({ color: '#2a2c33', roughness: .36, metalness: .42, clearcoat: 1, clearcoatRoughness: .07, iridescence: .5, iridescenceIOR: 1.5, iridescenceThicknessRange: [300, 460], envMap: sky, envMapIntensity: .42, side: D });
   const glassM = new T.MeshStandardMaterial({ color: '#07080c', roughness: .04, metalness: .92, envMap: sky, envMapIntensity: .75, side: D });
   const trimM = new T.MeshStandardMaterial({ color: '#0e0f13', roughness: .75, side: D });
   // The body is a loft: a rounded cross-section swept along the car's length, so paint shades smoothly.
