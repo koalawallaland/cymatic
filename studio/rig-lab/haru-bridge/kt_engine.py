@@ -87,9 +87,9 @@ class Brain:
 
     def say(self, msgs, out, alive):
         """Stream a reply into the queue `out`, a sentence at a time, then None."""
-        buf = ""
+        buf = ""; exact = re.search(r"\b(say|repeat|tell me)\b.{0,40}\b(back|in order|again)\b", msgs[-1]["content"], re.I)   # no room for creativity
         try:
-            with self._post({"messages": msgs, "stream": True, "max_tokens": 200, "temperature": .8}) as r:
+            with self._post({"messages": msgs, "stream": True, "max_tokens": 200, "temperature": 0 if exact else .8}) as r:
                 for line in r:
                     if not alive(): return
                     line = line.decode().strip()
@@ -175,7 +175,7 @@ class Ear:
             self.floor = min(self.floor * 1.004 + 1e-6, max(e, 3e-4), .02) if not self.on else min(self.floor * 1.001, .02)
             loud = e > max(self.floor * 3.5, .02 if talking else .006); self.recent.append((loud, loud and pitch))
             if not self.on:
-                self.pre.append(f); w = int((BARGE if talking else .12) / .02); last = list(self.recent)[-int(w * (1.8 if talking else 1.4)):]
+                self.pre.append(f); w = int((BARGE if talking else .12) / .02); last = list(self.recent)[-int(w * (2.4 if talking else 1.4)):]
                 if sum(l for l, _ in last) >= w and sum(v for _, v in last) >= w * (.4 if talking else .5):
                     self.on = True; self.buf = list(self.pre); self.quiet = 0; self.voiced = sum(v for _, v in last); out.append(("began", None))
                     if talking: self.buf = self.buf[-min(len(self.buf), len(last) + 5):]
