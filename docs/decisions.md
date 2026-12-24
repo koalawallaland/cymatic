@@ -1,6 +1,7 @@
 # Decisions (KT's calls — newest first)
 
 - 2026-12-24 · KT: a realistic Boba pooping VR mode and a trouble mode; Sonny's best friend is Victoria, with "Sunny + Victoria = BFF 4EVR" on her wall (her spelling, keep it). **Claude's choices** (pending KT): the name Boba's Backyard, the six kinds of trouble, the scooping.
+- 2026-12-24 · KT: Field Note 023 (Nuremberg 1561, Jung) deserves a better spot than the notebook. **Claude's choices** (pending KT): its own page with one sky read four ways; a desk card above Spooky action; top of the Diary; a short entry left in the notebook.
 - 2026-12-24 · KT: yes to keeping the name Code Bench for the Bentov lab's instrument 07.
 - 2026-12-24: Claude's choices on the Coast Road, for KT to keep or change: the rising tide and the wave, the causeway, the tide stopping at the top, a drive without the tide, and the name.
 - 2026-12-23: KT: the Tesla drive goes along the beach, then up the spiral mountain. The car could use her Meshy credits, at Claude's discretion (one car, 20 credits).

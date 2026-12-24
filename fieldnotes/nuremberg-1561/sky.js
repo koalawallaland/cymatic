@@ -7,10 +7,15 @@ let seed = 1561;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const balls = Array.from({ length: 48 }, (_, i) => ({
   i, a: (i / 48) * TAU * 3 + rnd() * .5, r: 13 + (i / 48) * 27 + rnd() * 5, s: .75 + rnd() * .8,
-  ph: rnd() * TAU, sp: .6 + rnd() * .8, red: i % 5 > 1, fall: i % 8 === 3
+  ph: rnd() * TAU, sp: .6 + rnd() * .8, red: i % 5 > 1, fall: i > 13 && i % 6 === 3
 }));
+// The sheet's formations: two lines of three, two squares of four. [x, y, group]
+const line = (x, y, dx, dy, g) => [-1, 0, 1].map(k => [x + dx * k, y + dy * k, g]);
+const square = (x, y, g) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * 2.6, y + b * 2.6, g]);
+const form = [...line(-21, -11, 4.6, -2.4, 0), ...line(22, -8, 4.6, 2, 1), ...square(-27, 13, 2), ...square(25, 13, 3)];
+form.forEach((f, i) => { balls[i].f = f; balls[i].s = 1.15; balls[i].red = f[2] !== 1; });
 const crosses = [[-30, -17], [27, -21], [-13, -27], [15, 21], [-37, 11], [38, 7], [-19, 21]];
-const strips = [[-26, -5, -.5], [23, 13, .4], [9, -26, -.2], [-9, 28, .25], [40, -13, .9]];
+const strips = [[-26, -5, -.5], [13, -13, .4], [9, -26, -.2], [-9, 28, .25], [40, -13, .9]];
 const rods = [[-40, -14, 1.05], [40, -14, -1.05]];
 const spires = [];
 for (let x = -4; x < 104; ) { const w = 2 + rnd() * 4; spires.push([x, w, 2 + rnd() * 4, rnd() < .28 ? 5 + rnd() * 6 : rnd() * 3]); x += w; }
@@ -30,6 +35,7 @@ const glow = (x, y, r, stops, a = 1) => { if (a <= .002) return; const g = c.cre
 
 function ballAt(b, v) {
   const bx = Math.cos(b.a) * b.r, by = Math.sin(b.a) * b.r * .72;
+  if (b.f && v !== 2) { const [x, y, g] = b.f, k = v === 0 ? 1.6 : v === 1 ? 1 : 0; return at(x + Math.sin(t * .45 + g * 2) * k * 1.6, y + Math.cos(t * .6 + g) * k); }
   if (v === 0) {
     const k = .45 + .75 * Math.abs(Math.sin(t * .32 * b.sp + b.ph)), sw = Math.sin(t * .5 * b.sp + b.ph) * .35;
     let x = Math.cos(b.a + sw) * b.r * k, y = Math.sin(b.a + sw) * b.r * .72 * k;
@@ -49,7 +55,7 @@ const fallP = b => Math.max(0, (((t * .07 * b.sp + b.ph / TAU) % 1) - .55) / .45
 
 function draw() {
   if (!W) return;
-  const skies = [['#231321', '#7b2b33', '#e8a064'], ['#0b0a1c', '#24185a', '#7f4fb0'], ['#1a1236', '#7a3f7c', '#ffc787'], ['#0d1c36', '#3c6b96', '#f1d3b4']];
+  const skies = [['#4a2438', '#b3664b', '#f0b878'], ['#0b0a1c', '#24185a', '#7f4fb0'], ['#1a1236', '#7a3f7c', '#ffc787'], ['#0d1c36', '#3c6b96', '#f1d3b4']];
   skies.forEach((s, v) => { if (m[v] < .002) return; const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, s[0]); g.addColorStop(.6, s[1]); g.addColorStop(1, s[2]); let below = 0; for (let k = 0; k <= v; k++) below += m[k]; c.globalAlpha = m[v] / below; c.fillStyle = g; c.fillRect(0, 0, W, H); });
   c.globalAlpha = 1;
 
@@ -82,14 +88,14 @@ function draw() {
   for (const [x, y, r] of strips) { // strips: thick behind, whippy in front
     const [px, py] = at(x, y); c.save(); c.translate(px, py); c.rotate(r + (m[0] + m[2]) * Math.sin(t * .6 + x) * .15);
     const p = () => { c.beginPath(); c.moveTo(-5 * u, -.6 * u); c.quadraticCurveTo(0, .4 * u, 6 * u, Math.sin(t + x) * .8 * u); c.quadraticCurveTo(0, 1.3 * u, -5 * u, .6 * u); c.closePath(); };
-    c.globalAlpha = m[0] + m[2] * .5; c.fillStyle = '#b01c30'; p(); c.fill();
+    c.globalAlpha = m[0] + m[2] * .5; c.fillStyle = '#a3132a'; p(); c.fill(); c.strokeStyle = '#ffe6c4'; c.lineWidth = .28 * u; c.stroke();
     c.globalAlpha = m[1] * .7; c.fillStyle = '#8fe9ff'; p(); c.fill(); ghost(p); c.restore();
   }
   crosses.forEach(([x, y], i) => {
     const [px, py] = mix(v => v === 2 ? [cx + Math.cos(i * TAU / 7 + t * .04) * 36 * u, cy + Math.sin(i * TAU / 7 + t * .04) * 29 * u] : at(x, y + (v === 0 ? Math.sin(t * .7 + i) * 1.2 : 0)));
     c.save(); c.translate(px, py); c.rotate(m[0] * Math.sin(t * .5 + i) * .25);
     const p = () => { const a = .55 * u, b = 2.5 * u; c.beginPath(); c.rect(-a, -b, 2 * a, 2 * b); c.rect(-b, -a, 2 * b, 2 * a); };
-    c.globalAlpha = solid; c.fillStyle = m[2] > .5 ? '#ffe0a0' : m[1] > .5 ? '#ff7ab8' : '#b01c30'; p(); c.fill(); ghost(p); c.restore();
+    c.globalAlpha = solid; c.fillStyle = m[2] > .5 ? '#ffe0a0' : m[1] > .5 ? '#ff7ab8' : '#a3132a'; p(); if (m[0] > .5) { c.strokeStyle = '#ffe6c4'; c.lineWidth = .7 * u; c.stroke(); } c.fill(); ghost(p); c.restore();
   });
   for (const [x, y, r] of rods) {
     const [px, py] = at(x, y + m[1] * Math.sin(t * .3 + x) * 1.2); c.save(); c.translate(px, py); c.rotate(r * (1 - .85 * m[1]));
@@ -103,7 +109,7 @@ function draw() {
     if (m[0] > .002) {
       if (p > .82) { const q = (p - .82) / .18; for (let k = 0; k < 4; k++) glow(x + Math.sin(k * 2 + b.ph) * 2 * u, ground - q * (3 + 3 * k) * u, (2 + 3 * q + k) * u, [[0, 'rgba(60,48,58,.75)'], [1, 'rgba(60,48,58,0)']], m[0] * (1 - q * .7)); }
       if (p > .1 && p < .95) glow(x, y - r, 3.4 * r, [[0, 'rgba(255,190,90,.9)'], [1, 'rgba(255,80,40,0)']], m[0]);
-      c.globalAlpha = m[0] * (p > .95 ? 0 : 1); c.fillStyle = b.red ? '#a3132a' : b.i % 2 ? '#1d1920' : '#5a6068'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = 'rgba(25,12,18,.8)'; c.lineWidth = .2 * u; c.stroke();
+      c.globalAlpha = m[0] * (p > .95 ? 0 : 1); c.fillStyle = b.red ? '#a3132a' : b.i % 2 ? '#1d1920' : '#5a6068'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = b.red ? '#ffe6c4' : 'rgba(25,12,18,.8)'; c.lineWidth = .28 * u; c.stroke();
     }
     if (m[1] > .002) { c.globalAlpha = m[1]; c.fillStyle = '#e8dfff'; c.beginPath(); c.ellipse(x, y, r * 1.75, r * .55, 0, 0, TAU); c.fill(); c.fillStyle = b.red ? '#ff7ab8' : '#8fe9ff'; c.beginPath(); c.ellipse(x, y - r * .35, r * .75, r * .6, 0, Math.PI, TAU); c.fill(); glow(x, y + r * .4, r * 2.2, [[0, 'rgba(143,233,255,.55)'], [1, 'rgba(143,233,255,0)']], m[1]); }
     if (m[2] > .002) { const f = .55 + .4 * Math.sin(t * 9 * b.sp + b.ph); c.save(); c.translate(x, y); c.rotate(Math.atan2(y - cy, x - cx) + Math.PI / 2); c.globalAlpha = m[2] * .6; c.fillStyle = '#fff3dc'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * r * 1.05, -r * .1, r * 1.15 * f + r * .2, r * .55, s * -.45, 0, TAU); c.fill(); } c.globalAlpha = m[2]; c.fillStyle = b.i % 2 ? '#ffd27a' : '#5b1f56'; c.beginPath(); c.ellipse(0, 0, r * .42, r, 0, 0, TAU); c.fill(); c.restore(); }
@@ -136,15 +142,18 @@ function show(v, jump) {
 }
 tabs.forEach((b, i) => b.addEventListener('click', () => show(i)));
 const pause = document.getElementById('pause');
-const label = () => pause.setAttribute('aria-pressed', !playing);
+const label = () => { pause.dataset.paused = !playing; };
 pause.addEventListener('click', () => { playing = !playing; label(); wake(); });
 label();
 
 const root = document.documentElement, q = new URLSearchParams(location.search);
+const names = { en: ['One sky, four readings', 'Language', 'A drawing of the sky over Nuremberg: a rising sun with balls, crosses, two tubes and a long black spear. The text below describes each reading.'], zh: ['同一片天空，四種讀法', '語言', '紐倫堡天空的繪圖：旭日周圍有圓球、十字、兩根管子和一支長長的黑色長矛。下方文字說明每一種讀法。'] };
 function lang(l, save) {
+  ['.viewer', '.langs', '#sky'].forEach((s, i) => document.querySelector(s).setAttribute('aria-label', names[l][i]));
   root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-Hant-TW' : 'en';
   document.title = l === 'zh' ? '太陽裡的一場大戰：紐倫堡，1561 — koalawallaland' : 'A battle in the sun: Nuremberg, 1561 — koalawallaland';
   document.querySelectorAll('[data-lang-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.langSet === l));
+  if (save) { const p = new URL(location); p.searchParams.set('lang', l); history.replaceState(null, '', p); }
   if (save) try { localStorage.setItem('nuremberg-lang', l); } catch {}
 }
 let saved; try { saved = localStorage.getItem('nuremberg-lang'); } catch {}
