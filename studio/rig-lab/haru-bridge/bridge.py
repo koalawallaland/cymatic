@@ -13,14 +13,15 @@ makes it reachable from the site; nothing else on the Mac is exposed.
 
 Browser protocol (one WebSocket at /talk):
   browser -> bridge  text  {"type":"start","consent":true}   once, after the visitor agreed
+                           add "queue":true to wait in line when she's talking with someone (the page shows the place)
                            add "mode":"play","scene":"trail"|"angel"|"night"|"backrooms" when she plays Mall World
                      bytes int16 little-endian mono PCM at 48 kHz, in real time (silence in Library mode)
                      text  {"type":"say","text":"..."}  Library mode: typed words, spoken to Haru by the Mac
-  bridge -> browser  text  {"type":"busy"|"ready"|"draws"|"text"|"error"|"end", ...}
+  bridge -> browser  text  {"type":"busy"|"queue"|"ready"|"draws"|"text"|"error"|"end", ...}
                      bytes int16 little-endian mono PCM at 48 kHz (KT's voice)
 
-Haru takes one conversation at a time, so the bridge does too: anyone else is told
-"busy". Each conversation is capped (--max-seconds) and ends after --idle-seconds of
+She has one conversation at a time. Pages that ask to ("queue") get a place in line; anyone else is told
+"busy". The automatic playtester gives up its place as soon as a person wants to talk. GET /line says how long the line is. Each conversation is capped (--max-seconds) and ends after --idle-seconds of
 silence from the browser. Every conversation is recorded on this Mac for abuse review
 (visitor audio, KT's audio, KT's words, time, a salted hash of the IP) under --log-dir
 and deleted after --keep-days. Nothing is uploaded anywhere.
@@ -50,7 +51,7 @@ AUDIO, START, PREPARE, TYPED = 0x01, 0x02, 0x03, 0x04
 HELLO, FRAME, TEXT, ASSETS, ERROR, READY = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 48_000
-BRIDGE_VERSION = "2026-12-23a"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
+BRIDGE_VERSION = "2026-12-23b"  # bump when this file changes, then copy it to ~/haru-bridge on the Mac
 
 KT_CARD = {
     "name": "KT",
@@ -216,7 +217,7 @@ def headlines(n=4):
 
 
 # ---------------------------------------------------------------- minimal WebSocket (RFC 6455)
-async def ws_handshake(reader, writer, allowed_origins):
+async def ws_handshake(reader, writer, allowed_origins, line=lambda: {}):
     head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 10)
     lines = head.decode("latin-1").split("\r\n")
     path = lines[0].split(" ")[1] if " " in lines[0] else "/"
@@ -225,6 +226,10 @@ async def ws_handshake(reader, writer, allowed_origins):
     if path.split("?")[0] == "/health":
         body = f"ok {BRIDGE_VERSION}".encode()  # the version shows whether the Mac runs the latest bridge.py
         writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
+        await writer.drain(); return None
+    if path.split("?")[0] == "/line":
+        body = json.dumps(line()).encode()
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
         await writer.drain(); return None
     if h.get("upgrade", "").lower() != "websocket" or path.split("?")[0] != "/talk" or (allowed_origins and origin not in allowed_origins):
         writer.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n"); await writer.drain(); return None
@@ -299,7 +304,9 @@ def prune(root: Path, keep_days: int):
 class Bridge:
     def __init__(self, a):
         self.a = a
-        self.busy = asyncio.Lock()
+        self.current = None  # who she is talking with
+        self.line = []       # people waiting, in order
+        self.move = asyncio.Event()
         self.salt = secrets.token_hex(16)  # IP hashes can't be matched across bridge restarts
         self.recent: dict[str, list[float]] = {}
         self.log_dir = Path(a.log_dir).expanduser()
@@ -314,10 +321,57 @@ class Bridge:
         self.recent[ip_hash] = hits
         return len(hits) >= self.a.per_hour
 
+    def moved(self):
+        """Wake everyone who is waiting, so they look at the line again."""
+        self.move.set(); self.move = asyncio.Event()
+
+    def wait_for_place(self, ahead):
+        """The longest someone with this many people ahead of them in line might wait, in seconds."""
+        c, turn = self.current, self.a.max_seconds + 10
+        now = 0 if c is None else 15 if c["tester"] else max(15, turn - (time.time() - c["since"]))
+        return round(now + ahead * turn)
+
+    def line_now(self):
+        c = self.current
+        return {"talking": bool(c and not c["tester"]), "testing": bool(c and c["tester"]), "waiting": len(self.line), "wait": self.wait_for_place(len(self.line))}
+
+    async def wait_turn(self, me, reader, say, queue):
+        """True once it's this visitor's turn (and she is theirs). False when they left or were told she's busy."""
+        person_ahead = bool(self.line) or bool(self.current and not self.current["tester"])
+        if self.current or self.line:
+            if me["tester"] or (person_ahead and not queue) or len(self.line) >= self.a.line_max or sum(w["ip"] == me["ip"] for w in self.line) >= 2:
+                await say({"type": "busy"}); return False
+            if self.current and self.current["tester"]: self.current["stop"] = True
+        self.line.append(me); left = None
+        try:
+            left = asyncio.ensure_future(ws_recv(reader)); told = None
+            while self.current is not None or self.line[0] is not me:
+                place = self.line.index(me) + 1; move = self.move
+                if queue:
+                    news = {"type": "queue", "place": place, "waiting": len(self.line), "wait": self.wait_for_place(place - 1), "testing": bool(self.current and self.current["tester"])}
+                    if told is None or told["place"] != place or told["waiting"] != len(self.line) or told["wait"] - news["wait"] >= 30: await say(news); told = news
+                step = asyncio.ensure_future(move.wait())
+                await asyncio.wait({step, left}, timeout=5, return_when=asyncio.FIRST_COMPLETED); step.cancel()
+                if left.done():
+                    op, _ = left.result()   # raises if the connection broke
+                    if op == 0x8: log.info("visitor left the line"); return False
+                    left = asyncio.ensure_future(ws_recv(reader))
+            self.current = me; me["since"] = time.time()
+            if told: await say({"type": "queue", "place": 0, "waiting": len(self.line) - 1, "wait": 10})
+            return True
+        except BaseException:
+            if self.current is me: self.current = None
+            raise
+        finally:
+            if left is not None:
+                left.cancel()
+                left.add_done_callback(lambda f: f.cancelled() or f.exception())
+            self.line.remove(me); self.moved()
+
     async def handle(self, reader, writer):
         info = None
         try:
-            info = await ws_handshake(reader, writer, self.a.allow_origin)
+            info = await ws_handshake(reader, writer, self.a.allow_origin, self.line_now)
             if not info: return
             send_lock = asyncio.Lock()
 
@@ -328,18 +382,21 @@ class Bridge:
             async def say(obj): await send(0x1, json.dumps(obj).encode())
 
             ip_hash = hashlib.sha256((self.salt + info["ip"]).encode()).hexdigest()[:16]
-            if self.busy.locked():
-                await say({"type": "busy"}); return
             if self.limited(ip_hash):
                 await say({"type": "error", "message": "You've chatted a lot this hour. Come back a bit later!"}); return
-            async with self.busy:
-                op, p = await asyncio.wait_for(ws_recv(reader), 60)
-                msg = json.loads(p) if op == 0x1 else {}
-                if msg.get("type") != "start" or msg.get("consent") is not True:
-                    await say({"type": "error", "message": "Recording notice not accepted."}); return
+            op, p = await asyncio.wait_for(ws_recv(reader), 20)
+            msg = json.loads(p) if op == 0x1 else {}
+            if not isinstance(msg, dict) or msg.get("type") != "start" or msg.get("consent") is not True:
+                await say({"type": "error", "message": "Recording notice not accepted."}); return
+            # The automatic playtester (GitHub Actions) steps aside for people. Saying you're a tester only ever costs you your place.
+            me = {"tester": msg.get("tester") is True or "HeadlessChrome" in info["ua"], "ip": ip_hash, "stop": False, "since": 0.0}
+            if not await self.wait_turn(me, reader, say, msg.get("queue") is True): return
+            try:
                 self.recent.setdefault(ip_hash, []).append(time.time())
                 scene = msg.get("scene") if msg.get("mode") == "play" else None
                 await self.converse(reader, send, say, info, ip_hash, scene if isinstance(scene, str) and scene in PLAY_SCENES else None)
+            finally:
+                self.current = None; self.moved()
         except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, json.JSONDecodeError) as e:
             log.info("visitor left: %s", type(e).__name__)
         finally:
@@ -591,6 +648,8 @@ class Bridge:
             while True:
                 await asyncio.sleep(1)
                 if time.time() - t0 > self.a.max_seconds: return "time limit"
+                if self.current and self.current["stop"]: return "visitor"  # a person is here: the playtester steps aside
+                if self.line and started and time.time() - max(heard, t0) > QUIET_SECONDS: return "quiet"  # nobody there, and others are waiting
                 if time.time() - last_audio > self.a.idle_seconds: return "idle"
 
         tasks = [asyncio.ensure_future(c) for c in (from_engine(), from_browser(), clock())]
@@ -616,6 +675,7 @@ async def main():
     p.add_argument("--max-seconds", type=int, default=300)
     p.add_argument("--warm-wait", type=float, default=20, help="seconds a visitor waits for KT's warm-up to finish")
     p.add_argument("--idle-seconds", type=int, default=30)
+    p.add_argument("--line-max", type=int, default=8, help="people who can wait in line")
     p.add_argument("--per-hour", type=int, default=6, help="conversations per visitor per hour")
     p.add_argument("--log-dir", default="~/haru-bridge/conversations")
     p.add_argument("--guidance", type=float, default=1.5, help="Haru's voice guidance, 1.0 (looser, more varied) to 2.0 (closer to the voice clip)")

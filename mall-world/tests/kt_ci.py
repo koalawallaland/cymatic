@@ -28,6 +28,7 @@ def comment(d, who):
     out = ['<!-- kt-test-pass -->', "## KT's test pass", '']
     out.append('KT played the scenes this change touches, through her own voice.' if who == 'kt' else
                "KT's voice was off, so a stand-in played her part. The checks, frame times and bugs come from the game itself. Her own words come with the next run while she's online.")
+    if not list(Path(d).glob('*.json')): return '\n'.join(out[:3] + ['KT did not play this time: visitors had her, or the run stopped early (the run log says which). Run the check again for her test pass.'])
     out += ['', '| Scene | Verdict | Checklist | Bugs | Autopilot |', '|---|---|---|---|---|']
     details = []
     for s in ALL:

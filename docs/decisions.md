@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-23 · KT: visitors come before the automatic playtester, and the page shows the line when there is one.
 - 2026-12-23 · KT: her own voice (Gemma 4 E4B with Qwen3-TTS) replaces Haru in Talk to KT, using voice A, the clone made from the introduction in her recording. Haru stays installed as the backup.
 - 2026-12-23 · **Claude's choice** (pending KT): when a visitor seems to be thinking of suicide or self-harm, KT gives a written answer (988 in the US, the local emergency number elsewhere) instead of improvising, and drops jokes, stories and tarot for the rest of that visit.
 - 2026-12-23: KT: the plate on the Night Run car says SM00TH🧠.

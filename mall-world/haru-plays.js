@@ -2,7 +2,7 @@
 // key. So this page is her eyes and hands. It runs a real scene in a frame, tells her what is happening through the
 // bridge's typed-message route (the Mac reads it to her), plays her answer, and at slow choices presses what she said.
 // An autopilot does the fast parts. Everything she says is kept as play-test notes.
-import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk4';
+import { createHaruTalk, haruEndpoint, haruOnline } from '../studio/rig-lab/haru-talk.js?v=talk5';
 import { createVoiceDrive } from '../studio/rig-lab/voice-drive.js?v=voice3';
 import { createWatchdog, findBugs, installProbe, reportMd, scores, verdict } from './kt-qa.js?v=qa5';
 
@@ -254,7 +254,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
     $('log').replaceChildren(); $('caption').textContent = ''; document.body.dataset.mode = 'playing'; if (!STAGE) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('now').textContent = scene.title; setAside(localStorage); try { sessionStorage.removeItem('angel-intro'); localStorage.setItem('angel-tips', 'off'); } catch {}
     const g = kit(r); let why = 'finished';
     try {
-      if (withVoice) { status('Calling KT…'); voice ??= createVoiceDrive(); let live = 0, failed = ''; talk = createHaruTalk({ voice, onText, onState(s, m) { if (!live && ['busy', 'error', 'ended', 'closed'].includes(s)) { failed ||= s === 'busy' ? 'KT is talking with someone else' : 'KT’s voice isn’t answering'; return; } if (s === 'live') { live = 1; r.knows = m?.mode === 'play'; } else if (['busy', 'error', 'ended', 'closed'].includes(s)) { r.why ??= s === 'busy' ? 'KT is talking with someone else. Try again in a few minutes.' : s === 'error' ? m?.message || 'KT’s voice had a problem.' : m?.reason === 'time limit' ? 'That was the full five minutes.' : 'KT’s voice disconnected.'; r.over = true; } } });
+      if (withVoice) { status('Calling KT…'); voice ??= createVoiceDrive(); let live = 0, failed = ''; talk = createHaruTalk({ voice, onText, onState(s, m) { if (!live && ['busy', 'error', 'ended', 'closed'].includes(s)) { failed ||= s === 'busy' ? 'KT is talking with someone else' : 'KT’s voice isn’t answering'; return; } if (s === 'live') { live = 1; r.knows = m?.mode === 'play'; } else if (['busy', 'error', 'ended', 'closed'].includes(s)) { r.why ??= s === 'busy' ? 'KT is talking with someone else. Try again in a few minutes.' : s === 'error' ? m?.message || 'KT’s voice had a problem.' : m?.reason === 'time limit' ? 'That was the full five minutes.' : m?.reason === 'visitor' ? 'A visitor came to talk with KT, so the test stepped aside.' : 'KT’s voice disconnected.'; r.over = true; } } });
         await talk.start(url, { library: true, play: id }); const t0 = performance.now(); await g.until(() => live || failed || performance.now() - t0 > 30000, 40); r.t0 = performance.now();
         // No voice is no reason to be stuck: play on without it.
         if (!live) { const old = talk; talk = null; r.voice = withVoice = false; old.stop(); r.quiet = `${failed || 'KT’s voice isn’t answering'}, so she’s playing quietly.`; }
@@ -286,7 +286,7 @@ if (typeof document !== 'undefined' && document.getElementById('haru-plays')) {
   function found(r, e) { if (r.over) return; e.t = stamp(); e.steps = steps(r); r.events.push(e); log('game', `Bug noted: ${e.text}${e.where ? ` (${e.where})` : ''}`, true); feel('shy', 4); if (r.probe) r.shots.push(r.probe.shot().then(x => { e.shot = x; })); }
   function report(r) {
     const bugs = findBugs({ ...r, said: r.notes.filter(n => n.who === 'kt' && n.text) }), v = r.qa = verdict(r, bugs), said = r.notes.filter(n => n.who === 'kt' && n.text);
-    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru19', plan: r.planLabel || null };
+    const env = { date: new Date().toLocaleString(), device: (navigator.userAgentData?.platform || navigator.platform || '') + (matchMedia('(pointer:coarse)').matches ? ' (touch)' : ''), viewport: `${innerWidth}×${innerHeight}`, dpr: +(devicePixelRatio || 1).toFixed(2), build: 'haru20', plan: r.planLabel || null };
     $('result').hidden = false;
     $('summary').textContent = `${v.pass ? 'PASS' : 'FAIL'} · ${v.passed} of ${v.of} checks · ${v.blocker} blocker, ${v.major} major, ${v.minor} minor, ${v.polish} polish${r.perf?.frames && !/swiftshader|llvmpipe|software/i.test(r.gpu || '') ? ` · ${r.perf.fps} fps` : ''}${r.scores ? ` · KT gave it ${r.scores.fun}/5 for fun${r.scores.clear ? `, ${r.scores.clear}/5 for clarity` : ''}` : ''}${r.helped ? ` · the autopilot stepped in ${r.helped} time${r.helped === 1 ? '' : 's'}` : ''}.`;
     $('summary').dataset.pass = v.pass;
