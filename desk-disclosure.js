@@ -111,8 +111,10 @@
     e.stopPropagation();
   });
   addEventListener('kwl-record-state', e => {
+    // Only a record that starts now shrinks the window; one still winding down after setBig paused it doesn't.
+    const was = recordPlaying;
     recordPlaying = !!e.detail.playing;
-    if (recordPlaying && big) setBig(false);
+    if (recordPlaying && !was && big) setBig(false);
   });
 
   document.addEventListener('visibilitychange', sync);
