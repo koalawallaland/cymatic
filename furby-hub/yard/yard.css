@@ -29,3 +29,4 @@ body[data-mode=potty] .for-trouble,body[data-mode=trouble] .for-potty{display:no
 @media(max-height:480px) and (orientation:landscape){.room #panel{left:auto;width:48%;max-height:calc(100dvh - 78px)}}
 #panel{grid-template-columns:minmax(0,1fr)}#panel>*{min-width:0}
 .room .roomtools button{white-space:nowrap;padding-inline:10px;font-size:15px}
+@media(max-height:360px),(max-width:340px){.room #panel{gap:5px;padding:8px}.room #say{font-size:16px}.room #panel button{min-height:40px;font-size:14px;padding:6px 8px}.room .hint{font-size:13px}}

@@ -125,7 +125,7 @@ function onTilt(e) { if (e.alpha == null || e.beta == null || room !== 'cam') re
 // The start card. Saying no, Escape or leaving the page calls the camera off even while it is still asking.
 const card = on => { $('start').hidden = !on; for (const n of [$('stage'), $('panel'), document.querySelector('header')]) n.inert = on; if (on) $('camgo').focus(); };
 const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; };
-function cancel() { tries++; pending = false; stopCam(); cancelDone(); }
+function cancel() { tries++; stopCam(); document.body.classList.remove('xr'); cancelDone(); say('Boba stays in the yard.'); }
 // Tidy up and move everything between the yard's layout and the room's.
 const rehits = {bin:[0,0], pot:[0,0], mud:[0,0], sock:[0,-.2], dig:[0,0], paper:[.15,-.05]};
 function rehome(inside) { tidy(); act = null; for (const p of piles) { scene.remove(p.g, p.hit); targets.splice(targets.indexOf(p.hit), 1); } piles.length = 0; yard.room(inside); for (const h of targets) { const k = h.userData.act, d = rehits[k]; if (d) { h.position.x = SPOTS[k][0]+d[0]; h.position.z = SPOTS[k][1]+d[1]; } } pos.set(SPOTS.home[0], 0, SPOTS.home[1]); yaw = 0; speed = 0; dog.snap({sit:1, mud:0}); watch(true); idleT = 0; ui(); }
@@ -145,12 +145,12 @@ async function goRoom() { if (room || pending) return; wake(); pending = true; c
     if (arOK) try { document.body.classList.add('xr'); const s = await present('immersive-ar', {requiredFeatures:['local-floor'], optionalFeatures:['hit-test','dom-overlay','hand-tracking'], domOverlay:{root:document.body}}); if (token !== tries) { s.end(); return; } inRoom('xr'); sign.visible = !s.domOverlayState; fresh = true; try { const v = await s.requestReferenceSpace('viewer'); hitSource = await s.requestHitTestSource?.({space:v}) ?? null; } catch {} ok = true; } catch (e) { console.warn(e); document.body.classList.remove('xr'); }
     if (!ok && token === tries) ok = await cameraRoom(token, tiltOK);
     if (ok) { if (!busy()) start(mode); else say(said); } }
-  catch (e) { console.warn(e); if (token === tries) { card(false); $('room').focus(); say(e?.name === 'NotAllowedError' ? 'The camera said no, so Boba stays in the yard. A grown-up can allow it in the browser settings.' : "The camera didn't start. Boba is still here in the yard."); } }
+  catch (e) { console.warn(e); if (token === tries) { cancelDone(); card(false); $('room').focus(); say(e?.name === 'NotAllowedError' ? 'The camera said no, so Boba stays in the yard. A grown-up can allow it in the browser settings.' : "The camera didn't start. Boba is still here in the yard."); } }
   if (token === tries) cancelDone(); }
 function cancelDone() { pending = false; for (const x of [$('room'), $('camgo')]) x.disabled = false; $('camgo').textContent = 'Turn on the camera'; }
-const noThanks = () => { cancel(); card(false); $('room').focus(); say('Boba stays in the yard. Press a kind of trouble to start.'); };
+const noThanks = () => { cancel(); card(false); $('room').focus(); };
 $('room').onclick = () => { wake(); card(true); }; $('camgo').onclick = goRoom; $('nocam').onclick = noThanks; $('start').addEventListener('keydown', e => { if (e.key === 'Escape') noThanks(); }); $('here').onclick = () => { putHere(); say('Moved! Boba and his mess are over here now.'); }; $('size').oninput = e => resizeTo(+e.target.value);
-$('leave').onclick = () => R.xr.isPresenting ? R.xr.getSession()?.end() : leaveRoom(); $('where').onclick = () => { if (room === 'cam' && !gyro) { cam.getWorldPosition(V); cam.getWorldDirection(V2); spin(wrap(Math.atan2(pos.x-V.x, pos.z-V.z)-Math.atan2(V2.x, V2.z))); } };
+$('leave').onclick = () => { if (R.xr.isPresenting) R.xr.getSession()?.end(); else { leaveRoom(); $('room').focus({preventScroll:true}); } }; $('where').onclick = () => { if (room === 'cam' && !gyro) { cam.getWorldPosition(V); cam.getWorldDirection(V2); spin(wrap(Math.atan2(pos.x-V.x, pos.z-V.z)-Math.atan2(V2.x, V2.z))); } };
 $('panel').addEventListener('beforexrselect', e => e.preventDefault()); document.querySelector('header').addEventListener('beforexrselect', e => e.preventDefault());
 addEventListener('pagehide', () => stream?.getTracks().forEach(t => t.stop())); document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (room === 'cam') leaveRoom('The camera turned off when you left. Boba is back in the yard.'); else if (pending && !arOK) { cancel(); card(false); } });
 // Point the way when he has run out of the picture.
