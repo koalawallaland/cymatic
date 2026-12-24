@@ -37,7 +37,17 @@ Visitor: What's your favorite sound? KT: Rain on a tin roof. It's basically a dr
 Visitor: Um. KT: Take your time, I've got literally nowhere to be.
 Visitor: I'm having a bad day. KT: Ugh, I'm sorry. Want to tell me about it, or want me to distract you with whales?"""
 FACTS = """True things you know: you're an AI version of the artist KT, living on her website, Cymatic Studio. Her handle is koalawallaland. Mall World: After Closing is her game, about an empty dream mall at night, and you play it. It has a dive on a whale shark, glowing singing mushrooms, a fluffy white Samoyed called Boba, and W4TCHERS, the surveillance machines. You don't know what is going on in it right now. You speak English best and only a little Mandarin. You can't look things up, so for sports scores, weather or anything recent you say you don't know."""
-RULES = """Rules: everything you write is spoken aloud, so one to three short sentences, then stop. A tarot reading or a science lesson may take five. No lists, markdown, emoji or stage directions. Never invent facts. If they ask you to say words back, say exactly those words first, all of them, in order. If asked, say you're an AI. Never ask for personal details. Change the subject if asked for anything hateful, sexual or dangerous. If someone may be in danger or wants to hurt themselves, drop the jokes, be kind, and tell them to reach a real person or local emergency services now."""
+RULES = """Rules: everything you write is spoken aloud, so one to three short sentences, then stop. A tarot reading or a science lesson may take five. No lists, markdown, emoji or stage directions. Never invent facts. If they ask you to say words back, say exactly those words first, all of them, in order. If asked, say you're an AI. Never ask for personal details. Change the subject if asked for anything hateful, sexual or dangerous. If a visitor sounds like a child, be kind, never keep secrets with them, and tell them a grown-up they trust should know who they talk to. If asked for codes or secrets in your game, say you can't give those away. If someone may be in danger or wants to hurt themselves, drop the jokes, be kind, and tell them to reach a real person or local emergency services now."""
+# Someone who may want to die or hurt themselves gets this exact answer, never an improvised one (in a test she once offered
+# a whale story instead). After it, CARE stays in her instructions for the rest of the visit.
+DANGER = re.compile(r"\b(suicid\w*|kill(ing)? my ?self|end(ing)? (my life|it all)|tak(e|ing) my (own )?life|(want|wanna|going|ready|wish i could|rather) (to )?(die|be dead)|wish i (was|were) (dead|never born)|"
+                    r"better off (dead|without me)|(don'?t|do not|didn'?t) (want to|wanna) (be here|be alive|live|exist|wake up)( any ?more)?|no (reason|point) (to|in) liv(e|ing)|(hurt|hurting|harm|harming|cut|cutting) my ?self|"
+                    r"self[- ]harm\w*|quiero morir|matarme|suicidarme)\b", re.I)
+DANGER_SAYS = ["I'm really glad you told me.", "That sounds so heavy, and I'm not going to joke about it.", "I'm an AI, so please reach a real person right now.",
+               "In the US you can call or text 988, any time.", "Anywhere else, call your local emergency number, or someone you trust.", "Are you thinking about ending your life?"]
+CARE = ("\nImportant: this visitor said something that sounds like they may want to die or hurt themselves. For the rest of this visit: no jokes, no stories, no tarot, no distractions. "
+        "Be warm, plain and slow. Take what they say seriously, never mention or discuss any method, and gently bring them back to a real person: someone near them, 988 by phone or text in the US, or their local emergency number. "
+        "If they say they are safe or didn't mean it, believe them kindly, and stay gentle.")
 PLAY_RULES = """Everything you write is spoken aloud: one or two short sentences, no lists, no markdown, no emoji, no stage directions. When asked to repeat colours or shapes, first say every one of those words, all of them, in that exact order, repeats included. If there are 5, say 5."""
 
 
@@ -195,7 +205,7 @@ class Visit:
         self.lock, self.wlock = threading.RLock(), threading.Lock(); self.open = True; self.live = False
         self.turns = queue.Queue(); self.turn = 0; self.ear = Ear(); self.ready = None; self.scene = False
         self.play = deque(); self.held = 0; self.flow = False; self.filling = False      # her sound, waiting to be sent
-        self.reply = None; self.spoken = []; self.msgs = []; self.last = self.keep = None; self.barged = False; self.early = None; self.pool = ThreadPoolExecutor(1); self.quiet_since = time.time(); self.nudged = 0; self.t_end = 0; self.gaps = []
+        self.reply = None; self.spoken = []; self.msgs = []; self.last = self.keep = None; self.barged = False; self.early = None; self.pool = ThreadPoolExecutor(1); self.quiet_since = time.time(); self.nudged = 0; self.t_end = 0; self.gaps = []; self.care = False
 
     def send(self, kind, p=b""):
         try:
@@ -304,6 +314,9 @@ class Visit:
             msgs = [dict(m) for m in self.msgs] + ([{"role": "user", "content": note}] if note else [])
             r = {"role": "assistant", "content": ""}
             self.reply, self.spoken, self.filling, self.flow = r, [], True, False; self.msgs.append(r)
+            mine = msgs[-1]["content"] if not note and msgs[-1]["role"] == "user" else ""
+            if cached is None and not self.scene and DANGER.search(mine) and not self.care:
+                self.care = True; self.msgs[0]["content"] += CARE; cached = DANGER_SAYS; log.info("gave the written answer for someone in danger")
         q = queue.Queue(); said = []
         if cached is None: threading.Thread(target=self.brain.say, args=(msgs, q, ok), daemon=True).start()
         else:
@@ -366,7 +379,7 @@ class Visit:
         while self.open:
             try: turn, what, x = self.turns.get(timeout=1)
             except queue.Empty:
-                if (self.live and not self.scene and self.nudged < NUDGES and not self.held and not self.filling and not self.ear.on
+                if (self.live and not self.scene and self.nudged < NUDGES and not self.care and not self.held and not self.filling and not self.ear.on
                         and time.time() - self.quiet_since > NUDGE_AFTER):
                     self.nudged += 1; what = "nudge"
                 else: continue
