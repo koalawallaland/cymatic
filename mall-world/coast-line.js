@@ -15,7 +15,7 @@ export function makeLine() {
   for (let p = 0; p <= end; p += .004) {
     const base = 92 - 15.5 * p / TAU, env = smooth(.2, 1.4, p) * (1 - smooth(end - 1.2, end - .2, p)), r = base + 5 * (base / 92) ** 2 * Math.sin(7 * p) * env;
     const x = CENTRE[0] - r * Math.cos(p), z = CENTRE[1] - r * Math.sin(p);
-    const grade = (.215 + .125 * Math.sin(p * 1.5 - 1.2)) * smooth(0, .9, p) * (1 - smooth(end - 1.5, end - .25, p));   // up to about one in three
+    const grade = (.215 + .125 * Math.sin(p * 1.5 - 1.2)) * smooth(0, .9, p) * (1 - smooth(end - 4.4, end - 3.05, p));   // level before it meets the summit;   // up to about one in three
     if (last) y += Math.hypot(x - last[0], z - last[1]) * grade; last = [x, z]; raw.push([x, y, z, 4.5]);
   }
   const L = { x: [], y: [], z: [], half: [], tx: [], tz: [], k: [], grade: [], bank: [], n: 0, length: 0, spiralAt: 0, y0 };
