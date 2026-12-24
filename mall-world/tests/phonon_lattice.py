@@ -11,7 +11,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('request', lambda r: outside.append(r.url) if not r.url.startswith((ROOT, 'data:', 'blob:')) else None)
         pg.goto(ROOT + 'works/bentov-lab/?test#phonon'); S = '#inst-phonon '; pg.wait_for_selector(S); shot = lambda n, full=False: SHOTS and pg.screenshot(path=f'{SHOTS}/{name}-{n}.png', full_page=full)
         st = lambda: pg.evaluate('__lab.made.phonon.state()'); button = lambda t: pg.locator(S + 'button:visible', has_text=t).first; say = lambda: pg.inner_text(S + '.say'); rd = lambda i: pg.locator(S + 'dl.read:visible dd').nth(i).inner_text(); press = lambda t: (button(t).click(), pg.wait_for_timeout(120))
-        assert pg.locator('#keys a').count() == 8
+        assert pg.locator('#keys a').count() == 9
         cv = pg.locator(S + 'canvas').first; cv.scroll_into_view_if_needed(); bx = cv.bounding_box(); x = bx['x'] + 30 + (bx['width'] - 60) * 3 / 9; y = bx['y'] + bx['height'] * .5
         pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x, y - 60, steps=6); pg.wait_for_timeout(80); shot('drag'); pg.mouse.up(); pg.wait_for_timeout(250)
         assert 'patterns at once' in say(), say(); assert st()['voices'] > 3; shot('pluck', True)
