@@ -56,13 +56,15 @@ AGAIN = ["I hear you, and I'm taking this seriously.", "Please call or text 988 
 HELP = {s for s in DANGER_SAYS + AGAIN if "988" in s or "emergency" in s}   # she isn't done until she has said these
 
 
-DENIES = re.compile(r"\b(not|never) (really |actually |even )?(thinking|going to|gonna|planning|trying|wanting)\b|\b(wouldn't|won't|would never|will never|don't want to|do not want to) (ever |actually )?(kill|end|hurt|harm|die)\b", re.I)
+DENIES = re.compile(r"\b(not|never) (really |actually |even )?(thinking|going to|gonna|planning|trying|wanting)\b(?! (lie|pretend|sugarcoat|joke|be okay|make it))|\b(wouldn't|won't|would never|will never|don't want to|do not want to) (ever |actually )?(kill|end|hurt|harm|die)\b", re.I)
 
 
 def danger(text, asked=False):
     """asked: she has already asked them about it, so "no, I'm not thinking about ending my life" is an answer, not a sign."""
     text = text.replace("\u2019", "'")
-    return bool(DANGER.search(text)) and not (asked and DENIES.search(text))
+    if not asked: return bool(DANGER.search(text))
+    parts = re.split(r"[.,;:!?…—-]+\s|\b(?:but|and|though|although|because|still)\b", text, flags=re.I)   # "I'm not going to lie, I want to..." is not a no
+    return any(DANGER.search(x) and not DENIES.search(x) for x in parts) or bool(DANGER.search(text) and not DENIES.search(text))
 
 
 PLAY_RULES = """Everything you write is spoken aloud: one or two short sentences, no lists, no markdown, no emoji, no stage directions. When asked to repeat colours or shapes, first say every one of those words, all of them, in that exact order, repeats included. If there are 5, say 5."""
