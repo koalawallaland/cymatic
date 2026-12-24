@@ -2,7 +2,7 @@
 const key=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^(s.charCodeAt(i)&255),16777619);return(h>>>0).toString(16).padStart(8,'0')};
 export function createVoice(){
  let ac,an,td,fd,src=null,done=null,fake=0,on=true,speaking=false;const packs={},bufs=new Map,names=['talk','play','learn','num'];
- const load=n=>packs[n]??=fetch(`./voice-${n}.json?v=2`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+ const load=n=>packs[n]??=fetch(`./voice-${n}.json?v=3`).then(r=>r.ok?r.json():{}).catch(()=>({}));
  const unlock=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.3;an.connect(ac.destination);td=new Float32Array(1024);fd=new Uint8Array(512)}return ac.resume()};
  async function clip(text){const k=key(text);if(bufs.has(k))return bufs.get(k);for(const n of names){const p=await load(n);if(p[k]){const b=Uint8Array.from(atob(p[k]),c=>c.charCodeAt(0)).buffer,d=await new Promise((y,e)=>ac.decodeAudioData(b,y,e));bufs.set(k,d);if(bufs.size>24)bufs.delete(bufs.keys().next().value);return d}}return null}
  function stop(){speaking=false;fake=0;try{src?.stop()}catch{}src=null;try{speechSynthesis.cancel()}catch{}const d=done;done=null;d?.()}

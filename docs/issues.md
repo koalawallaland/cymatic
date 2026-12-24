@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-24 · Boba's Backyard is checked headless and on an emulated Quest 3 only: never on a real headset or phone, nobody has heard its sounds, and its frame rate isn't measured. The fur is the heavy part (`setShells` in `dog.mjs`).
 - 2026-12-23 · The disclosure pop-up's list is fixed: a new Demand Disclosure video needs its TikTok id added at the top of `VIDEOS` in `desk-disclosure.js`, and the `?v=` key in `home.html` raised.
 - 2026-12-24: The Coast Road is checked headless only: not yet timed on a real phone, and nobody has heard its sound. Its few captions are plain notices; Astra may want to write them.
 - 2026-12-23 · The Code Bench has only been played headless, never on KT's iPhone. One run of its two-observer test can only hint (the best result is 1 in 20). Goler's limits come from DannyGoler.org and dmtcode.com, and Rodriguez's 2007 paper was read as an abstract only.

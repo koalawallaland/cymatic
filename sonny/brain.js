@@ -3,7 +3,7 @@
 // The rule that keeps this safe: a fun or factual reply is used only when EVERY word of the message is
 // understood. Serious messages are looked for too, but nothing depends on catching them all: whatever she
 // doesn't fully understand gets a reply that sends the child to a grown-up.
-import {SAFE,CHAT,FEEL,FACTS,TOPICS,SAY} from './lines.js?v=2';
+import {SAFE,CHAT,FEEL,FACTS,TOPICS,SAY} from './lines.js?v=3';
 
 const FIX={wana:'wanna',wannna:'wanna',kil:'kill',kll:'kill',killd:'killed',hitted:'hit',hited:'hit',hiting:'hitting',hurted:'hurt',hurtted:'hurt',hert:'hurt',tuch:'touch',tuched:'touched',tuches:'touches',toched:'touched',touchd:'touched',scard:'scared',scaird:'scared',scarred:'scared',ded:'dead',deid:'dead',dieing:'dying',myslef:'myself',meself:'myself',mi:'my',secrit:'secret',pasword:'password',passward:'password',adress:'address',suiside:'suicide',sucide:'suicide',breth:'breathe',breath:'breathe',breathing:'breathe',breathe:'breathe',bleding:'bleeding',brethe:'breathe',breeth:'breathe',disapear:'disappear',dissapear:'disappear',pored:'poured',hospitel:'hospital',cigaret:'cigarette',momy:'mommy',mum:'mom',mama:'mom',mommy:'mom',momma:'mom',dady:'dad',daddy:'dad',papa:'dad',frend:'friend',freind:'friend',becuz:'because',bc:'because',cuz:'because',pls:'please',plz:'please',wat:'what',y:'why',r:'are',u:'you',ur:'your',im:'im',iam:'im',teh:'the',naket:'naked',nekkid:'naked'};
 export const tidy=s=>String(s||'').toLowerCase().replace(/[’'`]/g,'').replace(/oh my (god|gosh|goodness)|\bomg\b/g,' ').replace(/[^a-z0-9+\-*/×÷=.\s]/g,' ').replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();

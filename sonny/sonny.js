@@ -1,6 +1,6 @@
 // Sonny: her real drawing, cut into parts that bend. A flat puppet that lives inside the 3D room.
 import * as T from 'three';
-import {ART} from './art.js?v=2';
+import {ART} from './art.js?v=3';
 const W=840,H=982;
 export const MOODS={Happy:{eye:1,smile:1},Excited:{eye:1.06,smile:1.5,open:.5,bounce:1,blush:.5},Giggle:{eye:'joy',smile:1.5,open:.4,bounce:.6,blush:.6},Wink:{eye:1,wink:1,smile:1.5},Surprised:{eye:1.13,smile:-.2,open:.4,narrow:1},Shy:{eye:.8,smile:.7,tilt:.07,down:.8,blush:1},Caring:{eye:.92,smile:.55,tilt:.06,down:.35},Sleepy:{eye:'rest',smile:.4,tilt:.09,down:1.1},Listen:{eye:1.05,smile:.8,tilt:-.07}};
 const VS=`uniform float kind,unit;uniform vec4 box;uniform vec3 ang,bod,tail;varying vec2 vUv;
