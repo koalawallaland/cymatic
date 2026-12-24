@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-23 · The disclosure pop-up's list is fixed: a new Demand Disclosure video needs its TikTok id added at the top of `VIDEOS` in `desk-disclosure.js`, and the `?v=` key in `home.html` raised.
 - 2026-12-24: The Coast Road is checked headless only: not yet timed on a real phone, and nobody has heard its sound. Its few captions are plain notices; Astra may want to write them.
 - 2026-12-23 · The Code Bench has only been played headless, never on KT's iPhone. One run of its two-observer test can only hint (the best result is 1 in 20). Goler's limits come from DannyGoler.org and dmtcode.com, and Rodriguez's 2007 paper was read as an abstract only.
 - 2026-12-23 · KT's own voice: tested with the Mac's `say` voices, not yet with a real person, microphone or phone. She takes turns, so no "mm-hm" while you talk. If Fern's 26B brain is used at the same moment, Ollama may put Gemma away and KT's next answer comes several seconds late. She can still misread a question (once took "do whales get lonely" as the visitor being lonely).
