@@ -35,3 +35,12 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from the Khronos glTF
 Sample Assets (https://github.com/KhronosGroup/glTF-Sample-Assets). It started
 from a public-domain concept car by Unity Fan. Changes: logos and plate removed,
 repainted, small parts removed, joined and slimmed.
+
+models/model-y.glb (KT's car on the Coast Road and in the walking game): its
+shape was made for KT with Meshy (https://www.meshy.ai) from a written
+description, 23 December 2026, then cut into parts, repainted and rigged here
+(tools/car/model_y.mjs). If it was made on Meshy's free plan it is licensed
+CC BY 4.0. Not made or endorsed by Tesla.
+
+assets/ambientcg/rock023: Rock023 by ambientCG (https://ambientcg.com),
+CC0 1.0, taken from the demo of Terrain3D by Tokisan Games.

@@ -1,7 +1,7 @@
 // dream-coast.js — Mission Beach strip, tension-driven flood, and a drivable car.
 // Self-contained: reads the shared `amount` (insanity/tension) value, never writes it.
 import * as T from 'three';
-import {modelSlot} from '@mall/dream-glb';
+import {dressModelY} from './dream-model-y.js?v=1';
 import { EYE } from '@mall/world';
 
 const CX = 690;                 // strip centre (x). Ocean is west (-x), bay is east (+x).
@@ -121,7 +121,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   // KT's car: 2021 Model Y proportions (4.75 m long, 1.92 wide, 1.62 tall), charcoal pearl paint.
   const car = new T.Group();
   const D = T.DoubleSide;
-  const bodyM = new T.MeshPhysicalMaterial({ color: '#2a2c33', roughness: .36, metalness: .78, clearcoat: 1, clearcoatRoughness: .07, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [180, 620], envMap: sky, envMapIntensity: .42, side: D });
+  const bodyM = new T.MeshPhysicalMaterial({ color: '#2a2c33', roughness: .36, metalness: .42, clearcoat: 1, clearcoatRoughness: .07, iridescence: .5, iridescenceIOR: 1.5, iridescenceThicknessRange: [300, 460], envMap: sky, envMapIntensity: .42, side: D });
   const glassM = new T.MeshStandardMaterial({ color: '#07080c', roughness: .04, metalness: .92, envMap: sky, envMapIntensity: .75, side: D });
   const trimM = new T.MeshStandardMaterial({ color: '#0e0f13', roughness: .75, side: D });
   // The body is a loft: a rounded cross-section swept along the car's length, so paint shades smoothly.
@@ -199,7 +199,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
     add(new T.CylinderGeometry(.25, .25, .285, 20), rimM, 0, 0, 0, spin).rotation.z = Math.PI / 2;
     for (let k = 0; k < 5; k++) { const sp5 = add(new T.BoxGeometry(.02, .46, .07), tireM, Math.sign(x) * .145, 0, 0, spin); sp5.rotation.x = k / 5 * Math.PI; }
   }
-  queueMicrotask(() => modelSlot(car, 'model-y', { fit: 'length', yaw: Math.PI }));   // after the built-in car is complete
+  queueMicrotask(() => dressModelY(car, { env: sky, paint: bodyM, plate: true }));   // KT's own car, once it has loaded; the coded one stays if it can't
   const beams = new T.SpotLight('#fff1d6', 60, 34, .5, .5); beams.position.set(0, .8, -2.2); beams.target.position.set(0, .2, -12); car.add(beams, beams.target);
   car.traverse(m => { if (m.isMesh && m !== shadow) m.castShadow = shade; });
   scene.add(car);
@@ -222,6 +222,8 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
 
   function nearCar() { return Math.hypot(player.pos.x - state.x, player.pos.z - state.z) < 4.2; }
   function enterCar() {
+    // The drive is its own scene now: out of Mission Beach and up the spiral road (KT, 23 Dec). The single-file preview has no other pages, so it keeps the short loop here.
+    if (!window.MallWorldPreview) { location.href = 'coast-drive.html'; return; }
     driving = true; camReady = false; state.v = 0;
     solid.minX = solid.maxX = solid.minZ = solid.maxZ = 1e9;      // the car stops blocking itself
   }

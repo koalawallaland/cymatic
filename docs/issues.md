@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-24: The Coast Road is checked headless only: not yet timed on a real phone, and nobody has heard its sound. Its few captions are plain notices; Astra may want to write them.
 - 2026-12-23 · KT's own voice: tested with the Mac's `say` voices, not yet with a real person, microphone or phone. She takes turns, so no "mm-hm" while you talk. If Fern's 26B brain is used at the same moment, Ollama may put Gemma away and KT's next answer comes several seconds late. She can still misread a question (once took "do whales get lonely" as the visitor being lonely).
 - 2026-12-23: The Night Run's wet reflections draw the street twice. On a slow phone it turns them off by itself after four seconds; not yet timed on a real phone.
 - 2026-12-23 · Gate 0 is checked in headless Chromium (swiftshader) only: nobody has heard it, felt the scope on a real mouse, phone or controller, or measured its frame rate on KT's Mac and iPhone (about 440 draw calls, 325k triangles; it lowers its resolution if it runs slow). Difficulty is tuned by a search that found an unseen run by all three routes with the cameras painted (the front door is the hardest by far), not by a person. Guards' lines and the cards are Claude's placeholders for Astra. (Claude)
