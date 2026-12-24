@@ -35,6 +35,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   body.cam-cctv::after{content:'';position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0004 3px 4px);box-shadow:inset 0 0 120px #000a}
   body.pixel-dream #view canvas{image-rendering:pixelated}body.mw-refuge #view canvas,body.mw-aquarium #view canvas{image-rendering:auto}
   @media (pointer:coarse){#vn{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 360px)}#vn-box{font-size:14px}#pd-dock{right:8px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 240px)}#mission{width:min(180px,46vw);font-size:11px}}
+  @media (pointer:coarse) and (orientation:portrait){body.mw-quiet #vn{top:calc(max(10px,env(safe-area-inset-top)) + 138px);bottom:auto}}/* under the objective, so it doesn't cover KT */
   @media (prefers-reduced-motion:reduce){#vn-more{animation:none}body.flash #flash,body.jam #flash{animation:none;opacity:.3}}`;
   document.head.append(css);
   const holder = document.createElement('div');

@@ -183,13 +183,16 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const tall = innerHeight > innerWidth * 1.15, pitch = Math.max(-.55, Math.min(1.1, -player.pitch + (tall ? .3 : .12))), cp = Math.cos(pitch), bx = Math.sin(player.yaw), bz = Math.cos(player.yaw);
       const free = clear(fx, fz, bx, bz, CAM_DIST * cp); camDist += (Math.min(CAM_DIST, free / Math.max(.25, cp)) - camDist) * (1 - Math.exp(-(free < camDist * cp ? 30 : 5) * dt));
       // With a wall close behind her the camera would look into her hair, so it slides out past her right shoulder, as far as the room allows.
-      const close = Math.max(0, Math.min(1, (2.1 - camDist) / 1)), wantSide = (mobile ? 0 : .35 * Math.min(1, camDist / CAM_DIST)) * (1 - close) + .5 * close;
-      const roomy = close > 0 ? Math.max(0, clear(fx + bx * cp * camDist, fz + bz * cp * camDist, bz, -bx, wantSide, .1)) : wantSide;
+      const lift = tall ? Math.max(0, Math.min(1, (pitch + .55) / .85)) : 0;   // how much of the rise below to use: all of it looking level, none looking right up
+      const close = Math.max(0, Math.min(1, (2.1 - camDist) / 1)), wantSide = (mobile ? 0 : .35 * Math.min(1, camDist / CAM_DIST)) * (1 - close) + (.5 - .38 * lift * lift) * close;
+      // A tall phone screen is too narrow for that: she would fill it. There the camera rises over her head and looks down past her instead, and slides out as before when you look up.
+      const over = close * lift;
+      const roomy = close > 0 ? Math.max(0, clear(fx + bx * cp * camDist, fz + bz * cp * camDist, bz, -bx, tall ? .5 : wantSide, .1)) : wantSide;
       shoulderX += (Math.min(wantSide, roomy) - shoulderX) * (1 - Math.exp(-8 * dt)); const side = shoulderX;
       const head = HEAD + (player.lift || 0) * .6 - sitAmt * .42;                                                 // the camera follows her head down into a chair, and part of the way up on a jump
-      const y = Math.max(.35, Math.min(2.75, head + Math.sin(pitch) * camDist));
+      const y = Math.max(.35, Math.min(2.75, head + Math.sin(pitch) * camDist + .85 * over));
       camera.position.set(fx + bx * cp * camDist + bz * side, y, fz + bz * cp * camDist - bx * side);
-      camera.lookAt(fx + bz * side * .6 - bx * 1.2, head - Math.sin(pitch) * .6 - (tall ? .25 : 0), fz - bx * side * .6 - bz * 1.2);   // on a tall phone screen, look down a little so the frame is her and the floor, not the ceiling
+      const ahead = 1.2 + over; camera.lookAt(fx + bz * side * .6 - bx * ahead, head - Math.sin(pitch) * .6 - (tall ? .25 : 0) - .55 * over, fz - bx * side * .6 - bz * ahead);   // on a tall phone screen, look down a little so the frame is her and the floor, not the ceiling
     },
   };
 }
