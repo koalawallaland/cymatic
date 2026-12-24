@@ -1,12 +1,13 @@
 # Bentov Resonance Laboratory
 
-Eight instruments in the browser. No accounts, no uploads, no purchases. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
+Nine instruments in the browser. No accounts, no uploads, no purchases. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
 
 | File | Holds |
 |---|---|
 | `math.js` | Every model and estimator. No DOM. Also swings the pendulums in `mall-world/bentov-game.js`. |
 | `head.js` | Instrument 03, The Head. |
 | `phonon.js`, `phonon-math.js` | Instrument 05, The Phonon Lattice, and its physics. |
+| `code.js`, `code-math.js` | Instrument 07, The Code Bench, and its maths. |
 | `lab.js`, `ui.js` | The instruments, and the knobs, screens, audio and ledger they share. |
 | `archive.js` | The archive records and the notes on the 1983 Gateway report. Paraphrase only, each with its limit. |
 
@@ -25,6 +26,12 @@ Eight instruments in the browser. No accounts, no uploads, no purchases. Results
   - *Light:* 532 nm in. Peak positions are exact. Brightness is not: shifted light is made common (really about one photon in millions), peak widths are our choice, and the blue-to-yellow ratio is the plain heat factor without the small color correction. Germanium absorbs green, so a real measurement reads its surface.
   - *Bentov's number:* 10^15 vibrations a second for an atom at room temperature, pages 45-46 of *Stalking the Wild Pendulum*, read in a blog's quotation and not yet in the book.
   - *Teaching:* after Liz Howard's Reclaim City: do the real task, report back in your own words, "not sure yet" is an answer, and a wrong try explains itself. Ideas only, no code or text.
+- **The Code Bench:** five sober tests of the claim that DMT shows code in laser light. No drug instructions anywhere.
+  - *The light:* speckle from random phases across the pupil, so its contrast (1 / √patterns) is real physics. How far the grain slides per diopter is our choice.
+  - *In the fog:* reverse correlation on empty fields only, checked against 400 shuffles of the visitor's own answers. A faithful observer is missed about a third of the time, and answering on mid-field brightness alone can pass, so both messages stay cautious.
+  - *Two observers:* six fields, three secretly swapped, all 20 ways to sort them counted. The best possible result is 1 in 20, so one run can only hint.
+  - *In the brain:* the log map and plane waves. The visitor picks the wave; the model doesn't predict which one appears.
+  - *Sealed glyphs:* 1 in 8, 24 tries, answer fixed by a SHA-256 fingerprint before the guess.
 - **Blind session:** binaural beat or plain tone, chosen with `crypto.getRandomValues`, hidden until the ratings are in. A listener may hear the difference, so the guess is saved too.
 - **Sound opens a gap:** a standard Haldane honeycomb. The bands, gap and Chern number are computed. The step from sound wave to second-neighbour hopping is one line of ours, not the calculation in arXiv:2612.16299.
 - **Time sense:** interval production, mean of actual / target, and its scatter.
@@ -33,4 +40,4 @@ Eight instruments in the browser. No accounts, no uploads, no purchases. Results
 
 The 1978 interview and Bentov's original recordings have not been found. The Gateway paragraph numbers came from a machine-read copy and need checking against the scan. The chest and head tests have only been tried with simulated motion.
 
-Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`
+Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs tests/code-bench.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`, `mall-world/tests/code_bench.py`
