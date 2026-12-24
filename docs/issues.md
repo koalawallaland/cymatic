@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-24 · The Doubling Chain's numbers come from web copies of Cleary's translation; lines 18, 19, 80 and 81 still need checking in the printed book. Played headless only: nobody has heard it or tried it on a real phone. The singing-bowl post was seen in part, and the bowl-metal figures come from sellers' pages. The Traditional Chinese in Field Note 024 hasn't been checked by a native reader.
 - 2026-12-24 · Boba's Backyard is checked headless and on an emulated Quest 3 only: never on a real headset or phone, nobody has heard its sounds, and its frame rate isn't measured. The fur is the heavy part (`setShells` in `dog.mjs`).
 - 2026-12-23 · The disclosure pop-up's list is fixed: a new Demand Disclosure video needs its TikTok id added at the top of `VIDEOS` in `desk-disclosure.js`, and the `?v=` key in `home.html` raised.
 - 2026-12-24: The Coast Road is checked headless only: not yet timed on a real phone, and nobody has heard its sound. Its few captions are plain notices; Astra may want to write them.
