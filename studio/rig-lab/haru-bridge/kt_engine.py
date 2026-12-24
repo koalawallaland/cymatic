@@ -273,7 +273,7 @@ class Visit:
 
     # --- to the bridge: 80 ms of sound every 80 ms (its own thread)
     def player(self):
-        due = time.monotonic(); i = 0
+        due = time.monotonic() - .16; i = 0   # two frames ahead, so a bump in the network is not a hole in a word
         while self.open:
             out = np.zeros(TICK, np.float32); at = 0; words = []
             with self.lock:

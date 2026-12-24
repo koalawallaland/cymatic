@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-23 · KT: her own voice (Gemma 4 E4B with Qwen3-TTS) replaces Haru in Talk to KT, using voice A, the clone made from the introduction in her recording. Haru stays installed as the backup.
 - 2026-12-23: KT: the plate on the Night Run car says SM00TH🧠.
 - 2026-12-23: KT: driving should be weighty and cinematic like GTA; the Reaper chase first, then the Tesla coast.
 - 2026-12-23 · KT: Mall World is her interactive Red Book, after Jung's. She asked for a quote to go in, placed at Claude's discretion. It was circulating as one Jung quote but is two: Jung wrote the first sentence, Sheldon Kopp the second (1972), so both are credited, following her 21 Dec rule. **Claude's choices** (pending KT): it is the note that comes in through the broken window in Limbo, pairing with the morning's *Aion* note.
