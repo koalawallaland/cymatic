@@ -2,8 +2,8 @@
 // generated brick, stucco, concrete and asphalt, real window and storefront detail, fire escapes,
 // palms, street furniture, a low morning sun with shadows, and a limbo version of the same block.
 // Everything is generated in code; nothing is downloaded.
+import { dressModelY } from './dream-model-y.js?v=1';
 import * as T from 'three';
-import {modelSlot} from '@mall/dream-glb';
 
 const CX = 870, X0 = 847, X1 = 893, ZN = 5.25, ZC1 = 8.2, ZC2 = 16.2, ZF = 19.2;
 export const STREET = { doorOut: [CX - 4, 6.4], doorIn: [CX - 4, 4.3], carSpot: [CX - 0.5, 9.4], turn: CX + 14 };
@@ -268,10 +268,10 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   let playerCar = null;
   if (carModel) {
     const park = (x, z, ry, colour, mine) => {
-      const c = carModel.clone(true); const lights = []; c.traverse(o => { if (o.isLight) lights.push(o); }); for (const l of lights) l.parent.remove(l); modelSlot(c, 'model-y', { fit: 'length', yaw: Math.PI });
+      const c = carModel.clone(true); const lights = []; c.traverse(o => { if (o.isLight) lights.push(o); }); for (const l of lights) l.parent.remove(l); const mineP = { m: null }; dressModelY(c, { env, paint: () => mineP.m, plate: !!mine });
       if (mine) playerCar = c;
-      if (mine) { const m = carPaint.clone(); m.envMap = env; m.envMapIntensity = .22; m.color.set('#24262c'); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }   // daylight needs less reflection to stay charcoal
-      if (colour) { const m = new T.MeshStandardMaterial({ color: colour, roughness: .35, metalness: .55, envMap: env, envMapIntensity: .8, side: T.DoubleSide }); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }
+      if (mine) { const m = mineP.m = carPaint.clone(); m.envMap = env; m.envMapIntensity = .22; m.color.set('#24262c'); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }   // daylight needs less reflection to stay charcoal
+      if (colour) { const m = mineP.m = new T.MeshStandardMaterial({ color: colour, roughness: .35, metalness: .55, envMap: env, envMapIntensity: .8, side: T.DoubleSide }); c.traverse(o => { if (o.isMesh && o.material === carPaint) o.material = m; }); }
       c.position.set(x, 0, z); c.rotation.set(0, ry, 0); c.traverse(o => { if (o.isMesh) o.castShadow = shade; }); root.add(c); world.colliders.push({ minX: x - 2.4, maxX: x + 2.4, minZ: z - 1.05, maxZ: z + 1.05 });
     };
     park(STREET.carSpot[0], STREET.carSpot[1], Math.PI / 2, null, true); park(858, ZC1 + 1.2, Math.PI / 2, '#d8d4cc'); park(884, ZC2 - 1.2, -Math.PI / 2, '#7a2a2a');
