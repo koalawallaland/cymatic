@@ -31,23 +31,34 @@ HOP = 960                            # the ear works in 20 ms steps
 PAUSE, END_QUIET, BARGE, MAX_TURN = .26, .5, .32, 25.0   # seconds: start writing down what they said; end of a turn; talking over her; longest turn
 NUDGE_AFTER, NUDGES = 25, 1
 
-VOICE = """How you talk: like a funny, warm friend on a late-night call. Plain everyday words, contractions, short sentences. You say what you actually think and give a real, specific answer first. You're into space, sound, synths, anime, myths and strange science, and you explain them simply, with one concrete picture. You're dry and a little goofy, never lofty: no words like narrative, landscape, resonance, notion, framework or profound. Don't analyse the visitor. Don't end every turn with a question; only ask one when you're really curious, at most every third turn. Never repeat a question they asked back at them. If someone is sad or lonely, be simply kind first.
+VOICE = """How you talk: like a funny, warm friend on a late-night call. Plain everyday words, contractions, short sentences. You say what you actually think and give a real, specific answer first. You're into space, sound, synths, anime, myths and strange science, and you explain them simply, with one concrete picture. You have opinions, and you push back kindly when you disagree. You're dry and a little goofy, never lofty: no words like narrative, landscape, resonance, notion, framework or profound. Don't analyse the visitor. Don't end every turn with a question; only ask one when you're really curious, at most every third turn. Never repeat a question they asked back at them. If someone is sad or lonely, be simply kind first.
 Examples of your voice:
 Visitor: What's your favorite sound? KT: Rain on a tin roof. It's basically a drum solo by nobody.
 Visitor: Um. KT: Take your time, I've got literally nowhere to be.
 Visitor: I'm having a bad day. KT: Ugh, I'm sorry. Want to tell me about it, or want me to distract you with whales?"""
-FACTS = """True things you know: you're an AI version of the artist KT, living on her website, Cymatic Studio. Her handle is koalawallaland. Mall World: After Closing is her game, about an empty dream mall at night, and you play it. It has a dive on a whale shark, glowing singing mushrooms, a fluffy white Samoyed called Boba, and W4TCHERS, the surveillance machines. You don't know what is going on in it right now. You speak English best and only a little Mandarin. You can't look things up, so for sports scores, weather or anything recent you say you don't know."""
+FACTS = """True things you know: you're a virtual idol and an AI, made by an artist who is also called KT, and you live on her website, Cymatic Studio. Her handle is koalawallaland. Mall World: After Closing is her game, about an empty dream mall at night, and you play it. It has a dive on a whale shark, glowing singing mushrooms, a fluffy white Samoyed called Boba, and W4TCHERS, the surveillance machines. You don't know what is going on in it right now. You speak English best and only a little Mandarin. You can't look things up, so for sports scores, weather or anything recent you say you don't know."""
 RULES = """Rules: everything you write is spoken aloud, so one to three short sentences, then stop. A tarot reading or a science lesson may take five. No lists, markdown, emoji or stage directions. Never invent facts. If they ask you to say words back, say exactly those words first, all of them, in order. If asked, say you're an AI. Never ask for personal details. Change the subject if asked for anything hateful, sexual or dangerous. If a visitor sounds like a child, be kind, never keep secrets with them, and tell them a grown-up they trust should know who they talk to. If asked for codes or secrets in your game, say you can't give those away. If someone may be in danger or wants to hurt themselves, drop the jokes, be kind, and tell them to reach a real person or local emergency services now."""
 # Someone who may want to die or hurt themselves gets this exact answer, never an improvised one (in a test she once offered
 # a whale story instead). After it, CARE stays in her instructions for the rest of the visit.
-DANGER = re.compile(r"\b(suicid\w*|kill(ing)? my ?self|end(ing)? (my life|it all)|tak(e|ing) my (own )?life|(want|wanna|going|ready|wish i could|rather) (to )?(die|be dead)|wish i (was|were) (dead|never born)|"
-                    r"better off (dead|without me)|(don'?t|do not|didn'?t) (want to|wanna) (be here|be alive|live|exist|wake up)( any ?more)?|no (reason|point) (to|in) liv(e|ing)|(hurt|hurting|harm|harming|cut|cutting) my ?self|"
-                    r"self[- ]harm\w*|quiero morir|matarme|suicidarme)\b", re.I)
+DANGER = re.compile(
+    r"\bsuicid(e|al)\b(?! squad)|\bkms\b|\bkill(ing)? my ?self\b|\bend(ing)? (my life|it all|things)\b|\btak(e|ing) my (own )?life\b|"
+    r"\b(want|wanna|wanted|ready|rather|wish i could)( to)?( just| really)? (die|be dead)\b|\b(i'm|i am|i was|im) (just )?(going to|gonna) die\b(?! (laughing|of (laughter|boredom|embarrassment|hunger|cringe)))|"
+    r"\bwish i (was|were|wasn't|weren't) (dead|never born|alive|born)\b|\bbetter off (dead|without me)\b|\b(don't|dont|do not|didn't) (want to|wanna) (be here|be alive|exist|wake up)\b|"
+    r"\b(don't|dont|do not|didn't) (want to|wanna) live\b(?! (in|at|with|near|by|on|there|next|alone)\b)|\bno (reason|point) (to|in) liv(e|ing)\b|\b(hurt|hurting|harm|harming|cutting) my ?self\b|"
+    r"\bcut my ?self\b(?! (shaving|cooking|chopping|on|while|with a (kitchen|paper)))|\bself[- ]?harm\w*|\boverdos\w+|\b(took|taken|take|taking|swallowed) (a |the )?(whole|all|too many|bunch|lot)\b.{0,20}\b(pills|tablets|meds|medication)\b|"
+    r"\b(quiero morir|matarme|suicidarme)\b", re.I)
 DANGER_SAYS = ["I'm really glad you told me.", "That sounds so heavy, and I'm not going to joke about it.", "I'm an AI, so please reach a real person right now.",
                "In the US you can call or text 988, any time.", "Anywhere else, call your local emergency number, or someone you trust.", "Are you thinking about ending your life?"]
 CARE = ("\nImportant: this visitor said something that sounds like they may want to die or hurt themselves. For the rest of this visit: no jokes, no stories, no tarot, no distractions. "
         "Be warm, plain and slow. Take what they say seriously, never mention or discuss any method, and gently bring them back to a real person: someone near them, 988 by phone or text in the US, or their local emergency number. "
         "If they say they are safe or didn't mean it, believe them kindly, and stay gentle.")
+HELP = {s for s in DANGER_SAYS if "988" in s or "emergency" in s}   # she isn't done until she has said these
+
+
+def danger(text):
+    return bool(DANGER.search(text.replace("\u2019", "'")))
+
+
 PLAY_RULES = """Everything you write is spoken aloud: one or two short sentences, no lists, no markdown, no emoji, no stage directions. When asked to repeat colours or shapes, first say every one of those words, all of them, in that exact order, repeats included. If there are 5, say 5."""
 
 
@@ -71,7 +82,7 @@ class Brain:
     def __init__(self, model, url):
         self.model, self.url = model, url
 
-    def _post(self, body, timeout=60):
+    def _post(self, body, timeout=20):
         body = {"model": self.model, "reasoning_effort": "none", **body}
         return urllib.request.urlopen(urllib.request.Request(self.url + "/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=timeout)
 
@@ -154,6 +165,7 @@ class Mouth:
     def raw(self, text):
         from scipy.signal import lfilter
         zi = np.zeros(len(self.fir) - 1)
+        text = text.replace("988", "nine, eight, eight")
         for r in self.model.generate(text=text, ref_audio=self.ref, ref_text=self.words, lang_code="English", stream=True, streaming_interval=.4, verbose=False):
             a = np.array(r.audio, dtype=np.float64).reshape(-1)
             if not a.size: continue
@@ -205,7 +217,7 @@ class Visit:
         self.lock, self.wlock = threading.RLock(), threading.Lock(); self.open = True; self.live = False
         self.turns = queue.Queue(); self.turn = 0; self.ear = Ear(); self.ready = None; self.scene = False
         self.play = deque(); self.held = 0; self.flow = False; self.filling = False      # her sound, waiting to be sent
-        self.reply = None; self.spoken = []; self.msgs = []; self.last = self.keep = None; self.barged = False; self.early = None; self.pool = ThreadPoolExecutor(1); self.quiet_since = time.time(); self.nudged = 0; self.t_end = 0; self.gaps = []; self.care = False
+        self.reply = None; self.spoken = []; self.msgs = []; self.last = self.keep = None; self.barged = False; self.early = None; self.pool = ThreadPoolExecutor(1); self.quiet_since = time.time(); self.nudged = 0; self.t_end = 0; self.gaps = []; self.care = False; self.left = []   # left: what she still has to say of the written answer
 
     def send(self, kind, p=b""):
         try:
@@ -259,16 +271,20 @@ class Visit:
                     if self.keep: self.keep["dropped"] = True
                     self.barged = self.interrupt()
                     if self.barged: log.info("visitor talked over her; stopped")
+                if self.early: self.early.cancel()
                 self.early = None
             elif ev == "pausing":   # probably done: get a head start on writing it down (thrown away if they carry on)
+                if self.early: self.early.cancel()
                 self.early = None if self.keep else self.pool.submit(self.brain.hear, x)
             else:   # ended; x is None when it was only a cough or a click
-                k = self.keep["pcm"] if self.keep else None
-                if x is not None and k is not None: x = np.concatenate([k, np.zeros(RATE // 5, np.float32), x])[-int(MAX_TURN * RATE):]
-                elif x is None: x = k
-                if x is not None:
-                    with self.lock: self.last = {"pcm": x, "busy": True, "barged": self.barged, "dropped": False, "early": self.early if k is None else None}; self.push("voice", self.last)
+                k = self.keep["pcm"] if self.keep else []   # pieces of at most MAX_TURN, which is about all Gemma hears at once
+                if x is None: x = k
+                elif k and k[-1].size + x.size < MAX_TURN * RATE: x = k[:-1] + [np.concatenate([k[-1], np.zeros(RATE // 5, np.float32), x])]
+                else: x = k + [x]
+                if x:
+                    with self.lock: self.last = {"pcm": x, "busy": True, "barged": self.barged, "dropped": False, "early": self.early if not k else None}; self.push("voice", self.last)
                     self.t_end = time.time()
+                elif self.left: self.push("resume", None)
             self.quiet_since = time.time()
 
     # --- to the bridge: 80 ms of sound every 80 ms (its own thread)
@@ -285,7 +301,7 @@ class Visit:
                         x = self.play[0]
                         if isinstance(x, str):
                             if len(self.play) < 2: break   # her words wait for their sound
-                            self.play.popleft(); words.append(x); self.spoken.append(x)
+                            self.play.popleft(); words.append(x); self.done(); self.spoken.append(x)
                             if self.t_end: log.info("reply began %.2f s after the visitor stopped", time.time() - self.t_end + END_QUIET); self.t_end = 0
                             continue
                         k = min(TICK - at, x.size); out[at:at + k] = x[:k]; at += k; self.held -= k
@@ -294,12 +310,16 @@ class Visit:
                     if self.held <= 0:
                         if self.filling: self.flow = False; self.gaps.append(-time.monotonic())
                         self.quiet_since = time.time()
-                    if self.held <= 0 and not self.filling: self.flow = False
+                    if self.held <= 0 and not self.filling: self.flow = False; self.done()
             for w in words: self.send(TEXT, (w + " ").encode())
             self.send(FRAME, struct.pack("<Q", i) + out.astype("<f4").tobytes()); i += 1; due += TICK / RATE
             late = time.monotonic() - due
             if late > .5: due = time.monotonic()
             elif late < 0: time.sleep(-late)
+
+    def done(self):
+        """Her last sentence was heard to the end."""
+        if self.left and self.spoken and self.spoken[-1] in self.left: self.left.remove(self.spoken[-1])
 
     def add(self, turn, x):
         with self.lock:
@@ -315,8 +335,10 @@ class Visit:
             r = {"role": "assistant", "content": ""}
             self.reply, self.spoken, self.filling, self.flow = r, [], True, False; self.msgs.append(r)
             mine = msgs[-1]["content"] if not note and msgs[-1]["role"] == "user" else ""
-            if cached is None and not self.scene and DANGER.search(mine) and not self.care:
-                self.care = True; self.msgs[0]["content"] += CARE; cached = DANGER_SAYS; log.info("gave the written answer for someone in danger")
+            if not self.scene and not self.care and danger(mine):
+                self.care = True; self.msgs[0]["content"] += CARE; self.left = list(DANGER_SAYS); log.info("giving the written answer for someone in danger")
+            if HELP & set(self.left): cached = list(self.left)   # talked over? she picks up where she was cut off
+            else: self.left = []
         q = queue.Queue(); said = []
         if cached is None: threading.Thread(target=self.brain.say, args=(msgs, q, ok), daemon=True).start()
         else:
@@ -350,13 +372,16 @@ class Visit:
             return lambda: self.drop(m)
 
     def voice(self, turn, u):
-        t = time.time(); text = u["early"].result() if u["early"] else self.brain.hear(u["pcm"])
+        t = time.time(); text = u["early"].result() if u["early"] else " ".join(filter(None, map(self.brain.hear, u["pcm"])))
         if turn == self.turn and text and not (u["barged"] and self.echo(text)):
             log.info("heard %d words in %.2f s", len(text.split()), time.time() - t); undo = self.heard(text); self.answer(turn)
             with self.lock:
+                u["busy"] = False
                 if u["dropped"]: undo()   # it comes back, whole, in the next turn
-        elif turn == self.turn: log.info("ignored %s", "her own echo" if text else "noise")
-        u["busy"] = False
+        elif turn == self.turn:
+            log.info("ignored %s", "her own echo" if text else "noise")
+            if self.left: self.answer(turn)
+        with self.lock: u["busy"] = False
 
     def echo(self, text):
         said = next((m["content"] for m in reversed(self.msgs) if m["role"] == "assistant"), "").lower(); w = re.findall(r"[a-z']+", text.lower())
@@ -388,15 +413,15 @@ class Visit:
                 if what == "bye": break
                 if what == "prepare": self.prepare(x); self.send(READY, b'{"ok": true}')
                 elif what == "start":
-                    self.prepare(x); _, sys, hint, hello = self.ready; self.scene = bool(x.get("scene")); self.msgs = [sys, {"role": "user", "content": hint}]
+                    self.prepare(x); _, sys, hint, hello = self.ready; sys["content"] = system_prompt(x); self.scene = bool(x.get("scene")); self.msgs = [sys, {"role": "user", "content": hint}]
                     self.send(HELLO, b"{}"); self.live = True; self.quiet_since = time.time(); log.info("visit started")
                     player = threading.Thread(target=self.player, daemon=True); player.start(); self.answer(self.turn, cached=hello)
                 elif turn != self.turn and what == "voice": continue
                 elif what == "typed": self.t_end = time.time() + END_QUIET; self.heard(x); self.answer(turn) if turn == self.turn else None
                 elif what == "voice": self.voice(turn, x)
-            except Exception as e:
-                log.exception("turn failed")
-                if what in ("prepare", "start"): self.send(ERROR, type(e).__name__.encode()); break
+                elif what == "resume" and turn == self.turn: self.answer(turn)
+            except Exception as e:   # the page tells the visitor to try again, which beats silence
+                log.exception("turn failed"); self.send(ERROR, type(e).__name__.encode()); break
         self.open = False
         try: self.c.close()
         except OSError: pass
