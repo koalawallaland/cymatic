@@ -41,12 +41,12 @@ RULES = """Rules: everything you write is spoken aloud, so one to three short se
 # Someone who may want to die or hurt themselves gets this exact answer, never an improvised one (in a test she once offered
 # a whale story instead). After it, CARE stays in her instructions for the rest of the visit.
 DANGER = re.compile(
-    r"\bsuicid(e|al)\b(?! squad)|\bkms\b|\bkill(ing)? my ?self\b|\bend(ing)? (my life|it all|it|things)\b(?! (with|there|here|on|now that|early|between))(?=\W*($|tonight|today|now|forever|for good|for myself|because|and|but|so|i'm|i am))|\bunaliv\w+|\bjump(ing)? (off|from|in front of) (a|the|my|this) (bridge|roof|building|balcony|cliff|train)\b|\bthink(ing)? (about|of) (dying|death|ending)\b(?! (scene|stars|light))|\btak(e|ing) my (own )?life\b|"
+    r"\bsuicid(e|al)\b(?! squad)|\bkms\b|\bkill(ing)? my ?self\b|\bend(ing)? (my (own )?life|it all)\b|\bend(ing)? (it|things)\b(?! (with|there|here|on|now that|early|between))(?=\W*($|tonight|today|now|forever|for good|for myself|because|and|but|so|i'm|i am))|\bunaliv\w+|\bjump(ing)? (off|from|in front of) (a|the|my|this) (bridge|roof|building|balcony|cliff|train)\b|\bthink(ing)? (about|of) (dying|death|ending (it|my life))\b(?! (scene|stars?|light|in|metal|of|note|valley|rituals?|masks?))|\btak(e|ing) my (own )?life\b|"
     r"\b(want|wanna|wanted|ready|rather|wish i could)( to)?( just| really)? (die|be dead)\b|\b(i'm|i am|i was|im) (just )?(going to|gonna) die\b(?! (laughing|of (laughter|boredom|embarrassment|hunger|cringe)))|"
-    r"\bwish i (was|were|wasn't|weren't) (dead|never born|alive|born)\b|\bbetter off (dead|without me)\b|\b(don't|dont|do not|didn't) (want to|wanna) (be here|be alive|exist|wake up)\b|"
+    r"\bwish i (was|were|wasn't|weren't) (dead|never born|alive|born)\b|\bbetter (off )?(dead|without me|if i (was|were|wasn't|weren't|died|disappeared))\b|\b(don't|dont|do not|can't|cant|cannot) (want to |wanna )?go on\b(?! (the|a|that|this|to|stage|with (the|my|this)|vacation|dates?|rides?))|\b(don't|dont|do not|didn't) (want to|wanna) (be here|be alive|exist|wake up)\b|"
     r"\b(don't|dont|do not|didn't) (want to|wanna) live\b(?! (in|at|with|near|by|on|there|next|alone)\b)|\bno (reason|point) (to|in) liv(e|ing)\b|\b(hurt|hurting|harm|harming|cutting) my ?self\b|"
     r"\bcut my ?self\b(?! (shaving|cooking|chopping|on|while|with a (kitchen|paper)))|\bself[- ]?harm\w*|\boverdos\w+|\b(took|taken|take|taking|swallowed) (a |the )?(whole|all|too many|bunch|lot)\b.{0,20}\b(pills|tablets|meds|medication)\b|"
-    r"\b(quiero morir|matarme|suicidarme)\b|不想活|想死|自杀|自殺", re.I)
+    r"\b(quiero morir|matarme|suicidarme)\b|不想活|(我|很|好)想死(?!你)|自杀|自殺", re.I)
 DANGER_SAYS = ["I'm really glad you told me.", "That sounds so heavy, and I'm not going to joke about it.", "I'm an AI, so please reach a real person right now.",
                "In the US you can call or text 988, any time.", "Anywhere else, call your local emergency number, or someone you trust.", "Are you thinking about ending your life?"]
 CARE = ("\nImportant: this visitor said something that sounds like they may want to die or hurt themselves. For the rest of this visit: no jokes, no stories, no tarot, no distractions. "
@@ -56,8 +56,13 @@ AGAIN = ["I hear you, and I'm taking this seriously.", "Please call or text 988 
 HELP = {s for s in DANGER_SAYS + AGAIN if "988" in s or "emergency" in s}   # she isn't done until she has said these
 
 
-def danger(text):
-    return bool(DANGER.search(text.replace("\u2019", "'")))
+DENIES = re.compile(r"\b(not|never) (really |actually |even )?(thinking|going to|gonna|planning|trying|wanting)\b|\b(wouldn't|won't|would never|will never|don't want to|do not want to) (ever |actually )?(kill|end|hurt|harm|die)\b", re.I)
+
+
+def danger(text, asked=False):
+    """asked: she has already asked them about it, so "no, I'm not thinking about ending my life" is an answer, not a sign."""
+    text = text.replace("\u2019", "'")
+    return bool(DANGER.search(text)) and not (asked and DENIES.search(text))
 
 
 PLAY_RULES = """Everything you write is spoken aloud: one or two short sentences, no lists, no markdown, no emoji, no stage directions. When asked to repeat colours or shapes, first say every one of those words, all of them, in that exact order, repeats included. If there are 5, say 5."""
@@ -336,7 +341,7 @@ class Visit:
             r = {"role": "assistant", "content": ""}
             self.reply, self.spoken, self.filling, self.flow = r, [], True, False; self.msgs.append(r)
             mine = msgs[-1]["content"] if not note and msgs[-1]["role"] == "user" else ""
-            if not self.scene and danger(mine) and not HELP & set(self.left):
+            if not self.scene and danger(mine, self.care) and not HELP & set(self.left):
                 self.left = list(AGAIN if self.care else DANGER_SAYS)
                 if not self.care: self.care = True; self.msgs[0]["content"] += CARE
                 log.info("giving the written answer for someone in danger")
@@ -390,7 +395,7 @@ class Visit:
     def carry_on(self, turn, cut):
         """A noise stopped her, not a person. Finish the thought (a few times a visit: an echo could go round and round)."""
         if HELP & set(self.left): self.answer(turn)
-        elif cut and not self.care and self.resumed < 3:
+        elif cut and self.resumed < 3:
             self.resumed += 1; self.answer(turn, "(A noise cut you off; nobody spoke. Finish what you were saying in one short sentence, without mentioning the noise.)")
 
     def echo(self, text):
