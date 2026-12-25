@@ -19,7 +19,7 @@ test('a run starts on C, uses every note once, never plays a pair straight after
 });
 test('a steady ear gets a peak in the right place; always saying up gets none', () => {
   const run = T.newRun(), high = new Set([10, 11, 0, 1, 2, 3]), votes = run.map(t => high.has(t.start) ? 0 : 1), c = T.circle(run, votes);
-  assert.ok(Math.abs(c.size - 7.727) < .01); assert.ok(Math.abs(c.peak - .5) < 1e-9); assert.equal(c.p, 12 / 4096); assert.ok(c.clear); assert.deepEqual(c.share, T.NOTES.map((_, n) => +high.has(n)));
+  assert.ok(Math.abs(c.size - 7.727) < .01); assert.ok(Math.abs(c.peak - .5) < 1e-9); assert.equal(c.p, 12 / 4096); assert.ok(c.clear); assert.equal(c.near, 'between C and C♯'); assert.equal(T.place(11.5), 'between B and C'); assert.equal(T.place(11.9), 'near C'); assert.deepEqual(c.share, T.NOTES.map((_, n) => +high.has(n)));
   const all = T.circle(run, run.map(() => 1)); assert.ok(all.size < 1e-9); assert.ok(!all.clear); assert.equal(all.p, 1); assert.equal(T.circle(run, votes.slice(0, 5)).clear, false);
 });
 test('about one random run in twenty, no more, is called clear', () => { const run = T.NOTES.map((_, start) => ({ start, curve: 0 })); let n = 0; for (let c = 0; c < 4096; c++) n += T.circle(run, run.map((_, i) => c >> i & 1)).clear; assert.ok(n / 4096 <= .05 && n > 0, n / 4096 + ''); });

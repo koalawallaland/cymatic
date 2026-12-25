@@ -35,10 +35,12 @@ export function newRun(rnd = Math.random) {
 // Votes: up means the second note, six semitones on, sounded higher.
 export const higher = (start, up) => up ? (start + 6) % 12 : start;
 export function strength(high) { let x = 0, y = 0; for (const n of high) { x += Math.sin(TAU * n / 12); y += Math.cos(TAU * n / 12); } return { size: Math.hypot(x, y), peak: mod(Math.atan2(x, y), TAU) * 12 / TAU }; }
+// Six high notes in a row centre between two notes, so say so instead of rounding.
+export const place = v => { const i = Math.floor(v), f = v - i; return f > .3 && f < .7 ? `between ${NOTES[i % 12]} and ${NOTES[(i + 1) % 12]}` : `near ${NOTES[Math.round(v) % 12]}`; };
 let all; // the pull of all 4,096 ways twelve votes can go
 export function chance(size) { all ??= Array.from({ length: 4096 }, (_, c) => strength(NOTES.map((_, s) => higher(s, c >> s & 1))).size); return all.filter(v => v >= size - 1e-6).length / 4096; }
 export function circle(run, votes) {
   const high = votes.map((up, i) => higher(run[i].start, up)), s = strength(high), done = votes.length === 12, p = done ? chance(s.size) : 1;
-  return { ...s, p, done, clear: done && p < .05, near: NOTES[Math.round(s.peak) % 12], share: NOTES.map((_, n) => { const heard = votes.filter((_, i) => run[i].start % 6 === n % 6).length; return heard ? high.filter(h => h === n).length / heard : null; }) };
+  return { ...s, p, done, clear: done && p < .05, near: place(s.peak), share: NOTES.map((_, n) => { const heard = votes.filter((_, i) => run[i].start % 6 === n % 6).length; return heard ? high.filter(h => h === n).length / heard : null; }) };
 }
 export const pack = (run, votes) => NOTES.map((_, s) => votes[run.findIndex(t => t.start === s)] ? 'u' : 'd').join('');
