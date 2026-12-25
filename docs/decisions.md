@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-24 · KT: "find absolutely everything you can and create an apothecary section on my site" (Hildegard of Bingen). **Claude's choices** (pending KT): the name The Apothecary (藥草鋪), its own page with a desk card on top of Field Notes, jars and a sundial of stones, no usable recipes for anything poisonous, and keeping it out of Mall World for now.
 - 2026-12-24 · KT: yes to building the extra-1,000 check into the Bentov lab, "painstakingly catalogued", plus a post on the claims that don't hold. **Claude's choices** (pending KT): the name the Doubling Chain, eighth in line, the Journal title "The Extra Thousand", and not naming the people who posted the slides.
 - 2026-12-24 · KT: Boba causing trouble needs an AR mode; Coco really wants it. **Claude's choices** (pending KT): it starts at 70% of life size, uses a tighter layout than the yard, and tidies itself when you leave.
 - 2026-12-24 · KT: a realistic Boba pooping VR mode and a trouble mode; Sonny's best friend is Victoria, with "Sunny + Victoria = BFF 4EVR" on her wall (her spelling, keep it). **Claude's choices** (pending KT): the name Boba's Backyard, the six kinds of trouble, the scooping.

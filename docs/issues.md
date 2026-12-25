@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-24 · The Apothecary's translations are ours: no Latinist and no native Chinese reader has checked them. The Latin is the older edition, not the 2010 critical one, and only books 1 and 4 were opened. Its plant names are the usual identifications, some uncertain (arnica most of all). Checked headless only, not on a real phone. (Claude)
 - 2026-12-24 · The phone camera's rise over KT's head is checked in headless Chromium only. On KT's iPhone, check that it eases in smoothly when she backs up to a wall and turns, and that nothing clips under low ceilings. (Claude)
 - 2026-12-24 · The Doubling Chain's numbers come from web copies of Cleary's translation; lines 18, 19, 80 and 81 still need checking in the printed book. Played headless only: nobody has heard it or tried it on a real phone. The singing-bowl post was seen in part, and the bowl-metal figures come from sellers' pages. The Traditional Chinese in Field Note 024 hasn't been checked by a native reader.
 - 2026-12-24 · Boba's room AR has only been checked with a pretend camera, made-up motion readings and an emulated Quest 3. Never on a real iPad, phone or headset. On an iPad he follows turning and tilting, not walking (Safari has no WebXR), and nothing in the room can hide him.
