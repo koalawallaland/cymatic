@@ -242,7 +242,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const inside = () => { player.stand?.(); player.pos.set(street.doorIn[0], EYE, street.doorIn[1] - .6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; };
   // Boba's attention (Astra, 3 Dec 2026): wait by the door before the leash; stop at the same hedge every morning; look back
   // if KT falls behind; settle under the desk while she works; raise his ears before the earthquake alert.
-  let hedgeT = 0, stopAt = 0, waiting = false, told = -1, trayGot = null;   // trayGot(i): has KT picked up tray i (dream-morning-experience.js); null where there are no trays to collect
+  let hedgeT = 0, stopAt = 0, waiting = false, told = -1, hadAll = false, trayGot = null;   // trayGot(i): has KT picked up tray i (dream-morning-experience.js); null where there are no trays to collect
   const bv = { x: 0, z: 0 };   // bv: Boba's velocity, so he speeds up and slows down instead of starting and stopping dead
   const HEDGE = [CX + 7, 5.7], TRAYS = [[CX + .1, 6.85], [CX + 6.5, 6.85], [CX + 12.3, 6.85]], DOOR_SPOT = [CX - 2.75, 4.15], UNDER_DESK = [CX + 3.4, 3.95], BED = [CX + 1.2, 2.2];
   function bobaTick(dt, time) {
@@ -267,7 +267,8 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       if (Math.hypot(P.x - dog.position.x, P.z - dog.position.z) > 12) { dog.position.x = P.x + (lobbyNow ? -1.1 : 1.2); dog.position.z = P.z + .3; bv.x = bv.z = 0; }
       // KT, 21 Dec: first he stops at the drone parts on the sidewalk; then the same hedge as every morning (Astra, 3 Dec).
       // KT, 24 Dec: the walk is about the drone parts. He leads from tray to tray and stays with each until she picks it up; the hedge is a quick one on the way.
-      const PLAN = [0, 1, 'hedge', 2]; while (typeof PLAN[stopAt] === 'number' && trayGot?.(PLAN[stopAt])) { stopAt++; hedgeT = 0; }
+      const PLAN = hadAll ? ['hedge'] : [0, 1, 'hedge', 2];   // someone who already has the parts gets the ordinary walk
+      while (typeof PLAN[stopAt] === 'number' && trayGot?.(PLAN[stopAt])) { stopAt++; hedgeT = 0; }
       const what = PLAN[stopAt], tray = typeof what === 'number' ? TRAYS[what] : null, stop = tray ? [tray[0] - .75, tray[1] - .1, yawTo(tray[0], tray[1])] : what ? [HEDGE[0], HEDGE[1], Math.PI] : null;
       if (walk === 1 && !lobbyNow && stop && dog.position.x > stop[0] - .4 && Math.abs(P.x - dog.position.x) < 6) {
         const t0 = hedgeT; hedgeT += dt; t.walk = moveTo(stop[0], stop[1], 2) * .6; if (hedgeT > .4) { turnTo(stop[2]); t.sniff = 1; t.wag = .7; }
@@ -395,10 +396,10 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
       bobaTick(dt, time);
       if (street) {
         const atOut = dist(street.doorOut[0], street.doorOut[1] - .3) < 1.7, atIn = home && dist(street.doorIn[0], street.doorIn[1]) < 1.7;
-        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; stopAt = 0; told = -1; dispatchEvent(new CustomEvent('mallworld:leave')); goOut(); audio(); say('Leash. Keys. Out.', 3); } };
+        if (phase === 'day' && near?.id === 'door' && walk === 0) act = { label: 'Take Boba out', run: () => { walk = 1; hedgeT = 0; stopAt = 0; told = -1; hadAll = !!trayGot && [0, 1, 2].every(i => trayGot(i)); dispatchEvent(new CustomEvent('mallworld:leave')); goOut(); audio(); say('Leash. Keys. Out.', 3); } };
         // The lobby is a separate scene at a higher world x than the sidewalk.
-        const allGot = trayGot && [0, 1, 2].every(i => trayGot(i));
-        if (walk === 1 && !lobby?.inside && (player.pos.x > street.turn || allGot)) { walk = 2; say(allGot ? 'That’s a whole drone. Home, and check the radars and flight logs.' : trayGot ? 'Far enough. Some of the parts are still back there, on the way home.' : 'He stops at every hedge. Far enough. Home.', 5); }   // [ph] for Astra
+        const allGot = !hadAll && trayGot && [0, 1, 2].every(i => trayGot(i));
+        if (walk === 1 && !lobby?.inside && (player.pos.x > street.turn || allGot)) { walk = 2; say(allGot ? 'That’s a whole drone. Home, and check the radars and flight logs.' : trayGot && !hadAll ? 'Far enough. Some of the parts are still back there, on the way home.' : 'He stops at every hedge. Far enough. Home.', 5); }   // [ph] for Astra
         if (walk > 0) {
           if (atOut) act = walk === 2 ? { label: 'Head home', run: () => { walk = 0; goIn(); finish(TASKS.find(t => t.id === 'door')); } } : null;
         } else if (phase !== 'day' || done.has('door')) {

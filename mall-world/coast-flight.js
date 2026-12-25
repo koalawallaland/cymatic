@@ -37,6 +37,7 @@ export function makeFlight({ scene, camera, top, A, reduced = false, onGate = ()
     start() { Object.assign(F, { on: true, u: 0, v: 12, x: 0, y: 0, vx: 0, vy: 0, got: 0, passed: 0, roll: 0, t: 0 }); g.visible = trail.visible = true; hist.length = 0; for (const x of gates) { x.done = false; x.hit = 0; x.ring.visible = x.halo.visible = true; x.m.color.setRGB(2.6, 1.25, 2.1); x.ring.scale.setScalar(1); x.m.opacity = .95; } const f = frame(0); seat(f); cam.copy(camera.position); look.copy(ship.position); engine(true); },
     stop() { F.on = false; engine(false); trail.visible = false; },
     hide() { g.visible = false; },
+    park(root) { g.visible = true; trail.visible = false; light.intensity = 0; for (const x of gates) x.ring.visible = x.halo.visible = false; ship.position.set(0, 1.62, 0).applyQuaternion(root.quaternion).add(root.position); ship.quaternion.copy(root.quaternion); tail.forEach(s => s.material.opacity = .35); },
     // in: x and y, -1..1. Returns true when the flight is over.
     step(dt, inp) { F.t += dt; const f = frame(F.u), drop = -f.t.y, fast = 62 + 46 * Math.max(0, drop) - 14 * Math.max(0, -drop);
       F.v = damp(F.v, F.u > .955 ? 20 : fast, F.t < 2 ? .9 : 1.3, dt); F.u = Math.min(1, F.u + F.v * dt / LEN);
@@ -52,6 +53,6 @@ export function makeFlight({ scene, camera, top, A, reduced = false, onGate = ()
       camera.position.copy(cam); camera.up.set(0, 1, 0); camera.lookAt(look); if (!reduced) camera.rotateZ(F.roll * .35); F.fov = (reduced ? 62 : 58 + F.v * .16) * (tall ? 1.18 : 1); return F.u >= 1; },
     // the last picture: every light you gathered climbs and rings the moon
     finale(k, moonDir) { const e = k * k * (3 - 2 * k), base = new T.Vector3(CENTRE[0], top, CENTRE[1]).addScaledVector(moonDir, 420), r = new T.Vector3(-moonDir.z, 0, moonDir.x).normalize(), up = r.clone().cross(moonDir).negate(); if (up.y < 0) up.negate(); let i = 0; for (const x of gates) { if (!x.hit) { x.ring.visible = x.halo.visible = k < .25; continue; } const a = i++ / Math.max(1, F.got) * TAU - Math.PI / 2, p = base.clone().addScaledVector(r, Math.cos(a) * 92).addScaledVector(up, Math.sin(a) * 92); x.ring.position.lerpVectors(x.home, p, e); x.halo.position.copy(x.ring.position); x.ring.lookAt(camera.position); x.ring.scale.setScalar(2.2); x.m.opacity = .9; x.halo.scale.setScalar(19 + 26 * e); x.halo.material.opacity = .9; } },
-    reset() { for (const x of gates) { x.ring.position.copy(x.home); x.halo.position.copy(x.home); x.halo.scale.setScalar(19); x.ring.lookAt(x.home.clone().add(frame(x.u).t)); } }
+    reset() { for (const x of gates) { x.hit = 0; x.done = false; x.ring.scale.setScalar(1); x.m.color.setRGB(2.6, 1.25, 2.1); x.m.opacity = .95; x.halo.material.opacity = .5; x.ring.position.copy(x.home); x.halo.position.copy(x.home); x.halo.scale.setScalar(19); x.ring.lookAt(x.home.clone().add(frame(x.u).t)); } }
   });
 }

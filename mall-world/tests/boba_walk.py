@@ -28,5 +28,9 @@ async def main():
             await E('__vclock.step(33.333);__vclock.step(33.333)')
         ok(len(got) == 3 and all(got), 'he waits at all three trays until she picks them up', got); ok(s['walk'] == 2 and 'radars and flight logs' in s['said'], 'then the walk turns for home', s)
         ok('Take Boba home' in s['obj'], 'and the objective says so', s['obj']); caches = await E("JSON.parse(localStorage.getItem('mw-morning-sidequests-v1')).caches"); ok(sorted(caches) == [0, 1, 2], 'the parts are saved', caches)
+        # Coming back with all three parts already upstairs: an ordinary walk, not an instant 'home'.
+        await pg.reload(wait_until='domcontentloaded'); await pg.wait_for_function('window.__vclock && document.getElementById("enter") && !document.getElementById("enter").disabled', polling=200, timeout=90000); await pg.click('#enter'); await f.skip(2.5)
+        await f.at(866, 4.3, 'Take Boba out'); await f.use(); await f.skip(3); await f.stand(866.5, 6.0, -math.pi / 2, .05); await f.skip(2); s = await E(INFO)
+        ok(s['walk'] == 1 and 'Walk Boba' in s['obj'], 'with the parts already home he still gets his walk', s); await E("__t.player.pos.x=885.5"); await f.skip(1); s = await E(INFO); ok(s['walk'] == 2 and 'Take Boba home' in s['obj'], 'and it turns home at the usual place', s)
         ok(not errs, 'no page errors', errs[:3]); await b.close()
 asyncio.run(main()); print(len(fails), 'failed'); sys.exit(bool(fails))

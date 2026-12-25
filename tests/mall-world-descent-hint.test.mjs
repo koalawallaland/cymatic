@@ -78,6 +78,7 @@ test('Chapter I route: once the lights hold, the car comes first; after the retu
 test('Chapter I, drones first: trays, bench and first flight come before the desk', () => {
   const d = (o = {}) => ({ trays: 0, built: false, flown: false, relay: false, ...o });
   assert.equal(dayObjective(['door'], d()), 'Coffee. Then everything else.');
+  const up = ['radio', 'purifier', 'garden', 'shoes']; assert.match(dayObjective(up, d({ trays: 1 }), 1), /^Follow Boba.*1\/3/); assert.match(dayObjective(up, d({ trays: 1 }), 2), /^Take Boba home.*1\/3/); assert.match(dayObjective(up, d({ trays: 3 }), 2), /all three.*home/); assert.match(dayObjective(up, d({ trays: 3 }), 1), /^Walk Boba/);
   assert.match(dayObjective(['door', 'kettle'], d({ trays: 1 })), /three trays.*\(1\/3\)/);
   assert.match(dayObjective(['door', 'kettle'], d({ trays: 3 })), /Eyes Above.*build the scout/);
   assert.match(dayObjective(['door', 'kettle'], d({ trays: 3, built: true })), /west window.*first flight/);
