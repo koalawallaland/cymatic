@@ -1,5 +1,5 @@
-import { GROUPS, PLANTS, STONES, HITS, inGroup, nearest } from './remedies.js?v=1';
-import { jar, plant, gem } from './art.js?v=1';
+import { GROUPS, PLANTS, STONES, HITS, inGroup, nearest } from './remedies.js?v=2';
+import { jar, plant, gem } from './art.js?v=2';
 const $ = s => document.querySelector(s), root = document.documentElement;
 const two = (en, zh) => `<span class="en">${en}</span><span class="zh">${zh}</span>`;
 const narrow = matchMedia('(max-width: 860px)');
@@ -11,12 +11,12 @@ const T = {
 /* the cabinet */
 const card = $('#card'), shelf = $('#shelf'); let group = 'all', open = null, from = null;
 $('#filters').innerHTML = GROUPS.map(([id, en, zh]) => `<button type="button" data-g="${id}" aria-pressed="${id === 'all'}">${two(en, zh)}</button>`).join('');
-shelf.innerHTML = PLANTS.map(p => `<li data-id="${p.id}"><button type="button" class="jar" data-p="${p.id}" aria-pressed="false">${jar(p)}<b>${two(p.en, p.zh)}</b><i lang="gmh">${p.her}</i></button></li>`).join('');
+shelf.innerHTML = PLANTS.map(p => `<li data-id="${p.id}"><button type="button" class="jar" data-p="${p.id}" aria-pressed="false">${jar(p)}${p.poison ? `<em class="tag">${two('Poison', '有毒')}</em>` : p.warn ? `<em class="tag soft">${two('Risky', '有風險')}</em>` : ''}<b>${two(p.en, p.zh)}</b><i lang="gmh">${p.her}</i></button></li>`).join('');
 function fill(p) {
   $('#card-body').innerHTML = `<div class="card-top"><svg viewBox="0 0 100 112" aria-hidden="true">${plant(p)}</svg><div><h3 id="card-name">${two(p.en, p.zh)}</h3><p class="meta">${two(`${p.her}, plant ${p.ch}. ${p.hot ? 'Warm' : 'Cold'} by nature.`, `${p.her}，植物篇第 ${p.ch} 章。性${p.hot ? '溫熱' : '寒涼'}。`)}</p></div></div>
   ${p.poison ? `<p class="flag">${two('Poisonous. Look, don’t touch.', '有毒。只能看，不能碰。')}</p>` : p.warn ? `<p class="flag soft">${two('Risky. Not one to try.', '有風險，請勿嘗試。')}</p>` : ''}
   <h4>${two('What she says', '她怎麼說')}</h4><p>${two(p.say, p.sayZh)}</p><p class="la" lang="la">“${p.la}”</p>
-  ${p.now ? `<h4>${two('What we know now', '現在怎麼看')}</h4><p>${two(p.now, p.nowZh)}${p.u ? ` <a href="${p.u}" target="_blank" rel="noopener noreferrer">${two('Source', '來源')}</a>` : ''}</p>` : `<p class="none">${two('We haven’t checked this one against modern evidence.', '這一味尚未與現代證據比對。')}</p>`}`;
+  ${p.now ? `<h4>${two('What we know now', '現在怎麼看')}</h4><p>${two(p.now, p.nowZh)}${p.u ? ` <a href="${p.u}" target="_blank" rel="noopener noreferrer">${two('Source', '來源')}</a>` : ` <span class="meta">${two('(General safety advice.)', '（一般安全提醒。）')}</span>`}</p>` : `<p class="none">${two('We haven’t checked this one against modern evidence.', '這一味尚未與現代證據比對。')}</p>`}`;
 }
 function show(p, btn) {
   fill(p); open = p.id; from = btn || from;
@@ -28,7 +28,7 @@ shelf.addEventListener('click', e => { const b = e.target.closest('[data-p]'); i
 $('#close').addEventListener('click', () => card.close());
 card.addEventListener('click', e => { if (e.target === card && narrow.matches) card.close(); });
 card.addEventListener('close', () => { if (narrow.matches && from) from.focus({ preventScroll: true }); });
-narrow.addEventListener('change', () => { if (card.open) card.close(); if (!narrow.matches) show(PLANTS.find(p => p.id === open) || PLANTS[1]); });
+narrow.addEventListener('change', () => { if (card.open) card.close(); if (!narrow.matches) { const l = inGroup(group); show(l.find(p => p.id === open) || l[0]); } });
 $('#filters').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b) return; group = b.dataset.g;
   $('#filters').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));

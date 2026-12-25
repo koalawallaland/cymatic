@@ -14,6 +14,7 @@ test('poisons carry a warning and sit in the Never touch drawer', () => {
   for (const p of bad) assert.ok(p.now && p.g.includes('poison'), p.id);
   assert.deepEqual(inGroup('poison').map(p => p.id), bad.map(p => p.id));
 });
+test('anything risky says why, with a source',()=>{for(const p of PLANTS)if(p.warn)assert.ok(p.now&&p.u,p.id);assert.deepEqual(PLANTS.filter(p=>p.warn).map(p=>p.id),['rue','wormwood','mugwort','poppy']);});
 test('filters all hold something and only known groups are used', () => {
   const ids = GROUPS.map(g => g[0]); for (const g of ids) assert.ok(inGroup(g).length, g);
   for (const p of PLANTS) for (const g of p.g) assert.ok(ids.includes(g));

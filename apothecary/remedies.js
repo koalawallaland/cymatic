@@ -1,6 +1,7 @@
 // What Hildegard of Bingen wrote about each plant and stone, in Physica (1150s).
 // English and Chinese are our own, made from the Latin at monumenta.ch. `la` is a short phrase copied from it.
-// `now` is only filled in where a modern source was read; `u` is that source. `poison` means never try it.
+// `now` is what is known today: `u` is the modern source read for it, and a note without one is plain safety advice.
+// `poison` means never touch it; `warn` means don't try it at home.
 export const GROUPS = [
   ['all', 'Everything', '全部'], ['mood', 'Mood', '心情'], ['heart', 'Heart', '心'], ['eyes', 'Eyes', '眼睛'], ['gut', 'Stomach', '腸胃'],
   ['skin', 'Skin and wounds', '皮膚與傷口'], ['head', 'Head and sleep', '頭與睡眠'], ['ward', 'Warding off', '驅邪'], ['poison', 'Never touch', '絕對別碰']
@@ -19,8 +20,8 @@ export const PLANTS = [
     sayZh: '茴香的憂鬱雙胞胎：不管怎麼吃，都使人悲傷。生吃不好；煮熟後能緩和「gicht」，也就是她說的痛風與關節痛。' },
   { id: 'galangal', ch: 13, art: 'root', c: '#ffb48a', hot: 1, g: ['heart'], her: 'Galgan', en: 'Galangal', zh: '高良薑', la: 'Et qui in corde dolet',
     say: 'All heat, no cold in it. Whoever has pain or weakness in the heart should eat it at once and will feel better. She also gives it for fever and for an aching back.',
-    sayZh: '全然是熱，沒有一點寒。心痛或心虛的人應立刻吃它，就會好轉。她也用它退燒、治背痛。',
-    now: 'Chest pain is an emergency. Call 911 or your local number; don’t reach for a root.', nowZh: '胸痛是急症。請立刻撥打 119 或當地急救電話，不要靠草根。' },
+    sayZh: '全然是熱，沒有一點寒。心臟疼痛或虛弱的人應立刻吃它，就會好轉。她也用它退燒、治背痛。',
+    now: 'Chest pain is an emergency. Call 911 or your local number; don’t reach for a root.', nowZh: '胸痛是急症。請立刻撥打 119 或當地急救電話，別指望一塊根莖。' },
   { id: 'ginger', ch: 15, art: 'root', c: '#ffe0a0', hot: 1, g: ['eyes', 'skin'], her: 'Ingeber', en: 'Ginger', zh: '薑', la: 'sano et pingui homini comestum obest',
     say: 'A medicine, not a treat. It harms the healthy and well fed, making them dull and lustful. Someone dried out and nearly spent may take a little, and must stop as soon as they improve.',
     sayZh: '是藥，不是零食。健康豐腴的人吃了有害，會變得遲鈍又好色。身體乾枯、快撐不住的人可少量服用，一好轉就要停。' },
@@ -52,16 +53,17 @@ export const PLANTS = [
   { id: 'nettle', ch: 100, art: 'jag', c: '#9fe39a', hot: 1, g: ['gut'], her: 'Urtica', en: 'Nettle', zh: '蕁麻', la: 'cocta utilis ad cibos hominibus est',
     say: 'Far too rough to eat raw. Cooked, it is good food that cleans out the stomach. Any kind of nettle will do.',
     sayZh: '太粗太刺，絕不能生吃。煮熟後是好食物，能清理腸胃。哪一種蕁麻都行。' },
-  { id: 'violet', ch: 103, art: 'bloom', n: 5, c: '#a48bff', hot: 0, g: ['mood', 'eyes'], her: 'Viola', en: 'Violet', zh: '紫羅蘭', la: 'Viola est inter calidum et frigidum',
-    say: 'Born from the air when it first starts to warm after winter. Steeped in oil and smoothed on the lids at night for dim eyes, never into the eye. For melancholy that weighs on the lungs, cooked in wine with galangal and licorice.',
-    sayZh: '冬天過後，空氣剛轉暖時由氣而生。浸油後夜裡抹在眼皮上治視力模糊，千萬別碰到眼睛裡。憂鬱壓著肺時，與高良薑、甘草一起用酒煮。' },
+  { id: 'violet', ch: 103, art: 'bloom', n: 5, c: '#a48bff', hot: 0, g: ['mood', 'eyes'], her: 'Viola', en: 'Violet', zh: '紫羅蘭', la: 'inter calidum et frigidum. Sed tamen frigida est',
+    say: 'Between hot and cold, but in the end cold. Born from the air when it first starts to warm after winter. Steeped in oil and smoothed on the lids at night for dim eyes, never into the eye. For melancholy that weighs on the lungs, cooked in wine with galangal and licorice.',
+    sayZh: '介於熱與寒之間，但終究偏寒。冬天過後，空氣剛轉暖時由氣而生。浸油後夜裡抹在眼皮上治視力模糊，千萬別碰到眼睛裡。憂鬱壓著肺時，與高良薑、甘草一起用酒煮。' },
   { id: 'wormwood', ch: 109, art: 'feather', c: '#cfd8e8', hot: 1, g: ['mood', 'gut', 'head', 'heart'], warn: 1, her: 'Wermuda', en: 'Wormwood', zh: '苦艾', la: 'principalis magistra ad omnes languores',
-    say: '“The chief mistress over all exhaustions.” A May-to-October honey wine against melancholy that also clears the eyes, strengthens the heart and warms the stomach. Juice on the head for headaches.',
-    sayZh: '「統治一切倦怠的女主人」。從五月喝到十月的蜂蜜苦艾酒，用來壓下憂鬱，也能明目、強心、暖胃。頭痛時把汁液敷在頭上。',
-    now: 'European regulators accept it for short-term loss of appetite and mild stomach upset, in adults only. That matches her stomach use, not the rest.', nowZh: '歐洲藥品管理局認可成人短期用於食慾不振與輕微腸胃不適。這與她的「暖胃」相合，其他用途則否。', u: 'https://www.ema.europa.eu/en/documents/herbal-summary/wormwood-herb-summary-public_en.pdf' },
-  { id: 'mugwort', ch: 107, art: 'lobed', c: '#b9cfae', hot: 1, g: ['gut'], her: 'Biboz', en: 'Mugwort', zh: '艾草', la: 'stomachum frigidum calefacit',
-    say: 'Cooked into porridge, it heals weak insides and warms a cold stomach. If something you ate still hurts, eat it again cooked with mugwort to chase the rot away.',
-    sayZh: '煮進糊粥裡，能療癒虛弱的內臟、溫暖寒冷的胃。吃壞肚子時，再吃一份加了艾草的熟食，把腐敗趕走。' },
+    say: '“The chief mistress over every illness.” A May-to-October honey wine against melancholy that also clears the eyes, strengthens the heart and warms the stomach. Juice on the head for headaches.',
+    sayZh: '「統治百病的女主人」。從五月喝到十月的蜂蜜苦艾酒，用來壓下憂鬱，也能明目、強心、暖胃。頭痛時把汁液敷在頭上。',
+    now: 'European regulators accept it for short-term loss of appetite and mild stomach upset, in adults only, which matches her stomach use and not the rest. But it can contain thujone, which causes seizures at high doses, and it isn’t safe in pregnancy. Don’t brew your own.', nowZh: '歐洲藥品管理局認可成人短期用於食慾不振與輕微腸胃不適。這與她的「暖胃」相合，其他用途則否。但它可能含側柏酮，高劑量會引發癲癇，孕婦也不宜。請勿自行釀製。', u: 'https://www.ema.europa.eu/en/documents/herbal-summary/wormwood-herb-summary-public_en.pdf' },
+  { id: 'mugwort', ch: 107, art: 'lobed', c: '#b9cfae', hot: 1, g: ['gut'], warn: 1, her: 'Biboz', en: 'Mugwort', zh: '艾草', la: 'stomachum frigidum calefacit',
+    say: 'Cooked into porridge, it heals weak insides and warms a cold stomach. She also trusts it to chase out the rot when food has disagreed with you.',
+    sayZh: '煮進糊粥裡，能療癒虛弱的內臟、溫暖寒冷的胃。吃壞東西時，她也相信它能把腐敗趕出去。',
+    now: 'US health advice is not to use mugwort in pregnancy, and there isn’t enough evidence to say it is safe for anyone else. It won’t fix food poisoning.', nowZh: '美國國家輔助與整合健康中心建議孕婦不要使用；對其他人是否安全，證據也還不足。它治不了食物中毒。', u: 'https://www.nccih.nih.gov/health/mugwort' },
   { id: 'yarrow', ch: 113, art: 'umbel', c: '#ffe6f3', hot: 1, g: ['skin'], her: 'Garwa', en: 'Yarrow', zh: '西洋蓍草', la: 'discretas ac subtiles vires ad vulnera habet',
     say: 'It has “distinct and subtle powers for wounds”. Wash the wound with wine first, then lay warm cooked yarrow over the cloth, not straight on the wound.',
     sayZh: '對傷口有「獨特而細膩的力量」。先用酒清洗傷口，再把煮過的溫熱蓍草放在布上，不直接碰傷口。',
@@ -77,8 +79,9 @@ export const PLANTS = [
     say: 'Not much use: it makes melancholy grow, saddens the mind and weighs on the belly. But its bitterness keeps drinks from going bad, so they last longer. She has just described why beer has hops in it.',
     sayZh: '用處不大：使憂鬱滋長、心情低落、腹中沉重。不過它的苦味能防止飲料腐壞，讓飲料放得更久。這正是啤酒加啤酒花的道理。',
     now: 'The opposite verdict today: European regulators accept hops for mild stress and as a sleep aid, again on long use rather than trials.', nowZh: '今天的看法正好相反：歐洲藥品管理局依長期使用經驗，認可啤酒花用於輕微壓力與助眠。', u: EMA + 'lupuli-flos' },
-  { id: 'poppy', ch: 96, art: 'bloom', n: 4, c: '#ff7a86', hot: 0, g: ['head', 'skin'], her: 'Papaver', en: 'Poppy seed', zh: '罌粟籽', la: 'grana eius comesta somnum afferunt',
+  { id: 'poppy', ch: 96, art: 'bloom', n: 4, c: '#ff7a86', hot: 0, g: ['head', 'skin'], warn: 1, her: 'Papaver', en: 'Poppy seed', zh: '罌粟籽', la: 'grana eius comesta somnum afferunt',
     say: 'The seeds bring sleep and stop itching. The oil pressed from them, she says, neither feeds nor heals nor harms anybody much.',
+    now: 'Seeds on a bagel are food. Tea made from unwashed poppy seeds is not: they can be coated in opiates, and the FDA has had reports of deaths. Never use them to sleep.', nowZh: '貝果上的罌粟籽是食物，但用未清洗的籽泡「茶」則很危險：表面可能沾有鴉片類物質，美國 FDA 已接獲死亡通報。切勿用來助眠。', u: 'https://www.fda.gov/food/natural-toxins-food/opiate-alkaloids-poppy-seeds',
     sayZh: '種子能助眠、止癢。至於榨出來的油，她說既不滋養、也不治病，對人也沒什麼害處。' },
   { id: 'fern', ch: 47, art: 'frond', c: '#8fe3b0', hot: 1, g: ['ward', 'eyes'], her: 'Farn', en: 'Fern', zh: '蕨', la: 'diabolus ipsam fugit',
     say: 'The devil runs from it. Where it grows, lightning, thunder and hail seldom fall, and magic slides off whoever carries it. Leaves over the eyes at night clear the haze.',
@@ -100,9 +103,9 @@ export const PLANTS = [
     sayZh: '柔軟無力，但誰吃了它或它的油，體內就會生出「致命的毒」。',
     now: 'She is right again. The US Forest Service calls it highly poisonous.', nowZh: '她又說對了。美國林務署指它有劇毒。', u: 'https://www.fs.usda.gov/wildflowers/ethnobotany/Mind_and_Spirit/henbane.shtml' },
   { id: 'mandrake', ch: 56, art: 'mandrake', c: '#e8c7a6', hot: 1, g: ['mood', 'ward', 'poison'], poison: 1, her: 'Mandragora', en: 'Mandrake', zh: '曼德拉草', la: 'de terra illa, de qua Adam creatus est',
-    say: 'Made of the same earth as Adam, so it looks a little like us, and the devil lies in wait in it more than in other plants. A day and a night in spring water washes the magic out. For lasting sadness she has the person lie beside it and pray.',
-    sayZh: '與亞當出自同一片泥土，所以有點像人，魔鬼也比在別的植物裡更愛潛伏其中。在泉水裡浸一天一夜，能洗去魔性。長久悲傷的人，她讓他躺在它旁邊禱告。',
-    now: 'A nightshade, with the same dangerous alkaloids. Never eat it.', nowZh: '屬茄科，含同樣危險的生物鹼。切勿食用。', u: 'https://link.springer.com/10.1007/s12231-020-09498-w' }
+    say: 'Made of the same earth as Adam, so it looks a little like us, and the devil lies in wait in it more than in other plants. For lasting sadness she has the person lie beside it and pray.',
+    sayZh: '與亞當出自同一片泥土，所以有點像人，魔鬼也比在別的植物裡更愛潛伏其中。長久悲傷的人，她讓他躺在它旁邊禱告。',
+    now: 'A nightshade, with the same dangerous alkaloids. Never eat it, and don’t keep it in a bed.', nowZh: '屬茄科，含同樣危險的生物鹼。切勿食用，也別放在床上。', u: 'https://link.springer.com/10.1007/s12231-020-09498-w' }
 ];
 
 // Book 4. Foam left on burning mountains by hot rivers dries into gems, and each takes its color and power from the hour it dried.
@@ -132,7 +135,7 @@ export const STONES = [
   { id: 'topaz', h: 8.9, c: '#ffd34d', ch: 8, en: 'Topaz', zh: '黃玉', when: 'Just before the ninth hour', whenZh: '接近第九時', la: 'color eius auro similior est',
     say: 'More like gold than yellow, and it can’t bear poison near it. She lays it on the heart each morning with a prayer to be kept in blessing.',
     sayZh: '與其說黃，不如說像金；容不得毒物靠近。她每天早晨把它放在心口，祈求常在祝福之中。' },
-  { id: 'chrysolite', h: 9.6, c: '#b9e34f', ch: 9, en: 'Chrysolite', zh: '橄欖石', when: 'Toward the ninth hour', whenZh: '將近第九時', la: 'fere quasi vitalem virtutem in se habet',
+  { id: 'chrysolite', h: 9.6, c: '#b9e34f', ch: 9, en: 'Chrysolite', zh: '橄欖石', when: 'Around the ninth hour', whenZh: '第九時前後', la: 'fere quasi vitalem virtutem in se habet',
     say: 'It has something close to the power of life. Lay it beside a newborn lamb and the lamb would start to walk before its time.',
     sayZh: '它幾乎擁有生命之力。放在剛出生的羔羊旁，羔羊會提早學會走路。' },
   { id: 'jasper', h: 10.8, c: '#5fb08a', ch: 10, en: 'Jasper', zh: '碧玉', when: 'After the ninth hour, toward sunset', whenZh: '第九時後，向晚', la: 'calor solis iam nube saepe varius apparet',

@@ -31,6 +31,8 @@ a{color:var(--kwl-pink);text-underline-offset:.2em;overflow-wrap:anywhere}
 .jar svg{width:84px;height:auto;border-bottom:3px solid #6d5a8f;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:transform .2s}
 .jar:hover svg{transform:translateY(-3px)}
 .jar b{margin-top:8px;font-size:.95rem;line-height:1.25}
+.tag{margin:-13px 0 0;padding:2px 9px;border-radius:99px;background:#ff5a7a;color:#1b0a12;font:700 .78rem/1.3 var(--kwl-font-body);z-index:1}
+.tag.soft{background:#ffc48a}
 .jar i{color:#b9b0c9;font-size:.82rem;font-weight:400}
 .jar[aria-pressed=true]{background:rgba(185,166,255,.2);color:var(--kwl-ink);box-shadow:inset 0 0 0 2px var(--kwl-lilac)}
 #card{position:sticky;top:16px;width:100%;max-height:calc(100vh - 32px);margin:0;padding:20px 22px;overflow:auto;color:var(--kwl-ink);background:linear-gradient(165deg,#33264f,#1f1a2b);border:1px solid #5b4f74;border-radius:20px}
