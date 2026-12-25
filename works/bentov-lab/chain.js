@@ -20,7 +20,7 @@ export function chain(truth) {
   }
   // Our own mapping: the remainder picks one of eleven steps on a five-note scale. A broken line adds a low knock.
   const NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-  function ping() { const { ctx, out } = audio(), t = ctx.currentTime + .01, tone = (hz, g, len, type) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.value = hz; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(a).connect(out); o.start(t); o.stop(t + len + .02); }; tone(220 * 2 ** (NOTES[Math.floor(D.rest(C1[n - 1]) / 108 * 11)] / 12), .16, .42, 'triangle'); if (bad.has(n)) tone(82, .3, .3, 'sine'); }
+  function ping(v = C1[n - 1], broken = bad.has(n)) { const { ctx, out } = audio(), t = ctx.currentTime + .01, tone = (hz, g, len, type) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.value = hz; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(a).connect(out); o.start(t); o.stop(t + len + .02); }; tone(220 * 2 ** (NOTES[Math.floor(D.rest(v) / 108 * 11)] / 12), .16, .42, 'triangle'); if (broken) tone(82, .3, .3, 'sine'); }
   const stop = () => { playing = false; playB.textContent = 'Play'; playB.setAttribute('aria-pressed', false); }, playB = btn('Play', () => { if (playing) { stop(); return; } if (n >= D.LINES) n = 1; at.set(n, true); tell(); playing = true; wait = .32; playB.textContent = 'Stop'; playB.setAttribute('aria-pressed', true); ping(); }, 'go');
   const nextB = btn('Next broken line', () => { const k = [...bad.keys()].find(k => k > n); if (!k) { toast(bad.size ? 'That was the last one.' : 'This chain has no broken lines.'); return; } n = k; at.set(n, true); tell(); ping(); });
   const PICK = [['As printed', 'printed'], ['First slip only', 'one'], ['No slips', 'clean'], ['Make your own', 'mine']], which = seg('Which chain', PICK, k => { kind = k; mine.hidden = k !== 'mine'; remake(); });
@@ -39,6 +39,32 @@ export function chain(truth) {
     el('p', {}, 'Try “First slip only” and you’ll hear the six-line pattern they found. Then try “As printed.” Line 19 is off by 100 as well, and the six-line pattern is gone after a single note.'),
     el('p', { class: 'note' }, 'In “Make your own”, add 1, 10, 100 or 1,000 at line 18. All four give the same six-line pattern, so 1,000 isn’t special: each leaves 1 when you divide by 3. The notes are our own mapping from the leftovers, not something in the text.'),
     el('div', { class: 'row' }, btn('Save this result', () => save('The doubling chain', 'model', { left: num(D.rest(C1[n - 1]), 'count', 'line mod 108'), pattern: num(D.loop(C1[n - 1]), 'lines', 'steps until the remainder repeats'), broken: num(bad.size, 'count', 'lines that are not double the one before') }, { chain: kind, line: n, ...(kind === 'mine' ? { changedLine: where.v, added: amt, mended: mend } : {}) }))));
+
+  /* side by side */
+  const ROWS = [['No slips', 'clean'], ['First slip only', 'one'], ['As printed', 'printed']].map(([name, k]) => { const c = D.chain(k); return { name, c, roots: c.map(D.rootOf), bad: new Set(D.slips(k === 'printed' ? undefined : c).filter(s => s.kind !== 'mended').map(s => s.line)) }; });
+  let m = 17, ear = 2, rolling = false, hold = 0; const three = r => r % 3 === 0;
+  const mk = knob({ label: 'Line to compare', min: 1, max: D.LINES, value: m, fmt: v => `${v} of ${D.LINES}`, on: v => { m = v; compare(); } }), told = el('p', { class: 'say', role: 'status' });
+  function compare() {
+    const [a, b, c] = ROWS.map(r => r.roots[m - 1]), P = ROWS[2], since = P.roots.slice(0, m).findLastIndex(r => !three(r)) + 2;
+    told.textContent = m < 18 ? 'All three agree so far.' : m === 18 ? 'The extra 1,000. Two of the chains jump to 6.' : m === 19 ? 'The page is off by another 100, and it drops back to 4.' : three(c) ? `The page is on ${c}, because of another slip at line ${since}.` : P.bad.has(m) ? `Another slip on the page. It lands on ${c}.` : `No slips: ${a}. First slip only: ${b}. As printed: ${c}.`;
+  }
+  const sing = () => ping(ROWS[ear].c[m - 1], ROWS[ear].bad.has(m)), rest = () => { rolling = false; rollB.textContent = 'Play'; rollB.setAttribute('aria-pressed', false); }, go = v => { m = Math.min(D.LINES, v); mk.set(m, true); compare(); };
+  const rollB = btn('Play', () => { if (rolling) { rest(); return; } if (m >= D.LINES) go(1); rolling = true; hold = .45; rollB.textContent = 'Stop'; rollB.setAttribute('aria-pressed', true); sing(); }, 'go'), turnB = btn('Next line', () => { rest(); if (m >= D.LINES) { toast('That was the last line.'); return; } go(m + 1); sing(); }), hear = seg('Which chain to hear', ROWS.map((r, i) => [r.name, i]), v => { ear = v; }, 2);
+  const s3 = scope('s', 'The three chains line by line, each number reduced to one digit by adding its digits. Threes, sixes and nines are pink squares, the rest are blue circles', (g, w, h) => {
+    const N = w < 520 ? 7 : 13, cw = (w - 28) / N, first = clamp(m - (N >> 1), 1, D.LINES - N + 1), rh = (h - 88) / 3, rad = Math.min(cw * .4, 24);
+        for (let i = 0; i < N; i++) text(g, first + i + '', 14 + (i + .5) * cw, 52, { align: 'center', c: first + i === m ? C.ink : C.dim, bold: first + i === m });
+    ROWS.forEach((r, j) => {
+      text(g, j ? '' : 'Line', 14, 24); const y0 = 66 + j * (rh + 6), y = y0 + 24 + rad, sw = (w - 28) / D.LINES, sy = y + rad + 12; g.fillStyle = '#ffffff1c'; g.fillRect(14 + (m - first) * cw, y - rad - 5, cw, rad * 2 + 10); if (j === 2) text(g, 'The whole chain, line 1 to 104', 14, sy + 26); text(g, r.name, 14, y0 + 13, { c: j === ear ? C.ink : C.dim, bold: j === ear });
+      for (let i = 0; i < N; i++) { const l = first + i, x = 14 + (i + .5) * cw, v = r.roots[l - 1], t = three(v); g.beginPath(); t ? g.rect(x - rad * .86, y - rad * .86, rad * 1.72, rad * 1.72) : g.arc(x, y, rad, 0, 7); g.fillStyle = (t ? C.pink : C.cyan) + '26'; g.fill(); g.strokeStyle = r.bad.has(l) ? C.gold : t ? C.pink : C.cyan; g.lineWidth = r.bad.has(l) ? 3.5 : 1.5; g.stroke(); text(g, v + '', x, y + rad * .34, { align: 'center', c: C.ink, size: Math.round(rad) }); }
+      for (let l = 1; l <= D.LINES; l++) { g.fillStyle = three(r.roots[l - 1]) ? C.pink : '#3b3560'; g.fillRect(14 + (l - 1) * sw, sy, Math.max(1, sw - .8), 8); } g.fillStyle = C.ink; g.fillRect(14 + (m - 1) * sw - .5, sy - 3, Math.max(2, sw), 14);
+    });
+  }, 430, 430);
+  const back = ROWS[2].roots.filter(three).length;
+  parts.beside = el('div', { class: 'side', hidden: true }, s3.node, el('p', { class: 'note swatches' }, el('i', { style: 'background:' + C.pink }), '3, 6 or 9 ', el('i', { style: 'background:' + C.cyan }), 'any other digit ', el('i', { style: 'background:' + C.gold }), 'a slip'),
+    el('div', { class: 'row' }, rollB, turnB), told, mk.node, el('p', { class: 'note' }, 'Which one to hear'), hear.node,
+    el('p', {}, 'Add up a number’s digits until one is left, and doubling gives the round 1, 2, 4, 8, 7, 5. It never touches 3, 6 or 9. The posts say the extra 1,000 tips the chain into 3 and 6 for good. Step from line 18 to line 19 and watch the bottom row.'),
+    el('p', {}, `Keep going and the page does come back to them: 6 and 3 on lines 67 to 70, and five nines on lines 88 to 92. That’s ${back} lines of ${D.LINES} in all, and every one of them follows a slip. Any slip has about a one in three chance of landing there. Here 8 of the 17 did, which chance does easily enough. Tesla isn’t needed, and neither is a code.`),
+    el('p', { class: 'note' }, 'The notes use the same mapping as “Follow the chain.” The low knock is a slip.')); compare();
 
   /* every broken line */
   const all = [...SLIPPED.values()], own = all.filter(s => s.kind !== 'mended').length, carried = all.filter(s => s.kind === 'carried' || s.kind === 'both').length;
@@ -68,13 +94,14 @@ export function chain(truth) {
   parts.breath = el('div', { class: 'side', hidden: true }, el('div', { class: 'rig' }, sb.node, el('div', { class: 'side' }, el('div', { class: 'row' }, hearB), way.node, gap.node, el('div', { class: 'row' }, btn('1,000 ÷ 4,096', () => gap.set(.244)), btn('The posts’ 0.256', () => gap.set(.256))), rb.node)),
     el('p', {}, 'Two tones this close swell and fade as they drift in and out of step. The posts turn the extra 1,000 into one of these by dividing it by 4,096. That gives 0.244, not 0.256, so the “breath” lasts 4.10 seconds instead of 3.91.'),
     el('p', {}, 'They also say the tones cancel every 1.95 seconds. In their own chart that’s only when the first silence comes. After that, each silence is a whole swell apart.'),
+    el('p', {}, 'Another set of slides takes the difference from line 104 instead. That counts the second slip as well, the extra 100 on line 19, and the sum works: 320.256 Hz against 320, a swell of about 3.9 seconds. It’s still an exponent being read as a pitch.'),
     el('p', { class: 'note' }, 'Put one tone in each ear with headphones and nothing cancels in the air. Your hearing makes the beat. Either way, this is ordinary sound. The zero-point energy of a quantum system is a different thing that happens to share the word “zero.”'),
     el('div', { class: 'row' }, btn('Save this result', () => { const b = D.breath(exact()); save('Two close tones', 'model', { swell: num(b.swell, 's', '1 / difference'), firstSilence: num(b.first, 's', 'half a swell') }, { low: 320, high: 320 + exact(), meet: ears }); }))); show();
 
-  remake(); const scopes = { follow: [sf], list: [], prism: [sp], breath: [sb] };
-  return { node: [seg('Experiment', [['Follow the chain', 'follow'], ['Every broken line', 'list'], ['The prism', 'prism'], ['The breath', 'breath']], p => { part = p; stop(); hush(); for (const k in parts) parts[k].hidden = k !== p; }).node, ...Object.values(parts),
+  remake(); const scopes = { follow: [sf], beside: [s3], list: [], prism: [sp], breath: [sb] };
+  return { node: [seg('Experiment', [['Follow the chain', 'follow'], ['Side by side', 'beside'], ['Every broken line', 'list'], ['The prism', 'prism'], ['The breath', 'breath']], p => { part = p; stop(); rest(); hush(); for (const k in parts) parts[k].hidden = k !== p; }).node, ...Object.values(parts),
     ...truth('An extra 1,000 at step 18 of a Buddhist scripture is a deliberate key that locks the numbers into an eternal six-beat wave.', 'The Chinese text names these numbers and gives no digits, so the 1,000 can only be in the English. The next line breaks the wave, and the chain slips 15 more times after that. What’s left is still lovely: a list built to outrun counting that outran the person counting.', '有人說經文第十八步多出的一千是隱藏的密碼。但漢文經文只用名稱，沒有數字；那一千只出現在英譯本，而且下一行又算錯了，六拍的規律立刻消失。', 'the posts'),
     el('p', { class: 'note' }, 'Every claim from the posts is checked one by one in ', el('a', { href: '../../fieldnotes/#n024-doubling-chain' }, 'Field Note No. 024'), ', and the ones that fail are in the Journal: ', el('a', { href: '../../blog/the-extra-thousand/' }, 'The Extra Thousand'), '.')],
-    get scopes() { return scopes[part]; }, leave() { stop(); hush(); }, state: () => ({ part, kind, n, playing, sounding: !!osc, bad: bad.size, rest: D.rest(C1[n - 1]), loop: D.loop(C1[n - 1]) }),
-    step(dt) { if (part !== 'follow' || !playing) return; wait -= dt; if (wait > 0) return; wait += .32; if (n >= D.LINES) { stop(); return; } n++; at.set(n, true); tell(); ping(); } };
+    get scopes() { return scopes[part]; }, leave() { stop(); rest(); hush(); }, state: () => ({ part, kind, n, playing, sounding: !!osc, bad: bad.size, rest: D.rest(C1[n - 1]), loop: D.loop(C1[n - 1]), rolling, m, roots: ROWS.map(r => r.roots[m - 1]) }),
+    step(dt) { if (part === 'beside' && rolling) { hold -= dt; if (hold > 0) return; hold += .45; if (m >= D.LINES) { rest(); return; } go(m + 1); sing(); return; } if (part !== 'follow' || !playing) return; wait -= dt; if (wait > 0) return; wait += .32; if (n >= D.LINES) { stop(); return; } n++; at.set(n, true); tell(); ping(); } };
 }

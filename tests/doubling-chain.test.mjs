@@ -14,3 +14,11 @@ test('the six numbers have no peak at 2/6 or 4/6, because opposite ones add to 1
 test('1,000 over 4,096 is a 4.1 second swell, and silences are a whole swell apart', () => { const b = D.breath(1000 / 4096); near(b.swell, 4.096); near(b.first, 2.048); near(D.loudness(1000 / 4096, 2.048), 0); near(D.loudness(1000 / 4096, 4.096), 1); near(D.breath(.256).swell, 3.90625); });
 test('every line keeps its digits, and commas come out right', () => { assert.equal(D.commas(D.chain('printed')[103]), '101,493,292,610,318,652,755,325,638,410,240'); assert.equal(D.commas(-1000n), '−1,000'); assert.equal(D.rootOf(1311720n), 6); });
 test('a carried slip really is doubled by the next line, and lines 80 to 82 are measured from the restored numbers', () => { const c = D.chain('printed'), s = new Map(D.slips().map(x => [x.line, x])); for (const l of [18, 48, 67, 71, 75, 88, 93]) assert.equal(c[l] - c[l - 1] * 2n, s.get(l + 1)?.off ?? 0n, 'line ' + l); assert.equal(D.commas(s.get(80).want), '6,049,471,653,122,821,665,712,640'); assert.equal(D.commas(s.get(81).want), '12,098,943,306,245,643,331,425,280'); assert.equal(s.get(82).off, -200000000n); assert.equal(s.get(79).off, -100n); });
+test('3, 6 and 9: one slip keeps the chain on them for good, the page leaves at line 19 and only comes back after other slips', () => {
+  const on = k => D.chain(k).map((v, i) => D.rootOf(v) % 3 ? 0 : i + 1).filter(Boolean), slipped = D.slips().filter(s => s.kind !== 'mended').map(s => s.line);
+  assert.deepEqual(on('clean'), []); assert.deepEqual(on('one'), Array.from({ length: 87 }, (_, i) => i + 18)); assert.deepEqual(on('printed'), [18, 50, 62, 67, 68, 69, 70, 73, 79, 82, 88, 89, 90, 91, 92]);
+  for (const l of on('printed')) assert.ok(slipped.includes(l) || on('printed').includes(l - 1), 'line ' + l);
+});
+test('the last line: 28 left from 108s, a 3.9 second swell at 320 Hz, and not the number in the slides', () => {
+  const c = D.chain('printed')[103], ideal = D.chain('clean')[103], slides = 101493392610318652755325638410240n; assert.equal(D.rest(c), 28); assert.equal(D.rest(slides), 20); assert.equal(slides - c, 10n ** 26n); near(1 / (320 * Number(c) / Number(ideal) - 320), 3.9, .005); assert.equal(5n * 2n ** 111n % 137n, 43n); assert.equal(5n * 2n ** 124n % 137n, 29n);
+});
