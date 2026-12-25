@@ -1,8 +1,8 @@
 {
   "source": "Schumann Monitor / Tomsk SOS70 (digitized)",
   "sourceUrl": "https://schumann.today/api/public/snapshot",
-  "sourceStatus": "current",
-  "sourceCheckedAt": "2026-12-25T15:46Z",
+  "sourceStatus": "last available",
+  "sourceCheckedAt": "2026-12-25T20:55Z",
   "sourceObservedAt": "2026-12-25T13:00Z",
   "samples": [
     {
