@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16131b">
+<title>The Apothecary: Hildegard’s medicine cabinet — koalawallaland</title>
+<meta name="description" content="Open the jars of a 12th-century abbess. Twenty-seven plants and twelve stones from Hildegard of Bingen’s Physica, translated from the Latin, with what holds up and what could kill you.">
+<link rel="canonical" href="https://koalawallaland.github.io/cymatic/apothecary/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:type" content="article">
+<meta property="og:title" content="The Apothecary"><meta property="og:description" content="Open the jars of a 12th-century abbess: 27 plants and 12 stones from Hildegard of Bingen, with what holds up and what could kill you.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/apothecary/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/apothecary.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main"><span class="en">Skip to the cabinet</span><span class="zh">跳到藥櫃</span></a>
+<header class="top wrap"><a href="../home.html">koalawallaland</a><a href="../fieldnotes/"><span class="en">Field Notes</span><span class="zh">田野筆記</span></a><a href="../works/"><span class="en">Experiments</span><span class="zh">實驗</span></a><div class="langs" role="group" aria-label="Language"><button type="button" data-lang-set="en" aria-pressed="true">EN</button><button type="button" data-lang-set="zh" aria-pressed="false" lang="zh-Hant-TW">繁中</button></div></header>
+<main class="wrap" id="main">
+<h1><span class="en">The Apothecary</span><span class="zh">藥草鋪</span></h1>
+<p class="lead en">In the 1150s Hildegard of Bingen, an abbess on the Rhine who also wrote music and had visions, set down what plants, stones and animals can do for a person. Fennel makes you glad. Dill makes you sad. An emerald is made of dawn. Open her jars.</p>
+<p class="lead zh">1150 年代，萊茵河畔的女修道院長希爾德嘉（Hildegard of Bingen）除了作曲、記錄異象，也寫下植物、寶石和動物對人的作用。茴香使人快樂，蒔蘿使人悲傷，祖母綠由黎明做成。來打開她的藥罐。</p>
+<p class="safe"><span class="en">This is history, not medical advice. Several of these jars are poison, so nothing here is a recipe to follow. For a real complaint, ask a doctor or pharmacist.</span><span class="zh">這是歷史，不是醫療建議。有幾罐是毒藥，因此這裡沒有任何可照做的配方。身體不適請找醫師或藥師。</span></p>
+
+<h2><span class="en">The cabinet</span><span class="zh">藥櫃</span></h2>
+<p class="sub"><span class="en">Every plant, she says, is either hot or cold: heat stands for its soul, cold for its body. You heal by leaning a person back toward the middle.</span><span class="zh">她說，植物不是熱就是寒：熱代表它的靈魂，寒代表它的身體。治病，就是把人帶回中間。</span></p>
+<div id="filters" role="group" aria-label="What is it for?"></div>
+<p class="key"><span style="--k:#ffb27a"><i></i><b class="en">Warm</b><b class="zh">溫熱</b></span><span style="--k:#8fc8ff"><i></i><b class="en">Cold</b><b class="zh">寒涼</b></span><span style="--k:#ff5a7a"><i></i><b class="en">Poisonous</b><b class="zh">有毒</b></span><span id="count" aria-live="polite"></span></p>
+<div class="cabinet"><ul id="shelf" aria-label="Jars"></ul><dialog id="card" aria-labelledby="card-name"><button type="button" id="close"><span class="en">Close</span><span class="zh">關閉</span></button><div id="card-body"></div></dialog></div>
+<noscript><p>The cabinet needs JavaScript to open. The notes below don’t.</p></noscript>
+
+<h2><span class="en">A day of stones</span><span class="zh">寶石的一天</span></h2>
+<p class="sub"><span class="en">Far in the east, she writes, hot rivers flood burning mountains and leave foam behind. The sun dries it into gems, and each one takes its color and power from the hour it dried. Move the sun.</span><span class="zh">她寫道，在遙遠的東方，滾燙的河水漫上燃燒的山，留下水沫。太陽把水沫曬成寶石，每一顆的顏色與力量，都來自曬乾的那個時辰。移動太陽看看。</span></p>
+<div id="sky" data-sky="day"><div id="sun"></div><div id="moon"></div><svg class="hill" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 90 40 170 66 280 14 380 60 480 34 600 74 720 22 830 62 920 36 1000 60V200H0z" fill="#3a2458"/><path d="M0 110C200 78 340 118 520 96S840 84 1000 112V200H0z" fill="#291a42"/></svg><div id="stones" role="group" aria-label="Stones"></div></div>
+<input type="range" id="hour" min="0" max="12" step="0.1" value="0" aria-label="Hour of the day">
+<p class="ends"><span><span class="en">Sunrise</span><span class="zh">日出</span></span><span><span class="en">Noon</span><span class="zh">正午</span></span><span><span class="en">Sunset</span><span class="zh">日落</span></span></p>
+<p class="sub"><span class="en">Two form only when the sky does something strange.</span><span class="zh">有兩顆只在天象異常時生成。</span></p>
+<div id="odd"></div>
+<div id="stone" aria-live="polite"></div>
+<p class="sub meta"><span class="en">She often has people put a stone in their mouth. Don’t: they are easy to choke on. She names the hours for most of these; where she only says “after midday” or “between”, the spot on the arc is ours.</span><span class="zh">她常要人把寶石含在口中。請勿嘗試，很容易噎到。多數時辰出自她的原文；她只說「午後」或「之間」時，弧線上的位置是我們擺的。</span></p>
+
+<h2><span class="en">Was she any good?</span><span class="zh">她到底準不準？</span></h2>
+<p class="sub"><span class="en">Better than luck, and still mostly wrong. In 2012 researchers took the 85 plants of hers that are still used as medicine and checked 212 things she said they were for. Thirty match modern herbal use. Guessing would get about seven.</span><span class="zh">比運氣好，但多數還是錯的。2012 年有研究挑出她書中至今仍作藥用的 85 種植物，核對她寫的 212 項用法：30 項與現代草藥用途相符。純靠猜，大約只會中 7 項。</span></p>
+<div id="dots" role="img" aria-label="212 claims. 30 match modern use; about 7 would by luck."></div>
+<p class="key"><span style="--k:#ff7ab8"><i></i><span class="en">matches modern use (30)</span><span class="zh">與現代用途相符（30）</span></span><span style="--k:#8fe9ff"><i></i><span class="en">ringed: what luck would give (about 7)</span><span class="zh">外圈：純靠運氣（約 7）</span></span><span style="--k:#4a3f60"><i></i><span class="en">no match (182)</span><span class="zh">不相符（182）</span></span></p>
+<p class="sub"><span class="en">“Matches modern use” means European herbal guidelines list it. Those often rest on long tradition themselves, so a match isn’t proof that a plant works.</span><span class="zh">「與現代用途相符」是指歐洲草藥準則有列入。這些準則本身也常以長期傳統為依據，所以相符不等於證明有效。</span></p>
+
+<article class="en">
+<h2>Green force</h2>
+<p>Her favorite word is <em>viriditas</em>, greenness. It is what grass drinks at dawn, what calendula is full of, and what cowslip gets from the sharpest point of the sun. Historian and physician Victoria Sweet argues it wasn’t a metaphor: Hildegard meant something real, a sap that runs through soil, stems and people, and she may have tended bodies the way she tended a garden.</p>
+<p>The earth has a body too. Its sweat brings up the useless weeds, its moisture the plants you can eat, and its sap the vines and fruit trees. Crops people sow lose their bitterness the way animals raised indoors grow tame. Wild plants come up fast “like untamed beasts”, bad for dinner and sometimes good for medicine.</p>
+<h2>Melancholy, and what the music has to do with it</h2>
+<p>Sadness runs all through the cabinet. Choose <strong>Mood</strong> above and you’ll find plants that lift it, plants that cause it, and two poisons she took for a comfort. In her medicine melancholy is a thing in the body, black bile, and it can be warmed, dried or pushed down.</p>
+<p>You may have seen it said that she wrote her songs to treat melancholy. We looked and couldn’t find her saying so. When her nuns were banned from singing in 1178, she defended music as praise that people owe to God. Scholars do say she thought singing could soften a hard heart, and healing music was a real medieval idea. But the songs as a prescription look like a modern reading.</p>
+<h2>What to be careful about</h2>
+<ul>
+<li><strong>We don’t have her copy.</strong> Her medical writing survives only in manuscripts made after her death, the oldest full <em>Physica</em> from about 1300. Some scholars doubt parts of it are hers.</li>
+<li><strong>The Latin here is the older text.</strong> The 2010 critical edition has about twice as much. We read an online text of the older version, not the new one.</li>
+<li><strong>The English and Chinese are ours,</strong> shortened from the Latin. No native reader has checked the Chinese, and no Latinist has checked either.</li>
+<li><strong>Names slip.</strong> Many plants have only a medieval German name. <em>Wolfesgelegena</em> is usually read as arnica, but nobody can be sure.</li>
+<li><strong>“Hildegard medicine” in shops is modern.</strong> It was put together and sold from about 1970. One 2025 review of the texts finds no “Hildegard diet” or spelt cookbook in them.</li>
+<li><strong>This is a small part.</strong> <em>Physica</em> has nine books and 230 plant chapters, plus trees, fish, birds, animals, reptiles and metals. We opened 27 plants and 12 stones.</li>
+</ul>
+<h2>Where it connects</h2>
+<ul>
+<li><a href="../fieldnotes/nuremberg-1561/"><strong>A battle in the sun:</strong></a> her amethyst forms when the sun wears a ring. The best guess for the 1561 sky is an ice halo too.</li>
+<li><a href="../fieldnotes/tea-qi/"><strong>Tea, time and perception:</strong></a> another old way of saying what a plant does to a person.</li>
+<li><a href="../works/bentov-lab/"><strong>Bentov Resonance Laboratory:</strong></a> she wrote that the soul is “symphonic”. This is where we test what resonance can really do.</li>
+</ul>
+</article>
+<article class="zh" lang="zh-Hant-TW">
+<h2>綠色的力量</h2>
+<p>她最愛的詞是 <em lang="la">viriditas</em>，「綠」。那是草在黎明吸飲的東西，是金盞花滿溢的東西，是九輪草從陽光最銳利處取得的東西。身兼醫師的歷史學者維多利亞・史威特（Victoria Sweet）認為這不是比喻：希爾德嘉指的是真實存在的汁液，流過土壤、莖葉和人體；她照顧身體，也許就像照顧花園。</p>
+<p>大地也有身體。它的汗長出無用的雜草，它的濕氣長出能吃的植物，它的汁液長出葡萄藤和果樹。人播種的作物會失去苦味，就像養在家裡的動物會變溫馴。野生植物則「像未馴服的野獸」一樣猛長，不適合當晚餐，有時卻適合入藥。</p>
+<h2>憂鬱，以及音樂和它的關係</h2>
+<p>悲傷貫穿整座藥櫃。點選上方的<strong>「心情」</strong>，會看到化解憂鬱的植物、引起憂鬱的植物，還有兩味被她當成慰藉的毒草。在她的醫學裡，憂鬱是身體裡的東西，也就是黑膽汁，可以加溫、收乾或壓下去。</p>
+<p>你也許看過這種說法：她寫歌是為了治療憂鬱。我們查過，找不到她這麼說。1178 年修女們被禁止歌唱時，她辯護的理由是：音樂是人對神應有的讚美。學者確實認為，她相信歌唱能軟化剛硬的心；「音樂能療癒」也是中世紀真有的觀念。但把歌曲當成處方，看來是現代人的解讀。</p>
+<h2>請留意</h2>
+<ul>
+<li><strong>她的原稿已經不在。</strong>醫學著作只存於她死後的抄本，最早的完整《自然界》（<em>Physica</em>）約抄於 1300 年。有些學者懷疑其中部分並非她所寫。</li>
+<li><strong>這裡用的是較舊的拉丁文本。</strong>2010 年的校勘本內容約是舊版的兩倍。我們讀的是舊版的線上文本。</li>
+<li><strong>中英文都是我們自己譯的，</strong>並經過濃縮。中文尚未經母語讀者校對，拉丁文也未經專家審閱。</li>
+<li><strong>植物名稱會走樣。</strong>許多植物只有中世紀德語名。<em>Wolfesgelegena</em> 一般認為是山金車，但無人能確定。</li>
+<li><strong>市面上的「希爾德嘉療法」是現代產物，</strong>約從 1970 年起整理販售。2025 年一份文獻評析指出，原典裡沒有「希爾德嘉飲食法」，也沒有斯佩爾特小麥食譜。</li>
+<li><strong>這只是一小部分。</strong>《自然界》共九卷，光植物就有 230 章，另有樹木、魚、鳥、獸、爬蟲和金屬。我們只打開了 27 種植物和 12 顆寶石。</li>
+</ul>
+<h2>相關頁面</h2>
+<ul>
+<li><a href="../fieldnotes/nuremberg-1561/?lang=zh"><strong>太陽裡的一場大戰：</strong></a>她的紫水晶在太陽戴上光環時生成；1561 年那片天空，最合理的猜測也是日暈。</li>
+<li><a href="../fieldnotes/tea-qi/"><strong>茶氣：</strong></a>另一種描述植物如何作用於人的古老方式。</li>
+<li><a href="../works/bentov-lab/"><strong>本托夫共振實驗室：</strong></a>她寫過靈魂是「交響的」。在這裡，我們測試共振到底能做什麼。</li>
+</ul>
+</article>
+<section class="sources"><h2><span class="en">Sources</span><span class="zh">資料來源</span></h2><ul>
+<li><a lang="en" href="https://monumenta.ch/latein/text.php?tabelle=Hildegardis_Abbatissa&amp;rumpfid=Hildegardis+Abbatissa%2C+Physica%2C+1&amp;domain=&amp;lang=0&amp;links=&amp;inframe=1&amp;hide_apparatus=1" target="_blank" rel="noopener noreferrer">Hildegard, <i>Physica</i>, book 1, plants</a> · <a lang="en" href="https://monumenta.ch/latein/text.php?tabelle=Hildegardis_Abbatissa&amp;rumpfid=Hildegardis+Abbatissa%2C+Physica%2C+4&amp;domain=&amp;lang=0&amp;links=&amp;inframe=1&amp;hide_apparatus=1" target="_blank" rel="noopener noreferrer">book 4, stones</a><span class="en">. Latin, monumenta.ch.</span><span class="zh">：拉丁文，monumenta.ch。</span></li>
+<li><a lang="en" href="https://bestiary.ca/etexts/etext113765.htm" target="_blank" rel="noopener noreferrer">The older printed edition</a><span class="en">. Patrologia Latina 197, public domain.</span><span class="zh">：《拉丁教父全集》第 197 卷，公有領域。</span></li>
+<li><a lang="en" href="https://bestiary.ca/biblios/biblio113915.htm" target="_blank" rel="noopener noreferrer">Hildebrandt and Gloning’s critical edition (2010)</a><span class="en">. Not read, described by the Medieval Bestiary.</span><span class="zh">：未讀，據 Medieval Bestiary 的說明。</span></li>
+<li><a lang="en" href="https://www.hildegard-society.org/p/medicine.html" target="_blank" rel="noopener noreferrer">International Society of Hildegard von Bingen Studies</a><span class="en">. Manuscripts and translations.</span><span class="zh">：抄本與譯本。</span></li>
+<li><a lang="en" href="https://doi.org/10.1159/000341548" target="_blank" rel="noopener noreferrer">Uehleke and others (2012)</a><span class="en">, “Are the Correct Herbal Claims by Hildegard von Bingen Only Lucky Strikes?”</span><span class="zh">：檢驗她的說法是否只是碰巧。</span></li>
+<li><a lang="en" href="https://scholarworks.iu.edu/journals/index.php/tmr/article/view/16546" target="_blank" rel="noopener noreferrer">Review of Victoria Sweet, <i>Rooted in the Earth, Rooted in the Sky</i></a><span class="en">. The book itself is still to be read.</span><span class="zh">：書評；原書尚未讀。</span></li>
+<li><a lang="en" href="https://www.journals.vu.lt/neurologijos_seminarai/article/view/26703" target="_blank" rel="noopener noreferrer">Sakalauskaitė-Juodeikienė (2021), melancholy in Hildegard’s writings</a><span class="en">. Abstract only.</span><span class="zh">：僅讀摘要。</span></li>
+<li><a lang="en" href="https://bartholomew.stanford.edu/onmusichildegard/introtext.html" target="_blank" rel="noopener noreferrer">Stefan Morent, Hildegard on music</a> · <a lang="en" href="https://hemed.univ-lemans.fr/wp-content/uploads/2021/05/mod06_c02_Hildegard-of-Bingen-letter-sent-in-1179-to-the-Prelates-of-Mainz.pdf" target="_blank" rel="noopener noreferrer">her letter to Mainz</a><span class="en"> (extract).</span><span class="zh">（節錄）。</span></li>
+<li><a lang="en" href="https://christianhistoryinstitute.org/magazine/article/ch161-humors-and-conditions" target="_blank" rel="noopener noreferrer">Christian History, “Humors and conditions”</a> · <a lang="en" href="https://christianhistoryinstitute.org/magazine/article/ch161-symphonia-of-vision" target="_blank" rel="noopener noreferrer">“Symphonia of vision”</a><span class="en">. Doubts about authorship; the “symphonic” soul.</span><span class="zh">：作者疑義；「交響的」靈魂。</span></li>
+<li><a lang="en" href="https://zenodo.org/records/17391705" target="_blank" rel="noopener noreferrer">Niedenthal (2025), Text vs. Myth</a> · <a lang="de" href="https://www.derstandard.at/story/1371171658909/das-grosse-geschaeft-mit-hildegard-von-bingen" target="_blank" rel="noopener noreferrer">Der Standard</a><span class="en">. Where “Hildegard medicine” comes from.</span><span class="zh">：「希爾德嘉療法」的由來。</span></li>
+</ul></section>
+</main>
+<script type="module" src="apothecary.js?v=1"></script>
+</body>
+</html>
