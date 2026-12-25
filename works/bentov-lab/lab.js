@@ -1,10 +1,10 @@
 import * as M from './math.js?v=2';
 import { el, C, tag, toast, knob, btn, seg, reads, scope, text, line, num, save, audio } from './ui.js?v=1';
-import { RECORDS, GATEWAY, CLASSES } from './archive.js?v=5';
+import { RECORDS, GATEWAY, CLASSES } from './archive.js?v=6';
 import { head } from './head.js?v=1';
 import { phonon } from './phonon.js?v=1';
 import { code } from './code.js?v=1';
-import { chain } from './chain.js?v=3';
+import { chain } from './chain.js?v=4';
 const { TAU, clamp } = M, still = matchMedia('(prefers-reduced-motion:reduce)').matches, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
 const truth = (a, b, zh, by = 'Bentov') => [el('div', { class: 'truth' }, ...[['h', `What ${by} proposed`, a], ['s', 'What this shows', b]].map(([k, h, t]) => el('div', {}, el('span', { class: 'tag ' + k }, h), el('p', {}, t)))), el('p', { class: 'zh small', lang: 'zh-Hant' }, zh)];
 const axis = (g, x, y, w) => { g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke(); };
