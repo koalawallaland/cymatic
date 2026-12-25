@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-24 · The testing room has no headphones yet: KT turned down two versions, so it waits for her reference. Its other words are `[ph]` for Astra. Nobody has heard its sound or played it on a real phone. (Claude)
 - 2026-12-24 · The Apothecary's translations are ours: no Latinist and no native Chinese reader has checked them. The Latin is the older edition, not the 2010 critical one, and only books 1 and 4 were opened. Its plant names are the usual identifications, some uncertain (arnica most of all). Checked headless only, not on a real phone. (Claude)
 - 2026-12-24 · The Coast Road flight and the new walk are checked headless only: nobody has heard the flight's sound or leaned the scout with a thumb on a real phone. Its lines and Boba's new ones are `[ph]` placeholders for Astra. (Claude)
 - 2026-12-24 · The phone camera's rise over KT's head is checked in headless Chromium only. On KT's iPhone, check that it eases in smoothly when she backs up to a wall and turns, and that nothing clips under low ceilings. (Claude)
