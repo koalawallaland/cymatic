@@ -219,7 +219,7 @@ options();journal();line('Pick a stop. I’ll keep a little diary as we go.');
 
 // Same performance rig and framing as KT Live, with the original portrait on low-memory devices.
 async function face(){
- const [T,{loadKTModel},{neutralPose}]=await Promise.all([import('three'),import('./kt-model.js?v=kt16'),import('./face-solver.js?v=live4')]);
+ const [T,{loadKTModel},{neutralPose}]=await Promise.all([import('three'),import('./kt-model.js?v=zip1'),import('./face-solver.js?v=live4')]);
  const canvas=$('face'),scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.01,50);
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
  scene.add(new T.HemisphereLight(0xffeaff,0xaca0bd,2.15));

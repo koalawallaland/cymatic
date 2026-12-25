@@ -52,8 +52,8 @@ async def main():
         check('morning: followers are chatting', await pg.evaluate("document.querySelectorAll('#chatwin li').length>0"))
         check('Boba: waits by the door before the leash', await pg.evaluate("(()=>{let d;__t.scene.traverse(o=>{if(o.userData&&o.userData.boba)d=o});return !!d&&d.userData.boba.target.sit===1&&Math.abs(d.position.x-866.7)<.6})()"))
         await pg.evaluate("__t.morning.sound.ctx"); await pg.wait_for_timeout(1200); check('sound: the ordinary morning has no 8-bit figure', await pg.evaluate("__t.chip.played") == 0, await pg.evaluate("__t.chip.played"))
-        # KT, 21 Dec: wake up, then radio, water, garden and shoes, then Boba; the street is off-colour; Boba stops at the first
-        # drone tray; back home there is a note on the floor (Jung's real line) and glowing mushrooms in the garden.
+        # KT, 21 Dec: wake up, then radio, water, garden and shoes, then Boba; the street is off-colour; Boba leads to the
+        # drone trays; back home there is a note on the floor (Jung's real line) and glowing mushrooms in the garden.
         check('wake: the eyes open on a fresh morning', await pg.evaluate("__t.wake.woke"))
         l = await at(pg, 866, 4.3); check('morning: Boba waits until the four small things are done', 'Take Boba out' not in l, l)
         for name, x, z, lab in [('radio', 873.6, 2.2, 'Turn on the radio'), ('purifier', 864.2, -1.55, 'water purifier'), ('garden', 864.2, -2.7, 'Switch on the garden'), ('shoes', 864.6, 4.0, 'Put on your shoes')]:
@@ -66,8 +66,8 @@ async def main():
         for i in range(160):   # walk the sidewalk at a player's pace so Boba can lead
             await pg.evaluate("__t.player.pos.x=Math.min(__t.player.pos.x+.12,872.5);__t.player.pos.z=6.6;__t.player.vel.set(0,0,0)"); await pg.wait_for_timeout(110)
             said = await pg.evaluate("document.getElementById('said').textContent")
-            if 'radars and flight logs' in said: stopped = said; break
-        check('walk: Boba stops at the first drone tray, and you note the radars and flight logs', bool(stopped), said)
+            if 'A tray of drone parts' in said: stopped = said; break
+        check('walk: Boba stops at the first drone tray', bool(stopped), said)   # collecting all three is in boba_walk.py
         await at(pg, 885.5, 7.5); await step(pg, 'morning: back in', 866, 6.1, 'Head home')
         await pg.wait_for_timeout(800); check('home: a note on the floor', await pg.evaluate("__t.wake.noteShown"))
         check('home: glowing mushrooms in the garden', await pg.evaluate("__t.wake.mushrooms"))

@@ -27,10 +27,11 @@ export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2
 
 // The morning after Astra's first line: what is left, in the order the place offers it. [ph] for Astra.
 // drones (chapter-drones.js readDrones): with it, the scout comes before the desk and breakfast, so the Event lands after its first flight.
-export function dayObjective(done = [], drones = null) {
+export function dayObjective(done = [], drones = null, walking = 0) {   // walking: morning.walkStage, 1 on the way out, 2 on the way home
   // KT, 21 Dec: before Boba's walk, the four small things she does every morning. [ph] for Astra
   const wake = [['radio', 'radio on'], ['purifier', 'water'], ['garden', 'garden'], ['shoes', 'shoes']].filter(([id]) => !done.includes(id)).map(([, name]) => name);
   if (!done.includes('door') && wake.length) return 'Morning. ' + wake.join(', ').replace(/^./, c => c.toUpperCase()) + '. Then Boba.';
+  if (!done.includes('door') && walking && drones) return +walking === 2 ? drones.trays < 3 ? `Take Boba home. The other trays are on the way (${drones.trays}/3).` : 'You have all three trays. Take Boba home.' : drones.trays < 3 ? `Follow Boba. He smells drone parts (${drones.trays}/3).` : 'Walk Boba. He has a hedge to check.';   // [ph] KT, 24 Dec: the walk is for the parts
   if (!done.includes('door') || !done.includes('kettle')) return done.includes('door') ? 'Coffee. Then everything else.' : OBJECTIVES.day;
   if (drones) {   // [ph] lines for Astra
     if (drones.trays < 3) return `Boba found drone parts by the kerb downstairs, in three trays. Bring them up and check the radars and flight logs (${drones.trays}/3).`;
@@ -127,7 +128,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
   const objective = () => {
     const ph = morning.phase, st = morning.step;
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
-    if (ph === 'day') return dayObjective(morning.done, drones?.()); if (ph === 'event') return OBJECTIVES.event;
+    if (ph === 'day') return dayObjective(morning.done, drones?.(), morning.walkStage); if (ph === 'event') return OBJECTIVES.event;
     const use = $('use');
     if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'The lights are holding. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,

@@ -8,8 +8,8 @@ import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 
 // Her pace in metres a second, and how much weight she carries (23 Dec, KT: weighty and cinematic). Her walk, run and
 // standing come from motion capture (CMU Graphics Lab, mocap.cs.cmu.edu; see tools/mocap), so the pace fits the stride.
-const FOOT_PACE = { walk: 1.55, run: 4.7, accel: 6.5, decel: 10 };
-const STRIDE = { walk: 1.29, run: 2.35, runAt: 3.2, walkAt: 1.2 };   // metres in one left-to-left stride, and the speed it was captured at
+const FOOT_PACE = { walk: 1.5, run: 4.3, accel: 6.5, decel: 10 };
+const STRIDE = { walk: 1.38, run: 2.65, runAt: 4.3, walkAt: 1.5 };   // metres of ground her planted foot covers in one left-to-left stride, and the pace that suits it (measured on the clips, 24 Dec)
 const FIDGET_AFTER = 9;   // seconds standing still before she shifts and looks about
 const GHOSTS = 3, GHOST_LIFE = .34;   // afterimages a dash leaves behind
 const HEIGHT = 1.66, CAM_DIST = 3.1, CAM_MIN = .7, HEAD = 1.5, SIT_HIP = .86;   // SIT_HIP: how high her hip joints are when she stands
@@ -77,7 +77,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     const ease = (v, want, k) => v + (want - v) * (1 - Math.exp(-k * dt));
     gait = ease(gait, moving && !player.airborne ? 1 : 0, moving ? 11 : 8); still = moving || player.seat || actor.show || actor.brace > 0 || reach > 0 ? 0 : still + dt;
     const run = clips.run ? T.MathUtils.smoothstep(speed, 2, 3.4) : 0; runAmt = ease(runAmt, run, 9);
-    const w = STRIDE.walk * Math.pow(Math.max(.55, speed / STRIDE.walkAt), .35), r = STRIDE.run * Math.pow(Math.max(.8, speed / STRIDE.runAt), .62);   // longer strides as she speeds up, not only quicker feet
+    const w = STRIDE.walk * Math.pow(Math.max(.55, speed / STRIDE.walkAt), .2), r = STRIDE.run * Math.pow(Math.max(.8, speed / STRIDE.runAt), .3);   // longer strides as she speeds up, not only quicker feet
     gaitPhase = (gaitPhase + speed * dt / (w + (r - w) * runAmt)) % 1;
     const f = clips.fidget, fl = f?.getClip().duration, fAt = still - FIDGET_AFTER, fid = !f || fAt < 0 ? 0 : T.MathUtils.smoothstep(fAt, 0, 1.2) * (1 - T.MathUtils.smoothstep(fAt, fl - 1.4, fl - .1));
     if (f && fAt < 0) f.time = 0; if (f && fAt > fl) still = 0;

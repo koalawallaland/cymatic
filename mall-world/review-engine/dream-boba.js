@@ -118,7 +118,7 @@ export function buildBoba(parent, mat) {
   const real = new T.Group(); real.rotation.y = Math.PI; realPivot.add(real);
   const S = .78 / 1.705 / .76;                                            // about 0.78 m to the ear tips once the rig's .76 is applied
   real.scale.setScalar(S); real.position.y = -body.position.y + .851 * S; // paws on the floor
-  const U = { bLegs: { value: new T.Vector4() }, bNod: { value: 0 }, bLook: { value: 0 }, bWag: { value: 0 } };
+  const U = { bLegs: { value: new T.Vector4() }, bStep: { value: new T.Vector4() }, bFold: { value: new T.Vector4() }, bNod: { value: 0 }, bLook: { value: 0 }, bWag: { value: 0 } };
   let realMesh = null;
   (async () => {
     if (typeof document === 'undefined') return;                          // tests and workers keep the shapes
@@ -131,7 +131,7 @@ export function buildBoba(parent, mat) {
         m.onBeforeCompile = sh => {
           Object.assign(sh.uniforms, U);
           sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-uniform vec4 bLegs; uniform float bNod, bLook, bWag;
+uniform vec4 bLegs, bStep, bFold; uniform float bNod, bLook, bWag;
 vec3 bRotX(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); return c + vec3(p.x, k * p.y - s * p.z, s * p.y + k * p.z); }
 vec3 bRotY(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); return c + vec3(k * p.x + s * p.z, p.y, -s * p.x + k * p.z); }
 vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); return c + vec3(k * p.x - s * p.y, s * p.x + k * p.y, p.z); }`).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -141,6 +141,11 @@ vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); retu
   float legW = smoothstep(-.3, -.5, q.y) * (front ? smoothstep(.12, .26, q.z) : smoothstep(-.28, -.4, q.z));
   float a = front ? (q.x < -.06 ? bLegs.x : bLegs.y) : (q.x < .06 ? bLegs.z : bLegs.w);
   transformed = bRotX(transformed, front ? vec3(0., -.28, .42) : vec3(0., -.28, -.54), a * legW);
+  // walking: the lower leg folds at the wrist or hock, then the whole leg swings from the shoulder or hip
+  float st = front ? (q.x < -.06 ? bStep.x : bStep.y) : (q.x < .06 ? bStep.z : bStep.w), fo = front ? (q.x < -.06 ? bFold.x : bFold.y) : (q.x < .06 ? bFold.z : bFold.w);
+  float zone = front ? smoothstep(.12, .26, q.z) : smoothstep(-.28, -.4, q.z);
+  transformed = bRotX(transformed, front ? vec3(0., -.56, .42) : vec3(0., -.56, -.58), fo * smoothstep(-.48, -.62, q.y) * zone);
+  transformed = bRotX(transformed, front ? vec3(0., -.12, .40) : vec3(0., -.12, -.50), st * smoothstep(-.1, -.44, q.y) * zone);
   float headW = smoothstep(.42, .62, q.z) * smoothstep(-.1, .18, q.y);
   transformed = bRotX(transformed, vec3(0., .28, .44), bNod * headW);
   transformed = bRotY(transformed, vec3(0., .28, .44), bLook * headW);
@@ -148,14 +153,16 @@ vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); retu
   transformed = bRotZ(transformed, vec3(.05, .25, -.55), bWag * tailW);
 }`);
         };
-        m.customProgramCacheKey = () => 'meshy-boba';
+        m.customProgramCacheKey = () => 'meshy-boba-2';
         o.castShadow = true; o.receiveShadow = true; realMesh = o;
       });
       real.add(g.scene); body.visible = false;
     } catch (e) { console.warn('Boba: Meshy model did not load, keeping the built one', e); }
   })();
   const pose = { sit: 0, lie: 0, sniff: 0, look: 0, ears: 0, wag: .3, walk: 0, speed: 0 }, target = { ...pose };
-  const STRIDE = .9;   // metres of ground per full leg cycle, so the paws keep pace with the ground instead of paddling
+  // His gait (KT, 24 Dec 2026: the walk looked off). Each paw stays planted and moves back exactly as fast as he moves forward,
+  // then folds and lifts through. Slow is a four-beat walk (hind, front, other hind, other front); from about KT's pace it is a trot in diagonal pairs.
+  const LEG = .334, step01 = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, steps = [{}, {}, {}, {}].map(() => ({ a: 0, f: 0 }));
   let phase = 0;
   return {
     root, target, pose,
@@ -165,13 +172,18 @@ vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); retu
       const k = 1 - Math.exp(-6 * dt);
       for (const key of Object.keys(pose)) pose[key] += (target[key] - pose[key]) * k;
       const { sit, lie, sniff, look, ears: e, wag, walk } = pose;
-      phase += target.speed > .05 || pose.speed > .05 ? dt * pose.speed / STRIDE * Math.PI * 2 : dt * (6 + 6 * walk);   // by distance while he moves
-      root.position.y = .017 - .10 * sit - .12 * lie + Math.abs(Math.sin(phase)) * .014 * walk;
+      const v = target.speed, trot = step01(.9, 1.4, v), quick = step01(1.6, 3.6, v), duty = .62 - .18 * trot - .08 * quick, stride = (.5 + .26 * trot + .34 * quick) * (.45 + .55 * step01(0, .5, v)), go = step01(.02, .3, pose.speed);
+      phase = (phase + dt * v / stride) % 1;
+      const at = [[.25 + .25 * trot, 1], [.75 + .25 * trot, 1], [0, 0], [.5, 0]];   // his left front, right front, left hind, right hind
+      at.forEach(([off, front], i) => { const p = (phase + 1 - off) % 1, A = Math.min(.21, stride * duty / 2), s = steps[i];
+        const u = p < duty ? 0 : (p - duty) / (1 - duty), z = p < duty ? A * (1 - 2 * p / duty) : A * (2 * (u * u * (3 - 2 * u)) - 1), lift = Math.sin(Math.PI * Math.pow(u, .8));
+        s.f = lift * (front ? 1.0 : .8) * go; s.a = (-Math.asin(z / LEG) - lift * (front ? .42 : .34)) * go; });
+      root.position.y = .017 - .10 * sit - .12 * lie + (.5 - .5 * Math.cos(phase * Math.PI * 4 + .6)) * (.006 + .012 * trot) * go;
       body.rotation.x = .38 * sit * (1 - lie);                                                                  // sitting: front up, rear down
       head.rotation.x = -.55 * sniff - .3 * sit * (1 - lie) + .1 * lie;                                         // keep the face level when sitting
       head.rotation.y = look; head.rotation.z = Math.sin(time * .9) * .03 * (1 - walk);
       for (const { leg, front, side } of legs) {
-        const swing = Math.sin(phase + (front ? 0 : Math.PI) + (side < 0 ? Math.PI : 0)) * .5 * walk;            // diagonal pairs
+        const s = steps[(front ? 0 : 2) + (side < 0 ? 0 : 1)], swing = realMesh ? 0 : -s.a;
         leg.rotation.x = swing + (front ? 1.35 * lie : -1.35 * lie) + (front ? 0 : 1.25 * sit * (1 - lie)) + (front ? -.38 * sit * (1 - lie) : 0);
       }
       for (const [i, ear] of ears.entries()) { ear.rotation.x = -.18 + .24 * e; ear.rotation.z = (i ? -1 : 1) * (.18 - .08 * e); ear.scale.y = 1 + .06 * e; }
@@ -180,7 +192,9 @@ vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); retu
       realPivot.rotation.x = body.rotation.x; real.position.y = -body.position.y + .851 * S - .06 * lie;
       const L = legs.map(l => -l.leg.rotation.x);                         // legs[]: front -x, front +x, rear -x, rear +x (rig space)
       U.bLegs.value.set(L[1], L[0], L[3], L[2]);                          // model space mirrors x
-      U.bNod.value = -head.rotation.x; U.bLook.value = head.rotation.y; U.bWag.value = -tail.rotation.z;
+      U.bStep.value.set(steps[1].a, steps[0].a, steps[3].a, steps[2].a); U.bFold.value.set(steps[1].f, steps[0].f, steps[3].f, steps[2].f);
+      realPivot.rotation.z = Math.sin(phase * Math.PI * 2) * .022 * go * (1 - trot); realPivot.rotation.y = Math.sin(phase * Math.PI * 2 + .8) * .03 * go;   // his back rolls a little at a walk and sways with the hips
+      U.bNod.value = -head.rotation.x + Math.sin(phase * Math.PI * 4) * .035 * go; U.bLook.value = head.rotation.y; U.bWag.value = -tail.rotation.z;
     }
   };
 }
