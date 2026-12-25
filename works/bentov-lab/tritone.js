@@ -71,7 +71,7 @@ export function tritone(truth) {
     if (busy) return; busy = true; trouble = ''; show();
     try { const got = await call(mine ? 'tritone_add' : 'tritone_totals', mine ? { p_votes: T.pack(run, votes) } : {}, { signal: AbortSignal.timeout?.(9000) }); if (!got || !Array.isArray(got.up) || got.up.length !== 12) throw Error('empty'); all = { runs: +got.runs || 0, up: got.up.map(Number) }; if (mine && got.added) { try { localStorage.setItem(SENT, '1'); } catch {} } if (mine && !got.added) trouble = 'The tally is full for today. Try again tomorrow.'; if (mine) { view = 'all'; which.set(1, true); } }
     catch { trouble = LIVE ? 'The tally didn’t answer. Your own circle is still here.' : 'The shared tally only runs on the live site.'; }
-    busy = false; show(); if (mine && addB.hidden) found.focus({ preventScroll: true });
+    busy = false; show(); if (mine) found.focus({ preventScroll: true });
   }
   function show() {
     const n = votes.length, done = n === 12, r = T.circle(run, votes); playB.textContent = done ? 'See your circle' : state === 'voted' ? 'Next pair' : heard ? 'Play it again' : 'Play the pair'; for (const b of [upB, downB]) b.disabled = state !== 'heard'; undoB.disabled = !n; rt.set({ a: `${n} of 12`, b: n ? `${votes.filter(Boolean).length} of ${n}` : '–' });
