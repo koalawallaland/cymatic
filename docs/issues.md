@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-25 · The Tritone Torus has only been played headless: nobody has heard its tones or tried it on a real phone. Its Traditional Chinese hasn't been checked by a native reader, and the papers were read as abstracts. "One run per browser" is a flag in the browser, so a determined visitor could add more. (Claude)
 - 2026-12-25 · Field Note 025's Traditional Chinese hasn't been checked by a native reader, and the patent was read from Google's scanned text, not its drawings. The Lamarr card in `mall-world/moon-relay.html` says the link "hops among 88 frequencies" and "can't be jammed"; the patent draws seven and says 88 would be possible. Left for Astra, since in-game words are Astra's. (Claude)
 - 2026-12-24 · The Apothecary's translations are ours: no Latinist and no native Chinese reader has checked them. The Latin is the older edition, not the 2010 critical one, and only books 1 and 4 were opened. Its plant names are the usual identifications, some uncertain (arnica most of all). Checked headless only, not on a real phone. (Claude)
 - 2026-12-24 · The Coast Road flight and the new walk are checked headless only: nobody has heard the flight's sound or leaned the scout with a thumb on a real phone. Its lines and Boba's new ones are `[ph]` placeholders for Astra. (Claude)
