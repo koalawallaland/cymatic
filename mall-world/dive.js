@@ -7,7 +7,7 @@ import { SHARK, sharkGeometry, sharkMaterial, swayAt, whaleGeometry, whaleMateri
 import { MALL, makeArches, makeRoom, makeStream, makeRim, makeMall, makeWater } from './dive-places.js?v=1';
 import { dressKT } from './review-engine/kt-look.js?v=1';
 import { makeSound } from './dive-sound.js?v=2';
-import { makeGate } from './dive-gate.js?v=1';
+import { makeGate } from './dive-gate.js?v=2';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 560;

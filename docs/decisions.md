@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT: in the testing room the pink drink tips toward the player when you drink it, not away.
 - 2026-12-24 · KT: the pink drink, the Zener cards, the headphones, CRYNET, the Monroe line and a Jung quote belong in a scene before going into Mall World. Her line is "I am beginning to remember I am more than my physical form". **Claude's choices** (pending KT): the one-way mirror with the whale shark behind it, three guesses with no score, and Jung's "Who looks outside, dreams; who looks inside, awakes" (letter, 22 Oct 1916) on the wall.
 - 2026-12-24 · KT: "find absolutely everything you can and create an apothecary section on my site" (Hildegard of Bingen). **Claude's choices** (pending KT): the name The Apothecary (藥草鋪), its own page with a desk card on top of Field Notes, jars and a sundial of stones, no usable recipes for anything poisonous, and keeping it out of Mall World for now.
 - 2026-12-24 · KT: the mountain drive needs more payoff, perhaps leading into the flight; the walk should be about getting the drone parts; zip the jacket on the watch-KT-play version only, not the game's. **Claude's choices** (pending KT): the ten lights, that the flight can't be failed, and Boba waiting at a tray for as long as she takes.

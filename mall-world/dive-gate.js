@@ -6,7 +6,7 @@
 // line ("I am beginning to remember I am more than my physical form") and Jung's on the wall (letter, 22 Oct 1916).
 import * as T from 'three';
 import { SHARK, sharkGeometry, sharkMaterial } from './dive-creatures.js?v=1';
-import { SYMBOLS, cardFace, makeCard, makeTape, makeCup, studioLight, drawSymbol } from './gate-props.js?v=1';
+import { SYMBOLS, cardFace, makeCard, makeTape, makeCup, studioLight, drawSymbol } from './gate-props.js?v=2';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 export const LINE = ['I am beginning to remember', 'I am more than my physical form.'];
 export const pick = (n, rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) => Math.floor(rnd() * n);
@@ -57,7 +57,7 @@ export function makeGate({ renderer, sound, calm = false, onDone }) {
     else if (G.at === 'cup') { sound.sip(); go('drink'); }
     else if (G.at === 'guess' && i >= 0) { G.guess = i; G.seen.push([i, G.truth]); if (i === G.truth) G.hits++; go('turn'); sound.card(); }
   }
-  const POSE = { wall: [V(.35, 1.2, .72), V(-2.2, 1.58, -.6), 46], desk: [V(0, 1.22, .74), V(0, .86, -.4), 52], tape: [V(-.1, 1.13, .52), V(-.27, .77, -.06), 46], cup: [V(.12, 1.1, .56), V(.25, .8, 0), 44], card: [V(0, 1.17, .66), V(0, 1.1, -.6), 50], sea: [V(0, 1.4, .3), V(0, 1.7, -4), 56], through: [V(0, 1.7, -2.4), V(0, 1.7, -9), 70] };
+  const POSE = { wall: [V(.35, 1.2, .72), V(-2.2, 1.58, -.6), 46], desk: [V(0, 1.22, .74), V(0, .86, -.4), 52], tape: [V(-.1, 1.13, .52), V(-.27, .77, -.06), 46], cup: [V(.12, 1.1, .56), V(.25, .8, 0), 44], sip: [V(.125, 1.12, .58), V(.125, 1.0, 0), 50], card: [V(0, 1.17, .66), V(0, 1.1, -.6), 50], sea: [V(0, 1.4, .3), V(0, 1.7, -4), 56], through: [V(0, 1.7, -2.4), V(0, 1.7, -9), 70] };
   const look = V(0, 1, 0), pos = V(0, 1.2, .7), tmp = V(0, 0, 0); let fov = 50, first = true;
   function step(dt) {
     if (!G.on || G.done) return; G.t += dt; shared.uTime.value += dt; const s = G.t - G.since, tall = innerHeight > innerWidth * 1.1;
@@ -66,7 +66,10 @@ export function makeGate({ renderer, sound, calm = false, onDone }) {
     if (G.at === 'look') { P = s < 3.4 ? 'wall' : 'desk'; if (s > 5) go('tape'); }
     if (G.at === 'tape' || G.at === 'playing') { P = 'tape'; keys[3].position.y = G.at === 'tape' ? .05 : .044; if (G.at === 'playing' && s > 2.4) go('cup'); }
     if (G.at === 'cup' || G.at === 'drink') P = 'cup';
-    if (G.at === 'drink') { const u = clamp(s / 2.6), lift = ease(u / .35) * (1 - ease((u - .72) / .28)); cup.position.set(lerp(.27, innerHeight > innerWidth ? .2 : .13, lift), top + .25 * lift, lerp(.02, .36, lift)); cup.rotation.x = -1.0 * ease((u - .25) / .25) * (1 - ease((u - .7) / .2)); cup.userData.level(1 - ease((u - .32) / .38)); if (s > 3) { G.round = 0; deal(); } }
+    // You drink it: the cup comes up to your mouth and tips toward you (KT, 25 Dec), pivoting on the rim
+    if (G.at === 'drink') { P = s > .25 && s < 2.75 ? 'sip' : 'cup'; const u = clamp(s / 3), lift = ease(u / .3) * (1 - ease((u - .78) / .22)), tip = 1.28 * ease((u - .24) / .34) * (1 - ease((u - .74) / .16)), h = cup.userData.height, my = pos.y - .066, mz = pos.z - .155;   // the rim, just under your eyes
+     
+      cup.position.set(lerp(.27, pos.x, lift), lerp(top, my - h * Math.cos(tip), lift), lerp(.02, mz - h * Math.sin(tip), lift)); cup.rotation.x = tip; cup.rotation.y = -.12 * (1 - lift); cup.userData.level(1 - ease((u - .36) / .36), tip); if (s > 3.2) { G.round = 0; deal(); } }
     if (G.at === 'deal' || G.at === 'guess' || G.at === 'turn') { P = 'card'; const up = G.at === 'deal' ? ease(s / .8) : 1, turn = G.at === 'turn' ? ease((s - .15) / .6) : 0, away = G.at === 'turn' ? ease((s - 2.1) / .5) : 0; card.position.set(lerp(.02, 0, up), lerp(top + .01, 1.12, up) + (calm ? 0 : Math.sin(G.t * 1.4) * .004) - away * .3, lerp(-.17, -.02, up)); card.rotation.set(lerp(Math.PI / 2, 0, up), Math.PI * (1 - turn), 0); card.visible = away < .98;
       if (G.at === 'deal' && s > .9) go('guess'); if (G.at === 'turn' && s > 2.7) { if (++G.round < 3) deal(); else { face(2); card.visible = true; G.truth = 2; go('last'); sound.card(); } } }
     if (G.at === 'last') { P = s < 2.6 ? 'card' : 'sea'; const up = ease(s / .8), turn = ease((s - 1.3) / .8); card.position.set(0, lerp(top + .01, 1.12, up) + ease((s - 2.8) / 1.6) * .5, lerp(-.17, -.02, up) - ease((s - 2.8) / 1.6) * 1.4); card.rotation.set(lerp(Math.PI / 2, 0, up), Math.PI * (1 - turn), Math.max(0, s - 2.8) * .3); if (s > 1.4 && !G.woke) { G.woke = true; sound.wake(); } if (s > 3.4) go('line'); }

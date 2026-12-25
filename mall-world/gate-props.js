@@ -13,6 +13,7 @@ export function drawSymbol(g, i, r = 72, color = INK[i]) {   // centred on 0,0
   if (i === 4) { for (let j = 0; j < 11; j++) { const R = j % 2 ? 36 : 86, a = -Math.PI / 2 + j * Math.PI / 5; g[j ? 'lineTo' : 'moveTo'](R * Math.cos(a), R * Math.sin(a)); } g.closePath(); }
   g.stroke(); g.restore();
 }
+const clampTilt = a => Math.max(-1.25, Math.min(1.25, a));
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const tex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 export function cardFace(i) {   // 0 to 4, or -1 for the back
@@ -32,11 +33,17 @@ export function makeTape(env) {   // a cassette, 10 cm wide, facing +z
   d.fillStyle = '#a596e0'; d.beginPath(); d.moveTo(210, 640); d.lineTo(250, 516); d.lineTo(750, 516); d.lineTo(790, 640); d.fill(); d.fillStyle = '#17101f'; for (const x of [300, 420, 580, 700]) { d.beginPath(); d.arc(x, 590, 15, 0, 7); d.fill(); }
   const body = new T.MeshStandardMaterial({ color: '#8f7fd0', roughness: .4, envMap: env, envMapIntensity: .6 }), face = new T.MeshStandardMaterial({ map: tex(c), roughness: .45, envMap: env, envMapIntensity: .4 }); g.add(new T.Mesh(new T.BoxGeometry(.1, .064, .011), [body, body, body, body, face, body])); return g;
 }
-export function makeCup(env, label = true) {   // a small clear plastic cup, 7 cm tall, stands on y = 0. userData.level(k) sets how full it is, 0 to 1.
+export function makeCup(env, label = true) {   // a small clear plastic cup, 7 cm tall, stands on y = 0. userData.level(k, tilt) sets how full it is, 0 to 1.
   const g = new T.Group(), R0 = .019, R1 = .027, H = .07, at = y => R0 + (R1 - R0) * y / H, V = a => a.map(p => new T.Vector2(...p));
-  const drink = new T.MeshPhysicalMaterial({ color: '#ff6fb9', transparent: true, opacity: .74, roughness: .06, emissive: '#ff4fa6', emissiveIntensity: .34, envMap: env, envMapIntensity: .8 }), shell = new T.MeshPhysicalMaterial({ color: '#f4f6ff', transparent: true, opacity: .2, roughness: .05, side: T.DoubleSide, depthWrite: false, envMap: env, envMapIntensity: 2.4 });
+  const drink = new T.MeshPhysicalMaterial({ color: '#ff6fb9', transparent: true, opacity: .74, roughness: .06, emissive: '#ff4fa6', emissiveIntensity: .34, side: T.DoubleSide, envMap: env, envMapIntensity: .8 }), shell = new T.MeshPhysicalMaterial({ color: '#f4f6ff', transparent: true, opacity: .2, roughness: .05, side: T.DoubleSide, depthWrite: false, envMap: env, envMapIntensity: 2.4 });
   const wet = new T.Mesh(new T.BufferGeometry(), drink); wet.renderOrder = 2; g.add(wet);
-  const level = k => { wet.visible = k > .02; if (!wet.visible) return; const top = .004 + .05 * k; wet.geometry.dispose(); wet.geometry = new T.LatheGeometry(V([[0, .003], [at(.003) - .0014, .003], [at(top) - .0014, top], [0, top]]), 40); }; level(1);
+  // The surface stays level while the cup tips: tilt is the cup's rotation.x, and the drink runs up the lower side.
+  const N = 40, R = 9, C = 5, verts = new Float32Array((N + 1) * (R + C + 1) * 3), idx = []; for (let j = 0; j < N; j++) for (let i = 0; i < R + C; i++) { const a = j * (R + C + 1) + i, b = a + R + C + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  wet.geometry.setAttribute('position', new T.BufferAttribute(verts, 3)); wet.geometry.setIndex(idx); wet.frustumCulled = false;
+  const level = (k, tilt = 0) => { wet.visible = k > .02; if (!wet.visible) return; const y0 = .004 + .05 * k, m = Math.tan(clampTilt(tilt)), top = z => Math.min(H - .002, Math.max(.0032, y0 + z * m)); let o = 0;
+    for (let j = 0; j <= N; j++) { const a = j / N * Math.PI * 2, sx = Math.cos(a), sz = Math.sin(a); let y = y0; for (let q = 0; q < 6; q++) y = (y + top((at(y) - .0014) * sz)) / 2; const e = at(y) - .0014;
+      for (let i = 0; i <= R; i++) { const yy = .003 + (y - .003) * i / R, r = at(yy) - .0014; verts[o++] = r * sx; verts[o++] = yy; verts[o++] = r * sz; } for (let i = 1; i <= C; i++) { const r = e * (1 - i / C); verts[o++] = r * sx; verts[o++] = top(r * sz); verts[o++] = r * sz; } }
+    wet.geometry.attributes.position.needsUpdate = true; wet.geometry.computeVertexNormals(); }; level(1);
   const out = new T.Mesh(new T.LatheGeometry(V([[0, 0], [R0, 0], [at(H * .5), H * .5], [R1, H]]), 48), shell); out.renderOrder = 3; g.add(out);
   const ring = (y, r, o) => { const m = new T.Mesh(new T.TorusGeometry(r, .0009, 8, 48), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: o })); m.rotation.x = Math.PI / 2; m.position.y = y; m.renderOrder = 4; g.add(m); }; ring(H, R1, .9); ring(.0006, R0, .5);
   if (label) { const [c, d] = canvas(420, 200); d.fillStyle = '#fffaf2'; d.beginPath(); d.roundRect(4, 4, 412, 192, 18); d.fill(); d.strokeStyle = '#e2408f'; d.lineWidth = 7; d.stroke(); d.fillStyle = '#3b1c4d'; d.font = '84px Michroma, sans-serif'; d.textAlign = 'center'; d.fillText('GATE', 210, 132); const w = 1.75, m = new T.Mesh(new T.CylinderGeometry(at(.04) + .0008, at(.02) + .0008, .0205, 32, 1, true, -w / 2, w), (t => new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .7, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .5 }))(tex(c))); m.position.y = .03; m.renderOrder = 5; g.add(m); }
