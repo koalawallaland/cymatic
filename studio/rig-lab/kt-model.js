@@ -6,6 +6,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EXPRESSIONS } from './moods.js?v=moods3';
+import { zipJacket } from './kt-zip.js?v=1';
 import { createDeskSet, loadGripHands, makeController, makeMic, makeCuff, CM, WRIST, WRIST_END } from './desk-set.js?v=desk3';
 
 export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt6', import.meta.url).href;
@@ -550,6 +551,7 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
   }
 
   const face = makeFace(model, makeMarks(model, B, height));
+  if (opts.zip !== false) { let sk = null; model.traverse(o => { if (!sk && o.isSkinnedMesh && o.material?.name !== 'M_KT_FaceParts' && !/outline/.test(o.name)) sk = o; }); if (sk) zipJacket(sk, celRamp()); }   // Mall World's own KT (kt-look.js) keeps it open
   const skeleton = model.getObjectByProperty('type', 'SkinnedMesh')?.skeleton;
   return {
     root, skeleton, height, faceY, headName: 'head', update, react, face, kind: 'kt3d', desk, pad, mic,

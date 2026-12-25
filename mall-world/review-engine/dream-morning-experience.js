@@ -53,6 +53,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     prop(g,['tray-mech','box-elec','tray-optics'][i],{length:.66,y:-.02,yaw:Math.PI}).then(h=>{if(h)for(const c of g.children)if(c!==halo&&c!==h)c.visible=false;});
     return {g,halo};
   });
+  morning.trays=i=>collected.has(i);   // Boba leads the walk from tray to tray
   const deskRing=make(new T.TorusGeometry(.22,.03,10,32),'#dcff87',872.7,1.05,3.23,scene,true);deskRing.visible=false;
   const windowRing=make(new T.TorusGeometry(.3,.04,10,32),'#dcff87',864.3,1.35,-1.2,scene,true);windowRing.visible=false;
   mountStreetProps(scene);mountHydrants(scene);
@@ -62,7 +63,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     .then(h=>{deskDrone=h;if(h)h.visible=!!bench?.complete;});
   morning.hooks.push(({dist})=>{
     if(!salvageAvailable(morning))return null;
-    const i=SALVAGE.findIndex((s,i)=>!collected.has(i)&&dist(s.x,s.z)<1.45);
+    const i=SALVAGE.findIndex((s,i)=>!collected.has(i)&&dist(s.x,s.z)<2.05);
     if(i<0)return null;
     return {label:'Collect · '+SALVAGE[i].name,optionalPickup:true,run(){collected.add(i);save();morning.say('Eyes Above · '+inventory().length+'/'+TOTAL.length+' modules recovered. '+SALVAGE[i].parts.join(' · '),6);const a=morning.sound;a.tone(660,a.now+.02,.2,.035);a.tone(880,a.now+.18,.3,.025);}};
   });
@@ -232,7 +233,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       const salvage=salvageAvailable(morning);
       const onStreet=player.pos.x>864&&player.pos.x<886&&player.pos.z>5.4&&player.pos.z<11;
       walkHud.hidden=!(salvage&&active&&onStreet&&collected.size<SALVAGE.length);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
-      caches.forEach(({g,halo},i)=>{g.visible=salvage&&!collected.has(i);if(g.visible)halo.rotation.z+=dt;});
+      caches.forEach(({g,halo},i)=>{g.visible=salvage&&!collected.has(i);if(g.visible){halo.rotation.z+=dt;const next=!SALVAGE.some((s,j)=>j<i&&!collected.has(j)),k=next?1.7+.25*Math.sin(performance.now()/260):1;halo.scale.setScalar(k);halo.position.y=next?.82:.64;}});
       deskRing.visible=benchWaiting()&&['day','limbo'].includes(morning.phase)&&!morning.walkStage&&!player.seat;
       windowRing.visible=!!flight&&flightReady()&&!flight.complete;
       // Upright rings that face the camera and breathe, so they read as markers from any side.
