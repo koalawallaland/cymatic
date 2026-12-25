@@ -29,7 +29,16 @@ def run(pw, name, size, phone):
         if s['mode'] == 'under': break
         if t in (12, 40, 70, 100): shot(f'2-t{t}')
     ok(tide, f'{name}: the tide starts'); ok(wave, f'{name}: you look back at the wave'); ok(reached, f'{name}: a steady driver reaches the top ({t} s, closest tide {low:.0f} m)'); ok((ev('window.__h||0')) < 25, f'{name}: without grinding along the rail ({ev("window.__h||0")} knocks)')
-    ev('void __coast.auto(null)'); go(17.6); s = info(); ok(s['mode'] == 'play' and s['night'] > .9 and not s['on'], f'{name}: the summit scene plays, it is night and the water has stopped'); ok(ev("localStorage.getItem('mw-coast-top')") == '1', f'{name}: the climb is saved'); shot('3-top'); go(45); ok(info()['tide'] < 0, f'{name}: the water goes back down, so you can drive down')
+    ev('void __coast.auto(null)'); go(17.6); s = info(); ok(s['night'] > .9 and not s['on'], f'{name}: the summit scene plays, it is night and the water has stopped'); ok(ev("localStorage.getItem('mw-coast-top')") == '1', f'{name}: the climb is saved'); shot('3-top')
+    go(4.6); ok(info()['mode'] == 'fly' and p.is_visible('#lights') and p.is_visible('#skipF'), f'{name}: then the scout goes up and you fly it'); shot('4-fly'); x0 = ev('__coast.fly.x')
+    if phone: h = size['height'] * .6; cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 150, 'y': h, 'id': 1}]}); cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': 230, 'y': h, 'id': 1}]}); go(.8); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    else: p.keyboard.down('d'); go(.8); p.keyboard.up('d')
+    x1 = ev('__coast.fly.x'); ok(x1 > x0 + .5, f'{name}: leaning right moves it right ({x0:.1f} -> {x1:.1f})'); ev('void(__coast.S.autoFly=true)'); t = 0
+    while info()['mode'] != 'play' and t < 70:
+        go(1); t += 1
+        if t in (4, 12, 20, 34): shot(f'5-fly{t}')
+    s = info(); ok(s['mode'] == 'play' and s['lights'] >= 8, f'{name}: it flies the lights and comes home ({s["lights"]} lights, {t} s)'); ok(ev("localStorage.getItem('mw-coast-flown')") == str(s['lights']), f'{name}: the flight is saved'); go(1); ok(p.is_visible('#up'), f'{name}: you can send it up again'); shot('6-home')
+    p.click('#up'); go(5); p.click('#skipF'); go(.5); ok(info()['mode'] == 'play' and not p.is_visible('#lights'), f'{name}: Land brings you back to the car'); go(30); ok(info()['tide'] < 0, f'{name}: the water goes back down, so you can drive down')
     ev('void(__coast.S.tide.done=false,__coast.put(1100,0),__coast.auto({go:0}),__coast.tide(__coast.car.y-3))'); go(9); under = info()['mode']; go(9); ok(under in ('under', 'play') and info()['mode'] == 'play' and info()['y'] > info()['tide'], f'{name}: stop too long and the water takes you, then you are back above it'); ok(not errs, f'{name}: no page errors {errs[:3]}'); b.close()
 if OUT: os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as pw:
