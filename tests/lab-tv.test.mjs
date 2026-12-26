@@ -13,6 +13,8 @@ test('lab TV channels are playable and their credits are real links', () => {
     for (const x of c.credits || []) assert.ok(x.role && x.name && /^https:\/\//.test(x.url), `${c.name} credit`);
   }
   assert.ok(ids.has('deep-drones'));
+  const runs = channels.map(c => c.shelf).filter((s, i, a) => s !== a[i - 1]);
+  assert.equal(new Set(runs).size, runs.length, 'each shelf stays together');
 });
 
 test('the home page and the resin lab share one TV and one playlist', () => {

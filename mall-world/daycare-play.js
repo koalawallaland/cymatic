@@ -1,7 +1,7 @@
 // daycare-play.js: how Sonny plays. Where her body is, and what her hands and feet are holding, for the slide, the rocking horse, the
 // swing, the hoop and the sandbox. When each thing starts and ends is in daycare-game.js; bending her arms and legs is daycare-sonny.js.
 // Hands and feet are [up, forward] in metres from the spot between her feet. Her hips are .744 up when she stands.
-import { SLIDE_T as S } from './daycare-game.js?v=6';
+import { SLIDE_T as S } from './daycare-game.js?v=7';
 const HIP = .744, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, part = (t, a, b) => clamp((t - a) / (b - a));
 const RUNG = i => .24 + i * .26, LADDER = y => -4.36 - .1923 * (y - .24), DECK = 1.385, STEPS = 5;   // the ladder and platform in daycare-oldroom.js
 export const HORSE = { x: -13.75, z: -.2, ry: -2.5 };
