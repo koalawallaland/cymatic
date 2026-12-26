@@ -5,7 +5,7 @@ import * as P from './oldmill-plan.js?v=1';
 import * as F from './oldmill-files.js?v=1';
 import { Walls } from './hillsdale-world.js?v=4';
 import { buildOldMill, LOOK } from './oldmill-world.js?v=1';
-import { mountHud } from './mw-hud.js?v=13';
+import { mountHud } from './mw-hud.js?v=14';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -80,7 +80,7 @@ $('recL').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) retur
 // ---------- HUD ----------
 let sure = 0, lastHud = ''; function hud(force) { const n = near(), g = G.goal(st), k = [st.step, st.got.length, n?.label, me.lvl, Math.round(me.u), Math.round(me.v)].join('|'); if (!force && k === lastHud) return; lastHud = k; $('goal').textContent = tr(g.en, g.zh); $('coords').textContent = `${G.fmtLL(G.toLatLon(me.u, me.v))} · ${me.lvl ? tr('UPPER', '二樓') : tr('GROUND', '一樓')}`; $('dots').innerHTML = G.IMPRESSIONS.map(i => `<i class="${st.got.includes(i.id) ? 'on' : ''}"></i>`).join('') + (st.step === 'mall' ? '' : `<i class="${st.step === 'done' ? 'out' : 'x'}"></i>`); $('dots').setAttribute('aria-label', `${st.got.length} / ${G.NEED}`); $('use').hidden = !n; if (n) $('use').textContent = n.label; }
 function say(t, s = 2.5) { $('say').textContent = t; toastT = s; }
-function words() { if (!zh) return; document.documentElement.lang = 'zh-Hant'; $('realEn').hidden = true; $('realZh').hidden = false; $('realT').textContent = '哪些是真的'; for (const a of document.querySelectorAll('a[href="hillsdale.html"]')) { a.href = 'hillsdale.html?zh'; a.textContent = '收貨層'; } const Z = { tT: '老磨坊', tP: '山景城的一座購物中心，裡面有一條小溪。一九九四年拆除。你在打烊後的商場裡。', tK: '用 WASD 或搖桿走路，拖曳或移動滑鼠看四周，E 使用，Shift 跑步。', start: '開始', realBtn: '哪些是真的', mT: '暫停', resume: '繼續', restart: '重新開始', recReal: '哪些是真的', realClose: '返回', menuReal: '哪些是真的', vision: '' }; for (const [k, v] of Object.entries(Z)) if ($(k)) $(k).textContent = v; }
+function words() { if (!zh) return; document.documentElement.lang = 'zh-Hant'; $('realEn').hidden = true; $('realZh').hidden = false; $('realT').textContent = '哪些是真的'; for (const a of document.querySelectorAll('a[href="hillsdale.html"]')) { a.href = 'hillsdale.html?zh'; a.textContent = '收貨層'; } for (const a of document.querySelectorAll('a[href="fordcity.html"]')) { a.href = 'fordcity.html?zh'; a.textContent = '地下街'; } const Z = { tT: '老磨坊', tP: '山景城的一座購物中心，裡面有一條小溪。一九九四年拆除。你在打烊後的商場裡。', tK: '用 WASD 或搖桿走路，拖曳或移動滑鼠看四周，E 使用，Shift 跑步。', start: '開始', realBtn: '哪些是真的', mT: '暫停', resume: '繼續', restart: '重新開始', recReal: '哪些是真的', realClose: '返回', menuReal: '哪些是真的', vision: '' }; for (const [k, v] of Object.entries(Z)) if ($(k)) $(k).textContent = v; }
 
 // ---------- input ----------
 const lookBy = (x, y) => { me.yaw -= x * .0032; me.pitch = Math.max(-1.35, Math.min(1.35, me.pitch - y * .0032)); };
