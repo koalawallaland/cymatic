@@ -5,7 +5,7 @@
 export const LINES = {
   a1: [[1.6, 'happy', 'Seat belt’s on. Mama, why are those lights red?'], [9, 'listen', 'You blink at them and they go to sleep!']],
   spotted: [[.4, 'scared', 'It looked right at us!']],
-  a2: [[1.4, 'scared', 'Mama. There’s something big behind us.'], [9, 'listen', 'It’s okay. I’m holding on.']],
+  a2: [[2.6, 'scared', 'Mama. There’s something big behind us.'], [9, 'listen', 'It’s okay. I’m holding on.']],
   a3: [[1.6, 'listen', 'It doesn’t look mean. It looks stuck.']],
   hit: [[.6, 'listen', 'I think it’s crying.']],
   a4: [[1.6, 'happy', 'I see the mall! My daycare’s in there!']],

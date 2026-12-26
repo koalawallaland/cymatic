@@ -131,7 +131,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const bench=isPreview?null:mountDroneBench({getInventory:()=>inventory().filter(part=>!stowed.includes(part)),storage:globalThis.localStorage});
   const flightReady=()=>!!bench?.complete&&morning.phase==='limbo'&&!player.seat;
   const flight=isPreview?null:mountFirstFlight({player,morning,pause,enter,getActive,ready:flightReady,storage:globalThis.localStorage});
-  const flightStatus=()=>flight?.laneRestored?'Lantern Lane · the block is lit. The city past it is still dark.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. It is ready for its first flight, from the west window.':null;
+  const flightStatus=()=>flight?.laneRestored?'Lantern Lane · the block is lit. The city past it is still dark.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. It is ready.'+(morning.phase==='limbo'?' Its first flight is from the west window.':''):null;
   // First in line: at the west window the scout's terminal beats the boba and the glass beside it (drones first, 18 Dec).
   if(flight)morning.hooks.unshift(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.relayReady?'Open Eyes Above · Lantern Lane':flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
   let announcedBench=false, announcedFlight=false, builtFor=0;
