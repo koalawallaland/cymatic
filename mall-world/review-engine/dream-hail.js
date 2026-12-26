@@ -12,7 +12,7 @@ export const HAIL_COPY = {
   said: 'It is colder than ice should be. The rings are perfectly even.',                           // [ph]
 };
 
-const onePath = () => document.body.classList.contains('mw-quiet');   // parked while the one path is being played
+const onePath = () => document.body.classList.contains('mw-quiet') && !document.body.classList.contains('mw-extras');   // parked while the one path is being played
 export function mountHail({ scene, player, morning, bloom, mobile }) {
   const geo = new T.IcosahedronGeometry(.17, 2), pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = 1 + .16 * Math.sin(x * 31 + y * 17) * Math.cos(z * 23 + x * 11); pos.setXYZ(i, x * k, y * k * .85, z * k); } geo.computeVertexNormals();
