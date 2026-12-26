@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeBaby, untag, ROSTER } from './daycare-babies.js?v=1';
-import { ROOMS, SPOT, LAMPS, SLOTS, STOOLS, BEDS, PLAYERS, route, roomAt, eyeState, STRETCH, needle } from './daycare-game.js?v=1';
+import { ROOMS, SPOT, LAMPS, SLOTS, STOOLS, BEDS, PLAYERS, route, roomAt, eyeState, STRETCH, needle } from './daycare-game.js?v=2';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dressKT } from './review-engine/kt-look.js?v=karpa1';
