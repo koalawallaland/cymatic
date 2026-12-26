@@ -17,8 +17,8 @@ export const GUARDS = [
 // The GATE files. Placeholder words for Astra [ph]. Each one adds the line of the same name in cure.js.
 export const INTEL = [
   { id: 'tone', at: [-11.2, 25.9], tag: 'HEARING TEST · ROOM B', zhTag: '聽力測驗 · B 室', en: 'We play five tones. Most of the children count five. A few count the one in between. Send those few downstairs.', zh: '我們播放五個音。大多數孩子數到五。少數幾個還數到中間那一個。把那幾個送到樓下。' },
-  { id: 'drawing', at: [-13.4, 69.6], tag: 'DRAWINGS · GRADE 3', zhTag: '圖畫 · 三年級', en: 'Eleven children in nine cities drew the same mall. We asked who showed it to them. They all said nobody did. By June, ten of them had forgotten it.', zh: '九座城市的十一個孩子畫出同一座商場。我們問是誰給他們看過，他們都說沒有人。到了六月，有十個已經忘了。' },
-  { id: 'mill', at: [19.4, 65], tag: 'SEE ALSO · THE MILL', zhTag: '另見 · 磨坊', en: 'July 1977. A man under the sea described a mall with a creek inside it. He had the stone floor, the pool and the big doors. We only wrote down half. The rest is still at the mill.', zh: '一九七七年七月。海底的一個人描述了一座裡面有小溪的商場。石板地、水池、大門，他都說中了。我們只記下一半，其餘的還在磨坊。' },
+  { id: 'drawing', at: [-13.4, 69.6], tag: 'DRAWINGS · GRADE 3', zhTag: '圖畫 · 三年級', en: 'Eleven children in nine cities drew the same mall. By June, ten of them had forgotten it. The eleventh had kept her drawing.', zh: '九座城市的十一個孩子畫出同一座商場。到了六月，有十個已經忘了。第十一個留著她的畫。' },
+  { id: 'mill', at: [19.4, 65], tag: 'SEE ALSO · THE MILL', zhTag: '另見 · 磨坊', en: 'July 1977. Someone under the sea was asked to describe a place he couldn’t see: a stone floor, a small pool, big doors. It was a mall with a creek inside it. We only wrote down half. The rest is still at the mill.', zh: '一九七七年七月。海底的一個人被要求描述一個他看不見的地方：石板地、小水池、大門。那是一座裡面有小溪的商場。我們只記下一半，其餘的還在磨坊。' },
   { id: 'hum', at: [7.7, P.SOUTH_Z - 4.7], tag: 'INCIDENT · THE HUMMING', zhTag: '事件 · 哼唱', en: 'One girl stopped forgetting. She hums a tune, and the others start to remember when they hear it. Do not let them find each other.', zh: '有個女孩不再遺忘了。她哼著一段曲調，其他孩子一聽見就開始想起來。別讓他們找到彼此。' },
 ];
 export function take(s, id, store) { if (!INTEL.some(i => i.id === id) || s.intel.includes(id)) return null; s.intel.push(id); add(store, id); return s.intel.length === INTEL.length ? 'all' : 'new'; }

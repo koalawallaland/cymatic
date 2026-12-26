@@ -30,6 +30,12 @@ async def play(b, w, h, tag):
         await run(.2)
         if await E('!!__fc.watch.w.caught'): break
     C(f'{tag} standing in front of him gets you scanned', await E('!!__fc.watch.w.caught')); await run(1.1); await shot('06-scanned'); fnd = await E('__fc.state().intel.length'); await run(1.8); await pg.wait_for_timeout(2600); await run(.1); C(f'{tag} you wake at the top of the escalator', await E('Math.hypot(__fc.me.x-2.3,__fc.me.z+11.8)') < .6, await E('[__fc.me.x,__fc.me.z]')); await shot('07-top')
+    # he watched you go in, so he opens the curtain; and nothing of the booth is left on the screen afterwards
+    await put('north', 0.6, 25.2, .5, 1e6); await at(2.3, 27.3, 3.9, 29, 1); await E(f'(()=>{{const g={G("north")};Object.assign(g,{{x:.6,z:25.2,yaw:.5,st:"chase",seeing:true,sus:1,last:[2.3,27.3]}});__fc.keys.add("KeyW");document.getElementById("use").click()}})()'); await run(.5); C(f'{tag} running into a booth keeps you in it', await E('__fc.watch.w.hide') == 1 or await E('!!__fc.watch.w.caught')); await E("__fc.keys.clear()")
+    for _ in range(30):
+        await run(.2)
+        if await E('!!__fc.watch.w.caught'): break
+    C(f'{tag} he opens the curtain', await E('!!__fc.watch.w.caught')); await run(3); await pg.wait_for_timeout(2600); await run(.1); C(f'{tag} and the curtain is gone when you wake', await E("!document.body.classList.contains('hid')&&__fc.watch.w.hide===-1"))
     # the files
     await E("__fc.watch.w.guards.forEach(g=>{g.wait=1e6})")
     for i, f in enumerate(['tone', 'drawing', 'mill', 'hum']):
