@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT, on seeing the preview film: "this has got to go". Claude took it to mean the grey stand-in body in the drone camera, and removed it.
 - 2026-12-25 · KT: build the place in the stringer_media video to spec, with finding the way out at its heart, and make it explorable too. **Claude's choices** (pending KT): wrong exits go back to the top of the escalator in another decade, nothing chases you, and every decade opens once you're out; shop names and the peacock mural are ours.
 - 2026-12-25 · KT: don't let the glitch get so close to Sonny. In the daycare a W4TCHER stays about 2 metres away, backs off if she walks at it, flickers across the room if it's cornered, and never touches her or knocks her dizzy; Sonny won't walk right up to it either; having it near only wears calm down. KT runs in and stands between them.
 - 2026-12-26 · KT: build the Old Mill as a playable level next to the Receiving Level, and work in the visuals from her references: dark cards with a pink mark, brick, big split-leaf monsteras, and the photographs of the mall. **Claude's choices** (pending KT): the cards are our own design; shop names are stand-ins; the wrong impression is "could be the city hall", which is in the viewer's own notes.

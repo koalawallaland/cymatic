@@ -192,7 +192,7 @@ const atHome=()=>Math.abs(player.pos.x-870)<7.4&&Math.abs(player.pos.z)<5.4;
 const keys=mountKeys({morning,player,mobile});
 let field=null;const workshop=mountWorkshop({scene,world,player,morning,positions,pause,enter,keys,getResonance:()=>field?field.state.resonance:0,onCalm:()=>field?.calm()});
 field=mountField({scene,world,morning,mobile,player,getInsanity:()=>+($('insanity')?.value??0),getBuilt:()=>workshop.built});
-const port=mountPixelPort({renderer,scene,camera,world,player,room,travel,mobile,getPhase:()=>morning.phase});
+const port=mountPixelPort({renderer,scene,camera,world,player,room,travel,mobile,avatar:()=>avatar,getPhase:()=>morning.phase});
 const bloom=mountBloom({scene,player,morning,keys,positions,field,mobile});
 const hail=mountHail({scene,player,morning,bloom,mobile});
 const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,field,pause,enter});
