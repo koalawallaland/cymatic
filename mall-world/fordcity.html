@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="The Connection in Mall World: the real shopping tunnel under the parking lot of Ford City Mall in Chicago, built in the basement of a bomber-engine plant. Explore it in four decades and find the way out."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="The Connection · Mall World"><meta property="og:description" content="A real tunnel under a Chicago parking lot, in four decades. Find the way out."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/fordcity.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05070d">
+<title>The Connection · Mall World</title>
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js":"sha384-pK8zo1cGi3nIm4Yh/hrezBkXvN2riHD+7kg4agEXeMxDNqiAKGO2Ds20+xjzcYgZ","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
+<style>
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/files/fraunces-latin-500-italic.woff2) format('woff2')}
+/* The Connection, sharing the Receiving Level's screen. The whole screen is the game; one line at the top always says what to do next. */
+:root{color-scheme:dark;--bg:#05070d;--ink:#f3f1ea;--dim:#a9b1bd;--mint:#7dffb0;--amber:#ffc56b;--yellow:#d6ad1a;--glass:#0b0f17d9;--s:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Inter Tight",system-ui,sans-serif}
+h1,h2{font:400 26px/1.15 Michroma,system-ui,sans-serif;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}a{color:var(--mint)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#view{position:fixed;inset:0}#view canvas{display:block;width:100%!important;height:100%!important}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+button,.btn{font:700 17px/1.15 "Inter Tight",system-ui,sans-serif;color:var(--ink);background:#172030;border:1px solid #4a5a75;border-radius:12px;min-height:52px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:active{transform:translateY(1px)}.go{background:var(--yellow);border-color:var(--yellow);color:#111}
+.top{position:fixed;inset:0 0 auto;display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:start;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}.top>*{pointer-events:auto}
+.ico{min-height:48px;width:48px;padding:0;border-radius:50%;background:var(--glass)}
+.goalbox{justify-self:center;text-align:center;background:var(--glass);border-radius:14px;padding:8px 16px 9px;display:grid;gap:6px;justify-items:center;max-width:560px}
+#goal{font-size:15px;font-weight:700;line-height:1.25}#coords{font:400 11px/1 Michroma,system-ui,sans-serif;letter-spacing:.06em;color:var(--dim)}
+#dots{display:flex;gap:6px}#dots i{width:22px;height:6px;border-radius:3px;background:#ffffff26}#dots i.on{background:var(--mint)}
+#ring{position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--mint) calc(var(--p,0)*360deg),#ffffff14 0);-webkit-mask:radial-gradient(circle,transparent 18px,#000 19px);mask:radial-gradient(circle,transparent 18px,#000 19px);opacity:0;transition:opacity .2s}#ring.on{opacity:1}
+#dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none}
+#say{position:fixed;left:0;right:0;top:calc(110px + env(safe-area-inset-top));text-align:center;font-size:18px;font-weight:700;text-shadow:0 2px 12px #000;pointer-events:none;padding:0 20px}
+#imp{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0}
+#imp b{display:block;font:400 34px/1 Michroma,system-ui,sans-serif;letter-spacing:.12em;color:var(--mint);text-shadow:0 0 24px #7dffb099}#imp p{margin-top:10px;color:#e8f6ee;text-shadow:0 2px 10px #000}
+#imp.show{animation:imp 3.4s ease forwards}@keyframes imp{0%{opacity:0;filter:blur(8px)}12%{opacity:1;filter:blur(0)}75%{opacity:1}100%{opacity:0}}
+.bottom{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:10px;padding:0 12px calc(16px + var(--s));pointer-events:none}.bottom>*{pointer-events:auto}
+#use{min-width:200px;background:var(--mint);border-color:var(--mint);color:#062014}
+#pad{position:fixed;left:18px;bottom:calc(24px + var(--s));width:132px;height:132px;border-radius:50%;background:#ffffff10;border:1px solid #ffffff30;touch-action:none;display:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#ffffff40}
+#touchlook{position:fixed;inset:0 0 0 45%;touch-action:none;display:none}
+.mob #pad,.mob #touchlook{display:block}.mob .bottom{justify-content:flex-end;padding-right:16px}
+.drivekeys{display:none}.mob.driving .drivekeys{display:flex;gap:10px}
+.drivekeys button{min-width:72px}
+#attr{position:fixed;right:10px;bottom:4px;font-size:10px;color:#ffffff70;pointer-events:none;text-align:right}
+.card{position:fixed;inset:0;display:grid;place-items:center;background:#03050acc;padding:20px;overflow:auto}.card>div{max-width:620px;background:#0c111b;border:1px solid #2d3a52;border-radius:18px;padding:24px;display:grid;gap:14px}
+.card .row{display:flex;flex-wrap:wrap;gap:10px}.card .row>*{flex:1 1 160px}
+.kbd{color:var(--dim);font-size:14px}
+#fbGot{list-style:none;padding:0;margin:0;display:grid;gap:6px}#fbGot li{opacity:.45}#fbGot li.hit{opacity:1}#fbGot b{color:var(--mint);font:400 13px Michroma,system-ui,sans-serif;letter-spacing:.08em;margin-right:6px}
+.real p+p{margin-top:2px}.tag{font:700 12px/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.08em;color:#111;background:var(--yellow);border-radius:4px;padding:3px 6px;margin-right:6px}.tag.s{background:#b98cff}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim)}
+#vision{position:fixed;z-index:30;right:16px;bottom:calc(16px + var(--s));background:#0b0f17aa}body.vision #hud{display:none}
+
+#imp.x b{color:#ff9ab8;text-shadow:0 0 24px #ff5c8a99}#imp b{max-width:min(92vw,720px);line-height:1.25;letter-spacing:.06em;font-size:clamp(22px,6.4vw,34px)}
+#dots i.x{background:#ff7aa2}#dots i.out{background:#ffffff40}
+#recL{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}#recL button{width:100%;min-height:48px;font-size:15px;letter-spacing:.03em}#recL .ok{border-color:var(--mint);color:var(--mint);opacity:1}#recL .out{text-decoration:line-through;color:#ff9ab8;border-color:#ff9ab8}
+#imp{width:94vw}#imp b{margin:0 auto}#coords{line-height:1.45}.card{z-index:60}
+#imp b{padding:.3em .5em;background:radial-gradient(closest-side,#05070dcc,#05070d00)}
+#say{top:auto;bottom:calc(84px + var(--s));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,640px);background:#0b0f17e0;border-radius:12px;padding:9px 16px}#say:empty{display:none}#touchlook{inset:0}.tag.m{background:#7dffb0}.mob #say{bottom:calc(172px + var(--s))}
+/* the brass plaques */
+#file>div{max-width:460px;width:100%;background:linear-gradient(160deg,#8a6430,#d9ab5c 42%,#a87a3a);border:0;border-radius:6px;color:#1d1206;padding:34px 30px 28px;box-shadow:inset 0 0 0 3px #5d4018,inset 0 1px 0 4px #ffe2a4,0 18px 40px #000a;position:relative}
+#file>div::before,#file>div::after{content:"";position:absolute;top:13px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0c8,#6b4a1c)}#file>div::before{left:13px}#file>div::after{right:13px}
+#fD{font:italic 500 38px/1.05 Fraunces,Georgia,serif}#fB{font-size:19px;font-weight:600}#file a{color:#1d1206;font-weight:700}#fN{font-weight:700;font-size:14px}#fC{background:#1d1206;border-color:#1d1206;color:#ffe9c4}
+/* the hearing test */
+#ears{display:grid;grid-template-columns:1fr 1fr;gap:12px}#ears button{min-height:128px;flex-direction:column;font-size:20px}#ears svg{width:52px;height:60px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}#earL svg{transform:scaleX(-1)}#ears .lit{background:var(--mint);border-color:var(--mint);color:#062014}
+#hDots,#hLights{display:flex;gap:10px;justify-content:center;min-height:22px}#hDots i{width:14px;height:14px;border-radius:50%;background:#ffffff22}#hDots i.on{background:var(--mint)}#hLights i{width:22px;height:22px;border-radius:50%;background:#7dffb0;box-shadow:0 0 18px #7dffb0}
+#decades{list-style:none;margin:0;padding:0;display:grid;gap:8px}#decades button{width:100%;justify-content:space-between}#decades b{font:italic 500 26px/1 Fraunces,Georgia,serif}#decades [aria-current]{border-color:var(--mint);color:var(--mint)}
+.rl{display:grid;gap:14px}#fO{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}#fO:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<div id="view" aria-label="The Connection, a 3D game"></div>
+<div id="touchlook" aria-hidden="true"></div>
+<p id="loading">Starting the escalator…</p>
+<div id="hud" hidden>
+  <div class="top"><button class="ico" id="menuBtn" aria-label="Menu">☰</button><div class="goalbox"><b id="goal"></b><div id="dots" role="img"></div><span id="coords"></span></div><span></span></div>
+  <div id="dot"></div><p id="say" aria-live="polite"></p><div id="imp" aria-live="polite"><b></b><p></p></div>
+  <div id="pad" aria-label="Move"><div id="knob"></div></div><div class="bottom"><button id="use" hidden>Use</button></div>
+</div>
+<section class="card" id="title" hidden><div>
+  <h1 id="tT">The Connection</h1><p id="tP">A shopping tunnel under a parking lot in Chicago. The escalator still goes down. Look around as long as you like, then find the way out.</p>
+  <p class="kbd" id="tK">Walk with WASD or the stick. Look with the mouse or by dragging. E to use, Shift to run.</p>
+  <div class="row"><button class="go" id="start">Start</button><button id="realBtn">What’s real</button></div></div></section>
+<section class="card" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><h2 id="mT">Paused</h2>
+  <div class="row"><button class="go" id="resume">Resume</button><button id="menuEra" hidden>Change decade</button><a class="btn" href="index.html">Mall World</a></div><div class="row"><a class="btn" href="oldmill.html">The Old Mill</a><a class="btn" href="hillsdale.html">The Receiving Level</a></div><div class="row"><button id="menuReal">What’s real</button><button id="restart">Start over</button></div></div></section>
+<section class="card" id="test" hidden role="dialog" aria-modal="true" aria-labelledby="hT"><div><h2 id="hT">Which ear?</h2><p id="hP" aria-live="polite"></p><div id="hDots" aria-hidden="true"></div>
+  <div id="ears"><button id="earL"><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M18 50C8 46 12 34 10 26 8 10 20 4 30 6c12 2 16 14 12 24-3 8-10 9-12 16-2 8-8 9-12 4z"/><path d="M19 26c0-9 14-10 14 0 0 5-6 5-6 11"/></svg><span>Left</span></button><button id="earR"><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M18 50C8 46 12 34 10 26 8 10 20 4 30 6c12 2 16 14 12 24-3 8-10 9-12 16-2 8-8 9-12 4z"/><path d="M19 26c0-9 14-10 14 0 0 5-6 5-6 11"/></svg><span>Right</span></button></div><div id="hLights" hidden role="img"></div>
+  <div class="row" id="hRow"><button id="hPlay">Play it again</button><button id="hSee">Show me instead</button></div><div class="row"><button class="go" id="hC">Take them off</button></div></div></section>
+<section class="card" id="file" hidden role="dialog" aria-modal="true" aria-labelledby="fD"><div><h2 id="fD"></h2><p id="fB"></p><p><a id="fA" target="_blank" rel="noopener"></a></p><p id="fN"></p><div class="row"><button class="go" id="fC"></button></div></div></section>
+<section class="card" id="out" hidden role="dialog" aria-modal="true" aria-labelledby="oT"><div><h2 id="oT"></h2><p id="oP"></p><ul id="decades"></ul><div class="row"><button id="outReal">What’s real</button><button class="go" id="oC"></button></div></div></section>
+<section class="card real" id="real" hidden role="dialog" aria-modal="true" aria-labelledby="realT"><div><h2 id="realT">What’s real</h2>
+  <div id="realEn" class="rl"><p><span class="tag">REAL</span>Ford City Mall stood at 7601 South Cicero Avenue in Chicago. Its tunnel ran under the parking lot, in the basement of <a href="https://drloihjournal.blogspot.com/2023/06/ford-city-center-chicago-illinois.html" target="_blank" rel="noopener">a 1942 plant that built B-29 engines</a>. It opened as Peacock Alley in September 1970 and became <a href="https://mall-hall-of-fame.blogspot.com/2010/03/ford-city-mall-south-cicero-avenue-and.html" target="_blank" rel="noopener">The Connection in a renovation that began in January 1988</a>. <a href="https://en.wikipedia.org/wiki/Ford_City_Mall" target="_blank" rel="noopener">Part of it closed in 2012, and the whole mall closed in June 2026</a>. <a href="https://drloihjournal.blogspot.com/2023/06/ford-city-center-chicago-illinois.html" target="_blank" rel="noopener">One history</a> says the rest of the tunnel closed in January 2019.</p>
+  <p><span class="tag m">MATCHED</span>The lobby follows a frame from <a href="https://www.instagram.com/stringer_media/" target="_blank" rel="noopener">stringer_media’s video</a>: the escalator, the banded posts, the checkered floor, the blue neon over the doors and the potted plant. The frame doesn’t name the mall. We matched it to Ford City from the doors and from the creator’s description of a parking-lot tunnel and an explosion nearby. That match isn’t confirmed.</p>
+  <p><span class="tag">REAL</span>The white entrance in the parking lot follows <a href="https://commons.wikimedia.org/wiki/Category:Ford_City_Mall" target="_blank" rel="noopener">photographs by AlphaBeta135</a> (CC BY 4.0).</p>
+  <p><span class="tag">REAL</span>From that entrance to the south end is about 71 metres, measured from the GPS in those photographs. It could be out by several metres.</p>
+  <p><span class="tag s">STORY</span>We found no floor plan. The north half’s length, the width, the pipe tunnel and where each shop stood are our reconstruction. The shop names are stand-ins, and the peacock mural is ours. So is how each decade looks inside, including the hearing room, the 1943 canteen and the engines on stands. By 2023 the tunnel may already have been shut, so walking it then is our invention.</p>
+  <p><span class="tag s">STORY</span>The exits, their lights, the hearing test and the slipping decades are our game. The exits come from what people say they try in recurring mall dreams. The video calls this a secret government tunnel. The records we found describe a public shopping concourse.</p></div>
+  <div id="realZh" class="rl" hidden><p><span class="tag">真實</span>福特城商場位於芝加哥南西塞羅大道 7601 號。隧道在停車場底下，原本是<a href="https://drloihjournal.blogspot.com/2023/06/ford-city-center-chicago-illinois.html" target="_blank" rel="noopener">一九四二年 B-29 引擎工廠</a>的地下室。一九七〇年九月以「孔雀巷」之名開幕，<a href="https://mall-hall-of-fame.blogspot.com/2010/03/ford-city-mall-south-cicero-avenue-and.html" target="_blank" rel="noopener">一九八八年一月開始整修，改名 The Connection</a>。<a href="https://en.wikipedia.org/wiki/Ford_City_Mall" target="_blank" rel="noopener">部分隧道在二〇一二年關閉，整座商場在二〇二六年六月關閉</a>。<a href="https://drloihjournal.blogspot.com/2023/06/ford-city-center-chicago-illinois.html" target="_blank" rel="noopener">另一篇歷史文章</a>說，隧道其餘部分在二〇一九年一月關閉。</p>
+  <p><span class="tag m">比對</span>大廳依照 <a href="https://www.instagram.com/stringer_media/" target="_blank" rel="noopener">stringer_media 影片</a>中的畫面重建：手扶梯、環紋立柱、格子地板、門上的藍色霓虹燈和盆栽。畫面沒有寫出商場名稱，我們依大門，以及作者提到的停車場隧道和附近的爆炸，比對為福特城，尚未證實。</p>
+  <p><span class="tag">真實</span>停車場的白色入口參考<a href="https://commons.wikimedia.org/wiki/Category:Ford_City_Mall" target="_blank" rel="noopener">AlphaBeta135 的照片</a>（CC BY 4.0）。</p>
+  <p><span class="tag">真實</span>從那個入口到南端約七十一公尺，依照片的 GPS 推算，可能有幾公尺誤差。</p>
+  <p><span class="tag s">故事</span>我們沒有找到平面圖。北半段的長度、寬度、管線隧道和店家位置都是重建的。店名是代用的，孔雀壁畫是我們畫的。各個年代的室內樣貌也是我們想像的，包括聽力室、一九四三年的員工餐廳和架上的引擎。二〇二三年時隧道可能早已關閉，所以能走進去是我們的虛構。</p>
+  <p><span class="tag s">故事</span>出口、燈號、聽力測試和年代跳躍是我們的遊戲。出口的靈感來自人們說自己在反覆出現的商場夢裡試過的方法。影片稱這裡是政府的祕密隧道，但我們找到的紀錄顯示它是公共購物街。</p></div>
+  <div class="row"><button class="go" id="realClose">Back</button></div></div></section>
+<div id="fade"></div>
+<noscript><p style="padding:20px">This level needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
+</main>
+<script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
+<script type="module" src="fordcity.js?v=1"></script>
+</body></html>
