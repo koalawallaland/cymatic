@@ -56,7 +56,7 @@ export function createDaycare({ roster, seed = 1, night = makeNight(roster, seed
   function enter(stage) { s.stage = stage; s.using = null; if (s.slide) { s.slide = null; [, o.x, , o.z] = SLIDE[SLIDE.length - 1]; } o.path = []; o.then = null; const n = s.babies.length, ids = s.babies.map(b => b.id);
     if (stage === 'cook') s.cook = { q: ids.map((id, k) => ({ id, kind: ['salad', 'pizza', 'sandwich'][k % 3] })), k: 0, step: 'fridge', p: 0, t: 0, stack: [] };
     if (stage === 'yard') s.yard = { hoop: 0, swing: 0, castle: 0, t: 0, run: null, ran: false }; if (stage === 'sleep') s.sleep = { tucked: [], music: false };
-    if (stage === 'night') { s.night = { t: 0, next: 5, jobs: [], n: 0 }; for (const b of s.babies) b.crying = false; } emit('stage', { stage }); if (!n && stage !== 'night') enter('night'); if (stage === 'home') { s.phase = 'home'; emit('home'); } }
+    if (stage === 'night') { s.night = { t: 0, next: 5, jobs: [], n: 0 }; for (const b of s.babies) b.crying = false; } emit('stage', { stage }); if (!n && stage !== 'night' && stage !== 'home') enter('night'); if (stage === 'home') { s.phase = 'home'; emit('home'); } }
   const after = () => { if (s.stage === 'desk' && s.i >= night.length - 1 && !s.visitor && !s.intruder) enter('cook'); };
   function nextVisitor() { s.i++; const n = night[s.i]; if (!n) return after(); s.visitor = { ...n, at: 0, checks: { look: false, photo: false, hall: false }, scouted: false }; emit('bell', { id: n.id }); }
   function startLights() { if (s.phase !== 'shift' || s.missionDone) return; s.phase = 'lights'; s.mission = { t: 0, stop: 0, dash: 0, lit: 0, fear: .15, spotted: 0, hugs: 0 }; s.using = null; emit('lightsout'); }
