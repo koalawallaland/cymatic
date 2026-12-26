@@ -60,7 +60,7 @@ function hud(dt) { const s = game.s; const c0 = Math.round(s.calm), cl = $('#cal
 
 const later = (ms, f) => setTimeout(() => { if (mode === 'play') f(); }, ms), home = () => me === 'sonny' && game.s.using === 'desk' ? look('window') : look(me === 'kt' && game.s.stage === 'desk' ? 'path' : 'room');
 function on(e) { world.onEvent(e, t); bot?.hear(e); const s = game.s, sonny = me === 'sonny', name = e.id && game.of(e.id)?.name;
-  if (e.type === 'say') { if (e.by === other && e.id === 'check' && $('#phone').hidden) ring(e); else speech(e.by, LINES[e.id].text, e.id); }
+  if (e.type === 'say' && !(e.ring && me === 'kt')) { if (e.by === other && e.id === 'check' && $('#phone').hidden) ring(e); else speech(e.by, LINES[e.id].text, e.id); }
   if (e.type === 'bell') { snd.S.bell(); world.shut(0); } if (e.type === 'using' && e.what === 'desk' && sonny) look('window'); if (e.type === 'welcome') { snd.S.happy(); show('#phone', false); }
   if (e.type === 'caught') { snd.S.shut(); shutT = 2.4; speech('sonny', 'Nice try, W4TCHERS. That’s not one of my babies.'); } if (e.type === 'sad') { snd.S.shut(); shutT = 1.7; later(900, () => speech('sonny', `Oh no, that was really ${name}! I’m sorry, baby.`)); }
   if (e.type === 'intruder' || e.type === 'lightsout') { ringing = null; $('#phoneBtn').classList.remove('ring'); show('#phone', false); }
