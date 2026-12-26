@@ -5,13 +5,13 @@
 import { keyLabel } from './key-label.js?v=1';
 import { createPixelDream } from './pd-pixel.js?v=soft-memory1';
 import { mountPortraits } from './pd-portraits.js';
-import { mountDrones } from './pd-drones.js?v=scout1';
+import { mountDrones } from './pd-drones.js?v=ktcam1';
 import { mountMission } from './pd-mission.js';
 import { mountMycelium } from './pd-mycelium.js?v=notes1';
 import { KOALA, spriteCanvas } from './pd-sprites.js';
 import { createPost } from '@mall/post';
 
-export function mountPixelPort({ renderer, scene, camera, world, player, room, travel, mobile, getPhase = () => 'limbo' }) {
+export function mountPixelPort({ renderer, scene, camera, world, player, room, travel, mobile, avatar = null, getPhase = () => 'limbo' }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
   css.textContent = `:root{--vn-edge:#d9bfe6;--vn-pink:#eba9d0;--vn-ink:#2d2340}
@@ -72,7 +72,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.target.matches?.('input,textarea,select') && !document.querySelector('dialog[open]')) { pixelBox.checked = !pixelBox.checked; pixelBox.dispatchEvent(new Event('change')); } });
 
   let myc = null;
-  const drones = mountDrones({ scene, world, player, camera, room, speak, travel, onEvent: n => myc && myc.onEvent(n) });
+  const drones = mountDrones({ scene, world, player, camera, room, speak, travel, avatar, onEvent: n => myc && myc.onEvent(n) });
   const mission = mountMission({ scene, world, player, speak, say: drones.say });
   myc = mountMycelium({ scene, player, speak, drones, mission });
 
