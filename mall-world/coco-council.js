@@ -5,7 +5,7 @@ const KEYS = { 'mw-edelweiss': SAVE, 'mw-edelweiss-views': SAVE_VIEWS };
 export const store = { getItem: k => globalThis.localStorage.getItem(KEYS[k]), setItem: (k, v) => globalThis.localStorage.setItem(KEYS[k], v) };   // hers never mixes with KT's
 export const GENTLE = .55;   // how much of a small wobble counts, next to 1 in KT's room
 export const SAY = {
-  'Rest your hand again. It isn’t finished.': 'Hold the button again. Almost there!',
+  'Rest your hand again. It isn’t finished.': 'Hold the button again. Keep going!',
   'Hold the button to rest your hand on the trolley. Don’t push it.': 'Press the button and hold it down.',
   'It’s stopping…': 'It’s stopping… which letter?', 'Keep still. Let it roll.': 'Nice and still. Watch it roll.',
   'Let it draw. Don’t guide it.': 'It’s drawing! Stay still.', 'Now the notebook. Hold, and let the pen move.': 'Now hold the pen.',
