@@ -290,7 +290,7 @@ a.sealed-chartreuse-notebook:focus-visible{outline:3px solid #fff1fb;outline-off
 </style>
 <link rel="stylesheet" href="furby-hub/tv.css">
 <script defer src="furby-hub/tv.js"></script>
-<link rel="stylesheet" href="lab/tv/tv.css?v=1">
+<link rel="stylesheet" href="lab/tv/tv.css?v=2">
 <style id="kk-zine-book-style">/* The KeyKollectiv zine: a pearl booklet on the desk. The cover is one drawing, works/keykollectiv-zine/cover.svg. */
 [data-stage] > .kk-zine-book{position:absolute;left:36.6%;top:79%;width:7%;aspect-ratio:.71;z-index:41;display:block;line-height:0;text-decoration:none;transform:rotate(-7deg) skewX(-2deg);filter:drop-shadow(.3cqw .55cqw .35cqw #14071dbb);isolation:isolate}
 .kk-zine-book:before{content:"";position:absolute;inset:0;border-radius:.35cqw;background:repeating-linear-gradient(0deg,#f7eefb 0 1px,#cdb3dc 1px 2px);transform:translate(.28cqw,.34cqw)}
@@ -944,4 +944,4 @@ document.addEventListener('click',function(e){if(t.classList.contains('is-open')
 function fromHash(){if(/^#(beatrizz|amy|equality|detective|starfield|vita|feynman|chartreuse)-notebook$/.test(location.hash))set(true)}
 fromHash();addEventListener('hashchange',fromHash)})();</script>
 <script>/* Add the Feynman field lecture to the notebook drawer. */(()=>{const d=document.getElementById('notebook-drawer');if(!d||document.getElementById('feynman-notebook'))return;const a=document.createElement('a');a.id='feynman-notebook';a.className='feynman-notebook vita-notebook dn-cover';a.href='feynman-studio/';a.setAttribute('aria-label','Open the interactive Feynman Studio');a.title='Feynman Studio · Learn matrices by seeing what they do';a.innerHTML='<span class="dn-face" aria-hidden="true"><small>FIELD LECTURE · 01</small><b>FEYNMAN<br>STUDIO</b><i>×</i></span>';d.append(a)})();</script>
-<script>/* home.html#cloud (from cloud-sketch/) opens the cloud visualizer */addEventListener("load",()=>{if(location.hash==="#cloud")setTimeout(()=>document.querySelector("[data-cloud-open]")?.click(),400)});</script><script src="lab/tv/tv.js?v=1"></script></body></html>
+<script>/* home.html#cloud (from cloud-sketch/) opens the cloud visualizer */addEventListener("load",()=>{if(location.hash==="#cloud")setTimeout(()=>document.querySelector("[data-cloud-open]")?.click(),400)});</script><script src="lab/tv/tv.js?v=2"></script></body></html>

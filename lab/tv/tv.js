@@ -2,12 +2,12 @@
 (function(){
   var ROOT=new URL('../',document.currentScript.src).href; // the lab/ folder: file paths in channels.json start here
   document.currentScript.insertAdjacentHTML('afterend',`<dialog id="labTv" class="lab-dialog lab-tv" aria-labelledby="labTvTitle"><button type="button" class="dialog-close" data-tv-close aria-label="Close TV">×</button><h2 id="labTvTitle">Lab TV</h2>
-<div class="tv-tabs" id="labTvTabs" role="tablist" aria-label="TV channels"></div>
 <div class="tv-screen" id="labTvScreen"></div>
 <div class="tv-bar"><button type="button" id="labTvPrev" aria-label="Previous channel">◀ CH</button><span id="labTvNow" aria-live="polite"></span><button type="button" id="labTvNext" aria-label="Next channel">CH ▶</button></div>
 <p class="tv-note" id="labTvNote"></p>
 <p class="tv-credits" id="labTvCredits" hidden></p>
-<a class="route" id="labTvOut" target="_blank" rel="noopener" hidden>Open in a new tab ↗</a></dialog>`);
+<a class="route" id="labTvOut" target="_blank" rel="noopener" hidden>Open in a new tab ↗</a>
+<div class="tv-tabs" id="labTvTabs" role="group" aria-label="TV channels"></div></dialog>`);
   /* Channels live in tv/channels.json. Each channel: {name, url, [type], [poster], [note], [credits], [id]}.
      A YouTube playlist link is one channel that keeps up with the playlist by itself.
      type is optional: it is worked out from the url (youtube, vimeo, a .mp4/.webm file), otherwise "embed" (an iframe). */
@@ -17,6 +17,7 @@
   function kind(c){
     if(c.type)return c.type;var u=c.url||'';
     if(/(?:youtube\.com|youtu\.be)\//i.test(u))return 'youtube';
+    if(/instagram\.com\/(?:reel|p)\//i.test(u))return 'instagram';
     if(/vimeo\.com\//i.test(u))return 'vimeo';
     if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u))return 'video';
     return 'embed';
@@ -35,11 +36,13 @@
       if(!l)el.addEventListener('load',function(){this.contentWindow.postMessage('{"event":"listening","id":1}','https://www.youtube-nocookie.com')});
     }
     else if(k==='vimeo'){var v=vmId(u);el=v?frame('https://player.vimeo.com/video/'+v):frame(u)}
+    else if(k==='instagram')el=frame('https://www.instagram.com/reel/'+u.match(/\/(?:reel|p)\/([\w-]+)/)[1]+'/embed/');
     else el=frame(abs(u));
     return el;
   }
   function start(i){auto=true;show(i);auto=false;var v=screen.querySelector('video');if(v)v.play().catch(function(){})}
-  function next(){if(chans.length>1)start(cur+1)}
+  // Autoplay stays on the shelf it started on.
+  function next(){var n=chans[cur+1];if(n&&n.shelf===chans[cur].shelf)start(cur+1)}
   // The desk's record player pauses while the TV is on.
   function tell(on){dispatchEvent(new CustomEvent('kwl-lab-tv',{detail:{on:on}}))}
   // YouTube says when a video ends (state 0), so the next channel can follow it.
@@ -50,8 +53,8 @@
   });
   function show(i){
     cur=(i+chans.length)%chans.length;var c=chans[cur];
-    screen.textContent='';screen.appendChild(build(c));
-    tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-selected',j===cur?'true':'false');if(j===cur)tabs.scrollLeft=b.offsetLeft-tabs.offsetLeft-12});
+    screen.classList.toggle('tall',kind(c)==='instagram');screen.textContent='';screen.appendChild(build(c));
+    tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',j===cur?'true':'false')});
     now.textContent='CH '+(cur+1)+' / '+chans.length;
     note.textContent=c.note||'';
     var cr=document.getElementById('labTvCredits');cr.textContent='';cr.hidden=!(c.credits&&c.credits.length);
@@ -59,8 +62,10 @@
     var k=kind(c);if(k==='video'){out.hidden=true}else{out.hidden=false;out.href=c.link||c.url}
   }
   function render(){
-    tabs.textContent='';
-    chans.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=c.name||('Channel '+(i+1));b.addEventListener('click',function(){show(i)});tabs.appendChild(b)});
+    tabs.textContent='';var row,shelf;
+    chans.forEach(function(c,i){
+      if(!row||c.shelf!==shelf){shelf=c.shelf;if(shelf){var h=document.createElement('h3');h.textContent=shelf;tabs.appendChild(h)}row=document.createElement('div');tabs.appendChild(row)}
+      var b=document.createElement('button');b.type='button';b.textContent=c.name||('Channel '+(i+1));b.addEventListener('click',function(){start(i);d.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});row.appendChild(b)});
     document.getElementById('labTvPrev').hidden=document.getElementById('labTvNext').hidden=chans.length<2;
   }
   function stop(){screen.textContent='';tell(false)}
