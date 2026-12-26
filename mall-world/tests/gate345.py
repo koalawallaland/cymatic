@@ -5,7 +5,7 @@ import playthrough as P
 from playthrough import start, at, use, label, ARGS, POWERED, BASE, check
 from playwright.async_api import async_playwright
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
-QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
+QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');localStorage.setItem('mw-panels-over-world','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
 SIDE = ['mission', 'vn-pack', 'walk-salvage']
 async def seen(pg): return await pg.evaluate("ids=>ids.filter(i=>document.getElementById(i)?.checkVisibility())", SIDE)
 async def obj(pg): return await pg.evaluate("document.getElementById('obj-text').textContent")
