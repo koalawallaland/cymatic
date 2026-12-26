@@ -101,7 +101,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   // ---- One building. Local space: facade faces +z at z = 0, x runs 0..w. ----
   function building({ x, w, floors, wall, trim = '#efe7da', sign, signBg = '#2b3a34', signFg = '#f1e6cf', awning, fireEscape, home, far, lantern }) {
     const g = new T.Group(), G = 3.8, F = 3.1, H = G + (floors - 1) * F + .7, tm = M({ color: trim }), dark = M({ color: shadeHex(trim, -.45) });
-    slab(g, w, H, wall, w / 2, H / 2, 0); box(g, w, H, 7, M({ color: '#8d8377' }), w / 2, H / 2, -3.52);                   // facade + body
+    slab(g, w, H, wall, w / 2, H / 2, 0); { const low = home && !home.bare ? 3.21 : 0; box(g, w - .5, H - low, 7, M({ color: '#8d8377' }), w / 2, (H + low) / 2, -3.52); }   // facade + body. KT's is the only one with rooms in it, so its body starts above her ceiling: down here it stood in her living room and flickered through the walls. Every body is a little narrower than its front, so next door's sides aren't in her walls either
     const dirt = new T.Mesh(new T.PlaneGeometry(w, 1.4), grime); dirt.position.set(w / 2, .7, .012); g.add(dirt);                 // soot where wall meets sidewalk
     box(g, w + .12, .32, .4, tm, w / 2, H - .16, .16); box(g, w + .06, .12, .22, tm, w / 2, H - .5, .09); box(g, w, .16, .14, tm, w / 2, G, .06);   // cornice + belt course
     const n = Math.max(1, Math.floor((w - 1) / 2.3)), gap = w / n;

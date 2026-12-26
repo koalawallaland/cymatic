@@ -132,6 +132,22 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
   const ray = new T.Raycaster(), fwd = new T.Vector3(), nrm = new T.Vector3(), nm = new T.Matrix3();
   ray.near = .2; ray.far = REACH;
   let aim = null, aimAt = 0;
+  // What the spray can could land on, worked out once a second instead of ray-testing the whole world six times a second.
+  // People and animals are left out before the ray, not after: testing a skinned body means posing every one of its
+  // vertices on the processor, which was three quarters of the game's script time (26 Dec 2026, KT's phone).
+  const near = [], ball = new T.Sphere(); let nearAt = 0, nearX = 1e9, nearZ = 1e9;
+  function walls(now) {
+    if (now - nearAt < 1000 && Math.hypot(player.pos.x - nearX, player.pos.z - nearZ) < 2) return near;
+    nearAt = now; nearX = player.pos.x; nearZ = player.pos.z; near.length = 0;
+    const visit = o => { if (!o.visible) return;
+      if (o.isMesh && !o.isSkinnedMesh && !o.userData.tag && o.geometry?.attributes?.position) {
+        if (o.isInstancedMesh ? !o.boundingSphere : !o.geometry.boundingSphere) (o.isInstancedMesh ? o : o.geometry).computeBoundingSphere();
+        ball.copy(o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+        if (ball.center.distanceTo(player.pos) - ball.radius < REACH + 3.5 && !mine(o)) near.push(o);
+      }
+      for (const c of o.children) visit(c); };
+    visit(scene); return near;
+  }
   function look() {
     camera.getWorldDirection(fwd); tmp.copy(player.pos);   // from KT's own eyes, so third person reaches the same walls
     // A W4TCHER in view and in reach comes first.
@@ -144,7 +160,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     }
     if (best) return { cam: best };
     ray.set(tmp, fwd);
-    for (const h of ray.intersectObjects(scene.children, true)) {
+    for (const h of ray.intersectObjects(walls(performance.now()), false)) {
       if (!h.face || !h.object.isMesh || h.object.userData.tag || !shown(h.object) || mine(h.object)) continue;
       const mat = Array.isArray(h.object.material) ? h.object.material[0] : h.object.material;
       if (mat?.transparent && mat.opacity < .5) continue;
@@ -165,7 +181,7 @@ export function mountTags({ scene, camera, player, morning, avatar = null, getAc
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       cp.fromArray(target.p).addScaledVector(right, a * hw).addScaledVector(upv, b * hh).addScaledVector(cn, .3);
       probe.set(cp, cn.clone().negate()); probe.far = .45;
-      const h = probe.intersectObjects(scene.children, true).find(h => h.object.isMesh && !h.object.userData.tag && shown(h.object) && !mine(h.object));
+      const h = probe.intersectObjects(walls(performance.now()), false).find(h => h.object.isMesh && !h.object.userData.tag && shown(h.object) && !mine(h.object));
       if (!h || Math.abs(h.distance - .3) > .16) return false;
     }
     return true;

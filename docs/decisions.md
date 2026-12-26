@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-26 · KT: Mall World lags too much to play on her phone, and asked about the walk and run. **Claude's choices** (pending KT): speed before sharpness on phones, and run by pushing the stick past its edge; DASH still bursts, and holding it still sprints.
 - 2026-12-26 · KT sent a screenshot of Mall World on her phone with every panel stacked over the game. **Claude's choices** (pending KT): on phones and iPads ☰ is a page, never an overlay; crystals, hailstones and hunting drones have their own switch there; the desktop is unchanged.
 - 2026-12-26 · Under the mall, **Claude's choices** (pending KT): Kudos is a shape against the light until KT decides how he looks, the call happens at the small pool, and holding the signal is a timing game with no way to lose. All new lines are placeholders for Astra.
 - 2026-12-26 · KT: yes to the Sealed Engines in the Bentov lab as an instrument, tying in the earlier work. **Claude's choices** (pending KT): tenth in line, the name, "it can't be determined" as a scored answer, calling the remembering network "jello" without calling it spacetime, leaving out glossolalia and CRYNET until they have a test, and not in Mall World's Pendulum Room yet.

@@ -1,5 +1,7 @@
 # Known issues (newest first)
 
+- 2026-12-26 · Mall World's speed on a real phone hasn't been measured, only its script time on a desktop processor. The first time you enter a place the phone still builds its materials, which can hitch once. (Claude)
+- 2026-12-26 · `polish.py` fails "at dusk only the neon letters show" on `main` too. Not looked into. (Claude)
 - 2026-12-26 · The phone page behind ☰ was tested headless at four sizes, not on a real phone. While it's open the picture stops but music and timers keep going. (Claude)
 - 2026-12-26 · Under the mall: Kudos has no voice and no face yet. Saves already at the Mushroom Trail or later don't go back for the call. Played headless at desk and phone size only, not on a real device. The story map still shows this floor as part of the Night Run's stop. (Claude)
 - 2026-12-26 · The Sealed Engines have only been played headless: nobody has heard the two sound capsules or tried it on a real phone. The Traditional Chinese hasn't been checked by a native reader. Wythoff's 1907 paper wasn't opened, and the 2008 ziggurat review was read in extracts. The jello network's links have no fading of their own, so how long it would remember with fading is untested.
