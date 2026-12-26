@@ -234,7 +234,7 @@ import { loadLoaner, trafficCar, TRAFFIC_KINDS } from './night-run-cars.js?v=1';
 installBend();   // before any material is made: the whole street curves together
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=3';
 import { makeReaperAngel } from './reaper-angel.js?v=1';
-import { mountHud } from './mw-hud.js?v=13'; // shared Seen meter (Claude, issue #5)
+import { mountHud } from './mw-hud.js?v=14'; // shared Seen meter (Claude, issue #5)
 let mwPaused = false; // the progress panel holds the chase still while it's open, without the Paused card
 const mwHud = mountHud({ here: 'the Night Run', hidden: true, avoid: ['.row1', '#obj'],
   onOpen: () => { if ((S.mode === 'play' || S.mode === 'cine') && !S.paused) { mwPaused = true; S.paused = true; releaseControls(); A.ctx?.suspend(); } },
