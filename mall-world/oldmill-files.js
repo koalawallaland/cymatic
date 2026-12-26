@@ -2,7 +2,7 @@
 // Every fact here was checked against the source it links to (2026-12-26). The cards are our own design; the words are
 // ours, and each links out so a player can read the page itself. Pure data and drawing-free, so node can test it.
 export const CARDS = [
-  { id: 'memo', date: '21 JANUARY 1975', title: 'The earlier contract', zhTitle: '更早的合約', ref: 'CIA-RDP79-00999A000300100011-9',
+  { id: 'memo', date: '21 JANUARY 1975', title: 'A small work order', zhTitle: '一張小額工作單', ref: 'CIA-RDP79-00999A000300100011-9',
     excerpt: ['A small work order type contract', '(approximately $10,000) was initiated by', '[] with the permission of', 'Dr. S. Gottlieb, D/OTS. This contract', 'arranged for SRI to administer controlled', 'laboratory testing of Mr. Ingo Swann, a', 'New York City artist...'],
     body: 'From a CIA memorandum for the record about parapsychology work at Stanford Research Institute (SRI). It was written two and a half years before the mall.',
     zh: '一份中央情報局的存檔備忘錄，談史丹佛研究所（SRI）的超心理學研究：一份約一萬美元的小合約，測試紐約藝術家英戈·斯旺。寫於商場實驗的兩年半前。', url: 'https://www.cia.gov/readingroom/print/369331' },

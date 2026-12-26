@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="fonts/shrines.css?v=1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js":"sha384-pK8zo1cGi3nIm4Yh/hrezBkXvN2riHD+7kg4agEXeMxDNqiAKGO2Ds20+xjzcYgZ","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
 <style>
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/files/fraunces-latin-500-italic.woff2) format('woff2')}
 /* The Old Mill, sharing the Receiving Level's screen. The whole screen is the game; one line at the top always says what to do next. */
 :root{color-scheme:dark;--bg:#05070d;--ink:#f3f1ea;--dim:#a9b1bd;--mint:#7dffb0;--amber:#ffc56b;--yellow:#d6ad1a;--glass:#0b0f17d9;--s:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -51,12 +52,12 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
 #recL{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}#recL button{width:100%;min-height:48px;font-size:15px;letter-spacing:.03em}#recL .ok{border-color:var(--mint);color:var(--mint);opacity:1}#recL .out{text-decoration:line-through;color:#ff9ab8;border-color:#ff9ab8}
 #imp{width:94vw}#imp b{margin:0 auto}#coords{line-height:1.45}.card{z-index:60}
 #imp b{padding:.3em .5em;background:radial-gradient(closest-side,#05070dcc,#05070d00)}
-/* the file cards: our own dark card, pink mark, plain type */
-#file{background:#050607e6}#file>div{background:#070a0b;border:1px solid #2a2f33;border-radius:4px;max-width:480px;width:100%;padding:26px 24px;gap:14px}
-#file .fh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff2e;padding-bottom:12px}#file .fh i{width:14px;height:14px;background:#ff7fb6}
-#file .m{font:500 13px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#ff7fb6;overflow-wrap:anywhere}#file h2{font:800 32px/1.08 "Inter Tight",system-ui,sans-serif;letter-spacing:-.01em}
-#fE{background:#efebe4;color:#15120f;font:600 14px/1.55 "Courier New",Courier,monospace;padding:14px 16px}#fE i{display:inline-block;width:7em;height:1em;border:1.5px solid #15120f;vertical-align:-.15em}
-#fL{margin:0;padding:0 0 0 1.6em;display:grid;gap:4px;font-weight:600}#fL li::marker{color:#ff7fb6;font:500 13px ui-monospace,Menlo,monospace}#fB{color:#dde0e1}#fR{color:#a3abaf!important;border-top:1px solid #ff7fb655;padding-top:12px}
+/* the file cards: a big italic number, our water-wheel mark, and the document pinned on as a paper slip */
+#file{background:#07050ae0}#file>div{position:relative;overflow:hidden;background:linear-gradient(150deg,#1a1321,#0b0a10);border:1px solid #3a2c42;border-radius:14px;max-width:480px;width:100%;padding:28px 24px 24px;gap:14px}#file>div>*{position:relative}
+#fN{position:absolute!important;right:8px;top:-34px;font:italic 500 210px/1 Fraunces,Georgia,serif;color:#ff7fb62b;pointer-events:none}
+#file h2{font:italic 500 36px/1.08 Fraunces,"Noto Serif TC",Georgia,serif;max-width:88%;color:#fbeef4}
+#fE{background:#e4d9c3;color:#2a221b;font:600 14px/1.55 "Courier New",Courier,monospace;padding:18px 16px 14px;transform:rotate(-1.4deg);box-shadow:5px 7px 0 #0007;margin:8px 0}#fE::before{content:"";position:absolute;left:50%;top:-6px;width:14px;height:14px;border-radius:50%;background:#ff7fb6}#fE i{display:inline-block;width:7em;height:1em;background:#2a221b;vertical-align:-.15em}
+#fL{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-weight:600}#fB{color:#dcd3df}.fm{display:grid;grid-template-columns:1fr 34px;gap:12px;align-items:center}.fm svg{width:34px;height:34px;stroke:#ff7fb6;fill:none;stroke-width:3}#fD{color:#ff7fb6;font-weight:700;font-size:14px;letter-spacing:.03em}#fR{color:#a99fb0;font-size:13px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -77,7 +78,8 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
   <div class="row"><button class="go" id="resume">Resume</button><a class="btn" href="index.html">Mall World</a></div><div class="row"><a class="btn" href="hillsdale.html">The Receiving Level</a><button id="menuReal">What’s real</button><button id="restart">Start over</button></div></div></section>
 <section class="card" id="record" hidden><div><h2 id="recT"></h2><p id="recP" aria-live="polite"></p><ul id="recL"></ul>
   <div class="row" id="recDone" hidden><button id="recReal">What’s real</button><a class="btn" href="hillsdale.html">The Receiving Level</a></div><div class="row"><button class="go" id="recClose"></button></div></div></section>
-<section class="card" id="file" hidden aria-labelledby="fT"><div><div class="fh"><i aria-hidden="true"></i><span class="m" id="fN"></span></div><p class="m" id="fD"></p><h2 id="fT"></h2><p id="fE" hidden></p><ol id="fL" hidden></ol><p id="fB"></p><p class="m" id="fR"></p>
+<section class="card" id="file" hidden role="dialog" aria-modal="true" aria-labelledby="fT"><div><span id="fN" role="img"></span><h2 id="fT"></h2><p id="fE" hidden></p><ul id="fL" hidden></ul><p id="fB"></p>
+  <div class="fm"><div><p id="fD"></p><p id="fR"></p></div><svg viewBox="-34 -34 68 68" aria-hidden="true"><circle r="27"/><circle r="19"/><path d="M-31 0H31M0-31V31M-22-22 22 22M22-22-22 22"/></svg></div>
   <a id="fA" target="_blank" rel="noopener"></a><div class="row"><button id="fX"></button><button class="go" id="fC"></button></div></div></section>
 <section class="card real" id="real" hidden><div><h2>What’s real</h2>
   <p><span class="tag">REAL</span>The Old Mill opened in Mountain View, California in the mid-1970s, with a creek, trees and a sixteen-foot water wheel in a two-storey atrium. The shops closed in 1989 and the building came down in 1994. Homes called The Crossings stand there now.</p>
