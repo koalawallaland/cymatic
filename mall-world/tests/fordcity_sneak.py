@@ -12,7 +12,7 @@ async def play(b, w, h, tag):
     os.makedirs(OUT, exist_ok=True); pg = await b.new_page(viewport={'width': w, 'height': h}, has_touch=w < 700); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/cdn.jsdelivr.net/**', local); E = pg.evaluate
     shot = lambda n: pg.screenshot(path=f'{OUT}/{tag}-{n}.jpg', type='jpeg', quality=86); run = lambda s: E(f'__fc.frame({round(s * 30)},1/30)')
     async def press(): await (pg.click('#use') if w < 700 else pg.keyboard.press('e'))
-    async def boot(): await pg.goto(URL, wait_until='domcontentloaded'); await pg.wait_for_function('!!window.__fc', timeout=180000)
+    async def boot(): await pg.goto(URL, wait_until='domcontentloaded'); await pg.wait_for_function('!!window.__fc', timeout=180000); C(f'{tag} the men loaded', await E('__fc.ready'))
     async def at(x, z, tx, tz, n=1, ty=-3.3): await E(f'(()=>{{const m=__fc.me;Object.assign(m,{{x:{x},z:{z},y:-4.6}});m.yaw=Math.atan2(-({tx}-({x})),-({tz}-({z})));m.pitch=Math.atan2({ty}+2.98,Math.hypot({tx}-({x}),{tz}-({z})));__fc.frame({n})}})()')
     G = lambda i: f"__fc.watch.w.guards.find(g=>g.id==='{i}')"
     async def put(i, x, z, yaw, wait=9): await E(f'(()=>{{const g={G(i)};Object.assign(g,{{x:{x},z:{z},yaw:{yaw},look0:0,st:"patrol",sus:0,wait:{wait},route:null,goal:null}})}})()')
