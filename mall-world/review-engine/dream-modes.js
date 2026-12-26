@@ -78,7 +78,7 @@ const quietPath = () => document.body.classList.contains('mw-quiet');
 const routeBeat = () => { try { const v = JSON.parse(localStorage.getItem('mw-chapter-demo-v1')); return v?.v === 1 ? (v.beat === 'complete' ? 'complete' : 'going') : 'none'; } catch { return 'none'; } };
 // The lobby and the roof are their own scenes far off in the world, but they are KT's building: she is home already.
 export const sameBuilding = p => (Math.abs(p.x - 1300) < 6 && Math.abs(p.z - 40) < 8) || (Math.abs(p.x - 1460) < 11 && Math.abs(p.z - 320) < 13);
-export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null, drones = null, family = () => null }) {
+export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null, drones = null, family = () => null, signal = () => null }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
   css.textContent = `#objective{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);width:min(400px,44vw);text-align:center;padding:8px 11px;border-radius:8px;background:#14101cd9;border:1px solid #d9bfe6aa;color:#f4ecfb;font:13px/1.4 Georgia,serif;pointer-events:none}
@@ -130,6 +130,7 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
     if (ph === 'day') return dayObjective(morning.done, drones?.(), morning.walkStage); if (ph === 'event') return OBJECTIVES.event;
     const together = ph === 'limbo' && !window.MallWorldPreview && family()?.objective(); if (together) return together;   // Sonny, breakfast and the decks, before the radio
+    const below = ph === 'limbo' && !window.MallWorldPreview && !depths?.where?.() && signal()?.objective(); if (below) return below;   // Chapter I, under the mall
     const use = $('use');
     if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'Sonny’s ready. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,

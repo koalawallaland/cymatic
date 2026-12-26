@@ -394,6 +394,7 @@ const pins=stops.map(([id,,title],i)=>{
 function checkpoint(read){
  const route=read('mw-chapter-demo-v1'),d=read('mw-depths'),o=read('mw-opening');
  if(route.v===1&&route.beat==='daycare')return [4,'daycare.html?chapter=1','Take Sonny to the daycare'];
+ if(route.v===1&&route.beat==='lower')return [4,'index.html?chapter=1','Get past the guards to the Poolrooms'];
  const i=route.v===1?['drive','trail','shrine','return','complete'].indexOf(route.beat):-1;
  if(i>=0&&i<4)return [4+i,['reaper-chase.html','unreal/mushroom-trail/','angel-machine.html','index.html'][i]+'?chapter=1'];
  if(d.ended===true)return [8,'index.html','Ending reached'];

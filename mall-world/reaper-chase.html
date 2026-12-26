@@ -216,7 +216,7 @@ background:linear-gradient(260deg,#3a1d52e8,#2a2256e0 58%,#1d3550e0);box-shadow:
 </div>
 <section class="below">
   <a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
-  <p class="path px" aria-label="Chapter I path"><b>Chapter I</b><i>·</i><b>The drive</b> (<a href="reaper-drive.html">short</a> or full)<i>→</i><a href="daycare.html">Sonny’s Daycare</a><i>→</i><a href="unreal/mushroom-trail/">Mushroom Trail</a><i>→</i><a href="angel-machine.html">Angel Machine</a></p>
+  <p class="path px" aria-label="Chapter I path"><b>Chapter I</b><i>·</i><b>The drive</b> (<a href="reaper-drive.html">short</a> or full)<i>→</i><a href="daycare.html">Sonny’s Daycare</a><i>→</i><a href="./">Under the mall</a><i>→</i><a href="unreal/mushroom-trail/">Mushroom Trail</a><i>→</i><a href="angel-machine.html">Angel Machine</a></p>
   <h2 class="chrome">How the chase works</h2>
   <p><b>Act I, Blind the W4TCHERS.</b> LOCK cameras hang over the boulevard on poles. Each one sweeps a red scan pool across the road; drive through it and you're spotted, which takes eight seconds off the Reaper's ETA. Line up with a lens and flash your high beams to burn it out. Six down before the ETA runs out and the street goes dark.</p>
   <p><b>Driving in the rain.</b> Use A/D, the arrow keys or drag to steer. Hold S or ↓ to brake, or press Brake and slide up for more pressure. The clock keeps ticking. Amber indicators warn of a lane change. A close pass earns a second here, or fuel in Act II. Three clean passes earn four more seconds here, or fuel and a wider gap in Act II. Scans and collisions break the streak.</p>
@@ -232,10 +232,10 @@ import {resetDrive, pace, steer, startTraffic, advanceDriver, bankPass} from './
 import { street, road as bendy, installBend, straight, moveRoad, makeRoad, makeMirror, facadeMaterial, pavement } from './night-run-street.js?v=1';
 import { loadLoaner, trafficCar, TRAFFIC_KINDS } from './night-run-cars.js?v=1';
 installBend();   // before any material is made: the whole street curves together
-import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=4';
+import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=5';
 import { mountBackSeat } from './drive-sonny.js?v=1';
 import { makeReaperAngel } from './reaper-angel.js?v=1';
-import { mountHud } from './mw-hud.js?v=16'; // shared Seen meter (Claude, issue #5)
+import { mountHud } from './mw-hud.js?v=17'; // shared Seen meter (Claude, issue #5)
 let mwPaused = false; // the progress panel holds the chase still while it's open, without the Paused card
 const mwHud = mountHud({ here: 'the Night Run', hidden: true, avoid: ['.row1', '#obj'],
   onOpen: () => { if ((S.mode === 'play' || S.mode === 'cine') && !S.paused) { mwPaused = true; S.paused = true; releaseControls(); A.ctx?.suspend(); } },
@@ -709,7 +709,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.mode===
 /* ---------- win ---------- */
 function win(){S.mode='won';S.won=true;M.on=false;
   try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';mwHud.bump('chaseCleared','cleared the Night Run');mwHud.flag('reaperAlly');pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';pr.reaperFreed=true;pr.reaperAlly=true;localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
-  const later = inChapter('trail'),on = later ? chapterURL('trail') : chapterHandoff('drive', 'daycare', 'unreal/mushroom-trail/'),withHer=inChapter('daycare'),next=[withHer?'Take Sonny to her daycare':'Follow the glow into Mushroom Trail','main',on];
+  const later = ['lower', 'trail'].find(inChapter),on = later ? chapterURL(later) : chapterHandoff('drive', 'daycare', 'unreal/mushroom-trail/'),withHer=inChapter('daycare'),next=[withHer?'Take Sonny to her daycare':later==='lower'?'Go under the mall':'Follow the glow into Mushroom Trail','main',on];
   const car=(S.runDents===0?'Not a scratch on the car.':S.runDents===1?'One dent the neighbour will notice.':'The neighbour is going to have questions.')+
     ' · Clean passes '+S.runPasses+' · Near misses '+S.runClose;
   end('Chapter I · the drive · cleared','The Reaper remembers',`It was one of the Wakeful. The W4TCHERS rewrote it to hunt, and your light wrote it back. Now it’s waiting for you.${withHer?' Recruit it, then take Sonny inside. Her daycare is in the mall.':''}`,
@@ -968,7 +968,7 @@ function updateButtons(){let label,c,ready=false,aim=false,off=false;
 if(FILM)window.__step=ms=>{filmDt=ms/1000;frame(0)};else requestAnimationFrame(frame);
 if (MOBILE) document.querySelectorAll('.kb').forEach(e=>e.remove());
 if (inChapter('drive')) $('#lofiLink')?.remove();
-for (const [beat, name] of [['daycare', 'Sonny’s Daycare'], ['trail', 'Mushroom Trail']]) if (inChapter(beat)) {
+for (const [beat, name] of [['daycare', 'Sonny’s Daycare'], ['lower', 'Under the mall'], ['trail', 'Mushroom Trail']]) if (inChapter(beat)) {
   const a = Object.assign(document.createElement('a'), {href: chapterURL(beat), className: 'btn main', textContent: 'Resume Chapter I · ' + name});
   $('#go').before(a);
 }

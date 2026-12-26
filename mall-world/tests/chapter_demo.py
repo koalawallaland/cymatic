@@ -76,8 +76,20 @@ async def run(browser, mobile):
     await pg.get_by_role('link',name='Resume Chapter I · Sonny’s Daycare').click()
     await pg.wait_for_url(re.compile(r'daycare\.html.*chapter=1'),wait_until='commit',timeout=90000)
     await wait("window.__day && !document.getElementById('walkIn').hidden",120000)
-    await pg.click('#walkIn'); await pg.click('#drop button'); await shot('sonny-safe'); await saved('trail'); print(name, 'Sonny is safe', flush=True)
+    await pg.click('#walkIn'); await pg.click('#drop button'); await shot('sonny-safe'); await saved('lower'); print(name, 'Sonny is safe', flush=True)
     await pg.get_by_role('link',name='Into the mall').click()
+    # under the mall (kudos_signal.py plays all of it on foot): stand at the pool, catch the signal, hear him out
+    await pg.get_by_role('button',name='Go in').wait_for(timeout=120000); await wait('window.__t && __t.signal',60000) if 'debug' in pg.url else None
+    if 'debug' not in pg.url: await pg.goto(pg.url+'&debug',wait_until='commit'); await pg.get_by_role('button',name='Go in').wait_for(timeout=120000); await wait('window.__t && __t.signal',60000)
+    await pg.get_by_role('button',name='Go in').click(); await pg.evaluate("__t.player.pos.set(715,1.6,-335.1)")
+    async def press(match, secs=60):
+        await wait(f"!document.getElementById('use').hidden && /{match}/.test(document.getElementById('use').textContent)",secs*1000); await pg.evaluate("document.getElementById('use').click()"); await pg.wait_for_timeout(350)
+    await press('Send the scout up')
+    for k in range(3): await wait('__t.signal.clear>.76',60000); await pg.evaluate("document.getElementById('use').click()"); await pg.wait_for_timeout(900)
+    for _ in range(12):
+        if await pg.evaluate('__t.signal.met'): break
+        await press('Keep talking|I will')
+    await shot('kudos'); await pg.evaluate("__t.player.pos.set(717.9,1.6,-335.9)"); await press('Follow the mushrooms'); await saved('trail'); print(name, 'reached Kudos', flush=True)
     await pg.wait_for_url(re.compile(r'mushroom-trail/.*chapter=1'),wait_until='commit',timeout=90000)
     await wait("window.__spores && !document.getElementById('start').disabled",90000)
     await pg.click('#start'); await pg.click('#auto')

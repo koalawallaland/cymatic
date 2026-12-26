@@ -37,7 +37,7 @@ test('the read-through summary agrees with the story map and reads pages without
   const page = readFileSync(new URL('../mall-world/story-map.html', import.meta.url), 'utf8'), script = page.split('<script>')[1].split('</script>')[0];
   const cp = Function(script.slice(script.indexOf('function checkpoint('), script.indexOf('function read(')) + 'return checkpoint')();
   const cases = [{}, { 'mw-eyes-above-survey-v1': { version: 1 } }, { 'mw-opening': { step: 'contact' } }, { 'mw-opening': { step: 'wire' } },
-    { 'mw-opening': { step: 'powered' }, 'mw-lantern-lane-v1': { restored: true } }, { 'mw-chapter-demo-v1': { v: 1, beat: 'drive' } }, { 'mw-chapter-demo-v1': { v: 1, beat: 'daycare' } }, { 'mw-chapter-demo-v1': { v: 1, beat: 'shrine' } },
+    { 'mw-opening': { step: 'powered' }, 'mw-lantern-lane-v1': { restored: true } }, { 'mw-chapter-demo-v1': { v: 1, beat: 'drive' } }, { 'mw-chapter-demo-v1': { v: 1, beat: 'daycare' } }, { 'mw-chapter-demo-v1': { v: 1, beat: 'lower' } }, { 'mw-chapter-demo-v1': { v: 1, beat: 'shrine' } },
     { 'mw-chapter-demo-v1': { v: 1, beat: 'complete' } }, { 'mw-depths': { exits: 3 } }, { 'mw-depths': { ended: true } }];
   for (const c of cases) { const read = k => c[k] || {}, a = S.chapterStop(read), b = cp(read); assert.equal(a, b ? b[0] : 0, JSON.stringify(c)); }
   const st = mem(); st.setItem('mw-hillsdale', JSON.stringify({ got: ['a', 'b'], done: false })); st.setItem('mw-districts', JSON.stringify({ visited: ['shibuya'], seen: { shibuya: [1, 2], jiufen: [0] } }));
