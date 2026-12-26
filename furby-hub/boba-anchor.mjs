@@ -5,7 +5,7 @@
 const R = Math.PI / 180, LONG_SIDE_FOV = 63 * R;   // rear camera, roughly, across the long side of the picture
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function createAnchor(world, video, layers) {
-  let on = false, listening = false, ref = null, cur = null, ox = 0, oy = 0;
+  let on = false, listening = false, readings = 0, asked = 0, ref = null, cur = null, ox = 0, oy = 0;
   // Where the back camera points, from the W3C device orientation (alpha, beta, gamma): yaw from north, pitch up.
   function aim(e) {
     const a = e.alpha * R, b = e.beta * R, g = e.gamma * R, ca = Math.cos(a), sa = Math.sin(a), sb = Math.sin(b), cb = Math.cos(b), cg = Math.cos(g), sg = Math.sin(g);
@@ -27,21 +27,26 @@ export function createAnchor(world, video, layers) {
   }
   function onOrientation(e) {
     if (e.alpha == null || e.beta == null) return;
+    readings++;
     cur = aim(e); if (!ref) ref = { ...cur };
     apply();
   }
   return {
     // Call straight from a tap: iPadOS only asks for motion permission inside a user gesture.
-    async enable() {
+    // cameraOn (a promise) keeps Boba still until the camera is really on, whichever question is answered first.
+    async enable(cameraOn = true) {
+      const me = ++asked;
       try {
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
           if (await DeviceOrientationEvent.requestPermission() !== 'granted') return false;
       } catch { return false; }
       if (!listening) { addEventListener('deviceorientation', onOrientation); listening = true; }
+      if (!await cameraOn || me !== asked) return false;   // turned off again while the question was up
       on = true; ref = null; return true;
     },
-    disable() { on = false; ref = null; apply(); },
+    disable() { asked++; on = false; ref = null; apply(); },
     recenter() { if (cur) ref = { ...cur }; ox = oy = 0; apply(); },   // Boba is being put somewhere new on screen
+    get readings() { return readings; },
     get offset() { return { x: ox, y: oy }; }
   };
 }

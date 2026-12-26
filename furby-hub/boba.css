@@ -97,13 +97,14 @@
 .boba-petted .boba-ar-heart{animation:boba-heart 1s ease-out}
 @keyframes boba-heart{0%{opacity:1;transform:translate(-50%,0) scale(.7)}45%{opacity:1;transform:translate(-50%,-18px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-45px) scale(.95)}}
 .boba-ar-controls{background:#251b40;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;flex-shrink:0}
-.boba-ar-controls p{margin:0;font-size:14px;line-height:1.4;color:#ffefdf;min-height:2.8em}
+.boba-ar-controls p{margin:0;font-size:17px;font-weight:650;line-height:1.4;color:#ffefdf;min-height:2.8em}
 .boba-ar-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#boba-corner .boba-ar-actions button{font-size:12px;line-height:1.2;padding:8px 4px;white-space:normal}
+#boba-corner .boba-ar-actions button{font-size:16px;line-height:1.2;min-height:50px;padding:8px 4px;white-space:normal}
+#boba-corner #boba-ar-camera{font-size:16px;min-height:48px}#boba-corner #boba-ar-camera:not(.main){background:#3a2d56;color:#f9eeff;box-shadow:none}#boba-corner #boba-ar-camera.main{font-size:19px;min-height:56px}
 #boba-ar-place[aria-pressed=true]{color:#ffe5b4;border-color:#ffe5b4;background:#59446b}
-.boba-size-label{display:flex;align-items:center;gap:10px;font-size:12px;color:#e5d8fa}
+.boba-size-label{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;color:#e5d8fa}
 .boba-size-label input{min-width:0;flex:1;max-width:none;margin:0}
-.boba-ar-controls small{font-size:10px;line-height:1.35;color:#cfc2e4}
+.boba-ar-controls small{font-size:13px;line-height:1.35;color:#cfc2e4}
 @media(max-width:640px){#boba-corner .boba-layout{grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 14px 16px}#boba-corner .boba-stage{grid-row:1;aspect-ratio:1/1;min-height:0}#boba-corner .boba-visit-tools{grid-row:2}#boba-corner .boba-care{grid-row:3}#boba-corner .boba-chatbox{grid-column:1;grid-row:4}.boba-care{padding:13px}.boba-ar-controls{gap:6px}}
 @media(max-height:480px) and (orientation:landscape){.boba-ar{display:grid;grid-template-columns:1fr 245px;grid-template-rows:auto 1fr}.boba-ar-top{grid-column:1/-1;padding:5px 12px}.boba-ar-world{grid-column:1;grid-row:2}.boba-ar-controls{grid-column:2;grid-row:2;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.boba-petted .boba-ar-heart{animation:none;opacity:0}}
@@ -122,15 +123,16 @@
 .boba-3d-controls{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;color:#dcd1f9;font-size:12px}
 .boba-3d-controls>div{display:flex;gap:8px;flex-wrap:wrap}
 #boba-corner .boba-3d-controls button{font-size:12px;min-height:42px;padding:7px 10px;white-space:nowrap}
-.boba-ar-actions:has(#boba-ar-turn){grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:390px){.boba-ar-actions:has(#boba-ar-turn){grid-template-columns:repeat(2,minmax(0,1fr))}.boba-3d-controls{justify-content:center;text-align:center}}
+@media(max-width:390px){.boba-3d-controls{justify-content:center;text-align:center}}
 
 .boba-return-run,.boba-thrown-ball{position:absolute;pointer-events:none;z-index:3}
 .boba-return-run{width:auto;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 3px #29242c38)}
 .boba-thrown-ball{width:22px;height:22px;border-radius:50%;transform:translate(-50%,-55%);background:radial-gradient(ellipse at 0 50%,transparent 44%,#fffbc9 48% 52%,transparent 57%),radial-gradient(circle at 32% 24%,#f1ff99,#a9c734 60%,#658b23);box-shadow:0 2px 4px #302f3429}
 .boba-ar-dog.boba-away{opacity:0;pointer-events:none}
 .aim-throw,.aim-throw .boba-ar-dog{cursor:crosshair}
-#boba-floor{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff0ff;border:1px solid #d9bcff70;background:#463357;border-radius:12px;padding:5px 12px;text-decoration:none;font-weight:650}
+#boba-floor{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff0ff;border:1px solid #d9bcff70;background:#463357;border-radius:12px;padding:5px 12px;min-height:48px;font-size:16px;text-decoration:none;font-weight:650}
+.boba-ar-more{margin:0;padding:0}.boba-ar-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;color:#e5d8fa}.boba-ar-more summary::before{content:"▸";margin-right:8px}.boba-ar-more[open] summary::before{content:"▾"}
+#boba-corner .boba-ar-help{position:absolute;left:50%;top:42%;translate:-50% -50%;width:max-content;z-index:5;min-height:60px;padding:12px 22px;font-size:19px;font-weight:800;color:#2b1d42;background:#ffe27a;border:0;border-radius:99px;box-shadow:0 6px 20px #0006;max-width:90%}#boba-corner .boba-ar-help.low{top:auto;bottom:12px;translate:-50% 0;font-size:17px;min-height:52px;background:#fff}
 #boba-floor img{height:32px;width:25px;object-fit:contain}
 .boba-ar-controls{overflow-y:auto;max-height:50dvh}
 /* The poster is a still of the 3D Boba in his resting pose, framed like the canvas, so the live one takes over in place. */
@@ -141,3 +143,6 @@
 .boba-yard-link{flex:1 1 100%;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:16px;font-weight:800;font-size:15px;line-height:1.2;text-align:center;text-decoration:none;color:#2b1d42}
 .boba-yard-link.potty{background:#ffe27a}.boba-yard-link.trouble{background:#ff9ed8}.boba-yard-link.room{background:#a8f0c6}
 .boba-yard-link:focus-visible{outline:3px solid #b8ff9a;outline-offset:3px}
+
+/* An iPad or phone held sideways: controls beside the picture, so Boba gets the room. */
+@media(orientation:landscape) and (max-height:900px) and (min-width:760px){.boba-ar{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:auto minmax(0,1fr)}.boba-ar-top{grid-column:1/-1}.boba-ar-world{grid-column:1;grid-row:2}.boba-ar-controls{grid-column:2;grid-row:2;max-height:none;overflow:auto;align-content:start}}

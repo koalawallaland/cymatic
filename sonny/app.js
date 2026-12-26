@@ -81,22 +81,27 @@ stage.addEventListener('click',e=>{if(!room||!started||resting)return;const hit=
 // Optional walk loads only when asked for. A failed 3D import never blocks Sonny's original chat or games.
 let bobaWalk=null,walkEpoch=0,walkLoading=false;
 const walkDialog=$('boba-walk');
+// The walk and the way home stay open before "Say hi"; everything that needs Sonny waits for it.
+function lockPanel(on){$('panel').inert=false;for(const n of $('panel').children)if(n.id!=='walkbox'&&!n.matches('.ways,script'))n.inert=on;const nap=resting,left=Math.max(1,Math.ceil((D.rest-Date.now())/6e4));$('walk-launch').hidden=nap;const link=$('walk-floor-launch');if(link.dataset.apple){link.hidden=nap;$('walk-floor-note').hidden=nap;}$('walk-rest').hidden=!nap;if(nap){const t=`🐾 Sonny and Boba are resting. They'll be ready in about ${left} ${left===1?'minute':'minutes'}.`;if($('walk-rest').textContent!==t)$('walk-rest').textContent=t;}}
 function closeWalk(){walkEpoch++;walkLoading=false;bobaWalk?.close();if(walkDialog?.open)walkDialog.close();}
 function authorizeWalk(kind){pinThen(()=>{if(resting||!walkDialog?.open)return;D.walkVR=true;save();bobaWalk?.permissionChanged(kind);});$('lo').textContent='Enable headset · Grown-up PIN';if($('pinAction')){$('pinAction').hidden=false;$('pinAction').textContent='Enter the PIN to enable supervised, age-appropriate headset play.';}}
 
 async function openWalk(){if(!started||resting||!D.ready||!$('alert').hidden||!walkDialog||walkLoading||bobaWalk?.active)return;const ticket=++walkEpoch;walkLoading=true;++game;stopMic();voice.stop();if(!walkDialog.open)walkDialog.showModal();$('walk-status').textContent='Loading Sonny and Boba… You can close this any time.';
  for(const id of ['walk-step','walk-pet','walk-auto','walk-ar','walk-mr','walk-vr','walk-home'])if($(id))$(id).disabled=true;
- try{if(!bobaWalk){const mod=await import('./boba-walk.mjs?v=9');if(ticket!==walkEpoch||!walkDialog.open||resting)return;bobaWalk=mod.makeBobaWalk({allowVR:()=>D.walkVR,onRequestPermission:authorizeWalk,onClose:()=>{walkEpoch++;walkLoading=false;}});}if(ticket!==walkEpoch||!walkDialog.open||resting)return;await bobaWalk.launch();}
+ try{if(!bobaWalk){const mod=await import('./boba-walk.mjs?v=10');if(ticket!==walkEpoch||!walkDialog.open||resting)return;bobaWalk=mod.makeBobaWalk({allowVR:()=>D.walkVR,onRequestPermission:authorizeWalk,onClose:()=>{walkEpoch++;walkLoading=false;}});}if(ticket!==walkEpoch||!walkDialog.open||resting)return;await bobaWalk.launch();}
  catch(err){if(ticket===walkEpoch){console.warn('Walk is optional',err);$('walk-status').textContent='The walk could not load. Close it and reload the page to retry. Sonny’s room still works.';}}
  finally{if(ticket===walkEpoch)walkLoading=false;}}
-if($('walk-launch'))$('walk-launch').onclick=openWalk;
+if($('walk-launch'))$('walk-launch').onclick=()=>{if(!started)begin(true);openWalk()};
+if($('walk-floor-launch'))$('walk-floor-launch').addEventListener('click',()=>{if(!started)begin(true)});
 if($('walk-close'))$('walk-close').onclick=closeWalk;
 walkDialog?.addEventListener('cancel',e=>{if(!bobaWalk?.active){e.preventDefault();closeWalk()}});
-$('start').onclick=async()=>{await voice.unlock().catch(()=>{});$('hello').hidden=true;$('panel').inert=false;started=true;voice.load('talk');voice.load('learn');voice.load('play');chips(START);say(D.used>30?SAY.back:SAY.welcome,'Excited')};
-const restNow=()=>{closeWalk();resting=true;$('panel').inert=true;$('rest').hidden=false;mood('Sleepy')};
+async function begin(quiet){if(resting)return;started=true;$('hello').hidden=true;lockPanel(false);const heard=voice.unlock().catch(()=>{});if(!quiet)await heard;voice.load('talk');voice.load('learn');voice.load('play');chips(START);if(!quiet)say(D.used>30?SAY.back:SAY.welcome,'Excited')}
+$('start').onclick=()=>begin();
+const restNow=()=>{closeWalk();resting=true;lockPanel(true);$('rest').hidden=false;mood('Sleepy')};
+lockPanel(true);
 if(D.rest>Date.now()){$('hello').hidden=true;restNow()}else if(D.rest||Date.now()-(D.last||0)>18e5){D.used=0;D.rest=0}
-setInterval(async()=>{if(document.hidden&&!bobaWalk?.immersive)return;if(resting){if(D.rest&&D.rest<Date.now())wake();return}if(!started)return;D.used+=5;D.last=Date.now();save();if(D.limit&&D.used>=D.limit*60&&!voice.speaking&&$('alert').hidden){++game;stopMic();closeWalk();resting=true;$('panel').inert=true;D.rest=Date.now()+18e5;save();await say(SAY.timeUp,'Wink');restNow()}},5000);
-function wake(){D.rest=0;D.used=0;save();resting=false;$('rest').hidden=true;mood('Happy');if(!started)$('hello').hidden=false;else{$('panel').inert=false;tab('talk')}}
+setInterval(async()=>{if(document.hidden&&!bobaWalk?.immersive)return;if(resting){if(D.rest&&D.rest<Date.now())wake();else lockPanel(true);return}if(!started)return;D.used+=5;D.last=Date.now();save();if(D.limit&&D.used>=D.limit*60&&!voice.speaking&&$('alert').hidden){++game;stopMic();closeWalk();resting=true;D.rest=Date.now()+18e5;save();lockPanel(true);await say(SAY.timeUp,'Wink');restNow()}},5000);
+function wake(){D.rest=0;D.used=0;save();resting=false;$('rest').hidden=true;mood('Happy');lockPanel(!started);if(!started)$('hello').hidden=false;else tab('talk')}
 
 $('sound').onclick=()=>{D.sound=!D.sound;voice.on=D.sound;save();soundUI()};const soundUI=()=>{$('sound').textContent=D.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',D.sound)};soundUI();
 
