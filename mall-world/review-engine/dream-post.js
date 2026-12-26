@@ -19,8 +19,12 @@ export function createPost({ renderer, scene, camera, mobile = false }) {
     const ca = new P.ChromaticAberrationEffect({ radialModulation: true, modulationOffset: 0.25 });
     const vignette = new P.VignetteEffect({ offset: 0.32, darkness: 0.42 });
     const noise = new P.NoiseEffect({ premultiply: true }); noise.blendMode.opacity.value = 0;
-    composer.addPass(new P.EffectPass(camera, bloom, vignette));
-    composer.addPass(new P.EffectPass(camera, ca, noise));
+    // A phone gets one full-screen pass instead of two: the colour split needs a pass of its own, and it is barely visible there.
+    if (mobile) {
+      const full = new P.EffectPass(camera, bloom, vignette, noise), plain = new P.EffectPass(camera, new P.VignetteEffect({ offset: 0.32, darkness: 0.42 })); composer.addPass(full); composer.addPass(plain);
+      full.renderToScreen = true; plain.enabled = false; state.lite = () => { full.enabled = false; plain.enabled = plain.renderToScreen = true; };   // without the glow, but through the same door: leaving the composer would rebuild every material at once
+    }
+    else { composer.addPass(new P.EffectPass(camera, bloom, vignette)); composer.addPass(new P.EffectPass(camera, ca, noise)); }
     state.composer = composer; state.ca = ca; state.noise = noise; state.bloom = bloom; state.ready = true;
     const resize = () => composer.setSize(innerWidth, innerHeight);
     addEventListener('resize', resize); resize();
@@ -30,6 +34,7 @@ export function createPost({ renderer, scene, camera, mobile = false }) {
   return {
     get ready() { return state.ready && state.on; },
     get enabled() { return state.on; },
+    get lite() { return !!state.isLite; }, goLite() { if (state.isLite || !state.lite) return false; state.isLite = true; state.lite(); return true; },
     set enabled(v) { state.on = !!v; document.documentElement.dataset.fx = state.on && state.ready ? 'on' : 'off'; },
     render(dt = 1 / 60) {
       const m = calm() ? 0 : madness();

@@ -180,7 +180,7 @@ export class Player {
   }
 
   get isRunning() {
-    return !!this.padInput?.run || this.touchRun || this.mouseRun || this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+    return !!this.padInput?.run || this.touchRun || !!this.touchInput?.run || this.mouseRun || this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
   }
 
   update(dt, pace) {
