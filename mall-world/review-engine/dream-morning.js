@@ -81,7 +81,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   B(CX, -.12, CZ, 14.4, .24, 10.4, floorM); B(CX, 3.1, CZ, 14.4, .2, 10.4, wallM);
   B(CX, 1.5, -5.1, 14.4, 3, .2, wallM, true); B(CX, 1.5, 5.1, 14.4, 3, .2, wallM, true); B(CX + 7.1, 1.5, CZ, .2, 3, 10.4, wallM, true);
   B(CX - 7.1, .45, CZ, .2, .9, 10.4, wallM, true); B(CX - 7.1, 2.75, CZ, .2, .5, 10.4, wallM); B(CX - 7.1, 1.7, -4.2, .2, 1.6, 2, wallM, true); B(CX - 7.1, 1.7, 4.2, .2, 1.6, 2, wallM, true);
-  const windowM = lit('#ffe9c4', .9), pane = B(CX - 7.15, 1.7, CZ, .06, 1.6, 6.4, windowM, true);
+  const windowM = lit('#ffe9c4', .9), pane = B(CX - 7, 1.7, CZ, .06, 1.6, 6.4, windowM, true);   // just inside the wall, in front of the edges of next door's shop fronts
   B(CX - 4, 1.05, 5.02, 1, 2.1, .08, mat('#8a6f63'));                                         // front door
   B(CX + 5.2, .14, -3.4, 2.2, .28, 3, mat('#1d1b20'), true); B(CX + 5.2, .37, -3.4, 2.1, .2, 2.9, white);   // bed: low, like KT's. Bedding, pillows and lamps are in dream-condo.js
   B(CX - 3.4, .45, -4.55, 6.6, .9, .9, white, true); B(CX - 3.4, .92, -4.55, 6.7, .05, 1, mat('#55505c'));                                                     // kitchen counter

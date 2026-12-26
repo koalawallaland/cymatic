@@ -78,7 +78,7 @@ export function mountPolish({ renderer, scene, player, morning, workshop, bloom,
       if (mobile) { if ((lampAt -= dt) <= 0) { lampAt = .3; chooseLamps(); } } else if (player.pos.distanceTo(last) > 35) cull();
       const now = performance.now(), gap = (now - wall) / 1000; wall = now; if (!active || gap > .5) return; acc += gap; frames++;
       if (acc >= 1.5) { const fps = frames / acc; acc = 0; frames = 0; if (settle > 0) { settle--; return; }
-        good = fps > 57 ? good + 1 : 0; const floor = mobile ? .85 : .5;
+        good = fps > 57 ? good + 1 : 0; const floor = mobile ? 1 : .5;   /* under this, signs can't be read */
         if (fps < 30 && drops && getPost()?.goLite?.()) { settle = 1; return; }   // still slow after one drop: the glow goes before the picture gets any softer
         const want = fps < (mobile ? 45 : 26) ? Math.max(floor, ratio * .8) : good >= 6 && drops < 2 ? Math.min(maxRatio, ratio * 1.2) : ratio; if (want < ratio) drops++; if (want !== ratio) good = 0;
         if (Math.abs(want - ratio) > .02) { ratio = want; renderer.setPixelRatio(ratio); dispatchEvent(new Event('resize')); settle = 1; } }
