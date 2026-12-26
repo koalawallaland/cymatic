@@ -61,7 +61,7 @@ export function mountLanternPanel(host,{storage=null,sound=null,onRestore=()=>{}
   const q=s=>host.querySelector(s), scene=q('.ll'), buttons=[...host.querySelectorAll('[data-show]')];
   function render(){
     scene.dataset.step=state.step;
-    q('[data-stage]').textContent={listen:'01 / Match the relay · Scout transcript: two middle notes.',isolate:'02 / Separate the lane from the failed grid.',share:'03 / Give the shared circuit a little light.',lit:'ONE WINDOW ONLINE'}[state.step];
+    q('[data-stage]').textContent={listen:'01 / Match the relay · Scout transcript: two middle notes.',isolate:'02 / Separate the lane from the failed grid.',share:'03 / Give the shared circuit a little light.',lit:'THE BLOCK IS ONLINE'}[state.step];
     q('[data-message]').textContent=state.message;
     q('[data-branch]').textContent=state.step==='lit'?'LANTERN LANE · 1 WINDOW LIT':'LANTERN LANE · DARK';
     q('svg').setAttribute('aria-label',state.step==='lit'?'One amber window is lit across Lantern Lane.':'All windows across Lantern Lane are dark.');

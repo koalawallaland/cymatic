@@ -336,7 +336,8 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
       if (hemi) hemi.intensity = hemiBase * (limbo ? .22 : .85);
       if (scene.fog) { scene.fog.color.copy(limbo ? smoke : haze); scene.fog.near = limbo ? 6 : 30; scene.fog.far = limbo ? 55 : 150; }
       ember.intensity = limbo ? 55 + (quiet ? 0 : 18 * Math.sin(time * 6) * Math.sin(time * 1.7)) : 0;
-      mats.glassLit.emissiveIntensity = limbo ? 0 : .55; for (const b of bulbs) b.material.emissiveIntensity = 0;
+      const lit = limbo && getLanternRestored();   // KT, 25 Dec: the relay brings the whole block back, not one window
+      mats.glassLit.emissiveIntensity = limbo && !lit ? 0 : .55; for (const b of bulbs) b.material.emissiveIntensity = lit ? 2.2 : 0;
     }
   };
 }

@@ -26,6 +26,7 @@ test('Story route has nine unique stops and lists mapped districts separately fr
 test('Story map follows handoffs without mistaking atrium arrival for chapter completion',()=>{
   assert.equal(save(null),null);
   assert.equal(save('drive')[1],'reaper-chase.html?chapter=1');
+  assert.equal(save('daycare')[1],'daycare.html?chapter=1');
   assert.equal(save('trail')[1],'unreal/mushroom-trail/?chapter=1');
   assert.equal(save('shrine')[1],'angel-machine.html?chapter=1');
   assert.equal(save('return')[1],'index.html?chapter=1');

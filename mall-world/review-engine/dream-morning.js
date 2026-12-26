@@ -37,7 +37,7 @@ const PARTS = [['tokyo', 'inverter'], ['airport', 'cable'], ['hotel', 'fuse']]; 
 // KT, 21 Dec: the first minutes go wake up → radio, water, garden, shoes → Boba's walk. The props for the four
 // small chores are built in dream-wake.js, which also owns the waking, the keys and the off-colour street.
 export const WAKE_TASKS = ['radio', 'purifier', 'garden', 'shoes'];
-const TASKS = [
+const ALL_TASKS = [
   { id: 'radio', label: 'Turn on the radio', at: [CX + 3.6, 2.2], say: 'FM 89.9. The host is mid-sentence, as if you had only blinked.' },
   { id: 'purifier', label: 'Turn the water purifier knob', at: [CX - 5.8, -1.55], say: 'A click, then the slow drip into the jug.' },
   { id: 'garden', label: 'Switch on the garden', at: [CX - 5.8, -2.7], say: 'The grow light comes up. The basil leans toward it like it always does.' },
@@ -51,11 +51,14 @@ const TASKS = [
   { id: 'stove', label: 'Make breakfast', at: [CX - 4, -3.9], say: 'Egg in a hole. The cut-outs get toasted too.', after: ['pc', 'speaker', 'news', 'sculpts'] },
   { id: 'eat', label: 'Eat at your desk', at: [CX + 4.6, 3.0], say: 'Strawberries first.', after: ['stove'] },
 ];
+// KT, 25 Dec: in the full game breakfast comes after the Event, with Sonny (dream-family.js), and the Event comes when the drone is built.
+// The short public preview keeps its own morning.
+const TASKS = globalThis.document?.getElementById('preview-end') ? ALL_TASKS : ALL_TASKS.filter(t => t.id !== 'stove' && t.id !== 'eat');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // The event, in seconds: the light, the blow a breath and a half later, the alert, and when limbo may begin.
 export const EVENT = { flash: 5, hit: 6.4, alert: 12.2, limbo: 15.5 };
-export function mountMorning({ scene, world, player, camera, mobile, travel, pause, enter, positions = {}, getHz = () => 0, isDriving = () => false, street = null }) {
+export function mountMorning({ scene, world, player, camera, mobile, travel, pause, enter, positions = {}, getHz = () => 0, isDriving = () => false, street = null, blockLit = () => false }) {
   const B = world.box;
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
   const lit = (c, i = 1) => mat(c, { emissive: c, emissiveIntensity: i });
@@ -312,12 +315,12 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   const open = t => !done.has(t.id) && (t.after ?? []).every(a => done.has(a));
   const hooks = [];   // other modules add things to do here: ctx => ({ label, run }) or null
   const DESK_TASKS = new Set(['pc', 'speaker', 'news', 'sculpts', 'eat']), DESK_SEAT = SEATS.find(s => s.desk), stepAt = {}; let stepWait = 0;
-  let deskOpen = null;
+  let deskOpen = null, family = null;
   let shownStrip = '';
 
   if (phase === 'day') travel('condo');
   return {
-    set purse(p) { purse = p; }, set trays(fn) { trayGot = fn; }, set deckLife(k) { deckLife = k; }, outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
+    set purse(p) { purse = p; }, set trays(fn) { trayGot = fn; }, get family() { return family; }, set family(f) { family = f; }, set deckLife(k) { deckLife = k; }, outside, inside, get playlistRequested() { return playlistRequested; }, setPlaylistActive, setPlaylist(on) { playlist(on); sig.radio = on ? "FM 89.9 ♪" : "FM 89.9"; }, get walkStage() { return walk; }, apartment, set deskOpen(fn) { deskOpen = fn; }, completeDesk(id) { const t = TASKS.find(t => t.id === id); if (phase === "day" && player.seat?.desk && t && DESK_TASKS.has(id) && open(t) && id !== "eat") finish(t); }, set lobby(l) { lobby = l; },
     startEvent() { if (phase === 'day') { eventT = 0; phase = 'event'; } },   // for filming and tests: the event without cooking breakfast first
     get stepAt() { return { ...stepAt }; }, get stepWait() { return stepWait; }, get phase() { return phase; }, get step() { return step; }, seanceOpen, hooks, say, get eventT() { return eventT; }, get got() { return [...got]; }, get alertOpen() { return alertOpen; }, sound: { stopMusic, musicTone: (owner, hz, t, dur, vol, type) => { if (audio()) tone(hz,t,dur,vol,type,owner); }, tone: (...a) => { if (audio()) tone(...a); }, get now() { return ac ? ac.currentTime : 0; }, get ctx() { return audio(); }, get bus() { return audio() ? master : null; }, duck: (v, tc = .4) => { if (ac && master) master.gain.setTargetAtTime(v, ac.currentTime, tc); } }, get signals() { return { ...sig }; }, get done() { return [...done]; }, get tasks() { return TASKS.map(t=>({id:t.id,label:t.label,done:done.has(t.id),ready:open(t)})); }, gacha, parts,
     update(dt, time, amount, active, quiet, refuge=false) {
@@ -407,7 +410,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
         }
       }
       if (phase === 'limbo' && !alertOpen) {
-        if (home && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
+        if (home && !family?.busy && (step === 'contact' || step === 'parts') && dist(CX + 3.6, 3.0) < 1.8) act = { label: step === 'contact' ? 'Listen to the radio' : 'Ask again', run: seanceOpen };
         for (const p of parts) {
           const needs = step === 'parts' && !got.has(p.name), on = step !== 'contact'; p.machine.setLit(on);   // the part you need is free; after that a turn costs one found tooth (KT, 18 Dec)
           const price = needs || !purse ? 0 : 1, broke = price > (purse?.held ?? 0);
@@ -447,13 +450,13 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
 
       // ---- The strip ----
       const bars = '▂▄▆█'.slice(0, sig.cell) || 'none', pct = v => Math.round(v) + '%';
-      let html = `<b>CAR</b> ${pct(sig.car)} · <b>DECK</b> ${pct(sig.deck)}<br><b>CELL</b> <span class="${sig.cell ? '' : 'warn'}">${bars}</span> · <b>WIFI</b> <span class="${sig.wifi ? '' : 'warn'}">${sig.wifi ? 'on' : 'down'}</span> · <b>GRID</b> <span class="${sig.grid ? '' : 'warn'}">${sig.grid === 2 ? 'place · car' : sig.grid ? '60.0 Hz' : '-- Hz'}</span><br><b>RADIO</b> ${sig.radio}` + (phase === 'limbo' ? `<br><b>FIELD</b> ${fieldNow.toFixed(2)} Hz${fieldLive ? ' · measured' : ''}` : '');
+      let html = `<b>CAR</b> ${pct(sig.car)} · <b>DECK</b> ${pct(sig.deck)}<br><b>CELL</b> <span class="${sig.cell ? '' : 'warn'}">${bars}</span> · <b>WIFI</b> <span class="${sig.wifi ? '' : 'warn'}">${sig.wifi ? 'on' : 'down'}</span> · <b>GRID</b> <span class="${sig.grid ? '' : 'warn'}">${sig.grid === 2 ? blockLit() ? 'block' : 'place · car' : sig.grid ? '60.0 Hz' : '-- Hz'}</span><br><b>RADIO</b> ${sig.radio}` + (phase === 'limbo' ? `<br><b>FIELD</b> ${fieldNow.toFixed(2)} Hz${fieldLive ? ' · measured' : ''}` : '');
       if (phase === 'day' && home) html += '<ul>' + TASKS.map(t => `<li class="${done.has(t.id) ? 'done' : open(t) ? '' : 'off'}">${done.has(t.id) ? '■' : '□'} ${t.label}</li>`).join('') + '</ul>';
       if (phase === 'limbo') {
-        const lines = step === 'contact' ? ['▶ ' + COPY.objective, 'The radio on your desk is not just static.']
+        const lines = family?.busy ? ['▶ SONNY FIRST', family.objective()] : step === 'contact' ? ['▶ ' + COPY.objective, 'The radio on your desk is not just static.']
           : step === 'parts' ? ['▶ FIND THE PARTS · M opens the map', ...parts.map(p => (got.has(p.name) ? '■ ' : '□ ') + p.name + ' · ' + (getHz(p.key) || '···') + ' Hz'), 'capsule machines · pulls ' + gacha.pulls]
           : step === 'wire' ? ['▶ WIRE THE CAR TO YOUR PLACE', 'Your car is at the kerb outside your door.']
-          : ['■ YOUR PLACE HAS POWER', 'Under 2 kW, from the car. The block is next.'];
+          : blockLit() ? ['■ YOUR BLOCK HAS POWER', 'The street is lit again. The city past it is still dark.'] : ['■ YOUR PLACE HAS POWER', 'Under 2 kW, from the car. The block is next.'];
         html += '<ul>' + lines.map((l, i) => `<li class="${i && l[0] !== '□' && l[0] !== '■' ? 'off' : l[0] === '■' && i ? 'done' : ''}">${l}</li>`).join('') + '</ul>';
       }
       if (html !== shownStrip) { stripBody.innerHTML = shownStrip = html; }

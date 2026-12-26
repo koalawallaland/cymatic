@@ -72,7 +72,7 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
     <div><div class="lane-buttons lane-bands" aria-label="Radio bands"><button data-action="110">110 Hz</button><button data-action="220">220 Hz</button><button data-action="330">330 Hz</button></div><div class="lane-buttons"><button class="lane-main" data-action="scan">Scan</button><button data-action="land">Land</button><button data-action="recall">Recall</button></div><p class="lane-note">Tap the map to steer, or hold arrows / WASD. Space scans. L lands near the balcony.</p></div>
   </section>
   <section data-only="board"><h3>Lantern Lane · relay board</h3><div class="lane-load"><span>Shared solar reserve</span><strong>3 bars</strong><span>Homes · essential circuit</span><strong>2 bars</strong><span>Unused hotel sign</span><strong data-sign>3 bars</strong><span>Total load</span><strong data-draw>5 / 3</strong></div><div class="lane-buttons"><button data-action="sign" aria-pressed="true">Switch off hotel sign</button><button class="lane-main" data-action="send">Bring the lane online</button></div></section>
-  <section data-only="lit"><h3>One window online</h3><p>Lantern Lane has limited backup. The main grid is still down.</p><button data-action="restart">Replay the outage</button></section>
+  <section data-only="lit"><h3>The block is online</h3><p>One circuit carried, and the rest of the street followed. The city past it is still dark.</p><button data-action="restart">Replay the outage</button></section>
   <p class="lane-note">Fictional flight and grid. The Schumann-inspired radio motif locates the relay. The shared battery powers the window.</p>`;
   const q=x=>host.querySelector(x), cn=q('canvas'), g=cn.getContext('2d'), chunks=[...host.querySelectorAll('[data-only]')];
   const iso=(x,y,z=0)=>[410+x*.63-y*.70,50+x*.39+y*.42-z];
@@ -131,7 +131,7 @@ export function mountLaneMission(host,{onFinish=()=>{}, restored=false}={}){
       ring(s.x,s.y,11,'#e6f1d0');g.fillStyle='#d0f7d7';g.beginPath();g.arc(x,y,7,0,7);g.fill();
       g.strokeStyle='#c6f4d7';g.lineWidth=2;g.strokeRect(x-10,y-4,20,8);
     }
-    if(s.phase==='lit'){const [x,y]=iso(514,236,45);strip('ONE WINDOW · ONLINE',x+45,y-8,'#ffde9d');}
+    if(s.phase==='lit'){const [x,y]=iso(514,236,45);strip('THE BLOCK · ONLINE',x+45,y-8,'#ffde9d');}
   }
   function play(notes){
     try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio??=new A();audio.resume().catch(()=>{});

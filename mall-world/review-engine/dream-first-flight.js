@@ -1,5 +1,5 @@
-import {LANTERN_KEY,lanternSaved} from './dream-lantern-lane.js?v=lane2';
-import {mountLaneMission} from './lantern-mission.js?v=lane3';
+import {LANTERN_KEY,lanternSaved} from './dream-lantern-lane.js?v=block1';
+import {mountLaneMission} from './lantern-mission.js?v=block1';
 // Eyes Above: a small, fictional survey rather than a real-flight trainer.
 export const FLIGHT_KEY='mw-eyes-above-survey-v1';
 const HOME=[1,3], TARGET=[3,1], STREET='Lantern Lane';

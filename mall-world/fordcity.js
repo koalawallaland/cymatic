@@ -6,7 +6,7 @@ import { buildFordCity, ERA_LOOK } from './fordcity-world.js?v=2';
 import * as M from './fordcity-watch.js?v=3';
 import * as CURE from './cure.js?v=1';
 import { drawMen } from './fordcity-men.js?v=2';
-import { mountHud } from './mw-hud.js?v=15';
+import { mountHud } from './mw-hud.js?v=16';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
