@@ -3,7 +3,7 @@
 import { chapterHandoff, inChapter } from './chapter-demo.js?v=4';
 import { createDaycare, makeBot, ROOM_NAME, roomAt, LINES, LAYERS, GREEN, needle, eyeState, STRETCH, BREAKERS, NIGHT_LEN } from './daycare-game.js?v=7';
 import { ROSTER } from './daycare-babies.js?v=1';
-import { createWorld } from './daycare-world.js?v=door1';
+import { createWorld } from './daycare-world.js?v=walk2';
 import { createTalk } from './daycare-talk.js?v=1';
 
 const $ = q => document.querySelector(q), Q = new URLSearchParams(location.search), show = (q, on = true) => { const e = $(q); if (e.hidden === on) e.hidden = !on; return e; };

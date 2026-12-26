@@ -1,6 +1,6 @@
 // Sonny's original puppet + Mall World's own morning street and Boba rig.
 import * as T from 'three';
-import {createRealSonny} from './sonny-real.mjs?v=3';
+import {createRealSonny} from './sonny-real.mjs?v=4';
 import {buildBoba} from '../mall-world/review-engine/dream-boba.js?v=gait1';
 import {mountStreet} from '../mall-world/review-engine/dream-street.js?v=sonny1';
 

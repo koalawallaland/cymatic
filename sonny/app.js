@@ -86,7 +86,7 @@ function authorizeWalk(kind){pinThen(()=>{if(resting||!walkDialog?.open)return;D
 
 async function openWalk(){if(!started||resting||!D.ready||!$('alert').hidden||!walkDialog||walkLoading||bobaWalk?.active)return;const ticket=++walkEpoch;walkLoading=true;++game;stopMic();voice.stop();if(!walkDialog.open)walkDialog.showModal();$('walk-status').textContent='Loading Sonny and Boba… You can close this any time.';
  for(const id of ['walk-step','walk-pet','walk-auto','walk-ar','walk-mr','walk-vr','walk-home'])if($(id))$(id).disabled=true;
- try{if(!bobaWalk){const mod=await import('./boba-walk.mjs?v=8');if(ticket!==walkEpoch||!walkDialog.open||resting)return;bobaWalk=mod.makeBobaWalk({allowVR:()=>D.walkVR,onRequestPermission:authorizeWalk,onClose:()=>{walkEpoch++;walkLoading=false;}});}if(ticket!==walkEpoch||!walkDialog.open||resting)return;await bobaWalk.launch();}
+ try{if(!bobaWalk){const mod=await import('./boba-walk.mjs?v=9');if(ticket!==walkEpoch||!walkDialog.open||resting)return;bobaWalk=mod.makeBobaWalk({allowVR:()=>D.walkVR,onRequestPermission:authorizeWalk,onClose:()=>{walkEpoch++;walkLoading=false;}});}if(ticket!==walkEpoch||!walkDialog.open||resting)return;await bobaWalk.launch();}
  catch(err){if(ticket===walkEpoch){console.warn('Walk is optional',err);$('walk-status').textContent='The walk could not load. Close it and reload the page to retry. Sonny’s room still works.';}}
  finally{if(ticket===walkEpoch)walkLoading=false;}}
 if($('walk-launch'))$('walk-launch').onclick=openWalk;
