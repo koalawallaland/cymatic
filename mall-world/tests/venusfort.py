@@ -1,0 +1,51 @@
+# Plays VenusFort headless at phone and desk sizes with real keys and buttons: four coins on three floors, the Mouth of Truth, the
+# gondola, the pyramid, the tomb and home through the church, all on foot; every plaque; a reload. Site on :8769; THREE_DIR = folder with three/ and postprocessing/.
+import asyncio, os, re, sys
+from playwright.async_api import async_playwright
+NM = os.environ.get('NODE_MODULES') or os.environ.get('THREE_DIR'); OUT = os.environ.get('OUT', '/tmp/venusfort-shots'); URL = os.environ.get('URL', 'http://127.0.0.1:8769/mall-world/venusfort.html?debug&hold&px=' + os.environ.get('PX', '.6'))
+fails = []
+def C(n, ok, x=''): print(('ok   ' if ok else 'FAIL ') + n + (f'  [{x}]' if x != '' else ''), flush=True); ok or fails.append(n)
+async def local(r):
+    m = re.search(r'npm/(three|postprocessing)@[^/]+/(.*)$', r.request.url.split('?')[0])
+    if not m: return await r.continue_()
+    await r.fulfill(path=f'{NM}/{m[1]}/{m[2]}', content_type='text/javascript', headers={'access-control-allow-origin': '*'})
+async def play(b, w, h, tag):
+    os.makedirs(OUT, exist_ok=True); pg = await b.new_page(viewport={'width': w, 'height': h}, has_touch=w < 700); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'ERR_' not in m.text else None)
+    if NM: await pg.route('**/cdn.jsdelivr.net/**', local)
+    E = pg.evaluate; shot = lambda n: pg.screenshot(path=f'{OUT}/{tag}-{n}.jpg', type='jpeg', quality=84)
+    async def press(): await (pg.click('#use') if w < 700 else pg.keyboard.press('e'))
+    async def boot(): await pg.goto(URL, wait_until='domcontentloaded'); await pg.wait_for_function('!!window.__vf', timeout=180000)
+    async def at(x, z, y, tx, tz, ty, n=20): await E(f'(()=>{{const m=__vf.me;Object.assign(m,{{x:{x},z:{z},y:{y}}});m.yaw=Math.atan2(-({tx}-({x})),-({tz}-({z})));m.pitch=Math.atan2({ty}-({y}+1.62),Math.hypot({tx}-({x}),{tz}-({z})));__vf.frame({n},1/30,false);__vf.frame(1)}})()')
+    async def walk(*pts): return await E(f'''(()=>{{const m=__vf.me;for(const [x,z] of {[list(p) for p in pts]}){{__vf.keys.add('KeyW');let i=0;for(;i<1500&&Math.hypot(x-m.x,z-m.z)>.25;i++){{m.yaw=Math.atan2(-(x-m.x),-(z-m.z));m.pitch=0;__vf.frame(1,1/30,false)}}__vf.keys.delete('KeyW');if(i>=1500)return [x,z,m.x,m.z,m.y].join(' ')}}return ''}})()''')
+    settle = lambda n=1700: pg.wait_for_timeout(n)
+    async def look(tx, tz, ty, n=6): await E(f'(()=>{{const m=__vf.me;m.yaw=Math.atan2(-({tx}-m.x),-({tz}-m.z));m.pitch=Math.atan2({ty}-(m.y+1.62),Math.hypot({tx}-m.x,{tz}-m.z));__vf.frame({n},1/30,false);__vf.frame(1)}})()')
+    S = lambda x: E('__vf.state().' + x)
+    await boot(); await E('localStorage.clear()'); await boot(); C(f'{tag} title shows', await pg.is_visible('#start')); await shot('00-title'); await pg.click('#start'); await settle(3600); await E('__vf.frame(2)'); await shot('01-fountain'); r = await walk((6.7, 4)); C(f'{tag} the fountain is in reach', await E('__vf.near()') == 'fountain'); await press(); C(f'{tag} the sky isn’t yours yet', await S('hour') == 0)
+    r = await walk((9, 7), (0, 12), (-10, 6), (-14, 0), (-22, 1), (-32, 1), (-42, 1)); await at(-20, 2, 0, -60, 0, 4); await shot('02-avenue'); await at(-43.5, 6, 0, -54, -2, 2.4); await shot('03-olive'); await at(-43, 1, 0, -50, 3, 1.5, 1); r2 = await walk((-48, 4.2)); await E('__vf.frame(3)'); C(f'{tag} the noon coin turns the sky to sunset', not r and not r2 and await S('coins') == 1 and await S('hour') == 1, r + r2); await settle(); await E('__vf.frame(170,1/30,false)')
+    r = await walk((-48, 5), (-57, 5), (-62, 1), (-66, 3.6), (-74, 3.6), (-78, 3), (-90, -3), (-97, -2), (-108, 0), (-114, 0)); await at(-99.5, 0, 0, -139, 0, 7); await shot('04-vault'); await at(-115, 1, 0, -139, 0, 6); await shot('05-church'); r2 = await walk((-128, 5.8)); C(f'{tag} the church coin brings the night', not r and not r2 and await S('hour') == 2, r + r2); await settle(3800); await E('__vf.frame(170,1/30,false)'); await at(-118, -4, 0, -139, 0, 6); await shot('06-church-night'); await at(-132.4, 0, 0, -140, 0, 2); C(f'{tag} the church doors are locked', await E('__vf.near()') == 'churchdoor')
+    r = await walk((-128, 3), (-114, 0), (-108, 0), (-98, 0), (-90, -3), (-76, 3.2), (-64, 3.4), (-57, 5), (-46, 4.6), (-40, 3), (-33.5, 5), (-33.4, 8), (-33.4, 18.6), (-39, 18.6), (-39, 9), (-43, 9), (-44, 12.4), (-51.4, 12.2)); C(f'{tag} up to the third floor for the night coin', not r and await E('__vf.me.y') > 4.9 and await S('coins') == 3, r); await at(-50.8, 11, 5, -58, -10, 3.2); await shot('07-third-floor'); await E('__vf.frame(170,1/30,false)'); await settle(3800); await at(-52, 11.6, 5, -90, 7, 6.4); await shot('08-dawn-gallery')
+    r = await walk((-44, 12.2), (-43, 9), (-39, 9.4), (-39, 18.6), (-33.4, 18.6), (-33.4, 6.4), (-27, 6.4), (-27, 18.6), (-22, 18.8), (-22, 21.8), (-10, 21.8), (6, 22.4), (8, 24)); C(f'{tag} down to the first floor for the last coin', not r and await E('__vf.me.y') < -4.9 and await S('coins') == 4, r); await settle(3800); await at(-12, 22, -5, 12, 26, -3.6); await shot('09-first-floor')
+    r = await walk((-10, 21.8), (-22, 21.8), (-22, 18.8), (-27, 18.6), (-27, 6.4), (-26, 2), (-14, 0), (-10, 6), (0, 11), (12, 6), (16, 0), (46, 0), (51, 2), (56, 8), (63, 11)); C(f'{tag} to the Mouth of Truth in the pink court', not r and await E('__vf.near()') == 'mouth', r); await look(63, 13.2, 1.8); await shot('10-mouth'); await at(50, 4, 0, 72, -8, 3.6); await shot('11-court'); await at(63, 11, 0, 63, 13, 1.7); await press(); C(f'{tag} it opens the door', await S('open')); await settle(3600); await at(68, 1, 0, 78, 0, 2.6); await shot('12-door')
+    r = await walk((76, 0)); await press(); await settle(6500); C(f'{tag} through to Las Vegas', not r and await S('zone') == 'canal', r); await at(302, 5, 0, 340, -1, 2); await shot('13-canal'); await at(330.6, 3.8, .5, 380, 0, .6, 1); await at(324, 6, 0, 332, 0, 1.4); await shot('14-bridge'); r = await walk((318, 6.6), (330.6, 5.6), (330.6, -5.6), (320, -6.6), (306, -5), (305.4, 0)); C(f'{tag} over the bridge on foot', not r, r); C(f'{tag} the gondola is in reach', await E('__vf.near()') == 'gondola'); await press(); await E('__vf.frame(420,1/30,false)'); await E('__vf.frame(1)'); await shot('15-gondola'); C(f'{tag} it’s moving', await E('__vf.riding()')); await E('__vf.frame(900,1/30,false)'); C(f'{tag} it lands at the far end', not await E('__vf.riding()') and await E('__vf.me.x') > 385)
+    r = await walk((394, 2), (395.6, 0)); await press(); await settle(6500); C(f'{tag} out to the desert', not r and await S('zone') == 'desert', r); await at(422, 1.4, 0, 480, 0, 9); await shot('16-pyramid'); await at(436, 5, 0, 430, -16, 2.6); await shot('17-guardian'); await at(424, 0, 0, 440, 0, 1.6); r = await walk((484, 0), (490, 0)); await press(); await settle(6500); C(f'{tag} into the tomb', not r and await S('zone') == 'tomb', r); await shot('18-passage')
+    r = await walk((573, 0), (577, .6), (575.9, 3.6), (575.9, 6), (577, 7.6)); C(f'{tag} the antechamber and annex', not r, r); await at(579, 3, -2.6, 574, -3, -1.6); await shot('19-antechamber'); r = await walk((580, 0), (583.4, 0), (583.4, 3)); C(f'{tag} the lamp', not r and await E('__vf.near()') == 'lamp', r); await press(); await at(583, 3.4, -2.6, 589, -.6, -1.4); await shot('20-burial'); await at(590.6, 3.2, -2.6, 585, -3, -.6); await shot('21-burial-walls'); r = await walk((591, 2.6), (591, 0), (594, 0), (598.6, 0)); C(f'{tag} the treasury’s back door', not r and await E('__vf.near()') == 'back', r); await at(595, 2.2, -2.6, 597, -2.4, -1.4); await shot('22-treasury'); await at(598.4, 0, -2.6, 600, 0, -1.4); await press(); await settle(6000)
+    C(f'{tag} home, out of the church', await S('home') and await S('zone') == 'fort' and await pg.is_visible('#out')); await shot('23-home'); await pg.click('#oC'); await E('__vf.go("fort")'); await at(6.7, 4, 0, 0, 0, 3); h = await S('hour'); await press(); C(f'{tag} a coin turns the sky now', await S('hour') == (h + 1) % 4)
+    await settle(3800)
+    for i in range(4): await E(f'__vf.hour({i})'); await at(-12.4, 6, 0, 0, 0, 5.2); await shot(f'24-hour{i}')
+    for i, f in enumerate(await E('__vf.G.FINDS.map(f=>[f.id,f.zone])')):
+        x, z, y, s = await E(f'__vf.P.FIND_AT["{f[0]}"]'); await E(f'__vf.go("{f[1]}")'); d = {'n': (0, -1), 's': (0, 1), 'w': (-1, 0), 'e': (1, 0)}[s]; await at(x + d[0], z + d[1], y, x, z, y + 1.55, 4); await press()
+        if i == 1: await shot('25-plaque')
+        if not await pg.is_visible('#file'): C(f'{tag} plaque {f[0]}', False, await E('__vf.near()')); continue
+        if i == 7: C(f'{tag} all eight plaques', 'all eight' in await pg.inner_text('#file'))
+        await pg.keyboard.press('Escape')
+    await (pg.click('#menuBtn') if w < 700 else pg.keyboard.press('Escape')); C(f'{tag} the menu goes places', await pg.is_visible('#menuGo')); await shot('26-menu'); await pg.click('#menuReal'); await shot('27-real'); await pg.click('#realClose'); await pg.click('#menuGo'); await pg.click('#places [data-i="1"]'); await settle(2400); C(f'{tag} and it works', await S('zone') == 'canal'); top = 0
+    for z in ['fort', 'canal', 'desert', 'tomb']: await E(f'__vf.go("{z}")'); await E('__vf.frame(1)'); n = await E('__vf.info()'); top = max(top, n['calls']); print('     ', z, 'draw calls', n['calls'], 'triangles', n['triangles'])
+    C(f'{tag} draw calls stay under 200', top < 200, top); C(f'{tag} no sideways scroll', await E('document.documentElement.scrollWidth<=innerWidth')); await boot(); C(f'{tag} the save survives a reload', await S('home') and await S('finds.length') == 8); C(f'{tag} no script errors', not errs, '; '.join(errs[:3])); await pg.close()
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); s = os.environ.get('SIZES', 'phone,desk').split(',')
+        if 'phone' in s: await play(b, 390, 844, 'phone')
+        if 'desk' in s: await play(b, 1280, 800, 'desk')
+        await b.close()
+    print('FAILED:', fails) if fails else print('all ok'); sys.exit(1 if fails else 0)
+asyncio.run(main())

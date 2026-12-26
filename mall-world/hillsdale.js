@@ -1,7 +1,7 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=2';
-import { mountHud } from './mw-hud.js?v=15';
+import { mountHud } from './mw-hud.js?v=16';
 let mwHud;
 import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=3';
 import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=4';
@@ -10,7 +10,7 @@ import { propSpots, placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.
 const $ = id => document.getElementById(id);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || /[?&]zh\b/.test(location.search);
-if (zh) for (const [h, t] of [['oldmill.html', '老磨坊'], ['fordcity.html', '地下街']]) { const l = document.querySelector(`#menu a[href="${h}"]`); if (l) { l.href = h + '?zh'; l.textContent = t; } }
+if (zh) for (const [h, t] of [['oldmill.html', '老磨坊'], ['fordcity.html', '地下街'], ['venusfort.html', 'VenusFort']]) { const l = document.querySelector(`#menu a[href="${h}"]`); if (l) { l.href = h + '?zh'; l.textContent = t; } }
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
 const debug = /[?&]debug\b/.test(location.search);
 let st = G.load(store);
