@@ -3,9 +3,9 @@
 import * as G from './fordcity-game.js?v=2';
 import * as P from './fordcity-plan.js?v=2';
 import { buildFordCity, ERA_LOOK } from './fordcity-world.js?v=2';
-import * as M from './fordcity-watch.js?v=1';
+import * as M from './fordcity-watch.js?v=3';
 import * as CURE from './cure.js?v=1';
-import { drawMen } from './fordcity-men.js?v=1';
+import { drawMen } from './fordcity-men.js?v=2';
 import { mountHud } from './mw-hud.js?v=15';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
@@ -15,7 +15,7 @@ const EYE = 1.62, WALK = 2.9, RUN = 5.4, CARDS = ['real', 'file', 'dos', 'test',
 let T, R3, cam, W, comp, bloom, hudM, st = G.load(store), started = false, paused = false, toastT = 0, lightT = 0, stepT = 0, saveT = 0, bob = 0, camY = EYE, clock = 0, run = false, lookTouch = null, coins = 0, seeIt = false, moving = false;
 const TOP = { x: 2.3, z: -11.8, y: 0, yaw: Math.PI + .13, pitch: -.24 }, OUTSIDE = { x: -25, z: 60, y: 0, yaw: .1, pitch: .1 };
 if (innerWidth < innerHeight) TOP.yaw = Math.PI + .42;
-st.intel = M.clean(st.intel); const watch = M.createWatch({ seed: st.seed % 9999 + 1 }), sneak = watch.w; let men = null, hush2 = 0, holdT = 0;
+st.intel = M.clean(st.intel); const watch = M.createWatch({ seed: st.seed % 9999 + 1 }), sneak = watch.w; let men = null, here = false /* once he has loaded, and never right in front of her */, hush2 = 0, holdT = 0;
 const me = { ...TOP }, keys = new Set(), joy = { on: false, x: 0, y: 0 };
 
 // ---------- sound, all synthesised: a room tone for each decade, and the beeps ----------
@@ -38,7 +38,7 @@ async function boot() {
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
   hudM = mountHud({ here: 'the Connection', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { paused = anyCard(); } });
   $('loading').hidden = true; $('title').hidden = false; words(); setEra(); for (const i of st.finds) got(i); W.assign(me.x, me.y, me.z); place(); hud(true);
-  if (q.has('debug')) R3.info.autoReset = false, window.__fc = { watch, state: () => st, men: on => { st.men = on; }, me, G, P, W, keys, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { W.assign(me.x, me.y, me.z); R3.info.reset(); render(); } }, near: () => near()?.kind, era: i => { st.era = i; setEra(); }, use, info: () => ({ ...R3.info.render }) };
+  if (q.has('debug')) R3.info.autoReset = false, window.__fc = { watch, ready: men.ready, state: () => st, men: on => { st.men = on; }, me, G, P, W, keys, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { W.assign(me.x, me.y, me.z); R3.info.reset(); render(); } }, near: () => near()?.kind, era: i => { st.era = i; setEra(); }, use, info: () => ({ ...R3.info.render }) };
   let last = performance.now(), slow = 0, seen = 0; const loop = now => { const raw = now - last, dt = Math.min(.05, raw / 1000); last = now; if (started && !paused && !hudM.isOpen()) { frame(dt); if (seen++ > 40 && raw < 400) { slow = Math.max(0, slow + (raw > 40 ? 1 : -1)); if (slow > 70 && R3.getPixelRatio() > .8) { slow = 0; R3.setPixelRatio(R3.getPixelRatio() * .8); comp?.setSize(innerWidth, innerHeight); } } } if (!q.has('hold')) render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
 const render = () => { comp ? comp.render() : R3.render(W.scene, cam); };
@@ -47,7 +47,7 @@ const got = i => { const p = W.plaques[i]; p.userData.got = true; p.material.opa
 
 // ---------- per frame ----------
 function frame(dt) {
-  clock += dt; st.t += dt; sneak.on = st.men && st.step !== 'out'; if (sneak.caught) return held(dt); if (sneak.hide >= 0) return booth(dt);
+  clock += dt; st.t += dt; here ||= men.here && (me.y > -2 || sneak.guards.every(g => Math.hypot(g.x - me.x, g.z - me.z) > 14)); sneak.on = here && st.men && st.step !== 'out'; if (sneak.caught) return held(dt); if (sneak.hide >= 0) return booth(dt);
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, l = Math.hypot(f, s) || 1, sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, Math.hypot(f, s)), sn = Math.sin(me.yaw), cs = Math.cos(me.yaw), out = st.step === 'out';
   const ride = st.era !== 3 && P.areaAt(me.x, me.z, me.y, out)?.id === 'esc' ? .65 * dt : 0, dx = (-sn * f + cs * s) / l * sp * dt, dz = (-cs * f - sn * s) / l * sp * dt + ride, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n, out);
   if (sp > .1) { bob += dt * sp * 2.3; stepT -= dt * sp; if (stepT < 0) { stepT = 1.35; audio.step(); } } place(dt);

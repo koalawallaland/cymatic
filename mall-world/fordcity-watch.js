@@ -6,13 +6,13 @@ import * as P from './fordcity-plan.js?v=2';
 import { add } from './cure.js?v=1';
 const D = P.DOWN, CELL = .5, TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), turn = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };
 export const SIGHT = 13, HALF_FOV = .62, NEAR = 1.5, CATCH = 1.05, COINS = 3, THROW = 9;
-// Where each one walks: [x, z, seconds to stop there]. look: which clothes (heist-guard.js).
+// Where each one walks: [x, z, seconds to stop there].
 export const GUARDS = [
-  { id: 'north', look: 'black', path: [[0, 9, 2], [0, 31, 1.5], [1.8, 37.5, 2.5], [0, 31, 0]] },
-  { id: 'middle', look: 'camo', path: [[0, 45, 1], [6.6, 46.5, 2.5], [0, 47, 0], [0, 64, 2], [-3, 60, 2]] },
-  { id: 'south', look: 'grey', path: [[0, 73, 1.5], [-6, 74, 2.5], [0, 78, 0], [2.4, 100, 2], [0, 118, 2]] },
-  { id: 'pipes', look: 'black', path: [[16, 24, 2], [16, 58, 1], [16, 88, 2.5]] },
-  { id: 'court', look: 'crew', path: [[5.5, P.SOUTH_Z + 5.6, 3], [5, P.SOUTH_Z - 4, 2], [-5, P.SOUTH_Z - 4, 2], [-5.5, P.SOUTH_Z + 5.4, 3]] },
+  { id: 'north', path: [[0, 9, 2], [0, 31, 1.5], [1.8, 37.5, 2.5], [0, 31, 0]] },
+  { id: 'middle', path: [[0, 45, 1], [6.6, 46.5, 2.5], [0, 47, 0], [0, 64, 2], [-3, 60, 2]] },
+  { id: 'south', path: [[0, 73, 1.5], [-6, 74, 2.5], [0, 78, 0], [2.4, 100, 2], [0, 118, 2]] },
+  { id: 'pipes', path: [[16, 24, 2], [16, 58, 1], [16, 88, 2.5]] },
+  { id: 'court', path: [[5.5, P.SOUTH_Z + 5.6, 3], [5, P.SOUTH_Z - 4, 2], [-5, P.SOUTH_Z - 4, 2], [-5.5, P.SOUTH_Z + 5.4, 3]] },
 ];
 // The GATE files. Placeholder words for Astra [ph]. Each one adds the line of the same name in cure.js.
 export const INTEL = [
@@ -50,7 +50,7 @@ export function way(x0, z0, x1, z1) {
 export function createWatch({ seed = 1 } = {}) {
   let s = seed; const rnd = () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
   const w = { on: true, t: 0, hide: -1, back: null, coins: COINS, level: 0, seen: 0, caught: null, noise: null, guards: [] }, out = [], emit = (type, o = {}) => out.push({ type, ...o });
-  const reset = () => { w.guards = GUARDS.map((g, i) => ({ id: g.id, look: g.look, path: g.path, i: 0, x: g.path[0][0], z: g.path[0][1], y: D, yaw: 0, look0: 0, st: 'patrol', sus: 0, wait: i * .8, route: null, goal: null, t: 0, lost: 0, spd: 0, seeing: false, last: [g.path[0][0], g.path[0][1]] })); w.hide = -1; w.caught = null; w.level = 0; w.noise = null; }; reset();
+  const reset = () => { w.guards = GUARDS.map((g, i) => ({ id: g.id, path: g.path, i: 0, x: g.path[0][0], z: g.path[0][1], y: D, yaw: 0, look0: 0, st: 'patrol', sus: 0, wait: i * .8, route: null, goal: null, t: 0, lost: 0, spd: 0, seeing: false, last: [g.path[0][0], g.path[0][1]] })); w.hide = -1; w.caught = null; w.level = 0; w.noise = null; }; reset();
   // How plainly he sees her: 0 not at all, up to 1 close in front of him.
   function sees(g, p) { if (w.hide >= 0 || Math.abs(p.y - g.y) > 1.6) return 0; const dx = p.x - g.x, dz = p.z - g.z, d = Math.hypot(dx, dz), far = g.st === 'chase' || g.st === 'search' ? SIGHT + 3 : SIGHT; if (d > far) return 0; const off = Math.abs(turn(g.yaw + g.look0, Math.atan2(dx, dz))); if (d > NEAR ? off > HALF_FOV : off > 1.9) return 0; if (!clear(g.x, g.z, p.x, p.z)) return 0; return clamp(1.15 - d / far, .16, 1); }
   function walk(g, x, z, v, dt) { if (!g.goal || Math.hypot(g.goal[0] - x, g.goal[1] - z) > .9 || !g.route) { g.goal = [x, z]; g.route = way(g.x, g.z, x, z) || []; } let left = v * dt; g.spd = v; while (g.route.length && left > 0) { const [a, b] = g.route[0], d = Math.hypot(a - g.x, b - g.z); if (d > .02) g.yaw += clamp(turn(g.yaw, Math.atan2(a - g.x, b - g.z)), -dt * 5, dt * 5); if (d <= left) { g.x = a; g.z = b; left -= d; g.route.shift(); } else { g.x += (a - g.x) / d * left; g.z += (b - g.z) / d * left; left = 0; } } const done = !g.route.length; if (done) { g.route = null; g.spd = 0; } return done; }
@@ -75,7 +75,7 @@ export function createWatch({ seed = 1 } = {}) {
     toss(p, yaw) { if (w.coins < 1 || w.hide >= 0 || p.y > D + 1.6) return null; w.coins--; const a = yaw + Math.PI, L = Math.max(.6, reach(p.x, p.z, a, THROW) - .5), q = [p.x + Math.sin(a) * L, p.z + Math.cos(a) * L]; w.noise = { at: q, t: 0 }; emit('coin', { at: q }); if (w.on) for (const g of w.guards) if (g.st !== 'chase' && g.st !== 'grab' && Math.hypot(g.x - q[0], g.z - q[1]) < 15) { go(g, 'look'); g.last = q; g.wait = .5; g.sus = Math.min(g.sus, .3); } return q; },
     refill() { w.coins = COINS; },
     step(dt, p, { loud = false } = {}) { w.t += dt; if (w.noise && (w.noise.t += dt) > 3) w.noise = null; if (!w.on) { w.level = 0; return; } if (w.caught) { w.caught.t += dt; return; }
-      for (const g of w.guards) { guard(g, p, dt, loud && w.hide < 0); if (g.knows !== undefined) { if (w.hide !== g.knows) delete g.knows; else if (Math.hypot(P.HIDES[g.knows][0] - g.x, P.HIDES[g.knows][1] - g.z) < 1.9) { delete g.knows; g.st = 'grab'; g.spd = 0; w.caught = { g: g.id, t: 0 }; emit('caught', { g: g.id, booth: true }); } else walk(g, P.HIDES[g.knows][2], P.HIDES[g.knows][3], 3.4, dt); } if (w.caught) return; }
+      for (const g of w.guards) { guard(g, p, dt, loud && w.hide < 0); if (g.knows !== undefined) { if (w.hide !== g.knows) delete g.knows; else if (Math.hypot(P.HIDES[g.knows][0] - g.x, P.HIDES[g.knows][1] - g.z) < 1.9) { delete g.knows; g.st = 'grab'; g.yaw = Math.atan2(p.x - g.x, p.z - g.z); g.spd = 0; w.caught = { g: g.id, t: 0 }; emit('caught', { g: g.id, booth: true }); } else walk(g, P.HIDES[g.knows][2], P.HIDES[g.knows][3], 3.4, dt); } if (w.caught) return; }
       w.level = Math.max(0, ...w.guards.map(g => g.st === 'chase' ? 1 : g.sus)); },
     take() { return out.splice(0); } };
 }
