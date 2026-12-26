@@ -1,6 +1,6 @@
 import {perform} from './roam-performances.mjs?v=1';
 import {createMemory} from './roam-memory.mjs?v=1';
-import {route,diveBeat,narrator,observation} from './roam-route.mjs?v=2';
+import {route,diveBeat,narrator,observation,passGate} from './roam-route.mjs?v=3';
 import {NAMES} from '../../mall-world/district-data.js?v=2';
 const $=id=>document.getElementById(id);
 const path='../../mall-world/',menu=$('places'),log=$('log'),screenBox=$('screen');
@@ -116,6 +116,7 @@ function tick(r){
  if(s.type==='dive'){
   if(!w.__dive||!el('go')||el('go').disabled&&!r.started)return;
   if(!r.started){r.started=true;d.body.dataset.next='';el('go').click()}
+  if(passGate(w.__dive,el('skip')))return;
   const a=w.__dive.S;
   if(a.on||a.done)record(r,a.t<3?'':diveBeat(a.t));
   if(a.done){if(auto)go('condo');else{r.terminal=now;status('Dive complete · choose Next to wake up')}}
