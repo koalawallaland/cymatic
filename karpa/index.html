@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16131b">
+<title>KARPA: a small agency and the big one it’s named after — koalawallaland</title>
+<meta name="description" content="The real history of DARPA, from Sputnik to AI swarms, with Jacques Vallée’s years on the ARPANET. Then KARPA, KT’s own agency, and a card for your first program.">
+<link rel="canonical" href="https://koalawallaland.github.io/cymatic/karpa/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:type" content="article">
+<meta property="og:title" content="KARPA: a small agency and the big one it’s named after"><meta property="og:description" content="The real history of DARPA, from Sputnik to AI swarms, with Jacques Vallée’s years on the ARPANET. Then KARPA, KT’s own agency.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/karpa/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/karpa.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Syne:wght@700;800&display=swap">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main"><span class="en">Skip to the page</span><span class="zh">跳到內文</span></a>
+<header class="top wrap"><a href="../home.html">koalawallaland</a><a href="../fieldnotes/"><span class="en">Field Notes</span><span class="zh">田野筆記</span></a><a href="../works/"><span class="en">Experiments</span><span class="zh">實驗</span></a><div class="langs" role="group" aria-label="Language"><button type="button" data-lang-set="en" aria-pressed="true">EN</button><button type="button" data-lang-set="zh" aria-pressed="false" lang="zh-Hant-TW">繁中</button></div></header>
+<main id="main">
+<section class="hero wrap">
+<div><h1>KARPA</h1>
+<p class="full en">Koalawallaland Advanced Research Projects Agency</p><p class="full zh">無尾熊樂園高等研究計畫署</p>
+<p class="lead en">KT always joked that she wanted her own DARPA. This is it. It has no budget and no generals. First, though, the story of the real one: what it built, what it broke, and the years a UFO researcher named Jacques Vallée spent teaching its network to hold a conversation.</p>
+<p class="lead zh">KT 一直開玩笑說，想要一個自己的 DARPA。這就是了：沒有預算，也沒有將軍。不過先來看看真正的那一個：它造了什麼、弄壞了什麼，還有研究幽浮的瓦萊（Jacques Vallée）如何花了幾年，教它的網路學會聊天。</p>
+<p class="jump"><a href="#history"><span class="en">Read the history</span><span class="zh">看歷史</span></a><a href="#karpa"><span class="en">Start a program</span><span class="zh">開一個計畫</span></a></p></div>
+<div class="patch" id="patch"></div>
+</section>
+<section id="history" class="wrap" aria-labelledby="h-h">
+<h2 id="h-h"><span class="en">The real one, 1958 to now</span><span class="zh">真正的那一個，1958 年至今</span></h2>
+<p class="sub en">DARPA pays other people to try things that will probably fail. Every entry links to where it came from.</p><p class="sub zh">DARPA 出錢讓別人去試多半會失敗的事。每一則都附上出處。</p>
+<div class="filters" id="filters" role="group" aria-label="Show"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<ol class="line" id="line"></ol>
+</section>
+<section id="forum" class="wrap" aria-labelledby="h-f">
+<h2 id="h-f"><span class="en">Try the 1973 version of a group chat</span><span class="zh">試試 1973 年版的群組聊天</span></h2>
+<p class="sub en">FORUM let you speak openly, leave off your name, or whisper to one person. Type something and see who gets what. This is our small sketch of those three choices, and nothing you type leaves this page.</p>
+<p class="sub zh">在 FORUM 裡，你可以公開發言、不具名，或只對一個人說悄悄話。打幾個字，看看誰會看到什麼。這是我們替這三種方式畫的小草圖，你打的字不會離開這一頁。</p>
+<form id="say"><label for="msg"><span class="en">Your entry</span><span class="zh">你的發言</span></label><input id="msg" maxlength="140" autocomplete="off">
+<div class="modes" role="radiogroup" aria-label="How to send it"><label><input type="radio" name="mode" value="open" checked><span class="en">With my name</span><span class="zh">具名</span></label><label><input type="radio" name="mode" value="anon"><span class="en">No name</span><span class="zh">匿名</span></label><label><input type="radio" name="mode" value="whisper"><span class="en">Whisper to a friend</span><span class="zh">對朋友說悄悄話</span></label></div>
+<button><span class="en">Send</span><span class="zh">送出</span></button></form>
+<div class="screens" aria-live="polite"><div><h3><span class="en">The whole room sees</span><span class="zh">整個房間看到</span></h3><ol id="room"></ol></div><div><h3><span class="en">Your friend sees</span><span class="zh">你的朋友看到</span></h3><ol id="friend"></ol></div></div>
+</section>
+<section id="careful" class="wrap" aria-labelledby="h-c">
+<h2 id="h-c"><span class="en">What the record doesn’t show</span><span class="zh">紀錄裡沒有的事</span></h2>
+<ul class="en">
+<li><strong>That Vallée’s UFO work was an ARPA project.</strong> His network contract is in the public record. The UFO books were his own, and we found no paper joining the two.</li>
+<li><strong>That DARPA beams voices into people’s heads.</strong> Pulsed microwaves can make a person hear clicks and buzzes, as <a href="https://en.wikipedia.org/wiki/Microwave_auditory_effect" target="_blank" rel="noopener noreferrer">Allan Frey showed in 1961</a>. PANDORA looked for effects on behavior and its reviewer found none. We found no record of a working voice weapon. If you’re hearing voices, a doctor can help, and you deserve to be taken seriously.</li>
+<li><strong>That a program’s goal is a working machine.</strong> DARPA announces what it hopes for. Read the date and look for the results.</li>
+</ul>
+<ul class="zh">
+<li><strong>「瓦萊的幽浮研究是 ARPA 計畫」：沒有紀錄。</strong>他的網路合約有公開紀錄；幽浮的書是他自己寫的，我們沒有找到任何文件把兩者連在一起。</li>
+<li><strong>「DARPA 把聲音射進人的腦袋」：沒有紀錄。</strong><a href="https://en.wikipedia.org/wiki/Microwave_auditory_effect" target="_blank" rel="noopener noreferrer">弗雷（Allan Frey）在 1961 年證明</a>，脈衝微波能讓人聽到喀嗒聲和嗡嗡聲。「潘朵拉計畫」研究的是對行為的影響，審查者認為沒有證據。我們也沒有找到能傳送語音的武器紀錄。如果你聽見聲音，醫師可以幫忙，你也值得被認真對待。</li>
+<li><strong>「公布了目標，就代表已經做出來」：不一定。</strong>DARPA 公布的是它希望做到的事。請看日期，再找成果。</li>
+</ul>
+</section>
+<section id="karpa" class="wrap" aria-labelledby="h-k">
+<h2 id="h-k"><span class="en">Now ours</span><span class="zh">輪到我們了</span></h2>
+<p class="sub en">What’s worth keeping from the big agency: small teams, strange ideas, a deadline, and eight blunt questions before anyone starts. What we changed is who it’s for.</p>
+<p class="sub zh">大機構值得留下的東西：小團隊、怪點子、期限，還有開始之前的八個直白問題。我們改的是：它為誰而做。</p>
+<dl class="charter">
+<div><dt><span class="en">Ask first.</span><span class="zh">先問過。</span></dt><dd><span class="en">Nobody gets studied without saying yes.</span><span class="zh">沒有人會在未同意的情況下被研究。</span></dd></div>
+<div><dt><span class="en">Harm no one.</span><span class="zh">不傷害任何人。</span></dt><dd><span class="en">If it could be a weapon, it isn’t ours.</span><span class="zh">能當武器的，就不是我們的計畫。</span></dd></div>
+<div><dt><span class="en">Show the misses.</span><span class="zh">公開失敗。</span></dt><dd><span class="en">What didn’t work gets written down too.</span><span class="zh">沒做成的，也要寫下來。</span></dd></div>
+<div><dt><span class="en">End things.</span><span class="zh">有始有終。</span></dt><dd><span class="en">Every program has a last day and a stamp.</span><span class="zh">每個計畫都有最後一天，也有一個印章。</span></dd></div>
+</dl>
+<div class="desk"><form class="card" id="card" aria-labelledby="h-card"><h3 id="h-card"><span class="en">Program card</span><span class="zh">計畫卡</span></h3>
+<p class="en">Filled in as an example. Change it, or clear it and write your own.</p><p class="zh">先填了一個範例。可以直接改，或清空寫自己的。</p>
+<div id="qs"></div>
+<div class="acts"><button type="button" id="stamp"><span class="en">Approve it</span><span class="zh">蓋章核准</span></button><button type="button" id="save"><span class="en">Save as a picture</span><span class="zh">存成圖片</span></button><button type="button" id="clear"><span class="en">Clear</span><span class="zh">清空</span></button></div><p id="told" role="status"></p>
+<div class="ink" id="ink" hidden aria-hidden="true"><b>KARPA</b><span class="en">Approved</span><span class="zh">核准</span></div></form>
+<div class="open"><h3><span class="en">Already running around here</span><span class="zh">這裡正在進行的</span></h3><ul>
+<li><a href="../fieldnotes/spooky-action/"><span class="en">Eyes that follow you</span><span class="zh">會跟著你的眼睛</span></a><span class="en">Two orbs on the Spooky Action page watch your cursor while they explain entanglement.</span><span class="zh">「幽靈般的作用」頁上的兩顆球，一邊看著你的游標，一邊解釋量子糾纏。</span></li>
+<li><a href="../works/bentov-lab/"><span class="en">What does a body sound like?</span><span class="zh">身體聽起來像什麼？</span></a><span class="en">The Bentov lab: pendulums, a heartbeat and sand plates you can play.</span><span class="zh">本托夫實驗室：可以親手玩的擺、心跳和沙盤。</span></li>
+<li><a href="../furby-hub/"><span class="en">Can a retired toy get its app back?</span><span class="zh">退役的玩具能找回它的 App 嗎？</span></a><span class="en">Furby Hub talks to a Furby Connect after its own app was gone.</span><span class="zh">官方 App 消失之後，Furby Hub 還能跟 Furby Connect 說話。</span></li>
+</ul></div></div>
+</section>
+<footer class="wrap foot"><p class="en">KARPA is a joke with real sources. It has nothing to do with DARPA, the US government or Jacques Vallée. Made for KT by Claude, December 25, 2026. Several reports were read through scanned text, and the older biographies come from Vallée’s own pages.</p><p class="zh">KARPA 是一個有真實資料來源的玩笑，與 DARPA、美國政府或瓦萊本人無關。Claude 為 KT 製作，2026 年 12 月 25 日。部分報告是透過掃描文字閱讀，早期經歷取自瓦萊自己的網頁。中文尚未經母語者校對。</p></footer>
+</main>
+<script type="module" src="karpa.js?v=2"></script>
+</body>
+</html>
