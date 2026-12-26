@@ -15,7 +15,7 @@ visitor's browser ──wss──▶ tunnel ──▶ bridge.py (127.0.0.1:8791)
 - **KT Voice BACKUP (Haru)** runs `kt-voice.sh haru`: the earlier voice. Only one runs at a time.
 - **KT Voice OFF** takes either one offline.
 - **She stays on by herself.** `kt-keep.sh` runs at login and every minute (`com.koalawallaland.ktvoice.plist` in
-  `~/Library/LaunchAgents`). If she should be on and isn't, it starts her; OFF tells it to leave her alone. It keeps the Mac
+  `~/Library/LaunchAgents`). If she should be on and isn't, or the tunnel is down, it fixes that; OFF tells it to leave her alone. It keeps the Mac
   awake while she's online. Log: `~/haru-bridge/keep.log`. To remove it:
   `launchctl bootout gui/$(id -u)/com.koalawallaland.ktvoice`, then delete the plist.
 

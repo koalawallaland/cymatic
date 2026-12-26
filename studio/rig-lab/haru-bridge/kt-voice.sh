@@ -13,13 +13,17 @@ cd "$B" || { echo "Missing $B"; exit 1; }
 [[ -d "$B/.starting" && -n $(find "$B/.starting" -maxdepth 0 -mmin +5) ]] && rmdir "$B/.starting"
 mkdir "$B/.starting" 2>/dev/null || { echo "KT is already starting. Give her a minute."; exit 1; }
 trap 'rmdir "$B/.starting" 2>/dev/null' EXIT
-echo "$WHO" > "$B/voice-wanted"   # what the helper keeps running, until "KT Voice OFF"
 
 if [[ "$WHO" == haru ]] && pgrep -f "Haru.app/Contents/MacOS/Haru" >/dev/null; then
   ans=$(osascript -e 'button returned of (display dialog "The Haru app is open. KT can only go online when it is closed. Quit Haru now?" buttons {"Cancel","Quit Haru"} default button "Quit Haru")' 2>/dev/null)
   [[ "$ans" == "Quit Haru" ]] || { echo "Left Haru open. KT is still offline."; exit 1; }
   osascript -e 'tell application "Haru" to quit'; sleep 3
 fi
+
+# voice-wanted is what the helper keeps running, until "KT Voice OFF". Only a person's click writes it: the helper just obeys.
+wanted() { [[ -z "$KT_HELPER" || -f "$B/voice-wanted" ]]; }
+[[ -n "$KT_HELPER" ]] || echo "$WHO" > "$B/voice-wanted"
+wanted || { echo "KT was turned off."; exit 0; }
 
 if ! pgrep -f "tailscaled --tun=userspace-networking --statedir=$B/tailscale" >/dev/null; then
   echo "Starting Tailscale…"
@@ -54,6 +58,7 @@ if ! pgrep -f -- "--socket $SOCK" >/dev/null; then
   grep -q "ready on" "$LOG" || { echo "Her voice did not start; see $LOG"; exit 1; }
 fi
 
+wanted || { pkill -f -- "--socket $SOCK"; echo "KT was turned off while she was starting."; exit 0; }
 if ! pgrep -f "bridge.py --engine-socket $SOCK" >/dev/null; then
   echo "Starting the bridge…"
   nohup "$PY" "$B/bridge.py" --engine-socket "$SOCK" "${EXTRA[@]}" >> "$B/bridge.log" 2>&1 &
