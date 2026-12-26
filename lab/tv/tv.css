@@ -8,9 +8,11 @@
 .lab-tv button:focus-visible,.lab-tv a:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
 
 .lab-tv{width:min(720px,calc(100vw - 24px))}
-.tv-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tv-tabs{margin:14px 0 0;padding-top:4px;border-top:1px solid #fff2}
+.tv-tabs h3{margin:14px 0 8px;font:700 13px/1.3 var(--body,system-ui);color:#c7b9d6}
+.tv-tabs div{display:flex;flex-wrap:wrap;gap:6px}
 .tv-tabs button,.tv-bar button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #fff6;background:transparent;color:#fff5fb;font:700 14px var(--body,system-ui)}
-.tv-tabs button[aria-selected=true]{background:#d8ff3e;color:#21122f;border-color:#d8ff3e}
+.tv-tabs button[aria-pressed=true]{background:#d8ff3e;color:#21122f;border-color:#d8ff3e}
 .tv-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
 .tv-screen video,.tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .tv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
@@ -22,7 +24,10 @@
 .tv-credits a{color:#d8ff3e;font-weight:700;padding:10px 0}
 
 @media(max-width:420px){.lab-tv{padding:16px}}
-@media(max-width:600px){.tv-tabs{clear:both;flex-wrap:nowrap;overflow-x:auto;padding:4px;margin:2px -4px 6px}.tv-tabs button{flex:none}}
+.tv-screen{clear:both;max-height:62dvh;margin-inline:auto}
+.tv-bar b{display:block;font:700 15px/1.3 var(--body,system-ui);color:#fff5fb}
+.tv-screen.tall{aspect-ratio:auto;height:min(640px,66dvh);background:#fff}
+.tv-tabs button{text-align:left}
 
 /* The set on the home page. It borrows Furby World's TV shell (furby-hub/tv.css). */
 .side.right>.tv-row{order:-1;display:flex;justify-content:center;align-items:stretch;gap:14px;scroll-margin-top:1rem}
@@ -37,3 +42,4 @@
 .lab-set-now b{display:block;color:#d8ff3e;font:700 11px/1.4 ui-monospace,monospace}
 .lab-set .furby-tv-label{margin-right:0}
 @media(prefers-reduced-motion:reduce){.lab-set-art path{animation:none}}
+.tv-bar button{white-space:nowrap}
