@@ -29,7 +29,7 @@ export const SHOPS = [                                       // s: +1 the south-
   R('crepe', 'CREPES', 0, -34, -19, 1), R('ice', 'ICE CREAM', 0, -19, -9, 1, { lit: 1 }), R('candy', 'CANDY', 0, -9, 0, 1, { lit: 1 }), R('games', 'GAMES BY THE HOUR', 0, 0, 8, 1), R('cantina', 'CANTINA', 0, 8, 26, 1, { lit: 1 }), R('arcade', 'ARCADE', 0, 26, 34, 1, { lit: 1 }),
   R('cards', 'BASEBALL CARDS', 0, -34, -25, -1), R('spare1', '', 0, -25, -17, -1), R('paper', 'STATIONERY', 0, -17, -6, -1, { lit: 1 }), R('cinema', 'SIX SCREENS', 0, -6, 13, -1, { lit: 1 }), R('books', 'BOOKS & COFFEE', 0, 13, 22, -1), R('grocer', 'GROCER', 0, 22, 34, -1),
   R('tees', 'IRON-ON T-SHIRTS', 1, -34, -20, 1), R('radio', 'ON AIR', 1, -20, -8, 1, { lit: 1 }), R('rest', 'RESTROOMS', 1, -8, 8, 1), R('cantina2', 'CANTINA UPSTAIRS', 1, 8, 26, 1), R('spare2', '', 1, 26, 34, 1),
-  R('spare3', '', 1, -34, -12, -1), R('market', 'PUBLIC MARKET', 1, -12, 12, -1), R('spare4', '', 1, 12, 34, -1),
+  R('spare3', '', 1, -34, -12, -1), R('market', 'PUBLIC MARKET', 1, -12, 12, -1, { lit: 1 }), R('spare4', '', 1, 12, 34, -1),
 ];
 export const ENDS = [{ id: 'club', name: 'NIGHT CLUB', s: -1 }, { id: 'pizza', name: 'PIZZA & A STAGE', s: 1 }]; // the two end blocks, both floors
 export const FRONT = 13, END = 36, END_V = 12;
