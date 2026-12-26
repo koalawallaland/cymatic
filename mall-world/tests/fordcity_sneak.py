@@ -39,7 +39,7 @@ async def play(b, w, h, tag):
     # the files
     await E("__fc.watch.w.guards.forEach(g=>{g.wait=1e6})")
     for i, f in enumerate(['tone', 'drawing', 'mill', 'hum']):
-        x, z = await E(f"(async()=>(await import('./fordcity-watch.js?v=1')).INTEL.find(i=>i.id==='{f}').at)()"); sx, sz = {'tone': (-10.2, 24.9), 'drawing': (-12.3, 69.7), 'mill': (18.6, 63.7), 'hum': (6.6, 125.4)}[f]; await at(sx, sz, x, z, 2, -4.1); C(f'{tag} file {f} in reach', await E('__fc.near()') == 'intel', await E('__fc.near()')); 
+        x, z = await E(f"(async()=>(await import('./fordcity-watch.js?v=3')).INTEL.find(i=>i.id==='{f}').at)()"); sx, sz = {'tone': (-10.2, 24.9), 'drawing': (-12.3, 69.7), 'mill': (18.6, 63.7), 'hum': (6.6, 125.4)}[f]; await at(sx, sz, x, z, 2, -4.1); C(f'{tag} file {f} in reach', await E('__fc.near()') == 'intel', await E('__fc.near()')); 
         if i in (0, 2): await shot(f'08-file-{f}')
         await press(); await pg.wait_for_selector('#dos:not([hidden])'); 
         if i in (0, 2, 3): await shot(f'09-card-{f}')
