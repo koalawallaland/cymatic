@@ -35,10 +35,13 @@
       if(!l)el.addEventListener('load',function(){this.contentWindow.postMessage('{"event":"listening","id":1}','https://www.youtube-nocookie.com')});
     }
     else if(k==='vimeo'){var v=vmId(u);el=v?frame('https://player.vimeo.com/video/'+v):frame(u)}
-    else el=frame(u);
+    else el=frame(abs(u));
     return el;
   }
-  function next(){if(chans.length<2)return;auto=true;show(cur+1);auto=false;var v=screen.querySelector('video');if(v)v.play().catch(function(){})}
+  function start(i){auto=true;show(i);auto=false;var v=screen.querySelector('video');if(v)v.play().catch(function(){})}
+  function next(){if(chans.length>1)start(cur+1)}
+  // The desk's record player pauses while the TV is on.
+  function tell(on){dispatchEvent(new CustomEvent('kwl-lab-tv',{detail:{on:on}}))}
   // YouTube says when a video ends (state 0), so the next channel can follow it.
   addEventListener('message',function(e){
     var f=screen.querySelector('iframe');if(!f||e.source!==f.contentWindow||e.origin!=='https://www.youtube-nocookie.com'||ytList(chans[cur].url))return;
@@ -48,7 +51,7 @@
   function show(i){
     cur=(i+chans.length)%chans.length;var c=chans[cur];
     screen.textContent='';screen.appendChild(build(c));
-    tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-selected',j===cur?'true':'false')});
+    tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-selected',j===cur?'true':'false');if(j===cur)tabs.scrollLeft=b.offsetLeft-tabs.offsetLeft-12});
     now.textContent='CH '+(cur+1)+' / '+chans.length;
     note.textContent=c.note||'';
     var cr=document.getElementById('labTvCredits');cr.textContent='';cr.hidden=!(c.credits&&c.credits.length);
@@ -60,7 +63,7 @@
     chans.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=c.name||('Channel '+(i+1));b.addEventListener('click',function(){show(i)});tabs.appendChild(b)});
     document.getElementById('labTvPrev').hidden=document.getElementById('labTvNext').hidden=chans.length<2;
   }
-  function stop(){screen.textContent=''}
+  function stop(){screen.textContent='';tell(false)}
   document.getElementById('labTvPrev').addEventListener('click',function(){show(cur-1)});
   document.getElementById('labTvNext').addEventListener('click',function(){show(cur+1)});
   d.querySelector('[data-tv-close]').addEventListener('click',function(){d.close()});
@@ -70,13 +73,13 @@
     if(loaded)return Promise.resolve();
     return fetch(ROOT+'tv/channels.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){
       var list=(Array.isArray(j)?j:j.channels||[]).filter(function(c){return c&&c.url});
-      if(list.length)chans=list;
-    }).catch(function(){}).then(function(){loaded=true});
+      if(list.length)chans=list;loaded=true;
+    }).catch(function(){});
   }
-  window.openLabTv=function(id){load().then(function(){var i=chans.findIndex(function(c){return id&&c.id===id});render();show(Math.max(0,i));if(!d.open)d.showModal()})};
+  window.openLabTv=function(id,play){tell(true);load().then(function(){var i=chans.findIndex(function(c){return id&&c.id===id});render();(play?start:show)(Math.max(0,i));if(!d.open)d.showModal()})};
   // The set on the home page: shows what's on, and opens the player in place.
   document.querySelectorAll('[data-lab-tv]').forEach(function(a){
-    a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();window.openLabTv()});
+    a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();window.openLabTv(null,true)});
     load().then(function(){var n=a.querySelector('[data-lab-tv-now]');if(n)n.textContent=chans[0].name});
   });
   if(document.querySelector('[data-lab-tv]'))return;

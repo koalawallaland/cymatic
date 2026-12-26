@@ -1,12 +1,12 @@
 /* Lab TV: the player (used in the resin lab and on the home page) and the little set beside Furby World. */
 .lab-tv{box-sizing:border-box;position:fixed;inset:0;max-height:calc(100dvh - 24px);margin:auto;overflow:auto;padding:22px;border:1px solid #b8a2d4;border-radius:20px;background:#21132f;color:#fff5fb;box-shadow:0 20px 80px #000b;z-index:10001;font:16px/1.5 var(--body,system-ui);touch-action:pan-y}
 .lab-tv::backdrop{background:#0b0617c9;backdrop-filter:blur(5px)}
-.lab-tv h2{margin:0 0 8px;font-size:24px;line-height:1.2;color:inherit}
+.lab-tv h2{font-family:inherit;margin:0 0 8px;font-size:24px;line-height:1.2;color:inherit}
 .lab-tv .dialog-close{float:right;margin:-8px -8px 8px 12px;background:transparent;color:#fff;border:1px solid #fff6;min-width:44px;min-height:44px;border-radius:50%;padding:8px;font-size:22px;line-height:1}
 .lab-tv .route{display:block;min-height:44px;margin-top:12px;color:#d8ff3e}
 .lab-tv .route[hidden],.lab-tv button[hidden]{display:none}
 .lab-tv button:focus-visible,.lab-tv a:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
-@media(max-width:420px){.lab-tv{padding:16px}}
+
 .lab-tv{width:min(720px,calc(100vw - 24px))}
 .tv-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .tv-tabs button,.tv-bar button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #fff6;background:transparent;color:#fff5fb;font:700 14px var(--body,system-ui)}
@@ -20,6 +20,9 @@
 .tv-credits[hidden]{display:none}
 .tv-credits span{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .tv-credits a{color:#d8ff3e;font-weight:700;padding:10px 0}
+
+@media(max-width:420px){.lab-tv{padding:16px}}
+@media(max-width:600px){.tv-tabs{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin:2px -4px 6px}.tv-tabs button{flex:none}}
 
 /* The set on the home page. It borrows Furby World's TV shell (furby-hub/tv.css). */
 .side.right>.tv-row{order:-1;display:flex;justify-content:center;align-items:stretch;gap:14px;scroll-margin-top:1rem}
