@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-26 · The Sealed Engines have only been played headless: nobody has heard the two sound capsules or tried it on a real phone. The Traditional Chinese hasn't been checked by a native reader. Wythoff's 1907 paper wasn't opened, and the 2008 ziggurat review was read in extracts. The jello network's links have no fading of their own, so how long it would remember with fading is untested.
 - 2026-12-26 · The GATE video behind "the cure is to remember" hasn't been found, so its maker isn't credited by name yet. (Claude)
 - 2026-12-26 · Roam: KT skips the dive's card test rather than playing it. The fix was checked headless at desk and phone size only, not on a real phone. (Claude)
 - 2026-12-26 · The Connection: `fordcity_sneak.py` fails one check at desk size, "he walks past the booth without seeing you", on `main` as well, in this slow test browser. Not looked into. (Claude)
