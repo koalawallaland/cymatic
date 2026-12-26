@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dressKT } from './review-engine/kt-look.js?v=1';
 import { createDog } from '../furby-hub/yard/dog.mjs?v=1';
-import { createSonny } from './daycare-sonny.js?v=1';
+import { createSonny } from './daycare-sonny.js?v=2';
 
 const TAU = Math.PI * 2, V = (x, y, z) => new T.Vector3(x, y, z), lerp = T.MathUtils.lerp, ease = x => x * x * (3 - 2 * x), damp = (k, dt) => 1 - Math.exp(-k * dt);
 const tex = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -132,7 +132,7 @@ export async function createWorld({ canvas, mobile = false, onProgress = () => {
   const ktP = loader.loadAsync(new URL('./models/kt.glb?v=gait1', import.meta.url).href).then(m => { const g = m.scene, face = dressKT(g), b = new T.Box3().setFromObject(g), k = 1.66 / (b.max.y - b.min.y), c = b.getCenter(V(0, 0, 0)), root = new T.Group(); g.scale.setScalar(k); g.position.set(-c.x * k, -b.min.y * k, -c.z * k); root.add(g); g.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); const mixer = new T.AnimationMixer(g), clips = {}; for (const a of m.animations) { clips[a.name.toLowerCase()] = mixer.clipAction(a); clips[a.name.toLowerCase()].play().setEffectiveWeight(a.name.toLowerCase() === 'idle' ? 1 : 0); } let run = 0, walk = 0; tick(); return { root, face, wave: 0, armR: g.getObjectByName('ShoulderR'), update(dt, speed = 0) { run += ((speed > 2 ? 1 : 0) - run) * damp(9, dt); walk += ((speed > .1 && speed <= 2 ? 1 : 0) - walk) * damp(9, dt); clips.run?.setEffectiveWeight(run); clips.walk?.setEffectiveWeight(walk); clips.idle?.setEffectiveWeight(Math.max(0, 1 - run - walk)); mixer.update(dt); face.update?.({ smile: .4 }, dt); } }; });
   const sonny = createSonny(); tick(); const dogP = createDog({ shells: mobile ? 11 : 14 }).then(d => { tick(); return d; });
   const catsP = Promise.all(['cotton_candy', 'miso', 'gray_cat', 'sherbet'].map(m => loader.loadAsync(new URL(`../coco-beans/assets/${m}.glb`, import.meta.url).href).then(g => { kitties[m] = untag(g.scene); tick(); }, tick)));
-  const [kt, boba] = await Promise.all([ktP, dogP, catsP]); scene.add(kt.root, sonny.root); kt.root.visible = false; room.add(boba.root); boba.root.position.set(-1.6, 0, 0); boba.root.scale.setScalar(.92); boba.snap({ sit: 1, wag: .5 }); tick();
+  const [kt, boba] = await Promise.all([ktP, dogP, catsP, sonny.ready]); scene.add(kt.root, sonny.root); kt.root.visible = false; room.add(boba.root); boba.root.position.set(-1.6, 0, 0); boba.root.scale.setScalar(.92); boba.snap({ sit: 1, wag: .5 }); tick();
 
   // Babies are built once each, kept, and dressed as copies when the night says so.
   const SC = 1.5, made = new Map(), baby = (id, tell = null) => { const k = id + '|' + (tell || ''); if (!made.has(k)) { const b0 = ROSTER.find(b => b.id === id), wrong = { '#ff8fbe': '#7fc8ff', '#8fd3ff': '#ffd45e' }, spec = tell === 'swap' ? (b0.bow ? { ...b0, bow: b0.bow === '#7fc8ff' ? '#ff5f7f' : wrong[b0.bow] || '#6fd98f' } : b0.bib ? { ...b0, bib: b0.bib === '#7fe0cf' ? '#ff5f7f' : wrong[b0.bib] || '#7f9fff' } : { ...b0, pacifier: false }) : b0, o = makeBaby(spec, tell, kitties); o.root.scale.setScalar(SC); made.set(k, o); } return made.get(k); };
