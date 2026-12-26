@@ -17,7 +17,7 @@ export function route(fx, fz, tx, tz) {
   const seen = { [from]: null }, q = [from]; while (q.length) { const r = q.shift(); if (r === to) break; for (const D of DOORS) { const o = D[0] === r ? D[1] : D[1] === r ? D[0] : null; if (o && !(o in seen)) { seen[o] = [r, D]; q.push(o); } } }
   const way = []; for (let r = to; seen[r]; r = seen[r][0]) { const [A, B, dx, dz] = seen[r][1], up = (A === 'play' && B === 'yard') || (A === 'bed' && B === 'office'), side = (r === B ? 1 : -1) * (B === 'kitchen' || B === 'old' ? -1 : 1) * .5; way.unshift(up ? [dx, dz - side] : [dx - side, dz], up ? [dx, dz + side] : [dx + side, dz]); } return [...way, end];
 }
-export const SPOT = { desk: [0, -1.35], fridge: [-10.5, -.8], board: [-7.7, -.85], oven: [-5.5, -.85], bread: [-6.6, -.85], hoop: [-4.6, 5.1], swing: [1.7, 4.97], castle: [-1.9, 8.8], gate: [-6.4, 9.6], music: [10.9, -1.5], power: [4.7, -1.5], cams: [7.35, 4.75], cocoa: [8.9, 6.2], boxA: [-4.7, 2.7], boxB: [9.1, 4.3], ventA: [-9.2, 2.9], ventB: [1.3, 2.7], ventC: [10.9, 2.8], slide: [-15.74, -3.6], horse: [-14.3, -.95], phone: [-17.5, 1.15] };
+export const SPOT = { desk: [0, -1.35], fridge: [-10.5, -.8], board: [-7.7, -.85], oven: [-5.5, -.85], bread: [-6.6, -.85], hoop: [-4.6, 5.1], swing: [1.7, 4.97], castle: [-1.9, 8.8], gate: [-6.4, 9.6], music: [10.9, -1.5], power: [4.7, -1.5], cams: [7.35, 4.75], cocoa: [8.9, 6.2], boxA: [-4.7, 2.7], boxB: [9.1, 4.3], ventA: [-9.2, 2.9], ventB: [1.3, 2.7], ventC: [10.9, 2.8], slide: [-15.74, -3.6], horse: [-14.3, -.95], phone: [-17.5, 1.15], door: [-2.8, -1.35] };   // door: the secret door to Ciao Garden, there only while a W4TCHER is in
 // The slide in the old playroom: up the ladder, along the top, and down. Where she is after t seconds, as [x, y, z], or null when it's done.
 export const SLIDE_T = { top: 1.9, on: 2.35, walk: 2.95, sit: 3.4, end: 4.35, done: 4.85 }, RIDE = 5;   // seconds: up the ladder, onto the platform, along it, sit, slide, stand
 export const SLIDE = [[0, -15.74, 0, -4.17], [1.9, -15.74, 1.385, -4.39], [2.35, -15.74, 1.385, -4.95], [2.95, -14.65, 1.385, -4.95], [3.4, -14.65, 1.3, -4.5], [4.35, -14.65, .12, -2.75], [4.85, -14.65, 0, -2.3]];
@@ -38,6 +38,7 @@ export const LINES = {
   okay: { by: 'sonny', text: 'I’m okay!' }, look: { by: 'sonny', text: 'Can you look at this one?' }, help: { by: 'sonny', text: 'Help! One got in!' }, need: { by: 'sonny', text: 'Can you help me?' }, love: { by: 'sonny', text: 'Love you, Mama!' }, wait: { by: 'sonny', text: 'Wait!' }, go: { by: 'sonny', text: 'Go go go!' }, ready: { by: 'sonny', text: 'I can see them on my cameras!' }, safe: { by: 'sonny', text: 'Everyone’s safe!' },
   glitch: { by: 'kt', text: 'GET AWAY FROM HER—YOU GLITCH!' },   // KT's own words, for the moment a W4TCHER shows up
   check: { by: 'kt', text: 'How’s my girl? You okay?' }, real: { by: 'kt', text: 'That one’s real. Let them in.' }, twice: { by: 'kt', text: 'Look twice. Something’s off.' }, coming: { by: 'kt', text: 'I’m coming!' }, proud: { by: 'kt', text: 'You’ve got this, Sonny.' }, lovek: { by: 'kt', text: 'Love you more.' }, sent: { by: 'kt', text: 'On it. Look, I sent you something.' }, lights: { by: 'kt', text: 'The lights went out. I’ll fix it if you guide me.' }, tired: { by: 'kt', text: 'My scout’s out of battery. Trust your eyes.' }, nobody: { by: 'kt', text: 'Nobody’s at the desk yet.' }, done: { by: 'kt', text: 'We did it. Together.' },
+  clear: { by: 'kt', text: 'All clear, baby. I kept watch.' },
 };
 export const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export function tellsFor(b, where) { return Object.keys(TELLS).filter(k => (where === 'any' || TELLS[k] === where) && !(k === 'bow' && (!b.bow || b.kind === 'kitty')) && !(k === 'smile' && b.kind === 'kitty') && !(k === 'swap' && !b.bow && !b.bib && !b.pacifier)); }
@@ -67,6 +68,7 @@ export function createDaycare({ roster, seed = 1, night = makeNight(roster, seed
   function yardDone() { const y = s.yard; if (y.hoop >= 3 && y.swing >= 4 && y.castle >= 4) { if (!y.ran) { y.ran = true; const b = s.babies[s.babies.length - 1]; y.run = { id: b.id, x: 0, z: 9.2, wait: 1.6 }; emit('runaway', { id: b.id }); } else if (!y.run) enter('sleep'); } }
   // What happens when Sonny gets where she was going.
   const use = {
+    door() { if (s.intruder && !(s.kt.here > 0)) { s.using = 'garden'; emit('door'); } },   // her safe place (KT, 25 Dec 2026): the shift stops while she's in the garden, and KT keeps watch
     desk() { if (s.stage === 'desk') { s.using = 'desk'; emit('using', { what: 'desk' }); } },
     fridge() { const c = s.cook; if (s.stage === 'cook' && c.step === 'fridge') { c.step = 'make'; c.p = 0; c.stack = []; emit('took', { kind: c.q[c.k].kind }); } },
     make() { const c = s.cook; if (s.stage === 'cook' && c.step === 'make') { s.using = c.q[c.k].kind; c.t = 0; emit('using', { what: s.using }); } },
@@ -85,8 +87,9 @@ export function createDaycare({ roster, seed = 1, night = makeNight(roster, seed
   const act = {
     move({ x, z }) { hop(); if (o.dizzy > 0 || s.slide || s.ride || !Number.isFinite(x) || !Number.isFinite(z)) return; s.using = null; o.then = null; o.vx = o.vz = 0; o.path = route(o.x, o.z, x, z); },
     drive({ x, z }) { if (Math.hypot(x, z) > .15) hop(); if (o.dizzy > 0 || s.slide || s.ride) return; const l = Math.hypot(x, z); o.vx = l > .15 ? x / Math.max(1, l) : 0; o.vz = l > .15 ? z / Math.max(1, l) : 0; if (l > .15) { s.using = null; o.path = []; o.then = null; } },
-    use({ what, ...q }) { hop(); if (o.dizzy > 0 || s.slide || s.ride || !use[what] || (s.intruder && what !== 'hug')) return; const p = where(what, q); if (!p) return; s.using = null; o.vx = o.vz = 0; o.path = route(o.x, o.z, p[0], p[1]); o.then = { what, q }; },
+    use({ what, ...q }) { hop(); if (o.dizzy > 0 || s.slide || s.ride || !use[what] || (s.intruder && what !== 'hug' && what !== 'door')) return; const p = where(what, q); if (!p) return; s.using = null; o.vx = o.vz = 0; o.path = route(o.x, o.z, p[0], p[1]); o.then = { what, q }; },
     leave() { s.using = null; },
+    back() { if (s.using !== 'garden') return; s.using = null; s.calm = 100; if (s.intruder) goaway('garden'); emit('say', { id: 'clear', by: 'kt' }); },
     check({ how }) { const v = s.visitor; if (!v || v.at < 1 || !(how in v.checks)) return; v.checks[how] = true; emit('checked', { how, wrong: !!v.tell && TELLS[v.tell] === how }); },
     letin() { const v = s.visitor; if (!v || v.at < 1 || s.intruder) return; s.visitor = null; s.gap = 3.4; if (v.tell) { s.mistakes++; calm(-15); letGo({ id: v.id, x: 3.1, z: -.7 }); } else { s.babies.push({ id: v.id, slot: s.babies.length }); s.saved++; emit('welcome', { id: v.id }); } },
     shutter() { const v = s.visitor; if (!v || v.at < 1 || s.intruder) return; if (v.tell) { s.turned++; s.visitor = null; s.gap = 3.4; emit('caught', { id: v.id, tell: v.tell }); } else { s.mistakes++; calm(-8); v.again = (v.again || 0) + 1; emit('sad', { id: v.id }); } },
