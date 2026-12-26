@@ -36,6 +36,12 @@ async def run(browser, mobile):
         await context.add_init_script("""let ptr=null;Object.defineProperty(document,'pointerLockElement',{get:()=>ptr});
         HTMLElement.prototype.requestPointerLock=function(){ptr=this;document.dispatchEvent(new Event('pointerlockchange'));return Promise.resolve()};
         document.exitPointerLock=()=>{ptr=null;document.dispatchEvent(new Event('pointerlockchange'))};""")
+    if os.environ.get('THREE_DIR'):   # no CDN here: serve three.js and its friends from node_modules
+        mods = os.path.dirname(os.environ['THREE_DIR'])
+        async def npm(r):
+            m = re.search(r'/npm/((?:@[^/]+/)?[^@/]+)@[^/]+/(.*)$', r.request.url); path = m and os.path.join(mods, m.group(1), m.group(2).split('?')[0])
+            await (r.fulfill(path=path, content_type='text/javascript') if path and os.path.exists(path) else r.abort())
+        await context.route(re.compile(r'cdn\.jsdelivr\.net/npm/'), npm)
     pg = await context.new_page()
     errors = []
     pg.on('pageerror',lambda e: errors.append(str(e)))
@@ -63,11 +69,15 @@ async def run(browser, mobile):
     await wait("(__chase.alignReaper(),__chase().mode==='cine')")
     await pg.evaluate('__chase.skip()')
     await wait('__chase().won')
-    await saved('trail'); print(name, 'chase clear', flush=True)
+    await saved('daycare'); print(name, 'chase clear', flush=True)
     await shot('reaper-clear')
     # The next beat remains reachable if this page closes between the win and clicking Continue.
     await pg.reload(wait_until='domcontentloaded',timeout=90000)
-    await pg.get_by_role('link',name='Resume Chapter I · Mushroom Trail').click()
+    await pg.get_by_role('link',name='Resume Chapter I · Sonny’s Daycare').click()
+    await pg.wait_for_url(re.compile(r'daycare\.html.*chapter=1'),wait_until='commit',timeout=90000)
+    await wait("window.__day && !document.getElementById('walkIn').hidden",120000)
+    await pg.click('#walkIn'); await pg.click('#drop button'); await shot('sonny-safe'); await saved('trail'); print(name, 'Sonny is safe', flush=True)
+    await pg.get_by_role('link',name='Into the mall').click()
     await pg.wait_for_url(re.compile(r'mushroom-trail/.*chapter=1'),wait_until='commit',timeout=90000)
     await wait("window.__spores && !document.getElementById('start').disabled",90000)
     await pg.click('#start'); await pg.click('#auto')

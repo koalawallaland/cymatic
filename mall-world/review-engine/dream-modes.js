@@ -26,7 +26,7 @@ export const OBJECTIVES = {   // Chapter I lines are Astra's final copy (3 Dec 2
 };
 
 // The morning after Astra's first line: what is left, in the order the place offers it. [ph] for Astra.
-// drones (chapter-drones.js readDrones): with it, the scout comes before the desk and breakfast, so the Event lands after its first flight.
+// drones (chapter-drones.js readDrones): with it, the Event comes as soon as the scout is built. Email, the news and the rest of the desk are there if she wants them.
 export function dayObjective(done = [], drones = null, walking = 0) {   // walking: morning.walkStage, 1 on the way out, 2 on the way home
   // KT, 21 Dec: before Boba's walk, the four small things she does every morning. [ph] for Astra
   const wake = [['radio', 'radio on'], ['purifier', 'water'], ['garden', 'garden'], ['shoes', 'shoes']].filter(([id]) => !done.includes(id)).map(([, name]) => name);
@@ -35,8 +35,8 @@ export function dayObjective(done = [], drones = null, walking = 0) {   // walki
   if (!done.includes('door') || !done.includes('kettle')) return done.includes('door') ? 'Coffee. Then everything else.' : OBJECTIVES.day;
   if (drones) {   // [ph] lines for Astra
     if (drones.trays < 3) return `Boba found drone parts by the kerb downstairs, in three trays. Bring them up and check the radars and flight logs (${drones.trays}/3).`;
-    if (!drones.built) return 'At your desk, open Eyes Above and build the scout.';
-    if (!drones.flown) return 'Take the scout to the west window. Its first flight is over Lantern Lane.';
+    if (!drones.built) return 'Sit down at your desk, open Eyes Above and build the scout.';
+    return 'It works. Every motor hums.';   // KT, 25 Dec: the drone is the last thing she finishes before the Event
   }
   const desk = [['pc', 'email'], ['speaker', 'a playlist'], ['news', 'the news'], ['sculpts', 'your sculpts']].filter(([id]) => !done.includes(id)).map(([, name]) => name);
   if (desk.length) return 'At your desk: ' + desk.join(', ') + '.';
@@ -62,7 +62,7 @@ export function descentObjective({ phase, preview, room, falling, arrived, next,
   if (drones && route === 'none' && step === 'powered' && !healed) {   // [ph] the scout finds the way before you drive it
     if (!drones.flown) return 'The lights are holding. From the west window, fly the scout.';
     if (!drones.relay) return 'The lights are holding. From the west window, send the scout over the dark street.';
-    return 'The scout found something at the mall before its feed went black. Take the car parked on Wilshire and follow it.';
+    return 'The scout found something at the mall before its feed went black. Sonny is waiting by the car on Wilshire. Drive there together.';
   }
   if (route === 'none' && (healed || step === 'powered')) return 'The lights are holding. Take the car parked on Wilshire, beside your building, and drive to the mall.';   // [ph]
   if (healed) return 'Go back to your front door. Use the elevator beside it with the amber arrow.';
@@ -78,7 +78,7 @@ const quietPath = () => document.body.classList.contains('mw-quiet');
 const routeBeat = () => { try { const v = JSON.parse(localStorage.getItem('mw-chapter-demo-v1')); return v?.v === 1 ? (v.beat === 'complete' ? 'complete' : 'going') : 'none'; } catch { return 'none'; } };
 // The lobby and the roof are their own scenes far off in the world, but they are KT's building: she is home already.
 export const sameBuilding = p => (Math.abs(p.x - 1300) < 6 && Math.abs(p.z - 40) < 8) || (Math.abs(p.x - 1460) < 11 && Math.abs(p.z - 320) < 13);
-export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null, drones = null }) {
+export function mountModes({ port, morning, field, bloom, dentition, workshop, mobile, depths = null, player = null, drones = null, family = () => null }) {
   const $ = id => document.getElementById(id);
   const css = document.createElement('style');
   css.textContent = `#objective{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);width:min(400px,44vw);text-align:center;padding:8px 11px;border-radius:8px;background:#14101cd9;border:1px solid #d9bfe6aa;color:#f4ecfb;font:13px/1.4 Georgia,serif;pointer-events:none}
@@ -129,8 +129,9 @@ export function mountModes({ port, morning, field, bloom, dentition, workshop, m
     const ph = morning.phase, st = morning.step;
     if(document.body.classList.contains('mw-refuge'))return 'Rest. Store what you found. Return when you are ready.';
     if (ph === 'day') return dayObjective(morning.done, drones?.(), morning.walkStage); if (ph === 'event') return OBJECTIVES.event;
+    const together = ph === 'limbo' && !window.MallWorldPreview && family()?.objective(); if (together) return together;   // Sonny, breakfast and the decks, before the radio
     const use = $('use');
-    if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'The lights are holding. Take the car to the mall.';
+    if (use && !use.hidden && use.dataset.action === 'Drive to the mall') return 'Sonny’s ready. Take the car to the mall.';
     const descent = depths && descentObjective({ phase: ph, preview: !!window.MallWorldPreview, room: depths.where(), falling: depths.falling,
       arrived: depths.arrived, next: depths.next, quiet: quietPath(), step: st, healed: n(bloom.healed), ringing: !!depths.heard,
       far: !!player && !sameBuilding(player.pos) && player.pos.x > -8000 && Math.hypot(player.pos.x - 870, player.pos.z - 6) > 90, touch: !!mobile,

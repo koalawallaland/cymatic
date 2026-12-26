@@ -1,7 +1,7 @@
 """Chapter I, drones first (KT, 18 Dec): in the default quiet frame the objective leads a new player through the scout.
 
-Morning: Boba, coffee, the three trays by the kerb, the bench, the first flight, and only then the desk and breakfast.
-After the Event: the radio, the capsule parts, wiring the car, the relay flight from the west window (the scout finds the
+Morning: Boba, coffee, the three trays by the kerb, the bench; the finished drone brings the Event (KT, 25 Dec).
+After the Event: Sonny and breakfast (family_breakfast.py), the radio, the capsule parts, wiring the car, the relay flight from the west window (the scout finds the
 mall), then the car. Phone size. The bench and the flight have their own tests (drone_bench.py, scout_follow.py); here their
 saves are written directly once the objective has named them.
 """
@@ -67,17 +67,14 @@ async def main():
             l = await at(pg, x, 6.85); check(f'drones: {name} can be collected in the quiet frame', name in l, l)
             if name in l: await use(pg)
         await pg.wait_for_timeout(900); o = await obj(pg); check('drones: then the bench', 'build the scout' in o, o)
-        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=guide1');
+        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=family1');
           localStorage.setItem(m.DRONE_BENCH_KEY,JSON.stringify({opened:[],manual:false,seated:m.DRONE_BENCH_PARTS,checked:true}))}""")
-        await pg.wait_for_timeout(900); o = await obj(pg); check('drones: then the first flight', 'west window' in o and 'first flight' in o, o)
-        await pg.evaluate("localStorage.setItem('mw-eyes-above-survey-v1',JSON.stringify({version:1,street:'Lantern Lane'}))")
-        await pg.wait_for_timeout(900); o = await obj(pg)
-        check('drones: then the desk, before breakfast', o.startswith('At your desk'), o)
+        await pg.wait_for_timeout(900); o = await obj(pg); check('drones: the drone is the last thing before the Event (family_breakfast.py plays on from here)', 'motor hums' in o, o)
         check('morning: no script errors', not errs, errs[:3]); await pg.context.close()
 
         # ---------- after the Event ----------
         def limbo(step, extra=''):
-            return CLEAR + f"localStorage.setItem('mw-opening',JSON.stringify({{step:'{step}'}}));" + extra + "}"
+            return CLEAR + f"localStorage.setItem('mw-opening',JSON.stringify({{step:'{step}'}}));localStorage.setItem('mw-family-v1',JSON.stringify({{v:1,beat:'done'}}));" + extra + "}"
         SURVEY = "localStorage.setItem('mw-eyes-above-survey-v1',JSON.stringify({version:1,street:'Lantern Lane'}));"
         RELAY = "localStorage.setItem('mw-lantern-lane-v1',JSON.stringify({version:1,restored:true}));"
         for step, extra, where, want, name in [
@@ -96,4 +93,4 @@ async def main():
         await b.close()
     print('ALL PASSED' if not fails else f'{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(1 if fails else 0)
 
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

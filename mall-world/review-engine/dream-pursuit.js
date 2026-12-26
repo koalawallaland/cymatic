@@ -9,7 +9,7 @@
 import * as T from 'three';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { G, HEAR, makeGrid, makeGuard, think, tell, hot, tall, clearSight, wrap } from './pursuit-core.js?v=1';
-import { load as loadWorld, save as saveWorld, bump, give } from '../mw-state.js?v=13';
+import { load as loadWorld, save as saveWorld, bump, give } from '../mw-state.js?v=14';
 
 const KEY = 'mw-pursuit-v1', QUIET_FOR = 20 * 60e3;   // how long a level forgets you
 // Each level: where guards may go, their rounds, the W4TCHER's round, lockers [x, z, facing], decks [x, z, facing], where you wake.

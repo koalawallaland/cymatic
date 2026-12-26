@@ -8,7 +8,7 @@
 export const SEQUENCES = {
   collapse: {   // limbo arrives: the stream dies and the Listeners start
     title: 'THE FEED GOES QUIET', sub: 'CHANNEL_01 · 0 VIEWERS',
-    lines: [['KT', ["Everybody's gone.", 'Why is the little red light still on?']], ['▦▦▦', ['we were here before you went live']]],   // Astra, 3 Dec 2026
+    lines: [['KT', ["Every viewer's gone.", 'Why is the little red light still on?']], ['▦▦▦', ['we were here before you went live']]],   // Astra, 3 Dec 2026; "viewer" since 25 Dec, because Sonny is home
   },
   firstlisten: {   // the first note on the pocket instrument
     title: 'LISTEN', sub: '7.83 HZ · THE INSTRUMENT IS NOT THE SOURCE',

@@ -81,11 +81,11 @@ details.how p{color:var(--dim);max-width:72ch}
 </head>
 <body>
 <a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
-<nav class="wrap nav"><a href="./">← Mall World</a><a href="reaper-chase.html">The full chase →</a><a href="unreal/mushroom-trail/">Next: the Mushroom Trail</a><a href="angel-machine.html">Then: the Angel Machine</a></nav>
+<nav class="wrap nav"><a href="./">← Mall World</a><a href="reaper-chase.html">The full chase →</a><a href="daycare.html">Next: Sonny’s Daycare</a><a href="unreal/mushroom-trail/">Then: the Mushroom Trail</a><a href="angel-machine.html">Then: the Angel Machine</a></nav>
 <header class="wrap top">
   <h1 class="chrome">The Reaper on the Drive</h1>
   <p><span class="tag">Boss</span> KT borrows a neighbour's car to reach the mall after closing. Halfway down the boulevard, something with too many wings starts keeping pace.</p>
-  <p class="path px" aria-label="Chapter I path"><b>Chapter I</b><i>·</i><b>The drive</b><i>→</i><a href="unreal/mushroom-trail/">Mushroom Trail</a><i>→</i><a href="angel-machine.html">Angel Machine</a></p>
+  <p class="path px" aria-label="Chapter I path"><b>Chapter I</b><i>·</i><b>The drive</b><i>→</i><a href="daycare.html">Sonny’s Daycare</a><i>→</i><a href="unreal/mushroom-trail/">Mushroom Trail</a><i>→</i><a href="angel-machine.html">Angel Machine</a></p>
 </header>
 <main class="wrap">
   <div class="stage" id="stage" aria-label="The drive. Change lanes to dodge the Reaper's wings and flash your high beams when you're lined up with it.">
@@ -239,7 +239,7 @@ function lose(){state='lost';atk=null;end('Chapter I · the drive','The Reaper t
 function win(){state='won';atk=null;hud();reaper.getWorldPosition(tmp);burst(tmp,0xc2b0ff,120);burst(tmp,0xffe9a8,80);
   try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperBoss='defeated';pr.reaperFreed=true;pr.reaperAlly=true;pr.reaperAt=pr.reaperAt||new Date().toISOString();localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
   if(ac){const t=ac.currentTime;[[523.25,659.25,783.99],[587.33,739.99,880],[659.25,830.6,987.8]].forEach((ch,j)=>ch.forEach(f=>tone(f,t+.4+j*.4,2,.06)))}
-  const next=['Next: the Mushroom Trail','main','unreal/mushroom-trail/'],again=['Drive again','',()=>{reset();begin()}],car=hearts===3?'Not a scratch on the car.':hearts===2?'One dent the neighbour will notice.':'The neighbour is going to have questions.';
+  const next=['Next: Sonny’s Daycare','main','daycare.html'],again=['Drive again','',()=>{reset();begin()}],car=hearts===3?'Not a scratch on the car.':hearts===2?'One dent the neighbour will notice.':'The neighbour is going to have questions.';
   setTimeout(()=>end('Boss freed · Chapter I','The Reaper remembers','It was one of the Wakeful. The W4TCHERS rewrote it to hunt, and your light wrote it back. Now it’s waiting for you.',
     [['Recruit the Reaper','main',()=>{team=1;end('New on your team','The Reaper is with you',`It folds in over the car. Out in Mall World it will fly beside you. Send it at a W4TCHERS camera and the camera goes blind. ${car}`,[next,again])}]]),2600)}
 function end(k,h,p,btns){$('#endK').textContent=k;$('#endH').textContent=h;$('#endP').textContent=p;const row=$('#endRow');row.innerHTML='';
