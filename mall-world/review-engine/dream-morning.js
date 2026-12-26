@@ -2,7 +2,7 @@
 // and an explosion, a vague phone alert, and the same room in its limbo version.
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
-import { furnishApartment } from '../../desk/mall-world/apartment.js?v=coffee2';
+import { furnishApartment } from '../../desk/mall-world/apartment.js?v=sonny1';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 import { STEPS, SEATS } from '@mall/dream-living';
