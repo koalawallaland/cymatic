@@ -1,6 +1,7 @@
 # Known issues (newest first)
 
 - 2026-12-26 · The GATE video behind "the cure is to remember" hasn't been found, so its maker isn't credited by name yet. (Claude)
+- 2026-12-26 · Roam: KT skips the dive's card test rather than playing it. The fix was checked headless at desk and phone size only, not on a real phone. (Claude)
 - 2026-12-26 · The Connection: `fordcity_sneak.py` fails one check at desk size, "he walks past the booth without seeing you", on `main` as well, in this slow test browser. Not looked into. (Claude)
 - 2026-12-26 · The new opening: played headless at phone, sideways phone and iPad size only, not on a real device (speed, sound). Sonny's lines have no voice. In the car you hear and see her as a small picture, because the windows are dark; she isn't modelled in the seat. The story map still draws nine stops, so the daycare shares the Night Run's. From the daycare the story still goes straight to the Mushroom Trail. (Claude)
 - 2026-12-25 · The Connection: if the men's model can't load, nobody patrols and only the console says so. The level can still be finished.

@@ -1,6 +1,7 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {route,narrator,diveBeat,observation} from '../studio/rig-lab/roam-route.mjs';
+import {route,narrator,diveBeat,observation,passGate} from '../studio/rig-lab/roam-route.mjs';
 import {NAMES,allIds} from '../mall-world/district-data.js';
 import {createMemory} from '../studio/rig-lab/roam-memory.mjs';
 test('every real place, original performances and future menu entries',()=>{
@@ -25,4 +26,17 @@ test('record only sightings supplied by the current game',()=>{
  assert.match(mem.answer('What did you see?'),/ATRIUM/);
  assert.equal(mem.encounter(observation({},doc)),'');
  mem.leave();assert.equal(mem.encounter('late event'),'')
+});
+test('the tour skips the dive card test once and leaves the dive itself alone',()=>{
+ const dive={gate:null,S:{on:false}};let clicks=0;
+ const skip={click(){clicks++;dive.gate.G.done=true;dive.S.on=true}};
+ assert.equal(passGate(dive,skip),false);          // no test room was built
+ dive.gate={G:{done:false}};
+ assert.equal(passGate(dive,skip),true);
+ assert.equal(passGate(dive,skip),false);          // Skip now means leave the dive
+ assert.equal(clicks,1)
+});
+test('roam passes the card test before it reads the dive',()=>{
+ const main=readFileSync(new URL('../studio/rig-lab/roam.js',import.meta.url),'utf8');
+ assert.match(main,/passGate\(w\.__dive,el\('skip'\)\)/)
 });
