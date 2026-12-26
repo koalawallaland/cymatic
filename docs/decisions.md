@@ -1,5 +1,7 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT: an abandoned indoor playroom (her GATE and Mall World reference) belongs in the daycare. **Claude's choices** (pending KT): it's behind the kitchen and open from the start; the murals are our own koala and bunny; no chain on the horse, because small children play this; the phone that rings at night is KT.
+- 2026-12-25 · KT, Sonny's Daycare: she says "GET AWAY FROM HER—YOU GLITCH!" when the spider W4TCHER shows up, as a mama-bear moment. Her exact words, not a placeholder.
 - 2026-12-25 · KT, Ciao Garden: a mix of creatures that hatches at random; the room becomes the garden with the letter table in a corner; ways in from the daycare yard, the Mall World map and the Furby Hub; called Ciao Garden (KT, 26 Dec: a different spelling from the first draft; Claude picked this one), and the page says Sonny or "you", never a real child's name. It's a quiet place to look after things: original creatures, nobody else's characters. **Claude's choices** (pending KT): eight creatures at most, day and night follow the visitor's clock, the daycare gate asks first because a shift isn't saved.
 - 2026-12-25 · KT: Sonny's Daycare should be more pastel and dreamy, with fog, in the mood of a haunted lavender town. The mood only: no names, music or characters from any other game.
 - 2026-12-25 · KT: Sonny looks like the one in Talk to Sonny, with cute white tennis shoes; use an existing model instead of drawing one. No Meshy credits spent.
