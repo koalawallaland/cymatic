@@ -45,10 +45,10 @@ Twelve instruments in the browser. No accounts, no purchases, and no uploads exc
   - *The peak:* the twelve votes added as arrows round the circle, compared with all 4,096 ways to vote. Under 5 in 100 counts as clear.
   - *The ring:* 36 cells round and 24 round the tube, so it closes on itself. Neighbours are a semitone, a fifth and a tritone apart, which is not Euler's net.
   - *The tally:* totals per starting note and day, nothing about the visitor, at most 2,000 runs a day. One run per browser is only a flag in that browser, so it can be got around.
-- **The Sealed Engines:** fourteen capsules from twelve rules. "It can't be determined" is a scored answer.
+- **The Sealed Engines:** fourteen capsules from twelve sources, two of them with nothing to find. "It can't be determined" is a scored answer.
   - *The jello network:* 60 oscillators, 8 links' worth to share out each, 20 in each pushed group. A ridge reader is trained on half the starting states and scored on the other half. The bar (75%, and 15 points over frozen links) was set before the first run. Links have no fading of their own, so a long memory is partly built in; what the test adds is that the motion alone gives it away.
   - *Prime waves:* primes and their powers below 200,000, faded toward the end. A hit is one of the eight tallest peaks within 0.15 of a zeta zero. The fake curve shown is the first of 40 sets.
-  - *Oscillator networks:* 16.8 and 17.7 islands are averages from a run on 24 Dec 2026 with 400 oscillators, and that script isn't kept here.
+  - *Oscillator networks:* 400 oscillators, 40 runs each. Primes 16.95 islands on average (spread 1.7), fakes 17.45 (1.8); shuffled labels do as well 23% of the time. A small effect could still hide in there.
   - *Tritone:* one of the Torus's two loudness curves, C then F sharp only.
 - **Blind session:** binaural beat or plain tone, chosen with `crypto.getRandomValues`, hidden until the ratings are in. A listener may hear the difference, so the guess is saved too.
 - **Sound opens a gap:** a standard Haldane honeycomb. The bands, gap and Chern number are computed. The step from sound wave to second-neighbour hopping is one line of ours, not the calculation in arXiv:2612.16299.

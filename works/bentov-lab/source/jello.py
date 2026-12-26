@@ -40,6 +40,11 @@ if __name__ == '__main__':
         for task in ('where', 'order'):
             for mode in (0, 1, 2): test('primes', 0., task, mode, states)
         test('primes', 0., 'none', 0, states)
+        # what the capsule shows: how alike L and R, L and the rest, R and the rest move after the longest wait
+        group = world('primes')[1]; a, b = group[PAIRS[0]], group[PAIRS[1]]; blocks = [((a == p) & (b == q)) | ((a == q) & (b == p)) for p, q in ((0, 1), (0, -1), (1, -1))]
+        clue = lambda h, q: [float(v[m].mean()) for v in [motion(('primes', 0., 'where', 0, h, q))[3]] for m in blocks]
+        for h in (0, 1): print('LR'[h], 'was pushed, 30 runs:', np.mean([clue(h, q) for q in range(30)], 0).round(2))
+        print('unseen run:', np.round(clue(1, 100), 2)); print(f'that clue alone, on 200 unseen runs: {np.mean([(c[1] < c[2]) == (h == 0) for q in range(100, 200) for h in (0, 1) for c in [clue(h, q)]]):.1%}')
         for name, sig in ((21, 0.), (22, 0.), (11, .3), (11, 1.)):  # other networks, then jostled
             for task in ('where', 'order'):
                 for mode in (0, 1): test(name, sig, task, mode, 80)

@@ -22,6 +22,10 @@ test('the digits: thirteen of them, with four fives in the twelve shown', () => 
 test('pulling atom 3 or atom 6 is equally loud on every tone, and atom 4 isn’t', () => {
   const a = E.loud(3), b = E.loud(6), c = E.loud(4); a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9)); assert.ok(a.some((v, i) => Math.abs(v - c[i]) > .05));
 });
+test('the two networks: 40 runs each, and shuffled labels often do as well', () => {
+  const { A, B } = E.ISLANDS, both = [...A, ...B], gap = E.mean(B) - E.mean(A); assert.equal(A.length, 40); assert.equal(B.length, 40); assert.ok(Math.abs(E.mean(A) - 16.95) < 1e-9 && Math.abs(E.mean(B) - 17.45) < 1e-9); let x = 7, n = 0; const rnd = () => (x = x * 16807 % 2147483647) / 2147483647;
+  for (let k = 0; k < 4000; k++) { for (let i = 79; i; i--) { const j = Math.floor(rnd() * (i + 1)); [both[i], both[j]] = [both[j], both[i]]; } n += Math.abs(E.mean(both.slice(0, 40)) - E.mean(both.slice(40))) >= gap - 1e-9; } assert.ok(n / 4000 > .15, n / 4000 + '');
+});
 test('the real curve’s eight tallest peaks sit on the eight zeros, and the fake’s don’t', () => {
   const hits = v => { const p = v.map((y, i) => [y, 10 + i / 10]).filter(([y], i) => i && i < v.length - 1 && y > v[i - 1] && y > v[i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 8); return E.ZEROS.filter(z => p.some(q => Math.abs(q[1] - z) <= .15)).length; };
   assert.equal(E.REAL.length, 350); assert.equal(E.FAKE.length, 350); assert.equal(hits(E.REAL), 8); assert.ok(hits(E.FAKE) < 8, hits(E.FAKE) + '');

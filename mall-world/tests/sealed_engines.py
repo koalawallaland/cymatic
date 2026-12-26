@@ -16,13 +16,14 @@ with sync_playwright() as p:
             assert 'Sealed' in pg.inner_text(S + '.cap') and fits(), i; shot(f'{i + 1:02}')
             if pg.locator(S + '.capsule > button').first.is_visible(): pg.locator(S + '.capsule > button').first.click(); pg.wait_for_timeout(150)
             pg.locator(S + '.opts button').nth(ans[i] if i != 6 else 0).click(); assert st()['picks'][str(i)] == (ans[i] if i != 6 else 0) and ('Not this time' if i == 6 else 'Yes.') in pg.inner_text(S + '.told'); assert pg.locator(S + '.opts button').first.is_disabled()
-            if i in (6, 8, 13): shot(f'{i + 1:02}-open')
+            pg.wait_for_timeout(700); box = pg.locator(S + 'button.go:visible').first.bounding_box(); assert box['y'] >= 0 and box['y'] + box['height'] <= h, (i, box)
+            if i in (6, 7, 8, 13): shot(f'{i + 1:02}-open')
             if i == 3: pg.reload(); pg.wait_for_selector(S); assert st()['i'] == 3 and st()['n'] == 4; B('Back').click(); assert st()['i'] == 2; B('Next capsule').click()
             pg.keyboard.press('Enter') if i == 4 else B('See what ties them together' if i == 13 else 'Next capsule').click(); pg.wait_for_timeout(30)
         s = st(); assert s['over'] and s['right'] == 13 and s['ghost'] == 0 and s['quit'] == 0, s; assert '13 of 14' in pg.inner_text(S) and '99.5%' in pg.inner_text(S) and 'You always knew' in pg.inner_text(S) and fits(); shot('end')
         B('Save my score').click(); pg.wait_for_function("Object.values(localStorage).join('').includes('The sealed engines')", timeout=3000)
         assert pg.evaluate("[...document.querySelectorAll('#inst-engines button')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).length") == 0
-        B('Start over').click(); assert st()['n'] == 0 and not st()['over']; B('Open every seal').click(); assert pg.locator(S + '.ending').is_visible()
+        B('Start over').click(); assert st()['n'] == 0 and not st()['over']; B('Skip to the ending (gives answers away)').click(); assert pg.locator(S + '.ending').is_visible() and 'haven’t opened a capsule' in pg.inner_text(S)
         pg.evaluate("location.hash='archive'"); pg.wait_for_selector('#inst-archive:not([hidden])'); assert pg.locator('#inst-archive button', has_text='instrument 10').count() == 2
         pg.evaluate("localStorage.setItem('bentov-engines','{\"i\":99,\"picks\":{\"0\":7,\"zz\":1}}')"); pg.goto(ROOT + 'works/bentov-lab/?test&again#engines'); pg.wait_for_selector(S); assert st()['n'] == 0 and st()['i'] == 13
         assert not errs, errs; assert not outside, outside; print('PASS', name, flush=True); c.close()
