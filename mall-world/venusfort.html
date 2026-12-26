@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="VenusFort in Mall World: the real Tokyo mall built as an old European town under a painted sky, on all three floors, with a door to the Las Vegas canal, the black pyramid and King Tut's tomb."><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="VenusFort · Mall World"><meta property="og:description" content="A Tokyo mall under a painted sky, and the door in it that goes to Las Vegas."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/venusfort.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05070d">
+<title>VenusFort · Mall World</title>
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js":"sha384-pK8zo1cGi3nIm4Yh/hrezBkXvN2riHD+7kg4agEXeMxDNqiAKGO2Ds20+xjzcYgZ","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
+<style>
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/files/fraunces-latin-500-italic.woff2) format('woff2')}
+/* VenusFort, sharing the Receiving Level's screen. The whole screen is the game; one line at the top always says what to do next. */
+:root{color-scheme:dark;--bg:#05070d;--ink:#f3f1ea;--dim:#a9b1bd;--mint:#7dffb0;--amber:#ffc56b;--yellow:#d6ad1a;--glass:#0b0f17d9;--s:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Inter Tight",system-ui,sans-serif}
+h1,h2{font:400 26px/1.15 Michroma,system-ui,sans-serif;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}a{color:var(--mint)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#view{position:fixed;inset:0}#view canvas{display:block;width:100%!important;height:100%!important}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+button,.btn{font:700 17px/1.15 "Inter Tight",system-ui,sans-serif;color:var(--ink);background:#172030;border:1px solid #4a5a75;border-radius:12px;min-height:52px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:active{transform:translateY(1px)}.go{background:var(--yellow);border-color:var(--yellow);color:#111}
+.top{position:fixed;inset:0 0 auto;display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:start;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}.top>*{pointer-events:auto}
+.ico{min-height:48px;width:48px;padding:0;border-radius:50%;background:var(--glass)}
+.goalbox{justify-self:center;text-align:center;background:var(--glass);border-radius:14px;padding:8px 16px 9px;display:grid;gap:6px;justify-items:center;max-width:560px}
+#goal{font-size:15px;font-weight:700;line-height:1.25}#coords{font:400 11px/1 Michroma,system-ui,sans-serif;letter-spacing:.06em;color:var(--dim)}
+#dots{display:flex;gap:6px}#dots i{width:22px;height:6px;border-radius:3px;background:#ffffff26}#dots i.on{background:var(--mint)}
+#ring{position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--mint) calc(var(--p,0)*360deg),#ffffff14 0);-webkit-mask:radial-gradient(circle,transparent 18px,#000 19px);mask:radial-gradient(circle,transparent 18px,#000 19px);opacity:0;transition:opacity .2s}#ring.on{opacity:1}
+#dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none}
+#say{position:fixed;left:0;right:0;top:calc(110px + env(safe-area-inset-top));text-align:center;font-size:18px;font-weight:700;text-shadow:0 2px 12px #000;pointer-events:none;padding:0 20px}
+#imp{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0}
+#imp b{display:block;font:400 34px/1 Michroma,system-ui,sans-serif;letter-spacing:.12em;color:var(--mint);text-shadow:0 0 24px #7dffb099}#imp p{margin-top:10px;color:#e8f6ee;text-shadow:0 2px 10px #000}
+#imp.show{animation:imp 3.4s ease forwards}@keyframes imp{0%{opacity:0;filter:blur(8px)}12%{opacity:1;filter:blur(0)}75%{opacity:1}100%{opacity:0}}
+.bottom{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:10px;padding:0 12px calc(16px + var(--s));pointer-events:none}.bottom>*{pointer-events:auto}
+#use{min-width:200px;background:var(--mint);border-color:var(--mint);color:#062014}
+#pad{position:fixed;left:18px;bottom:calc(24px + var(--s));width:132px;height:132px;border-radius:50%;background:#ffffff10;border:1px solid #ffffff30;touch-action:none;display:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#ffffff40}
+#touchlook{position:fixed;inset:0 0 0 45%;touch-action:none;display:none}
+.mob #pad,.mob #touchlook{display:block}.mob .bottom{justify-content:flex-end;padding-right:16px}
+.drivekeys{display:none}.mob.driving .drivekeys{display:flex;gap:10px}
+.drivekeys button{min-width:72px}
+#attr{position:fixed;right:10px;bottom:4px;font-size:10px;color:#ffffff70;pointer-events:none;text-align:right}
+.card{position:fixed;inset:0;display:grid;place-items:center;background:#03050acc;padding:20px;overflow:auto}.card>div{max-width:620px;background:#0c111b;border:1px solid #2d3a52;border-radius:18px;padding:24px;display:grid;gap:14px}
+.card .row{display:flex;flex-wrap:wrap;gap:10px}.card .row>*{flex:1 1 160px}
+.kbd{color:var(--dim);font-size:14px}
+#fbGot{list-style:none;padding:0;margin:0;display:grid;gap:6px}#fbGot li{opacity:.45}#fbGot li.hit{opacity:1}#fbGot b{color:var(--mint);font:400 13px Michroma,system-ui,sans-serif;letter-spacing:.08em;margin-right:6px}
+.real p+p{margin-top:2px}.tag{font:700 12px/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.08em;color:#111;background:var(--yellow);border-radius:4px;padding:3px 6px;margin-right:6px}.tag.s{background:#b98cff}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim)}
+#vision{position:fixed;z-index:30;right:16px;bottom:calc(16px + var(--s));background:#0b0f17aa}body.vision #hud{display:none}
+
+#imp.x b{color:#ff9ab8;text-shadow:0 0 24px #ff5c8a99}#imp b{max-width:min(92vw,720px);line-height:1.25;letter-spacing:.06em;font-size:clamp(22px,6.4vw,34px)}
+#dots i.x{background:#ff7aa2}#dots i.out{background:#ffffff40}
+#recL{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}#recL button{width:100%;min-height:48px;font-size:15px;letter-spacing:.03em}#recL .ok{border-color:var(--mint);color:var(--mint);opacity:1}#recL .out{text-decoration:line-through;color:#ff9ab8;border-color:#ff9ab8}
+#imp{width:94vw}#imp b{margin:0 auto}#coords{line-height:1.45}.card{z-index:60}
+#imp b{padding:.3em .5em;background:radial-gradient(closest-side,#05070dcc,#05070d00)}
+#say{top:auto;bottom:calc(84px + var(--s));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,640px);background:#0b0f17e0;border-radius:12px;padding:9px 16px}#say:empty{display:none}#touchlook{inset:0}.tag.m{background:#7dffb0}.mob #say{bottom:calc(172px + var(--s))}
+/* the brass plaques */
+#file>div{max-width:460px;width:100%;background:linear-gradient(160deg,#8a6430,#d9ab5c 42%,#a87a3a);border:0;border-radius:6px;color:#1d1206;padding:34px 30px 28px;box-shadow:inset 0 0 0 3px #5d4018,inset 0 1px 0 4px #ffe2a4,0 18px 40px #000a;position:relative}
+#file>div::before,#file>div::after{content:"";position:absolute;top:13px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0c8,#6b4a1c)}#file>div::before{left:13px}#file>div::after{right:13px}
+#fD{font:italic 500 38px/1.05 Fraunces,Georgia,serif}#fB{font-size:19px;font-weight:600}#file a{color:#1d1206;font-weight:700}#fN{font-weight:700;font-size:14px}#fC{background:#1d1206;border-color:#1d1206;color:#ffe9c4}
+#sky4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#sky4 i{height:8px;border-radius:4px;background:#ffffff26}#sky4 i.on{background:#ffd66b}
+#dots{gap:8px}#dots i{width:14px;height:14px;border-radius:50%}#dots i.on{background:#ffd66b;box-shadow:0 0 10px #ffd66b99}
+.rl{display:grid;gap:14px}#fO{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}#fO:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<div id="view" aria-label="VenusFort, a 3D game"></div>
+<div id="touchlook" aria-hidden="true"></div>
+<p id="loading">Painting the sky…</p>
+<div id="hud" hidden>
+  <div class="top"><button class="ico" id="menuBtn" aria-label="Menu">☰</button><div class="goalbox"><b id="goal"></b><div id="dots" role="img"></div><span id="coords"></span></div><span></span></div>
+  <div id="dot"></div><p id="say" aria-live="polite"></p><div id="imp" aria-live="polite"><b></b><p></p></div>
+  <div id="pad" aria-label="Move"><div id="knob"></div></div><div class="bottom"><button id="use" hidden>Use</button></div>
+</div>
+<section class="card" id="title" hidden><div>
+  <h1 id="tT">VenusFort</h1><p id="tP">A mall in Tokyo built like an old European town, with a painted sky for a ceiling. Every coin you find turns the sky.</p>
+  <p class="kbd" id="tK">Walk with WASD. Look with the mouse. E to use, Shift to run.</p>
+  <div class="row"><button class="go" id="start">Start</button><button id="realBtn">What’s real</button></div></div></section>
+<section class="card" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><h2 id="mT">Paused</h2>
+  <div class="row"><button class="go" id="resume">Resume</button><button id="menuGo" hidden>Go somewhere</button><a class="btn" href="index.html">Mall World</a></div><div class="row"><a class="btn" href="fordcity.html">The Connection</a><a class="btn" href="oldmill.html">The Old Mill</a><a class="btn" href="hillsdale.html">The Receiving Level</a></div><div class="row"><button id="menuReal">What’s real</button><button id="restart">Start over</button></div></div></section>
+<section class="card" id="file" hidden role="dialog" aria-modal="true" aria-labelledby="fD"><div><h2 id="fD"></h2><p id="fB"></p><p><a id="fA" target="_blank" rel="noopener"></a></p><p id="fN"></p><div class="row"><button class="go" id="fC"></button></div></div></section>
+<section class="card" id="out" hidden role="dialog" aria-modal="true" aria-labelledby="oT"><div><h2 id="oT"></h2><p id="oP"></p><div class="row" id="places"></div><div class="row"><button id="outReal">What’s real</button><button class="go" id="oC"></button></div></div></section>
+<section class="card real" id="real" hidden role="dialog" aria-modal="true" aria-labelledby="realT"><div><h2 id="realT">What’s real</h2>
+  <div id="realEn" class="rl"><p><span class="tag">REAL</span>VenusFort was a mall in Odaiba, Tokyo, from August 1999 to March 2022. The building was <a href="https://www.wwdjapan.com/articles/1343541" target="_blank" rel="noopener">295 metres long, with five plazas and a painted sky that ran through a whole day in about an hour</a>.</p>
+  <p><span class="tag">REAL</span>The fountain hall, the avenue, the vault, the church front and the pink court follow <a href="https://commons.wikimedia.org/wiki/Category:Interior_of_VenusFort" target="_blank" rel="noopener">photographs on Wikimedia Commons</a>. The church stood at the far end of the avenue, with Olive Plaza on the way.</p>
+  <p><span class="tag">REAL</span>One designer links VenusFort and the Venetian. Terry Dougall’s studio <a href="https://www.wwdjapan.com/articles/1343541" target="_blank" rel="noopener">led VenusFort’s interiors</a> and also <a href="https://platinum.hospitalitydesign.com/terry-dougall/" target="_blank" rel="noopener">worked on the Forum Shops at Caesars, the Venetian and Mandalay Bay</a>.</p>
+  <p><span class="tag">REAL</span>The Venetian’s <a href="https://en.wikipedia.org/wiki/Grand_Canal_Shoppes" target="_blank" rel="noopener">canal shops opened in June 1999</a>, and <a href="https://www.venetianlasvegas.com/resort/shopping/grand-canal-shoppes.html" target="_blank" rel="noopener">the canal is about a quarter of a mile long</a>. Ours is much shorter. <a href="https://historiclasvegasproject.com/Luxor-Las-Vegas.html" target="_blank" rel="noopener">The Luxor opened in 1993</a>, and its <a href="https://www.casino.org/news/lost-vegas-luxors-forgotten-king-tut-tomb/" target="_blank" rel="noopener">copy of King Tut’s tomb was there until 2008</a>.</p>
+  <p><span class="tag m">REBUILT</span>No floor plan was read. Widths, the third-floor walk, the first floor and where the pink court and the Mouth of Truth stood are our reconstruction. The shop names are stand-ins.</p>
+  <p><span class="tag s">STORY</span>The coins, the door from Tokyo to Las Vegas, the desert and the way back are our game. The canal front, the guardian, the tomb paintings and the gold coffin are our own designs, not copies of the ones there.</p></div>
+  <div id="realZh" class="rl" hidden><p><span class="tag">真實</span>VenusFort 是東京台場的購物中心，從一九九九年八月營業到二〇二二年三月。<a href="https://www.wwdjapan.com/articles/1343541" target="_blank" rel="noopener">建築長二百九十五公尺，有五座廣場，彩繪天空大約一小時就過完一整天</a>。</p>
+  <p><span class="tag">真實</span>噴泉大廳、大道、拱頂、教堂立面和粉紅色中庭參考 <a href="https://commons.wikimedia.org/wiki/Category:Interior_of_VenusFort" target="_blank" rel="noopener">維基共享資源的照片</a>。教堂在大道盡頭，中途會經過橄欖廣場。</p>
+  <p><span class="tag">真實</span>VenusFort 和威尼斯人有同一位設計師參與。Terry Dougall 的工作室<a href="https://www.wwdjapan.com/articles/1343541" target="_blank" rel="noopener">主導 VenusFort 的室內設計</a>，也<a href="https://platinum.hospitalitydesign.com/terry-dougall/" target="_blank" rel="noopener">參與凱撒宮的 Forum Shops、威尼斯人和曼德勒海灣</a>。</p>
+  <p><span class="tag">真實</span>威尼斯人的<a href="https://en.wikipedia.org/wiki/Grand_Canal_Shoppes" target="_blank" rel="noopener">運河商店街在一九九九年六月開幕</a>，<a href="https://www.venetianlasvegas.com/resort/shopping/grand-canal-shoppes.html" target="_blank" rel="noopener">運河長約四百公尺</a>，我們的短得多。<a href="https://historiclasvegasproject.com/Luxor-Las-Vegas.html" target="_blank" rel="noopener">盧克索酒店在一九九三年開幕</a>，裡面的<a href="https://www.casino.org/news/lost-vegas-luxors-forgotten-king-tut-tomb/" target="_blank" rel="noopener">圖坦卡門墓複製品展出到二〇〇八年</a>。</p>
+  <p><span class="tag m">重建</span>我們沒有讀到平面圖。寬度、三樓走道、一樓，以及粉紅色中庭和真實之口的位置都是重建的。店名是代用的。</p>
+  <p><span class="tag s">故事</span>硬幣、從東京通往拉斯維加斯的門、沙漠和回來的路是我們的遊戲。運河街景、守護像、墓室壁畫和金棺是我們自己的設計，不是那裡的複製品。</p></div>
+  <div class="row"><button class="go" id="realClose">Back</button></div></div></section>
+<div id="fade"></div>
+<noscript><p style="padding:20px">This level needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
+</main>
+<script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
+<script type="module" src="venusfort.js?v=1"></script>
+</body></html>
