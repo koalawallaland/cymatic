@@ -6,7 +6,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { SHARK, sharkGeometry, sharkMaterial, swayAt, whaleGeometry, whaleMaterial, makeJellies, makeCrowd } from './dive-creatures.js?v=1';
 import { MALL, makeArches, makeRoom, makeStream, makeRim, makeMall, makeWater } from './dive-places.js?v=1';
 import { dressKT } from './review-engine/kt-look.js?v=karpa1';
-import { makeSound } from './dive-sound.js?v=1';
+import { makeSound } from './dive-sound.js?v=2';
+import { makeGate } from './dive-gate.js?v=3';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 560;
@@ -201,18 +202,23 @@ function leave() {
 
 // ---- Page ----
 const go = $('go');
-function begin() { sound.start(); loadFalling(); S.on = true; document.body.classList.add('going'); $('title').inert = true; $('skip').hidden = false; $('view').focus?.(); }
-go.onclick = begin; $('skip').onclick = $('skip0').onclick = leave;
+// First the testing room, once; then the walk in. If it can't be built, the walk starts straight away.
+let gate = null;
+function enter() { try { sound.start(); gate = makeGate({ renderer, sound, calm, onDone: () => { begin(); document.body.classList.remove('gating'); } }); document.body.classList.add('going', 'gating'); $('title').inert = true; $('skip').hidden = false; $('skip').textContent = 'Skip the test'; $('view').setAttribute('aria-label', gate.about); $('view').focus?.(); gate.begin().catch(e => { console.warn('testing room', e); gate.stop(); begin(); }); } catch (e) { console.warn('testing room', e); gate = null; begin(); } }
+const gating = () => !!gate && !gate.G.done && !S.on;
+const VIEW = $('view').getAttribute('aria-label');
+function begin() { sound.start(); $('view').setAttribute('aria-label', VIEW); $('skip').textContent = 'Skip'; loadFalling(); S.on = true; document.body.classList.add('going'); $('title').inert = true; $('skip').hidden = false; $('view').focus?.(); }
+go.onclick = enter; $('skip').onclick = () => { if (gating()) { gate.stop(); begin(); } else leave(); }; $('skip0').onclick = leave;
 $('mute').onclick = () => { sound.mute(!sound.muted); $('mute').setAttribute('aria-pressed', sound.muted); $('mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; };
 document.addEventListener('visibilitychange', () => sound.sleep(document.hidden));
-renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (S.on) leave(); });
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (S.on || gating()) leave(); });
 size();
 let last = 0, slow = 0, run = true, count = 0;
-function frame(n) { if (!run) return; requestAnimationFrame(frame); const raw = (n - last) / 1000; last = n; if (raw > 2) return; for (let left = Math.min(.4, raw); left > .001; left -= .05) step(Math.min(.05, left)); draw();
+function frame(n) { if (!run) return; requestAnimationFrame(frame); const raw = (n - last) / 1000; last = n; if (raw > 2) return; if (gating()) { for (let left = Math.min(.4, raw); left > .001; left -= .05) gate.step(Math.min(.05, left)); if (gating()) gate.draw(); return; } for (let left = Math.min(.4, raw); left > .001; left -= .05) step(Math.min(.05, left)); draw();
   // Too slow for two seconds: first fewer pixels, then no glow.
   count++; slow = raw > 1 / 27 ? slow + raw : Math.max(0, slow - raw * .5); if (slow > 2 && count > 90) { slow = 0; if (ratio > 1) { ratio = Math.max(1, ratio * .72); size(); } else if (composer) { composer.dispose(); composer = null; bloom = null; renderer.setRenderTarget(null); size(); } }
 }
 Promise.all([Promise.race([ktReady, new Promise(r => setTimeout(r, 9000))]), Promise.race([loadGlow(), new Promise(r => setTimeout(r, 6000))])]).then(() => { go.disabled = false; go.textContent = 'Step inside'; $('lead').textContent = 'Better with headphones.'; document.body.classList.add('ready'); });
 step(0); if (!q.has('hold')) requestAnimationFrame(frame);
-window.__dive = { S, AT, steer, camera, renderer, begin, step, draw, ready: ktReady, stop: () => { run = false; }, falling,
+window.__dive = { S, enter, get gate() { return gate; }, AT, steer, camera, renderer, begin, step, draw, ready: ktReady, stop: () => { run = false; }, falling,
   seek(t, h = 1 / 30) { run = false; if (!S.on) begin(); while (S.t < t && !S.done) step(h); draw(); return S.t; } };
