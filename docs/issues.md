@@ -1,6 +1,7 @@
 # Known issues (newest first)
 
 - 2026-12-26 · The men in the Connection: played headless at phone and desk size only, not on a real phone (speed, how fair the sneaking feels). Their lines, the files and the cure are placeholders for KT and Astra, and no native reader has checked the Traditional Chinese. (Claude)
+- 2026-12-26 · The daycare's secret door opens the garden inside the page, so two 3D scenes are held at once (the daycare one is paused). Checked headless at phone and iPad size, not on a real iPad. Only Sonny can use it. (Claude)
 - 2026-12-25 · Daycare rescue: if Sonny is in a doorway when KT runs in, KT can start or stand a few metres off; and with the W4TCHER in the next room KT can stand on top of Sonny (rare). The W4TCHER's flicker has no sound yet. (Claude)
 - 2026-12-26 · The Connection: played headless at phone and desk size only, not on a real phone (speed, sound, left and right beeps). The video doesn't name the mall, so Ford City is our match, not confirmed; no floor plan was found, so everything except the lobby's look, the parking-lot entrance and the 71 m to the south end is a reconstruction. On-screen words are Claude's placeholders for Astra; the Traditional Chinese has had no native reader. Not on the story map yet.
 - 2026-12-25 · Sonny's play moves are checked headless on stills only, not on a real iPad. Cooking and tucking in still use the old all-purpose arm wave. (Claude)
