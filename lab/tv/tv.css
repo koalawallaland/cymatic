@@ -22,7 +22,7 @@
 .tv-credits a{color:#d8ff3e;font-weight:700;padding:10px 0}
 
 @media(max-width:420px){.lab-tv{padding:16px}}
-@media(max-width:600px){.tv-tabs{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin:2px -4px 6px}.tv-tabs button{flex:none}}
+@media(max-width:600px){.tv-tabs{clear:both;flex-wrap:nowrap;overflow-x:auto;padding:4px;margin:2px -4px 6px}.tv-tabs button{flex:none}}
 
 /* The set on the home page. It borrows Furby World's TV shell (furby-hub/tv.css). */
 .side.right>.tv-row{order:-1;display:flex;justify-content:center;align-items:stretch;gap:14px;scroll-margin-top:1rem}

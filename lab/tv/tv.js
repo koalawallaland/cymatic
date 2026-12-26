@@ -76,7 +76,7 @@
       if(list.length)chans=list;loaded=true;
     }).catch(function(){});
   }
-  window.openLabTv=function(id,play){tell(true);load().then(function(){var i=chans.findIndex(function(c){return id&&c.id===id});render();(play?start:show)(Math.max(0,i));if(!d.open)d.showModal()})};
+  window.openLabTv=function(id,play){tell(true);load().then(function(){var i=chans.findIndex(function(c){return id&&c.id===id});render();if(!d.open)d.showModal();(play?start:show)(Math.max(0,i))})};
   // The set on the home page: shows what's on, and opens the player in place.
   document.querySelectorAll('[data-lab-tv]').forEach(function(a){
     a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();window.openLabTv(null,true)});
