@@ -14,6 +14,10 @@ visitor's browser ──wss──▶ tunnel ──▶ bridge.py (127.0.0.1:8791)
   Qwen3-TTS 0.6B speaks in a voice cloned from KT's own recording.
 - **KT Voice BACKUP (Haru)** runs `kt-voice.sh haru`: the earlier voice. Only one runs at a time.
 - **KT Voice OFF** takes either one offline.
+- **She stays on by herself.** `kt-keep.sh` runs at login and every minute (`com.koalawallaland.ktvoice.plist` in
+  `~/Library/LaunchAgents`). If she should be on and isn't, or the tunnel is down, it fixes that; OFF tells it to leave her alone. It keeps the Mac
+  awake while she's online. Log: `~/haru-bridge/keep.log`. To remove it:
+  `launchctl bootout gui/$(id -u)/com.koalawallaland.ktvoice`, then delete the plist.
 
 The Mac runs its own copies in `~/haru-bridge/`. The voice model, the reference recording and its Python live in
 `~/kt-voice-engine/`; none of that is in this repo. Her words (`VOICE`, `FACTS`, `RULES`) are at the top of `kt_engine.py`.
