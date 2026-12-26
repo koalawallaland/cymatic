@@ -1,7 +1,7 @@
 // The Connection's world, built in code from fordcity-plan.js. One building, four decades: the shell stays, and each decade
 // swaps the light, the colours and what's in the shops. Every look choice is in ERA_LOOK.
-import * as P from './fordcity-plan.js?v=1';
-import { EXITS, FINDS } from './fordcity-game.js?v=1';
+import * as P from './fordcity-plan.js?v=2';
+import { EXITS, FINDS } from './fordcity-game.js?v=2';
 import { label } from './hillsdale-tex.js?v=3';
 export const ERA_LOOK = [
   { fog: ['#14101f', .021], hemi: ['#6d5c9c', '#2a1e26', .95], lamp: ['#d3e88a', 14], every: 2, wall: '#8d8494', ceil: '#6a6472', floor: '#b9a7ac', trim: '#39406e', neon: '#4f7dff', neonOn: .35, env: .36, door: '#b8d65a', bloom: .8 },

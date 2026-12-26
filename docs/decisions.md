@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT: the Connection (Ford City) gets the MILAB agents, so you have to sneak and not just find your way out, with GATE intel to pick up that pieces more of the cure together and talks about the mill. This replaces "nothing chases you". **Claude's choices** (pending KT and Astra): the cure is for forgetting and isn't a medicine; four files here hold four of its lines and the Old Mill holds the fifth; being scanned only sends you back to the top, with everything you found; once you're out the men are gone, and the menu can send them home.
 - 2026-12-25 · KT, on seeing the preview film: "this has got to go". Claude took it to mean the grey stand-in body in the drone camera, and removed it.
 - 2026-12-25 · KT: the testing room's headphones are the beige Califone classroom kind, in a beigey pink. **Claude's choices** (pending KT): the plaque on the cup says GATE instead of a real brand, and pressing play puts them on you.
 - 2026-12-25 · KT: build the place in the stringer_media video to spec, with finding the way out at its heart, and make it explorable too. **Claude's choices** (pending KT): wrong exits go back to the top of the escalator in another decade, nothing chases you, and every decade opens once you're out; shop names and the peacock mural are ours.

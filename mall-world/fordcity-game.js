@@ -1,6 +1,7 @@
 // The Connection: rules for the tunnel under Ford City Mall's parking lot, Chicago. REAL: the place and its dates (see FINDS).
 // STORY: the exits, the lights over them, the hearing test and the slipping decades. The exits come from what people say
-// they try in recurring mall dreams. You can wander for as long as you like; nothing chases you and nothing runs out.
+// they try in recurring mall dreams. You can wander for as long as you like and nothing runs out. Men walk the tunnel until you
+// get out (fordcity-watch.js, KT 25 Dec 2026); the menu can send them home.
 // Pure module: no DOM, so node can test it.
 export const KEY = 'mw-connection';
 export const ERAS = [
@@ -24,12 +25,12 @@ function deal(s) { // which exit is real this time, how many lights each one has
   s.ears = Array.from({ length: BEEPS }, () => next() < .5 ? 'L' : 'R'); if (new Set(s.ears).size < 2) s.ears[2] = s.ears[2] === 'L' ? 'R' : 'L';
   s.beep = 0; s.tested = false; return s;
 }
-export function start(seed = Date.now() & 0x7fffffff) { return deal({ v: 1, seed, step: 'in', era: 0, seen: ['2023'], tries: 0, finds: [], t: 0 }); }
+export function start(seed = Date.now() & 0x7fffffff) { return deal({ v: 1, seed, step: 'in', era: 0, seen: ['2023'], tries: 0, finds: [], intel: [], men: true, t: 0 }); }
 export function load(store) {
   try {
     const s = JSON.parse(store?.getItem?.(KEY) || 'null'); if (!s || s.v !== 1 || !['in', 'out'].includes(s.step) || !Number.isFinite(s.seed)) return start();
     s.era = ERAS[s.era] ? s.era : 0; s.seen = ERAS.map(e => e.id).filter(i => Array.isArray(s.seen) && s.seen.includes(i) || i === ERAS[s.era].id);
-    s.finds = Array.isArray(s.finds) ? [...new Set(s.finds.filter(i => FINDS.some(f => f.id === i)))] : []; s.tries = Math.max(0, s.tries | 0); s.t = Number.isFinite(s.t) ? s.t : 0;
+    s.finds = Array.isArray(s.finds) ? [...new Set(s.finds.filter(i => FINDS.some(f => f.id === i)))] : []; s.intel = Array.isArray(s.intel) ? s.intel.filter(i => typeof i === 'string') : []; s.men = s.men !== false; s.tries = Math.max(0, s.tries | 0); s.t = Number.isFinite(s.t) ? s.t : 0;
     const ok = EXITS.every(e => s.lights?.[e.id] >= 1 && s.lights[e.id] <= 4) && new Set(Object.values(s.lights)).size === 4 && EXITS.some(e => e.id === s.answer) && s.ears?.length === BEEPS && s.ears.every(e => e === 'L' || e === 'R');
     if (!ok) deal(s); s.beep = Math.min(BEEPS, Math.max(0, s.beep | 0)); s.tested = s.beep === BEEPS; return s;
   } catch { return start(); }
