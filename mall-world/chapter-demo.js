@@ -1,13 +1,14 @@
 // A same-tab handoff between the existing Chapter I scenes. Individual saves remain owned by each game.
 export const CHAPTER_KEY = 'mw-chapter-demo-v1';
 const root = new URL('./', import.meta.url);
-// KT, 25 Dec: the daycare is inside the mall. KT drives there with Sonny, leaves her safe, then goes in.
-const order = ['drive', 'daycare', 'trail', 'shrine', 'return', 'complete'];
+// KT, 25 Dec: the daycare is inside the mall. KT drives there with Sonny, leaves her safe, then goes in:
+// under the mall, past the guards to the Poolrooms, where the scout finds Kudos (dream-signal.js), and only then the mushrooms.
+const order = ['drive', 'daycare', 'lower', 'trail', 'shrine', 'return', 'complete'];
 const routes = {
-  drive: 'reaper-chase.html', daycare: 'daycare.html', trail: 'unreal/mushroom-trail/',
+  drive: 'reaper-chase.html', daycare: 'daycare.html', lower: 'index.html', trail: 'unreal/mushroom-trail/',
   shrine: 'angel-machine.html', return: 'index.html'
 };
-const labels = { drive: 'The Reaper drive', daycare: 'Sonny’s Daycare', trail: 'Mushroom Trail', shrine: 'Angel Machine', return: 'Mall atrium' };
+const labels = { drive: 'The Reaper drive', daycare: 'Sonny’s Daycare', lower: 'Under the mall', trail: 'Mushroom Trail', shrine: 'Angel Machine', return: 'Mall atrium' };
 const mode = new URLSearchParams(globalThis.location?.search).get('chapter') === '1';
 
 export function chapterState(storage = globalThis.localStorage) {
@@ -45,12 +46,25 @@ export function chapterHandoff(from, to, fallback) {
 // The Lantern Lane relay flight (dream-lantern-lane.js keeps this save): where the scout turns toward the mall.
 const relayDone = () => { try { return JSON.parse(localStorage.getItem('mw-lantern-lane-v1'))?.restored === true; } catch { return false; } };
 
-export function mountChapterWorld({ morning, street, teaser, healed, resume, travel, blocked }) {
+// If the call to Kudos can't load, the chapter still goes on.
+export function skipLower() {
+  if (chapterState() !== 'lower') return;
+  const a = document.createElement('a'); a.href = '#'; a.textContent = 'Continue Chapter I · Mushroom Trail'; a.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;color:#e7d5ff';
+  a.onclick = e => { e.preventDefault(); if (advanceChapter('lower', 'trail')) location.assign(chapterURL('trail')); };
+  document.querySelector('#intro .sheet')?.append(a); document.querySelector('.chapter-lower')?.remove();
+}
+
+export function mountChapterWorld({ morning, street, teaser, healed, resume, travel, blocked, below = null }) {
   if (teaser) return;
   const intro = document.getElementById('intro');
   let beat = chapterState();
   const card = document.createElement('div');
   card.className = 'chapter-departure';
+  if (inChapter('lower') && morning.phase === 'limbo' && below) { document.body.classList.add('under-mall');   // from the daycare: she comes in at the foot of the escalator
+    below(); intro.classList.add('chapter-return'); const h = intro.querySelector('h1'); if (h) h.textContent = 'Under the mall.';
+    const note = document.createElement('p'); note.textContent = 'Sonny’s safe upstairs. Down here the lights are still on, and someone is walking the halls.';   // [ph]
+    card.append(note); intro.querySelector('h1 + p')?.remove(); intro.querySelector('#enter')?.before(card); document.getElementById('enter').textContent = 'Go in';
+  }
   if (inChapter('return') && morning.phase === 'limbo') {
     // Reuse the world travel and position save. Do not overwrite the story, inventory or network.
     travel('atrium');
@@ -68,17 +82,19 @@ export function mountChapterWorld({ morning, street, teaser, healed, resume, tra
     }
   }
   if (Object.hasOwn(routes, beat)) {
-    const link = document.createElement('a'); link.href = chapterURL(beat);
+    const link = document.createElement('a'); if (beat === 'lower') link.className = 'chapter-lower'; link.href = chapterURL(beat);
     link.textContent = `Continue Chapter I · ${labels[beat]}`;
     card.append(link);
   }
   if (morning.phase === 'day' && !beat) document.getElementById('enter').textContent = 'Begin in Wilshire';
   if (card.childElementCount) {
     const css = document.createElement('style');
-    css.textContent = '.chapter-departure{padding:14px 0 0;margin:14px 0;border-top:1px solid #e1cff34d;color:#e4d3f3}.chapter-departure strong{font-size:.8rem;letter-spacing:.15em}.chapter-departure p{margin:.55em 0 0}#intro.chapter-return .sheet>label,#intro.chapter-return .sheet>small,#intro.chapter-return .sheet>p:has(a[href*="classic"]),#intro.chapter-return #introText,#intro.chapter-return #pause-quests{display:none}#intro.chapter-return .chapter-departure{border-top:0;margin-top:0}.chapter-departure a{display:inline-flex;align-items:center;min-height:44px;color:#e7d5ff;text-underline-offset:.24em}';
+    css.textContent = 'body.under-mall .chapter-lower{display:none!important}body:has(#intro.chapter-return:not([hidden])) #pd-dock{display:none}.chapter-departure{padding:14px 0 0;margin:14px 0;border-top:1px solid #e1cff34d;color:#e4d3f3}.chapter-departure strong{font-size:.8rem;letter-spacing:.15em}.chapter-departure p{margin:.55em 0 0}#intro.chapter-return .sheet>label,#intro.chapter-return .sheet>small,#intro.chapter-return .sheet>p:has(a[href*="classic"]),#intro.chapter-return #introText,#intro.chapter-return #pause-quests{display:none}#intro.chapter-return .chapter-departure{border-top:0;margin-top:0}.chapter-departure a{display:inline-flex;align-items:center;min-height:44px;color:#e7d5ff;text-underline-offset:.24em}';
     document.head.append(css);
     if (!card.isConnected) intro.querySelector('.sheet')?.append(card);   // the atrium return already placed it above the button
   }
+  // The short arrival card is only for arriving: once she is in, Pause shows every option again.
+  if (intro.classList.contains('chapter-return')) document.getElementById('enter').addEventListener('click', () => setTimeout(() => intro.classList.remove('chapter-return'), 600), { once: true });
   morning.hooks.unshift(({ active, dist }) => {
     if (!active || beat !== null || morning.phase !== 'limbo' || morning.alertOpen || morning.family?.busy || blocked() ||
         !((morning.step === 'powered' && relayDone()) || healed())) return null;   // drones first: the scout finds the mall before you drive there

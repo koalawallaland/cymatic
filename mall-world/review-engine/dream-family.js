@@ -50,7 +50,7 @@ const CX = 870, BED = [CX + 5.75, .57, -2.95], BY_BED = [CX + 3.5, -2.7], COOKIN
 const WAY = { kitchen: [[CX + 2.4, -1.6], [CX - 1.4, -2.2], COOKING], sofa: [[CX - 3.55, -1.6], [CX - 3.55, .1], BY_SOFA] };
 
 export async function mountFamily({ scene, player, morning, street, relayDone = () => false, healed = () => false, further = () => false, below = () => false, talking = () => false }) {
-  const [T, { createSonny }, { SEATS }, { chapterState }] = await Promise.all([import('three'), import('../daycare-sonny.js?v=3'), import('@mall/dream-living'), import('../chapter-demo.js?v=4')]);
+  const [T, { createSonny }, { SEATS }, { chapterState }] = await Promise.all([import('three'), import('../daycare-sonny.js?v=3'), import('@mall/dream-living'), import('../chapter-demo.js?v=5')]);
   let store = null; try { store = globalThis.localStorage; } catch {}
   const fam = createFamily({ storage: store, step: morning.phase === 'limbo' ? morning.step : 'contact', past: morning.phase === 'limbo' && (chapterState() !== null || healed() || further()) });
   if (morning.phase === 'day') fam.reset();

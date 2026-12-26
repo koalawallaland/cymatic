@@ -9,7 +9,7 @@
 import * as T from 'three';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { G, HEAR, makeGrid, makeGuard, think, tell, hot, tall, clearSight, wrap } from './pursuit-core.js?v=1';
-import { load as loadWorld, save as saveWorld, bump, give } from '../mw-state.js?v=14';
+import { load as loadWorld, save as saveWorld, bump, give } from '../mw-state.js?v=15';
 
 const KEY = 'mw-pursuit-v1', QUIET_FOR = 20 * 60e3;   // how long a level forgets you
 // Each level: where guards may go, their rounds, the W4TCHER's round, lockers [x, z, facing], decks [x, z, facing], where you wake.
@@ -72,7 +72,7 @@ function watcherProp() {   // the W4TCHER: one lens in a white shell, a dark ban
   return { g, band, iris, lensMat, fins, paint };
 }
 
-export function mountPursuit({ scene, world, player, camera, avatar, morning, where = () => null, enabled = () => true, getActive = () => true, storage = (() => { try { return localStorage; } catch { return null; } })() }) {
+export function mountPursuit({ scene, world, player, camera, avatar, morning, where = () => null, enabled = () => true, mercy = () => false, getActive = () => true, storage = (() => { try { return localStorage; } catch { return null; } })() }) {
   // ---- what is remembered: which tapes you hold, and which levels have forgotten you ----
   let mem = { tapes: {}, clear: {} }; try { const v = JSON.parse(storage?.getItem(KEY) || 'null'); if (v && typeof v === 'object') mem = { tapes: v.tapes && typeof v.tapes === 'object' ? v.tapes : {}, clear: v.clear && typeof v.clear === 'object' ? v.clear : {} }; } catch {}
   const keep = () => { try { storage?.setItem(KEY, JSON.stringify(mem)); } catch {} };
@@ -92,7 +92,7 @@ export function mountPursuit({ scene, world, player, camera, avatar, morning, wh
   #pursuit .edge{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 130px 24px #ff2f6d}#pursuit .scan{position:absolute;left:0;right:0;height:30vh;top:-34vh;background:linear-gradient(180deg,#8ff6ff00,#d9fdffcc 48%,#fff 50%,#8ff6ff00);opacity:0}#pursuit .scan.on{animation:pursuit-scan 1.15s cubic-bezier(.4,0,.5,1)}
   @keyframes pursuit-scan{0%{opacity:1;top:-34vh}85%{opacity:1;top:104vh}100%{opacity:0;top:104vh}}
   #pursuit .dark{position:absolute;inset:0;background:#05040a;opacity:0;transition:opacity .45s}#pursuit .dark.on{opacity:1}
-  @media (max-width:640px){#pursuit .word{top:calc(max(12px,env(safe-area-inset-top)) + 172px);max-width:58vw;border-radius:20px}body.pursued #concourse-map{width:104px!important;height:104px!important;top:calc(max(12px,env(safe-area-inset-top)) + 58px)!important}#pursuit .tapes{padding:6px 10px;gap:5px}#pursuit .tapes i{width:20px;height:13px}}
+  @media (max-width:640px){#pursuit .word{top:calc(max(12px,env(safe-area-inset-top)) + 226px);max-width:58vw;border-radius:20px}body.pursued #concourse-map{width:96px!important;height:96px!important;top:calc(max(12px,env(safe-area-inset-top)) + 122px)!important}#pursuit .eye{top:calc(max(12px,env(safe-area-inset-top)) + 122px)}#pursuit .tapes{padding:6px 10px;gap:5px;top:calc(max(12px,env(safe-area-inset-top)) + 136px)}#pursuit .tapes i{width:20px;height:13px}}
   @media (prefers-reduced-motion:reduce){#pursuit .scan.on{animation:none}}`; document.head.append(css);
   const ui = document.createElement('div'); ui.id = 'pursuit'; ui.hidden = true;
   ui.innerHTML = `<div class="edge"></div><div class="scan"></div><div class="eye"><svg viewBox="-46 -46 92 92" aria-hidden="true"><path class="from" d="M-9 -41 L0 -46 L9 -41 A42 42 0 0 0 -9 -41Z" fill="#ff2f6d"/><circle r="34" fill="#1a1030b8" stroke="#ffffff33" stroke-width="3"/><circle class="fill" r="34" fill="none" stroke="#8fe9ff" stroke-width="4" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90)" stroke-linecap="round"/><path d="M-20 0 Q0 -17 20 0 Q0 17 -20 0Z" fill="none" stroke="#fff" stroke-width="2.6"/><circle class="iris" r="6.5" fill="#fff"/></svg></div><div class="word" role="status"></div><div class="tapes" aria-label="Tapes"></div><div class="dark"></div>`; document.body.append(ui);
@@ -186,11 +186,12 @@ export function mountPursuit({ scene, world, player, camera, avatar, morning, wh
   }
   function caught(lv) {
     if (down > 0) return; down = 2.3; if (hide) out(); player.frozen = true; player.vel.set(0, 0, 0); el.scan.classList.remove('on'); void el.scan.offsetWidth; el.scan.classList.add('on'); word('Scanned', 2); avatar.actor.brace = 1; seen('caught', 'scanned by a guard'); for (let i = 0; i < 12; i++) tone(300 + i * 90, i * .06, .1, .04, 'sine');
-    const h = held(lv.id); lv.lost = h.length > 0; if (h.length) { mem.tapes[lv.id] = h.slice(0, -1); keep(); } setTimeout(() => el.dark.classList.add('on'), 1150);
+    const h = held(lv.id); lv.lost = h.length > 0; if (h.length) { mem.tapes[lv.id] = h.slice(0, -1); keep(); } lv.woke = false;
   }
   function wake(lv) {
     const [x, z, yaw] = lv.L.wake; player.pos.set(x, player.pos.y, z); player.vel.set(0, 0, 0); player.keys?.clear?.(); player.yaw = yaw; player.pitch = 0; player.frozen = false; avatar.actor.brace = 0; el.dark.classList.remove('on'); showTapes(lv.id); syncDecks(lv);
-    for (const g of lv.guards) { const r = g.route[g.wp]; if (Math.hypot(g.x - x, g.z - z) < 24) { g.x = r[0]; g.z = r[1]; } g.mode = 'patrol'; g.see = 0; g.since = 99; g.wait = 2; g.path = []; } morning.say?.(lv.lost ? `You wake ${lv.L.woke}, one tape lighter. They wrote down your face again.` : `You wake ${lv.L.woke}. They wrote down your face again.`, 6);
+    const gone_ = mercy() && lv.guards.length ? lv.guards.splice(lv.guards.reduce((b, g, i, a) => Math.hypot(g.x - x, g.z - z) < Math.hypot(a[b].x - x, a[b].z - z) ? i : b, 0), 1)[0] : null; if (gone_) gone_.body.visible = gone_.beam.visible = false;   // in the story nobody gets stuck here: each scan sends one of them home (KT's chapter, 26 Dec)
+    for (const g of lv.guards) { const r = g.route[g.wp]; if (Math.hypot(g.x - x, g.z - z) < 24) { g.x = r[0]; g.z = r[1]; } g.mode = 'patrol'; g.see = 0; g.since = 99; g.wait = 2; g.path = []; } morning.say?.(gone_ ? `You wake ${lv.L.woke}. One of them has gone to write you up. ${lv.guards.length ? lv.guards.length === 1 ? 'One' : 'Two' : 'None'} left.` : lv.lost ? `You wake ${lv.L.woke}, one tape lighter. They wrote down your face again.` : `You wake ${lv.L.woke}. They wrote down your face again.`, 6);
   }
   const syncDecks = lv => { const h = held(lv.id); for (const d of lv.decks) d.tape.visible = !h.includes(d.i) && !forgot(lv.id); };
   function out() { if (hide) hide.g.visible = true; hide = null; you.hidden = you.knownHide = false; el.slats.classList.remove('on'); if (player.seat?.id === 'locker') player.stand(); }
@@ -239,7 +240,7 @@ export function mountPursuit({ scene, world, player, camera, avatar, morning, wh
     if (hide && player.seat?.id !== 'locker') out();
     const v_ = Math.hypot(player.vel.x, player.vel.z); you.x = player.pos.x; you.z = player.pos.z; { const s = lv.L.safe, was = lv.home; lv.home = !!s && you.x > s.minX && you.x < s.maxX && you.z > s.minZ && you.z < s.maxZ; if (lv.home && !was && lv.guards.some(hot)) word('They won’t come in here', 2.2); } you.hidden = !!hide || lv.home; if (lv.home) you.knownHide = false; you.moving = v_ > .3; you.running = v_ > 2.6; you.dashing = !!player.dashing; you.dim = !!lv.L.dim?.(you.x, you.z);
     you.noise = you.dashing ? HEAR.dash : you.running ? HEAR.run : you.moving ? HEAR.walk : stepNoise; stepNoise = 0;
-    if (down > 0) { down -= dt; if (down <= .55 && el.dark.classList.contains('on') && !lv.woke) { lv.woke = true; wake(lv); } if (down <= 0) lv.woke = false; }
+    if (down > 0) { down -= dt; if (down <= 1.15 && !lv.woke) el.dark.classList.add('on'); if (down <= .55 && el.dark.classList.contains('on') && !lv.woke) { lv.woke = true; wake(lv); } if (down <= 0) lv.woke = false; }
     if (gone) return prompts(lv, true);
 
     // them

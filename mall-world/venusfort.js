@@ -3,7 +3,7 @@
 import * as G from './venusfort-game.js?v=1';
 import * as P from './venusfort-plan.js?v=1';
 import { buildVenusFort, PLACE } from './venusfort-world.js?v=1';
-import { mountHud } from './mw-hud.js?v=16';
+import { mountHud } from './mw-hud.js?v=17';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
