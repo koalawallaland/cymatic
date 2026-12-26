@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-26 · The Old Mill: played headless at phone and desk size only, not on a real phone (speed, sound, stick feel). No floor plan of the mall was found, so the inside layout is a reconstruction. On-screen words are Claude's placeholders for Astra, and no native reader has checked the Traditional Chinese. It isn't on the story map yet, because #502 has that file open. The 1975 CIA memo says "In 1962 reports", which looks like a typo for 1972, so the card leaves the year out. (Claude)
 - 2026-12-25 · Old playroom in Sonny's Daycare: checked headless only, not on a real iPad or phone (speed, sound). Its few words (door sign, "The old phone is ringing") are Claude's placeholders for Astra.
 - 2026-12-26 · Ciao Garden: played headless at iPad and phone size only, not on a real device (speed, battery, how holding an egg feels), and nobody has heard its music. Its words and the creatures' names are Claude's placeholders for Astra. (Claude)
 - 2026-12-25 · Sonny's Daycare: not yet tried on a real iPad or phone (speed, sound). Spoken lines are placeholders for Astra and have no recorded voices. The private two-device call isn't built.
