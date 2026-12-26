@@ -204,13 +204,14 @@ function leave() {
 const go = $('go');
 // First the testing room, once; then the walk in. If it can't be built, the walk starts straight away.
 let gate = null;
-function enter() { try { sound.start(); gate = makeGate({ renderer, sound, calm, onDone: () => { begin(); document.body.classList.remove('gating'); } }); document.body.classList.add('going', 'gating'); $('title').inert = true; $('skip').hidden = false; $('skip').textContent = 'Skip the test'; $('view').focus?.(); gate.begin().catch(e => { console.warn('testing room', e); gate.stop(); begin(); }); } catch (e) { console.warn('testing room', e); gate = null; begin(); } }
+function enter() { try { sound.start(); gate = makeGate({ renderer, sound, calm, onDone: () => { begin(); document.body.classList.remove('gating'); } }); document.body.classList.add('going', 'gating'); $('title').inert = true; $('skip').hidden = false; $('skip').textContent = 'Skip the test'; $('view').setAttribute('aria-label', gate.about); $('view').focus?.(); gate.begin().catch(e => { console.warn('testing room', e); gate.stop(); begin(); }); } catch (e) { console.warn('testing room', e); gate = null; begin(); } }
 const gating = () => !!gate && !gate.G.done && !S.on;
-function begin() { sound.start(); $('skip').textContent = 'Skip'; loadFalling(); S.on = true; document.body.classList.add('going'); $('title').inert = true; $('skip').hidden = false; $('view').focus?.(); }
+const VIEW = $('view').getAttribute('aria-label');
+function begin() { sound.start(); $('view').setAttribute('aria-label', VIEW); $('skip').textContent = 'Skip'; loadFalling(); S.on = true; document.body.classList.add('going'); $('title').inert = true; $('skip').hidden = false; $('view').focus?.(); }
 go.onclick = enter; $('skip').onclick = () => { if (gating()) { gate.stop(); begin(); } else leave(); }; $('skip0').onclick = leave;
 $('mute').onclick = () => { sound.mute(!sound.muted); $('mute').setAttribute('aria-pressed', sound.muted); $('mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; };
 document.addEventListener('visibilitychange', () => sound.sleep(document.hidden));
-renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (S.on) leave(); });
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (S.on || gating()) leave(); });
 size();
 let last = 0, slow = 0, run = true, count = 0;
 function frame(n) { if (!run) return; requestAnimationFrame(frame); const raw = (n - last) / 1000; last = n; if (raw > 2) return; if (gating()) { for (let left = Math.min(.4, raw); left > .001; left -= .05) gate.step(Math.min(.05, left)); if (gating()) gate.draw(); return; } for (let left = Math.min(.4, raw); left > .001; left -= .05) step(Math.min(.05, left)); draw();
