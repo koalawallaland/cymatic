@@ -2,7 +2,7 @@
 // Everyone gets the simulated call: whoever you don't pick is played by the game.
 import { createDaycare, makeBot, ROOM_NAME, roomAt, LINES, LAYERS, GREEN, needle, eyeState, STRETCH, BREAKERS, NIGHT_LEN } from './daycare-game.js?v=1';
 import { ROSTER } from './daycare-babies.js?v=1';
-import { createWorld } from './daycare-world.js?v=2';
+import { createWorld } from './daycare-world.js?v=3';
 import { createTalk } from './daycare-talk.js?v=1';
 
 const $ = q => document.querySelector(q), Q = new URLSearchParams(location.search), show = (q, on = true) => { const e = $(q); if (e.hidden === on) e.hidden = !on; return e; };
