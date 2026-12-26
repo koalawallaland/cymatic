@@ -2,17 +2,28 @@
 # Puts KT's voice online: Tailscale (user mode) + Funnel, her voice engine, the bridge.
 #   kt-voice.sh kt     KT's own voice (Gemma 4 + Qwen3-TTS), the normal one
 #   kt-voice.sh haru   the backup: Haru
+# kt-keep.sh brings her back if she stops, until "KT Voice OFF".
 # Logs: ~/haru-bridge/*.log   Turn off with "KT Voice OFF.command".
 export PATH="/opt/homebrew/bin:$PATH"
 WHO="${1:-kt}"; B="$HOME/haru-bridge"; V="$HOME/kt-voice-engine"; PY="$HOME/haru/Haru/haru_mlx/.venv/bin/python"
 TSOCK="$B/tailscale/tailscaled.sock"; TS=(tailscale --socket="$TSOCK")
 cd "$B" || { echo "Missing $B"; exit 1; }
 
+# One start at a time: the helper (kt-keep.sh) and a click on the Desktop must not trip over each other.
+[[ -d "$B/.starting" && -n $(find "$B/.starting" -maxdepth 0 -mmin +5) ]] && rmdir "$B/.starting"
+mkdir "$B/.starting" 2>/dev/null || { echo "KT is already starting. Give her a minute."; exit 1; }
+trap 'rmdir "$B/.starting" 2>/dev/null' EXIT
+
 if [[ "$WHO" == haru ]] && pgrep -f "Haru.app/Contents/MacOS/Haru" >/dev/null; then
   ans=$(osascript -e 'button returned of (display dialog "The Haru app is open. KT can only go online when it is closed. Quit Haru now?" buttons {"Cancel","Quit Haru"} default button "Quit Haru")' 2>/dev/null)
   [[ "$ans" == "Quit Haru" ]] || { echo "Left Haru open. KT is still offline."; exit 1; }
   osascript -e 'tell application "Haru" to quit'; sleep 3
 fi
+
+# voice-wanted is what the helper keeps running, until "KT Voice OFF". Only a person's click writes it: the helper just obeys.
+wanted() { [[ -z "$KT_HELPER" || -f "$B/voice-wanted" ]]; }
+[[ -n "$KT_HELPER" ]] || echo "$WHO" > "$B/voice-wanted"
+wanted || { echo "KT was turned off."; exit 0; }
 
 if ! pgrep -f "tailscaled --tun=userspace-networking --statedir=$B/tailscale" >/dev/null; then
   echo "Starting Tailscale…"
@@ -47,11 +58,16 @@ if ! pgrep -f -- "--socket $SOCK" >/dev/null; then
   grep -q "ready on" "$LOG" || { echo "Her voice did not start; see $LOG"; exit 1; }
 fi
 
+wanted || { pkill -f -- "--socket $SOCK"; echo "KT was turned off while she was starting."; exit 0; }
 if ! pgrep -f "bridge.py --engine-socket $SOCK" >/dev/null; then
   echo "Starting the bridge…"
   nohup "$PY" "$B/bridge.py" --engine-socket "$SOCK" "${EXTRA[@]}" >> "$B/bridge.log" 2>&1 &
   for i in {1..30}; do curl -s -m 2 localhost:8791/health | grep -q ok && break; sleep 1; done
 fi
+
+# Keep the Mac awake for as long as she is online (the screen can still sleep).
+P=$(pgrep -f "bridge.py --engine-socket $SOCK" | head -1)
+[[ -n "$P" ]] && ! pgrep -f "caffeinate -i -w $P" >/dev/null && (nohup caffeinate -i -w "$P" >/dev/null 2>&1 &)
 
 timeout 30 "${TS[@]}" funnel --bg 8791 >/dev/null 2>&1
 if curl -s -m 5 localhost:8791/health | grep -q ok && "${TS[@]}" funnel status 2>/dev/null | grep -q "Funnel on"; then
