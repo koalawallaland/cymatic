@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-25 · The papers in the GATE videos: the 1998 FDA chemistry report wasn't found; the 1984 midazolam study is a probable match read as a summary; the Connecticut fluoride paper has no summary online; Krippner's memoir was read as a search excerpt. The page is English only, like the rest of the notebook. (Claude)
 - 2026-12-25 · Old playroom in Sonny's Daycare: checked headless only, not on a real iPad or phone (speed, sound). Its few words (door sign, "The old phone is ringing") are Claude's placeholders for Astra.
 - 2026-12-26 · Ciao Garden: played headless at iPad and phone size only, not on a real device (speed, battery, how holding an egg feels), and nobody has heard its music. Its words and the creatures' names are Claude's placeholders for Astra. (Claude)
 - 2026-12-25 · Sonny's Daycare: not yet tried on a real iPad or phone (speed, sound). Spoken lines are placeholders for Astra and have no recorded voices. The private two-device call isn't built.
