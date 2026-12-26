@@ -1,6 +1,7 @@
 // daycare-sonny.js: Sonny, Coco's character: brown pigtails, big yellow bows, golden eyes, a blue dress with a smiling sun, white
 // tennis shoes. Her model is models/sonny.glb (made by tools/sonny/build.py); this moves her.
-// createSonny() -> { root, ready, update(t, dt, speed), pose(name), face(name) }. She stands on y = 0 and looks along +z.
+// createSonny() -> { root, ready, update(t, dt, speed), pose(name), face(name), hold(what) }. She stands on y = 0 and looks along +z.
+// hold() puts her hands and feet on real things (a rung, a handlebar): see daycare-play.js. Elbows and knees work themselves out.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { celRamp } from '../studio/rig-lab/kt-model.js?v=game1';
@@ -20,6 +21,9 @@ function dress(o) {
 export function createSonny() {
   const root = new T.Group(), B = {}, rest = {}, faces = [];
   let ok = false, phase = 0, go = 0, run = 0, want = 'open', pose = '', carry = 0, push = 0, lean = 0;
+  const ARM = [.187, .2], LEG = [.297, .333], want2 = { w: 0, on: null, v: {} };   // upper and lower arm, thigh and shin, in metres
+  // two bones and a target: the angle of each, forward from hanging straight down
+  const bend = (up, fwd, [a, b], fold) => { const D = Math.min(a + b - .004, Math.max(Math.abs(a - b) + .02, Math.hypot(up, fwd))), g = Math.atan2(fwd, -up), k = Math.acos((a * a + D * D - b * b) / (2 * a * D)) * fold, m = g + k; return [m, Math.atan2(Math.sin(g) * D - Math.sin(m) * a, Math.cos(g) * D - Math.cos(m) * a)]; };
   const lag = { L: 0, R: 0 }, side = { L: 0, R: 0 };
   const ready = new GLTFLoader().loadAsync(new URL('./models/sonny.glb?v=1', import.meta.url).href).then(g => {
     const meshes = []; g.scene.traverse(o => { if (o.isMesh) meshes.push(o); else { B[o.name] = o; rest[o.name] = o.position.clone(); } });
@@ -28,7 +32,7 @@ export function createSonny() {
   });
   const turn = (n, x = 0, y = 0, z = 0) => B[n]?.rotation.set(x, y, z);
   const api = {
-    root, ready, height: 1.4, pose(p) { pose = p || ''; }, face(f) { want = f; }, mood() { },
+    root, ready, height: 1.4, pose(p) { pose = p || ''; }, hold(p) { want2.on = p || null; }, face(f) { want = f; }, mood() { },
     update(t, dt, speed = 0) {
       if (!ok) return;
       const k = 1 - Math.exp(-10 * dt); go += ((speed > .08 ? 1 : 0) - go) * k; run += (smooth(speed, 1.9, 3.1) - run) * k; phase = (phase + speed * dt / (.78 + .55 * run)) % 1;
@@ -50,6 +54,14 @@ export function createSonny() {
         lag[S] += (go * (.16 + .42 * run) + Math.sin(p * 2 + off) * .07 * go - lag[S]) * (1 - Math.exp(-5 * dt)); side[S] += (Math.sin(p + off * .3) * .10 * go - side[S]) * (1 - Math.exp(-6 * dt));
         const w = Math.sin(t * 1.3 + off) * .02; turn('Tail' + S + 0, lag[S] * .5 + w, 0, s * .05 * run * go + side[S] * .6 + Math.sin(t * 1.1 + off) * .012); turn('Tail' + S + 1, lag[S] * .45 + w, 0, side[S] * .7); turn('Tail' + S + 2, lag[S] * .3 + w * 1.4, 0, side[S] * .8);
       }
+      // hands and feet on something: work the joints out, and ease in and out of the walk above
+      { const h = want2.on, v = want2.v; want2.w += ((h ? 1 : 0) - want2.w) * (1 - Math.exp(-14 * dt)); if (!h && want2.w < .01) want2.v = {};
+        else { const g = (n, to) => { if (h) v[n] = v[n] === undefined || want2.w < .2 ? to : v[n] + (to - v[n]) * (1 - Math.exp(-30 * dt)); return v[n] || 0; }, w = want2.w, mix = (n, x, y = 0, z = 0) => { const r = B[n]?.rotation; if (r) r.set(r.x + (x - r.x) * w, r.y + (y - r.y) * w, r.z + (z - r.z) * w); };
+          const F = g('lean', h?.lean || 0), out = g('out', h?.out || 0), wide = g('wide', h?.legOut || 0), sk = g('skirt', h?.skirt || 0), toe = g('toe', h?.toe || 0), look = g('look', h?.look || 0), sy = .744 + Math.cos(F) * .317, sz = .007 + Math.sin(F) * .317;
+          mix('Pelvis', 0); mix('Spine', F * .4); mix('Spine1', F * .35); mix('Chest', F * .25); mix('Neck', -F * .4 + look * .4); mix('Head', -F * .4 + look * .6);
+          for (const [S, s] of [['L', 1], ['R', -1]]) { const ho = Math.cos(out), lo = Math.cos(wide), a = bend(g(S + 0, h?.[S].hand[0] || 0) - sy, g(S + 1, h?.[S].hand[1] || 0) - sz, ARM, -1).map((q, i, o) => i ? Math.atan2(Math.sin(q - o[0]), Math.cos(q - o[0])) : q), l = bend((g(S + 2, h?.[S].foot[0] || 0) - .71) / lo, g(S + 3, h?.[S].foot[1] || 0), LEG, 1);
+            mix('Shoulder' + S, -a[0] - F, 0, -s * (Math.PI / 2 - out)); mix('Elbow' + S, 0, -s * a[1], 0); mix('Hip' + S, -l[0], 0, s * wide); mix('Knee' + S, l[0] - l[1]); mix('Ankle' + S, l[1] + toe);
+            mix(`J_Sec_${S}_SkirtFront0`, -l[0] * .55 * Math.max(sk, .35)); mix(`J_Sec_${S}_SkirtBack0`, sk * .95); mix(`J_Sec_${S}_SkirtSide0`, -l[0] * .2 * sk, 0, s * (.22 * sk + wide * .3)); } } }
       // face: ease toward the one she wants, and blink now and then
       const f = FACES[want] || FACES.open, b = (t * .8 + 1) % 3.4, blink = want === 'open' ? Math.max(0, 1 - Math.abs(b - .06) / .06) : 0, e = 1 - Math.exp(-14 * dt);
       for (const o of faces) for (const n in o.morphTargetDictionary) { const i = o.morphTargetDictionary[n]; if (n === 'blink') o.morphTargetInfluences[i] = blink; else { const c = o.morphTargetInfluences[i]; o.morphTargetInfluences[i] = c + ((f[n] || 0) - c) * e; } }
