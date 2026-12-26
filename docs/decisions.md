@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT: build out VenusFort, and give Las Vegas a spot too: the Venetian or Mandalay Bay, and the King Tut exhibit at the Luxor. **Claude's choices** (pending KT): VenusFort and Las Vegas are one level joined by a door, because one designer, Terry Dougall, worked on them; the four coins, the gondola and the way home through the tomb; shop names, tomb paintings and the coffin are our own.
 - 2026-12-25 · KT, on seeing the preview film: "this has got to go". Claude took it to mean the grey stand-in body in the drone camera, and removed it.
 - 2026-12-25 · KT: the testing room's headphones are the beige Califone classroom kind, in a beigey pink. **Claude's choices** (pending KT): the plaque on the cup says GATE instead of a real brand, and pressing play puts them on you.
 - 2026-12-25 · KT: build the place in the stringer_media video to spec, with finding the way out at its heart, and make it explorable too. **Claude's choices** (pending KT): wrong exits go back to the top of the escalator in another decade, nothing chases you, and every decade opens once you're out; shop names and the peacock mural are ours.
