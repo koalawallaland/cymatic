@@ -3,7 +3,7 @@ THREE_DIR = os.environ.get('THREE_DIR')  # serve three.js from a local package w
 from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8769/mall-world/'
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-FAST = "localStorage.setItem('mall-pixel','1');localStorage.setItem('mw-view','first');localStorage.setItem('mw-quiet','0');localStorage.setItem('mw-seq',JSON.stringify(['collapse','firstlisten','door019']));"
+FAST = "localStorage.setItem('mall-pixel','1');localStorage.setItem('mw-view','first');localStorage.setItem('mw-quiet','0');localStorage.setItem('mw-panels-over-world','0');localStorage.setItem('mw-seq',JSON.stringify(['collapse','firstlisten','door019']));"
 POWERED = "try{if(!sessionStorage.getItem('seeded')){" + FAST + "for(const k of ['mw-teeth','mw-workshop','mw-bloom','mw-field','mw-dex'])localStorage.removeItem(k);localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:['inverter','cable','fuse']}));sessionStorage.setItem('seeded','1')}}catch(e){}"
 fails = []
 def check(name, ok, got=''):
@@ -140,7 +140,7 @@ async def main():
         await step(pg, 'lower floor: elevator back up', 1099.5, 0, 'Call the elevator'); check('back in the atrium', await pg.evaluate("__t.depths.where()") == '')
         # ---------- the one path: the quiet frame ----------
         # since 4 Dec (cae08ca, 48abd54) the drone dock stays visible in the quiet frame; since 18 Dec, with power on, the first objective names the scout (drones first), then the car
-        QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
+        QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');localStorage.setItem('mw-panels-over-world','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
         await pg.context.close(); pg = await start(b, BASE + '?debug', QUIET, errs); await pg.wait_for_timeout(1500)
         shown = await pg.evaluate("['hud','dream-hud','sig','chatwin','atmosphere','thread','book-toast'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})")
         check('quiet frame: the panels are parked', await pg.evaluate("document.body.classList.contains('mw-quiet')") and not shown, shown)

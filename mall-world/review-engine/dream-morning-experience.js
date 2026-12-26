@@ -160,7 +160,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
         q('quest-dew').textContent=q('mission-sub')?.textContent||'Find parts and install them at the Atrium bench.';
         for(const item of q('mission-list')?.children||[]){const li=document.createElement('li');li.textContent=item.textContent;q('quest-dew-parts').append(li);}
       }else q('quest-dew').textContent='Available in Limbo. Rebuild the Dew Engine at the Atrium bench.';
-      q('quest-controls').onclick=()=>{const menu=q('quiet-menu');if(menu&&document.body.classList.contains('mw-quiet'))menu.click();close();};
+      q('quest-controls').onclick=()=>{const menu=q('quiet-menu');if(menu&&document.body.classList.contains('mw-quiet')){close();menu.click();}else close();};
     }
     if(id==='pc')content.innerHTML='<article><small>INBOX · THIS MORNING</small><h3>Studio render finished</h3><p>The overnight render is ready for review.</p></article><article><h3>Project check-in</h3><p>'+(isPreview?'Review the sculpt notes, then get breakfast.':'Review the sculpt notes. Let Sonny sleep in.')+'</p></article><button data-go="sculpts">Open projects</button>';
     if(id==='pc'&&!questMode&&benchWaiting())content.insertAdjacentHTML('afterbegin','<article class="eyes-nudge"><small>MISSION 001 · EYES ABOVE</small><h3>Salvage on the desk</h3><p>Build the scout drone from the parts you recovered.</p><button data-go="drone" class="eyes-glow">Open Eyes Above</button></article>');

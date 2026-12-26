@@ -32,7 +32,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=family1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=phone1';
 import {mountWake} from './dream-wake.js?v=wake3';
 import {mountTags} from './dream-tags.js?v=reaper1';
 import {mountConcourse} from './dream-concourse.js?v=map1';
@@ -70,7 +70,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#191a27');scene.
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,200);const world=new World(scene,1337,renderer.capabilities.getMaxAnisotropy());const player=new Player(camera,renderer.domElement,world);player.attach();
 const hemi=new THREE.HemisphereLight('#f0d9e6','#6d6b65',1.8);scene.add(hemi);const light=new THREE.PointLight('#f8e9de',12,12);scene.add(light);
 if($('recenter'))$('recenter').onclick=()=>{studioFramed=false;player.pitch=0};
-const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let active=false,studioFramed=false,music=null,refuge=null,aquarium=null,padMode=false;
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let held=false,active=false,studioFramed=false,music=null,refuge=null,aquarium=null,padMode=false;
 let lockTimer;
 function setDragLook(enabled){
   player.dragLook=enabled;
@@ -198,7 +198,7 @@ const hail=mountHail({scene,player,morning,bloom,mobile});
 const dentition=mountDentition({scene,world,player,morning,keys,bloom,workshop,field,pause,enter});
 const crystals=mountCrystals({scene,player,morning,bloom,field,mobile});
 const depths=mountDepths({scene,world,player,camera,morning,field,bloom,pause,enter});depthsRef=depths;
-const fountain=mountFountain({scene,world});const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests});
+const fountain=mountFountain({scene,world});const quietFrame=mountQuiet({morning,depths,mobile,openQuests:experience.openQuests,hold:v=>{held=v;player.touchInput=null;player.keys.clear();}});
 let dronesAt=-1e9,dronesNow=null;const drones=()=>{const t=performance.now();if(t-dronesAt>500){dronesAt=t;dronesNow=readDrones();}return dronesNow;};   // the objective reads it every frame
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player,drones,family:()=>family,signal:()=>signal});
 // After the Event: wake Sonny, eat together, set up the two decks. Not in the short public preview.
@@ -303,7 +303,7 @@ function updatePad(dt){
 }
 const paceNow=()=>{const p=avatar.pace;if(!foundTeeth.has('shoes')||morning.phase!=='limbo')return p;return {walk:(p?.walk??3)*1.25,run:(p?.run??8)*1.25};};   // night-shift shoes
 const clock=new THREE.Clock();let lastZone='';
-let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePad(dt);if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,paceNow());if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
+let frame=0;function animate(){frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePad(dt);if(held)return;if(active){if(!coast.driving && !driverDoor.busy)player.update(dt,paceNow());if(!refuge.inside&&!$('dream-quiet').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches)world.updateFlicker(clock.elapsedTime)}else{camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0)}
 if(active&&premium.atEntrance(player.pos)){
   travel('premium');
   camera.position.copy(player.pos);

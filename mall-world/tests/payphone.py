@@ -3,7 +3,7 @@ import playthrough as P
 from playthrough import start, step, at, use, ARGS, POWERED, BASE, check
 from playwright.async_api import async_playwright
 CAPTION = 'A telephone is ringing nearby.'
-QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
+QUIET = POWERED.replace("localStorage.setItem('mw-quiet','0');localStorage.setItem('mw-panels-over-world','0');", "localStorage.removeItem('mw-quiet');localStorage.removeItem('mw-depths');")
 MUTED = QUIET + "window.AudioContext=undefined;window.webkitAudioContext=undefined;"
 async def said(pg): return await pg.evaluate("document.getElementById('said').textContent")
 async def obj(pg): return await pg.evaluate("document.getElementById('obj-text').textContent")

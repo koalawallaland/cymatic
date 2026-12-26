@@ -27,7 +27,7 @@ export const STATS = { q: ['Q', 'how sharply it rings'], piezo: ['PIEZO', 'how m
 export const DEVICES = { instrument: 'Pocket instrument', scope: 'Spiritoscope', receiver: 'Tooth receiver' };
 const grade = v => v >= 95 ? ['PRISTINE', '#ff4d6d'] : v >= 80 ? ['FINE', '#c77dff'] : v >= 55 ? ['GOOD', '#4cc9f0'] : ['ROUGH', '#b8b8c4'];
 
-const onePath = () => document.body.classList.contains('mw-quiet');   // parked while the one path is being played
+const onePath = () => document.body.classList.contains('mw-quiet') && !document.body.classList.contains('mw-extras');   // parked while the one path is being played
 export function mountCrystals({ scene, player, morning, bloom, field = null, mobile }) {
   let st = { items: [], seated: {}, taken: {}, n: 0, stored: [] }; try { Object.assign(st, JSON.parse(localStorage.getItem('mw-crystals') ?? '{}')); } catch {}
   const owned=()=>st.items.map(c=>c.id), equipped=id=>Object.values(st.seated).includes(id);
