@@ -825,11 +825,22 @@ window.addEventListener('pagehide',stopMic);})();</script><a href="experiments/"
     if (!clip.isConnected || reduceMotion.matches) return;
     const key = Object.keys(STILLS).find(k => (clip.currentSrc || clip.src || '').includes(k));
     if (!key) return;
-    const img = new Image();
-    img.src = STILLS[key]; img.alt = ''; img.decoding = 'async';
-    img.className = clip.className + ' feed-still';
-    img.setAttribute('aria-hidden', 'true');
-    clip.replaceWith(img);
+    if (clip.dataset.still) return;
+    clip.dataset.still = '1';
+    // The clip and its poster stay up until a picture has really loaded, so a failed download never leaves a broken image.
+    const tries = [STILLS[key], STILLS[key] + '&retry=1', clip.poster].filter(Boolean);
+    const next = () => {
+      const src = tries.shift();
+      if (!src) { delete clip.dataset.still; return; }
+      const img = new Image();
+      img.alt = ''; img.decoding = 'async';
+      img.className = clip.className + ' feed-still';
+      img.setAttribute('aria-hidden', 'true');
+      img.onload = () => { if (clip.isConnected && clip.paused) clip.replaceWith(img); else delete clip.dataset.still; };
+      img.onerror = () => setTimeout(next, 1500);
+      img.src = src;
+    };
+    next();
   }
   function updateMonitorPlayback() {
     for (const clip of clips) {
