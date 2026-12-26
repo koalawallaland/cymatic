@@ -116,7 +116,7 @@ export function furnishApartment({ scene, world, cx }) {
     box(x,y,-4.894,w+.05,h+.05,.025,ivory);
     piece(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture(file),transparent:true,alphaTest:.1,toneMapped:false}),x,y,-4.875);
   };
-  framed(-1.08,2.46,.71,.84,'../../mall-world-beta/roblox-assets/koala-angel.png');
+  framed(-1.08,2.46,.71,.84,'../../mall-world/art/sonny-portrait.webp');
   framed(.56,2.03,.68,.86,'../../mall-world/art/cat-poster.png');
   for (const x of [-2.66,-2.37,-2.08,-.46]) {
     cylinder(x,2.115,-4.794,.115,.115,.3,x< -2.4?pink:ivory);
