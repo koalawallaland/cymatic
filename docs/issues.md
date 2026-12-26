@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-25 · The Connection: if the men's model can't load, nobody patrols and only the console says so. The level can still be finished.
 - 2026-12-26 · The men in the Connection: played headless at phone and desk size only, not on a real phone (speed, how fair the sneaking feels). Their lines, the files and the cure are placeholders for KT and Astra, and no native reader has checked the Traditional Chinese. (Claude)
 - 2026-12-26 · The daycare's secret door opens the garden inside the page, so two 3D scenes are held at once (the daycare one is paused). Checked headless at phone and iPad size, not on a real iPad. Only Sonny can use it. (Claude)
 - 2026-12-25 · Daycare rescue: if Sonny is in a doorway when KT runs in, KT can start or stand a few metres off; and with the W4TCHER in the next room KT can stand on top of Sonny (rare). The W4TCHER's flicker has no sound yet. (Claude)
