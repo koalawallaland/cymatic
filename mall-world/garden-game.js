@@ -32,7 +32,8 @@ function loved(s, p, n) { p.love += n; s.love += n; if (s.love >= (s.laid + 1) *
 export const pet = (s, id) => { const p = pal(s, id); return p ? { egg: loved(s, p, 1) } : null; };
 export function feed(s, id, kind) { const p = pal(s, id), f = FRUIT[kind]; if (!p || !f || s.fruit[kind] < 1) return null; s.fruit[kind]--; p[f.trait] = Math.min(1, p[f.trait] + STEP); return { trait: f.trait, egg: loved(s, p, 2) }; }
 export const pick = (s, kind) => { if (FRUIT[kind] && s.fruit[kind] < 99) s.fruit[kind]++; };
-export const rename = (s, id, rand = Math.random) => { const p = pal(s, id), free = NAMES.filter(n => !s.pals.some(q => q.name === n)); if (p && free.length) p.name = free[Math.floor(rand() * free.length) % free.length]; return p?.name; };
+// in order, so a name she liked always comes round again
+export const rename = (s, id) => { const p = pal(s, id); if (!p) return; const at = NAMES.indexOf(p.name); for (let i = 1; i < NAMES.length; i++) { const n = NAMES[(at + i) % NAMES.length]; if (!s.pals.some(q => q.name === n)) { p.name = n; break; } } return p.name; };
 // Finishing the three words at the letter table leaves one rainbow egg, once. If the garden is full it waits.
 export function gift(s, store = globalThis.localStorage) { if (s.gift) return null; let n = 0; try { n = JSON.parse(store?.getItem('mw-garden-table'))?.pages?.length || 0; } catch { n = 0; } if (n < 3) return null; const e = lay(s, { rainbow: true }); if (e) s.gift = true; return e; }
 

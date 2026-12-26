@@ -7,7 +7,7 @@ export const ARC0 = 120, ARC = 300;   // the letters run from 120° round to 420
 export async function buildScene(T, host, { still = false, letters, plate, words = [6, 4, 4], dusk = false }) {
   const R = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; host.append(R.domElement);
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 60); S.background = new T.Color(0x140a1a); S.fog = new T.Fog(0x140a1a, 9, 22); if (dusk) { S.fog = new T.Fog(0xd9a2d2, 9, 30); }   // dusk: the same table out in Ciao Garden (garden-table.html)
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 60); S.background = new T.Color(0x140a1a); S.fog = new T.Fog(0x140a1a, 9, 22); if (dusk) { S.fog = new T.Fog(0xe0a0c4, 6, 15); }   // dusk: the same table out in Ciao Garden (garden-table.html)
   // a soft studio of coloured light for the glass to reflect (no image files)
   const env = new T.Scene(); for (const [c, x, y, z, w, h] of [[0xfff2ff, 0, 6, 0, 8, 2], [0xc9a3ff, -7, 2, 0, 5, 5], [0x8affd6, 7, 2, 1, 5, 5], [0xffc56b, 0, 2, -7, 6, 4], [0xff8cc6, 0, 1, 7, 6, 3], [0x1a0d22, 0, -4, 0, 14, 14]]) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); }
@@ -92,7 +92,7 @@ export async function buildScene(T, host, { still = false, letters, plate, words
   // the plates of finished sittings, hung in the far arches; and the opening above for "Look up"
   const hung = [0, 1, 2].map(i => { const a = (-90 + (i - 1) * 26) * Math.PI / 180, m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(plate(i, 256)), transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }); m.map.colorSpace = T.SRGBColorSpace;
     const d = mesh(new T.CircleGeometry(.5, 48), m); d.castShadow = false; d.position.set(Math.cos(a) * (RAD - .35), 2.1, Math.sin(a) * (RAD - .35)); d.lookAt(0, 2.1, 0); return { d, m, on: 0 }; });
-  const sky = [0, 1, 2].map(i => { const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(plate(i, 512)), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }); m.map.colorSpace = T.SRGBColorSpace;
+  const sky = [0, 1, 2].map(i => { const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(plate(i, 512)), transparent: true, opacity: 0, depthWrite: false, blending: dusk ? T.NormalBlending : T.AdditiveBlending, side: T.DoubleSide }); m.map.colorSpace = T.SRGBColorSpace;
     const d = new T.Mesh(new T.CircleGeometry(1.05 - i * .14, 96), m); d.rotation.x = Math.PI / 2; d.position.y = OY + .25 + i * .02; S.add(d); return { d, m }; });
 
   // light: a cool key from above, warm and lilac fills, a little glow on the table
@@ -119,8 +119,8 @@ export async function buildScene(T, host, { still = false, letters, plate, words
       const [x, z, a] = at(st.pos), on = (RAIL - .22) / RAIL, j = o.held && !still ? .006 : 0; trolley.position.set(x * on + Math.sin(t * 41) * j, TOP, z * on + Math.cos(t * 37) * j); trolley.rotation.y = -a; trolley.visible = st.stage !== 'done' && up < .5;
       handM.opacity += ((o.held ? .55 : 0) - handM.opacity) * Math.min(1, dt * 8); handM.color.set(o.push ? 0xff8cc6 : 0x8affd6);
       const [gx, gz] = at(Math.round(st.pos)); glow.position.x = gx; glow.position.z = gz; glow.material.opacity += ((o.held && st.stage === 'board' ? .7 : 0) - glow.material.opacity) * Math.min(1, dt * 8);
-      hung.forEach((h, i) => { h.on += ((i < st.pages.length ? 1 : 0) - h.on) * Math.min(1, dt * 1.5); h.m.opacity = h.on * .92 * (1 - up * .6); h.d.position.y = 2.1 + (still ? 0 : Math.sin(t * .8 + i) * .04); });
-      sky.forEach((s, i) => { s.m.opacity = up * .7; if (!still) s.d.rotation.z = t * .05 * (i % 2 ? -1 : 1) + i; });
+      hung.forEach((h, i) => { h.on += ((i < st.pages.length ? 1 : 0) - h.on) * Math.min(1, dt * 1.5); h.m.opacity = h.on * (dusk ? 1 : .92) * (1 - up * .6); h.d.position.y = 2.1 + (still ? 0 : Math.sin(t * .8 + i) * .04); });
+      sky.forEach((s, i) => { s.m.opacity = up * (dusk ? .95 : .7); if (!still) s.d.rotation.z = t * .05 * (i % 2 ? -1 : 1) + i; });
       if (!still) glass.forEach((g, i) => { g.m.emissiveIntensity = .1 + .06 * Math.sin(t * .7 + i * .6); });
       lamp.intensity = st.stage === 'draw' ? 7 : 4;
       // the table mandala: inner, middle, outer ring light as a third of the word is spelled each; all bright once the page is drawn
@@ -128,7 +128,7 @@ export async function buildScene(T, host, { still = false, letters, plate, words
       tableLayers.forEach((L, i) => { const want = st.stage === 'done' ? 1 : clamp(word * 3 - i, 0, 1); L.on += (want - L.on) * Math.min(1, dt * 4); L.m.opacity = .12 + L.on * .78; if (!still) L.d.rotation.z = t * (i % 2 ? -.05 : .07) * (1 + L.on); });
       inlayM.emissiveIntensity = .3 + .12 * st.pages.length + (still ? 0 : .05 * Math.sin(t * .6));
       // the solids: one rises for each finished page and circles over the table; in "Look up" they hang between you and the dome
-      solids.forEach((q, i) => { const want = i < st.pages.length ? 1 : 0; q.on += (want - q.on) * Math.min(1, dt * 1.2); q.g.visible = q.on > .01; const a = q.a + (still ? 0 : t * .18), r = .55 + up * 1.1;
+      solids.forEach((q, i) => { const want = i < st.pages.length ? 1 : 0; q.on += (want - q.on) * Math.min(1, dt * 1.2); q.g.visible = q.on > .01 && !(dusk && up > .35); const a = q.a + (still ? 0 : t * .18), r = .55 + up * 1.1;
         q.g.position.set(Math.cos(a) * r, 1.75 + q.on * .25 + up * 1.2 + (still ? 0 : Math.sin(t * .9 + i) * .05), Math.sin(a) * r); q.g.scale.setScalar(Math.max(.001, q.on) * (1 + up * .6)); if (!still) { q.g.rotation.y = t * (.4 + i * .1); q.g.rotation.x = t * .23; } });
       // camera: where you sit at the table, drifting a little; "Look up" lies down on the floor and looks into the arches
       const sit = slim ? [0, 3.55, 3.75] : [0, 3.25, 3.7], drift = still ? 0 : Math.sin(t * .12) * .25, idle = o.mode === 'title' && !still ? Math.sin(t * .08) * .9 : 0;

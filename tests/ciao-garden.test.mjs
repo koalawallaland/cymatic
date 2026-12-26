@@ -19,6 +19,9 @@ test('fruit is used up when it is eaten, and only ever adds', () => {
 test('caring brings more eggs, up to a full garden, and nobody ever leaves', () => {
   const s = G.start(); let most = 0; for (let i = 0; i < 900; i++) { hatchAll(s); assert.ok(s.pals.length >= most); most = s.pals.length; G.pet(s, s.pals[i % s.pals.length].id); } assert.equal(most, G.MAX); assert.equal(new Set(s.pals.map(p => p.id)).size, G.MAX);
 });
+test('changing a name goes round, so a name she liked comes back', () => {
+  const s = G.start(), [p] = hatchAll(s), first = p.name; let n = 0; do { G.rename(s, p.id); n++; } while (p.name !== first && n < 60); assert.equal(p.name, first); assert.ok(n > 10 && n < 60);
+});
 test('a saved garden comes back, and a damaged save starts a new one', () => {
   const m = new Map(), store = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; const s = G.start(); hatchAll(s); G.save(s, store); assert.deepEqual(G.load(store).pals, JSON.parse(JSON.stringify(s.pals))); m.set(G.KEY, '{oops'); assert.ok(G.load(store).eggs.length);
 });
