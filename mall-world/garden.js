@@ -2,8 +2,9 @@
 import * as G from './garden-game.js?v=1';
 import { createGarden, STONES } from './garden-world.js?v=3';
 const $ = q => document.querySelector(q), Q = new URLSearchParams(location.search), TEST = Q.has('film'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
-const OUTS = { daycare: ['daycare.html', 'Back to the daycare'], map: ['./', 'Back to Mall World'], hub: ['../furby-hub/', 'Back to the Furby Hub'] }, from = OUTS[Q.get('from')] ? Q.get('from') : (() => { try { return sessionStorage.getItem('mw-garden-from') in OUTS ? sessionStorage.getItem('mw-garden-from') : 'hub'; } catch { return 'hub'; } })();
-try { sessionStorage.setItem('mw-garden-from', from); } catch { /* fine */ } document.querySelectorAll('[data-out]').forEach(a => { a.href = OUTS[from][0]; a.textContent = OUTS[from][1]; });
+const inside = parent !== self && (() => { try { return Q.get('from') === 'door' || sessionStorage.getItem('mw-garden-from') === 'door'; } catch { return Q.get('from') === 'door'; } })();   // opened over the daycare by its secret door
+const OUTS = { door: ['daycare.html', 'Back to the daycare'], daycare: ['daycare.html', 'Back to the daycare'], map: ['./', 'Back to Mall World'], hub: ['../furby-hub/', 'Back to the Furby Hub'] }, from = (() => { let f = Q.get('from'); try { if (!(f in OUTS)) f = sessionStorage.getItem('mw-garden-from'); } catch { /* fine */ } return f in OUTS && (f !== 'door' || inside) ? f : 'hub'; })();
+try { sessionStorage.setItem('mw-garden-from', from); } catch { /* fine */ } document.querySelectorAll('[data-out]').forEach(a => { a.href = OUTS[from][0]; a.textContent = OUTS[from][1]; if (inside) a.onclick = e => { e.preventDefault(); G.save(s); snd.hush(); parent.postMessage('garden:back', location.origin); }; }); if (inside) document.querySelectorAll('.kwl-home').forEach(a => { a.hidden = true; });
 const hour = Q.has('hour') ? +Q.get('hour') : new Date().getHours() + new Date().getMinutes() / 60, sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); }, night = Math.max(sm(17.5, 20, hour), 1 - sm(5.5, 7.5, hour));   // it's evening in the garden when it's evening for you
 let s = G.load(), w = null, mode = 'start', sel = null, warming = false, t = 0, last = 0, hintT = '', toastT = 0;
 
@@ -47,6 +48,7 @@ function tap(x, y) {
   if (h.gate) { w.go(0, 9.2, { x: 0, z: 11, do: () => menu(true) }); return; } w.go(h.x, h.z);
 }
 const C = $('#c'), pts = new Map(); let moved = 0, pinch = 0;
+C.addEventListener('pointerup', () => snd.start());   // an iPad only lets sound begin on a finished tap
 C.addEventListener('pointerdown', e => { if (mode !== 'play') return; try { C.setPointerCapture(e.pointerId); } catch { /* fine */ } pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; else { moved = 99; const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } snd.start(); });
 C.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size > 1) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch && d) w.zoom(pinch / d); pinch = d; return; } moved += Math.hypot(dx, dy); if (moved > 10) w.turn(dx * .006, dy * .004); });
 const upp = e => { if (!pts.delete(e.pointerId)) return; if (e.type === 'pointerup' && moved <= 10 && !pts.size && mode === 'play') tap(e.clientX, e.clientY); }; C.addEventListener('pointerup', upp); C.addEventListener('pointercancel', upp); C.addEventListener('wheel', e => { e.preventDefault(); w?.zoom(Math.exp(e.deltaY * .001)); }, { passive: false });
@@ -65,5 +67,5 @@ function step(dt, draw = true) {
 }
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (!document.hidden) step(dt); requestAnimationFrame(loop); }
 addEventListener('pagehide', () => G.save(s)); addEventListener('visibilitychange', () => { if (document.hidden) { snd.hush(); G.save(s); } });
-try { w = await createGarden({ canvas: C, mobile, night, still, onProgress: p => { $('#play').textContent = `Growing… ${Math.round(p * 100)}%`; } }); w.sync(s); w.showing = 1; w.view(.45, .3, 7.5); addEventListener('resize', w.resize); $('#play').disabled = false; $('#play').textContent = 'Go in'; if (TEST) { window.__g = { w, get s() { return s; }, get sel() { return sel; }, step, choose, tap, pet, feed, G }; step(.016); } else requestAnimationFrame(loop); }
+try { w = await createGarden({ canvas: C, mobile, night, still, onProgress: p => { $('#play').textContent = `Growing… ${Math.round(p * 100)}%`; } }); w.sync(s); w.showing = 1; w.view(.45, .3, 7.5); addEventListener('resize', w.resize); $('#play').disabled = false; $('#play').textContent = 'Go in'; if (inside) $('#play').click(); if (TEST) { window.__g = { w, get s() { return s; }, get sel() { return sel; }, step, choose, tap, pet, feed, G }; step(.016); } else requestAnimationFrame(loop); }
 catch (e) { console.error(e); $('#start p').textContent = 'The garden couldn’t grow on this screen. It needs a browser with 3D turned on.'; $('#play').hidden = true; }
