@@ -4,10 +4,10 @@
 // It only draws. Rules: edelweiss-game.js. Screen and hands: edelweiss.js.
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ARC0 = 120, ARC = 300;   // the letters run from 120° round to 420°, leaving a gap on the near side where you sit
-export async function buildScene(T, host, { still = false, letters, plate, words = [6, 4, 4] }) {
+export async function buildScene(T, host, { still = false, letters, plate, words = [6, 4, 4], dusk = false }) {
   const R = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; host.append(R.domElement);
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 60); S.background = new T.Color(0x140a1a); S.fog = new T.Fog(0x140a1a, 9, 22);
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 60); S.background = new T.Color(0x140a1a); S.fog = new T.Fog(0x140a1a, 9, 22); if (dusk) { S.fog = new T.Fog(0xd9a2d2, 9, 30); }   // dusk: the same table out in Ciao Garden (garden-table.html)
   // a soft studio of coloured light for the glass to reflect (no image files)
   const env = new T.Scene(); for (const [c, x, y, z, w, h] of [[0xfff2ff, 0, 6, 0, 8, 2], [0xc9a3ff, -7, 2, 0, 5, 5], [0x8affd6, 7, 2, 1, 5, 5], [0xffc56b, 0, 2, -7, 6, 4], [0xff8cc6, 0, 1, 7, 6, 3], [0x1a0d22, 0, -4, 0, 14, 14]]) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); }
@@ -24,8 +24,16 @@ export async function buildScene(T, host, { still = false, letters, plate, words
   const dots = (g, c, r, n, d) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, d, 0, TAU); g.fill(); } };
 
   // the pearl floor and a dark rim beyond it
+  function garden() {   // a dusk sky with clouds, grass and flowers around the stone floor
+    const sky = new T.Mesh(new T.SphereGeometry(40, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
+      void main(){vec3 n=normalize(d);float h=max(n.y,0.);vec3 c=mix(vec3(.95,.52,.62),vec3(.62,.40,.80),smoothstep(0.,.28,h));c=mix(c,vec3(.17,.16,.46),smoothstep(.2,.85,h));vec2 p=n.xz/(h+.25)*1.6;float k=ns(p)*.5+ns(p*2.1)*.3+ns(p*4.3)*.2;c=mix(c,vec3(.98,.72,.80),smoothstep(.5,.78,k)*.45*smoothstep(.02,.2,h));gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+      }` })); S.add(sky); const N2 = 2600, blade = new T.ConeGeometry(.028, .34, 3).translate(0, .15, 0), grass = new T.InstancedMesh(blade, new T.MeshStandardMaterial({ roughness: 1 }), N2), M4 = new T.Matrix4(), Q4 = new T.Quaternion(), E4 = new T.Euler(), C4 = new T.Color(), rnd = i => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); };
+    for (let i = 0; i < N2; i++) { const a = rnd(i) * 6.2832, r = 5.25 + rnd(i + .3) * rnd(i + .6) * 6; E4.set((rnd(i + .1) - .5) * .6, a, (rnd(i + .2) - .5) * .6); M4.compose(new T.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r), Q4.setFromEuler(E4), new T.Vector3(1, .7 + rnd(i + .8) * .9, 1)); grass.setMatrixAt(i, M4); grass.setColorAt(i, C4.setHSL(.4 + rnd(i + .4) * .06, .42, .42 + rnd(i + .5) * .2)); } S.add(grass);
+    const F = 180, fl = new T.InstancedMesh(new T.SphereGeometry(.06, 8, 6).scale(1, .55, 1), new T.MeshStandardMaterial({ roughness: .7 }), F); for (let i = 0; i < F; i++) { const a = rnd(i + 7.1) * 6.2832, r = 5.35 + rnd(i + 7.3) * 2.6; M4.makeTranslation(Math.cos(a) * r, .3 + rnd(i + 7.5) * .14, Math.sin(a) * r); fl.setMatrixAt(i, M4); fl.setColorAt(i, C4.set(['#ff9fcb', '#ffe08a', '#ffffff', '#c3a8ff', '#ffb38f'][i % 5])); } S.add(fl);
+  }
   const floor = mesh(new T.CircleGeometry(5.2, 96), new T.MeshPhysicalMaterial({ color: 0xa996c4, roughness: .3, metalness: .05, envMapIntensity: .55, iridescence: .7, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 620], clearcoat: .6 }));
-  floor.rotation.x = -Math.PI / 2; mesh(new T.RingGeometry(5.2, 14, 96), new T.MeshStandardMaterial({ color: 0x1c1024, roughness: .9 })).rotation.x = -Math.PI / 2;
+  floor.rotation.x = -Math.PI / 2; mesh(new T.RingGeometry(5.2, 14, 96), new T.MeshStandardMaterial({ color: dusk ? 0x7fbf9a : 0x1c1024, roughness: .9 })).rotation.x = -Math.PI / 2; if (dusk) garden();
 
   // the ring of arches
   // the floor mandala: a 14-fold brass inlay, one ray for each arch
@@ -58,7 +66,7 @@ export async function buildScene(T, host, { still = false, letters, plate, words
 
   // the table, its rail of letters, the trolley
   const TR = 1.55, TOP = .82, RAIL = 1.3, table = new T.Group(); S.add(table);
-  mesh(new T.CylinderGeometry(TR, TR, .08, 96), new T.MeshStandardMaterial({ color: 0x3a2350, roughness: .5, metalness: .1 }), table).position.y = TOP - .04;
+  mesh(new T.CylinderGeometry(TR, TR, .08, 96), new T.MeshStandardMaterial({ color: dusk ? 0x5a3f8a : 0x3a2350, roughness: .5, metalness: .1 }), table).position.y = TOP - .04;
   mesh(new T.CylinderGeometry(.16, .3, TOP - .08, 32), new T.MeshStandardMaterial({ color: 0x2a1838, roughness: .6 }), table).position.y = (TOP - .08) / 2;
   const edge = mesh(new T.TorusGeometry(TR, .03, 8, 128), brass, table); edge.rotation.x = Math.PI / 2; edge.position.y = TOP;
   const rail = mesh(new T.TorusGeometry(RAIL - .16, .018, 8, 128, ARC * Math.PI / 180), brass, table); rail.rotation.x = Math.PI / 2; rail.rotation.z = ARC0 * Math.PI / 180; rail.position.y = TOP + .02;
@@ -88,7 +96,7 @@ export async function buildScene(T, host, { still = false, letters, plate, words
     const d = new T.Mesh(new T.CircleGeometry(1.05 - i * .14, 96), m); d.rotation.x = Math.PI / 2; d.position.y = OY + .25 + i * .02; S.add(d); return { d, m }; });
 
   // light: a cool key from above, warm and lilac fills, a little glow on the table
-  S.add(new T.HemisphereLight(0xe8d8ff, 0x2a1438, .55));
+  S.add(new T.HemisphereLight(dusk ? 0xffe3f2 : 0xe8d8ff, dusk ? 0x8a78c0 : 0x2a1438, dusk ? 1.9 : .55));
   const key = new T.SpotLight(0xfff0f6, 46, 18, .55, .6, 1.6); key.position.set(.6, 7, 2.4); key.target.position.set(0, TOP, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0005; S.add(key, key.target);
   for (const [c, x, z] of [[0xc9a3ff, -3, -2], [0x8affd6, 3, -2], [0xffc56b, 0, 3]]) { const l = new T.PointLight(c, 9, 9, 1.6); l.position.set(x, 2.4, z); S.add(l); }
   const lamp = new T.PointLight(0xffd9a0, 4, 3, 2); lamp.position.set(0, TOP + .9, 0); S.add(lamp);

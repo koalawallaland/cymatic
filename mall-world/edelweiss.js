@@ -1,10 +1,10 @@
 // The Council Room: screens, hands, sound and drawing. Rules: edelweiss-game.js. The plates use the site's own Cymatic Field
 // formulas (works/cymatic-field/patterns.js), so nothing here copies anyone's paintings. All wording is [ph] for Astra.
 import * as G from './edelweiss-game.js?v=2';
-import { mountViewing } from './edelweiss-view.js?v=2';
-import * as COCO from './coco-council.js?v=1';
+import { mountViewing } from './edelweiss-view.js?v=3';
+import * as GARDEN from './garden-table.js?v=1';
 import { height } from '../works/cymatic-field/patterns.js?v=1';
-const kid = document.documentElement.hasAttribute('data-coco') ? COCO : null, STORE = kid?.store;   // coco-council.html: same room, her words, her save
+const kid = document.documentElement.hasAttribute('data-garden') ? GARDEN : null, STORE = kid?.store;   // garden-table.html: same room, plainer words, its own save
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, TAU = Math.PI * 2;
 const GENTLE = kid ? kid.GENTLE : 1;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ROMAN = ['I', 'II', 'III'];
@@ -191,7 +191,7 @@ addEventListener('pagehide', () => G.save(st, STORE));
 if (st.done) put($('sit'), 'Look up again');
 let view = null;   // the 3D room; until it loads, or where WebGL can't run, the flat drawing stands in
 size(); show('title'); requestAnimationFrame(frame);
-(async () => { try { const T = await import('three'); view = await (await import('./edelweiss-scene.js?v=6')).buildScene(T, $('room3d'), { still, letters: G.LETTERS, plate, words: G.SITTINGS.map(s => s.word.length) }); layout(); } catch (e) { console.warn('3D unavailable, drawing the room flat', e); view = null; } })();
+(async () => { try { const T = await import('three'); view = await (await import('./edelweiss-scene.js?v=7')).buildScene(T, $('room3d'), { still, dusk: !!kid, letters: G.LETTERS, plate, words: G.SITTINGS.map(s => s.word.length) }); layout(); } catch (e) { console.warn('3D unavailable, drawing the room flat', e); view = null; } })();
 
 // ?debug lets the headless tests play by the clock instead of by hand.
 if (new URLSearchParams(location.search).has('debug')) window.__ew = { state: () => st, mode: () => mode, three: () => !!view, hand: () => ({ held, spd: Math.round(spd), cool }), sit: () => $('sit').click(),

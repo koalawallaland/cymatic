@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ciao Garden · Mall World</title>
+<meta name="description" content="A garden in the clouds where small creatures hatch, sing and swim. Nothing bad can happen here.">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#d9ccf5">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Ciao Garden"><meta property="og:description" content="A garden in the clouds where small creatures hatch, sing and swim."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/ciao-garden.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/ciao-garden.jpg"><meta name="twitter:card" content="summary_large_image">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
+<style>
+@font-face{font-family:Fredoka;src:url(../sonny/fonts/fredoka-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Fredoka;src:url(../sonny/fonts/fredoka-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Nunito;src:url(../sonny/fonts/nunito-600.woff2) format("woff2");font-weight:600}
+:root{--ink:#4d3a66;--soft:#7a6796;--deep:#7a55c8;--pink:#ff8fbf;--paper:#fffafdf2;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#d9ccf5;color:var(--ink);font:600 17px/1.35 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}[hidden]{display:none!important}button,.btn{font:700 18px/1.1 Fredoka,sans-serif;color:var(--ink);border:0;cursor:pointer;touch-action:manipulation;text-decoration:none}:focus-visible{outline:4px solid #7a4bff;outline-offset:3px}
+.card{background:var(--paper);border-radius:26px;box-shadow:0 10px 30px #4a2a7a33}
+#top{position:fixed;left:14px;right:14px;top:calc(12px + var(--st));display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none;z-index:3}#top>*{pointer-events:auto}
+.round{width:54px;height:54px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 6px 18px #4a2a7a33}.round svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#basket{display:flex;gap:4px;padding:8px 14px;border-radius:99px}#basket span{display:flex;gap:5px;align-items:center;font:700 18px Fredoka,sans-serif;padding:2px 6px}
+.fr{width:22px;height:22px;border-radius:50%;display:inline-block;flex:none;background:radial-gradient(circle at 34% 30%,#fff 0 12%,var(--c) 40%);box-shadow:inset 0 -3px 5px #0002}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--sb));padding:13px 22px;border-radius:99px;font:700 18px/1.25 Fredoka,sans-serif;text-align:center;z-index:2;width:max-content;max-width:calc(100vw - 28px);pointer-events:none;transition:opacity .3s}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));z-index:4;width:min(480px,calc(100vw - 20px));padding:14px 16px 16px;display:grid;gap:12px}
+#dock header{display:flex;align-items:center;gap:10px}#dock h2{font:700 25px/1 Fredoka,sans-serif;margin:0}#dock small{font:600 15px/1.2 Nunito,sans-serif;color:var(--soft);flex:1}
+.row{display:flex;gap:9px}.act{flex:1;min-height:58px;border-radius:20px;background:#efe6ff;padding:10px 8px;display:grid;place-items:center;gap:4px}.act.main{background:var(--deep);color:#fff;box-shadow:0 5px 0 #55389a}.act:active{transform:translateY(2px)}.act[disabled]{opacity:.42}.act .fr{width:26px;height:26px}.act i{font:700 15px Fredoka,sans-serif}.x{width:46px;height:46px;border-radius:50%;background:#efe6ff;font-size:20px}
+#bar{height:14px;border-radius:9px;background:#efe6ff;overflow:hidden}#bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ff9fcb,#ffd37a)}
+.full{position:fixed;inset:0;z-index:10;display:grid;align-content:end;justify-items:center;gap:14px;padding:calc(20px + var(--st)) 20px calc(34px + var(--sb));text-align:center;overflow:auto}.full h1{font:700 clamp(50px,11vw,92px)/.95 Fredoka,sans-serif;margin:0;color:#fff;text-shadow:0 4px 0 #8a68cf,0 0 30px #6b4bb088}.full p{margin:0;max-width:34ch;color:#fff;font:700 20px/1.35 Fredoka,sans-serif;text-shadow:0 2px 0 #6b4bb0,0 0 14px #6b4bb0}
+.big{background:var(--deep);color:#fff;border-radius:24px;padding:19px 40px;min-height:62px;font-size:23px;box-shadow:0 6px 0 #55389a}.big[disabled]{opacity:.75}.pill{background:var(--paper);border-radius:99px;padding:14px 22px;min-height:48px;display:inline-grid;place-items:center}
+#menu{align-content:center;background:#6b4bb077;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#menu .card{padding:22px;display:grid;gap:11px;width:min(390px,100%);text-align:center}#menu h2{font:700 28px/1 Fredoka,sans-serif;margin:0 0 4px}#menu .card p{color:var(--ink);text-shadow:none;font:600 16.5px/1.45 Nunito,sans-serif;max-width:none}#menu .pill{background:#efe6ff}#menu .kwl-home{justify-self:center}
+#toast{position:fixed;left:50%;top:calc(82px + var(--st));transform:translateX(-50%);padding:12px 24px;border-radius:99px;font:700 21px/1.2 Fredoka,sans-serif;z-index:5;width:max-content;max-width:calc(100vw - 28px);text-align:center}#toast.in{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:translateX(-50%) scale(.5);opacity:0}}
+@media (max-width:430px){#basket span{padding:2px 2px;font-size:16px}#basket{padding:8px 10px}.fr{width:19px;height:19px}}@media (prefers-reduced-motion:reduce){#toast.in{animation:none}}
+</style>
+</head>
+<!-- Ciao Garden (KT, 25 Dec 2026): the Council Room grown into a sanctuary. Rules: garden-game.js. World: garden-world.js. Words are [ph] for Astra.
+     Keep it safe: the only ways out are where you came from and the desk, and nothing here can be lost or hurt. -->
+<body>
+<canvas id="c" aria-label="Ciao Garden"></canvas>
+<div id="top" hidden><button class="round" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="card" id="basket" aria-label="Fruit you have"></div><button class="round" id="mute" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM17 9a4 4 0 0 1 0 6"/></svg></button></div>
+<div id="toast" class="card" role="status" hidden></div><div id="hint" class="card" role="status" aria-live="polite" hidden></div>
+<section id="dock" class="card" hidden aria-label="Look after"></section>
+<section class="full" id="start"><h1>Ciao Garden</h1><p>A quiet place in the clouds. Something is asleep in the nest.</p><button class="big" id="play" disabled>Growing…</button><a class="pill btn" data-out href="../furby-hub/">Back</a></section>
+<section class="full" id="menu" hidden><div class="card"><h2>Ciao Garden</h2><p>Tap the grass to walk. Drag to look around. Tap anyone to say hello.</p><p>Each fruit changes a creature a little: sky fruit grows wings, lily fruit grows fins, sun fruit makes it glow, puff berries make it fluffy.</p><button class="big" id="back">Keep playing</button><a class="pill btn" data-out href="../furby-hub/">Leave the garden</a><a class="kwl-home is-inline" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a></div></section>
+<noscript><p style="padding:20px">The garden needs JavaScript. <a href="../furby-hub/">Back</a></p></noscript>
+<script type="module" src="garden.js?v=1"></script>
+</body></html>

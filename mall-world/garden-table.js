@@ -1,9 +1,9 @@
-// The Council Room's words for Coco's page (coco-council.html), and her own save. The room and its rules are edelweiss.js.
+// The words for the letter table in Ciao Garden (garden-table.html), and its own save. The room and its rules are edelweiss.js.
 // Keep the lines short and plain, and don't suggest anyone unseen is moving things. All wording is [ph] for Astra.
-export const SAVE = 'mw-coco-council', SAVE_VIEWS = 'mw-coco-council-views';
+export const SAVE = 'mw-garden-table', SAVE_VIEWS = 'mw-garden-guesses';
 const KEYS = { 'mw-edelweiss': SAVE, 'mw-edelweiss-views': SAVE_VIEWS };
-export const store = { getItem: k => globalThis.localStorage.getItem(KEYS[k]), setItem: (k, v) => globalThis.localStorage.setItem(KEYS[k], v) };   // hers never mixes with KT's
-export const GENTLE = .55;   // how much of a small wobble counts, next to 1 in KT's room
+export const store = { getItem: k => globalThis.localStorage.getItem(KEYS[k]), setItem: (k, v) => globalThis.localStorage.setItem(KEYS[k], v) };   // never mixes with the Council Room's save
+export const GENTLE = .55;   // how much of a small wobble counts, next to 1 in the Council Room
 export const SAY = {
   'Rest your hand again. It isn’t finished.': 'Hold the button again. Keep going!',
   'Hold the button to rest your hand on the trolley. Don’t push it.': 'Press the button and hold it down.',
