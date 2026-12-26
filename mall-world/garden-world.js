@@ -3,7 +3,7 @@
 // (garden-game.js) and moves everyone; the screen and fingers are garden.js. Rock: ambientCG Rock023 (CC0).
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createSonny } from './daycare-sonny.js?v=2';
+import { createSonny } from './daycare-sonny.js?v=3';
 import { createCritter, eggLook } from './garden-critters.js?v=2';
 import { R, POND, CLIFF, TABLE, NEST, GATE, TREES, FRUIT, inPond, blocked, walk } from './garden-game.js?v=1';
 const TAU = Math.PI * 2, V = (x, y, z) => new T.Vector3(x, y, z), cl = T.MathUtils.clamp, lerp = T.MathUtils.lerp, ss = T.MathUtils.smoothstep, damp = (k, dt) => 1 - Math.exp(-k * dt);

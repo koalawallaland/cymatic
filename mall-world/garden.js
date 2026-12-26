@@ -1,6 +1,6 @@
 // Ciao Garden: the screen, fingers and sound. Rules: garden-game.js. World: garden-world.js. All wording is [ph] for Astra.
 import * as G from './garden-game.js?v=1';
-import { createGarden, STONES } from './garden-world.js?v=2';
+import { createGarden, STONES } from './garden-world.js?v=3';
 const $ = q => document.querySelector(q), Q = new URLSearchParams(location.search), TEST = Q.has('film'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
 const OUTS = { daycare: ['daycare.html', 'Back to the daycare'], map: ['./', 'Back to Mall World'], hub: ['../furby-hub/', 'Back to the Furby Hub'] }, from = OUTS[Q.get('from')] ? Q.get('from') : (() => { try { return sessionStorage.getItem('mw-garden-from') in OUTS ? sessionStorage.getItem('mw-garden-from') : 'hub'; } catch { return 'hub'; } })();
 try { sessionStorage.setItem('mw-garden-from', from); } catch { /* fine */ } document.querySelectorAll('[data-out]').forEach(a => { a.href = OUTS[from][0]; a.textContent = OUTS[from][1]; });
