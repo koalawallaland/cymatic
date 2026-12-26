@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Goes in ~/Library/LaunchAgents. Runs KT's helper when KT logs in, then every minute. -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.koalawallaland.ktvoice</string>
+  <key>ProgramArguments</key><array><string>/bin/zsh</string><string>-c</string><string>exec "$HOME/haru-bridge/kt-keep.sh"</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>60</integer>
+  <key>AbandonProcessGroup</key><true/>
+</dict></plist>

@@ -79,7 +79,8 @@ def system_prompt(req):
     if d.get("tarot"):
         t = d["tarot"]
         more = (f"Before this visit you drew three tarot cards: past, {t[0]}; present, {t[1]}; future, {t[2]}. Your I Ching cast is {d.get('iching')}. "
-                "Only bring these up if asked for a reading; then name the cards and say what they could mean for what the person told you.")
+                "Only bring these up if asked. When they are (even just \"Tarot?\"), the reading starts right there: don't offer it or ask if they want it. Name all three cards in your "
+                "first two sentences, past, present and future, then say in one or two more what they could mean together, for what the person told you if they did.")
     if d.get("news"):
         more += " Headlines you read today: " + "; ".join(d["news"]) + ". Only mention one if asked for news or science, and don't add details that aren't in the headline."
     return f"You are KT, talking out loud with someone who just stopped by. You've never met. {VOICE}\n{FACTS} Today is {dt.date.today():%A, %B %-d, %Y}.\n{more}\n{RULES}"

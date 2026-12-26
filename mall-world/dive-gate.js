@@ -1,12 +1,12 @@
 // dive-gate.js: the testing room, a memory that plays once before the fall (KT, 24 Dec 2026: the pink drink, the Zener cards
 // and CRYNET belong in a scene before going into Mall World). You sit at a school desk in front of a one-way mirror. Press play
-// on the tape, drink, guess three cards. The draw is truly random, nobody tells you how you did, and nothing depends on it.
+// on the tape and the headphones go on; drink, guess three cards. The draw is truly random, nobody tells you how you did, and nothing depends on it.
 // The last card turns itself over: waves. Then the mirror lets the sea in, and dive.js takes it from there.
 // First person, so nobody has to be shown as a child. Words on screen are Claude's placeholders [ph] for Astra, except KT's own
 // line ("I am beginning to remember I am more than my physical form") and Jung's on the wall (letter, 22 Oct 1916).
 import * as T from 'three';
 import { SHARK, sharkGeometry, sharkMaterial } from './dive-creatures.js?v=1';
-import { SYMBOLS, cardFace, makeCard, makeTape, makeCup, studioLight, drawSymbol } from './gate-props.js?v=2';
+import { SYMBOLS, cardFace, makeCard, makeTape, makeCup, makePhones, makeCord, studioLight, drawSymbol } from './gate-props.js?v=3';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 export const LINE = ['I am beginning to remember', 'I am more than my physical form.'];
 export const pick = (n, rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) => Math.floor(rnd() * n);
@@ -37,14 +37,20 @@ export function makeGate({ renderer, sound, calm = false, onDone }) {
   const drawPoster = () => { poster.material.map?.dispose(); poster.material.map = paint(1032, 720, (g, w, h) => { g.fillStyle = '#fff7ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e79ac4'; g.lineWidth = 8; g.strokeRect(26, 26, w - 52, h - 52); for (let i = 0; i < 5; i++) { g.save(); g.translate(w / 2 + (i - 2) * 96, 556); drawSymbol(g, i, 25); g.restore(); } g.fillStyle = '#3b1c4d'; g.textAlign = 'center'; g.font = 'italic 500 82px Fraunces, Georgia, serif'; g.fillText('Who looks outside, dreams;', w / 2, 210); g.fillText('who looks inside, awakes.', w / 2, 322); g.font = '34px "Inter Tight", sans-serif'; g.fillText('C. G. Jung', w / 2, 410); }); poster.material.needsUpdate = true; }; drawPoster();
   // ---- The desk
   const top = .74, deskTop = mat('#a08a94', { roughness: .74, map: paint(512, 256, (g, w, h) => { g.fillStyle = '#e6d2d6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(120,80,70,${.03 + Math.random() * .07})`; g.lineWidth = .5 + Math.random() * 2; const y = Math.random() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + 5, w * .6, y - 6, w, y + 3); g.stroke(); } }) }); box(1.3, .035, .66, deskTop, 0, top - .0175, 0); box(1.3, .02, .02, mat('#5a5470', { metalness: .6, roughness: .4 }), 0, top - .045, .32); for (const x of [-.6, .6]) for (const z of [-.28, .28]) box(.03, top, .03, mat('#5a5470', { metalness: .6, roughness: .4 }), x, top / 2 - .02, z);
-  const tape = new T.Group(); scene.add(tape); let cassette = null, cup = null, faces = [], card = null, deck = [];
+  const tape = new T.Group(); scene.add(tape); let cassette = null, cup = null, phones = null, cord = null, faces = [], card = null, deck = [];
   const player = new T.Group(); player.position.set(-.31, top, -.02); player.rotation.y = .2; scene.add(player); const shell = mat('#8d86b4', { roughness: .4, envMap: env, envMapIntensity: .5 }), pbox = (w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); player.add(o); return o; };
   pbox(.23, .046, .19, shell, 0, .023, 0); pbox(.128, .004, .086, mat('#1b1730'), 0, .0475, -.028); const keys = [0, 1, 2, 3, 4].map(i => pbox(.034, .012, .032, mat(i === 3 ? '#ff8fc9' : '#d9d3ee', { roughness: .4 }), -.078 + i * .039, .05, .066)); const led = new T.Mesh(new T.SphereGeometry(.004, 8, 6), new T.MeshBasicMaterial({ color: '#5a2036' })); led.position.set(.098, .048, -.075); player.add(led);
   function dress() { faces = [0, 1, 2, 3, 4].map(cardFace); const back = cardFace(-1);
     cassette = makeTape(env); cassette.rotation.set(-Math.PI / 2, 0, 0); cassette.position.set(0, .0525, -.028); player.add(cassette);
     cup = makeCup(env); cup.position.set(.27, top, .02); cup.rotation.y = -.12; scene.add(cup);
+    phones = makePhones(env); cord = makeCord(env); scene.add(phones, cord); wear(0);
     for (let i = 0; i < 6; i++) { const c = makeCard(faces[0], back); c.rotation.set(Math.PI / 2, 0, .06 * Math.sin(i * 7)); c.position.set(.02, top + .001 + i * .0011, -.17); scene.add(c); deck.push(c); }
     card = makeCard(faces[0], back, .096, .137); card.visible = false; scene.add(card); }
+
+  // The headphones wait on the desk, plugged into the tape. k is 0 there and 1 on your head; after that only the cord shows.
+  const REST = V(-.085, top, .015), YAW = -.5, plug = V(-.31 + .118, top + .02, .03), on = V(0, 0, 0), tail = V(0, 0, 0);
+  function wear(k) { const e = ease(k), m = phones.userData.mid + .02; on.set(pos.x, pos.y - m, pos.z); phones.position.lerpVectors(REST, on, e); phones.position.y += Math.sin(e * Math.PI) * .03; phones.rotation.set(-.05 * (1 - e), lerp(YAW, Math.atan2(pos.x - look.x, pos.z - look.z), e), 0); phones.visible = k < 1; phones.updateMatrixWorld(true); phones.userData.cord.getWorldPosition(tail);
+    const lie = (x, z) => V(lerp(x, lerp(plug.x, tail.x, .5), e), lerp(top + .0075, (plug.y + tail.y) / 2 - .05, e), lerp(z, lerp(plug.z, tail.z, .5), e)); cord.userData.lay(k < 1 ? [plug, V(plug.x + .02, top + .012, plug.z + .025), lie(-.165, .115), lie(-.1, .15), lie(-.045, .115), tail.clone()] : [plug, V(plug.x + .02, top + .012, plug.z + .03), V(-.17, top + .03, .16), V(-.14, .86, .34), V(-.12, .98, .6), V(-.11, 1.06, .95)]); }
 
   // ---- What happens
   const G = { on: false, t: 0, at: 'look', since: 0, round: 0, truth: 0, guess: -1, hits: 0, seen: [], done: false, need: '' }; let ui = null;
@@ -57,14 +63,14 @@ export function makeGate({ renderer, sound, calm = false, onDone }) {
     else if (G.at === 'cup') { sound.sip(); go('drink'); }
     else if (G.at === 'guess' && i >= 0) { G.guess = i; G.seen.push([i, G.truth]); if (i === G.truth) G.hits++; go('turn'); sound.card(); }
   }
-  const POSE = { wall: [V(.35, 1.2, .72), V(-2.2, 1.58, -.6), 46], desk: [V(0, 1.22, .74), V(0, .86, -.4), 52], tape: [V(-.1, 1.13, .52), V(-.27, .77, -.06), 46], cup: [V(.12, 1.1, .56), V(.25, .8, 0), 44], sip: [V(.125, 1.12, .58), V(.125, 1.0, 0), 50], card: [V(0, 1.17, .66), V(0, 1.1, -.6), 50], sea: [V(0, 1.4, .3), V(0, 1.7, -4), 56], through: [V(0, 1.7, -2.4), V(0, 1.7, -9), 70] };
+  const POSE = { wall: [V(.35, 1.2, .72), V(-2.2, 1.58, -.6), 46], desk: [V(0, 1.22, .74), V(0, .86, -.4), 52], tape: [V(-.1, 1.15, .62), V(-.2, .79, -.04), 48], cup: [V(.12, 1.1, .56), V(.25, .8, 0), 44], sip: [V(.125, 1.12, .58), V(.125, 1.0, 0), 50], card: [V(0, 1.17, .66), V(0, 1.1, -.6), 50], sea: [V(0, 1.4, .3), V(0, 1.7, -4), 56], through: [V(0, 1.7, -2.4), V(0, 1.7, -9), 70] };
   const look = V(0, 1, 0), pos = V(0, 1.2, .7), tmp = V(0, 0, 0); let fov = 50, first = true;
   function step(dt) {
     if (!G.on || G.done) return; G.t += dt; shared.uTime.value += dt; const s = G.t - G.since, tall = innerHeight > innerWidth * 1.1;
     // who goes where
     let P = 'desk', k = 2.4;
     if (G.at === 'look') { P = s < 3.4 ? 'wall' : 'desk'; if (s > 5) go('tape'); }
-    if (G.at === 'tape' || G.at === 'playing') { P = 'tape'; keys[3].position.y = G.at === 'tape' ? .05 : .044; if (G.at === 'playing' && s > 2.4) go('cup'); }
+    if (G.at === 'tape' || G.at === 'playing') { P = 'tape'; if (G.at === 'playing' && phones.visible) wear((s - .35) / 1.75); keys[3].position.y = G.at === 'tape' ? .05 : .044; if (G.at === 'playing' && s > 3.1) go('cup'); }
     if (G.at === 'cup' || G.at === 'drink') P = 'cup';
     // You drink it: the cup comes up to your mouth and tips toward you (KT, 25 Dec), pivoting on the rim
     if (G.at === 'drink') { P = s > .25 && s < 2.75 ? 'sip' : 'cup'; const u = clamp(s / 3), lift = ease(u / .3) * (1 - ease((u - .78) / .22)), tip = 1.28 * ease((u - .24) / .34) * (1 - ease((u - .74) / .16)), h = cup.userData.height, my = pos.y - .066, mz = pos.z - .155;   // the rim, just under your eyes
@@ -94,7 +100,7 @@ export function makeGate({ renderer, sound, calm = false, onDone }) {
     SYMBOLS.forEach((n, i) => { const c = document.createElement('button'), k = document.createElement('canvas'); k.width = k.height = 200; const g = k.getContext('2d'); g.translate(100, 100); drawSymbol(g, i, 72); c.type = 'button'; c.setAttribute('aria-label', NAMES[n]); c.append(k); c.onclick = () => act(i); five.append(c); });
     const words = { look: '', tape: '', playing: 'Hello again.', cup: '', drink: '', deal: '', guess: ['Which one is it?', 'And this one?', 'Last one.'], turn: '', last: 'This one is for you.', line: '', through: '' }, buttons = { tape: 'Press play', cup: 'Drink' };   // [ph]
     ui = { el, show(at) { el.hidden = false; const w = words[at]; p.textContent = at === 'turn' ? `It was ${NAMES[SYMBOLS[G.truth]].toLowerCase()}.` : Array.isArray(w) ? w[G.round] : w; b.hidden = !buttons[at]; b.textContent = buttons[at] || ''; five.hidden = at !== 'guess' && at !== 'turn' && at !== 'deal'; five.style.visibility = at === 'deal' ? 'hidden' : ''; [...five.children].forEach((c, i) => { c.setAttribute('aria-pressed', at === 'turn' && i === G.guess); c.disabled = at !== 'guess'; }); if (!b.hidden) b.focus({ preventScroll: true }); el.querySelector('.line').classList.toggle('show', at === 'line'); }, hide() { el.hidden = true; } }; }
-  const ray = new T.Raycaster(); renderer.domElement.addEventListener('pointerup', e => { if (!G.on || (G.at !== 'tape' && G.at !== 'cup')) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); if (ray.intersectObject(G.at === 'tape' ? player : cup, true).length) act(-1); });
+  const ray = new T.Raycaster(); renderer.domElement.addEventListener('pointerup', e => { if (!G.on || (G.at !== 'tape' && G.at !== 'cup')) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); if (ray.intersectObjects(G.at === 'tape' ? [player, phones] : [cup], true).length) act(-1); });
   addEventListener('keydown', e => { if (G.on && G.at === 'guess' && /^[1-5]$/.test(e.key)) act(+e.key - 1); });
   return { G, scene, camera, act, step, draw: () => renderer.render(scene, camera),
     async begin() { await Promise.race([Promise.all(['40px Michroma', '40px "Inter Tight"', 'italic 500 40px Fraunces'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); drawPoster(); dress(); G.on = true; G.t = 0; go('look'); },

@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { bindRightHand } from './dream-reach.js';
 import { loadSlot } from '@mall/dream-glb';
-import { dressKT, STORY_FACES } from './kt-look.js?v=1';
+import { dressKT, STORY_FACES } from './kt-look.js?v=karpa1';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 
 // Her pace in metres a second, and how much weight she carries (23 Dec, KT: weighty and cinematic). Her walk, run and
@@ -60,7 +60,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     if (m.animations.length) { mixer = new T.AnimationMixer(m.scene); for (const a of m.animations) { const n = a.name.toLowerCase(); for (const key of ['idle', 'walk', 'run', 'fidget']) if (n.includes(key) && !clips[key]) clips[key] = mixer.clipAction(a); } clips.idle ??= mixer.clipAction(m.animations[0]); }
     chest = bone('Chest'); headBone = bone('Head'); neckBone = bone('Neck'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
     m.scene.traverse(o => { if (o.isBone) bones.push(o); });
-    face = dressKT(m.scene);   // the KT from Talk to KT: same shading, same face
+    face = dressKT(m.scene, { patch: true });   // the KT from Talk to KT: same shading, same face
     posed = bones.map(b => ({ b, q: b.quaternion.clone(), p: b.position.clone() }));   // the last clean pose from the clips, before anything is laid over it
     for (const key of ['idle', 'walk', 'run', 'fidget']) if (clips[key]) { clips[key].play(); clips[key].setEffectiveWeight(key === 'idle' ? 1 : 0); if (key === 'walk' || key === 'run') clips[key].timeScale = 0; }
     for (let i = 0; i < GHOSTS; i++) {

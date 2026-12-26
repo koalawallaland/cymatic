@@ -1,6 +1,20 @@
 {
-  "_how_to": "Add a channel by adding an object to the list below. Only name and url are needed. url can be a YouTube link, a Vimeo link, a path to a video file in this folder (like lab-tv.mp4), or any page that allows embedding. Optional: poster (image for a video file), note (a line shown under the screen), link (where 'Open in a new tab' goes), credits (a list of {role, name, url} shown as links under the screen), id (a short name for a direct link: lab/#tv=deep-drones opens that channel). Channels play in the order listed.",
+  "_how_to": "Add a channel by adding an object to the list below. Only name and url are needed. url can be a YouTube link, a YouTube playlist link (public or unlisted; new videos show up by themselves), a Vimeo link, a path to a video file in this folder (like lab-tv.mp4), or any page that allows embedding. Optional: poster (image for a video file), note (a line shown under the screen), link (where 'Open in a new tab' goes), credits (a list of {role, name, url} shown as links under the screen), id (a short name for a direct link: lab/#tv=deep-drones opens that channel). Channels play in the order listed, and the first one is what the TV on the home page shows.",
   "channels": [
+    { "id": "sonny-bao", "name": "Sonny Bao: made for KT", "url": "https://www.youtube.com/watch?v=rRzmG0hZYiI", "note": "A video made for KT. 🩷", "credits": [
+      { "role": "Video", "name": "Sonny Bao", "url": "https://www.youtube.com/@SonnyAndFriendsRP" }
+    ] },
+    { "id": "wiggly-world", "name": "Alan Watts: You Can’t Do It!", "url": "https://www.youtube.com/watch?v=DR5n2H6Jehg", "note": "From A Conversation with Myself, a 1971 television pilot filmed at Druid Heights, above Muir Woods.", "credits": [
+      { "role": "Video", "name": "Official Alan Watts Org", "url": "https://www.youtube.com/channel/UC3wxPA1Sph--HxKGdOGVjrg" },
+      { "role": "Read it", "name": "Full transcript", "url": "https://www.organism.earth/library/document/essential-lectures-12" }
+    ] },
+    { "id": "ram-dass-mckenna", "name": "Ram Dass & Terence McKenna", "url": "https://www.youtube.com/watch?v=wCUXVzOVprE", "note": "A 40-minute conversation, excerpted from Prague Gnosis.", "credits": [
+      { "role": "Video", "name": "Baba Ram Dass", "url": "https://www.youtube.com/@BabaRamDassChannel" }
+    ] },
+    { "id": "margaret-hamilton", "name": "Margaret Hamilton", "url": "https://www.youtube.com/watch?v=k1Tuwvq86YA", "note": "The Apollo software pioneer on Apollo 11. There is a light for her in the shrine.", "credits": [
+      { "role": "Video", "name": "Christie's", "url": "https://www.youtube.com/watch?v=k1Tuwvq86YA" },
+      { "role": "Light a lamp", "name": "Sanctuary of Light", "url": "https://koalawallaland.github.io/cymatic/shrine/" }
+    ] },
     { "name": "My clip", "url": "tv/lab-tv.mp4", "poster": "tv/poster.jpg", "note": "A clip from the lab." },
     { "id": "deep-drones", "name": "Koala drones", "url": "https://www.youtube.com/watch?v=hVT7jIZAYFM", "note": "64 EPIC Deep Drones played on an iPad in Koala Sampler (16 minutes).", "credits": [
       { "role": "Video", "name": "The Sound Test Room", "url": "https://www.youtube.com/@TheSoundTestRoom" },
