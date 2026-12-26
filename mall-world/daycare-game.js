@@ -31,6 +31,7 @@ export const NIGHT_LEN = 96, WATCH = 5;
 // [ph] Placeholder words, for Astra to rewrite. `by` is who can say it.
 export const LINES = {
   okay: { by: 'sonny', text: 'I’m okay!' }, look: { by: 'sonny', text: 'Can you look at this one?' }, help: { by: 'sonny', text: 'Help! One got in!' }, need: { by: 'sonny', text: 'Can you help me?' }, love: { by: 'sonny', text: 'Love you, Mama!' }, wait: { by: 'sonny', text: 'Wait!' }, go: { by: 'sonny', text: 'Go go go!' }, ready: { by: 'sonny', text: 'I can see them on my cameras!' }, safe: { by: 'sonny', text: 'Everyone’s safe!' },
+  glitch: { by: 'kt', text: 'GET AWAY FROM HER—YOU GLITCH!' },   // KT's own words, for the moment a W4TCHER shows up
   check: { by: 'kt', text: 'How’s my girl? You okay?' }, real: { by: 'kt', text: 'That one’s real. Let them in.' }, twice: { by: 'kt', text: 'Look twice. Something’s off.' }, coming: { by: 'kt', text: 'I’m coming!' }, proud: { by: 'kt', text: 'You’ve got this, Sonny.' }, lovek: { by: 'kt', text: 'Love you more.' }, sent: { by: 'kt', text: 'On it. Look, I sent you something.' }, lights: { by: 'kt', text: 'The lights went out. I’ll fix it if you guide me.' }, tired: { by: 'kt', text: 'My scout’s out of battery. Trust your eyes.' }, nobody: { by: 'kt', text: 'Nobody’s at the desk yet.' }, done: { by: 'kt', text: 'We did it. Together.' },
 };
 export const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
