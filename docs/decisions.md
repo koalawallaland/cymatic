@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT: yes to the Tritone Torus in the Bentov lab as an instrument, with a shared tally. **Claude's choices** (pending KT): ninth in line, the tally asks before it counts anyone and shows only totals, one run per browser, and not in Mall World's Pendulum Room yet.
 - 2026-12-25 · KT: "build in KARPA and make a whole history of the real DARPA including Jacques Vallée's involvement." **Claude's choices** (pending KT): its own page with a desk card on top, the winged-ear koala patch, the motto "High risk, low budget, ask first," the four charter rules, the three programs listed, and keeping it out of Mall World for now.
 - 2026-12-24 · KT: "find absolutely everything you can and create an apothecary section on my site" (Hildegard of Bingen). **Claude's choices** (pending KT): the name The Apothecary (藥草鋪), its own page with a desk card on top of Field Notes, jars and a sundial of stones, no usable recipes for anything poisonous, and keeping it out of Mall World for now.
 - 2026-12-24 · KT: the mountain drive needs more payoff, perhaps leading into the flight; the walk should be about getting the drone parts; zip the jacket on the watch-KT-play version only, not the game's. **Claude's choices** (pending KT): the ten lights, that the flight can't be failed, and Boba waiting at a tray for as long as she takes.

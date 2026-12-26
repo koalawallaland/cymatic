@@ -1,6 +1,6 @@
 # Bentov Resonance Laboratory
 
-Ten instruments in the browser. No accounts, no uploads, no purchases. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
+Eleven instruments in the browser. No accounts, no purchases, and no uploads except the Tritone Torus tally, which a visitor has to press a button to join. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
 
 | File | Holds |
 |---|---|
@@ -9,6 +9,7 @@ Ten instruments in the browser. No accounts, no uploads, no purchases. Results s
 | `phonon.js`, `phonon-math.js` | Instrument 05, The Phonon Lattice, and its physics. |
 | `code.js`, `code-math.js` | Instrument 07, The Code Bench, and its maths. |
 | `chain.js`, `chain-math.js` | Instrument 08, The Doubling Chain, its number list and its maths. |
+| `tritone.js`, `tritone-math.js` | Instrument 09, The Tritone Torus, and its lattice, tones and pitch circle. Tally: `supabase/migrations/202612250001_tritone_tally.sql`. |
 | `lab.js`, `ui.js` | The instruments, and the knobs, screens, audio and ledger they share. |
 | `archive.js` | The archive records and the notes on the 1983 Gateway report. Paraphrase only, each with its limit. |
 
@@ -38,6 +39,11 @@ Ten instruments in the browser. No accounts, no uploads, no purchases. Results s
   - *Sound:* the remainder after 108 picks one of eleven notes. That mapping is ours.
   - *The prism:* squared Fourier size of the six remainders, strongest set to 1. The dashed bars were read by eye off the chart in the posts.
   - *The breath:* 320 Hz and 320 Hz plus a difference. Reading an exponent as a pitch is the posts' idea, not ours.
+- **The Tritone Torus:** Deutsch's tritone paradox as a game of twelve pairs.
+  - *The tones:* six sine waves an octave apart under one bell-shaped loudness curve, half a second each. Two curves half an octave apart, one for each direction of a pair. Deutsch and Repp used more trials than one run of twelve.
+  - *The peak:* the twelve votes added as arrows round the circle, compared with all 4,096 ways to vote. Under 5 in 100 counts as clear.
+  - *The ring:* 36 cells round and 24 round the tube, so it closes on itself. Neighbours are a semitone, a fifth and a tritone apart, which is not Euler's net.
+  - *The tally:* totals per starting note and day, nothing about the visitor, at most 2,000 runs a day. One run per browser is only a flag in that browser, so it can be got around.
 - **Blind session:** binaural beat or plain tone, chosen with `crypto.getRandomValues`, hidden until the ratings are in. A listener may hear the difference, so the guess is saved too.
 - **Sound opens a gap:** a standard Haldane honeycomb. The bands, gap and Chern number are computed. The step from sound wave to second-neighbour hopping is one line of ours, not the calculation in arXiv:2612.16299.
 - **Time sense:** interval production, mean of actual / target, and its scatter.
@@ -46,4 +52,4 @@ Ten instruments in the browser. No accounts, no uploads, no purchases. Results s
 
 The 1978 interview and Bentov's original recordings have not been found. The Gateway paragraph numbers came from a machine-read copy and need checking against the scan. The chest and head tests have only been tried with simulated motion.
 
-Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs tests/code-bench.test.mjs tests/doubling-chain.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`, `mall-world/tests/code_bench.py`, `mall-world/tests/doubling_chain.py`
+Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs tests/code-bench.test.mjs tests/doubling-chain.test.mjs tests/tritone-torus.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`, `mall-world/tests/code_bench.py`, `mall-world/tests/doubling_chain.py`, `mall-world/tests/tritone_torus.py`

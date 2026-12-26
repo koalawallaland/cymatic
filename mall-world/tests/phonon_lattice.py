@@ -11,7 +11,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('request', lambda r: outside.append(r.url) if not r.url.startswith((ROOT, 'data:', 'blob:')) else None)
         pg.goto(ROOT + 'works/bentov-lab/?test#phonon'); S = '#inst-phonon '; pg.wait_for_selector(S); shot = lambda n, full=False: SHOTS and pg.screenshot(path=f'{SHOTS}/{name}-{n}.png', full_page=full)
         st = lambda: pg.evaluate('__lab.made.phonon.state()'); button = lambda t: pg.locator(S + 'button:visible', has_text=t).first; say = lambda: pg.inner_text(S + '.say'); rd = lambda i: pg.locator(S + 'dl.read:visible dd').nth(i).inner_text(); press = lambda t: (button(t).click(), pg.wait_for_timeout(120))
-        assert pg.locator('#keys a').count() == 10
+        assert pg.locator('#keys a').count() == 11
         cv = pg.locator(S + 'canvas').first; cv.scroll_into_view_if_needed(); bx = cv.bounding_box(); x = bx['x'] + 30 + (bx['width'] - 60) * 3 / 9; y = bx['y'] + bx['height'] * .5
         pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x, y - 60, steps=6); pg.wait_for_timeout(80); shot('drag'); pg.mouse.up(); pg.wait_for_timeout(250)
         assert 'patterns at once' in say(), say(); assert st()['voices'] > 3; shot('pluck', True)
@@ -33,7 +33,7 @@ with sync_playwright() as p:
         assert len(seen) == 3, seen; b2 = pg.locator(S + 'canvas').nth(1); b2.scroll_into_view_if_needed(); q = b2.bounding_box(); pg.mouse.click(q['x'] + 14 + (q['width'] - 28) * (550 - 495) / 85, q['y'] + 90); assert abs(st()['read'] - 550) < .5, st()['read']
         press('Save this result'); pg.wait_for_timeout(200); assert pg.evaluate("Object.values(localStorage).join('').includes('Crystal read by light')"), 'nothing saved'
         wide = pg.evaluate('document.documentElement.scrollWidth-innerWidth'); assert wide <= 0, wide; small = pg.evaluate("[...document.querySelectorAll('#inst-phonon button')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).length"); assert small == 0, small
-        pg.evaluate("location.hash='archive'"); pg.wait_for_selector('#inst-archive:not([hidden])'); pg.locator('#inst-archive button', has_text='Sound and light').click(); assert pg.locator('#inst-archive .list > li').count() == 10; assert pg.locator('#inst-archive button', has_text='instrument 5').count() == 8
+        pg.evaluate("location.hash='archive'"); pg.wait_for_selector('#inst-archive:not([hidden])'); pg.locator('#inst-archive button', has_text='Sound and light').click(); assert pg.locator('#inst-archive .list > li').count() == 13; assert pg.locator('#inst-archive button', has_text='instrument 5').count() == 8
         for i in ('pendulum', 'heart', 'head', 'chamber', 'phonon', 'gateway', 'time'): pg.evaluate(f"location.hash='{i}'"); pg.wait_for_selector(f'#inst-{i}:not([hidden])')
         assert not errs, errs; assert not outside, outside; print('PASS', name, flush=True); c.close()
     b.close()
