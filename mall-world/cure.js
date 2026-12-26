@@ -1,6 +1,6 @@
 // cure.js: the cure, in lines found around Mall World (KT, 25 Dec 2026: "pieces more of the cure together and talks about the mill").
-// It is for forgetting, and it isn't a medicine. Each level that holds a line adds it here, so they add up wherever you go first.
-// STORY. What the cure is, and every line, are Claude's placeholders for KT and Astra [ph].
+// The cure is to remember: KT, 26 Dec 2026, thinks she heard that in someone's GATE video (not found yet; credit her when it is). It isn't a medicine. Each level that holds a line adds it here, so they add up wherever you go first.
+// STORY. The five lines are Claude's placeholders for KT and Astra [ph].
 export const KEY = 'mw-cure';
 export const LINES = [
   { id: 'tone', en: 'Listen for the tone in between.', zh: '仔細聽中間的那個音。' },

@@ -60,3 +60,9 @@ export function narrator(send,clock=()=>performance.now()){
   last=now;send(text.slice(0,145));return true
  }
 }
+// The dive opens with a card test that waits for a person. KT's tour uses the page's own Skip the test button.
+export function passGate(dive,skip){
+ const waiting=!!dive.gate&&!dive.gate.G.done&&!dive.S.on;
+ if(waiting)skip.click();
+ return waiting
+}
