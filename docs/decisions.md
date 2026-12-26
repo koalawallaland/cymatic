@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT: "I'd like Coco to have access to the Council Room." **Claude's choices** (pending KT): her own page rather than a link to KT's, leaving out the séance and CIA history, the outside links and the ways into the rest of Mall World; and telling her plainly that the computer moves the trolley.
 - 2026-12-25 · KT: Sonny looks like the one in Talk to Sonny, with cute white tennis shoes; use an existing model instead of drawing one. No Meshy credits spent.
 - 2026-12-25 · KT, Sonny's Daycare: the public game uses simulated calls, so anyone can play as Sonny or KT; a real call between two devices is for a private mode later. Calls are tap-to-say lines. The babies must be ridiculously cute and Sonny is their protector. Layout and feel follow daycare shift games, with original art only. Boba is always the fluffy backyard model there. Sonny's ribbons are big.
 - 2026-12-25 · KT: yes to the Tritone Torus in the Bentov lab as an instrument, with a shared tally. **Claude's choices** (pending KT): ninth in line, the tally asks before it counts anyone and shows only totals, one run per browser, and not in Mall World's Pendulum Room yet.

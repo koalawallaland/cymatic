@@ -1,12 +1,15 @@
 // The Council Room: screens, hands, sound and drawing. Rules: edelweiss-game.js. The plates use the site's own Cymatic Field
 // formulas (works/cymatic-field/patterns.js), so nothing here copies anyone's paintings. All wording is [ph] for Astra.
 import * as G from './edelweiss-game.js?v=2';
-import { mountViewing } from './edelweiss-view.js?v=1';
+import { mountViewing } from './edelweiss-view.js?v=2';
+import * as COCO from './coco-council.js?v=1';
 import { height } from '../works/cymatic-field/patterns.js?v=1';
+const kid = document.documentElement.hasAttribute('data-coco') ? COCO : null, STORE = kid?.store;   // coco-council.html: same room, her words, her save
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, TAU = Math.PI * 2;
+const GENTLE = kid ? kid.GENTLE : 1;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ROMAN = ['I', 'II', 'III'];
 const HUE = { lilac: '#c9a3ff', mint: '#8affd6', amber: '#ffc56b' }, RGB = { lilac: [201, 163, 255], mint: [138, 255, 214], amber: [255, 197, 107] };
-let st = G.load(), mode = 'title', held = false, spd = 0, dir = [0, 0], last = null, cool = 0, flash = null, t0 = performance.now(), clock = 0, upAt = -1;
+let st = G.load(STORE), mode = 'title', held = false, spd = 0, dir = [0, 0], last = null, cool = 0, flash = null, t0 = performance.now(), clock = 0, upAt = -1;
 
 /* sound ------------------------------------------------------------------- */
 let ac = null, out = null, scratch = null;
@@ -29,7 +32,7 @@ function scratchOn(on) { // a soft pen-on-paper hiss while the pen moves
 
 /* words ------------------------------------------------------------------- */
 const put = (n, t) => { if (n.textContent !== t) n.textContent = t; };
-function say(t, z, c = '') { put($('say'), t); put($('zh'), z); if ($('say').className !== c) $('say').className = c; }
+function say(t, z, c = '') { put($('say'), kid ? kid.line(t) : t); put($('zh'), z); if ($('say').className !== c) $('say').className = c; }
 const shout = (t, z, c = '', s = 1.8) => flash = { t, z, c, until: s };
 function banner(t) { const b = $('banner'); b.innerHTML = ''; const s = document.createElement('span'); s.textContent = t; b.append(s); }
 function words() {
@@ -46,10 +49,10 @@ function hud() {
   const p = st.stage === 'board' ? (st.got + st.dwell / G.DWELL) / t.word.length : st.ink;
   $('hand').style.setProperty('--p', (p * 100).toFixed(1)); $('hand').classList.toggle('on', held);
   put($('handT'), st.stage === 'draw' ? (held ? 'The pen is moving…' : 'Hold the pen. Keep still.') : (held ? 'Holding… keep still' : 'Hold here. Keep still.'));
-  put($('goalT'), st.done ? 'The notebook is full' : `Sitting ${ROMAN[st.sit]} of III · ${st.stage === 'board' ? 'the rail' : 'the notebook'}`);
+  put($('goalT'), kid && !st.done ? kid.goal(st.sit + 1, st.stage === 'board') : st.done ? 'The notebook is full' : `Sitting ${ROMAN[st.sit]} of III · ${st.stage === 'board' ? 'the rail' : 'the notebook'}`);
   [...$('dots').children].forEach((d, i) => { d.classList.toggle('on', i < st.pages.length); d.style.setProperty('--c', HUE[G.SITTINGS[i].hue]); });
-  $('dots').setAttribute('aria-label', `${st.pages.length} of 3 sittings done`);
-  const lv = $('level'), n = Math.min(spd / G.PUSH, 1.5); lv.classList.toggle('bad', spd > G.PUSH); lv.style.setProperty('--x', (dir[0] * n * 22).toFixed(1) + 'px'); lv.style.setProperty('--y', (dir[1] * n * 22).toFixed(1) + 'px');
+  $('dots').setAttribute('aria-label', `${st.pages.length} of 3 ${kid ? 'rounds' : 'sittings'} done`);
+  const lv = $('level'), n = Math.min(spd * GENTLE / G.PUSH, 1.5); lv.classList.toggle('bad', spd * GENTLE > G.PUSH); lv.style.setProperty('--x', (dir[0] * n * 22).toFixed(1) + 'px'); lv.style.setProperty('--y', (dir[1] * n * 22).toFixed(1) + 'px');
 }
 
 /* hands ------------------------------------------------------------------- */
@@ -133,7 +136,7 @@ function page(t) {   // the circle's notebook lies open on the table; the pen dr
   if (to > .55) { c.globalAlpha = clamp((to - .55) / .45, 0, 1) * .75; const ps = s * .8; c.drawImage(plate(st.sit), R.cx - ps / 2, y + s / 2 - ps / 2, ps, ps); c.globalAlpha = 1; }
   c.drawImage(ink, x, y, s, s);
   const [px, py] = penAt(st.sit, to); c.fillStyle = held ? '#c9a3ff' : '#7d5a92'; c.beginPath(); c.arc(x + s / 2 + px * s * .36, y + s / 2 + py * s * .36, held && !still ? 5 + Math.sin(t * 30) : 5, 0, TAU); c.fill();
-  c.fillStyle = '#6b5a70'; c.font = `600 13px "Inter Tight",system-ui,sans-serif`; c.textAlign = 'left'; c.fillText(`Sitting ${ROMAN[st.sit]} · ${G.sitting(st).word}`, x + 12, y + 18);
+  c.fillStyle = '#6b5a70'; c.font = `600 13px "Inter Tight",system-ui,sans-serif`; c.textAlign = 'left'; c.fillText(`${kid ? `Round ${st.sit + 1}` : `Sitting ${ROMAN[st.sit]}`} · ${G.sitting(st).word}`, x + 12, y + 18);
 }
 function canopy(t) {   // "Look up": the arches seen from the floor, the three plates in the opening
   const c = cx2, cx = W / 2, cy = R.top + R.free * .5, big = Math.hypot(W, H) * .6, spin = still ? 0 : t * .04, fade = clamp((clock - upAt) / 1.5, 0, 1);
@@ -148,19 +151,19 @@ function heard(ev) {
   for (const e of ev) {
     if (e.e === 'cross') play.cross();
     if (e.e === 'push') { play.push(); cool = .7; shout('Your hand pushed it. Hold still and it comes back.', '你的手推動了它。別動，它會回來。', 'bad'); }
-    if (e.e === 'letter') { play.letter(); shout(`“${e.ch}”`, '', 'good', 1.1); G.save(st); }
-    if (e.e === 'word') { play.word(); lift(); banner(e.word); shout(`It spelled ${e.word}. Now the notebook.`, `它拼出了「${G.sitting(st).zh}」。現在是筆記本。`, 'good', 2.6); G.save(st); layout(); }
+    if (e.e === 'letter') { play.letter(); shout(`“${e.ch}”`, '', 'good', 1.1); G.save(st, STORE); }
+    if (e.e === 'word') { play.word(); lift(); banner(e.word); shout(`It spelled ${e.word}. Now the notebook.`, `它拼出了「${G.sitting(st).zh}」。現在是筆記本。`, 'good', 2.6); G.save(st, STORE); layout(); }
     if (e.e === 'blot') { play.blot(); cool = .7; shout('A blot. You steered it. Still hands.', '墨點。你帶了它。手別動。', 'bad'); }
-    if (e.e === 'plate') { play.plate(); lift(); G.save(st); banner(`Plate ${ROMAN[e.sit]}`); if (e.done) { upAt = clock; setTimeout(() => show('end'), 1400); } else shout(`The page is written. Sitting ${ROMAN[st.sit]}.`, `這頁寫好了。第${['一', '二', '三'][st.sit]}次。`, 'good', 2.4); }
+    if (e.e === 'plate') { play.plate(); lift(); G.save(st, STORE); banner(kid ? 'Beautiful!' : `Plate ${ROMAN[e.sit]}`); if (e.done) { upAt = clock; setTimeout(() => show('end'), 1400); } else shout(`The page is written. Sitting ${ROMAN[st.sit]}.`, `這頁寫好了。第${['一', '二', '三'][st.sit]}次。`, 'good', 2.4); }
   }
 }
 function frame(now) {
   const dt = Math.min(.05, (now - t0) / 1000); t0 = now; clock += dt;
   if (!document.hidden && R) {
-    if (mode === 'play' && !st.done) { if (!held) spd = 0; spd *= Math.exp(-dt * 5); cool = Math.max(0, cool - dt); const [n, ev] = G.step(st, dt, { held, push: cool > 0 ? 0 : spd }); st = n; heard(ev); scratchOn(held && st.stage === 'draw' && spd <= G.PUSH); }
+    if (mode === 'play' && !st.done) { if (!held) spd = 0; spd *= Math.exp(-dt * 5); cool = Math.max(0, cool - dt); const [n, ev] = G.step(st, dt, { held, push: cool > 0 ? 0 : spd * GENTLE }); st = n; heard(ev); scratchOn(held && st.stage === 'draw' && spd * GENTLE <= G.PUSH); }
     if (flash && (flash.until -= dt) <= 0) flash = null;
     if (mode === 'play' || mode === 'menu') { words(); hud(); }
-    if (view) { view.frame(dt, { st, held, push: spd > G.PUSH, mode, up: st.done && upAt >= 0 }); cx2.clearRect(0, 0, W, H); if (st.stage === 'draw' && mode === 'play') page(clock); }
+    if (view) { view.frame(dt, { st, held, push: spd * GENTLE > G.PUSH, mode, up: st.done && upAt >= 0 }); cx2.clearRect(0, 0, W, H); if (st.stage === 'draw' && mode === 'play') page(clock); }
     else st.done && upAt >= 0 ? canopy(clock) : room(clock);
   }
   requestAnimationFrame(frame);
@@ -168,7 +171,7 @@ function frame(now) {
 
 /* screens ----------------------------------------------------------------- */
 const CARDS = ['book', 'real', 'menu', 'view'];
-const viewing = mountViewing($('viewBody'), { onClose: () => card('view', false), sound: k => { wake(); play[k]?.(); } });
+const viewing = mountViewing($('viewBody'), { kid, store: STORE, onClose: () => card('view', false), sound: k => { wake(); play[k]?.(); } });
 function show(m) { mode = m; $('title').hidden = m !== 'title'; $('hud').hidden = m !== 'play'; $('end').hidden = m !== 'end'; $('goal').hidden = m === 'title'; lift(); layout(); if (m === 'play') $('hand').focus({ preventScroll: true }); }
 function card(id, on) { $(id).hidden = !on; if (on) { lift(); if (id === 'book') pages(); if (id === 'view') viewing.open(); $(id).querySelector('button.go')?.focus(); } }
 function toggleMenu(on) { if (on) { card('menu', true); $('menuView').hidden = !st.done; put($('mute'), st.mute ? 'Sound: off' : 'Sound: on'); } else { CARDS.forEach(c => card(c, false)); } }
@@ -176,15 +179,15 @@ function pages() {
   const box = $('pages'); box.innerHTML = '';
   G.SITTINGS.forEach((t, i) => { const p = document.createElement('div'), done = i < st.pages.length; p.className = 'page' + (done ? '' : ' blank');
     if (done) { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(plate(i), 0, 0); p.append(c); } else p.append(document.createElement('canvas'));
-    const d = document.createElement('div'); d.innerHTML = done ? `<b>${ROMAN[i]} · ${t.word}</b> <span class="zh" lang="zh-Hant">${t.zh}</span><p>${t.page}</p><p class="zh" lang="zh-Hant">${t.pageZh}</p>` : `<b>${ROMAN[i]}</b><p>Not written yet.</p><p class="zh" lang="zh-Hant">還沒寫。</p>`; p.append(d); box.append(p); });
+    const d = document.createElement('div'); d.innerHTML = kid ? `<b>${done ? t.word : `Word ${i + 1}`}</b><p>${done ? kid.PAGES[i] : 'Not yet!'}</p>` : done ? `<b>${ROMAN[i]} · ${t.word}</b> <span class="zh" lang="zh-Hant">${t.zh}</span><p>${t.page}</p><p class="zh" lang="zh-Hant">${t.pageZh}</p>` : `<b>${ROMAN[i]}</b><p>Not written yet.</p><p class="zh" lang="zh-Hant">還沒寫。</p>`; p.append(d); box.append(p); });
 }
 $('sit').onclick = () => { wake(); if (st.done) { upAt = clock - 2; show('end'); } else show('play'); };
 $('realBtn').onclick = () => card('real', true); $('endReal').onclick = () => card('real', true); $('menuReal').onclick = () => { card('menu', false); card('real', true); };
 $('realClose').onclick = () => card('real', false); $('bookBtn').onclick = () => card('book', true); $('endBook').onclick = () => card('book', true); $('bookClose').onclick = () => card('book', false);
 $('menuBtn').onclick = () => toggleMenu(true); $('endView').onclick = () => card('view', true); $('menuView').onclick = () => { card('menu', false); card('view', true); }; $('resume').onclick = () => toggleMenu(false);
-$('mute').onclick = () => { st = { ...st, mute: !st.mute }; G.save(st); if (st.mute) scratchOn(false); else wake(); put($('mute'), st.mute ? 'Sound: off' : 'Sound: on'); };
-$('restart').onclick = () => { st = { ...G.start(), mute: st.mute }; G.save(st); inkSit = -1; upAt = -1; toggleMenu(false); show('play'); };
-addEventListener('pagehide', () => G.save(st));
+$('mute').onclick = () => { st = { ...st, mute: !st.mute }; G.save(st, STORE); if (st.mute) scratchOn(false); else wake(); put($('mute'), st.mute ? 'Sound: off' : 'Sound: on'); };
+$('restart').onclick = () => { st = { ...G.start(), mute: st.mute }; G.save(st, STORE); inkSit = -1; upAt = -1; toggleMenu(false); show('play'); };
+addEventListener('pagehide', () => G.save(st, STORE));
 if (st.done) put($('sit'), 'Look up again');
 let view = null;   // the 3D room; until it loads, or where WebGL can't run, the flat drawing stands in
 size(); show('title'); requestAnimationFrame(frame);

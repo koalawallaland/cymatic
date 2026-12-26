@@ -4,10 +4,15 @@ import * as V from './edelweiss-viewing.js?v=1';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const place = r => Number.isInteger(r) ? ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'][r - 1] : `${r} (a tie)`;
 
-export function mountViewing(box, { onClose = () => {}, sound = () => {}, store = globalThis.localStorage } = {}) {
+export function mountViewing(box, { onClose = () => {}, sound = () => {}, store = globalThis.localStorage, kid = null } = {}) {
   let views = V.load(store), sealed = null, answers = {}, sketch = null, step = 'seal';
   const tally = () => { const s = V.summary(views); return s.n ? `<p class="tally">${s.n} session${s.n === 1 ? '' : 's'} · the target came first ${s.firsts} time${s.firsts === 1 ? '' : 's'} (luck alone: about ${s.expected}) · its average place ${s.mean} (luck: ${s.chanceMean})</p>` : ''; };
   function draw() {
+    if (kid) box.innerHTML = step === 'seal' ? kid.seal() : step === 'sketch' ? kid.sketch() : step === 'ask' ? kid.ask(V.DESCRIPTORS, answers) : kid.reveal(V.judge(sealed, answers), sketch);
+    else words(); if (step === 'sketch') pad(box.querySelector('#vSketch'));
+    box.querySelector('button.go')?.focus({ preventScroll: true }); box.scrollTop = 0;
+  }
+  function words() {
     if (step === 'seal') box.innerHTML = `<h2>Remote viewing</h2><p class="zh" lang="zh-Hant">遙視</p>
       <p>The circle didn’t only listen. On some nights one of them sealed a picture away, and the others drew what they saw. The W4TCHERS see through cameras; this is the one kind of seeing they can’t watch. <span class="ph">[ph]</span></p>
       <p class="zh" lang="zh-Hant">這圈人不只是聽。有些夜裡，一個人把一張圖封起來，其他人畫出他們看見的東西。W4TCHERS 用鏡頭看；這是他們看不到的那種看。</p>
@@ -26,8 +31,6 @@ export function mountViewing(box, { onClose = () => {}, sound = () => {}, store 
         ${j.n ? `<p class="small">${j.first ? 'First place. Luck alone puts the target first about 1 time in 8, so one session can’t tell luck from seeing. Many sessions can.' : 'Luck alone puts the target first about 1 time in 8. What counts is how this goes over many sessions.'}</p>` : ''}
         <p class="zh" lang="zh-Hant">${j.n ? `你的答案和這張圖有 ${j.hit}／${j.n} 對上；八張裡它排第 ${j.rank}。` : '你全部留了「不確定」，所以沒有分數。'}</p>${tally()}
         <div class="row"><button class="go" data-a="again">Another session</button><button data-a="close">Back to the table</button></div>`; }
-    if (step === 'sketch') pad(box.querySelector('#vSketch'));
-    box.querySelector('button.go')?.focus({ preventScroll: true }); box.scrollTop = 0;
   }
   function pad(c) {   // a finger sketch on paper
     const g = c.getContext('2d'); g.fillStyle = '#f4ead8'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#2a1e2e'; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; let on = false;
@@ -39,7 +42,7 @@ export function mountViewing(box, { onClose = () => {}, sound = () => {}, store 
   function keep() { const c = box.querySelector('#vSketch'); if (!c) return; const s = document.createElement('canvas'); s.width = s.height = 240; s.getContext('2d').drawImage(c, 0, 0, 240, 240); sketch = s.toDataURL('image/jpeg', .7); }
   function finish() {
     let j; [views, j] = V.record(views, sealed, answers, store); sound(j.first ? 'plate' : 'letter');
-    try { if (j.n) globalThis.CymaticResearch?.capture({ source: 'viewing', kind: 'observation', title: `Remote viewing ${sealed.coord}`, note: 'Council Room, Mall World. Target sealed at random before sketching; KT’s Jiufen photographs.', metrics: { place: { value: j.rank, unit: 'of 8', method: 'yes/no answers matched against every target; 1 is best' }, matched: { value: j.hit, unit: `of ${j.n}`, method: 'answers that fit the real target' } }, params: { target: j.target.id, answers } }); } catch { /* the log is optional */ }
+    try { if (j.n && !kid) globalThis.CymaticResearch?.capture({ source: 'viewing', kind: 'observation', title: `Remote viewing ${sealed.coord}`, note: 'Council Room, Mall World. Target sealed at random before sketching; KT’s Jiufen photographs.', metrics: { place: { value: j.rank, unit: 'of 8', method: 'yes/no answers matched against every target; 1 is best' }, matched: { value: j.hit, unit: `of ${j.n}`, method: 'answers that fit the real target' } }, params: { target: j.target.id, answers } }); } catch { /* the log is optional */ }
   }
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

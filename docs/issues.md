@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-25 · Coco's Council Room: checked headless at iPad and phone size only, not on her iPad (speed, how "hold still" feels, sound). Its words are Claude's placeholders for Astra. (Claude)
 - 2026-12-25 · Sonny's Daycare: not yet tried on a real iPad or phone (speed, sound). Spoken lines are placeholders for Astra and have no recorded voices. The private two-device call isn't built.
 - 2026-12-25 · The Tritone Torus has only been played headless: nobody has heard its tones or tried it on a real phone. Its Traditional Chinese hasn't been checked by a native reader, and the papers were read as abstracts. "One run per browser" is a flag in the browser, so a determined visitor could add more, and a script could fill a day's 2,000 runs with junk. Totals are kept by day, so a bad day can be deleted. If adding a run times out after it was saved, trying again counts it twice. (Claude)
 - 2026-12-25 · Field Note 025's Traditional Chinese hasn't been checked by a native reader, and the patent was read from Google's scanned text, not its drawings. The Lamarr card in `mall-world/moon-relay.html` says the link "hops among 88 frequencies" and "can't be jammed"; the patent draws seven and says 88 would be possible. Left for Astra, since in-game words are Astra's. (Claude)
