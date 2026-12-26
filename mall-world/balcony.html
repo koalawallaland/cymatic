@@ -15,4 +15,4 @@
 const q = new URLSearchParams(location.search), look = q.has('look'); let memory = JSON.stringify({ day: 28, done: 7, charge: 1.6, tank: 6, lights: 'full', make: .5, pantry: { micro: 1, mizuna: 1, basil: 2 }, pods: [['basil', 4], ['shiso', 3], ['scallion', 4], ['bok', 2], ['berry', 6], ['berry', 4], ['tomato', 4], ['tomato', 2], ['lettuce', 3], ['micro', 1]].map(([crop, age]) => ({ crop, age, dry: 0 })) });
 window.__b = mountBalcony(document.getElementById('balcony'), { flat: q.has('flat'), exitLabel: 'Back to the desk', onExit: () => { location.href = '../home.html'; }, ...(look ? { storage: { getItem: () => memory, setItem: (k, v) => { memory = v; } }, note: 'Quick look, day 28. Nothing here is saved. <a href="balcony.html">Play from the start</a>' } : {}) });
 if (new URLSearchParams(location.search).get('look') === 'box') document.querySelector('[data-box]').click();</script>
-</body></html>
+<script type="module" src="../kwl-assets/site-count.js?v=1"></script></body></html>

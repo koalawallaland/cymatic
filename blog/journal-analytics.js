@@ -1,4 +1,4 @@
-/* Journal-only counts. No tracking on the desk or rest of the site.
+/* Journal-only counts. The desk and Mall World have their own totals (kwl-assets/site-count.js).
    Counters track page-load sessions, NOT individual people or confirmed reads.
    This is a best-effort public CountAPI integration, not durable analytics. */
 (() => {
