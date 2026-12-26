@@ -20,8 +20,8 @@ async def main():
         check('title card: clear of the skip line', not await hit('#seq div', '#seq em')); check('title card: touch wording', await pg.evaluate("document.querySelector('#seq em').textContent") == 'TAP TO SKIP')
         check('title card: no subtitle behind it', await pg.evaluate("getComputedStyle(document.getElementById('said')).visibility") == 'hidden'); await pg.evaluate("document.getElementById('seq').dispatchEvent(new Event('pointerdown'))"); await pg.wait_for_timeout(500)
         await pg.click('#quiet-menu'); await pg.wait_for_timeout(500)
-        for x, y in [('#sig', '#objective'), ('#sig', '#dream-hud'), ('#objective', '#dream-hud'), ('#keys-btn', '#jump'), ('#deck-btn', '#jump'), ('#keys-btn', '#deck-btn')]: check(f'every control open: {x} clear of {y}', not await hit(x, y))
-        left = await pg.evaluate("[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>/ · [A-Z]$/.test(t))"); check('touch: no keyboard letters on buttons', not left, left); await pg.click('#quiet-menu')
+        # what ☰ opens on a phone is laid out and checked in phone_hud.py
+        left = await pg.evaluate("[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>/ · [A-Z]$/.test(t))"); check('touch: no keyboard letters on buttons', not left, left); await pg.click('#all-panel [data-close]')
         painted = "(()=>{const on=[];__t.scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.height===.62){let v=true;for(let n=o;n;n=n.parent)v&&=n.visible;if(v)on.push(o.material.blending)}});return on})()"
         check('street: painted signs before dusk', set(await pg.evaluate(painted)) == {1}, await pg.evaluate(painted)); await pg.evaluate("__t.bloom.patches[0].p=1"); await at(pg, 872, 8, 1500)
         check('street: dusk', await pg.evaluate("__t.street.dusk")); check('street: at dusk only the neon letters show', set(await pg.evaluate(painted)) == {2}, await pg.evaluate(painted)); await pg.context.close()
