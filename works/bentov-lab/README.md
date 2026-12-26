@@ -1,6 +1,6 @@
 # Bentov Resonance Laboratory
 
-Eleven instruments in the browser. No accounts, no purchases, and no uploads except the Tritone Torus tally, which a visitor has to press a button to join. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
+Twelve instruments in the browser. No accounts, no purchases, and no uploads except the Tritone Torus tally, which a visitor has to press a button to join. Results save to the shared Cymatic Research ledger (`kwl-assets/research-session.js`, source `bentov`).
 
 | File | Holds |
 |---|---|
@@ -10,6 +10,7 @@ Eleven instruments in the browser. No accounts, no purchases, and no uploads exc
 | `code.js`, `code-math.js` | Instrument 07, The Code Bench, and its maths. |
 | `chain.js`, `chain-math.js` | Instrument 08, The Doubling Chain, its number list and its maths. |
 | `tritone.js`, `tritone-math.js` | Instrument 09, The Tritone Torus, and its lattice, tones and pitch circle. Tally: `supabase/migrations/202612250001_tritone_tally.sql`. |
+| `engines.js`, `engines-math.js` | Instrument 10, The Sealed Engines, its rules and its results. `source/` holds the scripts that made the jello network's numbers and the prime waves. |
 | `lab.js`, `ui.js` | The instruments, and the knobs, screens, audio and ledger they share. |
 | `archive.js` | The archive records and the notes on the 1983 Gateway report. Paraphrase only, each with its limit. |
 
@@ -44,6 +45,11 @@ Eleven instruments in the browser. No accounts, no purchases, and no uploads exc
   - *The peak:* the twelve votes added as arrows round the circle, compared with all 4,096 ways to vote. Under 5 in 100 counts as clear.
   - *The ring:* 36 cells round and 24 round the tube, so it closes on itself. Neighbours are a semitone, a fifth and a tritone apart, which is not Euler's net.
   - *The tally:* totals per starting note and day, nothing about the visitor, at most 2,000 runs a day. One run per browser is only a flag in that browser, so it can be got around.
+- **The Sealed Engines:** fourteen capsules from twelve rules. "It can't be determined" is a scored answer.
+  - *The jello network:* 60 oscillators, 8 links' worth to share out each, 20 in each pushed group. A ridge reader is trained on half the starting states and scored on the other half. The bar (75%, and 15 points over frozen links) was set before the first run. Links have no fading of their own, so a long memory is partly built in; what the test adds is that the motion alone gives it away.
+  - *Prime waves:* primes and their powers below 200,000, faded toward the end. A hit is one of the eight tallest peaks within 0.15 of a zeta zero. The fake curve shown is the first of 40 sets.
+  - *Oscillator networks:* 16.8 and 17.7 islands are averages from a run on 24 Dec 2026 with 400 oscillators, and that script isn't kept here.
+  - *Tritone:* one of the Torus's two loudness curves, C then F sharp only.
 - **Blind session:** binaural beat or plain tone, chosen with `crypto.getRandomValues`, hidden until the ratings are in. A listener may hear the difference, so the guess is saved too.
 - **Sound opens a gap:** a standard Haldane honeycomb. The bands, gap and Chern number are computed. The step from sound wave to second-neighbour hopping is one line of ours, not the calculation in arXiv:2612.16299.
 - **Time sense:** interval production, mean of actual / target, and its scatter.
@@ -52,4 +58,4 @@ Eleven instruments in the browser. No accounts, no purchases, and no uploads exc
 
 The 1978 interview and Bentov's original recordings have not been found. The Gateway paragraph numbers came from a machine-read copy and need checking against the scan. The chest and head tests have only been tried with simulated motion.
 
-Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs tests/code-bench.test.mjs tests/doubling-chain.test.mjs tests/tritone-torus.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`, `mall-world/tests/code_bench.py`, `mall-world/tests/doubling_chain.py`, `mall-world/tests/tritone_torus.py`
+Tests: `node --test tests/bentov-lab.test.mjs tests/phonon-lattice.test.mjs tests/code-bench.test.mjs tests/doubling-chain.test.mjs tests/tritone-torus.test.mjs tests/sealed-engines.test.mjs`, and by hand in a browser: `mall-world/tests/bentov_head.py`, `mall-world/tests/phonon_lattice.py`, `mall-world/tests/code_bench.py`, `mall-world/tests/doubling_chain.py`, `mall-world/tests/tritone_torus.py`
