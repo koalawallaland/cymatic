@@ -24,6 +24,9 @@ export const BOXES = [
   [ESC.x1, ESC.z0 + .2, ESC.x1 + .35, .1, 0], [ESC.x0 - .45, ESC.z0 - .1, ESC.x0, .1, 0], [ESC.x0, -1.2, ESC.x1, .1, 0], // rails round the well
   [ESC.x1, -1.4, 6.7, 2, DOWN], [-10.6, 20.8, -8.6, 23.4, DOWN], [-11, 70.6, -9.6, 81.4, DOWN], [-8, 72, -6.8, 80, DOWN], [9.6, 42, 12.4, 52, DOWN], [-1.3, 92, 1.3, 95.4, DOWN], [-1.5, SOUTH_Z + 1.5, 1.5, SOUTH_Z + 4.5, DOWN], [2.6, 33, 3.3, 34.8, DOWN],
 ];
+// Photo booths to hide in: [x, z, and where you stand to get in: x, z]. The booth is a box against the wall with its curtain facing the tunnel.
+export const HIDES = [[-3.95, 13.4, -2.9, 13.4], [3.95, 28.6, 2.9, 28.6], [-3.95, 51, -2.9, 51], [3.95, 82, 2.9, 82], [-3.95, 114, -2.9, 114], [17.55, 74, 16.5, 74]];
+for (const [x, z] of HIDES) BOXES.push([x - .5, z - .85, x + .5, z + .85, DOWN]);
 export const POSTS = []; for (let z = 8; z < SOUTH_Z - 4; z += 12) if (Math.abs(z - LOT_Z) > 5) for (const x of [-3.6, 3.6]) if (!(x < 0 && ((z > 17 && z < 27) || (z > 68 && z < 84))) && !(x > 0 && z > 40 && z < 54)) POSTS.push([x, z, .3, DOWN]);
 const R = .32;
 export function areaAt(x, z, y, out) { let best = null, d = .75; for (const a of AREAS) { if (a.out && !out) continue; if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) continue; const h = Math.abs(heightIn(a, x, z) - y); if (a.axis && h < .75) return a; if (h < d) { d = h; best = a; } } return best; }

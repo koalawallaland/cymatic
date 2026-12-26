@@ -59,6 +59,8 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
 #fE{background:#e4d9c3;color:#2a221b;font:600 14px/1.55 "Courier New",Courier,monospace;padding:18px 16px 14px;transform:rotate(-1.4deg);box-shadow:5px 7px 0 #0007;margin:8px 0}#fE::before{content:"";position:absolute;left:50%;top:-6px;width:14px;height:14px;border-radius:50%;background:#ff7fb6}#fE i{display:inline-block;width:7em;height:1em;background:#2a221b;vertical-align:-.15em}
 #fL{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-weight:600}#fB{color:#dcd3df}.fm{display:grid;grid-template-columns:1fr 34px;gap:12px;align-items:center}.fm svg{width:34px;height:34px;stroke:#ff7fb6;fill:none;stroke-width:3}#fD{color:#ff7fb6;font-weight:700;font-size:14px;letter-spacing:.03em}#fR{color:#a99fb0;font-size:13px;overflow-wrap:anywhere}
 .rl{display:grid;gap:14px}#fO{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}#fO:empty{display:none}
+/* the Mill's line of the cure (cure.js) */
+#recCure{border-top:1px solid #2d3a52;padding-top:14px;display:grid;gap:10px}#recCure ol{margin:0;padding:0 0 0 1.4em;display:grid;gap:6px;font:italic 500 20px/1.25 Fraunces,Georgia,serif}#recCure li:not(.on){opacity:.4}#recCure li span{display:inline-block;width:min(200px,60%);border-bottom:2px solid currentColor;height:.8em}#recCure .new{color:#c9a9ff}
 </style>
 </head>
 <body>
@@ -77,7 +79,7 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
   <div class="row"><button class="go" id="start">Start</button><button id="realBtn">What’s real</button></div></div></section>
 <section class="card" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><h2 id="mT">Paused</h2>
   <div class="row"><button class="go" id="resume">Resume</button><a class="btn" href="index.html">Mall World</a></div><div class="row"><a class="btn" href="hillsdale.html">The Receiving Level</a><a class="btn" href="fordcity.html">The Connection</a><a class="btn" href="venusfort.html">VenusFort</a><button id="menuReal">What’s real</button><button id="restart">Start over</button></div></div></section>
-<section class="card" id="record" hidden role="dialog" aria-modal="true" aria-labelledby="recT"><div><h2 id="recT"></h2><p id="recP" aria-live="polite"></p><ul id="recL"></ul>
+<section class="card" id="record" hidden role="dialog" aria-modal="true" aria-labelledby="recT"><div><h2 id="recT"></h2><p id="recP" aria-live="polite"></p><ul id="recL"></ul><div id="recCure" hidden><p><span class="tag s" id="recCS">STORY</span><span id="recCT"></span></p><ol></ol><p id="recCM" hidden><a href="fordcity.html"></a></p></div>
   <div class="row" id="recDone" hidden><button id="recReal">What’s real</button><a class="btn" href="hillsdale.html">The Receiving Level</a></div><div class="row"><button class="go" id="recClose"></button></div></div></section>
 <section class="card" id="file" hidden role="dialog" aria-modal="true" aria-labelledby="fT"><div><span id="fN" role="img"></span><h2 id="fT"></h2><p id="fE" hidden></p><ul id="fL" hidden></ul><p id="fB"></p>
   <div class="fm"><div><p id="fD"></p><p id="fR"></p></div><svg viewBox="-34 -34 68 68" aria-hidden="true"><circle r="27"/><circle r="19"/><path d="M-31 0H31M0-31V31M-22-22 22 22M22-22-22 22"/></svg></div>
@@ -98,5 +100,5 @@ button:active{transform:translateY(1px)}.go{background:var(--yellow);border-colo
 </main>
 <script>if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) document.body.classList.add('mob');</script>
 <script src="../kwl-assets/research-session.js?v=3"></script>
-<script type="module" src="oldmill.js?v=3"></script>
+<script type="module" src="oldmill.js?v=4"></script>
 </body></html>

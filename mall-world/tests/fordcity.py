@@ -14,7 +14,7 @@ async def play(b, w, h, tag):
     if NM: await pg.route('**/cdn.jsdelivr.net/**', local)
     E = pg.evaluate; shot = lambda n: pg.screenshot(path=f'{OUT}/{tag}-{n}.jpg', type='jpeg', quality=84)
     async def press(): await (pg.click('#use') if w < 700 else pg.keyboard.press('e'))
-    async def boot(): await pg.goto(URL, wait_until='domcontentloaded'); await pg.wait_for_function('!!window.__fc', timeout=180000)
+    async def boot(): await pg.goto(URL, wait_until='domcontentloaded'); await pg.wait_for_function('!!window.__fc', timeout=180000); await E('__fc.men(false)')   # the men have their own playthrough: fordcity_sneak.py
     async def at(x, z, y, tx, tz, ty, n=20): await E(f'(()=>{{const m=__fc.me;Object.assign(m,{{x:{x},z:{z},y:{y}}});m.yaw=Math.atan2(-({tx}-({x})),-({tz}-({z})));m.pitch=Math.atan2({ty}-({y}+1.62),Math.hypot({tx}-({x}),{tz}-({z})));__fc.frame({n},1/30,false);__fc.frame(1)}})()')
     async def walk(*pts): return await E(f'''(()=>{{const m=__fc.me;for(const [x,z] of {[list(p) for p in pts]}){{__fc.keys.add('KeyW');let i=0;for(;i<1500&&Math.hypot(x-m.x,z-m.z)>.25;i++){{m.yaw=Math.atan2(-(x-m.x),-(z-m.z));m.pitch=0;__fc.frame(1,1/30,false)}}__fc.keys.delete('KeyW');if(i>=1500)return [x,z,m.x,m.z,m.y].join(' ')}}return ''}})()''')
     settle = lambda: pg.wait_for_timeout(5600)
