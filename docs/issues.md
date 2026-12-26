@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-25 · Old playroom in Sonny's Daycare: checked headless only, not on a real iPad or phone (speed, sound). Its few words (door sign, "The old phone is ringing") are Claude's placeholders for Astra.
 - 2026-12-26 · Ciao Garden: played headless at iPad and phone size only, not on a real device (speed, battery, how holding an egg feels), and nobody has heard its music. Its words and the creatures' names are Claude's placeholders for Astra. (Claude)
 - 2026-12-25 · Sonny's Daycare: not yet tried on a real iPad or phone (speed, sound). Spoken lines are placeholders for Astra and have no recorded voices. The private two-device call isn't built.
 - 2026-12-25 · The Tritone Torus has only been played headless: nobody has heard its tones or tried it on a real phone. Its Traditional Chinese hasn't been checked by a native reader, and the papers were read as abstracts. "One run per browser" is a flag in the browser, so a determined visitor could add more, and a script could fill a day's 2,000 runs with junk. Totals are kept by day, so a bad day can be deleted. If adding a run times out after it was saved, trying again counts it twice. (Claude)
