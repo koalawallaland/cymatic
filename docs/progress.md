@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-25 · Sonny's Daycare, four small fixes: speech bubbles sit under the task and the Calm cloud instead of over them, stage titles sit below the bubbles, the task reads "Sun's up!" at sunrise, and mushroom light is softer up close so it no longer bleaches Sonny's dress. `daycare.js?v=tidy1`, `daycare-game.js?v=4`, `daycare-world.js?v=tidy1`.
 - 2026-12-25 · Lilac Koala notebook, at KT's request: "The papers in the GATE videos" (`lilac-koala/#gate-videos`) traces 13 documents and objects and 18 places shown in viral GATE and Mall World videos, with a three-line breakdown on top. (Claude)
 - 2026-12-25 · KT stays online by herself (KT: yes): a small helper on her Mac starts her at login and brings her back within about a minute if she stops, unless KT Voice OFF was used. She had been offline for 28 hours after the Claude app restarted, because she was started from inside it. Asked for tarot, she now names all three cards straight away instead of asking first. (Claude)
 - 2026-12-26 · Ciao Garden: the rainbow egg is properly rainbow, in the evening too (it looked grey), and its music and chirps are much louder (they were too quiet for an iPad's speaker). Found while filming its preview.
