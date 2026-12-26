@@ -709,7 +709,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.mode===
 /* ---------- win ---------- */
 function win(){S.mode='won';S.won=true;M.on=false;
   try{const pr=JSON.parse(localStorage.getItem('mallworld-progress')||'{}');pr.reaperChase='cleared';mwHud.bump('chaseCleared','cleared the Night Run');mwHud.flag('reaperAlly');pr.reaperChaseAt=pr.reaperChaseAt||new Date().toISOString();pr.reaperBoss=pr.reaperBoss||'defeated';pr.reaperFreed=true;pr.reaperAlly=true;localStorage.setItem('mallworld-progress',JSON.stringify(pr))}catch(e){}
-  const on = chapterHandoff('drive', 'daycare', 'unreal/mushroom-trail/'),withHer=inChapter('daycare'),next=[withHer?'Take Sonny to her daycare':'Follow the glow into Mushroom Trail','main',on];
+  const later = inChapter('trail'),on = later ? chapterURL('trail') : chapterHandoff('drive', 'daycare', 'daycare.html'),withHer=!later,next=[withHer?'Take Sonny to her daycare':'Follow the glow into Mushroom Trail','main',on];
   const car=(S.runDents===0?'Not a scratch on the car.':S.runDents===1?'One dent the neighbour will notice.':'The neighbour is going to have questions.')+
     ' · Clean passes '+S.runPasses+' · Near misses '+S.runClose;
   end('Chapter I · the drive · cleared','The Reaper remembers',`It was one of the Wakeful. The W4TCHERS rewrote it to hunt, and your light wrote it back. Now it’s waiting for you.${withHer?' Recruit it, then take Sonny inside. Her daycare is in the mall.':''}`,

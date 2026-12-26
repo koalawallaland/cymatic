@@ -36,6 +36,12 @@ async def run(browser, mobile):
         await context.add_init_script("""let ptr=null;Object.defineProperty(document,'pointerLockElement',{get:()=>ptr});
         HTMLElement.prototype.requestPointerLock=function(){ptr=this;document.dispatchEvent(new Event('pointerlockchange'));return Promise.resolve()};
         document.exitPointerLock=()=>{ptr=null;document.dispatchEvent(new Event('pointerlockchange'))};""")
+    if os.environ.get('THREE_DIR'):   # no CDN here: serve three.js and its friends from node_modules
+        mods = os.path.dirname(os.environ['THREE_DIR'])
+        async def npm(r):
+            m = re.search(r'/npm/((?:@[^/]+/)?[^@/]+)@[^/]+/(.*)$', r.request.url); path = m and os.path.join(mods, m.group(1), m.group(2).split('?')[0])
+            await (r.fulfill(path=path, content_type='text/javascript') if path and os.path.exists(path) else r.abort())
+        await context.route(re.compile(r'cdn\.jsdelivr\.net/npm/'), npm)
     pg = await context.new_page()
     errors = []
     pg.on('pageerror',lambda e: errors.append(str(e)))

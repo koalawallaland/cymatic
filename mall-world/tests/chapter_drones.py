@@ -67,7 +67,7 @@ async def main():
             l = await at(pg, x, 6.85); check(f'drones: {name} can be collected in the quiet frame', name in l, l)
             if name in l: await use(pg)
         await pg.wait_for_timeout(900); o = await obj(pg); check('drones: then the bench', 'build the scout' in o, o)
-        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=guide1');
+        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=family1');
           localStorage.setItem(m.DRONE_BENCH_KEY,JSON.stringify({opened:[],manual:false,seated:m.DRONE_BENCH_PARTS,checked:true}))}""")
         await pg.wait_for_timeout(900); o = await obj(pg); check('drones: the drone is the last thing before the Event (family_breakfast.py plays on from here)', 'motor hums' in o, o)
         check('morning: no script errors', not errs, errs[:3]); await pg.context.close()

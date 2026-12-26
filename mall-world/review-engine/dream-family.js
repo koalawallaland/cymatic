@@ -30,10 +30,11 @@ const GOALS = {
 };
 
 // step: the opening's own step. Anyone already past the radio has a save from before Sonny was in the story, so she is up and ready.
-export function createFamily({ storage = null, step = 'contact' } = {}) {
-  let beat = 'wake', i = 0;
-  try { const v = JSON.parse(storage?.getItem(FAMILY_KEY) || 'null'); if (v?.v === 1 && BEATS.includes(v.beat)) beat = v.beat; } catch {}
-  if (step !== 'contact') beat = 'done';
+// past: they are already further along by another road (the healed ground, the lift, the drive), whatever the radio says.
+export function createFamily({ storage = null, step = 'contact', past = false } = {}) {
+  let beat = 'wake', i = 0, had = false;
+  try { const v = JSON.parse(storage?.getItem(FAMILY_KEY) || 'null'); if (v?.v === 1 && BEATS.includes(v.beat)) { beat = v.beat; had = true; } } catch {}
+  if (step !== 'contact' || (past && !had)) beat = 'done';
   const save = () => { try { storage?.setItem(FAMILY_KEY, JSON.stringify({ v: 1, beat })); } catch {} };
   const list = () => beat === 'cook' ? COOK : beat === 'decks' ? DECKS : null;
   return {
@@ -48,10 +49,10 @@ export function createFamily({ storage = null, step = 'contact' } = {}) {
 const CX = 870, BED = [CX + 5.75, .57, -2.95], BY_BED = [CX + 3.5, -2.7], COOKING = [CX - 2.55, -3.25], BY_SOFA = [CX - 3.45, 1.68], SOFA = [CX - 2.62, 1.68];
 const WAY = { kitchen: [[CX + 2.4, -1.6], [CX - 1.4, -2.2], COOKING], sofa: [[CX - 3.55, -1.6], [CX - 3.55, .1], BY_SOFA] };
 
-export async function mountFamily({ scene, player, morning, street, relayDone = () => false }) {
-  const [T, { createSonny }, { SEATS }] = await Promise.all([import('three'), import('../daycare-sonny.js?v=3'), import('@mall/dream-living')]);
+export async function mountFamily({ scene, player, morning, street, relayDone = () => false, healed = () => false, further = () => false, below = () => false }) {
+  const [T, { createSonny }, { SEATS }, { chapterState }] = await Promise.all([import('three'), import('../daycare-sonny.js?v=3'), import('@mall/dream-living'), import('../chapter-demo.js?v=4')]);
   let store = null; try { store = globalThis.localStorage; } catch {}
-  const fam = createFamily({ storage: store, step: morning.phase === 'limbo' ? morning.step : 'contact' });
+  const fam = createFamily({ storage: store, step: morning.phase === 'limbo' ? morning.step : 'contact', past: morning.phase === 'limbo' && (chapterState() !== null || healed() || further()) });
   if (morning.phase === 'day') fam.reset();
   const add = (geo, m, x, y, z, parent = scene) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
@@ -81,10 +82,10 @@ export async function mountFamily({ scene, player, morning, street, relayDone = 
     add(new T.CylinderGeometry(.004, .004, .15, 6), mat('#d9d3df', { metalness: .8, roughness: .3 }), .1, .15, -.06, g); g.userData.lcd = lcd; return g; });
 
   // ---- Where she is, and what she is doing there ----
-  let path = [], place = fam.beat === 'wake' || morning.phase !== 'limbo' ? 'bed' : fam.beat === 'cook' ? 'kitchen' : 'sofa', speed = 0, wait = 0, queue = [], bites = 0;
+  let path = [], place = fam.beat === 'wake' || morning.phase !== 'limbo' ? 'bed' : fam.beat === 'cook' ? 'kitchen' : 'sofa', speed = 0, wait = 0, queue = [], said = 0, bites = 0;
   if (place === 'kitchen') root.position.set(COOKING[0], 0, COOKING[1]);
   const go = to => { path = WAY[to].map(p => [...p]); place = to; };
-  const say = (...lines) => { let t = 0; queue = lines.map(([text, secs]) => { const q = { at: t, text, secs }; t += secs; return q; }); };
+  const say = (...lines) => { let t = 0; said = 0; queue = lines.map(([text, secs]) => { const q = { at: t, text, secs }; t += secs; return q; }); };
   const tone = (...a) => { try { const s = morning.sound; s.tone(a[0], s.now + a[1], a[2], a[3], a[4]); } catch {} };
   const sofa = SEATS.find(s => s.id === 'sofa');
   const sit = (x, y, z, yaw) => { root.position.set(x, y - .72, z); root.rotation.set(0, yaw, 0); const f = -(y - .72); sonny.hold({ lean: .05, out: .16, legOut: .06, skirt: .5, look: 0, L: { hand: [.66, .24], foot: [f + .07, .36] }, R: { hand: [.66, .24], foot: [f + .07, .36] } }); };
@@ -96,7 +97,7 @@ export async function mountFamily({ scene, player, morning, street, relayDone = 
       say(['“Sonny. Wake up, baby. I’ve got you.”', 3.6], ['Sonny: “Mama? Why is it so dark?”', 3.6], ['“The power’s out. Are you hungry?”', 3.2], ['Sonny: “…Egg in a hole?”', 4]); } };
     if (fam.beat === 'cook') { if (player.seat || dist(CX - 4, -3.9) > 1.9) return null;
       if (wait > 0) return { label: fam.before?.waiting ?? '…', wait: true, run() {} };
-      return { label: fam.now.label, run() { const s = fam.next(); wait = s.wait ?? 0; dispatchEvent(new CustomEvent('mallworld:step', { detail: { id: 'breakfast', fx: s.fx } })); morning.say(s.say, 5); sonny.face('glad');
+      return { label: fam.now.label, run() { const s = fam.next(); wait = s.wait ?? 0; dispatchEvent(new CustomEvent('mallworld:step', { detail: { id: 'breakfast', fx: s.fx } })); queue = []; morning.say(s.say, 5); sonny.face('glad');
         if (fam.beat === 'eat') { for (const p of plates) p.visible = true; go('sofa'); } } }; }
     if (dist(sofa.x, sofa.z) > 2 && !player.seat) return null;
     if (player.seat && player.seat !== sofa) return null;
@@ -113,16 +114,17 @@ export async function mountFamily({ scene, player, morning, street, relayDone = 
       : { label: 'Sit down with Sonny', run() { player.sit(sofa); } };
   });
 
-  let t = 0, said = 0;
+  let t = 0;
   return {
     get beat() { return fam.beat; }, get busy() { return morning.phase === 'limbo' && !fam.done; }, get place() { return place; }, root, sonny,
-    objective: () => morning.phase === 'limbo' && !fam.done ? fam.goal : '',
+    objective: () => morning.phase === 'limbo' && !fam.done && !below() ? fam.goal : '',
     update(dt, active) {
       t += dt; if (active) { wait = Math.max(0, wait - dt); if (queue.length) { said += dt; while (queue.length && said >= queue[0].at) { const q = queue.shift(); morning.say(q.text, q.secs + .4); } } else said = 0; }
-      const ph = morning.phase, asleep = place === 'bed' && (ph !== 'limbo' || fam.beat === 'wake'), byCar = ph === 'limbo' && fam.done && morning.step === 'powered' && relayDone() && !!street;
-      const near = Math.abs(player.pos.x - CX) < 30 && Math.abs(player.pos.z) < 40; root.visible = near; blanket.visible = near; blanket.scale.y = asleep ? 1 : .45; if (!near) return;
+      const ph = morning.phase, asleep = place === 'bed' && (ph !== 'limbo' || fam.beat === 'wake'), beat = chapterState(), atDaycare = ph === 'limbo' && beat !== null && beat !== 'drive';   // from the drop-off on, she is in her safe room at the mall
+      const byCar = ph === 'limbo' && fam.done && !atDaycare && ((morning.step === 'powered' && relayDone()) || healed()) && !!street;
+      const near = Math.abs(player.pos.x - CX) < 30 && Math.abs(player.pos.z) < 40; root.visible = near && !atDaycare; blanket.visible = near; blanket.scale.y = asleep ? 1 : .45; if (!near) return;
       if (fam.beat !== 'eat') for (const p of plates) p.visible = false; else for (const p of plates) p.visible = true;
-      if (fam.done) for (const d of decks) d.visible = !byCar;
+      if (fam.done) for (const d of decks) d.visible = !byCar && !atDaycare;
       const dim = ph === 'limbo'; for (const m of skins) { m.emissiveIntensity = byCar ? .2 : dim ? .05 : .16; m.color.setScalar(byCar ? .75 : dim ? .4 : .62); }
       speed = 0;
       if (asleep) { sonny.hold(null); sonny.face('open'); root.position.set(...BED); root.rotation.set(-Math.PI / 2, 0, 0); }

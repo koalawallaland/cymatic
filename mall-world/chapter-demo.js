@@ -80,7 +80,7 @@ export function mountChapterWorld({ morning, street, teaser, healed, resume, tra
     if (!card.isConnected) intro.querySelector('.sheet')?.append(card);   // the atrium return already placed it above the button
   }
   morning.hooks.unshift(({ active, dist }) => {
-    if (!active || beat !== null || morning.phase !== 'limbo' || morning.alertOpen || blocked() ||
+    if (!active || beat !== null || morning.phase !== 'limbo' || morning.alertOpen || morning.family?.busy || blocked() ||
         !((morning.step === 'powered' && relayDone()) || healed())) return null;   // drones first: the scout finds the mall before you drive there
     // Only on the car's side of the pavement: the elevator, the trays and the door by the building keep their own prompts.
     const dc = dist(...street.carSpot);

@@ -46,7 +46,7 @@ export function testDroneFit(state, available, selected, turn, slot) {
 // The walkthrough names one next tap. Pure, so the desk text, the glow and the tests read one answer.
 export function droneBenchNext({state,available=[],picked='',turn=0,slot='',fastening=false,secured=0}){
  const next=kit[state.seated.length], kitIndex=state.seated.length;
- if(state.checked)return {text:'Done. Leave the desk and go to the west window to fly Eyes Above.',target:'done'};
+ if(state.checked)return {text:'Done. Every motor hums. Close the bench.',target:'done'};
  if(!next)return {text:'Tap Run unpowered fit check.',target:'check'};
  if(fastening)return {text:'Tap Turn driver to secure motor mount '+Math.min(4,secured+1)+' of 4.',target:'driver'};
  if(!available.includes(next[0]))return {text:'The '+next[0]+' is not on the desk. Recover its box on Boba’s walk, or retrieve it from storage.',target:'none'};
@@ -296,7 +296,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
  }
  const finish=()=>{
   if(state.checked||state.seated.length!==kit.length)return;
-  state.checked=true;save();say('Fit check passed. Leave the desk and go to the west window for Eyes Above’s virtual first flight.');
+  state.checked=true;save();say('Fit check passed. Every motor hums.');
   onComplete({seated:[...state.seated]});
  };
  function say(line){notice=line;redraw();}
@@ -308,7 +308,7 @@ export function mountDroneBench({getInventory=()=>[],onComplete=()=>{},storage}=
   q('.db-opening').textContent=state.opened.length?'Parts laid out. Select one to lift it over the build mat.':'Open a recovered container to lay out its parts.';
   q('.db-card h4').textContent=state.checked?'Fit check passed':next?'Step '+(state.seated.length+1)+' of '+kit.length+' · '+next[0]:'Unpowered fit check';
   q('.db-step').textContent=next?next[1]+' · '+labels[next[2]]:'Check the frame, mark orientation, and four rotor hubs. Nothing spins here.';
-  q('.db-detail').textContent=next?next[3]:'Assembly is complete. Find the first-flight terminal at the west window.';
+  q('.db-detail').textContent=next?next[3]:'Assembly is complete. Eyes Above is ready for its first flight.';
   for(const b of root.querySelectorAll('[data-box]')){
    const [name,parts]=groups[+b.dataset.box], owned=parts.some(p=>available.includes(p));
    b.textContent=name+(state.opened.includes(name)?' · laid out':owned?' · open':' · not on desk');

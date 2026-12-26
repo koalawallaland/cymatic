@@ -1,7 +1,7 @@
 import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
-import {mountDroneBench} from './drone-bench.js?v=guide1';
-import {mountFirstFlight} from './dream-first-flight.js?v=lane3';
+import {mountDroneBench} from './drone-bench.js?v=family1';
+import {mountFirstFlight} from './dream-first-flight.js?v=block1';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
 
@@ -129,9 +129,9 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const q=id=>document.getElementById(id), isPreview=!!q('preview-end');let fromDesk=false;
   const nav=dlg.querySelector('nav'), content=q('desk-content');
   const bench=isPreview?null:mountDroneBench({getInventory:()=>inventory().filter(part=>!stowed.includes(part)),storage:globalThis.localStorage});
-  const flightReady=()=>!!bench?.complete&&['day','limbo'].includes(morning.phase)&&!player.seat;
+  const flightReady=()=>!!bench?.complete&&morning.phase==='limbo'&&!player.seat;
   const flight=isPreview?null:mountFirstFlight({player,morning,pause,enter,getActive,ready:flightReady,storage:globalThis.localStorage});
-  const flightStatus=()=>flight?.laneRestored?'Lantern Lane · one window lit. The main grid is still down.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. It is ready for its first flight, from the west window.':null;
+  const flightStatus=()=>flight?.laneRestored?'Lantern Lane · the block is lit. The city past it is still dark.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. It is ready for its first flight, from the west window.':null;
   // First in line: at the west window the scout's terminal beats the boba and the glass beside it (drones first, 18 Dec).
   if(flight)morning.hooks.unshift(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.relayReady?'Open Eyes Above · Lantern Lane':flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
   let announcedBench=false, announcedFlight=false, builtFor=0;
@@ -162,7 +162,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       }else q('quest-dew').textContent='Available in Limbo. Rebuild the Dew Engine at the Atrium bench.';
       q('quest-controls').onclick=()=>{const menu=q('quiet-menu');if(menu&&document.body.classList.contains('mw-quiet'))menu.click();close();};
     }
-    if(id==='pc')content.innerHTML='<article><small>INBOX · THIS MORNING</small><h3>Studio render finished</h3><p>The overnight render is ready for review.</p></article><article><h3>Project check-in</h3><p>Review the sculpt notes, then get breakfast.</p></article><button data-go="sculpts">Open projects</button>';
+    if(id==='pc')content.innerHTML='<article><small>INBOX · THIS MORNING</small><h3>Studio render finished</h3><p>The overnight render is ready for review.</p></article><article><h3>Project check-in</h3><p>'+(isPreview?'Review the sculpt notes, then get breakfast.':'Review the sculpt notes. Let Sonny sleep in.')+'</p></article><button data-go="sculpts">Open projects</button>';
     if(id==='pc'&&!questMode&&benchWaiting())content.insertAdjacentHTML('afterbegin','<article class="eyes-nudge"><small>MISSION 001 · EYES ABOVE</small><h3>Salvage on the desk</h3><p>Build the scout drone from the parts you recovered.</p><button data-go="drone" class="eyes-glow">Open Eyes Above</button></article>');
     if(id==='news')content.innerHTML='<article><small>LOCAL BRIEFING · FICTIONAL IN-GAME NEWS</small><h3>Small offshore seismic swarm</h3><p>No shaking reported. Scheduled utility maintenance continues downtown.</p></article><article><h3>Marine layer lingers</h3><p>Cool sidewalks this morning.</p></article>';
     if(id==='sculpts'){content.innerHTML='<article><small>STUDIO / PROJECT LOG</small><h3>Sculpt review</h3><p>The left ear is too thick. Leave yourself a note.</p><label>Personal notes<textarea id="desk-note" placeholder="Write a note…"></textarea></label><button id="desk-save-note">Save note</button><p id="desk-note-status"></p></article><button data-go="hhkb">Optional HHKB build</button><button data-go="drone">Drone inventory</button>';q('desk-note').value=note;q('desk-save-note').onclick=()=>{note=q('desk-note').value;try{localStorage.setItem('mw-desk-note',note)}catch{}q('desk-note-status').textContent='Saved in this browser.';};}

@@ -57,7 +57,7 @@ import {mountResume} from './dream-resume.js?v=1';
 import {mountSpores} from './dream-spores.js?v=web6';
 import {mountReaperAlly} from './dream-reaper-ally.js?v=2';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
-import {readDrones} from './chapter-drones.js?v=1';
+import {readDrones} from './chapter-drones.js?v=2';
 import {mountChapterWorld} from '../chapter-demo.js?v=4';
 import {mountFountain} from './dream-fountain.js?v=face1';
 import {mountAtmosphere} from '@mall/atmosphere';
@@ -202,7 +202,7 @@ const fountain=mountFountain({scene,world});const quietFrame=mountQuiet({morning
 let dronesAt=-1e9,dronesNow=null;const drones=()=>{const t=performance.now();if(t-dronesAt>500){dronesAt=t;dronesNow=readDrones();}return dronesNow;};   // the objective reads it every frame
 const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depths,player,drones,family:()=>family});
 // After the Event: wake Sonny, eat together, set up the two decks. Not in the short public preview.
-let family=null;if(!isTeaser)import('./dream-family.js?v=1').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
+let family=null;if(!isTeaser)import('./dream-family.js?v=1').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored,healed:()=>bloom.healed>0,further:()=>!!(depths.arrived||depths.exits||depths.ended),below:()=>!!depths.where()})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 kingyo=mountKingyo({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile,lanternTide:()=>aquarium});
 skynode=mountSkyNode({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile});

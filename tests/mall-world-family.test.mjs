@@ -22,6 +22,10 @@ test('saves from before Sonny was in the story are not sent back to breakfast; b
   assert.equal(createFamily({ storage: mem({ [FAMILY_KEY]: '{nope' }) }).beat, 'wake');
   const f = createFamily({ storage: { getItem() { throw 1; }, setItem() { throw 1; } } }); f.next(); assert.equal(f.beat, 'cook');
 });
+test('saves further along by another road are past breakfast too, but not a new game that is still at it', () => {
+  assert.ok(createFamily({ storage: mem(), step: 'contact', past: true }).done);
+  assert.equal(createFamily({ storage: mem({ [FAMILY_KEY]: JSON.stringify({ v: 1, beat: 'cook' }) }), past: true }).beat, 'cook');
+});
 test('every line Sonny says in the car has a picture', () => {
   for (const l of Object.values(LINES).flat()) assert.ok(existsSync(new URL(`../mall-world/art/sonny-${l[1]}.jpg`, import.meta.url)), l[1]);
 });

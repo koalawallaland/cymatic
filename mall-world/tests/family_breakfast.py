@@ -9,6 +9,7 @@ from playwright.async_api import async_playwright
 from chapter_drones import start, label, obj, at, use, chore, check, fails, BASE, ARGS, CLEAR
 from wake_chores import do_wake
 SHOTS = os.environ.get('SHOTS')
+HEALED = "localStorage.setItem('mw-opening',JSON.stringify({step:'contact'}));localStorage.setItem('mw-bloom',JSON.stringify({street:1}));"
 
 async def look(pg, name, x, z, yaw, pitch=0):
     if not SHOTS: return
@@ -35,7 +36,7 @@ async def main():
         await pg.wait_for_timeout(700); o = await obj(pg); check('day: then the desk and the drone', 'build the scout' in o, o)
         check('day: no breakfast yet', 'breakfast' not in (await at(pg, 866, -3.9)).lower())
         await at(pg, 872.75, 2.35); check('day: the desk offers its chair', await step(pg, 'Sit at your desk'))
-        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=guide1');
+        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=family1');
           localStorage.setItem(m.DRONE_BENCH_KEY,JSON.stringify({opened:[],manual:false,seated:m.DRONE_BENCH_PARTS,checked:true}))}""")
         kept = await pg.evaluate("JSON.stringify(Object.fromEntries(Object.entries(localStorage)))"); await pg.context.close()
 
@@ -70,6 +71,18 @@ async def main():
         l = await at(pg, 869.5, 11.6); await pg.wait_for_timeout(1500); check('car: an old save is past breakfast', await pg.evaluate("__t.family.beat") == 'done'); check('car: the drive is offered', 'Drive to the mall' in l, l)
         d = await pg.evaluate("Math.hypot(__t.family.root.position.x-869.5,__t.family.root.position.z-9.4)"); check('car: Sonny is beside it', d < 4, d)
         o = await obj(pg); check('car: the objective', 'Sonny' in o, o); await look(pg, '8-car', 868.6, 11.9, -.55, -.12); await look(pg, '9-street', 860, 11.5, -1.3, .05)
-        check('car: no script errors', not errs, errs[:3]); await b.close()
+        check('car: no script errors', not errs, errs[:3]); await pg.context.close()
+
+        # saves that got here another way: the healed ground, and a chapter already past the drive
+        for name, seed, busy, drive, seen in [
+            ('healed, before Sonny was in the story', HEALED, False, True, True),
+            ('healed, but Sonny is still asleep', HEALED + "localStorage.setItem('mw-family-v1',JSON.stringify({v:1,beat:'wake'}));", True, False, False),
+            ('already at the mushrooms', HEALED + "localStorage.setItem('mw-chapter-demo-v1',JSON.stringify({v:1,beat:'trail'}));", False, False, False),
+        ]:
+            errs = []; pg = await start(b, BASE + '?debug', CLEAR + seed + '}', errs); await pg.wait_for_function("window.__t.family", timeout=60000)
+            l = await at(pg, 869.5, 11.6); await pg.wait_for_timeout(1500); by = await pg.evaluate("__t.family.root.visible&&Math.abs(__t.family.root.position.z-9.4)<4")
+            check(name + ': breakfast ' + ('waits' if busy else 'is behind her'), await pg.evaluate("__t.family.busy") == busy); check(name + ': the drive ' + ('is offered' if drive else 'is not offered'), ('Drive to the mall' in l) == drive, l); check(name + ': Sonny ' + ('is' if seen else 'is not') + ' by the car', bool(by) == seen, by)
+            check(name + ': no script errors', not errs, errs[:3]); await pg.context.close()
+        await b.close()
     print('ALL PASSED' if not fails else f'{len(fails)} FAILED: ' + ', '.join(fails)); sys.exit(1 if fails else 0)
 if __name__ == '__main__': asyncio.run(main())
