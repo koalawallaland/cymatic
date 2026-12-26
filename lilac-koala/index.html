@@ -38,7 +38,19 @@
     .records li { display: grid; grid-template-columns: 6.7rem minmax(0,1fr); column-gap: 1.1rem; border-top: 1px solid #ddcfe3; padding: 1.05rem 0; }
     .date { padding-top: .2rem; font: .82rem/1.5 ui-monospace,monospace; color: #6d517c; }
     .records p { margin: 0; max-width: 42rem; }
+    .verdict { margin: 1.4rem 0 0; padding: .2rem 1.2rem; background: #efe4f5; border-radius: .4rem; }
+    .verdict div { display: grid; grid-template-columns: 9.5rem minmax(0,1fr); column-gap: 1.1rem; padding: .8rem 0; }
+    .verdict div + div { border-top: 1px solid #d7c7df; }
+    .verdict dt { font-weight: 650; }
+    .verdict dd { margin: 0; max-width: 40rem; }
+    .group { margin: 2.2rem 0 0; font-size: 1.6rem; }
+    .records h4 { margin: 0 0 .45rem; font: 400 1.32rem/1.13 Georgia,'Times New Roman',serif; }
+    .places { display: grid; grid-template-columns: repeat(auto-fit,minmax(15rem,1fr)); gap: 1.2rem 2rem; margin-top: 1rem; }
+    .places h4 { margin: 0 0 .4rem; font: .82rem/1.5 ui-monospace,monospace; color: #6d517c; }
+    .places ul { margin: 0; padding-left: 1.1rem; }
+    .places li { margin: .25rem 0; }
     @media (max-width: 39rem) {
+      .verdict div { grid-template-columns: 1fr; row-gap: .15rem; }
       .wrap { padding-inline: .75rem; }
       .opening { grid-template-columns: 1fr; }
       .cover { padding: 1.35rem; border-radius: .4rem 1.4rem 0 0; }
@@ -58,7 +70,7 @@
         <h1 id="book-title">The Gateway Process</h1>
         <p>In 1983, an Army officer asked whether a listener wearing headphones could learn something happening far away. His report follows that question from an audible beat to an experiment with ten hidden digits.</p>
         <p>The notebook guides you through the argument, shows where the evidence runs out, and includes the original scan.</p>
-        <div class="actions"><a class="primary" href="Lilac-Koala-Notebook.pdf">Open the notebook</a><a href="#gate">GATE school sources</a><a href="#pink-drink">Pink-drink sources</a><a href="#psychic-wilderness">Psychic Wilderness exercises</a></div>
+        <div class="actions"><a class="primary" href="Lilac-Koala-Notebook.pdf">Open the notebook</a><a href="#gate">GATE school sources</a><a href="#gate-videos">Papers in the GATE videos</a><a href="#pink-drink">Pink-drink sources</a><a href="#psychic-wilderness">Psychic Wilderness exercises</a></div>
         <p class="size">PDF · 39 pages · includes a writable field-notes page</p>
       </div>
     </section>
@@ -75,6 +87,40 @@
       </ul>
     </section>
 
+
+    <section class="archive" id="gate-videos" aria-labelledby="gate-videos-title">
+      <p class="series">Field notes · 25 December 2026</p>
+      <h2 id="gate-videos-title">The papers in the GATE videos</h2>
+      <p class="intro">Videos about GATE and Mall World hold up a stack of documents. Here is each one we could trace, and what it says. Nothing we read shows a CIA program in a gifted classroom.</p>
+      <dl class="verdict">
+        <div><dt>Strongest thread</dt><dd>Stanley Krippner. At Kent State he <a href="https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/krippner-stanley-curtis-1932">ran parapsychology experiments with children</a> he worked with. He later wrote about gifted students while directing a dream laboratory. No source here ties that to GATE or the CIA.</dd></div>
+        <div><dt>Best guess on the drink</dt><dd>A school fluoride rinse, as <a href="https://articles.skeptics.nz/2026/06/22/the-gate-program-a-conspiracy-theory-for-elder-millennials">a 2026 article</a> suggests. No paper here gives its color, and some former students say it wasn’t that. See <a href="#pink-drink">the pink-drink account</a>.</dd></div>
+        <div><dt>Weakest link</dt><dd>Mall World. The GATE connection surfaced two years after the mall forum began.</dd></div>
+      </dl>
+      <h3 class="group">The documents</h3>
+      <ul class="records">
+        <li><span class="date">1934 · Book</span><div><h4><a href="https://sacred-texts.com/psi/esp/esp00.htm">J. B. Rhine, <i>Extra-Sensory Perception</i></a></h4><p>The Duke card-guessing book, with adults as its main subjects. The blurred scans in the video come from a site that hosts it, and are probably its pages.</p></div></li>
+        <li><span class="date">January 1967 · Paper</span><div><h4><a href="https://eric.ed.gov/?id=ED015503">Stanley Krippner, “Characteristics of Gifted and Talented Youth”</a></h4><p>Written from the Maimonides Dream Laboratory for a teachers’ workshop in Dolton, Illinois. The catalog summary covers traits, home life and schooling. It doesn’t mention ESP.</p></div></li>
+        <li><span class="date">2026 · Memoir</span><div><h4><a href="https://stanleykrippner.substack.com/p/parapsychology-shamanism-and-politics">Krippner on Duke and Maimonides</a></h4><p>The “From Duke to Maimonides” passage. Krippner visited Rhine’s laboratory, then left Kent State in 1964 to direct the dream laboratory. Read here as an excerpt.</p></div></li>
+        <li><span class="date">1974 · Paper</span><div><h4><a href="https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00787R000500360001-9.pdf">Puthoff and Targ, “Remote Viewing of Natural Targets”</a></h4><p>The nine places listed below. One adult, Pat Price, described them from a room at SRI. Pooling the votes of five judges matched six of nine. <a href="https://www.cia.gov/readingroom/print/369401">A later table</a> (CIA-RDP79-00999A000400020001-8) ranks seven of nine first.</p></div></li>
+        <li><span class="date">1985, filed 1991</span><div><h4><a href="https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00789R003100140001-2.pdf">Irvin Child, “Psychology and Anomalous Observations”</a></h4><p>A journal article on the Maimonides dream studies. It has a CIA number because it was reprinted behind a 1991 proposal to test lucid dreamers. The volunteers were experienced dreamers and earlier test subjects.</p></div></li>
+        <li><span class="date">1977 · Hearing</span><div><h4><a href="https://www.intelligence.senate.gov/wp-content/uploads/2024/08/sites-default-files-hearings-95mkultra.pdf">The Senate’s MKULTRA hearing</a></h4><p>“Truth” drugs start on printed page 25, with scopolamine and sodium amytal. The video’s own card says it found no pink version and no GATE connection.</p></div></li>
+        <li><span class="date">1980 · Study</span><div><h4><a href="https://pubmed.ncbi.nlm.nih.gov/6776167/">A fluoride rinse in two Connecticut communities</a></h4><p>Pogozelski and colleagues, in the state dental journal. PubMed lists it without a summary, so only the title and citation were checked.</p></div></li>
+        <li><span class="date">1980 · Study</span><div><h4><a href="https://www.aapd.org/globalassets/media/publications/archives/ripa-02-03.pdf">Ripa and Leske, a school fluoride rinse</a></h4><p>Six Long Island elementary schools. Once a week, children with signed parental consent swished for a minute and spat into paper cups. Supplies came from Medical Products Laboratories. No color is given.</p></div></li>
+        <li><span class="date">1984 · Study</span><div><h4><a href="https://doi.org/10.1111/j.1365-2044.1984.tb07231.x">Midazolam before children’s surgery</a></h4><p>Probably the “1984 medical study” in the video. Before an operation, 35 children over five took the sedative by mouth and 35 had injections of older drugs. Read here as a summary.</p></div></li>
+        <li><span class="date">1998 · Drug</span><div><h4><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fc93242b-0abf-466a-8413-8a365620ee75">Midazolam syrup</a></h4><p>Red, cherry-brandy flavored and for monitored medical use. Its first brand was <a href="https://www.bioworld.com/articles/538946-versed-syrup-approved-for-pediatric-sedation">reported approved in October 1998</a>, so this syrup can’t explain earlier memories. The FDA chemistry report in the video wasn’t found.</p></div></li>
+        <li><span class="date">Undated · Object</span><div><h4><a href="https://collection.sciencemuseumgroup.org.uk/objects/co180255/bottle-of-sodium-amytal-pulvules">Elixir Amytal</a></h4><p>A Lilly barbiturate sedative. The link is a related bottle in the Science Museum. The one in the video comes with no date, owner or school.</p></div></li>
+        <li><span class="date">April 2026 · Journal</span><div><h4><a href="https://journals.sagepub.com/toc/gcq/70/2"><i>Gifted Child Quarterly</i>, volume 70, number 2</a></h4><p>The cover shown on screen. Its articles are about schooling, parents and underachievement. None of the titles mentions ESP or the CIA. Krippner did write for this journal decades earlier: a <a href="https://sage.cnpereading.com/doi/10.1177/002216787301300402">1973 reference list</a> gives his papers from 1968 and 1970.</p></div></li>
+        <li><span class="date">June 2026 · Article</span><div><h4><a href="https://articles.skeptics.nz/2026/06/22/the-gate-program-a-conspiracy-theory-for-elder-millennials">GATE and the shared mall dream</a></h4><p>A skeptic’s account of the headphones, the drink and Mall World. In a 2023 survey, 171 visitors to the mall forum answered, and 46.8% reported GATE experiences. The mall forum began in 2021, and the GATE link surfaced in 2023.</p></div></li>
+      </ul>
+      <h3 class="group">The places</h3>
+      <div class="places">
+        <div><h4>Laboratories</h4><ul><li>Duke University, Durham, North Carolina: Rhine’s card tests</li><li>Northwestern University, Evanston, Illinois: Krippner’s doctorate</li><li>Kent State University, Ohio: Krippner’s Child Study Center</li><li>Maimonides Medical Center, Brooklyn: the dream laboratory</li><li>SRI, Menlo Park, California: remote viewing</li></ul></div>
+        <div><h4>The nine SRI targets</h4><ul><li>Hoover Tower, Stanford</li><li>Baylands Nature Preserve, Palo Alto</li><li>Radio telescope, Portola Valley</li><li>Marina, Redwood City</li><li>Bridge toll plaza, Fremont</li><li>Drive-in theater, Palo Alto</li><li>Arts and crafts plaza, Menlo Park</li><li>Catholic church, Portola Valley</li><li>Swimming pool complex, Palo Alto</li></ul></div>
+        <div><h4>The fluoride rinse</h4><ul><li>Two Connecticut communities, unnamed in the listing</li><li>Three Village schools, Long Island, New York</li><li>Medical Products Laboratories, Philadelphia</li></ul></div>
+        <div><h4>Also named</h4><ul><li>Dolton, Illinois: Krippner’s 1967 teachers’ workshop</li></ul></div>
+      </div>
+    </section>
 
     <section class="archive" id="psychic-wilderness" aria-labelledby="psychic-title">
       <p class="series">Field notes · 30 November 2026 · Appendix 003</p>

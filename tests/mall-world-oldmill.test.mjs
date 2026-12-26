@@ -49,7 +49,7 @@ test('no way out of the building, off the gallery or into a shut shop', () => {
 });
 test('seven file cards, each with a source, a place on the wall and both languages', async () => {
   const F = await import('../mall-world/oldmill-files.js'); assert.equal(F.CARDS.length, 7); assert.equal(P.FILES.u.length, 7); assert.equal(new Set(F.CARDS.map(c => c.id)).size, 7);
-  for (const c of F.CARDS) { assert.match(c.url, /^https:\/\//); assert.ok(c.ref && c.date && c.title && c.zhTitle && c.body && c.zh, c.id); assert.equal(!!c.list, !!c.zhList); if (c.list) assert.equal(c.list.length, c.zhList.length); }
+  for (const c of F.CARDS) { assert.match(c.url, /^https:\/\//); for (const a of c.also || []) assert.ok(a.length === 3 && /^https:/.test(a[2])); assert.ok(c.ref && c.date && c.title && c.zhTitle && c.body && c.zh, c.id); assert.equal(!!c.list, !!c.zhList); if (c.list) assert.equal(c.list.length, c.zhList.length); }
   const s = G.start(); F.CARDS.forEach((c, i) => assert.equal(F.read(s, c.id), i === 6 ? 'all' : 'new')); assert.equal(F.read(s, 'memo'), null); assert.equal(F.read(s, 'nope'), null);
   const m = mem(); m.setItem(G.KEY, '{"v":1,"step":"mall","got":[],"files":["memo","memo","zzz"]}'); assert.deepEqual(G.load(m).files, ['memo']);
 });
