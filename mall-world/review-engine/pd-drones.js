@@ -81,7 +81,7 @@ function segHitsBox(ax, az, bx, bz, c) {
   return true;
 }
 
-export function mountDrones({ scene, world, player, camera, room, speak, travel, onEvent = () => {} }) {
+export function mountDrones({ scene, world, player, camera, room, speak, travel, avatar = null, onEvent = () => {} }) {
   const $ = (id) => document.getElementById(id);
   const owned = new Set(); const taken = new Set(); const parts = { scrap: 0, resin: 0, keycap: 0 };
   try {
@@ -128,16 +128,8 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel,
     return { id: i, kind, mesh, home: new THREE.Vector3(x, 0.5, z) };
   });
 
-  // --- the player's stand-in when the camera leaves their eyes
-  const you = new THREE.Group();
-  const youMat = new THREE.MeshStandardMaterial({ color: '#cfc6dc', roughness: 0.6 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 1.0, 10), youMat); body.position.y = 0.55; you.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.33, 12, 10), youMat); head.position.y = 1.3; you.add(head);
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), new THREE.MeshStandardMaterial({ color: '#eba9d0' }));
-    ear.position.set(s * 0.3, 1.58, 0); you.add(ear);
-  }
-  you.visible = false; scene.add(you);
+  // When the camera leaves her eyes you see KT herself (dream-avatar.js), even if you were playing in first person.
+  let held = false; const showKT = on => { const a = avatar?.(); if (!a) return; if (on) a.actor.show = true; else if (held) a.actor.show = false; held = on; };
 
   // --- UI
   const toast = $('drone-toast');
@@ -282,6 +274,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel,
     for (const key of ORDER) {
       const d = drones[key], m = d.mesh;
       m.userData.rotors.forEach((r) => { r.rotation.y += dt * 40; });
+      if (owned.has(key)) m.visible = camMode !== 1 && camMode !== 2;   // they fly beside the camera, so they would fill its picture
       if (owned.has(key)) {
         const [side, up, back] = d.kind.follow;
         tmp.set(player.pos.x + rx * side - fx * back, player.pos.y + up + Math.sin(t * 2 + d.phase) * 0.08, player.pos.z + rz * side - fz * back);
@@ -308,9 +301,8 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel,
     }
   }
   function applyCamera() {
-    you.visible = camMode > 0;
+    showKT(camMode > 0);
     if (!camMode) return;
-    you.position.set(player.pos.x, 0, player.pos.z); you.rotation.y = player.yaw;
     const yaw = player.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     if (camMode === 1) camera.position.set(player.pos.x - fx * 3.2, 3.0, player.pos.z - fz * 3.2);
     else if (camMode === 2) camera.position.set(player.pos.x - fx * 1.6, 4.2, player.pos.z - fz * 1.6);
@@ -332,7 +324,7 @@ export function mountDrones({ scene, world, player, camera, room, speak, travel,
     relayNeed: (zone) => RELAY_NEED[zone] ?? 0,
     relayOpen: (zone) => owned.size >= (RELAY_NEED[zone] ?? 0),
     zoneLabel: (zone) => ZONE_LABEL[zone] || zone,
-    applyCamera, resetCamera(){if(camMode)setCam(0);you.visible=false;},
+    applyCamera, resetCamera(){if(camMode)setCam(0);showKT(false);},
     update(active, dt, t) {
       updateCompanions(dt, t);
       if (!active) return;

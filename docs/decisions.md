@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-25 · KT, on seeing the preview film: "this has got to go". Claude took it to mean the grey stand-in body in the drone camera, and removed it.
 - 2026-12-25 · KT: the testing room's headphones are the beige Califone classroom kind, in a beigey pink. **Claude's choices** (pending KT): the plaque on the cup says GATE instead of a real brand, and pressing play puts them on you.
 - 2026-12-25 · KT: build the place in the stringer_media video to spec, with finding the way out at its heart, and make it explorable too. **Claude's choices** (pending KT): wrong exits go back to the top of the escalator in another decade, nothing chases you, and every decade opens once you're out; shop names and the peacock mural are ours.
 - 2026-12-25 · KT: don't let the glitch get so close to Sonny. In the daycare a W4TCHER stays about 2 metres away, backs off if she walks at it, flickers across the room if it's cornered, and never touches her or knocks her dizzy; Sonny won't walk right up to it either; having it near only wears calm down. KT runs in and stands between them.

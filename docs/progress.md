@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-26 · Mall World: looking through the scout drone's camera shows KT herself. An old grey stand-in with pink ball ears used to be drawn there. `pd-drones.js?v=ktcam1`. (Claude)
 - 2026-12-26 · The testing room has its headphones (`makePhones`, `makeCord` in `gate-props.js`): beigey pink, wide flat strap, steel rods, thick black cushions, and a coiled cord into the tape. When you press play they lift off the desk and go on over your ears. `dive.js?v=gate1`, `dive-gate.js?v=3`, `gate-props.js?v=3`. (Claude)
 - 2026-12-26 · Lab TV, three new channels at KT's request: a Sonny Bao video made for KT (channel 1), Ram Dass and Terence McKenna in conversation, and Margaret Hamilton on Apollo 11. (Claude)
 - 2026-12-26 · Lab TV on the home page, at KT's request: a second set beside Furby World that opens the lab's player right there. The resin lab and the home page now share one player (`lab/tv/tv.js`, `tv.css`) and one playlist (`lab/tv/channels.json`). Channel 1 is Alan Watts, from A Conversation with Myself (1971), on the Official Alan Watts Org's channel. When a video ends, the next channel starts. A YouTube playlist link works as a channel and keeps itself up to date. (Claude)
