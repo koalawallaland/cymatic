@@ -32,7 +32,7 @@ test('drone materials are optional collectible modules; HHKB stays outside requi
   assert.equal(new Set(TOTAL).size,10);assert.equal(SALVAGE.length,3);
   assert.ok(SALVAGE.every(s=>s.x>866&&s.x<884&&s.z>5.25&&s.z<8.2));
   assert.equal(HHKB_STEPS.length,6);
-  const taskList=readFileSync(new URL('../mall-world/review-engine/dream-morning.js',import.meta.url),'utf8').split('const TASKS = [')[1].split('];')[0];
+  const taskList=readFileSync(new URL('../mall-world/review-engine/dream-morning.js',import.meta.url),'utf8').split('const ALL_TASKS = [')[1].split('];')[0];
   assert.ok(!/hhkb|drone|salvage/i.test(taskList));
 });
 

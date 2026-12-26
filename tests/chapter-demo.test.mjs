@@ -12,7 +12,7 @@ test('Chapter I handoffs are ordered, persistent, and never reset unrelated save
   s.setItem('mw-spores', '{"awake":true}');
   assert.equal(chapterState(s), null);
   assert.equal(advanceChapter(null, 'shrine', s), false);
-  for (const [from, to] of [[null,'drive'],['drive','trail'],['trail','shrine'],['shrine','return'],['return','complete']]) {
+  for (const [from, to] of [[null,'drive'],['drive','daycare'],['daycare','trail'],['trail','shrine'],['shrine','return'],['return','complete']]) {
     assert.equal(advanceChapter(from, to, s), true);
     assert.equal(chapterState(s), to);
     assert.equal(advanceChapter(from, to, s), false);

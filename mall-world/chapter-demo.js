@@ -1,12 +1,13 @@
 // A same-tab handoff between the existing Chapter I scenes. Individual saves remain owned by each game.
 export const CHAPTER_KEY = 'mw-chapter-demo-v1';
 const root = new URL('./', import.meta.url);
-const order = ['drive', 'trail', 'shrine', 'return', 'complete'];
+// KT, 25 Dec: the daycare is inside the mall. KT drives there with Sonny, leaves her safe, then goes in.
+const order = ['drive', 'daycare', 'trail', 'shrine', 'return', 'complete'];
 const routes = {
-  drive: 'reaper-chase.html', trail: 'unreal/mushroom-trail/',
+  drive: 'reaper-chase.html', daycare: 'daycare.html', trail: 'unreal/mushroom-trail/',
   shrine: 'angel-machine.html', return: 'index.html'
 };
-const labels = { drive: 'The Reaper drive', trail: 'Mushroom Trail', shrine: 'Angel Machine', return: 'Mall atrium' };
+const labels = { drive: 'The Reaper drive', daycare: 'Sonny’s Daycare', trail: 'Mushroom Trail', shrine: 'Angel Machine', return: 'Mall atrium' };
 const mode = new URLSearchParams(globalThis.location?.search).get('chapter') === '1';
 
 export function chapterState(storage = globalThis.localStorage) {
@@ -84,7 +85,7 @@ export function mountChapterWorld({ morning, street, teaser, healed, resume, tra
     // Only on the car's side of the pavement: the elevator, the trays and the door by the building keep their own prompts.
     const dc = dist(...street.carSpot);
     if (dc >= 2.8 || dc > dist(street.carSpot[0], street.carSpot[1] - 2.8)) return null;
-    return { label: 'Drive to the mall', chapterGate: true, run() {
+    return { label: 'Drive to the mall', chapterGate: true, run() {   // Sonny waits here once the scout has found the mall (dream-family.js)
       if (!resume.save() || !advanceChapter(null, 'drive')) {
         morning.say('The road checkpoint could not save. Allow browser storage before leaving.', 6);
         return;
