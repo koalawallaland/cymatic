@@ -42,3 +42,4 @@
 .lab-set-now b{display:block;color:#d8ff3e;font:700 11px/1.4 ui-monospace,monospace}
 .lab-set .furby-tv-label{margin-right:0}
 @media(prefers-reduced-motion:reduce){.lab-set-art path{animation:none}}
+.tv-bar button{white-space:nowrap}
