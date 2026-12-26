@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-26 · Watch KT Play · Roam gets through its first stop again. The card test added to the front of the dive waited for a person, so KT stood at the door for 90 seconds and the page said it couldn't confirm entry. She now uses the page's own Skip the test button (`passGate` in `roam-route.mjs`). (Claude)
 - 2026-12-26 · Desk monitors never show a broken picture (KT's Safari showed a "?" on the left one). When autoplay is blocked, the video and its poster stay up until the animated backup has loaded; it retries once, then settles for the poster. (Claude)
 - 2026-12-26 · Hidden daily totals for the desk and Mall World, at KT's request: opens, starts, the daycare and each Chapter I stop reached, once per tab session (`kwl-assets/site-count.js`, table `site_counts`, migration `202612260001_site_counts.sql`). Nothing shows on the pages and no visitor details are sent or kept. The totals are on `studio/rig-lab/visits.html` behind KT's code; devices she has switched off there aren't counted. (Claude)
 - 2026-12-26 · The portrait in the condo kitchen is Sonny now, at KT's request (it was the koala angel): her own look from Sonny's Room, on a pink ground (`mall-world/art/sonny-portrait.webp`, hung in `desk/mall-world/apartment.js`). `dream-morning.js?v=sonny2`. (Claude)
