@@ -55,7 +55,7 @@
     cur=(i+chans.length)%chans.length;var c=chans[cur];
     screen.classList.toggle('tall',kind(c)==='instagram');screen.textContent='';screen.appendChild(build(c));
     tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',j===cur?'true':'false')});
-    now.textContent='CH '+(cur+1)+' / '+chans.length;
+    now.textContent='CH '+(cur+1)+' / '+chans.length;var ti=document.createElement('b');ti.textContent=c.name||'';now.appendChild(ti);
     note.textContent=c.note||'';
     var cr=document.getElementById('labTvCredits');cr.textContent='';cr.hidden=!(c.credits&&c.credits.length);
     (c.credits||[]).forEach(function(x){var s=document.createElement('span'),a=document.createElement('a');a.textContent=x.name;a.href=x.url;a.target='_blank';a.rel='noopener';s.append(x.role+':',a);cr.appendChild(s)});
@@ -69,8 +69,8 @@
     document.getElementById('labTvPrev').hidden=document.getElementById('labTvNext').hidden=chans.length<2;
   }
   function stop(){screen.textContent='';tell(false)}
-  document.getElementById('labTvPrev').addEventListener('click',function(){show(cur-1)});
-  document.getElementById('labTvNext').addEventListener('click',function(){show(cur+1)});
+  document.getElementById('labTvPrev').addEventListener('click',function(){start((cur-1+chans.length)%chans.length)});
+  document.getElementById('labTvNext').addEventListener('click',function(){start((cur+1)%chans.length)});
   d.querySelector('[data-tv-close]').addEventListener('click',function(){d.close()});
   d.addEventListener('click',function(e){if(e.target===d)d.close()});
   d.addEventListener('close',stop);

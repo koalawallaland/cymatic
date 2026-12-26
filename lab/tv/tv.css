@@ -24,7 +24,8 @@
 .tv-credits a{color:#d8ff3e;font-weight:700;padding:10px 0}
 
 @media(max-width:420px){.lab-tv{padding:16px}}
-.tv-screen{clear:both}
+.tv-screen{clear:both;max-height:62dvh;margin-inline:auto}
+.tv-bar b{display:block;font:700 15px/1.3 var(--body,system-ui);color:#fff5fb}
 .tv-screen.tall{aspect-ratio:auto;height:min(640px,66dvh);background:#fff}
 .tv-tabs button{text-align:left}
 
