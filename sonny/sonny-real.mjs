@@ -3,7 +3,7 @@
 // This is a separate instance; the KT model file and talking Sonny page are never changed.
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {dressKT,ktCel} from '../mall-world/review-engine/kt-look.js?v=cel1';
+import {dressKT,ktCel} from '../mall-world/review-engine/kt-look.js?v=cel2';
 import {createSonny} from './sonny.js?v=3';
 import {ART} from './art.js?v=3';
 const surface=(color)=>new T.MeshStandardMaterial({color,roughness:.75,metalness:.04});

@@ -5,7 +5,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { celRamp } from '../studio/rig-lab/kt-model.js?v=game1';
-import { celShade, planes } from './review-engine/kt-look.js?v=cel1';
+import { celShade, planes } from './review-engine/kt-look.js?v=cel2';
 
 const TAU = Math.PI * 2, smooth = T.MathUtils.smoothstep, ORDER = { iris: 1, hl: 2, line: 3, lash: 3, brow: 4 };
 // What each face is, as amounts of her face shapes.

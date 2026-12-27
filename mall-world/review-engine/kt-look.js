@@ -11,6 +11,10 @@ import { makeFace, celRamp } from '../../studio/rig-lab/kt-model.js?v=game1';
 // black. Her own shadow on herself: a caster has to be SELF metres nearer the light to count, so walls shade her and her hair doesn't.
 // form: GLSL that may bend `n` (the normal at rest) by `amt`, from `p` (the point at rest) and `c` (its colour), and set `skin`, `hair`, `ring` (a shine) and `fold`.
 const SELF = 2, f = v => Number(v).toFixed(4), v3 = a => `vec3(${a.map(f)})`;
+// Flat light: in a room of many lamps no one of them draws her, and their edges blur together. There, all of the light is given one
+// direction, KEY (from the camera: up and a little to the side), so the same three tones show. It reshapes the room's own light, so the
+// colour is the room's. FLAT: the strongest lamp against all the other light, from where this starts to fade to where it is gone.
+const KEY = [.46, .62, .635], FLAT = [.6, 1.1];
 export function celShade(m, { key = 'plain', form = '', shade = [.43, .33, .43], self = SELF, sheen = 0, rim = .4, soft = .05 } = {}) {
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest, vAxX, vAxY;')
@@ -28,14 +32,31 @@ export function celShade(m, { key = 'plain', form = '', shade = [.43, .33, .43],
     }
     #pragma unroll_loop_end
   #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest, vAxX, vAxY; float celShadow = 1., celSkin = 0., celHair = 0., celRing = 0., celFold = 0.; vec3 celMesh;')
-      .replace('#include <lights_toon_pars_fragment>', T.ShaderChunk.lights_toon_pars_fragment.replace(/vec3 irradiance = getGradientIrradiance[^;]+;/, `
-  float nl = dot( geometryNormal, directLight.direction ), at = min( nl, mix( -.6, 1., celShadow ) ), lit = smoothstep( ${f(.15 - soft)}, ${f(.15 + soft)}, at ), full = smoothstep( ${f(.5 - soft)}, ${f(.5 + soft)}, at ); celShadow = 1.;
-  vec3 tone = mix( ${v3(shade)}, mix( vec3( .86, .82, .84 ), vec3( 1. ), full ), lit );
-  tone += celSkin * vec3( .16, .03, .0 ) * lit * ( 1. - lit ) * 4.;
-  tone *= 1. + .32 * celFold * clamp( dot( celMesh, directLight.direction ) - nl, -.6, .3 );   // her folds, as a soft wash with no edge
-  float edge = smoothstep( .66, .8, 1. - abs( dot( geometryNormal, geometryViewDir ) ) ) * ( 1. - celSkin ) * smoothstep( .0, .5, nl ) * ${f(rim)};
-  vec3 irradiance = tone * directLight.color; reflectedLight.directDiffuse += ( edge * celHair + celRing * lit * ${f(sheen)} ) * ( material.diffuseColor * 2. + .02 ) * directLight.color * RECIPROCAL_PI;`))
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest, vAxX, vAxY; float celShadow = 1., celSkin = 0., celHair = 0., celRing = 0., celFold = 0.; vec3 celMesh, celEven = vec3( 0. ); float celTop = 0., celAll = 0.;')
+      .replace('#include <lights_toon_pars_fragment>', `
+  const vec3 LUM = vec3( .2126, .7152, .0722 );
+  vec3 celTone( float nl, float shadow, vec3 L, out float lit ) {
+    float at = min( nl, mix( -.6, 1., shadow ) ), full = smoothstep( ${f(.5 - soft)}, ${f(.5 + soft)}, at ); lit = smoothstep( ${f(.15 - soft)}, ${f(.15 + soft)}, at );
+    vec3 tone = mix( ${v3(shade)}, mix( vec3( .86, .82, .84 ), vec3( 1. ), full ), lit ) + celSkin * vec3( .16, .03, .0 ) * lit * ( 1. - lit ) * 4.;
+    return tone * ( 1. + .32 * celFold * clamp( dot( celMesh, L ) - nl, -.6, .3 ) );   // her folds, as a soft wash with no edge
+  }
+  float celShine( vec3 n, vec3 v, float nl, float lit ) {
+    return smoothstep( .66, .8, 1. - abs( dot( n, v ) ) ) * ( 1. - celSkin ) * smoothstep( .0, .5, nl ) * ${f(rim)} * celHair + celRing * lit * ${f(sheen)};
+  }
+` + T.ShaderChunk.lights_toon_pars_fragment.replace(/vec3 irradiance = getGradientIrradiance[^;]+;/, `
+  float nl = dot( geometryNormal, directLight.direction ), lit; vec3 irradiance = celTone( nl, celShadow, directLight.direction, lit ) * directLight.color; celShadow = 1.;
+  float power = dot( directLight.color, LUM ); celTop = max( celTop, power ); celAll += power; celEven += directLight.color * ( .5 + .45 * smoothstep( -.7, .9, nl ) );
+  reflectedLight.directDiffuse += celShine( geometryNormal, geometryViewDir, nl, lit ) * ( material.diffuseColor * 2. + .02 ) * directLight.color * RECIPROCAL_PI;`)
+        .replace('reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', `
+  float around = dot( ambientLightColor, LUM );
+  #if NUM_HEMI_LIGHTS > 0
+    around += .5 * dot( hemisphereLights[ 0 ].skyColor + hemisphereLights[ 0 ].groundColor, LUM );
+  #endif
+  float flat_ = .85 - .85 * smoothstep( ${f(FLAT[0])}, ${f(FLAT[1])}, celTop / max( around + celAll - celTop, .001 ) ), nl = dot( geometryNormal, KEY ), lit; vec3 room = celTone( nl, 1., KEY, lit );
+  reflectedLight.directDiffuse = mix( reflectedLight.directDiffuse, celEven * room * 1.1 * BRDF_Lambert( material.diffuseColor ), flat_ );
+  vec3 got = irradiance * mix( vec3( 1. ), room * 1.1, flat_ );
+  reflectedLight.indirectDiffuse += got * BRDF_Lambert( material.diffuseColor ) + flat_ * celShine( geometryNormal, geometryViewDir, nl, lit ) * ( material.diffuseColor * 2. + .02 ) * irradiance * RECIPROCAL_PI;`)
+        .replace('struct ToonMaterial', `const vec3 KEY = ${v3(KEY)};\nstruct ToonMaterial`))
       .replace('#include <lights_fragment_begin>', T.ShaderChunk.lights_fragment_begin.replaceAll('directLight.color *= ( directLight.visible', 'celShadow = ( directLight.visible'))
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   { vec3 p = vRest, n = vec3( 0., 0., 1. ), c = diffuseColor.rgb; float amt = 0., skin = 0., hair = 0., ring = 0., fold = 0.; ${form}
@@ -61,17 +82,19 @@ const KT_FORM = `
   n = mix( mix( normalize( vec3( p.x, max( 0., p.y - 1.72 ) * .9, p.z + .03 ) ), normalize( vec3( normalize( vec2( p.x, p.z + .0001 ) ), .08 - .6 * smoothstep( 1.592, 1.602, p.y - p.x * p.x * 9. ) ).xzy ), max( skirt, bodice ) ), normalize( vec3( s, 1. ) ), face );
   amt = max( max( face, hair * .5 ), max( skirt * .94, bodice * .9 ) ); skin = face; fold = max( skirt, bodice );
   ring = hair * smoothstep( .10, .02, abs( normalize( vec3( p.x, p.y - 1.72, p.z + .03 ) ).y - .62 - .035 * sin( p.x * 74. + .6 ) ) ) * smoothstep( 1.74, 1.78, p.y );`;
+// A page with its own light patch (the heist's lamps) can have both: its lamps then go through the same three tones.
+export function withLamps(m, patch, key) { const cel = m.onBeforeCompile; patch(m); const lamps = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { cel(s, r); lamps(s, r); }; m.customProgramCacheKey = () => 'cel-' + key; m.needsUpdate = true; return m; }
 export const ktCel = m => celShade(m, { key: 'kt', form: KT_FORM, sheen: .45 });
 
 // tone: Talk to KT has its own bright studio lights. The mall is dimmer and pinker, so she takes a little more of it, warmer.
 // Talk to KT's ink line is left off here: it is about a millimetre, thinner than a pixel at game distances, and it broke
-// up into black specks along her curls and skirt.
-export function dressKT(model, { tone = [.765, .735, .70], patch = false } = {}) {
+// up into black specks along her curls and skirt. glow: a little of her own colour, as Sonny has, for the page they share.
+export function dressKT(model, { tone = [.765, .735, .70], patch = false, glow = 0 } = {}) {
   if (patch) sewPatch(model, tone);   // KT only: Sonny is built on her model and doesn't wear it
   model.traverse(o => {
     if (!o.isMesh || !o.material || o.material.isMeshToonMaterial) return;
     const m = o.material, parts = m.name === 'M_KT_FaceParts'; if (m.map) m.map.anisotropy = 4;
-    o.material = ktCel(new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide, alphaTest: parts ? .5 : 0, color: new T.Color(...tone) })); m.dispose?.();
+    o.material = ktCel(new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide, alphaTest: parts ? .5 : 0, color: new T.Color(...tone), ...(glow && { emissive: '#ffffff', emissiveMap: m.map, emissiveIntensity: glow }) })); m.dispose?.();
   });
   return makeFace(model, null);   // no comic marks: the story is played straight
 }
