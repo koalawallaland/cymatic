@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { bindRightHand } from './dream-reach.js';
 import { loadSlot } from '@mall/dream-glb';
-import { dressKT, STORY_FACES } from './kt-look.js?v=night3';
+import { dressKT, STORY_FACES } from './kt-look.js?v=night4';
 import { mountRig, withoutChains } from './kt-springs.js?v=2';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 

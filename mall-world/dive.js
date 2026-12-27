@@ -5,7 +5,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { SHARK, sharkGeometry, sharkMaterial, swayAt, whaleGeometry, whaleMaterial, makeJellies, makeCrowd } from './dive-creatures.js?v=1';
 import { MALL, makeArches, makeRoom, makeStream, makeRim, makeMall, makeWater } from './dive-places.js?v=1';
-import { dressKT } from './review-engine/kt-look.js?v=night3';
+import { dressKT } from './review-engine/kt-look.js?v=night4';
 import { makeSound } from './dive-sound.js?v=2';
 import { makeGate } from './dive-gate.js?v=3';
 
