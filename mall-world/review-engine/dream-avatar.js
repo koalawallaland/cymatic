@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { bindRightHand } from './dream-reach.js';
 import { loadSlot } from '@mall/dream-glb';
-import { dressKT, STORY_FACES } from './kt-look.js?v=karpa1';
+import { dressKT, STORY_FACES } from './kt-look.js?v=cel2';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 
 // Her pace in metres a second, and how much weight she carries (23 Dec, KT: weighty and cinematic). Her walk, run and

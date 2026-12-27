@@ -17,6 +17,10 @@ const MAKE = {
   async deer() { const g = (await glb('deer.glb')).scene; g.rotation.y = -Math.PI / 2; return { o: g, face: .86, zoom: .3 }; },
   async reaper() { const m = (await import('/mall-world/reaper-angel.js')).makeReaperAngel(T, { still: true }); return { o: m.root ?? m.group ?? m, face: .5, zoom: .5 }; },
   async glitch() { const m = (await import('/mall-world/daycare-glitch.js')).createGlitch({ bow: '#ff8fbe', still: true }); m.update(0, .8, 0); return { o: m.root, face: .72, zoom: .6 }; },
+  async guard() { const f = await glb('guard.glb'), g = f.scene; g.traverse(o => { if (o.isMesh) { const m = o.material; m.metalness = Math.min(.5, m.metalness); } }); return { o: g, face: .92, zoom: .24 }; },
+  async boba() { return { o: (await glb('boba.glb')).scene, face: .78, zoom: .5 }; },
+  async deer() { const g = (await glb('deer.glb')).scene; g.rotation.y = -Math.PI / 2; return { o: g, face: .86, zoom: .3 }; },
+  async reaper() { const m = (await import('/mall-world/reaper-angel.js')).makeReaperAngel(T, { still: true }); return { o: m.root ?? m.group ?? m, face: .5, zoom: .5 }; },
   async babies() { const B = await import('/mall-world/daycare-babies.js'), g = new T.Group(); B.ROSTER.slice(0, 13).forEach((s, i) => { const b = B.makeBaby(s); b.root.position.set((i % 5 - 2) * .62, 0, -Math.floor(i / 5) * .7); g.add(b.root); }); return { o: g, face: .3, zoom: .5 }; },
   async critters() { const C = await import('/mall-world/garden-critters.js'), g = new T.Group(); ['koala', 'pup', 'newt', 'bun'].forEach((kind, i) => { const c = C.createCritter({ id: i + 3, kind, name: 'x', love: 8, fly: .3, swim: .3, glow: .3, fluff: .5, hue: i / 4 }); (c.root ?? c.group ?? c).position.x = (i - 1.5) * 1.1; g.add(c.root ?? c.group ?? c); }); return { o: g, face: .5, zoom: .5 }; },
 };
