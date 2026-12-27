@@ -38,13 +38,13 @@ test('the two models are one body on one skeleton', () => {
 const mult = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
 class Q { constructor() { this.set(0, 0, 0, 1); } set(x, y, z, w) { this.x = x; this.y = y; this.z = z; this.w = w; return this; } }
 class Node {
-  constructor(n, bone) { this.name = n.name ?? ''; this.isBone = bone; const [x, y, z] = n.translation ?? [0, 0, 0]; this.position = { x, y, z, set(a, b, c) { this.x = a; this.y = b; this.z = c; } }; this.quaternion = new Q(); this.scale = 1; this.children = []; this.userData = n.extras ?? {}; this.matrixWorld = { elements: mult.id }; }
+  constructor(n, bone) { this.name = n.name ?? ''; this.isBone = bone; const [x, y, z] = n.translation ?? [0, 0, 0]; this.position = { x, y, z, set(a, b, c) { this.x = a; this.y = b; this.z = c; } }; this.quaternion = new Q(); this.scale = { x: 1, y: 1, z: 1 }; this.children = []; this.userData = n.extras ?? {}; this.matrixWorld = { elements: mult.id }; }
   traverse(f) { f(this); this.children.forEach(c => c.traverse(f)); }
   updateWorldMatrix() {}
-  updateMatrixWorld(_, P = mult.id) { const { x, y, z, w } = this.quaternion, s = this.scale, p = this.position; const e = this.matrixWorld.elements = mult(P, [(1 - 2 * (y * y + z * z)) * s, 2 * (x * y + z * w) * s, 2 * (x * z - y * w) * s, 0, 2 * (x * y - z * w) * s, (1 - 2 * (x * x + z * z)) * s, 2 * (y * z + x * w) * s, 0, 2 * (x * z + y * w) * s, 2 * (y * z - x * w) * s, (1 - 2 * (x * x + y * y)) * s, 0, p.x, p.y, p.z, 1]); for (const c of this.children) c.updateMatrixWorld(true, e); }
+  updateMatrixWorld(_, P = mult.id) { const { x, y, z, w } = this.quaternion, { x: sx, y: sy, z: sz } = this.scale, p = this.position; const e = this.matrixWorld.elements = mult(P, [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0, 2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0, 2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, p.x, p.y, p.z, 1]); for (const c of this.children) c.updateMatrixWorld(true, e); }
 }
 mult.id = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-function scene(k = 'game') { const { j } = M[k], s = new Set(j.skins[0].joints), all = j.nodes.map((n, i) => new Node(n, s.has(i))); j.nodes.forEach((n, i) => n.children?.forEach(c => all[i].children.push(all[c]))); const root = new Node({}); root.children.push(all[j.scenes[0].nodes[0]]); root.scale = .87; return { root, bone: n => all[j.nodes.findIndex(x => x.name === n)] }; }
+function scene(k = 'game') { const { j } = M[k], s = new Set(j.skins[0].joints), all = j.nodes.map((n, i) => new Node(n, s.has(i))); j.nodes.forEach((n, i) => n.children?.forEach(c => all[i].children.push(all[c]))); const root = new Node({}); root.children.push(all[j.scenes[0].nodes[0]]); root.scale = { x: .87, y: .87, z: .87 }; return { root, bone: n => all[j.nodes.findIndex(x => x.name === n)] }; }
 const spin = (b, x, y, z, a) => b.quaternion.set(x * Math.sin(a / 2), y * Math.sin(a / 2), z * Math.sin(a / 2), Math.cos(a / 2));
 const sane = s => s.root.traverse(o => { const q = o.quaternion; assert.ok(Math.abs(Math.hypot(q.x, q.y, q.z, q.w) - 1) < 1e-6, `${o.name} has a whole turn`); });
 const tip = (s, n) => { s.root.updateMatrixWorld(true); const e = s.bone(n).matrixWorld.elements; return [e[12], e[13], e[14]]; };
@@ -79,7 +79,7 @@ for (const k of ['game', 'host']) for (const calm of [false, true]) test(`${k}: 
     const knee = legs.map(l => tip(s, l.knee)), size = .87;
     for (const c of j.chains.filter(c => c.kind === 'skirt' && c.out[2] > .3)) {
       const e = s.bone(c.joints[2]).matrixWorld.elements, r = c.points[3].map((v, i) => v - c.points[2][i]), end = [0, 1, 2].map(i => e[i] * r[0] + e[4 + i] * r[1] + e[8 + i] * r[2] + e[12 + i]);
-      assert.ok(e[13] > knee[0][1] + .03 * size, `${flex}: ${c.joints[2]} is above the knee`); assert.ok(end[2] > knee[0][2] + .04 * size, `${flex}: and in front of it`); assert.ok(end[1] < knee[0][1] - .03 * size, `${flex}: and the hem falls below it: ${end[1] - knee[0][1]}`);
+      assert.ok(e[13] > knee[0][1] + .03 * size, `${flex}: ${c.joints[2]} is above the knee`); assert.ok(end[2] > knee[0][2] + .04 * size, `${flex}: and in front of it`); assert.ok(end[1] < knee[0][1] - .06 * size, `${flex}: and the hem falls below it: ${end[1] - knee[0][1]}`);
     }
   }
 });

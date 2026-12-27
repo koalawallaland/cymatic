@@ -89,7 +89,7 @@ export function mountRig(model, { phone = false, calm = () => false } = {}) {
   }
   // Where a chain's point k lies when she sits, measured along the cloth from its first joint.
   function layCloth(c, k, e) {
-    const [ox, , oz] = c.out, mid = Math.abs(ox) < .3, lat = c.lat, b = c.at; laid.fill(0); let far = 0; for (let i = 0; i < k; i++) far += c.len[i] * size * (oz > .3 ? SEAT.drop : 1);
+    const [ox, , oz] = c.out, mid = Math.abs(ox) < .3, lat = c.lat, b = c.at; laid.fill(0); let far = 0; for (let i = 0; i < k; i++) far += c.len[i] * size * (i === 2 && oz > .3 ? SEAT.drop : 1);
     for (const g of legs) {
       if (!mid && g.side * ox < 0) continue; const w = mid ? .5 : 1, back = oz < -.3; let d = 0;
       for (let a = 0; a < 3; a++) {
@@ -156,6 +156,7 @@ export function mountRig(model, { phone = false, calm = () => false } = {}) {
         const ax = v3[0] / l, ay = v3[1] / l, az = v3[2] / l, bx = tx / t, by_ = ty / t, bz = tz / t, w = 1 + ax * bx + ay * by_ + az * bz;
         if (w > 1e-4) { dq[0] = ay * bz - az * by_; dq[1] = az * bx - ax * bz; dq[2] = ax * by_ - ay * bx; dq[3] = w; const m = 1 / Math.hypot(dq[0], dq[1], dq[2], w); dq[0] *= m; dq[1] *= m; dq[2] *= m; dq[3] *= m; } else about(dq, 0, 0, 1, 0);
         mul(nq, dq, pr); mul(cq, conj(cq, pr), nq); store(c.bones[k].quaternion, cq); turn(v3, nq, r[0], r[1], r[2]); const v = c.give[k] * size; x += v3[0] * v; y += v3[1] * v; z += v3[2] * v; pr.set(nq);
+        if (c.kind === 'skirt' && k === 2) c.bones[2].scale.y = 1 + (c.give[2] - 1) * sit;   // the fall in front hangs longer while she sits (the last joint, so nothing else stretches)
         if (c.kind === 'skirt' && k < 2) c.bones[k + 1].position.set(r[0] * c.give[k], r[1] * c.give[k], r[2] * c.give[k]);
       }
     }
