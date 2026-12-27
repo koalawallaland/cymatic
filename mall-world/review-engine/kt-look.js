@@ -4,6 +4,65 @@
 import * as T from 'three';
 import { makeFace, celRamp } from '../../studio/rig-lab/kt-model.js?v=game1';
 
+// ---- Our own cel shading, for the game only (Talk to KT keeps the ramp in kt-model.js) ----
+// Three tones: lit, a half tone and a cool plum shadow, deep enough that you can tell where the light is. The three things that made
+// jagged edges are handled here. Triangles: her face, skirt and dress are lit as smooth forms worked out from where each point sits on
+// her at rest, so a shadow follows the brow, nose, cheek and jaw. Shadow maps: they feed the same three tones instead of cutting to
+// black. Her own shadow on herself: a caster has to be SELF metres nearer the light to count, so walls shade her and her hair doesn't.
+// form: GLSL that may bend `n` (the normal at rest) by `amt`, from `p` (the point at rest) and `c` (its colour), and set `skin`, `hair`, `ring` (a shine) and `fold`.
+const SELF = 2, f = v => Number(v).toFixed(4), v3 = a => `vec3(${a.map(f)})`;
+export function celShade(m, { key = 'plain', form = '', shade = [.43, .33, .43], self = SELF, sheen = 0, rim = .4, soft = .05 } = {}) {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest, vAxX, vAxY;')
+      .replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
+  vRest = position; { vec4 ax = vec4(1., 0., 0., 0.), ay = vec4(0., 1., 0., 0.);
+  #ifdef USE_SKINNING
+    ax = skinMatrix * ax; ay = skinMatrix * ay;
+  #endif
+  vAxX = normalMatrix * ax.xyz; vAxY = normalMatrix * ay.xyz; }`)
+      .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+    #pragma unroll_loop_start
+    for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
+      vDirectionalShadowCoord[ i ].z -= ${f(self)} * length( vec3( directionalShadowMatrix[ i ][ 0 ].z, directionalShadowMatrix[ i ][ 1 ].z, directionalShadowMatrix[ i ][ 2 ].z ) );
+    }
+    #pragma unroll_loop_end
+  #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest, vAxX, vAxY; float celShadow = 1., celSkin = 0., celHair = 0., celRing = 0., celFold = 0.; vec3 celMesh;')
+      .replace('#include <lights_toon_pars_fragment>', T.ShaderChunk.lights_toon_pars_fragment.replace(/vec3 irradiance = getGradientIrradiance[^;]+;/, `
+  float nl = dot( geometryNormal, directLight.direction ), at = min( nl, mix( -.6, 1., celShadow ) ), lit = smoothstep( ${f(.15 - soft)}, ${f(.15 + soft)}, at ), full = smoothstep( ${f(.5 - soft)}, ${f(.5 + soft)}, at ); celShadow = 1.;
+  vec3 tone = mix( ${v3(shade)}, mix( vec3( .86, .82, .84 ), vec3( 1. ), full ), lit );
+  tone += celSkin * vec3( .16, .03, .0 ) * lit * ( 1. - lit ) * 4.;
+  tone *= 1. + .32 * celFold * clamp( dot( celMesh, directLight.direction ) - nl, -.6, .3 );   // her folds, as a soft wash with no edge
+  float edge = smoothstep( .66, .8, 1. - abs( dot( geometryNormal, geometryViewDir ) ) ) * ( 1. - celSkin ) * smoothstep( .0, .5, nl ) * ${f(rim)};
+  vec3 irradiance = tone * directLight.color; reflectedLight.directDiffuse += ( edge * celHair + celRing * lit * ${f(sheen)} ) * ( material.diffuseColor * 2. + .02 ) * directLight.color * RECIPROCAL_PI;`))
+      .replace('#include <lights_fragment_begin>', T.ShaderChunk.lights_fragment_begin.replaceAll('directLight.color *= ( directLight.visible', 'celShadow = ( directLight.visible'))
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { vec3 p = vRest, n = vec3( 0., 0., 1. ), c = diffuseColor.rgb; float amt = 0., skin = 0., hair = 0., ring = 0., fold = 0.; ${form}
+    vec3 X = normalize( vAxX ), Y = normalize( vAxY ); n = normalize( n ); celSkin = skin; celHair = hair; celRing = ring; celFold = fold; celMesh = normal;
+    normal = normalize( mix( normal, normalize( X * n.x + Y * n.y + cross( X, Y ) * n.z ), amt ) ); }`);
+  };
+  m.customProgramCacheKey = () => 'cel-' + key; return m;
+}
+// A face as a few smooth planes on an egg: [x, y, how wide, how tall, how far out], in metres on her at rest. x is mirrored.
+export const planes = list => list.map(([x, y, w, h, d]) => `{ vec2 q = ( vec2( ${x ? 'abs( p.x )' : 'p.x'} - ${f(x)}, p.y - ${f(y)} ) ) / vec2( ${f(w)}, ${f(h)} ); float b = ${f(d * 2)} * exp( -dot( q, q ) ); s += vec2( ${x ? 'sign( p.x ) * ' : ''}q.x / ${f(w)}, q.y / ${f(h)} ) * b; }`).join('\n');
+const KT_FORM = `
+  float warm = c.r / max( c.g, .001 );
+  vec3 o = vec3( p.x, p.y - 1.728, p.z ); float egg = .0825 * sqrt( max( .02, 1. - o.x * o.x / .0068 - o.y * o.y / .0200 ) );
+  float face = ( 1. - smoothstep( .062, .070, abs( p.x ) ) ) * smoothstep( 1.655, 1.662, p.y ) * ( 1. - smoothstep( 1.79, 1.80, p.y ) ) * smoothstep( .0, .012, p.z );
+  float strand = smoothstep( 1.42, 1.9, warm ) * smoothstep( .95, 1.05, p.y ) * smoothstep( .004, .02, c.r );
+  vec2 s = vec2( o.x / .0068, o.y / mix( .035, .0055, step( 0., o.y ) ) ) * .0068 / max( egg, .02 );
+  float jaw = p.y - 1.660 - o.x * o.x * 11.; s.y -= .8 * smoothstep( .013, .001, jaw );
+  ${planes([[0, 1.709, .0062, .0040, .0009], [0, 1.735, .0085, .042, .0055], [.037, 1.741, .024, .014, -.0035], [0, 1.6925, .013, .006, .0010]])}
+  float bang = smoothstep( egg + .006, egg + .013, p.z ) * smoothstep( 1.72, 1.735, p.y ) * smoothstep( 1.3, 1.6, warm );
+  face *= 1. - bang; hair = strand * ( 1. - face );
+  float skirt = smoothstep( .36, .42, p.y ) * ( 1. - smoothstep( .93, .99, p.y ) ) * ( 1. - smoothstep( .30, .33, abs( p.x ) ) );
+  float bodice = smoothstep( .93, .99, p.y ) * ( 1. - smoothstep( 1.64, 1.66, p.y ) ) * ( 1. - smoothstep( .10, .13, abs( p.x ) ) ) * smoothstep( -.02, .02, p.z ) * ( 1. - hair );
+  n = mix( mix( normalize( vec3( p.x, max( 0., p.y - 1.72 ) * .9, p.z + .03 ) ), normalize( vec3( normalize( vec2( p.x, p.z + .0001 ) ), .08 - .6 * smoothstep( 1.592, 1.602, p.y - p.x * p.x * 9. ) ).xzy ), max( skirt, bodice ) ), normalize( vec3( s, 1. ) ), face );
+  amt = max( max( face, hair * .5 ), max( skirt * .94, bodice * .9 ) ); skin = face; fold = max( skirt, bodice );
+  ring = hair * smoothstep( .10, .02, abs( normalize( vec3( p.x, p.y - 1.72, p.z + .03 ) ).y - .62 - .035 * sin( p.x * 74. + .6 ) ) ) * smoothstep( 1.74, 1.78, p.y );`;
+export const ktCel = m => celShade(m, { key: 'kt', form: KT_FORM, sheen: .45 });
+
 // tone: Talk to KT has its own bright studio lights. The mall is dimmer and pinker, so she takes a little more of it, warmer.
 // Talk to KT's ink line is left off here: it is about a millimetre, thinner than a pixel at game distances, and it broke
 // up into black specks along her curls and skirt.
@@ -12,7 +71,7 @@ export function dressKT(model, { tone = [.765, .735, .70], patch = false } = {})
   model.traverse(o => {
     if (!o.isMesh || !o.material || o.material.isMeshToonMaterial) return;
     const m = o.material, parts = m.name === 'M_KT_FaceParts'; if (m.map) m.map.anisotropy = 4;
-    o.material = new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide, alphaTest: parts ? .5 : 0, color: new T.Color(...tone) }); m.dispose?.();
+    o.material = ktCel(new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide, alphaTest: parts ? .5 : 0, color: new T.Color(...tone) })); m.dispose?.();
   });
   return makeFace(model, null);   // no comic marks: the story is played straight
 }
@@ -48,7 +107,7 @@ export function sewPatch(model, tone = [1, 1, 1]) {
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   g.setAttribute('skinIndex', new T.Uint16BufferAttribute(sk, 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(we, 4));
   if (!patchMap) { patchMap = new T.TextureLoader().load(new URL('../art/karpa-patch.webp?v=1', import.meta.url).href); patchMap.colorSpace = T.SRGBColorSpace; patchMap.anisotropy = 8; }
-  const mesh = new T.SkinnedMesh(g, new T.MeshToonMaterial({ name: 'KARPA patch', map: patchMap, gradientMap: celRamp(), alphaTest: .5, color: new T.Color(...tone), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const mesh = new T.SkinnedMesh(g, ktCel(new T.MeshToonMaterial({ name: 'KARPA patch', map: patchMap, gradientMap: celRamp(), alphaTest: .5, color: new T.Color(...tone), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   mesh.name = 'KARPA patch'; mesh.frustumCulled = false; mesh.position.copy(body.position); mesh.quaternion.copy(body.quaternion); mesh.scale.copy(body.scale);
   body.parent.add(mesh); mesh.updateMatrixWorld(true); mesh.bind(body.skeleton, body.bindMatrix); return mesh;
 }

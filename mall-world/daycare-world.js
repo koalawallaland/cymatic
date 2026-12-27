@@ -7,10 +7,10 @@ import { makeBaby, untag, ROSTER } from './daycare-babies.js?v=1';
 import { ROOMS, SPOT, LAMPS, SLOTS, STOOLS, BEDS, PLAYERS, route, roomAt, eyeState, STRETCH, needle } from './daycare-game.js?v=8';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { dressKT } from './review-engine/kt-look.js?v=karpa1';
+import { dressKT } from './review-engine/kt-look.js?v=cel1';
 import { createDog } from '../furby-hub/yard/dog.mjs?v=1';
 import { createOldRoom, OLD } from './daycare-oldroom.js?v=2';
-import { createSonny } from './daycare-sonny.js?v=3';
+import { createSonny } from './daycare-sonny.js?v=4';
 import { createPlay } from './daycare-play.js?v=horse1';
 
 const TAU = Math.PI * 2, V = (x, y, z) => new T.Vector3(x, y, z), lerp = T.MathUtils.lerp, ease = x => x * x * (3 - 2 * x), damp = (k, dt) => 1 - Math.exp(-k * dt);

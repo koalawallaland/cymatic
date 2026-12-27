@@ -3,7 +3,7 @@
 // This is a separate instance; the KT model file and talking Sonny page are never changed.
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {dressKT} from '../mall-world/review-engine/kt-look.js?v=1';
+import {dressKT,ktCel} from '../mall-world/review-engine/kt-look.js?v=cel1';
 import {createSonny} from './sonny.js?v=3';
 import {ART} from './art.js?v=3';
 const surface=(color)=>new T.MeshStandardMaterial({color,roughness:.75,metalness:.04});
@@ -41,7 +41,7 @@ function repaintSkin(skin,sourceFace){
    // The irises/lids use their own animated 3D geometry, so don't paint over those holes.
    pg.globalCompositeOperation='destination-in';pg.save();pg.scale(sx,sy);const grad=pg.createRadialGradient(182,1307,69,182,1307,182);grad.addColorStop(0,'#fff');grad.addColorStop(.7,'#fff');grad.addColorStop(1,'#fff0');pg.fillStyle=grad;pg.fillRect(0,1144,370,321);pg.restore();pg.globalCompositeOperation='destination-out';pg.save();pg.scale(sx,sy);for(const x of[88,274]){pg.beginPath();pg.ellipse(x,1256,50,37,0,0,Math.PI*2);pg.fill();}pg.restore();g.drawImage(paint,0,0);}
 
- skin.material.map=makeTex(c);skin.material.needsUpdate=true;const base=skin.material;const clean=(color)=>new T.MeshToonMaterial({color,gradientMap:base.gradientMap,side:T.FrontSide});skin.material=[base,clean('#78b1cf'),clean('#e1c692'),clean('#dbbd8e')];
+ skin.material.map=makeTex(c);skin.material.needsUpdate=true;const base=skin.material;const clean=(color)=>ktCel(new T.MeshToonMaterial({color,gradientMap:base.gradientMap,side:T.FrontSide}));skin.material=[base,clean('#78b1cf'),clean('#e1c692'),clean('#dbbd8e')];
 }
 function repaintEyes(parts,eyes){const original=parts.material.map,src=original.image,c=canvas(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];if(b>r*1.13&&b>gg*1.04&&gg>r*.94){const l=.3*r+.5*gg+.2*b;p[i]=Math.min(255,l*1.08+44);p[i+1]=Math.min(255,l*.83+26);p[i+2]=l*.45+8;}}g.putImageData(d,0,0);
  // Iris disks use the actual amber iris pixels from Sonny's original art. The eyelids and
