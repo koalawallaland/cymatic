@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-27 · KT asked for a blind experiment in Cymatic Studio. The helper and sleeper see separate cup instructions. The solo version labels every routine openly.
 - 2026-12-27 · KT: Chapter I should be ready to deploy professionally, with her host avatar. **Claude's choices** (pending KT): the end card says Chapter II is still to come and its button says Keep exploring (placeholder words for Astra); the switches on the title card sit under Options.
 - 2026-12-27 · KT: polish each character to spec, overnight. Her reference is a lighting study: one face lit from the front, below, the side and the top. **Claude's choices** (pending KT): the glitch is a frosted-glass spider machine with pink and mint edges that don't line up, and it keeps the bow; the agents wear black, navy, grey or camouflage; Gate 0's men are the real agents, so its grey-sweatshirt and airline-crew looks are gone for now.
 - 2026-12-26 · KT: make AR Boba more user friendly. **Claude's choices** (pending KT): Sonny's break still covers the walk, with the minutes left shown; the camera button comes first and Move, Center, Turn and Size sit behind one line; "Camera AR · no headset" is now "Use my camera".
