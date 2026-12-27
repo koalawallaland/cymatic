@@ -78,7 +78,7 @@ export const SCENES = {
         g.beat('Wrong notes', true); g.face('pout'); if (++misses > 1) { await g.until(() => S().turn, 30); for (const i of S().tune) { g.$(`#spore-play .pads button:nth-child(${i + 1})`)?.click(); await g.sleep(.35); } await g.sleep(.8); g.check(1 + round, S().round > round || !!g.$('button.spore-open'), 'after the autopilot played it'); g.beat('The autopilot helped with this tune', true); misses = 0; break; }
       }
       await g.until(() => g.$('button.spore-open'), 12); g.beat('Woke the mushroom network'); await g.sleep(4); g.$('button.spore-open').click(); await g.sleep(1.5); g.check(3, !!g.$('#spore-map')?.open, g.$('#spore-map') ? '' : 'no map dialog');
-      g.tell('A map opened. The mushrooms now connect thirty-three places, and we can jump to any one we unlock. Trail, Tokyo and home are glowing.', 'wow'); await g.sleep(9);
+      g.tell('A map opened. The mushrooms now connect thirty-four places, and we can jump to any one we unlock. Trail, Tokyo and home are glowing.', 'wow'); await g.sleep(9);
     } },
   angel: { title: 'The Angel Machine', url: 'angel-machine.html?test', intro: 'We found the Angel Machine: an angel locked in a metal box behind stained glass. Eight locks. You match shapes to free it.',
     plans: [{ id: 'wrong', label: 'ring the wrong shapes on purpose, to see what the glass does', re: /\b(wrong|mistake|mess|break|trick|fail)\b/i }],

@@ -19,7 +19,7 @@
   <section class="sheet title" id="title"><div><h1>The Light Hall</h1><p class="zh" lang="zh-Hant">光之堂</p>
     <p>A temple hall, after closing. Four lotuses are asleep in the pond. Each one has a rhythm and a colour that belong to nobody else.</p>
     <p class="zh" lang="zh-Hant">打烊後的佛堂。池裡睡著四朵蓮花，每一朵都有自己的節奏和自己的顏色。</p>
-    <button class="go" id="enter" disabled>Lighting the candles…</button><div class="row"><button id="realBtn">Where this comes from</button><a class="btn" href="./">Mall World</a></div><p class="small">Best with sound. It works without it too: watch the lights.</p></div></section>
+    <button class="go" id="enter" disabled>Lighting the candles…</button><div class="row"><button id="realBtn">Where this comes from</button><button id="calm0" aria-pressed="false">Gentler lights: off</button><a class="btn" href="./">Mall World</a></div><p class="small">Best with sound. It works without it too: watch the lights.</p></div></section>
 
   <section class="sheet" id="hud" hidden aria-label="The hall"><div>
     <p id="say" role="status" aria-live="polite"></p><p class="zh" id="zh" lang="zh-Hant"></p>
@@ -34,13 +34,15 @@
       <p>Since 2024 his hall has also been open as a quiet light and sound space called Gokuraku Ambient. If you are ever in Fukui, go and see the real one.</p>
       <p>The words on the pillars are real too. The four short ones are from the Amida Sutra, about the lotuses in the Pure Land’s pond: blue ones shine blue, yellow ones yellow, red ones red, white ones white. The last is from the Shōshinge, written by Shinran in the 1200s and still chanted in Shin temples: people of every kind, of one heart.</p>
       <p class="zh" lang="zh-Hant">柱子上的字是真的：前四句出自《阿彌陀經》，說蓮花各放自己的光；最後一句出自親鸞的〈正信偈〉。</p>
+      <p class="zh" lang="zh-Hant">朝倉行宣是日本福井照恩寺的住持，年輕時做過 DJ。2016 年起，他用電子音樂、燈光和光雕投影做法會，叫「テクノ法要」。</p>
       <ul><li><a href="https://bunshun.jp/articles/-/9589">Bunshun Online: interview with Gyosen Asakura (Japanese)</a></li><li><a href="https://www.fuku-e.com/en/attractions/detail_6436.html">Discover Fukui: Shō-on-ji and Gokuraku Ambient</a></li><li><a href="https://gigazine.net/gsc_news/en/20180331-techno-hoyo">Gigazine: the priest who performs Techno Hōyō</a></li></ul></div>
-    <div class="story"><h3>STORY</h3><p>This hall isn’t Shō-on-ji, and he had no part in it. The room, the carvings, the light and the music were made from scratch for Mall World. The lotuses keeping a rhythm is our idea. There is no statue here on purpose: only light where one would be.</p></div>
+    <div class="story"><h3>STORY</h3><p>This hall isn’t Shō-on-ji, and he had no part in it. The room, the carvings, the light and the music were made from scratch for Mall World. The lotuses keeping a rhythm is our idea. There is no statue here on purpose: only light where one would be.</p><p class="zh" lang="zh-Hant">這裡不是照恩寺，他也沒有參與製作。房間、雕刻、光和音樂都是為 Mall World 重新做的。這裡刻意不放佛像，只留下光。</p></div>
     <button class="go" id="realClose">Close</button></div></section>
 
   <section class="card" id="menu" hidden aria-label="Menu"><div><h2>Paused</h2><nav style="display:grid;gap:8px"><button class="go" id="resume">Back to the hall</button><button id="calm" aria-pressed="false">Gentler lights: off</button><button id="menuReal">Where this comes from</button><button id="restart">Let the lotuses sleep again</button><a class="btn" href="./">Mall World</a><a class="btn" href="../home.html">Back to the desk</a></nav></div></section>
   <noscript><p style="padding:20px">This room needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
 </main>
+<script>window.hallFail=()=>{if(window.__hallUp&&!document.getElementById("enter").disabled)return;const b=document.getElementById("enter");b.textContent="The hall couldn’t load. Try again";b.disabled=false;b.onclick=()=>location.reload()};addEventListener("error",hallFail,true);setTimeout(()=>document.getElementById("enter").disabled&&hallFail(),25000)</script>
 <script type="module" src="light-hall.js?v=1"></script>
 <script type="module" src="spore-root.js?scene=lighthall&amp;into=%23menu%20nav&amp;v=web10"></script>
 <script type="module" src="../kwl-assets/site-count.js?v=1"></script></body></html>

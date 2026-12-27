@@ -7,7 +7,7 @@ const moments={
 // Use the original four controllers with private frames. Never run the shared-save
 // test harness here. Its directions and QA prompts aren't things KT witnessed.
 export async function perform(id,win,alive,report){
- const {SCENES}=await import('../../mall-world/haru-plays.js?v=haru16');
+ const {SCENES}=await import('../../mall-world/haru-plays.js?v=haru17');
  const scene=SCENES[id],start=performance.now(),listeners=new Set();
  const check=()=>{if(!alive())throw Error('Stopped')};
  const ran=()=>(performance.now()-start)/1000;

@@ -24,8 +24,8 @@ async def run(b, size):
     for i in range(4):
         await tap(f'#keys [data-i="{i}"]'); await H('h.solve()'); C(N(f'lotus {i} wakes in its own colour'), await H(f'return h.g.awake[{i}]')); await H('h.run(2.5)'); await shot(f'{i + 1}')
     C(N('it saves as you go'), await pg.evaluate("JSON.parse(localStorage.getItem('mw-light-hall')).awake.every(Boolean)")); C(N('the bowl is ready'), await pg.is_enabled('#keys [data-i="4"]')); await tap('#keys [data-i="4"]'); await H('h.solve();h.run(5)'); C(N('one bar together opens the hall'), await H('return h.g.open')); await shot('5-open')
-    await tap('#keys [data-i="2"]'); C(N('a lotus can rest'), await H('return h.g.muted[2]')); await tap('#keys [data-i="2"]'); C(N('and wake again'), not await H('return h.g.muted[2]'))
-    await tap('#menuBtn'); C(N('the menu pauses'), await pg.is_visible('#menu')); await tap('#calm'); C(N('gentler lights stay on'), await pg.evaluate("localStorage.getItem('mw-light-hall-calm')") == '1'); await tap('#resume')
+    await H('h.run(3)'); await tap('#keys [data-i="2"]'); C(N('a lotus can rest'), await H('return h.g.muted[2]')); await tap('#keys [data-i="2"]'); C(N('and wake again'), not await H('return h.g.muted[2]'))
+    await tap('#menuBtn'); C(N('the menu pauses'), await pg.is_visible('#menu')); C(N('and nothing behind it takes focus'), await pg.evaluate("document.querySelector('#hud').inert")); await tap('#calm'); C(N('gentler lights stay on'), await pg.evaluate("localStorage.getItem('mw-light-hall-calm')") == '1'); await tap('#resume')
     small = await pg.evaluate("[...document.querySelectorAll('#hud button,#top button')].filter(b=>{const r=b.getBoundingClientRect();return r.width<44||r.height<44}).length"); C(N('every button is big enough for a finger'), small == 0, small); C(N('nothing scrolls sideways'), await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     await pg.reload(); await pg.wait_for_function('window.__hall', timeout=120000); C(N('an open hall stays open'), await H('return h.g.open')); C(N('no script errors'), not errs, errs[:3]); await c.close()
 async def main():
