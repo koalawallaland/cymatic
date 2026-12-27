@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-27 · KT: polish each character to spec, overnight. Her reference is a lighting study: one face lit from the front, below, the side and the top. **Claude's choices** (pending KT): the glitch is a frosted-glass spider machine with pink and mint edges that don't line up, and it keeps the bow; the agents wear black, navy, grey or camouflage; Gate 0's men are the real agents, so its grey-sweatshirt and airline-crew looks are gone for now.
 - 2026-12-26 · KT: the Old Mill and the other maps are third person with her in them; Kudos's scenes are first person for now, so his look can wait. **Claude's choices** (pending KT): hiding in a photo booth and the testing room before the dive stay first person, and V or the pause card switches views.
 - 2026-12-26 · KT: an animal baby rides the daycare's rocking horse, not Sonny. Don't put Sonny back on it, in the game or in a video.
 - 2026-12-26 · KT: Mall World lags too much to play on her phone, and asked about the walk and run. **Claude's choices** (pending KT): speed before sharpness on phones, and run by pushing the stick past its edge; DASH still bursts, and holding it still sprints.
