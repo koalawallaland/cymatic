@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-27 · Art notes from the review, not changed: the lower floor's carpet is navy while the line there says everything is the color of old honey; in the elevator and at the top of the escalator a phone sees mostly bare wall; KT's skirt still breaks into folds at full run; the pink cuff can part from the sleeve when she waves. (Claude)
 - 2026-12-27 · From the Chapter I playtest, not fixed: at the pool the objective says to follow the mushrooms, but they can be out of frame while the button offers “Stir the water”; going home from the walk stops in the lobby; Sip coffee sits close to Jump on a phone; the desk chair hides KT; the daycare's arrival card offers a way back to the desk. (Claude)
 - 2026-12-27 · The Old Mill, VenusFort and Hillsdale pages run a software-drawn test browser out of memory (about 3.6 GB) after a few minutes, before and after the new skeleton. Not checked on a real phone or graphics card. (Claude)
 - 2026-12-27 · The other pages that time their own frames (`backrooms.js`, `oldmill.js`, `hillsdale.js`, `district.js`, `coast-drive.html`, `reaper-drive.html`, `heist.js`) could also start with a negative frame after a slow load, as the Night Run did. No sign of trouble seen. (Claude)
