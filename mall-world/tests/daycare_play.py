@@ -13,7 +13,7 @@ GO = "(n)=>{for(let i=0;i<n;i++)__day.frame(1/30)}"
 S = "__day.game.s"
 def play(pw, name, w, h, role):
     b = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); c = b.new_context(viewport={'width': w, 'height': h}, has_touch=True); p = c.new_page(); errs = []
-    p.on('pageerror', lambda e: errs.append(str(e)[:200])); p.route(re.compile('cdn.jsdelivr'), route); p.goto('http://localhost:8769/mall-world/daycare.html?hold&seed=5'); p.wait_for_function('window.__day', timeout=180000); p.evaluate(QUIET)
+    p.on('pageerror', lambda e: errs.append(str(e)[:200])); p.route(re.compile('cdn.jsdelivr'), route); p.goto(os.environ.get('BASE', 'http://localhost:8769/') + 'mall-world/daycare.html?hold&seed=5'); p.wait_for_function('window.__day', timeout=180000); p.evaluate(QUIET)
     p.tap(f'[data-r={role}]'); p.evaluate(GO, 30); ok(name + ' drop-off starts', p.evaluate('__day.mode') == 'drop'); p.tap('#drop button'); p.evaluate(GO, 5)
     if role == 'sonny':
         z0 = p.evaluate(S + '.sonny.z'); x, y = w * .2, h * .6

@@ -2,7 +2,7 @@
 // W4TCHERS; after the drive it is itself again and flies beside her. "Send the Reaper" takes it to the nearest W4TCHERS
 // camera, which goes blind, or to the patrol drone, which is jammed. Only after the Event, and not in places with their own quiet.
 import * as T from 'three';
-import { makeReaperAngel, recruited } from '../reaper-angel.js?v=1';
+import { makeReaperAngel, recruited } from '../reaper-angel.js?v=2';
 const CAM_REACH = 20, DRONE_REACH = 16, FLY = 1.1, AHEAD = 2.8;
 
 export function mountReaperAlly({ scene, camera, player, morning, tags, drones, hidden = () => false, has = () => false, teaser = false }) {
