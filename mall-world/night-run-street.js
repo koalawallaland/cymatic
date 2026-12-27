@@ -44,14 +44,14 @@ export function moveRoad(dist, dz, dt, amount) {
 export function bendPoint(p) { const b = street.uBend.value, s = -p.z, q = s * s / 2, c = s * s * s / 6; p.x += b.x * q + b.y * c; p.y += b.z * q + b.w * c; return p; }
 
 /* ---------- lamplight ----------
-   The street lamps stand every 12 m on alternate sides, so any point can work out the three nearest and light itself.
+   The street lamps stand every 12 m on alternate sides, so any point can work out the lamp on either side of it and light itself (the cone ends before a third could reach).
    No light objects and no pools of glow laid on the ground: the light falls on the grain of the road, the pavement and the walls.
    Row numbers match reaper-chase.html (25 rows, 12 m apart, the first at z = 60). uLamp is 0 anywhere without those lamps. */
 const LAMPS = `
   uniform float uLamp;
-  vec3 lampLight(vec3 w,vec3 n){if(uLamp<=0.)return vec3(0.);float base=floor((60.+uDist-w.z)/12.+.5),s=0.;
-    for(int a=-1;a<=1;a++){float i=base+float(a),z=60.+uDist-i*12.;vec3 d=vec3(mod(mod(i,25.),2.)<.5?-5.35:5.35,7.1,z)-w;float r2=dot(d,d),r=sqrt(r2);
-      s+=max(dot(n,d)/r,0.)*smoothstep(.2,.97,d.y/r)/(r2+3.)*smoothstep(-2.,2.,z-uDark);}
+  vec3 lampLight(vec3 w,vec3 n){if(uLamp<=0.||w.y>7.)return vec3(0.);float base=floor((60.+uDist-w.z)/12.),s=0.;
+    for(int a=0;a<2;a++){float i=base+float(a),z=60.+uDist-i*12.;vec3 d=vec3(mod(mod(i,25.),2.)<.5?-5.35:5.35,7.1,z)-w;float r2=dot(d,d),r=sqrt(r2);
+      s+=max(dot(n,d)/r,0.)*smoothstep(.5,.98,d.y/r)/(r2+3.)*smoothstep(-2.,2.,z-uDark);}
     return vec3(1.,.63,.33)*s*uLamp;}`;
 
 /* ---------- textures ---------- */

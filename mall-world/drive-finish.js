@@ -16,7 +16,11 @@ const FRAG = `
     return mix(mix(mix(h3(i),h3(i+e.yxx),f.x),mix(h3(i+e.xyx),h3(i+e.yyx),f.x),f.y),mix(mix(h3(i+e.xxy),h3(i+e.yxy),f.x),mix(h3(i+e.xyy),h3(i+1.),f.x),f.y),f.z);}
   void main(){float d=length(vV),e=abs(dot(normalize(vN),vV/d));
     float a=smoothstep(0.,uEdge,e)*smoothstep(0.,.05,vA)*pow(clamp(1.-vA,0.,1.),uFall)*smoothstep(1.2,6.5,d)*exp(-d*uHaze);
-    a*=.55+.9*n3(vL*vec3(.9,.7,.5)+vec3(uTime*.25,uTime*-.5,uTime*.9));
+    #ifdef CHEAP
+      a*=1.+.3*sin(vL.x*1.7+vL.z*.6+uTime*.9)*sin(vL.y*1.3-vL.z*.4+uTime*.6);
+    #else
+      a*=.55+.9*n3(vL*vec3(.9,.7,.5)+vec3(uTime*.25,uTime*-.5,uTime*.9));
+    #endif
     gl_FragColor=vec4(uColor*a*uOp,1.);
     #ifdef TONE_MAPPING
       gl_FragColor.rgb*=.22;   // drawn straight to the screen, added light counts for much more
@@ -24,8 +28,8 @@ const FRAG = `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;
-export function shaftMaterial({ color, opacity = 1, edge = .7, fall = 1.5, haze = .012, time }) {
-  return new T.ShaderMaterial({ uniforms: { uColor: { value: color }, uOp: { value: opacity }, uEdge: { value: edge }, uFall: { value: fall }, uHaze: { value: haze }, uTime: time ?? { value: 0 } },
+export function shaftMaterial({ color, opacity = 1, edge = .7, fall = 1.5, haze = .012, time, cheap = false }) {
+  return new T.ShaderMaterial({ defines: cheap ? { CHEAP: '' } : {}, uniforms: { uColor: { value: color }, uOp: { value: opacity }, uEdge: { value: edge }, uFall: { value: fall }, uHaze: { value: haze }, uTime: time ?? { value: 0 } },
     vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
 }
 // One or more cones in one mesh. from: [x, y, z] of each lamp; dir 'down' or 'ahead' (towards -z).
