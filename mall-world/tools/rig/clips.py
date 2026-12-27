@@ -38,6 +38,25 @@ def world(local, order, parent, rest, up):
 
 
 STRETCH = 1.45
+# Where the seated skirt turns, in metres along the thigh and off its front. over: past the knee. beside: along the outside. under: at the seat. The page reads these too.
+SEAT = {'over': (.105, .145), 'beside': (-.12, .02), 'under': (.04, .09)}
+
+
+def aside(out):
+    """How far to the side of the leg a skirt chain lies when she sits."""
+    return 0 if abs(out[0]) < .3 else .07 if out[2] > .3 else .14 if out[2] > -.3 else .09
+
+
+def seated(chain, k, M, x0, x):
+    """The same blend as layCloth in kt-springs.js: with both thighs up, front chains run over the knee and fall, side chains hang
+    beside the thigh, back chains go down to the seat and out under her."""
+    A = M[chain['root']][:3, :3]; out = chain['out']; down = np.array([0, -1., 0]); sit = 1; laid = np.zeros(3); far = sum(np.linalg.norm(chain['pts'][i + 1] - chain['pts'][i]) for i in range(k))
+    for s, g in (('L', 1), ('R', -1)):
+        H, K, F = (M[n + s][:3, 3] for n in ('Hip', 'Knee', 'Ankle')); t = (K - H) / np.linalg.norm(K - H); v = (F - K) / np.linalg.norm(F - K); n = np.cross(t, A[:, 0]); q = np.clip((np.degrees(np.arctan2(t @ A[:, 2], -t @ A[:, 1])) - 32) / 26, 0, 1); sit = min(sit, q * q * (3 - 2 * q))
+        if abs(out[0]) >= .3 and g * out[0] < 0: continue
+        fall = down + A[:, 2] * max(0, v @ A[:, 2]) / max(.2, v @ down); fall /= np.linalg.norm(fall); where = 'under' if out[2] < -.3 else 'over' if out[2] > .3 else 'beside'; a, b = SEAT[where]
+        c = (H + t * a - n * b if where == 'under' else K + t * a + n * b) + A[:, 0] * g * aside(out); d = np.linalg.norm(c - x0); laid += (.5 if abs(out[0]) < .3 else 1) * (x0 + (c - x0) * min(1, far / d) + (t if where == 'under' else fall) * max(0, far - d))
+    return x + (laid - x) * sit
 
 
 def swing(a, b):
@@ -90,6 +109,7 @@ def follow(chain, M, at, old, solids):
     A = M[chain['root']]; pr = A[:3, :3]; x = g = pr @ (chain['pts'][0] - at[chain['root']]) + A[:3, 3]; out = []
     for i in range(3):
         d = chain['pts'][i + 1] - chain['pts'][i]; t = lead(chain, i + 1, M, at, old)
+        if chain['kind'] == 'skirt': t = seated(chain, i + 1, M, g, t)
         if chain['kind'] == 'hair': last = lead(chain, i, M, at, old) if i else g; t = x + droop(t - last, d)
         t = clear(chain['pts'][i + 1], t, M, at, solids, A[:3, :3] @ np.cross([0, 1, 0], chain['out']) if chain['kind'] == 'skirt' else None); q = swing(pr @ d, t - x) @ pr; l = np.linalg.norm(d); give = np.clip(np.linalg.norm(t - x) / l, .92, STRETCH) if chain['kind'] == 'skirt' else 1.; out.append((pr.T @ q, give)); x = x + q @ d * give; pr = q
     return out

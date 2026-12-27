@@ -72,6 +72,18 @@ test('a pause, a jump across the map and reduced motion', () => {
   const q = scene(), still = mountRig(q.root, { calm: () => true }); for (let i = 0; i < 30; i++) { q.root.position.x = i * .05; still.update(1 / 60); assert.equal(still.offset, 0); }
 });
 test('standing still, the springs leave her exactly as sculpted', () => { const s = scene(), rig = mountRig(s.root), p = tip(s, 'SkirtF3'); for (let i = 0; i < 30; i++) rig.update(1 / 60); assert.ok(gap(tip(s, 'SkirtF3'), p) < 1e-4); });
+for (const k of ['game', 'host']) for (const calm of [false, true]) test(`${k}: sitting, her skirt covers her knees ${calm ? 'without' : 'with'} the springs`, () => {
+  for (const flex of [60, 80, 95]) {
+    const s = scene(k), rig = mountRig(s.root, { calm: () => calm }), j = s.root.children[0].userData.rig, a = flex * Math.PI / 180, legs = ['L', 'R'].map(x => j.legs[x]);
+    for (let i = 0; i <= 90; i++) { const u = Math.min(1, i / 30); for (const l of legs) { spin(s.bone(l.hip), 1, 0, 0, -a * u); spin(s.bone(l.knee), 1, 0, 0, a * u); } rig.update(1 / 60); } sane(s); s.root.updateMatrixWorld(true);
+    const knee = legs.map(l => tip(s, l.knee)), size = .87;
+    for (const c of j.chains.filter(c => c.kind === 'skirt' && c.out[2] > .3)) {
+      const e = s.bone(c.joints[2]).matrixWorld.elements, r = c.points[3].map((v, i) => v - c.points[2][i]), end = [0, 1, 2].map(i => e[i] * r[0] + e[4 + i] * r[1] + e[8 + i] * r[2] + e[12 + i]);
+      assert.ok(e[13] > knee[0][1] + .03 * size, `${flex}: ${c.joints[2]} is above the knee`); assert.ok(end[2] > knee[0][2] + .04 * size, `${flex}: and in front of it`); assert.ok(end[1] < knee[0][1] - .03 * size, `${flex}: and the hem falls below it: ${end[1] - knee[0][1]}`);
+    }
+  }
+});
+test('a stride is not sitting', () => { const s = scene(), rig = mountRig(s.root, { calm: () => true }); spin(s.bone('HipL'), 1, 0, 0, -1.2); rig.update(1 / 60); const a = tip(s, 'SkirtB3'), q = scene(), r = mountRig(q.root, { calm: () => true }); r.update(1 / 60); assert.ok(gap(a, tip(q, 'SkirtB3')) < .12); });
 test('her shoulder lifts with her arm, the hand stays where it was aimed, and it does not build up', () => {
   const s = scene(), rig = mountRig(s.root), up = s.bone('ShoulderL'); rig.arms(); const flat = tip(s, 'ShoulderL')[1];
   spin(up, 0, 0, 1, 2); rig.arms(); const once = tip(s, 'ShoulderL')[1]; assert.ok(once - flat > .02); for (let i = 0; i < 50; i++) rig.arms(); assert.ok(Math.abs(tip(s, 'ShoulderL')[1] - once) < 1e-6);

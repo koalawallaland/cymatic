@@ -118,7 +118,7 @@ def build(src, hand_file):
         rows[s] = (m.append(hv, N @ T.T, uv, Wh, F if k < 0 else F[:, ::-1], 8), G); L = np.r_[L, np.full(len(F), HAND)]
     # Chips that float free of her (under 80 points) are leftovers of the sculpt; hair curls stay.
     q = m.pieces(); n = np.bincount(q); chip = (n[q] < 40) & (L != HAIR) & (m.tag[m.F[:, 0]] == 0) & (m.P[m.F][:, :, 1].mean(1) < 1.6); m.drop(np.nonzero(chip)[0]); L = L[~chip]
-    L = free_hair(m, L, tex); q = m.pieces(); chip = (np.bincount(q)[q] < 40) & (L != HAIR) & ((m.tag[m.F[:, 0]] & 15) == 0); m.drop(np.nonzero(chip)[0]); L = L[~chip]; names, parent, at, W, chains = rig.build(m, L, old, H, places, rows, seams)
+    slim_thighs(m, L, H); L = free_hair(m, L, tex); q = m.pieces(); chip = (np.bincount(q)[q] < 40) & (L != HAIR) & ((m.tag[m.F[:, 0]] & 15) == 0); m.drop(np.nonzero(chip)[0]); L = L[~chip]; names, parent, at, W, chains = rig.build(m, L, old, H, places, rows, seams)
     return g, m, L, tex, old, names, parent, at, W, chains, places
 
 
@@ -134,6 +134,14 @@ for c in rig.HAIR_CHAINS + rig.SKIRT_CHAINS:
 SOLID = [('Head', (0, 1.755, -.035), (0, 1.755, -.035), .10, 'hair'), ('Neck', (0, 1.56, -.045), (0, 1.66, -.04), .055, 'hair'),
          ('Chest', (-.15, 1.455, -.035), (.15, 1.455, -.035), .085, 'hair'), ('Chest', (-.08, 1.34, -.02), (.08, 1.34, -.02), .125, 'hair')]
 for s, k in rig.SIDES: SOLID += [(f'Shoulder{s}', (k * .175, 1.47, -.04), (k * .285, 1.265, -.055), .07, 'hair'), (f'Hip{s}', (k * .084, .93, -.045), (k * .076, .508, -.03), .078, 'skirt'), (f'Knee{s}', (k * .076, .508, -.03), (k * .05, .20, -.05), .062, 'skirt')]
+
+
+def slim_thighs(m, L, H):
+    """Her legs from the knee up are under her skirt, but filled it and showed between its pleats when she sat. Taper them up there."""
+    legs, rest = np.zeros(len(m.P), bool), np.zeros(len(m.P), bool); legs[m.F[L == BOOT]] = True; rest[m.F[L != BOOT]] = True; legs &= ~rest
+    for s, k in rig.SIDES:
+        h, n = H['Hip' + s], H['Knee' + s]; q = legs & (m.P[:, 0] * k > 0) & (m.P[:, 1] > .43); t = (h[1] - m.P[q, 1:2]) / (h[1] - n[1]); ax = h + (n - h) * t; ax[:, 1] = m.P[q, 1]
+        m.P[q] = ax + (m.P[q] - ax) * (1 - .3 * rig.ramp(.43, .51, m.P[q, 1:2]) - .28 * rig.ramp(.55, .66, m.P[q, 1:2])); m.src[q] = -1
 
 
 def free_hair(m, L, tex):
@@ -161,8 +169,8 @@ def page_notes(to, old, at, chains, places):
     goals: for each point of a chain, the joints that lead it: name, share, where the point sits from that joint, and whose leg it is (1 left, 2 right).
     solids' radius is per chain point ('clear'): never more than her standing pose leaves room for."""
     r = lambda v: [round(float(x), 5) for x in v]; share = lambda g, p: [[to(n), round(float(v / g[g > .02].sum()), 4), *r(p - at[n]), 0 if n[:-1] not in ('Hip', 'Knee', 'Ankle') else 1 if n[-1] == 'L' else 2] for n, v in zip(old, g) if v > .02]
-    return {'version': 2, 'chest': to('Chest'),
-            'chains': [{'kind': c['kind'], 'out': r(c['out']), 'root': to(c['root']), 'joints': [to(n) for n in c['joints']], 'points': [r(p) for p in c['pts']], 'goals': [share(g, np.array(p)) for g, p in zip(c['was'], c['pts'])]} for c in chains],
+    return {'version': 2, 'chest': to('Chest'), 'seat': clips.SEAT, 'legs': {s: {'hip': to('Hip' + s), 'knee': to('Knee' + s), 'foot': to('Ankle' + s)} for s in 'LR'},
+            'chains': [{'kind': c['kind'], 'out': r(c['out']), 'lat': clips.aside(c['out']), 'root': to(c['root']), 'joints': [to(n) for n in c['joints']], 'points': [r(p) for p in c['pts']], 'goals': [share(g, np.array(p)) for g, p in zip(c['was'], c['pts'])]} for c in chains],
             'solids': [{'joint': to(n), 'a': r(np.array(a) - at[n]), 'b': r(np.array(b) - at[n]), 'for': k, 'clear': [[round(max(0., min(rad, clips.apart(np.array(p), a, b)[0] - .004)), 4) for p in c['pts']] for c in chains if c['kind'] == k]} for n, a, b, rad, k in SOLID],
             'hands': {s: {f: [{'joint': to(f'{f}{s}{i + 1}'), 'bend': r(places[s][f, i][1]), 'spread': r(places[s][f, i][2]), 'rest': hands.RELAX[f][i]} for i in range(3)] for f in hands.FINGERS} for s in 'LR'}, 'spread': {f: hands.RELAX[f][3] for f in hands.FINGERS},
             'arms': {s: {k: to(n + s) for k, n in dict(clavicle='Clavicle', upper='Shoulder', upperTwist='UpperTwist', fore='Elbow', foreTwist='ForeTwist', hand='Wrist').items()} for s in 'LR'}}

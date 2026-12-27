@@ -17,10 +17,10 @@ const SWING = {
 // Bend at each joint, then spread, in degrees.
 export const HANDS = {
   open: { Thumb: [-6, 6, 4, -10], Index: [2, 4, 2, 7], Middle: [2, 4, 2, 1], Ring: [3, 5, 2, -5], Pinky: [4, 6, 3, -12] },
-  fist: { Thumb: [24, 38, 52, -34], Index: [72, 96, 58, 0], Middle: [76, 98, 58, 0], Ring: [78, 98, 58, 0], Pinky: [80, 96, 56, 0] },
-  point: { Thumb: [24, 38, 50, -34], Index: [2, 4, 3, 0], Middle: [74, 98, 58, 0], Ring: [78, 98, 58, 0], Pinky: [80, 96, 56, 0] },
-  peace: { Thumb: [26, 40, 52, -36], Index: [1, 3, 2, 9], Middle: [1, 3, 2, -9], Ring: [78, 98, 58, 0], Pinky: [80, 96, 56, 0] },
-  hold: { Thumb: [8, 16, 18, -14], Index: [38, 46, 26, -2], Middle: [44, 50, 28, 0], Ring: [48, 52, 28, 1], Pinky: [52, 52, 28, 3] },
+  fist: { Thumb: [9, 46, 66, 21], Index: [72, 96, 58, 0], Middle: [76, 98, 58, 0], Ring: [78, 98, 58, 0], Pinky: [80, 96, 56, 0] },
+  point: { Thumb: [11, 58, 44, 13], Index: [2, 4, 3, 0], Middle: [74, 98, 58, 0], Ring: [78, 98, 58, 0], Pinky: [80, 96, 56, 0] },
+  peace: { Thumb: [22, 58, 52, 15], Index: [1, 3, 2, 9], Middle: [1, 3, 2, -9], Ring: [78, 98, 58, 0], Pinky: [80, 96, 56, 0] },
+  hold: { Thumb: [14, 36, 30, 12], Index: [38, 46, 26, -2], Middle: [44, 50, 28, 0], Ring: [48, 52, 28, 1], Pinky: [52, 52, 28, 3] },
 };
 const DROOP = .55, TENT = [0, .75, .92, 1], STRETCH = 1.45;
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'], DEG = Math.PI / 180;
@@ -56,7 +56,7 @@ export function mountRig(model, { phone = false, calm = () => false } = {}) {
   // ---- Hair and skirt
   const PTS = 4, n = info.chains.length * PTS * 3, G = new Float64Array(n), last = new Float64Array(n), X = new Float64Array(n), V = new Float64Array(n), O = new Float64Array(n), was = new Float64Array(n);
   const chains = info.chains.map((c, i) => ({ at: i * PTS * 3, root: by[c.root], bones: c.joints.map(j => by[j]), swing: SWING[c.kind], kind: c.kind,
-    out: c.out, round: new Float64Array(3), give: [1, 1, 1], goals: c.goals.map(g => g.map(([j, w, x, y, z, leg]) => ({ e: by[j].matrixWorld, w, x, y, z, leg }))), rest: [0, 1, 2].map(k => c.points[k + 1].map((v, a) => v - c.points[k][a])) }));
+    out: c.out, lat: c.lat, round: new Float64Array(3), give: [1, 1, 1], goals: c.goals.map(g => g.map(([j, w, x, y, z, leg]) => ({ e: by[j].matrixWorld, w, x, y, z, leg }))), rest: [0, 1, 2].map(k => c.points[k + 1].map((v, a) => v - c.points[k][a])) }));
   for (const c of chains) { c.len = c.rest.map(r => Math.hypot(...r)); c.tilt = c.rest.map(r => Math.atan2(Math.hypot(r[0], r[2]), -r[1])); }
   const solids = info.solids.map(s => ({ e: by[s.joint].matrixWorld, a: s.a, b: s.b, clear: s.clear, for: s.for, A: new Float64Array(3), B: new Float64Array(3), A0: new Float64Array(3), B0: new Float64Array(3) }));
   for (const k of Object.keys(SWING)) chains.filter(c => c.kind === k).forEach((c, i) => { c.solids = solids.filter(s => s.for === k); c.clear = c.solids.map(s => s.clear[i]); });
@@ -72,8 +72,36 @@ export function mountRig(model, { phone = false, calm = () => false } = {}) {
       for (let a = 0; a < 3; a++) o[a] += hit[a] * over;
     }
   }
+  // ---- Sitting: once both thighs are up, the skirt stops following a share of each joint and is laid along a path instead.
+  // Front chains run over the thigh, past the knee, then fall. Side chains lie along the thigh and hang beside it. Back chains go down to the seat and out under her.
+  const legs = ['L', 'R'].map(s => { const j = info.legs[s]; return { side: s === 'L' ? 1 : -1, hip: by[j.hip].matrixWorld, knee: by[j.knee].matrixWorld, foot: by[j.foot].matrixWorld, K: new Float64Array(3), H: new Float64Array(3), t: new Float64Array(3), n: new Float64Array(3), fall: new Float64Array(3) }; });
+  const SEAT = info.seat, pelvis = chains.find(c => c.kind === 'skirt').root.matrixWorld, DOWN = [0, -1, 0], turnAt = new Float64Array(3), laid = new Float64Array(3); let sit = 0;
+  function readLegs(e) {
+    sit = 1;
+    for (const g of legs) {
+      let l = 0, m = 0, up = 0, fwd = 0, sf = 0, sd = 0; const h = g.hip.elements, k = g.knee.elements, a = g.foot.elements;
+      for (let i = 0; i < 3; i++) { g.H[i] = h[12 + i]; g.K[i] = k[12 + i]; g.t[i] = k[12 + i] - h[12 + i]; l += g.t[i] ** 2; m += (a[12 + i] - k[12 + i]) ** 2; } l = Math.sqrt(l) || 1; m = Math.sqrt(m) || 1;
+      for (let i = 0; i < 3; i++) { g.t[i] /= l; up += g.t[i] * e[4 + i] / size; fwd += g.t[i] * e[8 + i] / size; const v = (a[12 + i] - k[12 + i]) / m; sf += v * e[8 + i] / size; sd += v * DOWN[i]; }
+      g.n[0] = (g.t[1] * e[2] - g.t[2] * e[1]) / size; g.n[1] = (g.t[2] * e[0] - g.t[0] * e[2]) / size; g.n[2] = (g.t[0] * e[1] - g.t[1] * e[0]) / size;   // the front of the thigh, which is on top when she sits
+      const out = Math.max(0, sf) / Math.max(.2, sd); let q = 0; for (let i = 0; i < 3; i++) { g.fall[i] = DOWN[i] + e[8 + i] / size * out; q += g.fall[i] ** 2; } q = Math.sqrt(q); for (let i = 0; i < 3; i++) g.fall[i] /= q;
+      sit = Math.min(sit, smooth(32, 58, Math.atan2(fwd, -up) / DEG));      // both thighs, so a stride never counts as sitting
+    }
+  }
+  // Where a chain's point k lies when she sits, measured along the cloth from its first joint.
+  function layCloth(c, k, e) {
+    const [ox, , oz] = c.out, mid = Math.abs(ox) < .3, lat = c.lat, b = c.at; laid.fill(0); let far = 0; for (let i = 0; i < k; i++) far += c.len[i] * size;
+    for (const g of legs) {
+      if (!mid && g.side * ox < 0) continue; const w = mid ? .5 : 1, back = oz < -.3; let d = 0;
+      for (let a = 0; a < 3; a++) {
+        const x = e[a] / size * g.side * lat;
+        turnAt[a] = back ? g.H[a] + (g.t[a] * SEAT.under[0] - g.n[a] * SEAT.under[1] + x) * size : oz > .3 ? g.K[a] + (g.t[a] * SEAT.over[0] + g.n[a] * SEAT.over[1] + x) * size : g.K[a] + (g.t[a] * SEAT.beside[0] + g.n[a] * SEAT.beside[1] + x) * size;
+        d += (turnAt[a] - G[b + a]) ** 2;
+      }
+      d = Math.sqrt(d) || 1e-6; const r = Math.min(1, far / d), rest = Math.max(0, far - d), v = back ? g.t : g.fall; for (let a = 0; a < 3; a++) laid[a] += w * (G[b + a] + (turnAt[a] - G[b + a]) * r + v[a] * rest);
+    }
+  }
   function goals() {
-    const e = chains[0].root.matrixWorld.elements; size = Math.hypot(e[0], e[1], e[2]);
+    const e = chains[0].root.matrixWorld.elements; size = Math.hypot(e[0], e[1], e[2]); readLegs(pelvis.elements);
     for (const s of solids) { put(s.A, 0, s.e, s.a[0], s.a[1], s.a[2]); put(s.B, 0, s.e, s.b[0], s.b[1], s.b[2]); }
     for (const c of chains) { const r = c.root.matrixWorld.elements, u = c.out; for (let a = 0; a < 3; a++) c.round[a] = (r[a] * u[2] - r[8 + a] * u[0]) / size;
      for (let k = 0; k < PTS; k++) {
@@ -88,9 +116,10 @@ export function mountRig(model, { phone = false, calm = () => false } = {}) {
         lead[0] = lx; lead[1] = ly; lead[2] = lz; x = dx; y = dy; z = dz; if (t > t0 && h > 1e-6) { const to = t0 + (t - t0) * (1 - DROOP), m = Math.sin(to) * l / h; x = dx * m; y = -Math.cos(to) * l; z = dz * m; }
         const i = c.at + k * 3; x += G[i - 3]; y += G[i - 2]; z += G[i - 1];
       }
+      if (k && sit > 0 && c.kind === 'skirt') { layCloth(c, k, pelvis.elements); x += (laid[0] - x) * sit; y += (laid[1] - y) * sit; z += (laid[2] - z) * sit; }
       if (k) { spot[0] = x; spot[1] = y; spot[2] = z; push(spot, c, k, 1); x = spot[0]; y = spot[1]; z = spot[2]; }
       const i = c.at + k * 3; if (!k) { const e = c.bones[0].matrixWorld.elements; G[i] = e[12]; G[i + 1] = e[13]; G[i + 2] = e[14]; lead[0] = e[12]; lead[1] = e[13]; lead[2] = e[14]; continue; }
-      const px = G[i - 3], py = G[i - 2], pz = G[i - 1], l = Math.hypot(x - px, y - py, z - pz) || 1e-6, m = (c.give[k - 1] = c.kind === 'skirt' ? Math.min(STRETCH, Math.max(.92, l / (c.len[k - 1] * size))) : 1) * c.len[k - 1] * size / l; G[i] = px + (x - px) * m; G[i + 1] = py + (y - py) * m; G[i + 2] = pz + (z - pz) * m;   // a strand never stretches; her skirt gives a little, to reach over her knees when she sits
+      const px = G[i - 3], py = G[i - 2], pz = G[i - 1], l = Math.hypot(x - px, y - py, z - pz) || 1e-6, m = (c.give[k - 1] = c.kind === 'skirt' ? Math.min(STRETCH, Math.max(.92, l / (c.len[k - 1] * size))) : 1) * c.len[k - 1] * size / l; G[i] = px + (x - px) * m; G[i + 1] = py + (y - py) * m; G[i + 2] = pz + (z - pz) * m;   // a strand never stretches; her skirt gives a little
     } }
   }
   // How far a point is inside a capsule, and which way is out. hit: x, y, z, depth.

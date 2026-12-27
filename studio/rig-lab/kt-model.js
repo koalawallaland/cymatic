@@ -409,7 +409,7 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
     // Anime (cel) shading like a VTuber model: flat colour, one soft shadow step, no gloss.
     const parts = m.name === 'M_KT_FaceParts';
     o.material = new T.MeshToonMaterial({
-      name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide,
+      name: m.name, map: m.map, gradientMap: celRamp(), side: parts ? T.FrontSide : T.DoubleSide, shadowSide: T.BackSide,   // both sides, so the inside of a pleat is cloth and not a hole
       alphaTest: parts ? .5 : 0, color: new T.Color(.6, .6, .6)
     });
     m.dispose();
