@@ -32,7 +32,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=phone1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=launch1';
 import {mountWake} from './dream-wake.js?v=wake3';
 import {mountTags} from './dream-tags.js?v=speed1';
 import {mountConcourse} from './dream-concourse.js?v=map1';
@@ -174,7 +174,7 @@ const wake=mountWake({scene,player,morning,pause,enter,getActive:()=>active});
 const experience=mountMorningExperience({scene,player,camera,morning,avatar,living,pause,enter,getActive:()=>active});
 // Once the scout is built it follows KT along Wilshire, and she can send it up from wherever she is standing.
 const scoutFollow=isTeaser?null:mountScoutFollow({scene,camera,player,morning,wilshire,ready:()=>experience.droneBuilt});
-const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>depths.storySpot()||!!signal?.near||!!skynode?.riding||!!shrine?.inside});
+const tags=mountTags({scene,camera,player,morning,avatar,getActive:()=>active,storySpot:()=>(morning.phase==='day'&&!morning.done.includes('kettle'))||depths.storySpot()||!!signal?.near||!!skynode?.riding||!!shrine?.inside});
 concourse=mountConcourse({scene,world,player,morning,camera});   // the night plaza and the level under it (Dec 2026)
 const rupture=mountEvent({scene,camera,morning,player,avatar,renderer,mobile,isQuiet:()=>!!$('dream-quiet')?.checked||matchMedia('(prefers-reduced-motion: reduce)').matches});
 let depthsRef=null;const chapterOver=()=>!!depthsRef?.ended;

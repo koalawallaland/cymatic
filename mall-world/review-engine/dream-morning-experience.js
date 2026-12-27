@@ -134,7 +134,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const flightStatus=()=>flight?.laneRestored?'Lantern Lane · the block is lit. The city past it is still dark.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. It is ready.'+(morning.phase==='limbo'?' Its first flight is from the west window.':''):null;
   // First in line: at the west window the scout's terminal beats the boba and the glass beside it (drones first, 18 Dec).
   if(flight)morning.hooks.unshift(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.relayReady?'Open Eyes Above · Lantern Lane':flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
-  let announcedBench=false, announcedFlight=false, builtFor=0;
+  let zoneOut=false;let announcedBench=false, announcedFlight=false, builtFor=0;
   for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>show(id);nav.append(b);}
   const canBuild=()=>!!player.seat?.desk&&['day','limbo'].includes(morning.phase);
   const benchWaiting=()=>!!bench&&!bench.complete&&inventory().some(part=>!stowed.includes(part));
@@ -234,7 +234,9 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       q('desk-cup').textContent=keyLabel(carrying?'Put mug down · H':'Pick up mug · H');mugAction.hidden=!(carrying&&day&&active&&!desk);
       const salvage=salvageAvailable(morning);
       const onStreet=player.pos.x>864&&player.pos.x<886&&player.pos.z>5.4&&player.pos.z<11;
-      walkHud.hidden=!(salvage&&active&&onStreet&&collected.size<SALVAGE.length);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
+      walkHud.hidden=!(salvage&&active&&onStreet&&!morning.walkStage&&collected.size<SALVAGE.length);   // on Boba's walk the objective already counts
+      { const z=document.getElementById('zone'),out=player.pos.z>5.4&&player.pos.z<34&&Math.abs(player.pos.x-870)<70; if(z&&out&&/My place/.test(z.textContent)){z.textContent='Wilshire · outside my place';z.dataset.over='1';zoneOut=true;}else if(z&&zoneOut&&!out){if(z.dataset.over==='1')z.dataset.over='0';zoneOut=false;} }
+      walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
       caches.forEach(({g,halo},i)=>{g.visible=salvage&&!collected.has(i);if(g.visible){halo.rotation.z+=dt;const next=!SALVAGE.some((s,j)=>j<i&&!collected.has(j)),k=next?1.7+.25*Math.sin(performance.now()/260):1;halo.scale.setScalar(k);halo.position.y=next?.82:.64;}});
       deskRing.visible=benchWaiting()&&['day','limbo'].includes(morning.phase)&&!morning.walkStage&&!player.seat;
       windowRing.visible=!!flight&&flightReady()&&!flight.complete;
