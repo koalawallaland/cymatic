@@ -6,7 +6,7 @@ import * as F from './oldmill-files.js?v=1';
 import { Walls } from './hillsdale-world.js?v=4';
 import { buildOldMill, LOOK } from './oldmill-world.js?v=1';
 import * as CURE from './cure.js?v=1';
-import { mountHud } from './mw-hud.js?v=night3';
+import { mountHud } from './mw-hud.js?v=night4';
 import { mountKT } from './kt-body.js?v=night4';
 import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
