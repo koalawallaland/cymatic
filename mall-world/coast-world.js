@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STEP, CENTRE, TOP_R, PARTS, at } from './coast-line.js?v=1';
-import { facadeMaterial, street } from './night-run-street.js?v=2';
+import { facadeMaterial, street } from './night-run-street.js?v=night4';
 street.uBend.value.set(0, 0, 0, 0);   // that street bends its walls; this road has real curves, so nothing here should
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), M4 = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
 let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * R();

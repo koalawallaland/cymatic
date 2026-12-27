@@ -5,9 +5,9 @@ import * as D from './district-data.js?v=2';
 import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
-import { mountHud } from './mw-hud.js?v=17';
-import { mountKT } from './kt-body.js?v=2';
-import { SEEN } from './mw-state.js?v=15';
+import { mountHud } from './mw-hud.js?v=night3';
+import { mountKT } from './kt-body.js?v=night4';
+import { SEEN } from './mw-state.js?v=16';
 let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);

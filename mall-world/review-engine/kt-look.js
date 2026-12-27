@@ -2,7 +2,7 @@
 // (studio/rig-lab/kt-model.js); this puts them on her in the game and decides what her face is doing there
 // (KT, 23 Dec: "her face should look like the KT that's in the Talk to KT").
 import * as T from 'three';
-import { makeFace, celRamp } from '../../studio/rig-lab/kt-model.js?v=game1';
+import { makeFace, celRamp } from '../../studio/rig-lab/kt-model.js?v=night4';
 
 // ---- Our own cel shading, for the game only (Talk to KT keeps the ramp in kt-model.js) ----
 // Three tones: lit, a half tone and a cool plum shadow, deep enough that you can tell where the light is. The three things that made
@@ -94,7 +94,7 @@ export function dressKT(model, { tone = [.765, .735, .70], patch = false, glow =
   model.traverse(o => {
     if (!o.isMesh || !o.material || o.material.isMeshToonMaterial) return;
     const m = o.material, parts = m.name === 'M_KT_FaceParts'; if (m.map) m.map.anisotropy = 4;
-    o.material = ktCel(new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide, alphaTest: parts ? .5 : 0, color: new T.Color(...tone), ...(glow && { emissive: '#ffffff', emissiveMap: m.map, emissiveIntensity: glow }) })); m.dispose?.();
+    o.material = ktCel(new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: patch && !parts ? T.DoubleSide : T.FrontSide, shadowSide: patch && !parts ? T.BackSide : null, alphaTest: parts ? .5 : 0, color: new T.Color(...tone), ...(glow && { emissive: '#ffffff', emissiveMap: m.map, emissiveIntensity: glow }) })); m.dispose?.();
   });
   return makeFace(model, null);   // no comic marks: the story is played straight
 }

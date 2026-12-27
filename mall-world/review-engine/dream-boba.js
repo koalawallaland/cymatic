@@ -123,7 +123,7 @@ export function buildBoba(parent, mat) {
   (async () => {
     if (typeof document === 'undefined') return;                          // tests and workers keep the shapes
     try {
-      const [{ GLTFLoader }, { dressBoba }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('../boba-look.js?v=2')]);
+      const [{ GLTFLoader }, { dressBoba }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('../boba-look.js?v=night4')]);
       const g = await new GLTFLoader().loadAsync(new URL('../models/boba.glb?v=meshy1', import.meta.url).href);
       g.scene.traverse(o => {
         if (!o.isMesh) return;

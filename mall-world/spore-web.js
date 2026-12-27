@@ -25,7 +25,7 @@ export const PLACES = [
   { id: 'plaza', label: 'The Plaza', group: 'The mall', kind: 'world', x: 510, y: 60 },
   { id: 'pools', label: 'Poolrooms', group: 'The mall', kind: 'world', x: 765, y: 60 },
   { id: 'airport', label: 'Sunset Terminal', group: 'Further out', kind: 'world', x: 850, y: 245 },
-  { id: 'aircraft', label: 'Flight 220', group: 'Further out', kind: 'world', x: 945, y: 165 },
+  { id: 'aircraft', label: 'Flight 222', group: 'Further out', kind: 'world', x: 945, y: 165 },
   { id: 'jiufen', label: 'Jiufen · 九份', group: 'Further out', kind: 'world', x: 265, y: 215 },
   { id: 'shrine', label: 'Pink Shrine', group: 'Further out', kind: 'world', x: 150, y: 155 },
   { id: 'standard', label: 'The Standard', group: 'Further out', kind: 'world', x: 110, y: 400 },

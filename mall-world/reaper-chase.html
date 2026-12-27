@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Mall World, Chapter I, the full chase: blind the W4TCHERS' LOCK cameras on the boulevard before the Reaper arrives, then outrun it and turn it back to the good side."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Blind six LOCK cameras before the Reaper arrives, then outrun it through the overpass to the mall after closing."><meta property="og:title" content="The Night Run · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/reaper-chase.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="Mall World, Chapter I, the full chase: blind the W4TCHERS' LOCK cameras on the boulevard before the Reaper arrives, then outrun it and turn it back to the good side."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Blind six LOCK cameras before the Reaper arrives, then outrun it through the overpass to the mall after closing."><meta property="og:title" content="The Night Run · Mall World"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/reaper-chase.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/mall-world.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0716">
 <title>The Night Run · Mall World</title>
@@ -229,14 +229,14 @@ background:linear-gradient(260deg,#3a1d52e8,#2a2256e0 58%,#1d3550e0);box-shadow:
 <script type="module">
 import * as T from 'three';
 import {resetDrive, pace, steer, startTraffic, advanceDriver, bankPass} from './night-run-drive.js?v=weight1';
-import { street, road as bendy, installBend, straight, moveRoad, makeRoad, makeMirror, facadeMaterial, pavement } from './night-run-street.js?v=2';
-import { shaftMaterial, shaftGeometry, makeGrade } from './drive-finish.js?v=1';
-import { loadLoaner, trafficCar, TRAFFIC_KINDS } from './night-run-cars.js?v=2';
+import { street, road as bendy, installBend, straight, moveRoad, makeRoad, makeMirror, facadeMaterial, pavement } from './night-run-street.js?v=night4';
+import { shaftMaterial, shaftGeometry, makeGrade } from './drive-finish.js?v=night4';
+import { loadLoaner, trafficCar, TRAFFIC_KINDS } from './night-run-cars.js?v=night4';
 installBend();   // before any material is made: the whole street curves together
 import { chapterHandoff, chapterURL, inChapter } from './chapter-demo.js?v=5';
 import { mountBackSeat } from './drive-sonny.js?v=1';
 import { makeReaperAngel } from './reaper-angel.js?v=2';
-import { mountHud } from './mw-hud.js?v=17'; // shared Seen meter (Claude, issue #5)
+import { mountHud } from './mw-hud.js?v=night3'; // shared Seen meter (Claude, issue #5)
 let mwPaused = false; // the progress panel holds the chase still while it's open, without the Paused card
 const mwHud = mountHud({ here: 'the Night Run', hidden: true, avoid: ['.row1', '#obj'],
   onOpen: () => { if ((S.mode === 'play' || S.mode === 'cine') && !S.paused) { mwPaused = true; S.paused = true; releaseControls(); A.ctx?.suspend(); } },
@@ -905,7 +905,8 @@ function reaperStep(dt,sp,play){const R=S.reaper;R.t=(R.t||0)+dt;let face=0,flut
 
 /* ---------- frame ---------- */
 let beamAir=.5;const zero=new T.Vector3();let last=performance.now();
-function frame(nowT){if(!FILM)requestAnimationFrame(frame);let dt=FILM?filmDt:Math.min(.05,(nowT-last)/1000);last=nowT;if(S.paused){return}G+=dt;
+function frame(nowT){if(!FILM)requestAnimationFrame(frame);let dt=FILM?filmDt:Math.max(0,Math.min(.05,(nowT-last)/1000));last=nowT;   // never negative: after a slow load the first frame’s time is older than `last`, and going backwards blew up the springs and tipped the car over
+  if(S.paused){return}G+=dt;
   const sdt=dt*S.ts;
   if(cine)cineStep(dt);
   sim(sdt);
@@ -986,6 +987,6 @@ if(TEST)window.__scene=scene,window.__chase=Object.assign(()=>({mode:S.mode,act:
    cams:n=>{S.cams=n},hits:n=>{S.hits=n},gap:v=>{S.gap=v},channel:v=>{S.channel=v},eta:v=>{S.eta=v},dist:v=>{S.actDist=v},charge:()=>{S.charge=1},
    alignCam:()=>{const c=CAMS.filter(c=>c.on&&c.alive).sort((a,b)=>b.z-a.z).find(c=>c.z<-8&&c.z>-62);if(c){S.tx=S.x=c.lx;S.vx=0}return !!c},alignReaper:()=>{S.tx=S.x=S.reaper.x;S.vx=0},camX:()=>{const c=CAMS.filter(c=>c.on&&c.alive&&c.z<-8&&c.z>-150).sort((a,b)=>b.z-a.z)[0];return c?c.lx:null},zones:()=>S.atk?S.atk.zones.map(z=>[z.x,z.w,+(S.atk.t/S.atk.tele).toFixed(2)]):[],cine:n=>playCine(CINE[n]()),pause:v=>togglePause(v)});
 </script>
-<script type="module" src="spore-root.js?scene=night&amp;before=%23pauseB&amp;pause=%23pauseB&amp;tight=1&amp;v=web6"></script>
+<script type="module" src="spore-root.js?scene=night&amp;before=%23pauseB&amp;pause=%23pauseB&amp;tight=1&amp;v=web9"></script>
 <script type="module" src="../kwl-assets/site-count.js?v=1"></script></body>
 </html>

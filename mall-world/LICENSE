@@ -44,3 +44,17 @@ CC BY 4.0. Not made or endorsed by Tesla.
 
 assets/ambientcg/rock023: Rock023 by ambientCG (https://ambientcg.com),
 CC0 1.0, taken from the demo of Terrain3D by Tokisan Games.
+
+KT's hands in models/kt.glb and ../studio/rig-lab/models/kt-3d.glb are fitted
+from the generic hand in WebXR Input Profiles
+(https://github.com/immersive-web/webxr-input-profiles), Copyright (c) 2019
+Amazon, under the same MIT License terms as above. Reshaped, repainted and
+rigged here (tools/rig/hands.py).
+
+assets/polyhaven: scanned surfaces and props from Poly Haven
+(https://polyhaven.com), CC0 1.0. The list is in assets/polyhaven/README.md.
+
+---------------------------------------------------------------------------
+Art and collaborators
+
+The wildstyle piece among the stencils is by Joey, used with permission.

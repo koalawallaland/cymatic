@@ -4,7 +4,7 @@
 // It flies itself along a line; you lean it to pass through ten lights. Nothing can be lost: missed lights simply stay where they are.
 import * as T from 'three';
 import { CENTRE } from './coast-line.js?v=1';
-import { glowTex } from './coast-world.js?v=2';
+import { glowTex } from './coast-world.js?v=night4';
 import { loadScout } from './review-engine/scout-model.js?v=1';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), TAU = Math.PI * 2;
 export const GATES = 10, MOON_A = Math.atan2(-2300, 1500);

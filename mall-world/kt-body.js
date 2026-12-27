@@ -4,8 +4,10 @@
 // V, or the button on the pause card, switches between the two views. Kudos's scenes will be first person (KT, same day).
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { dressKT } from './review-engine/kt-look.js?v=cel2';
+import { dressKT } from './review-engine/kt-look.js?v=night4';
+import { mountRig, withoutChains } from './review-engine/kt-springs.js?v=2';
 
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 const KEY = 'mw-maps-view', HEIGHT = 1.66, STEP = .12, CLOSE = .95, AIM = 9;
 const STRIDE = { walk: 1.38, run: 2.65 };   // metres her planted foot covers in a full stride, as in dream-avatar.js
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -23,7 +25,7 @@ export function mountKT({ cam, at, blocked, top = () => 1e9, zh = false, menuRow
   const root = new T.Group(), inner = new T.Group(); root.add(inner); root.visible = false;
   const c = document.createElement('canvas'); c.width = c.height = 64; { const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(8,4,14,.75)'); r.addColorStop(1, 'rgba(8,4,14,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
   const shade = new T.Mesh(new T.PlaneGeometry(.95, .95), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, fog: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = .02; root.add(shade);
-  let third = true, ready = false, due = 0, d = 0, v = 0, phase = 0, face = null, mixer = null, clips = {}, bones = {}, rest = {}, sit = 0, wasShown = false, floor = null, placed = false, side = 1, lift = 0, dim = 1; const skins = [];
+  let rig = null, third = true, ready = false, due = 0, d = 0, v = 0, phase = 0, face = null, mixer = null, clips = {}, bones = {}, rest = {}, sit = 0, wasShown = false, floor = null, placed = false, side = 1, lift = 0, dim = 1; const skins = [];
   try { third = localStorage.getItem(KEY) !== 'eyes'; } catch {}
   const last = new T.Vector3(1e9, 0, 0), eye = new T.Vector3(), q = new T.Quaternion(), dir = new T.Vector3(), pivot = new T.Vector3(), back = new T.Vector3(), aim = new T.Vector3();
   const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'ktView';
@@ -32,11 +34,11 @@ export function mountKT({ cam, at, blocked, top = () => 1e9, zh = false, menuRow
   btn.onclick = () => set(!third); label(); menuRow?.append(btn);
   addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches?.('input,textarea,select')) set(!third); });
 
-  const loaded = new GLTFLoader().loadAsync(new URL('./models/kt.glb?v=gait2', import.meta.url).href).then(m => {
+  const loaded = new GLTFLoader().loadAsync(new URL('./models/kt.glb?v=rig4', import.meta.url).href).then(m => {
     const g = m.scene, b = new T.Box3().setFromObject(g), k = HEIGHT / (b.max.y - b.min.y), mid = b.getCenter(new T.Vector3());
     face = dressKT(g, { patch: true, ...(tone ? { tone } : {}) }); g.scale.setScalar(k); g.position.set(-mid.x * k, -b.min.y * k, -mid.z * k); inner.add(g);
     g.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material.color) capped(o.material), skins.push([o.material.color, o.material.color.clone()]); } if (o.isBone || o.name) bones[o.name] ||= o; });
-    mixer = new T.AnimationMixer(g); for (const a of m.animations) { const n = a.name.toLowerCase(); if (['idle', 'walk', 'run'].includes(n)) clips[n] = mixer.clipAction(a).play().setEffectiveWeight(n === 'idle' ? 1 : 0); }
+    mixer = new T.AnimationMixer(g); rig = mountRig(g, { phone: matchMedia('(pointer: coarse)').matches, calm: () => still.matches }); for (let a of m.animations) { if (rig) a = withoutChains(a.clone(), rig); const n = a.name.toLowerCase(); if (['idle', 'walk', 'run'].includes(n)) clips[n] = mixer.clipAction(a).play().setEffectiveWeight(n === 'idle' ? 1 : 0); }
     for (const n of ['HipL', 'HipR', 'KneeL', 'KneeR']) if (bones[n]) rest[n] = bones[n].quaternion.clone();
     ready = true; return true;
   }).catch(e => { console.warn('KT could not load, so this map stays in first person', e); return false; });
@@ -52,6 +54,7 @@ export function mountKT({ cam, at, blocked, top = () => 1e9, zh = false, menuRow
     if (sit > .01) { for (const s of ['L', 'R']) { bones['Hip' + s]?.rotateX(-1.45 * sit); bones['Knee' + s]?.rotateX(1.5 * sit); } } inner.position.y = -.42 * sit; shade.visible = sit < .5;
     const want = p.dim ?? 1; if (Math.abs(want - dim) > .004) { dim += (want - dim) * (jump ? 1 : Math.min(1, dt * 4)); for (const [c, base] of skins) c.copy(base).multiplyScalar(dim); }
     face?.update?.({ smile: .12 }, dt);
+    if (rig) { const run = .5 * g.run; rig.arms(); rig.hands.set('R', 'fist', run); rig.hands.set('L', 'fist', run); rig.update(dt); }   // last, on the finished pose: shoulders, hands, hair and skirt
   }
   // Over her right shoulder; if something is there, over her left; if that's no good either, from higher up.
   const SPOTS = [[1, 0], [-1, 0], [1, .75], [-1, .75], [1, 1.7]];
