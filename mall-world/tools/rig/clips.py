@@ -38,8 +38,8 @@ def world(local, order, parent, rest, up):
 
 
 STRETCH = 1.45
-# Where the seated skirt turns, in metres along the thigh and off its front. over: past the knee. beside: along the outside. under: at the seat. The page reads these too.
-SEAT = {'over': (.105, .145), 'beside': (-.12, .02), 'under': (.04, .09)}
+# Where the seated skirt turns, in metres along the thigh and off its front. over: past the knee. beside: along the outside. under: at the seat. drop: the front hangs this much longer, as cloth pulled off a lap does. The page reads these too.
+SEAT = {'over': (.105, .145), 'beside': (-.12, .02), 'under': (.04, .09), 'drop': 1.2}
 
 
 def aside(out):
@@ -50,7 +50,7 @@ def aside(out):
 def seated(chain, k, M, x0, x):
     """The same blend as layCloth in kt-springs.js: with both thighs up, front chains run over the knee and fall, side chains hang
     beside the thigh, back chains go down to the seat and out under her."""
-    A = M[chain['root']][:3, :3]; out = chain['out']; down = np.array([0, -1., 0]); sit = 1; laid = np.zeros(3); far = sum(np.linalg.norm(chain['pts'][i + 1] - chain['pts'][i]) for i in range(k))
+    A = M[chain['root']][:3, :3]; out = chain['out']; down = np.array([0, -1., 0]); sit = 1; laid = np.zeros(3); far = sum(np.linalg.norm(chain['pts'][i + 1] - chain['pts'][i]) for i in range(k)) * (SEAT['drop'] if out[2] > .3 else 1)
     for s, g in (('L', 1), ('R', -1)):
         H, K, F = (M[n + s][:3, 3] for n in ('Hip', 'Knee', 'Ankle')); t = (K - H) / np.linalg.norm(K - H); v = (F - K) / np.linalg.norm(F - K); n = np.cross(t, A[:, 0]); q = np.clip((np.degrees(np.arctan2(t @ A[:, 2], -t @ A[:, 1])) - 32) / 26, 0, 1); sit = min(sit, q * q * (3 - 2 * q))
         if abs(out[0]) >= .3 and g * out[0] < 0: continue

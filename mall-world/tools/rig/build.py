@@ -118,7 +118,7 @@ def build(src, hand_file):
         rows[s] = (m.append(hv, N @ T.T, uv, Wh, F if k < 0 else F[:, ::-1], 8), G); L = np.r_[L, np.full(len(F), HAND)]
     # Chips that float free of her (under 80 points) are leftovers of the sculpt; hair curls stay.
     q = m.pieces(); n = np.bincount(q); chip = (n[q] < 40) & (L != HAIR) & (m.tag[m.F[:, 0]] == 0) & (m.P[m.F][:, :, 1].mean(1) < 1.6); m.drop(np.nonzero(chip)[0]); L = L[~chip]
-    slim_thighs(m, L, H); L = free_hair(m, L, tex); q = m.pieces(); chip = (np.bincount(q)[q] < 40) & (L != HAIR) & ((m.tag[m.F[:, 0]] & 15) == 0); m.drop(np.nonzero(chip)[0]); L = L[~chip]; names, parent, at, W, chains = rig.build(m, L, old, H, places, rows, seams)
+    slim_thighs(m, L, H); L = free_hair(m, L, tex); q = m.pieces(); chip = (np.bincount(q)[q] < 40) & (L != HAIR) & ((m.tag[m.F[:, 0]] & 15) == 0); m.drop(np.nonzero(chip)[0]); L = L[~chip]; face_out(m); names, parent, at, W, chains = rig.build(m, L, old, H, places, rows, seams)
     return g, m, L, tex, old, names, parent, at, W, chains, places
 
 
@@ -142,6 +142,11 @@ def slim_thighs(m, L, H):
     for s, k in rig.SIDES:
         h, n = H['Hip' + s], H['Knee' + s]; q = legs & (m.P[:, 0] * k > 0) & (m.P[:, 1] > .43); t = (h[1] - m.P[q, 1:2]) / (h[1] - n[1]); ax = h + (n - h) * t; ax[:, 1] = m.P[q, 1]
         m.P[q] = ax + (m.P[q] - ax) * (1 - .3 * rig.ramp(.43, .51, m.P[q, 1:2]) - .28 * rig.ramp(.55, .66, m.P[q, 1:2])); m.src[q] = -1
+
+
+def face_out(m):
+    """A few hundred triangles below her neck were sculpted facing the wrong way: dark slivers in the pleats once the skirt moves. Turn them."""
+    t = m.P[m.F]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-20; q = ((n * m.N[m.F].mean(1)).sum(1) < -.05) & (t[:, :, 1].max(1) < 1.5); m.F[q] = m.F[q][:, ::-1]; print('turned to face out:', int(q.sum()))
 
 
 def free_hair(m, L, tex):

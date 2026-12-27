@@ -25,6 +25,8 @@ The 19 old joints keep their names, numbers, places and zero rest turns. New: `C
 
 The armature's `extras.rig` says how to move them: what each chain follows, what it may not pass through, and the axis each finger bends on. `review-engine/kt-springs.js` reads it. A page that doesn't use that module still gets hair and skirt from the clips.
 
+Sitting: once both thighs are up, the skirt is laid along a path (over the knees and down in front, beside the thighs, onto the seat behind). The distances are `SEAT` in `clips.py`; the page reads them from the model. Her legs are slimmer from the knee up, under the skirt, so they don't show between its pleats.
+
 New clips: retarget to the old joints as in `../mocap/README.md`, bake them into the original models, then run this build. Do not quantize positions: the face shapes are lost.
 
 Her two front locks were sculpted into her collar. They keep their old shares near it and only sway higher up: cutting them free tears their ends.

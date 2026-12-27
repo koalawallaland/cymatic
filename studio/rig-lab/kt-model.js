@@ -269,9 +269,12 @@ function outlineMaterial() {
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <morphtarget_vertex>',
       // No line across the front of the face (it pokes through the moving lips); keep the jaw line.
-      '#include <morphtarget_vertex>\n  vec3 on = normalize(objectNormal);\n' +
+      '#include <morphtarget_vertex>\n  vec3 on = normalize(normal);\n' +   // the resting normal: objectNormal is already posed here, and posing it twice puts the line in front of a bent skirt
       '  float face = step(.02, position.z) * step(1.5, position.y) * step(position.y, 1.84) * (1. - smoothstep(.07, .11, abs(position.x))) * smoothstep(.3, .6, on.z);\n' +
-      '  transformed += on * 0.0011 * (1. - face);');
+      '  transformed += on * 0.0011 * (1. - face);')
+      // Where a fold turns inside out as she bends, the line's own back would cover the cloth: leave it out there.
+      .replace('#include <common>', '#include <common>\nvarying float vToward;').replace('#include <project_vertex>', '#include <project_vertex>\n  vToward = dot(normalize(transformedNormal), normalize(mvPosition.xyz));');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vToward;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (vToward > .3) discard;');
   };
   return m;
 }

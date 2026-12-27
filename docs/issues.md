@@ -1,6 +1,6 @@
 # Known issues (newest first)
 
-- 2026-12-26 · KT's new skeleton: her two front locks were sculpted into her collar, so their ends don't swing. Sitting, her skirt rides up over her knees at the front, and KT Live's ink line can show one dark sliver in a pleat on her lap (behind the desk there). The flower patches on her jacket bend when an arm goes straight up. Checked headless only: not timed on a real phone. (Claude)
+- 2026-12-26 · KT's new skeleton: her two front locks were sculpted into her collar, so their ends don't swing. In KT Live a small dark patch can show at the back corner of her seated hem (behind the desk there). The flower patches on her jacket bend when an arm goes straight up. Checked headless only: not timed on a real phone. (Claude)
 - 2026-12-26 · Mall World's speed on a real phone hasn't been measured, only its script time on a desktop processor. The first time you enter a place the phone still builds its materials, which can hitch once. (Claude)
 - 2026-12-26 · `polish.py` fails "at dusk only the neon letters show" on `main` too. Not looked into. (Claude)
 - 2026-12-26 · The phone page behind ☰ was tested headless at four sizes, not on a real phone. While it's open the picture stops but music and timers keep going. (Claude)

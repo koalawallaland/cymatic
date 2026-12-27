@@ -89,7 +89,7 @@ export function mountRig(model, { phone = false, calm = () => false } = {}) {
   }
   // Where a chain's point k lies when she sits, measured along the cloth from its first joint.
   function layCloth(c, k, e) {
-    const [ox, , oz] = c.out, mid = Math.abs(ox) < .3, lat = c.lat, b = c.at; laid.fill(0); let far = 0; for (let i = 0; i < k; i++) far += c.len[i] * size;
+    const [ox, , oz] = c.out, mid = Math.abs(ox) < .3, lat = c.lat, b = c.at; laid.fill(0); let far = 0; for (let i = 0; i < k; i++) far += c.len[i] * size * (oz > .3 ? SEAT.drop : 1);
     for (const g of legs) {
       if (!mid && g.side * ox < 0) continue; const w = mid ? .5 : 1, back = oz < -.3; let d = 0;
       for (let a = 0; a < 3; a++) {
