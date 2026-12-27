@@ -58,7 +58,7 @@ export function mountKT({ cam, at, blocked, top = () => 1e9, zh = false, menuRow
   // Where the camera goes: behind her, never through a wall, floor or ceiling, looking where she looks.
   function shift(p, dt) {
     eye.copy(cam.position); q.copy(cam.quaternion); cam.getWorldDirection(dir); const tall = cam.aspect < 1, off = tall ? .3 : .5, far = tall ? dist + .5 : dist;
-    pivot.set(p.x, eye.y - .08, p.z); aim.copy(eye).addScaledVector(dir, AIM); aim.y -= lift * 1.5;
+    pivot.set(p.x, eye.y - .08, p.z); aim.copy(eye).addScaledVector(dir, AIM); aim.y -= lift * 1.5 + (tall ? 0 : .5);
     const swing = (s, up) => { back.set(-dir.x * far + Math.cos(p.yaw) * off * s, -dir.y * far * .8 + .12 + up + (p.rise || 0), -dir.z * far - Math.sin(p.yaw) * off * s); const len = back.length(); back.divideScalar(len); return reach(blocked, pivot, back, len); };
     let best = SPOTS[0], most = -1; for (const s of SPOTS) { const r = swing(...s); if (r > most + .5) { most = r; best = s; } if (r > far * .8) break; }
     const ease = d < CLOSE ? 1 : Math.min(1, dt * 5); side += (best[0] - side) * ease; lift += (best[1] - lift) * ease; const room = swing(side, lift); d = room < d ? room : d + (room - d) * Math.min(1, dt * 4);
