@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12171a">
+<meta property="og:site_name" content="koalawallaland">
+<meta property="og:title" content="Night Glass · Cymatic Studio">
+<meta property="og:description" content="Take an unsolved question to bed. Compare two glasses with a helper or try five bedtime routines.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/experiments/night-glass/">
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Can a bedtime ritual change what you solve by morning? A private, randomized experiment in the Perception Rooms of Cymatic Studio.">
+<meta name="referrer" content="no-referrer">
+<title>Night Glass · Cymatic Studio</title>
+<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<link rel="stylesheet" href="night.css?v=1">
+</head>
+<body>
+<header class="wide"><a href="../">← Perception rooms</a><button class="link" id="method">Read the protocol <span aria-hidden="true">↗︎</span></button></header>
+<main class="wide" id="app" tabindex="-1">
+  <noscript>Night Glass needs JavaScript to assign the cups and save each night.</noscript>
+</main>
+<div role="alert" id="alert" hidden></div>
+<footer class="wide"><a href="../../home.html">← Koala-T’s desk</a><span class="caps">Cymatic Studio &nbsp; / &nbsp; 08</span><span id="persistence">No account · No uploads</span></footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><button class="link">Close ×</button></form>
+  <p class="caps">Field protocol &nbsp; / &nbsp; 01</p>
+  <h2 id="guideTitle">What survives the night?</h2>
+  <p>José Silva’s glass of water exercise pairs a question with a drink at bedtime and another on waking. We adapted it to ask whether the ritual changes the chance of finding a solution. You can do the first two nights as a rehearsal in minutes.</p>
+  <h3>One question, one night</h3>
+  <p>Choose your measure for the entire study. Start each night with a fresh problem of similar difficulty, still unsolved after about two minutes. Estimate your chances before you see the routine. For a personal question, write a concrete pass rule in advance. For example, “Can I rearrange the four shelves?” passes if your sketch fits all four measured widths. The puzzle option checks a single morning formula automatically.</p>
+  <h3>The blind comparison</h3>
+  <p>Each block includes one intention night and one plain night in random order. A helper fills two identical cups from one source, then silently wishes you a solution while looking at one cup. They never need to read the question. The screen shows the helper where to focus and separately shows you which cup to use. Neither person needs to know whether those match. Keep the two directions private until the end.</p>
+  <p>The two cups get identical handling. The extra cup keeps the preparation the same every night. Use your usual drinking water, add nothing and drink only as much as is comfortable. If someone gives the assignment away, record that in the morning.</p>
+  <h3>Five routines</h3>
+  <p>The longer plan adds one short tone while awake, a visualization, and your normal bedtime. A solo run lets you do both water routines yourself. Those labels are open. You can hear sound and notice a visualization, so only the helper water comparison can be blind. Keep your ordinary sleep, drinks and morning routine consistent.</p>
+  <h3>Waking up</h3>
+  <p>Write down the first fragments before the app shows your problem. Finish your chosen water, if applicable, then allow about two minutes for one answer, unaided. Record your guess about the water before locking the entry. There is no nightly feedback. A skipped night stays missing and uses its slot. Leave a gap between nights as needed.</p>
+  <h3>Reading the result</h3>
+  <p>The primary comparison is the difference in success rates within complete water pairs. The other routines, expectations, dream reports and guesses are exploratory. Only pairs where the two outcomes differ contribute to the two-sided exact sign test. It asks how surprising the split would be under equal odds, assuming independent blocks. A few pairs give little precision. Missing nights, practice, leakage, unequal difficulty and expectations can change the pattern.</p>
+  <p>This is one person’s experiment. It cannot tell you whether water stores thoughts. The sound is a waking cue. Sleep studies that played sounds <em>during</em> sleep tested a different procedure.</p>
+  <h3>Privacy &amp; blinding</h3>
+  <p>A live study uses this browser’s site storage. It includes your writing and the hidden schedule in readable form. Anyone with access to this browser, developer tools or other scripts on this site could read it. The blind relies on honest participation. Locking prevents edits in this interface only. Keep a private backup, especially on phones. Clearing site data, private browsing or browser cleanup can erase a run. Rehearsals stay in memory only.</p>
+  <p><a href="https://silvamethod.com/stores/your-minds-two-modes-the-power-of-intuitive-vs-analytical-thinking/" target="_blank" rel="noreferrer">Silva’s exercise ↗</a> &nbsp; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6843748/" target="_blank" rel="noreferrer">Sound and sleep study ↗</a></p>
+</dialog>
+<dialog id="tools" aria-labelledby="toolTitle"></dialog>
+<script type="module" src="room.mjs?v=1"></script>
+</body>
+</html>
