@@ -1,7 +1,7 @@
-// daycare-play.js: how Sonny plays. Where her body is, and what her hands and feet are holding, for the slide, the rocking horse, the
+// daycare-play.js: how Sonny plays, and who's on the rocking horse. Where her body is, and what her hands and feet are holding, for the slide, the rocking horse, the
 // swing, the hoop and the sandbox. When each thing starts and ends is in daycare-game.js; bending her arms and legs is daycare-sonny.js.
 // Hands and feet are [up, forward] in metres from the spot between her feet. Her hips are .744 up when she stands.
-import { SLIDE_T as S } from './daycare-game.js?v=7';
+import { SLIDE_T as S } from './daycare-game.js?v=8';
 const HIP = .744, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, part = (t, a, b) => clamp((t - a) / (b - a));
 const RUNG = i => .24 + i * .26, LADDER = y => -4.36 - .1923 * (y - .24), DECK = 1.385, STEPS = 5;   // the ladder and platform in daycare-oldroom.js
 export const HORSE = { x: -13.75, z: -.2, ry: -2.5 };
@@ -26,16 +26,15 @@ const foot = s => [lerp(.08, v.y + d.y * .57 + .085 + s * .012 - y, sit), lerp(.
     }
     const u = ease(part(t, S.end, S.done)), e = chute.getPointAt(.92); return { x: -14.65, y: lerp(e.y + .125 - HIP, 0, u), z: lerp(e.z, -2.3, u), ry: 0, sit: 1 - u, pose: { L: { hand: [lerp(1.15, .75, u), .2], foot: [lerp(.1 - (e.y + .125 - HIP), .08, u), lerp(.5, .02, u)] }, R: { hand: [lerp(1.12, .75, u), .2], foot: [lerp(.1 - (e.y + .125 - HIP), .08, u), lerp(.46, .02, u)] }, lean: Math.sin(u * Math.PI) * .35 - .2 * (1 - u), out: .4, skirt: 1 - u } };
   }
-  // astride the horse, holding the bar, leaning with it. rock is how far it is tipped.
-  function ride(r, rock, spot) {
-    const on = ease(part(r.t, 0, .5)) * (1 - ease(part(r.t, r.end - .45, r.end))); q.setFromAxisAngle(Y, HORSE.ry).multiply(q2.setFromAxisAngle(Z, rock)); v.set(-.05, .13, 0).applyQuaternion(q); q.multiply(q2.setFromAxisAngle(Y, Math.PI / 2));
-    const face = HORSE.ry + Math.PI / 2; q2.setFromAxisAngle(Y, face).slerp(q, on); return { x: lerp(spot[0], HORSE.x + v.x, on), y: v.y * on + Math.sin(on * Math.PI) * .3, z: lerp(spot[1], HORSE.z + v.z, on), quat: q2.clone(), sit: on, pose: { L: { hand: [lerp(.8, .87, on), lerp(.2, .4, on)], foot: [lerp(.08, .3, on), lerp(.02, .1, on)] }, R: { hand: [lerp(.8, .87, on), lerp(.2, .4, on)], foot: [lerp(.08, .3, on), lerp(.02, .1, on)] }, lean: .2 * on + rock * .9, look: -.1 - rock * .5, out: .42, legOut: .42 * on, skirt: on * .7, toe: .2 } };
-  }
+  // Sonny doesn't ride (KT, 26 Dec 2026): she stands beside the horse with her hands on its flank and rocks it for whoever is on it.
+  function ride(r, rock, spot) { const push = Math.sin(rock * 6) * .5, one = s => [.8 + s * .02, .34 + push * .07]; return { x: spot[0], y: 0, z: spot[1], ry: Math.atan2(HORSE.x - spot[0], HORSE.z - spot[1]), pose: { L: { hand: one(1), foot: [.08, .06] }, R: { hand: one(-1), foot: [.08, -.08] }, lean: .1 + push * .1, look: -.12, out: .26 } }; }
+  // an animal baby in the saddle, facing the way the horse faces and tipping with it
+  function saddle(root, rock) { q.setFromAxisAngle(Y, HORSE.ry).multiply(q2.setFromAxisAngle(Z, rock)); root.position.set(.02, .76, 0).applyQuaternion(q); root.position.x += HORSE.x; root.position.z += HORSE.z; root.quaternion.copy(q.multiply(q2.setFromAxisAngle(Y, Math.PI / 2))); }
   // behind the swing: her hands meet it at the back of its arc and follow it away
   function swing(x, z, a) { const back = 6.7 + Math.sin(a) * 1.72 - .25 - z, near = clamp(1 - (back - .34) / .5), hz = clamp(back, .2, .37); return { x, y: 0, z, pose: { L: { hand: [.98, lerp(.24, hz, near)] , foot: [.08, .1] }, R: { hand: [.98, lerp(.24, hz, near)], foot: [.08, -.1] }, lean: .02 + .2 * near * (back > .3 ? 1 : .4), look: -.05, out: .3 } }; }
   // two hands on the ball, a little bend, and up on her toes as it goes
   function hoop(x, z, since) { const wind = since < 0 ? 0 : ease(part(since, 0, .1)) * (1 - ease(part(since, .5, .85))), up = since < 0 ? 0 : Math.sin(clamp(since / .55) * Math.PI) * .12, h = lerp(.92, 1.4, wind), f = lerp(.27, .22, wind); return { x, y: up, z, pose: { L: { hand: [h, f], foot: [.08 - up * .3, .05] }, R: { hand: [h, f], foot: [.08 - up * .3, -.05] }, lean: .06 - .1 * wind, look: -.25, out: .12, toe: up * 4 }, ball: [h + up + .04, f + .1] }; }
   // on her knees in the sand
   function sand(x, z, t, since) { const tap = since < .3 ? Math.sin(since / .3 * Math.PI) : 0, drop = .21 + .37 - HIP, one = s => .5 + .5 * Math.sin(t * 5 + s * 1.5); return { x, y: drop, z, sit: 1, pose: { L: { hand: [.24 - drop + .09 * one(1) + tap * .14, .4], foot: [.27 - drop, -.2] }, R: { hand: [.24 - drop + .09 * one(-1) + tap * .14, .38], foot: [.27 - drop, -.2] }, lean: .5 - tap * .1, look: -.12, out: .2, legOut: .16, skirt: .45, toe: 1.1 } }; }
-  return { slide, ride, swing, hoop, sand };
+  return { slide, ride, saddle, swing, hoop, sand };
 }

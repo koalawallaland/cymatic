@@ -7,9 +7,10 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EXPRESSIONS } from './moods.js?v=moods3';
 import { zipJacket } from './kt-zip.js?v=1';
+import { mountRig, withoutChains } from '../../mall-world/review-engine/kt-springs.js?v=2';
 import { createDeskSet, loadGripHands, makeController, makeMic, makeCuff, CM, WRIST, WRIST_END } from './desk-set.js?v=desk3';
 
-export const MODEL_URL = new URL('./models/kt-3d.glb?v=kt6', import.meta.url).href;
+export const MODEL_URL = new URL('./models/kt-3d.glb?v=rig4', import.meta.url).href;
 export const REACTIONS = ['wave', 'hop', 'twirl', 'walk', 'run'];
 
 const q = new T.Quaternion(), pq = new T.Quaternion(), e = new T.Euler();
@@ -268,9 +269,12 @@ function outlineMaterial() {
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <morphtarget_vertex>',
       // No line across the front of the face (it pokes through the moving lips); keep the jaw line.
-      '#include <morphtarget_vertex>\n  vec3 on = normalize(objectNormal);\n' +
+      '#include <morphtarget_vertex>\n  vec3 on = normalize(normal);\n' +   // the resting normal: objectNormal is already posed here, and posing it twice puts the line in front of a bent skirt
       '  float face = step(.02, position.z) * step(1.5, position.y) * step(position.y, 1.84) * (1. - smoothstep(.07, .11, abs(position.x))) * smoothstep(.3, .6, on.z);\n' +
-      '  transformed += on * 0.0011 * (1. - face);');
+      '  transformed += on * 0.0011 * (1. - face);')
+      // Where a fold turns inside out as she bends, the line's own back would cover the cloth: leave it out there.
+      .replace('#include <common>', '#include <common>\nvarying float vToward;').replace('#include <project_vertex>', '#include <project_vertex>\n  vToward = dot(normalize(transformedNormal), normalize(mvPosition.xyz));');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vToward;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (vToward > .3) discard;');
   };
   return m;
 }
@@ -316,11 +320,12 @@ function makeHands(model, B) {
   }
   function tuck(mesh, h, f, th) {
     const g = mesh.geometry, P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight;
-    const bi = mesh.skeleton.bones.indexOf(h.hand), d = new Float32Array(P.count * 3);
+    const bi = mesh.skeleton.bones.indexOf(h.hand), own = new Set(); h.hand.traverse(b => own.add(mesh.skeleton.bones.indexOf(b)));   // the hand and its fingers
+    const d = new Float32Array(P.count * 3);
     const wrist = new T.Vector3().setFromMatrixPosition(mesh.skeleton.boneInverses[bi].clone().invert()), v = new T.Vector3();
     const to = h.mid.clone().addScaledVector(f, -.012);
     for (let i = 0; i < P.count; i++) {
-      let w = 0; for (let k = 0; k < 4; k++) if (J.getComponent(i, k) === bi) w += W.getComponent(i, k);
+      let w = 0; for (let k = 0; k < 4; k++) if (own.has(J.getComponent(i, k))) w += W.getComponent(i, k);
       if (w < .25) continue;
       v.fromBufferAttribute(P, i).sub(wrist); if (v.length() > .25) continue;
       if (v.dot(f) > 1.9 * CM) v.subVectors(to, v).toArray(d, i * 3);
@@ -407,7 +412,7 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
     // Anime (cel) shading like a VTuber model: flat colour, one soft shadow step, no gloss.
     const parts = m.name === 'M_KT_FaceParts';
     o.material = new T.MeshToonMaterial({
-      name: m.name, map: m.map, gradientMap: celRamp(), side: T.FrontSide,
+      name: m.name, map: m.map, gradientMap: celRamp(), side: parts ? T.FrontSide : T.DoubleSide, shadowSide: T.BackSide,   // both sides, so the inside of a pleat is cloth and not a hole
       alphaTest: parts ? .5 : 0, color: new T.Color(.6, .6, .6)
     });
     m.dispose();
@@ -432,13 +437,15 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
   // Bones we pose by hand go back to rest every frame first: the web export drops
   // animation tracks that never change, so the mixer would not reset those bones.
   const rest = Object.values(B).filter(Boolean).map(b => [b, b.quaternion.clone()]);
+  // Her hair, skirt, shoulders and fingers (the same module as the game's KT).
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), rig = mountRig(model, { phone: matchMedia('(pointer: coarse)').matches, calm: () => still.matches });
   const mixer = new T.AnimationMixer(model);
   const clip = n => gltf.animations.find(a => a.name.toLowerCase() === n);
   const actions = {};
   for (const n of ['idle', 'walk', 'run']) {
     const c = clip(n); if (!c) continue;
     // Keep her on the spot: drop pelvis translation so walk/run play in place.
-    const inPlace = c.clone(); inPlace.tracks = inPlace.tracks.filter(t => !/pelvis\.position/i.test(t.name));
+    const inPlace = c.clone(); inPlace.tracks = inPlace.tracks.filter(t => !/pelvis\.position/i.test(t.name)); if (rig) withoutChains(inPlace, rig);
     actions[n] = mixer.clipAction(inPlace);
   }
   actions.idle?.play();
@@ -547,6 +554,8 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
       holdController(pad, { sit, spin, scoot, cheer, yaw, roll, lift, t: padT, playing });
       hands.hold(pad, sit * (1 - waveUp), sit);
     }
+    // Last, on the finished pose. Her shoulders stay where the controller needs them while she sits.
+    if (rig) { rig.arms(1 - sit); rig.hands.set('R', 'open', waveUp); rig.update(dt); }
     const led = mic.userData.led; led.color.set('#5d8f85').lerp(LED_ON, c01((p.jaw || 0) * 2.5));
   }
 
@@ -554,7 +563,7 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
   if (opts.zip !== false) { let sk = null; model.traverse(o => { if (!sk && o.isSkinnedMesh && o.material?.name !== 'M_KT_FaceParts' && !/outline/.test(o.name)) sk = o; }); if (sk) zipJacket(sk, celRamp()); }   // Mall World's own KT (kt-look.js) keeps it open
   const skeleton = model.getObjectByProperty('type', 'SkinnedMesh')?.skeleton;
   return {
-    root, skeleton, height, faceY, headName: 'head', update, react, face, kind: 'kt3d', desk, pad, mic,
+    root, skeleton, height, faceY, headName: 'head', update, react, face, rig, kind: 'kt3d', desk, pad, mic,
     get seat() { return ease(seat); }, seatedFaceY: faceY - SIT_DROP, setPlaying(on) { playing = !!on; }
   };
 }

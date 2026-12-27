@@ -1,6 +1,6 @@
 // Chapter I, drones first (Astra's order, KT's yes 7 Dec and 18 Dec): where the player is with the scout, read from the saves
 // the drone modules already keep. Nothing here writes; the trays, the bench, the first flight and the relay own their saves.
-import { DRONE_BENCH_KEY, createDroneBenchState } from './drone-bench.js?v=family1';
+import { DRONE_BENCH_KEY, createDroneBenchState } from './drone-bench.js?v=night1';
 import { FLIGHT_KEY, readSurvey } from './dream-first-flight.js?v=block1';
 import { LANTERN_KEY, lanternSaved } from './dream-lantern-lane.js?v=block1';
 

@@ -5,8 +5,9 @@ import * as D from './district-data.js?v=2';
 import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
-import { mountHud } from './mw-hud.js?v=17';
-import { SEEN } from './mw-state.js?v=15';
+import { mountHud } from './mw-hud.js?v=night3';
+import { mountKT } from './kt-body.js?v=night4';
+import { SEEN } from './mw-state.js?v=16';
 let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);
@@ -185,7 +186,8 @@ async function boot() {
   buildPlaces(); hud();
   mwHud = mountHud({ here: D.NAMES[id] || map.name, hidden: true, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { if ($('art').hidden && $('menu').hidden) { paused = false; lock(); } } });
   $('loading').hidden = true; $('title').hidden = false;
-  if (debug) window.__dt = { map, me, carS, st: () => st, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => Object.assign(me, { x, z, inCar: false }), look: (y, p) => { me.yaw = y; me.pitch = p; }, near, use, toggleCar, keys, overview: v => { overview = v; } };
+  const pt = { x: 0, z: 0 }, low = s => s[4] !== 'building'; kt = mountKT({ cam, menuRow: $('resume').parentElement, dist: 3, at: () => ({ x: me.x, y: 0, z: me.z, yaw: me.yaw, pitch: me.pitch, show: !me.inCar && !overview, dim: 1.45, scene }), blocked: (x, y, z) => { const a = x - carS.x, b = z - carS.z, s = Math.sin(carS.yaw), c = Math.cos(carS.yaw); if (y < 2.1 && Math.abs(a * c - b * s) < 1.3 && Math.abs(a * s + b * c) < 2.9) return true; pt.x = x; pt.z = z; return walls.resolve(pt, .3, low) > 0; } });
+  if (debug) window.__dt = { kt, map, me, carS, st: () => st, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => Object.assign(me, { x, z, inCar: false }), look: (y, p) => { me.yaw = y; me.pitch = p; }, near, use, toggleCar, keys, overview: v => { overview = v; } };
   let last = performance.now();
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (started && !paused) frame(dt); render(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -194,7 +196,7 @@ async function boot() {
 // ---------- per frame ----------
 let lightT = 0;
 function frame(dt) {
-  const k = c => keys.has(c);
+  kt?.tick(dt); const k = c => keys.has(c);
   let f = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0), s = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
   if (joy.on) { f = -joy.y; s = joy.x; }
   if (me.inCar) driveCar(dt, f, s);
@@ -233,7 +235,8 @@ function place(dt = 1 / 30) {
     cam.lookAt(carS.x - Math.sin(carS.yaw) * 4, 1.2, carS.z - Math.cos(carS.yaw) * 4); car.userData.hl.intensity = 90; return; }
   car.userData.hl.intensity = 0; cam.position.set(me.x, EYE, me.z); cam.rotation.set(me.pitch, me.yaw, 0);
 }
-function render() { place(); if (comp) comp.render(); else R3.render(scene, cam); }
+let kt = null; const paint = () => { if (comp) comp.render(); else R3.render(scene, cam); };
+function render() { place(); if (kt) kt.draw(paint); else paint(); }
 
 // ---------- interaction ----------
 function near() {

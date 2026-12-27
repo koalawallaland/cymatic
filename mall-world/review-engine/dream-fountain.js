@@ -5,6 +5,7 @@
 // lines carved on that relief; nothing else here is written text.
 import * as T from 'three';
 import { loadSlot } from '@mall/dream-glb';
+import { mountRig } from './kt-springs.js?v=2';
 
 export const FOUNTAIN = { x: 9.6, z: 10.9, r: 1.32 };
 const WATER_Y = .5, STAND_Y = 1.14, HEIGHT = 1.7, FACING = -Math.PI / 2 + .35;   // she faces the runner, turned a little to the way in
@@ -19,6 +20,7 @@ const lathe = (pts, mat) => { const m = new T.Mesh(new T.LatheGeometry(pts.map((
 function bake(root) {
   const bones = {}; root.traverse(o => { if (o.isBone) bones[o.name] = o; });
   for (const [name, [x, y, z]] of Object.entries(POSE)) bones[name]?.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(x, y, z)));
+  mountRig(root, { calm: () => true })?.update(0);   // her hair falls the way it would with her head bowed
   root.updateMatrixWorld(true);
   const eyes = bones.Head ? EYES.map(e => bones.Head.localToWorld(new T.Vector3(...e))) : [];
   const parts = [], v = new T.Vector3(), n = new T.Vector3();

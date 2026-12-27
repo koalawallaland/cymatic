@@ -3,7 +3,8 @@
 import * as T from 'three';
 import { bindRightHand } from './dream-reach.js';
 import { loadSlot } from '@mall/dream-glb';
-import { dressKT, STORY_FACES } from './kt-look.js?v=karpa1';
+import { dressKT, STORY_FACES } from './kt-look.js?v=night4';
+import { mountRig, withoutChains } from './kt-springs.js?v=2';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 
 // Her pace in metres a second, and how much weight she carries (23 Dec, KT: weighty and cinematic). Her walk, run and
@@ -23,6 +24,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   const previous = new T.Vector3(), aim = new T.Vector3();
   let reachTurn = true;
   let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
+  let rig = null;   // her springs, shoulders and hands (kt-springs.js)
   let face = null, feel = 'calm', gazeX = 0, gazeY = 0; const nowFeels = { browL: 0, browR: 0, jaw: 0, pucker: 0 };
   let headBone = null, braceAmt = 0, lookAmt = 0;
   const actor = { show: false, face: null, brace: 0, look: null, mood: null };   // a cutscene's hold on her: shown even in first person, which way she faces, a flinch, where she looks
@@ -57,6 +59,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
     shoulder = m.scene.getObjectByName('ShoulderR'); elbow = m.scene.getObjectByName('ElbowR');
     const bone = n => m.scene.getObjectByName(n); pelvis = bone('Pelvis');
     legs = [['HipL', 'KneeL'], ['HipR', 'KneeR']].map(([h, k]) => ({ hip: bone(h), knee: bone(k) })).filter(l => l.hip && l.knee).map(l => ({ ...l, hip0: l.hip.quaternion.clone(), knee0: l.knee.quaternion.clone() })); if (legs.length < 2) legs = null;
+    rig = mountRig(m.scene, { phone: mobile, calm: () => !!player.calmFx }); if (rig) m.animations = m.animations.map(a => withoutChains(a.clone(), rig));   // copies: other places play the same file
     if (m.animations.length) { mixer = new T.AnimationMixer(m.scene); for (const a of m.animations) { const n = a.name.toLowerCase(); for (const key of ['idle', 'walk', 'run', 'fidget']) if (n.includes(key) && !clips[key]) clips[key] = mixer.clipAction(a); } clips.idle ??= mixer.clipAction(m.animations[0]); }
     chest = bone('Chest'); headBone = bone('Head'); neckBone = bone('Neck'); arms = [['ShoulderL', 'ElbowL', 1], ['ShoulderR', 'ElbowR', -1]].map(([a, b, side]) => ({ up: bone(a), low: bone(b), side })).filter(a => a.up && a.low);
     m.scene.traverse(o => { if (o.isBone) bones.push(o); });
@@ -169,6 +172,9 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         { const turn = dt > 0 ? Math.atan2(Math.sin(facing - lastFacing), Math.cos(facing - lastFacing)) / dt : 0; bank += (Math.max(-1, Math.min(1, turn * speed / 16)) - bank) * (1 - Math.exp(-6 * dt)); }
         inner.rotation.z = -.13 * bank * (1 - d); inner.rotation.y = 0;   // she leans into a turn, more the faster she goes
         inner.position.y = -.06 * d - .05 * bk - .07 * ld; lastFacing = facing;
+        if (rig) {   // last, on the finished pose. While she reaches, her shoulder stays put so her hand lands on the handle.
+          rig.arms(1 - reach); rig.hands.set('R', reach > .02 ? 'hold' : 'fist', reach > .02 ? reach : .5 * runAmt * gait); rig.hands.set('L', 'fist', .5 * runAmt * gait); rig.update(active ? dt : 0);
+        }
       }
       else if (quiet) { inner.position.y = 0; inner.rotation.set(0, 0, 0); }
       else { const run = Math.min(1.6, speed / 3), land = Math.abs(Math.sin(phase));
@@ -193,6 +199,8 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const y = Math.max(.35, Math.min(2.75, head + Math.sin(pitch) * camDist + .85 * over));
       camera.position.set(fx + bx * cp * camDist + bz * side, y, fz + bz * cp * camDist - bx * side);
       const ahead = 1.2 + over; camera.lookAt(fx + bz * side * .6 - bx * ahead, head - Math.sin(pitch) * .6 - (tall ? .25 : 0) - .55 * over, fz - bx * side * .6 - bz * ahead);   // on a tall phone screen, look down a little so the frame is her and the floor, not the ceiling
+      // A scene can ask for its own shot (breakfast on the sofa, seen from the front, not from behind the couch).
+      if (player.view) { const v = player.view[tall ? 'tall' : 'wide'] ?? player.view; camera.position.set(...v.from); camera.lookAt(...v.at); }
     },
   };
 }

@@ -1,9 +1,9 @@
 // daycare.js: the page. It shows the game, turns taps into acts, and makes the calls.
 // Everyone gets the simulated call: whoever you don't pick is played by the game.
 import { chapterHandoff, inChapter } from './chapter-demo.js?v=5';
-import { createDaycare, makeBot, ROOM_NAME, roomAt, LINES, LAYERS, GREEN, needle, eyeState, STRETCH, BREAKERS, NIGHT_LEN } from './daycare-game.js?v=7';
+import { createDaycare, makeBot, ROOM_NAME, roomAt, LINES, LAYERS, GREEN, needle, eyeState, STRETCH, BREAKERS, NIGHT_LEN } from './daycare-game.js?v=8';
 import { ROSTER } from './daycare-babies.js?v=1';
-import { createWorld } from './daycare-world.js?v=walk2';
+import { createWorld } from './daycare-world.js?v=night4';
 import { createTalk } from './daycare-talk.js?v=1';
 
 const $ = q => document.querySelector(q), Q = new URLSearchParams(location.search), show = (q, on = true) => { const e = $(q); if (e.hidden === on) e.hidden = !on; return e; };

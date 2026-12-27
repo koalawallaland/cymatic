@@ -6,7 +6,7 @@ import { furnishApartment } from '../../desk/mall-world/apartment.js?v=sonny1';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
 import { STEPS, SEATS } from '@mall/dream-living';
-import { buildBoba } from './dream-boba.js?v=gait1';   // relative, so a stale import map cannot break the page
+import { buildBoba } from './dream-boba.js?v=night4';   // relative, so a stale import map cannot break the page
 
 // The Schumann resonance: the electromagnetic pulse of the cavity between the ground and the ionosphere,
 // kept ringing by lightning. Its fundamental is the base of everything tuned in this game: 110 Hz is its 14th multiple.
@@ -75,13 +75,16 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   if (phase === 'limbo') Object.assign(sig, { cell: 0, wifi: 0, grid: 0, radio: 'AM ··· 110 220 330' });   // returning players come back to the dead signals
   // A returning player with drone progress (a tray already brought up) has done the four small things before; only Boba's walk repeats.
   try { if (phase === 'day' && JSON.parse(localStorage.getItem('mw-morning-sidequests-v1') || 'null')?.caches?.length) WAKE_TASKS.forEach(id => done.add(id)); } catch {}
+  // What you've already done this morning is kept, so a reload (or a phone that drops the page) doesn't send you back to the radio.
+  const DAY_KEY = 'mw-morning-done';
+  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem(DAY_KEY); if (phase === 'day') for (const id of JSON.parse(localStorage.getItem(DAY_KEY) || '[]')) done.add(id); } catch {}
 
   // ---- The condo: a made-up layout, not a real floor plan ----
   const wallM = mat('#efe6e2'), floorM = mat('#b9a08c', { roughness: .6 }), wood = mat('#3a302c'), white = mat('#f6f2ee');
   B(CX, -.12, CZ, 14.4, .24, 10.4, floorM); B(CX, 3.1, CZ, 14.4, .2, 10.4, wallM);
   B(CX, 1.5, -5.1, 14.4, 3, .2, wallM, true); B(CX, 1.5, 5.1, 14.4, 3, .2, wallM, true); B(CX + 7.1, 1.5, CZ, .2, 3, 10.4, wallM, true);
   B(CX - 7.1, .45, CZ, .2, .9, 10.4, wallM, true); B(CX - 7.1, 2.75, CZ, .2, .5, 10.4, wallM); B(CX - 7.1, 1.7, -4.2, .2, 1.6, 2, wallM, true); B(CX - 7.1, 1.7, 4.2, .2, 1.6, 2, wallM, true);
-  const windowM = lit('#ffe9c4', .9), pane = B(CX - 7.15, 1.7, CZ, .06, 1.6, 6.4, windowM, true);
+  const windowM = lit('#ffe9c4', .9), pane = B(CX - 7, 1.7, CZ, .06, 1.6, 6.4, windowM, true);   // just inside the wall, in front of the edges of next door's shop fronts
   B(CX - 4, 1.05, 5.02, 1, 2.1, .08, mat('#8a6f63'));                                         // front door
   B(CX + 5.2, .14, -3.4, 2.2, .28, 3, mat('#1d1b20'), true); B(CX + 5.2, .37, -3.4, 2.1, .2, 2.9, white);   // bed: low, like KT's. Bedding, pillows and lamps are in dream-condo.js
   B(CX - 3.4, .45, -4.55, 6.6, .9, .9, white, true); B(CX - 3.4, .92, -4.55, 6.7, .05, 1, mat('#55505c'));                                                     // kitchen counter
@@ -299,7 +302,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   let lobby = null;   // dream-lobby.js (3 Dec 2026): between the flat and the street there is a lobby and a lift, as in KT's building
   const goOut = () => lobby ? lobby.down() : outside(), goIn = () => lobby ? lobby.up() : inside();
   function finish(task) {
-    done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
+    done.add(task.id); try { localStorage.setItem(DAY_KEY, JSON.stringify([...done])); } catch {} dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
     if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; }

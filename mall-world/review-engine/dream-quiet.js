@@ -38,6 +38,7 @@ export function mountQuiet({ morning, depths, mobile, openQuests, hold = () => {
   body:not(.mw-quiet) #quiet-bar{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
   #quiet-bar button{width:38px;height:38px;border-radius:50%;border:1px solid #fff3;background:#0e0b14aa;color:#fff9;font:15px/1 ui-sans-serif,system-ui;cursor:pointer;padding:0}
   @media (pointer:coarse) and (min-width:521px){#look span{right:124px}}   /* beside Jump, not under it */
+  #move.run{border-color:#ff7bd0;box-shadow:0 0 0 7px #ff7bd02e,0 0 22px #ff7bd077}   /* pushed past the edge: running */
   @media (pointer:coarse){#quiet-bar button{width:44px;height:44px}#quiet-bar #quest-button{border-radius:22px}}
   #quiet-bar #quest-button{width:auto;padding:0 12px;border-radius:18px;color:#f0e6fa;border-color:#c8b6dd;background:#2c243ddd;font:600 12px system-ui}
   #quiet-bar button:hover,#quiet-bar button:focus-visible{color:#fff;border-color:#fff9}#quiet-bar button[hidden]{display:none}

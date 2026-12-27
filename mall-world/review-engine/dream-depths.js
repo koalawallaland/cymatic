@@ -15,8 +15,8 @@ export const DEPTHS_COPY = {
   top: 'Oh. An exit.', out: ["I'm inside again.", 'Maybe this is what outside looks like now.', "The door works. The world doesn't."],
   phone: ['Someone takes a breath on the other end. I wait for my name.', "There isn't a cord."], ringing: 'A telephone is ringing nearby.',
   call: 'You can stop looking for the way out now.', entry: 'I thought I was trying to leave. I think I was being brought somewhere.',
-  chapter: ['END OF CHAPTER I', 'AFTER CLOSING'], tease: 'Next · Chapter II · The Wakeful. Your place in the mall is saved on this device.',   // [ph] tease for Astra
-  go: 'Continue', stay: 'Not yet', keep: 'Keep a print of your run',   // [ph] keep
+  chapter: ['END OF CHAPTER I', 'AFTER CLOSING'], tease: 'Chapter II · The Wakeful is still to come. The mall stays open, and your place is saved on this device.',   // [ph] tease for Astra
+  go: 'Keep exploring', stay: 'Not yet', keep: 'Keep a print of your run',   // [ph] keep
   signs: ['CASSETTES', 'PHOTO · 1 HR', 'SOFT WARES', 'PRETZEL TIME?', 'SHOES SHOES', 'THE GLOBE ROOM'],
 };
 const AT = [-3, 23.3], HOME = [870.5, 5.25], CAB = [1120, 40], LX = 1120, LZ = 0, TOP = [1180, 0];

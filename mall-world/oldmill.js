@@ -1,4 +1,4 @@
-// The Old Mill: the screen. First-person walking on two floors, looking, and the directory. Rules: oldmill-game.js.
+// The Old Mill: the screen. Walking (KT seen from behind: kt-body.js) on two floors, looking, and the directory. Rules: oldmill-game.js.
 // Plan and collision: oldmill-plan.js. World: oldmill-world.js. On-screen words are placeholders for Astra [ph].
 import * as G from './oldmill-game.js?v=1';
 import * as P from './oldmill-plan.js?v=1';
@@ -6,14 +6,16 @@ import * as F from './oldmill-files.js?v=1';
 import { Walls } from './hillsdale-world.js?v=4';
 import { buildOldMill, LOOK } from './oldmill-world.js?v=1';
 import * as CURE from './cure.js?v=1';
-import { mountHud } from './mw-hud.js?v=17';
+import { mountHud } from './mw-hud.js?v=night3';
+import { mountKT } from './kt-body.js?v=night4';
+import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EYE = 1.62, RAD = .34, WALK = 2.9, RUN = 5.2, W2 = P.walls(Walls);
-let T, R3, cam, W, comp, hudM, st = G.load(store), started = false, paused = false, toastT = 0, lookId = null, hintT = 0, lightT = 0, stepT = 0, saveT = 0, bob = 0, camY = EYE, clock = 0, radio = false;
-const me = { u: 45.9, v: 17.7, lvl: 0, stair: null, yaw: .06, pitch: 0 }, keys = new Set(), joy = { on: false, x: 0, y: 0 }; let run = false, lookTouch = null;
+let kt = null, T, R3, cam, W, comp, hudM, st = G.load(store), started = false, paused = false, toastT = 0, lookId = null, hintT = 0, lightT = 0, stepT = 0, saveT = 0, bob = 0, camY = EYE, clock = 0, radio = false;
+const me = { u: 45.9, v: 14.2, lvl: 0, stair: null, yaw: .06, pitch: 0 }, keys = new Set(), joy = { on: false, x: 0, y: 0 }; let run = false, lookTouch = null;
 
 // ---------- sound, all synthesised ----------
 const audio = (() => { let ac, master, brook, wheelG, mus = 0, k = 0; const buf = (s, f) => { const b = ac.createBuffer(1, ac.sampleRate * s, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = f(i, d.length); return b; };
@@ -28,19 +30,21 @@ const audio = (() => { let ac, master, brook, wheelG, mus = 0, k = 0; const buf 
 async function boot() {
   T = await import('three'); const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'); try { await Promise.race([Promise.all([document.fonts.load('italic 500 60px Fraunces'), document.fonts.load('700 60px "Inter Tight"')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
   R3 = new T.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('debug') }); R3.setPixelRatio(+q.get('px') || Math.min(devicePixelRatio, mobile ? 1.5 : 2)); R3.setSize(innerWidth, innerHeight); R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = LOOK.exposure; $('view').append(R3.domElement);
-  cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 220); cam.rotation.order = 'YXZ'; W = buildOldMill(T, { renderer: R3, mobile, merge: g => mergeGeometries(g, false) });
+  cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 220); cam.rotation.order = 'YXZ'; W = buildOldMill(T, { renderer: R3, mobile, merge: g => mend(mergeGeometries(g, false)) });
   try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); comp.addPass(new Pp.EffectPass(cam, new Pp.BloomEffect({ intensity: LOOK.bloom[0], luminanceThreshold: LOOK.bloom[1], luminanceSmoothing: .3, mipmapBlur: true }), new Pp.VignetteEffect({ darkness: .42, offset: .3 }))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
   hudM = mountHud({ here: 'the Old Mill', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { paused = anyCard(); } });
   $('loading').hidden = true; $('title').hidden = false; words(); hud(true); W.assign(me.u, EYE, me.v); place();
-  if (q.has('debug')) R3.info.autoReset = false, window.__om = { state: () => st, me, G, P, W, keys, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { R3.info.reset(); render(); } }, aim: (u, y, v) => { const a = u - me.u, b = v - me.v; me.yaw = Math.atan2(-a, -b); me.pitch = Math.atan2(y - cam.position.y, Math.hypot(a, b)); }, looking: () => lookId, near: () => near()?.kind, use, info: () => ({ ...R3.info.render }) };
+  // Behind her: only the building itself, the shopfronts and the stone tower stop the camera; tables, plants and rails don't.
+  const TALL = new Set(['outer', 'front', 'tower']), low = s => !TALL.has(s[4]), pt = { x: 0, z: 0 }; kt = mountKT({ cam, zh, menuRow: $('resume').parentElement, at: () => ({ x: me.u, y: me.y || 0, z: me.v, yaw: me.yaw, pitch: me.pitch, show: true, dim: me.y > 2 ? .85 : 1, scene: W.scene }), blocked: (x, y, z) => { pt.x = x; pt.z = z; return W2[y > P.UP + .3 ? 1 : 0].resolve(pt, .22, low) > 0; }, top: (x, z) => !(me.y > 1) && (x < P.VOID[0] || x > P.VOID[2] || z < P.VOID[1] || z > P.VOID[3]) ? P.UP - .45 : (me.y || 0) + 3 });
+  if (q.has('debug')) R3.info.autoReset = false, window.__om = { kt, state: () => st, me, G, P, W, keys, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { R3.info.reset(); render(); } }, aim: (u, y, v) => { const a = u - me.u, b = v - me.v; me.yaw = Math.atan2(-a, -b); me.pitch = Math.atan2(y - cam.position.y, Math.hypot(a, b)); }, looking: () => lookId, near: () => near()?.kind, use, info: () => ({ ...R3.info.render }) };
   let last = performance.now(), slow = 0, seen = 0; const loop = now => { const dt = Math.min(.05, (now - last) / 1000); const raw = now - last; last = now; if (started && !paused) { frame(dt); if (seen++ > 40 && raw < 400) { slow += raw > 40 ? 1 : -1; slow = Math.max(0, slow); if (slow > 70 && R3.getPixelRatio() > .8) { slow = 0; const k = R3.getPixelRatio() * .8; R3.setPixelRatio(k); comp?.setSize(innerWidth, innerHeight); } } } if (!q.has('hold')) render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
-function render() { comp ? comp.render() : R3.render(W.scene, cam); }
+const paint = () => { comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
 
 // ---------- per frame ----------
 function frame(dt) {
-  clock += dt; st.t += dt; const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, m = Math.min(1, Math.hypot(f, s)), sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * m, l = Math.hypot(f, s) || 1;
+  kt?.tick(dt); clock += dt; st.t += dt; const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, m = Math.min(1, Math.hypot(f, s)), sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * m, l = Math.hypot(f, s) || 1;
   const sn = Math.sin(me.yaw), cs = Math.cos(me.yaw), dx = (-sn * f + cs * s) / l * sp * dt, dz = (-cs * f - sn * s) / l * sp * dt; const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let y = 0; for (let i = 0; i < n; i++) y = P.step(me, me.u + dx / n, me.v + dz / n, RAD, W2); me.y = y;
   if (sp > .1) { bob += dt * sp * 2.3; stepT -= dt * sp; if (stepT < 0) { stepT = 1.35; audio.step(me.stair || y > .02 && y < 1); } } place(dt);
   if (st.step === 'mall') { lookId = looking(); land(G.perceive(st, lookId, dt)); if (!me.stair) land(G.walkRing(st, G.side(me.u, me.v))); }

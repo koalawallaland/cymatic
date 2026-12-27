@@ -53,7 +53,8 @@ export const CHAPTER = ['Wilshire', 'Eyes Above', 'The Event', 'Power & relay', 
 // Where Chapter I stands. The same rules as story-map.html's checkpoint(), so the two never disagree.
 export function chapterStop(read) {
   const route = read('mw-chapter-demo-v1'), d = read('mw-depths'), o = read('mw-opening');
-  if (route.v === 1 && (route.beat === 'daycare' || route.beat === 'lower')) return 4;   // the end of the drive: dropping Sonny off, then the floor below
+  if (route.v === 1 && route.beat === 'daycare') return 4;   // the end of the drive: dropping Sonny off
+  if (route.v === 1 && route.beat === 'lower') return 5;   // guards and Poolrooms, on the way to the mushrooms
   const i = route.v === 1 ? ['drive', 'trail', 'shrine', 'return', 'complete'].indexOf(route.beat) : -1;
   if (i >= 0 && i < 4) return 4 + i;
   if (d.ended === true) return 8;
@@ -82,14 +83,14 @@ export function progress(read, world = fresh()) {
 // Every save key in the game, with the page that owns it, so nothing gets lost again. `mw-unlock` is deliberately
 // absent: it guards the game and is never read here.
 export const SAVES = {
-  'mw-world': 'shared state (this file)', 'mallworld-progress': 'Reaper chase result', 'mw-chapter-demo-v1': 'Chapter I route', 'mw-opening': 'the condo opening',
+  'mw-world': 'shared state (this file)', 'mallworld-progress': 'Reaper chase result', 'mw-chapter-demo-v1': 'Chapter I route', 'mw-opening': 'the condo opening', 'mw-morning-done': 'which morning chores are done',
   'mw-depths': 'the lower floor and payphone', 'mw-lantern-lane-v1': 'Lantern Lane relay', 'mw-eyes-above-survey-v1': 'Eyes Above survey', 'mw-reaper-met': 'meeting the Reaper',
   'mw-hillsdale': 'the Receiving Level', 'mw-oldmill': 'the Old Mill', 'mw-connection': 'the Connection, under Ford City', 'mw-cure': 'the cure, in lines', 'mw-venusfort': 'VenusFort, the canal and the tomb', 'mw-heist': 'Gate 0, the small heist', 'mw-districts': 'real places', 'mw-backrooms': 'the Backrooms', 'mw-edelweiss': 'the Council Room', 'mw-edelweiss-views': 'Council Room views', 'mw-garden': 'Ciao Garden', 'mw-garden-from': 'where the garden was entered from (this tab only)', 'mw-garden-table': 'the garden’s letter table', 'mw-garden-guesses': 'the garden’s picture guesses',
   'mw-refuge': 'the refuge', 'mw-refuge-discovered-v1': 'refuge discovery', 'mw-quiet': 'quiet mode', 'mw-panels-over-world': 'quiet mode on a phone', 'mw-extras': 'street extras on a phone', 'mw-aquarium': 'the aquarium', 'mw-balcony': 'the balcony garden', 'mw-balcony-limbo0': 'the balcony garden, first Limbo day',
   'mw-bentov': 'Bentov lab', 'mw-bloom': 'bloom', 'mw-book': 'the Book', 'mw-chapter': 'chapter cards', 'mw-coast-top': 'reached the top of the coast road', 'mw-coast-flown': 'the scout flight from the top of the coast road', 'mw-concourse-v1': 'the concourse', 'mw-pursuit-v1': 'guards and tapes', 'mw-guards': 'guards on or off', 'mw-crystals': 'crystals',
   'mw-day': 'day cycle', 'mw-desk-note': 'desk note', 'mw-dive-v1': 'been down the way in', 'mw-dived': 'just arrived from the dive (this tab only)', 'mw-dive-try': 'a storage check, removed at once', 'mw-dex': 'collection dex', 'mw-drone-workbench-v1': 'drone workbench', 'mw-extra': 'extras', 'mw-feed-tag': 'the Feed',
   'mw-family-v1': 'Sonny, breakfast and the two decks', 'mw-field': 'field sight', 'mw-kudos-v1': 'the scout has reached Kudos', 'mw-flight': 'flight', 'mw-found-teeth': 'found teeth', 'mw-haru-backup': "Haru's backup", 'mw-mode': '3D / 8-bit mode', 'mw-morning-sidequests-v1': 'morning side quests', 'mw-note-v1': 'the note on the floor', 'mw-note2-v1': 'the note from the broken window', 'mw-shrooms-v1': 'the garden mushrooms',
-  'mw-seq': 'sequences seen', 'mw-cut': 'cutscenes seen', 'mw-shrine-seen': 'pink shrine card seen', 'mw-spore-plans': 'spore plans', 'mw-spores': 'spores', 'mw-tags-v1': 'tags', 'mw-tags-v1-mine': 'your tags', 'mw-teeth': 'teeth', 'mw-view': 'view settings',
+  'mw-seq': 'sequences seen', 'mw-cut': 'cutscenes seen', 'mw-shrine-seen': 'pink shrine card seen', 'mw-spore-plans': 'spore plans', 'mw-spores': 'spores', 'mw-tags-v1': 'tags', 'mw-tags-v1-mine': 'your tags', 'mw-teeth': 'teeth', 'mw-view': 'view settings', 'mw-maps-view': 'KT or her eyes, in the maps with their own page',
   'mw-where': 'last place', 'mw-workshop': 'the workshop',
 };
 export function reader(store) { return k => { try { const v = JSON.parse(store?.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }; }

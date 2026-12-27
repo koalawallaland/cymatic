@@ -1,6 +1,6 @@
 import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
-import {mountDroneBench} from './drone-bench.js?v=family1';
+import {mountDroneBench} from './drone-bench.js?v=night1';
 import {mountFirstFlight} from './dream-first-flight.js?v=block1';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
@@ -78,7 +78,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     #desk-terminal{width:min(92vw,680px);max-height:84dvh;box-sizing:border-box;color:#f7f2ff;border:0;border-radius:22px;padding:0;font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;
       background:linear-gradient(160deg,#ffffff16,#ffffff03 45%),radial-gradient(120% 60% at 50% -10%,#3a2a6e,#0000 70%),#140d24f2;box-shadow:0 30px 80px #000c,inset 0 1px 0 #ffffff26,0 0 0 1px #c2b0ff44,0 0 60px #c2b0ff22}
     #desk-terminal::backdrop{background:#0a0716cc;backdrop-filter:blur(8px) saturate(1.2)}
-    #desk-terminal header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,24px) 10px;background:linear-gradient(#1a1130f5 70%,#1a113000)}
+    #desk-terminal header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,24px) 10px;background:#1a1130;box-shadow:0 1px #ffffff1a}
     #desk-terminal header small{display:block;font:600 11px/1.3 ui-monospace,"SF Mono",monospace;letter-spacing:.16em;color:#b9a6ff;text-transform:uppercase}
     #desk-terminal h2{font-size:22px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,#fff,#f1ecff 40%,#b9a6ff 60%,#fdfcff);-webkit-background-clip:text;background-clip:text;color:transparent}
     #desk-terminal.drone-workbench-active{width:min(96vw,1050px)}
@@ -123,6 +123,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   actions.hidden=walkHud.hidden=mugAction.hidden=true;
   actions.innerHTML=keyLabel('<button id="desk-scoot">Scoot chair in · R</button><button id="desk-computer">Use computer · O</button><button id="desk-cup">Put mug down · H</button><button id="desk-sip">Sip coffee · U</button>');
   dlg.innerHTML='<header><div><small>KOALAWALLALAND / WORKSTATION</small><h2 id="desk-title">Morning desktop</h2></div><button id="desk-close">Back to room</button></header><nav aria-label="Desktop apps"></nav><section id="desk-content" aria-live="polite"></section>';
+  { const head=dlg.querySelector('header'); new ResizeObserver(()=>dlg.style.setProperty('--desk-head',head.offsetHeight+'px')).observe(head); }   // things that stick below the header need its real height
   dlg.setAttribute('aria-labelledby','desk-title');
   const tabs=[['quests','Quest log'],['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
   let tab='pc', note='', questMode=false, resumeOnClose=true;try{note=localStorage.getItem('mw-desk-note')||''}catch{}
@@ -134,7 +135,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   const flightStatus=()=>flight?.laneRestored?'Lantern Lane · the block is lit. The city past it is still dark.':flight?.relayReady?'Lantern Lane · reopen Eyes Above at the west window to restore one shared circuit.':flight?.complete?'Lantern Lane surveyed. After the outage, restore your place’s power to open the relay.':bench?.complete?'Fit check complete. It is ready.'+(morning.phase==='limbo'?' Its first flight is from the west window.':''):null;
   // First in line: at the west window the scout's terminal beats the boba and the glass beside it (drones first, 18 Dec).
   if(flight)morning.hooks.unshift(({dist})=>flightReady()&&dist(864.3,-1.2)<1.35?{label:flight.relayReady?'Open Eyes Above · Lantern Lane':flight.complete?'Reopen Eyes Above survey':'Open Eyes Above · first flight',run:flight.open}:null);
-  let announcedBench=false, announcedFlight=false, builtFor=0;
+  let zoneOut=false;let announcedBench=false, announcedFlight=false, builtFor=0;
   for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>show(id);nav.append(b);}
   const canBuild=()=>!!player.seat?.desk&&['day','limbo'].includes(morning.phase);
   const benchWaiting=()=>!!bench&&!bench.complete&&inventory().some(part=>!stowed.includes(part));
@@ -234,7 +235,9 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
       q('desk-cup').textContent=keyLabel(carrying?'Put mug down · H':'Pick up mug · H');mugAction.hidden=!(carrying&&day&&active&&!desk);
       const salvage=salvageAvailable(morning);
       const onStreet=player.pos.x>864&&player.pos.x<886&&player.pos.z>5.4&&player.pos.z<11;
-      walkHud.hidden=!(salvage&&active&&onStreet&&collected.size<SALVAGE.length);walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
+      walkHud.hidden=!(salvage&&active&&onStreet&&!morning.walkStage&&collected.size<SALVAGE.length);   // on Boba's walk the objective already counts
+      { const z=document.getElementById('zone'),out=player.pos.z>5.4&&player.pos.z<34&&Math.abs(player.pos.x-870)<70; if(z&&out&&/My place/.test(z.textContent)){z.textContent='Wilshire · outside my place';z.dataset.over='1';zoneOut=true;}else if(z&&zoneOut&&!out){if(z.dataset.over==='1')z.dataset.over='0';zoneOut=false;} }
+      walkHud.textContent='EYES ABOVE · '+inventory().length+'/'+TOTAL.length+' · reclaim parts along the sidewalk';
       caches.forEach(({g,halo},i)=>{g.visible=salvage&&!collected.has(i);if(g.visible){halo.rotation.z+=dt;const next=!SALVAGE.some((s,j)=>j<i&&!collected.has(j)),k=next?1.7+.25*Math.sin(performance.now()/260):1;halo.scale.setScalar(k);halo.position.y=next?.82:.64;}});
       deskRing.visible=benchWaiting()&&['day','limbo'].includes(morning.phase)&&!morning.walkStage&&!player.seat;
       windowRing.visible=!!flight&&flightReady()&&!flight.complete;
