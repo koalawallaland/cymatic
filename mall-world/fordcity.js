@@ -6,7 +6,7 @@ import { buildFordCity, ERA_LOOK } from './fordcity-world.js?v=2';
 import * as M from './fordcity-watch.js?v=3';
 import * as CURE from './cure.js?v=1';
 import { drawMen } from './fordcity-men.js?v=3';
-import { mountHud } from './mw-hud.js?v=night3';
+import { mountHud } from './mw-hud.js?v=night4';
 import { mountKT } from './kt-body.js?v=night4';
 import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);

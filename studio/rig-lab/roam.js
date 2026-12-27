@@ -1,4 +1,4 @@
-import {perform} from './roam-performances.mjs?v=1';
+import {perform} from './roam-performances.mjs?v=2';
 import {createMemory} from './roam-memory.mjs?v=1';
 import {route,diveBeat,narrator,observation,passGate} from './roam-route.mjs?v=3';
 import {NAMES} from '../../mall-world/district-data.js?v=2';
