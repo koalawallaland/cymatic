@@ -7,7 +7,7 @@ import * as M from './fordcity-watch.js?v=3';
 import * as CURE from './cure.js?v=1';
 import { drawMen } from './fordcity-men.js?v=3';
 import { mountHud } from './mw-hud.js?v=night4';
-import { mountKT } from './kt-body.js?v=night4';
+import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
@@ -54,8 +54,8 @@ const got = i => { const p = W.plaques[i]; p.userData.got = true; p.material.opa
 function frame(dt) {
   kt?.tick(dt); pace = 0; clock += dt; st.t += dt; here ||= men.here && (me.y > -2 || sneak.guards.every(g => Math.hypot(g.x - me.x, g.z - me.z) > 14)); sneak.on = here && st.men && st.step !== 'out'; if (sneak.caught) return held(dt); if (sneak.hide >= 0) return booth(dt);
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, l = Math.hypot(f, s) || 1, sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, Math.hypot(f, s)), sn = Math.sin(me.yaw), cs = Math.cos(me.yaw), out = st.step === 'out';
-  const ride = st.era !== 3 && P.areaAt(me.x, me.z, me.y, out)?.id === 'esc' ? .65 * dt : 0, dx = (-sn * f + cs * s) / l * sp * dt, dz = (-cs * f - sn * s) / l * sp * dt + ride, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n, out); pace = sp;   // the escalator moves her without her walking
-  if (sp > .1) { bob += dt * sp * 2.3; stepT -= dt * sp; if (stepT < 0) { stepT = 1.35; audio.step(); } } place(dt);
+  const ride = st.era !== 3 && P.areaAt(me.x, me.z, me.y, out)?.id === 'esc' ? .65 * dt : 0, go = kt.glide((-sn * f + cs * s) / l * sp, (-cs * f - sn * s) / l * sp, dt, WALK, 2.1), dx = go.x * dt, dz = go.z * dt + ride, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n, out); pace = go.speed;   // the escalator moves her without her walking
+  if (go.speed > .1) { bob += dt * go.speed * 2.3; stepT -= dt * go.speed; if (kt.footfall() ?? stepT < 0) { stepT = 1.35; audio.step(); } } place(dt);
   watch.step(dt, me, { loud: sp > 4 }); heard(); men.update(dt, clock, sneak, st, me);
   lightT -= dt; if (lightT < 0) { lightT = .2; W.assign(me.x, me.y, me.z); } W.update(clock, calm); audio.tick(dt, st.era, me.y < -1.5);
   hud(); if (toastT > 0 && (toastT -= dt) <= 0) $('say').textContent = ''; saveT += dt; if (saveT > 3) { saveT = 0; G.save(store, st); }
