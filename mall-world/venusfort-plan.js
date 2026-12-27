@@ -38,7 +38,7 @@ export function free(x, z, y) {
 }
 export function step(b, dx, dz) { const go = (x, z) => { if (!free(x, z, b.y)) return false; b.y = heightIn(areaAt(x, z, b.y), x, z); b.x = x; b.z = z; return true; }; if (!go(b.x + dx, b.z + dz)) { go(b.x + dx, b.z); go(b.x, b.z + dz); } return b; }
 // Where you arrive in each place: x, z, y, yaw.
-export const ARRIVE = { fort: [12, 5.2, 0, 1.16], canal: [CX + .6, 1.5, 0, -Math.PI / 2], desert: [DX + 2, 0, 0, -Math.PI / 2], tomb: [TX + 1.6, 0, 0, -Math.PI / 2], church: [-131.6, 0, 0, -Math.PI / 2], court: [75.6, 0, 0, Math.PI / 2], quay: [CX + 90, 3, 0, Math.PI / 2], porch: [DX + 63, 0, 0, Math.PI / 2] };
+export const ARRIVE = { fort: [12, 5.2, 0, 1.16], canal: [CX + 2.4, 1.5, 0, -Math.PI / 2], desert: [DX + 2, 0, 0, -Math.PI / 2], tomb: [TX + 3.4, 0, 0, -Math.PI / 2], church: [-131.6, 0, 0, -Math.PI / 2], court: [75.6, 0, 0, Math.PI / 2], quay: [CX + 90, 3, 0, Math.PI / 2], porch: [DX + 63, 0, 0, Math.PI / 2] };
 export const USE = {
   fountain: ['fort', 0, 0, 0, 8.2], mouth: ['fort', 63, 12.8, 0, 2.3], vegas: ['fort', 77.8, 0, 0, 2.4], churchdoor: ['fort', -133, 0, 0, 2.4],
   tokyo: ['canal', CX - 1.8, 0, 0, 2], gondola: ['canal', CX + 7, 0, 0, 3.2], desert: ['canal', CX + 96.6, 0, 0, 2.4],
