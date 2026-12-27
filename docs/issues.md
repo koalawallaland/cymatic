@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-27 · `mall-world/tests/spores.py` stops after 16 checks: it waits for the mushroom button on the Night Run (`reaper-chase.html`) while that button is hidden. Same on `main` before the Light Hall, so the test is out of date; the button itself wasn't checked.
 - 2026-12-27 · Night Glass relies on a trusted handoff. The on-screen blind does not cover inspection of browser storage. Private mode or clearing site data can remove a study. Use the encrypted backup between nights.
 - 2026-12-27 · Art notes from the review, not changed: the lower floor's carpet is navy while the line there says everything is the color of old honey; in the elevator and at the top of the escalator a phone sees mostly bare wall; KT's skirt still breaks into folds at full run; the pink cuff can part from the sleeve when she waves; her ears still go nearly white in the elevator. The heist, the dive and Sonny's walk weren't played through after the new skeleton met the new shading. (Claude)
 - 2026-12-27 · From the Chapter I playtest, not fixed: at the pool the objective says to follow the mushrooms, but they can be out of frame while the button offers “Stir the water”; going home from the walk stops in the lobby; Sip coffee sits close to Jump on a phone; the desk chair hides KT; the daycare's arrival card offers a way back to the desk. (Claude)
