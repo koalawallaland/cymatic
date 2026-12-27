@@ -40,6 +40,7 @@ def label(P, F, U, tex, w):
     k = np.nonzero((L == CLOTH) & (y > 1.2))[0]; n = w.max() + 1; e = f[k]; q = connected_components(coo_matrix((np.ones(2 * len(e)), (e[:, [0, 1]].ravel(), e[:, [1, 2]].ravel())), (n, n)), False)[1][e[:, 0]]; cnt = np.bincount(q); small = cnt[q] < 60
     brown = np.zeros(n); np.add.at(brown, w[F[hair]].ravel(), 1); L[k[small & (brown[e].min(1) > 0)]] = HAIR
     L[hair & (y < 1.5) & ((x > .236 + (1.45 - y) * .55) | ((z < -.07) & (x > .225 + np.maximum(1.45 - y, 0) * .55)))] = HAIR
+    L[(L == CLOTH) & (y > 1.37) & (y < 1.5) & (z < -.07) & (x > .248 + (1.45 - y) * .55)] = HAIR      # green-tinged curl tips, out past the sleeve
     # A loose curl tip is hair all through.
     q = connected_components(coo_matrix((np.ones(2 * len(f)), (f[:, [0, 1]].ravel(), f[:, [1, 2]].ravel())), (n, n)), False)[1][f[:, 0]]; few = np.bincount(q)[q] < 200; L[few & (y > 1.2) & (np.bincount(q, hair)[q] > .3 * np.bincount(q)[q])] = HAIR
     L[few & (y < 1.47) & (z > .08)] = CLOTH      # her jacket's drawstrings are hair-brown too

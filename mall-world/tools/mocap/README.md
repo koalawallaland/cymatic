@@ -24,3 +24,5 @@ The guard (`models/guard.glb`) is a Meshy model made for this game from a text p
 `kt_model.mjs` turns the Talk to KT model (`studio/rig-lab/models/kt-3d.glb`) into the game's: `node kt_model.mjs kt-3d.glb base.glb kt.rig.json`, then `retarget.py` and `bake.mjs` as above. It keeps the 58 face shapes, renames the bones and makes every rest turn zero. Do not quantize positions: the face shapes are lost.
 
 KT's arms in Walk and Run are shaped by hand (`swing` in `kt.clips.json`, `swung` in `retarget.py`); her legs, hips and back are the capture. The performer's arms sat inside KT's big jacket. Run `node kt_lining.mjs in.glb out.glb` before `bake.mjs`; it leaves a lined model alone.
+
+Since 26 December her skeleton and jacket come from `../rig/`, which starts from the models this folder made. The lining is gone (she has real sleeves). To change her clips, bake them here into the original model, then run `../rig/build.py`.

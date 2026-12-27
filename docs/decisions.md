@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-26 · KT asked for proper 3D avatar rigging once and for all. **Claude's choices** (pending KT): short pink nails on her own hands, to match the hands on her controller; her hands close halfway when she runs; the two front locks of hair stay fixed at her collar; the jacket under her hair is green where it was hair-brown.
 - 2026-12-26 · KT: an animal baby rides the daycare's rocking horse, not Sonny. Don't put Sonny back on it, in the game or in a video.
 - 2026-12-26 · KT: Mall World lags too much to play on her phone, and asked about the walk and run. **Claude's choices** (pending KT): speed before sharpness on phones, and run by pushing the stick past its edge; DASH still bursts, and holding it still sprints.
 - 2026-12-26 · KT sent a screenshot of Mall World on her phone with every panel stacked over the game. **Claude's choices** (pending KT): on phones and iPads ☰ is a page, never an overlay; crystals, hailstones and hunting drones have their own switch there; the desktop is unchanged.

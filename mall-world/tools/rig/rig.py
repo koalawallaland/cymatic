@@ -99,12 +99,13 @@ def build(m, L, old, H, hand_joints, hand_rows, seams):
         for s, k in SIDES: q = t * (P[:, 0] * k > 0); W[:, new['Ear' + s]] = W[:, ix['Head']] * q; W[:, ix['Head']] *= 1 - q
     # ---- Hair and skirt
     touch = hv & verts_of(m, L, CLOTH) & (P[:, 1] < 1.62); glue = np.zeros(len(P)); glue[hv] = np.exp(-(cKDTree(P[touch]).query(P[hv])[0] / .009) ** 2) if touch.any() else 0
-    glue *= ramp(1.50, 1.56, P[:, 1]) * np.where(P[:, 2] > -.03, ramp(1.60, 1.66, P[:, 1]), 1)
+    back = ~((P[:, 2] > -.03) & (np.abs(P[:, 0]) < .15)); glue *= np.where(back, ramp(1.50, 1.56, P[:, 1]), 1); front = touch & ~back
+    if front.any(): glue[hv & ~back] = np.exp(-(cKDTree(P[front]).query(P[hv & ~back])[0] / .055) ** 2)      # her front locks run into her collar: they keep following head and chest there, and only sway higher up
     q = hv & (P[:, 1] < 1.72); S = share_round(angle(P[q], HAIR_AXIS), HAIR_CHAINS); Y = np.zeros((q.sum(), len(names)))
     for i, (n, a, hs) in enumerate(HAIR_CHAINS):
         D = down(P[q, 1], hs) * S[:, i:i + 1]; Y[:, ix['Head']] += D[:, 0]
         for k in range(3): Y[:, new[f'{n}{k + 1}']] = D[:, k + 1]
-    base = W[touch]; near = cKDTree(P[touch]).query(P[q])[1] if touch.any() else None; g = glue[q][:, None]; W[q] = Y * (1 - g) + (base[near] * g if near is not None else 0)
+    base = W[touch]; near = cKDTree(P[touch]).query(P[q])[1] if touch.any() else None; g = glue[q][:, None]; own = np.where(back[q][:, None], base[near], np.pad(plain, ((0, 0), (0, len(names) - len(old))))[q]) if near is not None else 0; W[q] = Y * (1 - g) + own * g
     q = sv & ~bv; t = 1 - ramp(.70, .96, P[q, 1]); S = share_round(angle(P[q], SKIRT_AXIS), SKIRT_CHAINS); Y = np.zeros((q.sum(), len(names)))
     for i, (n, a, hs) in enumerate(SKIRT_CHAINS):
         D = down(P[q, 1], hs) * S[:, i:i + 1]; Y[:, new[f'{n}1']] = D[:, 0] + D[:, 1]

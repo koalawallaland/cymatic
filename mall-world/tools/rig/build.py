@@ -137,8 +137,8 @@ for s, k in rig.SIDES: SOLID += [(f'Shoulder{s}', (k * .175, 1.47, -.04), (k * .
 
 
 def free_hair(m, L, tex):
-    """Where a strand was fused to the jacket, part them, close the jacket underneath, and give strands that were open on that side a back."""
-    t = m.P[m.F]; low = (t[:, :, 1].max(1) < 1.56) | ((t[:, :, 1].max(1) < 1.63) & (t[:, :, 2].min(1) > -.03)); hf = np.nonzero((L == HAIR) & low)[0]; other = np.zeros(len(m.P), bool); other[m.F[L != HAIR]] = True; w = m.weld(); ow = np.zeros(w.max() + 1, bool); ow[w[other]] = True
+    """Where a strand of the back or sides was fused to the jacket, part them (the two front locks were sculpted into her collar and stay there), close the jacket underneath, and give strands that were open on that side a back."""
+    t = m.P[m.F]; low = (t[:, :, 1].max(1) < 1.56) & (t[:, :, 2].mean(1) < -.03); hf = np.nonzero((L == HAIR) & low)[0]; other = np.zeros(len(m.P), bool); other[m.F[L != HAIR]] = True; w = m.weld(); ow = np.zeros(w.max() + 1, bool); ow[w[other]] = True
     v = np.unique(m.F[hf]); dup = v[other[v]]; to = np.arange(len(m.P)); to[dup] = m.copy(dup); m.F[hf] = to[m.F[hf]]; v = np.unique(m.F[hf]); m.tag[v] |= 16; w = m.weld(); n = w.max() + 1
     # Holes left in the cloth: small closed edges on the seam get a fan.
     cf = np.nonzero(L == CLOTH)[0]; cut = np.zeros(n, bool); cut[w[v]] = True; ids = np.zeros(n, int); ids[w[m.F[cf]].ravel()] = m.F[cf].ravel(); add = []

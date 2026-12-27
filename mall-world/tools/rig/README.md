@@ -26,3 +26,5 @@ The 19 old joints keep their names, numbers, places and zero rest turns. New: `C
 The armature's `extras.rig` says how to move them: what each chain follows, what it may not pass through, and the axis each finger bends on. `review-engine/kt-springs.js` reads it. A page that doesn't use that module still gets hair and skirt from the clips.
 
 New clips: retarget to the old joints as in `../mocap/README.md`, bake them into the original models, then run this build. Do not quantize positions: the face shapes are lost.
+
+Her two front locks were sculpted into her collar. They keep their old shares near it and only sway higher up: cutting them free tears their ends.
