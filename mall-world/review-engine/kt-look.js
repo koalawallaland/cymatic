@@ -2,7 +2,7 @@
 // (studio/rig-lab/kt-model.js); this puts them on her in the game and decides what her face is doing there
 // (KT, 23 Dec: "her face should look like the KT that's in the Talk to KT").
 import * as T from 'three';
-import { makeFace, celRamp } from '../../studio/rig-lab/kt-model.js?v=rig3';
+import { makeFace, celRamp } from '../../studio/rig-lab/kt-model.js?v=night3';
 
 // tone: Talk to KT has its own bright studio lights. The mall is dimmer and pinker, so she takes a little more of it, warmer.
 // Talk to KT's ink line is left off here: it is about a millimetre, thinner than a pixel at game distances, and it broke

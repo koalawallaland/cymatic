@@ -4,7 +4,7 @@
 // V, or the button on the pause card, switches between the two views. Kudos's scenes will be first person (KT, same day).
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { dressKT } from './review-engine/kt-look.js?v=rig3';
+import { dressKT } from './review-engine/kt-look.js?v=night3';
 import { mountRig, withoutChains } from './review-engine/kt-springs.js?v=2';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,7 +34,7 @@ export function mountKT({ cam, at, blocked, top = () => 1e9, zh = false, menuRow
   btn.onclick = () => set(!third); label(); menuRow?.append(btn);
   addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches?.('input,textarea,select')) set(!third); });
 
-  const loaded = new GLTFLoader().loadAsync(new URL('./models/kt.glb?v=rig3', import.meta.url).href).then(m => {
+  const loaded = new GLTFLoader().loadAsync(new URL('./models/kt.glb?v=rig4', import.meta.url).href).then(m => {
     const g = m.scene, b = new T.Box3().setFromObject(g), k = HEIGHT / (b.max.y - b.min.y), mid = b.getCenter(new T.Vector3());
     face = dressKT(g, { patch: true, ...(tone ? { tone } : {}) }); g.scale.setScalar(k); g.position.set(-mid.x * k, -b.min.y * k, -mid.z * k); inner.add(g);
     g.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material.color) capped(o.material), skins.push([o.material.color, o.material.color.clone()]); } if (o.isBone || o.name) bones[o.name] ||= o; });

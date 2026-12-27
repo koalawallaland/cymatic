@@ -10,7 +10,7 @@ import { zipJacket } from './kt-zip.js?v=1';
 import { mountRig, withoutChains } from '../../mall-world/review-engine/kt-springs.js?v=2';
 import { createDeskSet, loadGripHands, makeController, makeMic, makeCuff, CM, WRIST, WRIST_END } from './desk-set.js?v=desk3';
 
-export const MODEL_URL = new URL('./models/kt-3d.glb?v=rig3', import.meta.url).href;
+export const MODEL_URL = new URL('./models/kt-3d.glb?v=rig4', import.meta.url).href;
 export const REACTIONS = ['wave', 'hop', 'twirl', 'walk', 'run'];
 
 const q = new T.Quaternion(), pq = new T.Quaternion(), e = new T.Euler();

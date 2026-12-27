@@ -77,23 +77,20 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
   add(new T.CylinderGeometry(.11, .09, .07, 14), mat('#bcd6ff'), CX - 6.5, .035, 2.75); add(new T.CylinderGeometry(.095, .095, .01, 14), mat('#7fb4e8', { roughness: .2 }), CX - 6.5, .068, 2.75);
 
   // ---- KT's place, from her photos (3 Dec 2026): "I want the place to look more like mine" ----
-  // A black wall behind a low bed, mushroom and star bedding in black, cream and beige, black pillows, a dotted throw,
+  // A black wall behind a low bed, big-flower bedding in black, cream and beige, black pillows, a dotted throw,
   // two white mushroom lamps on a shelf at the head, a slim book tower of manga by the bed, her pink and lilac pots.
-  // The print is drawn here in her colours: spiral-capped mushrooms and eight-point stars, KT's own signs. (The big flowers
-  // before it read too close to a famous fabric.) It is one canvas (`bedding`), so it can be replaced.
+  // The flower print is drawn here, an original of Claude's in her colours. It is one canvas (`bedding`), so it can be replaced.
   const ink = '#16141a', cream2 = '#efe7d8', beige = '#cdbfae';
   const canvasTex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
-  const shroom = (g, x, y, r, cap, line, tilt) => {             // a round cap with her ear's spiral in it, on a soft stem
-    g.save(); g.translate(x, y); g.rotate(tilt); g.fillStyle = cap; g.beginPath(); g.moveTo(-r * .2, 0); g.quadraticCurveTo(-r * .16, r * .5, -r * .3, r * .86); g.quadraticCurveTo(0, r * 1.04, r * .3, r * .86); g.quadraticCurveTo(r * .16, r * .5, r * .2, 0); g.fill();
-    g.beginPath(); g.moveTo(-r * .92, r * .12); g.bezierCurveTo(-r * .9, -r * 1.02, r * .9, -r * 1.02, r * .92, r * .12); g.quadraticCurveTo(0, r * .4, -r * .92, r * .12); g.fill();
-    g.strokeStyle = line; g.lineWidth = r * .075; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 4.6, q = r * (.03 + .4 * i / 60); g.lineTo(Math.cos(a) * q * 1.12, -r * .3 + Math.sin(a) * q * .78); } g.stroke(); g.restore();
+  const bloom = (g, x, y, r, petal, centre) => {                 // five round petals and a ringed centre
+    g.fillStyle = petal; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2; g.beginPath(); g.ellipse(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .52, r * .46, a, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = centre; g.beginPath(); g.arc(x, y, r * .3, 0, Math.PI * 2); g.fill(); g.fillStyle = petal; g.beginPath(); g.arc(x, y, r * .14, 0, Math.PI * 2); g.fill();
   };
-  const star8 = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - Math.PI / 2, q = i % 2 ? r * .24 : i % 4 ? r * .58 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
   const bedding = (g, w, h) => {
     g.fillStyle = cream2; g.fillRect(0, 0, w, h);
-    const M = [[.2, .2, .15, ink, cream2, -.2], [.7, .3, .12, beige, ink, .25], [.44, .66, .16, ink, beige, .12], [.92, .74, .13, ink, cream2, -.3], [.12, .84, .1, beige, ink, .3]], S = [[.46, .12, .07, ink], [.95, .1, .05, beige], [.07, .5, .055, ink], [.72, .6, .05, beige], [.7, .92, .075, ink], [.32, .42, .035, beige]];
-    for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { for (const [x, y, r, c, l, t] of M) shroom(g, x * w + ox, y * h + oy, r * w, c, l, t); for (const [x, y, r, c] of S) star8(g, x * w + ox, y * h + oy, r * w, c); }   // drawn three times each way so the print tiles
+    const F = [[.18, .2, .3, ink], [.72, .12, .22, beige], [.55, .55, .36, ink], [.08, .78, .26, beige], [.9, .7, .2, ink], [.32, .98, .2, ink], [.98, .32, .16, beige]];
+    for (const [x, y, r, c] of F) for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) bloom(g, x * w + ox, y * h + oy, r * w, c, c === ink ? beige : cream2);   // drawn three times each way so the print tiles
   };
   const dots = (g, w, h) => { g.fillStyle = '#f7f4ef'; g.fillRect(0, 0, w, h); g.fillStyle = ink; for (let i = 0; i < 90; i++) { const x = (i * 37 % 97) / 97 * w, y = (i * 61 % 89) / 89 * h; g.save(); g.translate(x, y); g.rotate(.5 + (i % 5) * .15); g.beginPath(); g.ellipse(0, 0, w * .018, w * .007, 0, 0, Math.PI * 2); g.fill(); g.restore(); } };
   const print = canvasTex(512, 512, bedding, 1.3, 1.3), printSmall = canvasTex(512, 512, bedding, .8, .26);
@@ -108,7 +105,7 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
   for (const s of [-1, 1]) box(CX + 5.2 + s * 1.13, .36, -3.0, .03, .26, 2.3, drapeM);
   box(CX + 5.2, .36, -1.86, 2.28, .26, .03, drapeM);
   box(CX + 5.2, .545, -2.25, 2.2, .045, .55, fabric(canvasTex(256, 256, dots, 2.2, .6)));                       // the dotted throw, folded at the foot
-  // Pillows: two black ones against the shelf, two in the mushroom print leaning on them.
+  // Pillows: two black ones against the shelf, two in the flower print leaning on them.
   for (const dx of [-.5, .5]) {
     const p = box(CX + 5.2 + dx, .62, -4.62, .82, .26, .3, mat('#141217', { roughness: 1 })); p.rotation.x = -.35;
     const f = box(CX + 5.2 + dx, .6, -4.36, .76, .22, .26, fabric(printSmall)); f.rotation.x = -.5;

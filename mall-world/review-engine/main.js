@@ -32,7 +32,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=night1';
+import {mountMorningExperience} from './dream-morning-experience.js?v=night3';
 import {mountWake} from './dream-wake.js?v=wake3';
 import {mountTags} from './dream-tags.js?v=speed1';
 import {mountConcourse} from './dream-concourse.js?v=map1';
@@ -206,7 +206,7 @@ const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depth
 // After the Event: wake Sonny, eat together, set up the two decks. Not in the short public preview.
 // Chapter I under the mall: past the guards, and the scout reaches Kudos.
 let signal=null;if(!isTeaser&&chapterState()==='lower')import('./dream-signal.js?v=1').then(m=>m.mountSignal({scene,player,avatar,morning,concourse,pursuit,beat:chapterState,onward:()=>{if(!advanceChapter('lower','trail'))return false;setTimeout(()=>location.assign(chapterURL('trail')),900);return true;}})).then(s=>{signal=s;if(s.launched&&inChapter('lower')&&!active)s.place();}).catch(e=>{console.warn('the signal did not load',e);skipLower();signal={near:false,update(){},objective:()=>'The scout can’t reach anyone from here. Pause, and go on to the Mushroom Trail.'};});
-let family=null;if(!isTeaser)import('./dream-family.js?v=rig4').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored,healed:()=>bloom.healed>0,further:()=>!!(depths.arrived||depths.exits||depths.ended),below:()=>!!depths.where(),talking:()=>!!sequences?.playing})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
+let family=null;if(!isTeaser)import('./dream-family.js?v=night3').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored,healed:()=>bloom.healed>0,further:()=>!!(depths.arrived||depths.exits||depths.ended),below:()=>!!depths.where(),talking:()=>!!sequences?.playing})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 kingyo=mountKingyo({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile,lanternTide:()=>aquarium});
 skynode=mountSkyNode({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile});
@@ -319,7 +319,7 @@ dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
 if(!isTeaser&&$('introStory')){   // coming back: say where you are, not always the first morning
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}},route=read('mw-chapter-demo-v1').beat,d=read('mw-depths');
-  const line=d.ended===true?'Chapter I is behind you. The mall is still open.':d.arrived===true||route==='return'||route==='complete'?'You’re inside the mall. There is a way further down.':['daycare','lower','trail','shrine'].includes(route)?'Sonny is safe in her room. The rest of the mall is waiting.':morning.phase==='limbo'?'Wilshire is dark. Your place still has a little light.':'';
+  const line=d.ended===true?'Chapter I is behind you. The mall is still open.':d.arrived===true||route==='return'||route==='complete'?'You’re inside the mall. There is a way further down.':['lower','trail','shrine'].includes(route)?'Sonny is safe in her room. The rest of the mall is waiting.':morning.phase==='limbo'?'Wilshire is dark. Your place still has a little light.':'';
   if(line)$('introStory').textContent=line;
 }
 $('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk; push past the edge of the circle to run. Drag the right side to look. DASH for a burst.':'WASD to walk. Mouse to look. Shift to dash, hold to run. Escape to pause.';

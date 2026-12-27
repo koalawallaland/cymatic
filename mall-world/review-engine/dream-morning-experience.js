@@ -78,7 +78,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
     #desk-terminal{width:min(92vw,680px);max-height:84dvh;box-sizing:border-box;color:#f7f2ff;border:0;border-radius:22px;padding:0;font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;
       background:linear-gradient(160deg,#ffffff16,#ffffff03 45%),radial-gradient(120% 60% at 50% -10%,#3a2a6e,#0000 70%),#140d24f2;box-shadow:0 30px 80px #000c,inset 0 1px 0 #ffffff26,0 0 0 1px #c2b0ff44,0 0 60px #c2b0ff22}
     #desk-terminal::backdrop{background:#0a0716cc;backdrop-filter:blur(8px) saturate(1.2)}
-    #desk-terminal header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,24px) 10px;background:linear-gradient(#1a1130f5 70%,#1a113000)}
+    #desk-terminal header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,24px) 10px;background:#1a1130;box-shadow:0 1px #ffffff1a}
     #desk-terminal header small{display:block;font:600 11px/1.3 ui-monospace,"SF Mono",monospace;letter-spacing:.16em;color:#b9a6ff;text-transform:uppercase}
     #desk-terminal h2{font-size:22px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,#fff,#f1ecff 40%,#b9a6ff 60%,#fdfcff);-webkit-background-clip:text;background-clip:text;color:transparent}
     #desk-terminal.drone-workbench-active{width:min(96vw,1050px)}

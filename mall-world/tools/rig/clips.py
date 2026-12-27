@@ -39,7 +39,7 @@ def world(local, order, parent, rest, up):
 
 STRETCH = 1.45
 # Where the seated skirt turns, in metres along the thigh and off its front. over: past the knee. beside: along the outside. under: at the seat. drop: the part that falls in front hangs this much longer, as cloth pulled off a lap does. The page reads these too.
-SEAT = {'over': (.105, .145), 'beside': (-.12, .02), 'under': (.04, .09), 'drop': 1.35}
+SEAT = {'over': (.105, .145), 'beside': (0, .06), 'under': (.04, .09), 'drop': 1.35}
 
 
 def aside(out):
