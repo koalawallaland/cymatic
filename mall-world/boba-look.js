@@ -65,15 +65,16 @@ export function softenBoba(mesh, depth = 1) {
     float top = max(sum.r, max(sum.g, sum.b)), over = max(0., top - .55);
     float ease = mix(1., (min(top, .55) + .56 * (1. - exp(-over / .85))) / max(top, .001), coatW);
     float bare = coatW * COAT_DEPTH, tuft = smoothstep(.3, .95, coatTuft / coatAll);
-    float dip = mix(1., .56, smoothstep(.26, .66, top) * mix(1., .6, coatFace));   // only where the light is strong: fur already in shade is soft enough
+    float sun = smoothstep(.26, .66, top), dip = mix(1., mix(.42, .44, sun), mix(1., .6, coatFace));
+    tuft = mix(smoothstep(-.25, .8, dot(normalize(vTuft), vec3(.24, .73, .64))), tuft, sun);   // in the shade the open sky above still picks out each tuft
     ease = mix(ease, (min(top, .5) + .7 * (1. - exp(-max(0., top - .5) / .7))) * mix(dip, 1., tuft) / max(top, .001), bare);   // lit tufts land near 225 of 255 on screen, the valleys between them near 190
-    vec3 cool = mix(vec3(1.), vec3(.975, .94, 1.06), bare * (1. - tuft) * (1. - dip) * 2.5);   // the valleys lean lilac
+    vec3 cool = mix(vec3(1.), vec3(.96, .915, 1.05), bare * (1. - tuft) * (1. - dip) * 2.5);   // the valleys lean lilac
     reflectedLight.directDiffuse *= cool; reflectedLight.indirectDiffuse *= cool;
     float white = .4 * smoothstep(0., .5, over) * coatW;   // and it stays white under a coloured sun
     reflectedLight.directDiffuse = ease * mix(reflectedLight.directDiffuse, vec3(dot(reflectedLight.directDiffuse, vec3(.3, .59, .11))), white); reflectedLight.indirectDiffuse = ease * mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))), white);
   }`);
   };
-  m.customProgramCacheKey = () => key + '|coat1-' + depth; m.needsUpdate = true;
+  m.customProgramCacheKey = () => key + '|coat2-' + depth; m.needsUpdate = true;
   return mesh;
 }
 

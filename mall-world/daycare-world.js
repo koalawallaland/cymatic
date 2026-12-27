@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dressKT } from './review-engine/kt-look.js?v=cel2';
 import { createDog } from '../furby-hub/yard/dog.mjs?v=1';
-import { softenBoba } from './boba-look.js?v=1';
+import { softenBoba } from './boba-look.js?v=2';
 import { createOldRoom, OLD } from './daycare-oldroom.js?v=2';
 import { createSonny } from './daycare-sonny.js?v=5';
 import { createGlitch } from './daycare-glitch.js?v=1';
