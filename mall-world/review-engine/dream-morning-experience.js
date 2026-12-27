@@ -1,6 +1,6 @@
 import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
-import {mountDroneBench} from './drone-bench.js?v=family1';
+import {mountDroneBench} from './drone-bench.js?v=night1';
 import {mountFirstFlight} from './dream-first-flight.js?v=block1';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';
@@ -123,6 +123,7 @@ export function mountMorningExperience({scene,player,camera,morning,avatar,livin
   actions.hidden=walkHud.hidden=mugAction.hidden=true;
   actions.innerHTML=keyLabel('<button id="desk-scoot">Scoot chair in · R</button><button id="desk-computer">Use computer · O</button><button id="desk-cup">Put mug down · H</button><button id="desk-sip">Sip coffee · U</button>');
   dlg.innerHTML='<header><div><small>KOALAWALLALAND / WORKSTATION</small><h2 id="desk-title">Morning desktop</h2></div><button id="desk-close">Back to room</button></header><nav aria-label="Desktop apps"></nav><section id="desk-content" aria-live="polite"></section>';
+  { const head=dlg.querySelector('header'); new ResizeObserver(()=>dlg.style.setProperty('--desk-head',head.offsetHeight+'px')).observe(head); }   // things that stick below the header need its real height
   dlg.setAttribute('aria-labelledby','desk-title');
   const tabs=[['quests','Quest log'],['pc','Inbox'],['news','News'],['sculpts','Projects'],['music','Music'],['hhkb','HHKB build'],['drone','Eyes Above']];
   let tab='pc', note='', questMode=false, resumeOnClose=true;try{note=localStorage.getItem('mw-desk-note')||''}catch{}

@@ -902,7 +902,8 @@ function reaperStep(dt,sp,play){const R=S.reaper;R.t=(R.t||0)+dt;let face=0,flut
 
 /* ---------- frame ---------- */
 const zero=new T.Vector3();let last=performance.now();
-function frame(nowT){if(!FILM)requestAnimationFrame(frame);let dt=FILM?filmDt:Math.min(.05,(nowT-last)/1000);last=nowT;if(S.paused){return}G+=dt;
+function frame(nowT){if(!FILM)requestAnimationFrame(frame);let dt=FILM?filmDt:Math.max(0,Math.min(.05,(nowT-last)/1000));last=nowT;   // never negative: after a slow load the first frame’s time is older than `last`, and going backwards blew up the springs and tipped the car over
+  if(S.paused){return}G+=dt;
   const sdt=dt*S.ts;
   if(cine)cineStep(dt);
   sim(sdt);
