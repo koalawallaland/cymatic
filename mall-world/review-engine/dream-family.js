@@ -46,6 +46,7 @@ export function createFamily({ storage = null, step = 'contact', past = false } 
   };
 }
 
+const SOFA_SHOT = { wide: { from: [870 - 5.55, 1.32, 2.15], at: [870 - 2.75, .74, 1.2] }, tall: { from: [870 - 6.1, 1.62, 1.75], at: [870 - 2.9, .62, 1.22] } };
 const CX = 870, BED = [CX + 5.75, .57, -2.95], BY_BED = [CX + 3.5, -2.7], COOKING = [CX - 2.55, -3.25], BY_SOFA = [CX - 3.45, 1.68], SOFA = [CX - 2.62, 1.68];
 const WAY = { kitchen: [[CX + 2.4, -1.6], [CX - 1.4, -2.2], COOKING], sofa: [[CX - 3.55, -1.6], [CX - 3.55, .1], BY_SOFA] };
 
@@ -122,7 +123,8 @@ export async function mountFamily({ scene, player, morning, street, relayDone = 
       t += dt; if (active) { wait = Math.max(0, wait - dt); if (queue.length) { said += dt; while (queue.length && said >= queue[0].at) { const q = queue.shift(); morning.say(q.text, q.secs + .4); } } else said = 0; }
       const ph = morning.phase, asleep = place === 'bed' && (ph !== 'limbo' || fam.beat === 'wake'), beat = t - readAt > .5 || readAt < 0 ? (readAt = t, chapterBeat = chapterState()) : chapterBeat, atDaycare = ph === 'limbo' && beat !== null && beat !== 'drive';   // from the drop-off on, she is in her safe room at the mall
       const byCar = ph === 'limbo' && fam.done && !atDaycare && ((morning.step === 'powered' && relayDone()) || healed()) && !!street;
-      const near = Math.abs(player.pos.x - CX) < 30 && Math.abs(player.pos.z) < 40; root.visible = near && !atDaycare; blanket.visible = near; blanket.scale.y = asleep ? 1 : .45; if (!near) return;
+      player.view = null; const near = Math.abs(player.pos.x - CX) < 30 && Math.abs(player.pos.z) < 40; root.visible = near && !atDaycare; blanket.visible = near; blanket.scale.y = asleep ? 1 : .45; if (!near) return;
+      player.view = player.seat === sofa && !fam.done && place === 'sofa' ? SOFA_SHOT : null;   // the two of them and the plates, from across the low table
       if (fam.beat !== 'eat') for (const p of plates) p.visible = false; else for (const p of plates) p.visible = true;
       if (fam.done) for (const d of decks) d.visible = !byCar && !atDaycare;
       const dim = ph === 'limbo'; for (const m of skins) { m.emissiveIntensity = byCar ? .2 : dim ? .05 : .16; m.color.setScalar(byCar ? .75 : dim ? .4 : .62); }

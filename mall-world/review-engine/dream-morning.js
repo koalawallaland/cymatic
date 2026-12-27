@@ -75,6 +75,9 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   if (phase === 'limbo') Object.assign(sig, { cell: 0, wifi: 0, grid: 0, radio: 'AM ··· 110 220 330' });   // returning players come back to the dead signals
   // A returning player with drone progress (a tray already brought up) has done the four small things before; only Boba's walk repeats.
   try { if (phase === 'day' && JSON.parse(localStorage.getItem('mw-morning-sidequests-v1') || 'null')?.caches?.length) WAKE_TASKS.forEach(id => done.add(id)); } catch {}
+  // What you've already done this morning is kept, so a reload (or a phone that drops the page) doesn't send you back to the radio.
+  const DAY_KEY = 'mw-morning-done';
+  try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem(DAY_KEY); if (phase === 'day') for (const id of JSON.parse(localStorage.getItem(DAY_KEY) || '[]')) done.add(id); } catch {}
 
   // ---- The condo: a made-up layout, not a real floor plan ----
   const wallM = mat('#efe6e2'), floorM = mat('#b9a08c', { roughness: .6 }), wood = mat('#3a302c'), white = mat('#f6f2ee');
@@ -299,7 +302,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   let lobby = null;   // dream-lobby.js (3 Dec 2026): between the flat and the street there is a lobby and a lift, as in KT's building
   const goOut = () => lobby ? lobby.down() : outside(), goIn = () => lobby ? lobby.up() : inside();
   function finish(task) {
-    done.add(task.id); dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
+    done.add(task.id); try { localStorage.setItem(DAY_KEY, JSON.stringify([...done])); } catch {} dispatchEvent(new CustomEvent('mallworld:task', { detail: { id: task.id } })); say(task.id === 'door' && street ? 'Paws wiped. He goes straight to his bed.' : task.say); audio();
     // The morning quietly teaches the three pitches that matter later (Astra: the tutorial happens before you know you are playing).
     if (ac) tone({ door: 330, kettle: 220, stove: 110 }[task.id] ?? 0, ac.currentTime + .1, 1.8, task.id in { door: 1, kettle: 1, stove: 1 } ? .04 : 0, 'sine');
     if (task.id === 'door') { dog.position.set(CX + 1.2, .08, 2.2); dog.rotation.y = -.6; }
