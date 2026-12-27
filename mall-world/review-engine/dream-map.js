@@ -2,7 +2,7 @@ import * as T from 'three';
 import { material, mesh, models } from '@mall/dream-models';
 
 export const destinations = {
-  airport: ['Sunset Terminal',150,0], aircraft: ['Flight 220',150,78],
+  airport: ['Sunset Terminal',150,0], aircraft: ['Flight 222',150,78],
   pools: ['The Mall · Poolrooms',719,-336.4],   // under the plaza, off the food court (dream-poolhall.js)
   standard: ['The Standard · Downtown LA',330,0],
   ahwahnee: ['The Ahwahnee · Great Lounge',420,0],
@@ -92,7 +92,7 @@ export function buildDreamMap(scene, world) {
       B(150+side*2.57,1.7,68+i*1.45,.15,.53,.72,lamp);
     }
   }
-  signs('FLIGHT 220',150,2.15,65,4);
+  signs('FLIGHT 222',150,2.15,65,4);
   jet(161,4,62,2);
 
   floor(330,0,red);
