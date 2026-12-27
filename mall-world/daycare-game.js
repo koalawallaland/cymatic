@@ -140,7 +140,9 @@ export function createDaycare({ roster, seed = 1, night = makeNight(roster, seed
     if (s.stage === 'sleep') { const k = s.babies.findIndex(b => !s.sleep.tucked.includes(b.id)); return k >= 0 ? { text: `Tuck in ${of(s.babies[k].id).name}`, at: BEDS[k], use: { what: 'tuck', id: s.babies[k].id } } : !s.sleep.music ? { text: 'Wind up the music box', at: SPOT.music, use: { what: 'music' } } : { text: 'Turn off the big light', at: SPOT.power, use: { what: 'power' } }; }
     const j = s.night?.jobs[0]; return j ? { text: { cry: `${j.id ? of(j.id).name : ''} is crying`, spark: 'Fix the sparking power box', vent: 'Something’s in the vent! Shut it', ring: 'The old phone is ringing' }[j.kind], at: j.at, use: { what: 'job', key: j.key } } : { text: 'Keep watch till sunrise', at: SPOT.cams, use: { what: 'cams' }, soft: true }; }
   const stars = () => 1 + (s.mistakes <= 1 && s.rescued === 0 ? 1 : 0) + (s.mistakes === 0 && s.rescued === 0 ? 1 : 0);
-  return { s, night, of, stars, quest, step, act(type, q = {}) { if (Object.hasOwn(act, type)) act[type](q || {}); }, take() { return out.splice(0); } };
+  // who's on the rocking horse: an animal who isn't signed in for this shift, so nobody is ever in two places
+  const away = roster.filter(b => !['onesie', 'kitty'].includes(b.kind) && !night.some(v => (v.id || v) === b.id)), rider = away.length ? away[seed % away.length].id : null;
+  return { s, night, of, rider, stars, quest, step, act(type, q = {}) { if (Object.hasOwn(act, type)) act[type](q || {}); }, take() { return out.splice(0); } };
 }
 
 // The game playing the other one. It hears what you say and answers the way KT or Sonny would, a beat later.
