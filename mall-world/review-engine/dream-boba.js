@@ -123,11 +123,11 @@ export function buildBoba(parent, mat) {
   (async () => {
     if (typeof document === 'undefined') return;                          // tests and workers keep the shapes
     try {
-      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const [{ GLTFLoader }, { dressBoba }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('../boba-look.js?v=1')]);
       const g = await new GLTFLoader().loadAsync(new URL('../models/boba.glb?v=meshy1', import.meta.url).href);
       g.scene.traverse(o => {
         if (!o.isMesh) return;
-        const m = o.material; m.metalness = 0; m.metalnessMap = null; m.roughness = 1; m.roughnessMap = null; m.side = T.FrontSide; m.emissive = new T.Color('#fff6ee'); m.emissiveIntensity = .07; if (m.normalScale) m.normalScale.setScalar(.6);   // lift the baked crevices so the coat reads white
+        const m = o.material;
         m.onBeforeCompile = sh => {
           Object.assign(sh.uniforms, U);
           sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
@@ -154,6 +154,7 @@ vec3 bRotZ(vec3 p, vec3 c, float a) { p -= c; float s = sin(a), k = cos(a); retu
 }`);
         };
         m.customProgramCacheKey = () => 'meshy-boba-2';
+        dressBoba(o);
         o.castShadow = true; o.receiveShadow = true; realMesh = o;
       });
       real.add(g.scene); body.visible = false;
