@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-27 · Removed the overhead wires from the Diary photograph for Ponyo.
 - 2026-12-26 · Published “Ma-ah / Ma’at” in the Diary with KT’s rainbow photograph for Ponyo.
 - 2026-12-26 · Sonny's Daycare, the rocking horse (KT): one of the animal babies has the saddle now, never Sonny. It's an animal who isn't signed in for that shift. Sonny stands beside the horse and rocks it. `daycare-play.js?v=horse1`, `daycare-game.js?v=8`, `daycare-world.js?v=horse1`, `daycare.js?v=horse1`. (Claude)
 - 2026-12-26 · The flickering walls in KT's apartment are gone (KT's husband didn't like them). The solid body of her building, and next door's, ran through her living room: stripes on the walls, half the window blocked, and a white screen when the camera backed into it. `dream-street.js`, `dream-morning.js`.
