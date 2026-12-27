@@ -1,6 +1,6 @@
 // The Reaper (KT, 18 Dec 2026): a drone that was one of the Wakeful, captured and reprogrammed by the W4TCHERS.
 // Light writes the real program back. good 0 = theirs (red), good 1 = itself again (mint). Shared by both drives.
-// KT, 27 Dec 2026: closer up she is a machine: a glass eye with an iris, a smooth panelled shell, feathers that run from shadow to pearl.
+// KT, 27 Dec 2026: closer up it is a machine: a glass eye with an iris, a smooth panelled shell, feathers that run from shadow to pearl.
 // Original design, built in code. About 5.6 wide and 4.4 tall at scale 1, facing +z.
 import { lensMaterial, lensDome } from './lens-eye.js?v=1';
 const PEARL = 'vec3 pearl(float x) { return .5 + .5 * cos(6.28318 * (x + vec3(.0, .36, .62))); }\n';
