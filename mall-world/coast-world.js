@@ -30,7 +30,7 @@ const SKY = `
     vec3 c=mix(day,night,uNight);c+=vec3(1.,.55,.28)*(pow(s,7.)*.32+pow(s,60.)*.55)*(1.-uNight*.8);c+=vec3(9.,5.6,3.)*smoothstep(.99955,.9998,s)*(1.-uNight)*detail;
     vec2 p=d.xz/(d.y+.16);float cl=sf(p*vec2(.9,2.6)+uTime*.004),thin=smoothstep(.47,.8,cl)*smoothstep(.0,.14,h)*(1.-smoothstep(.5,.95,h));vec3 lit=mix(vec3(1.25,.62,.52),vec3(1.5,1.,.7),pow(s,4.));c=mix(c,mix(lit*(.55+.6*toward),vec3(.12,.09,.2),uNight),thin*.72);
     if(detail>.5&&uNight>.02){vec2 q=d.xz/(1.+d.y)*190.;vec2 i=floor(q);float r=sh(i);vec2 o=fract(q)-.5-(vec2(sh(i+3.),sh(i+9.))-.5)*.6;float tw=.7+.3*sin(uTime*(1.+r*3.)+r*40.);c+=step(.93,r)*smoothstep(.16,0.,length(o))*(.4+1.8*fract(r*77.))*tw*smoothstep(.02,.2,h)*uNight*mix(vec3(.8,.85,1.),vec3(1.,.8,.95),fract(r*31.));
-      float band=exp(-pow(dot(d,normalize(vec3(.5,.35,-.6)))*3.2,2.));c+=band*sf(d.xy*5.+d.z*3.)*vec3(.17,.11,.27)*uNight*smoothstep(.05,.4,h);}
+      float band=exp(-pow(abs(dot(d,normalize(vec3(.5,.35,-.6))))*3.2,2.));c+=band*sf(d.xy*5.+d.z*3.)*vec3(.17,.11,.27)*uNight*smoothstep(.05,.4,h);}
     return c;}`;
 export function makeSky() {
   const m = new T.ShaderMaterial({ uniforms: skyU, side: T.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: SKY + 'varying vec3 d;void main(){vec3 n=normalize(d);gl_FragColor=vec4(skyCol(n,1.),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
@@ -76,7 +76,7 @@ export function makeRoadMesh(L, aniso) {
       float x=vR.x,s=vR.y,H=vR.z,a=max(fwidth(x),.005),town=step(5.6,H),worn=smoothstep(.16,.6,rn(vec2(x*5.,s*2.1))*.6+rn(vec2(x,s)*15.)*.4+.16);
       float yel=ln(x,-.15,.05,a)+ln(x,.15,.05,a),wh=ln(abs(x),H-.32,.055,a)*(1.-town)+town*(ln(abs(x),3.25,.055,a)*step(.6,fract(s/11.)))+town*ln(abs(x),H-.2,.04,a)*step(.72,fract(s/6.4));
       float cw=mod(s,105.);wh=max(wh,town*step(60.,cw)*step(cw,63.4)*step(.5,fract(x/1.15))*step(abs(x),5.9));yel*=1.-town*step(58.,cw)*step(cw,65.);
-      float tr=exp(-pow((abs(abs(x)-H*.46)-.8)*3.,2.));diffuseColor.rgb*=mix(1.,.76,tr)*(.74+.46*rn(vec2(x*.3,s*.12)));
+      float tr=exp(-pow(abs(abs(abs(x)-H*.46)-.8)*3.,2.));diffuseColor.rgb*=mix(1.,.76,tr)*(.74+.46*rn(vec2(x*.3,s*.12)));
       float crack=smoothstep(.035,.0,abs(rn(vec2(x*.9,s*.32))-.5))*step(.55,rn(vec2(x*.2,s*.05)+4.));diffuseColor.rgb*=1.-.42*crack;
       gP=clamp(max(wh,yel),0.,1.)*worn;diffuseColor.rgb=mix(diffuseColor.rgb,yel>wh?vec3(.66,.36,.05):vec3(.66,.63,.6),gP);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.4,.3),town*.55*smoothstep(H-1.1,H,abs(x))*rn(vec2(x*2.,s*.7)));
@@ -174,7 +174,7 @@ const SHOP = `if(kd<.18){float sh=step(.5,fract(q.y*6.));wallC*=.7+.6*sh*fh(floo
 export function makeBore() {
   const N = 90, W = 22, g = strip(N, W, (i, j) => [(j / (W - 1) - .5) * 19.2, 0, i < 30 ? i * .16 : 4.8 + (i - 30) * 2.4], (i, j) => [j / (W - 1), i < 30 ? i * .16 : 4.8 + (i - 30) * 2.4]);
   const m = new T.ShaderMaterial({ uniforms: { ...skyU, uH: { value: 1 }, uFog: { value: new T.Color() } }, side: T.DoubleSide, vertexShader: `varying vec3 w;varying vec2 vU;varying float vC;uniform float uTime,uH;
-    void main(){vec3 p=position;float z=uv.y,x=p.x;float wob=sin(x*.7+uTime*2.1)*.35+sin(x*1.9-uTime*3.3)*.16;float f=clamp((z+wob*.8)/2.6,0.,1.);float crest=exp(-pow((z-2.6+wob*.6)/1.7,2.));
+    void main(){vec3 p=position;float z=uv.y,x=p.x;float wob=sin(x*.7+uTime*2.1)*.35+sin(x*1.9-uTime*3.3)*.16;float f=clamp((z+wob*.8)/2.6,0.,1.);float crest=exp(-pow(abs(z-2.6+wob*.6)/1.7,2.));
       float ed=smoothstep(9.6,7.2,abs(x));p.y=mix(.02,1.,ed)*(smoothstep(0.,1.,f)*(1.05+.12*sin(z*.5-uTime*2.6+x*.3)*step(3.,z))+crest*(.95+wob*.6))*uH;p.z-=crest*.7;vC=crest;vU=uv;vec4 q=modelMatrix*vec4(p,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
     fragmentShader: SKY + `varying vec3 w;varying vec2 vU;varying float vC;uniform vec3 uFog;
     void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(n.y<0.)n=-n;vec2 d=vec2(sf(w.xz*1.3+uTime*vec2(.3,1.1)),sf(w.zx*1.7-uTime*vec2(.5,.9)))-.5;n=normalize(n+vec3(d.x,0.,d.y)*.7);vec3 V=normalize(cameraPosition-w);float f=.04+.96*pow(1.-max(dot(n,V),0.),4.);vec3 r=reflect(-V,n);r.y=abs(r.y)+.02;

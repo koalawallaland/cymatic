@@ -388,7 +388,7 @@ function merge(parts){let n=0,ni=0;for(const [g] of parts){n+=g.attributes.posit
   for(const [g0,m] of parts){const g=g0.clone().applyMatrix4(m);P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);const ix=g.index.array;for(let k=0;k<ix.length;k++)I[oi+k]=ix[k]+o;o+=g.attributes.position.count;oi+=ix.length}
   const out=new T.BufferGeometry();out.setAttribute('position',new T.BufferAttribute(P,3));out.setAttribute('normal',new T.BufferAttribute(N,3));out.setAttribute('uv',new T.BufferAttribute(U,2));out.setIndex(new T.BufferAttribute(I,1));return out}
 const palmTop=merge(Array.from({length:8},(_,f)=>[frondGeo,new T.Matrix4().makeRotationFromEuler(new T.Euler(-1.1+Math.random()*.25,f/8*6.28+Math.random()*.3,0,'YXZ'))]));
-const lampShaftG=shaftGeometry([[0,0,0]],{r0:.2,r1:2.7,length:7,dir:'down',around:MOBILE?12:20}),lampShaftM=shaftMaterial({color:new T.Color(1,.66,.36),opacity:.3,edge:.95,fall:1.15,haze:.011,time:street.uTime,cheap:MOBILE});
+const lampShaftG=shaftGeometry([[0,0,0]],{r0:.2,r1:2.7,length:7,dir:'down',around:MOBILE?12:20}),lampShaftM=shaftMaterial({color:new T.Color(1,.66,.36),opacity:.3,edge:.95,fall:1.15,haze:.011,near:[7,20],time:street.uTime,cheap:MOBILE});
 const rows=[],LAMP_LUX=150;
 for(let i=0;i<ROWN;i++){const g=new T.Group();g.position.z=ZBACK-i*SP;scene.add(g);const r={g,i,lit:true};
   r.b=[-1,1].map(s=>{const w=rnd(9,15),h=rnd(7,24),m=new T.Mesh(boxUV(w,h,SP-.4),facadeM[(i+s+3)%3]);m.position.set(s*(10.4+w/2),h/2,0);g.add(m);

@@ -82,7 +82,7 @@ export function makeRoad(aniso, { taps = 6, fine = true } = {}) {
       float yell=(ln(rp.x,-.16,.055,aa)+ln(rp.x,.16,.055,aa))*(1.-step(113.,cw)*step(cw,123.));
       gPaint=clamp(max(white,yell),0.,1.)*mix(worn,.75,far);
       // patches, tar seams and the two darker tracks tyres polish into each lane
-      float track=exp(-pow((abs(mod(rp.x+7.5,3.)-1.5)-.78)*3.2,2.));diffuseColor.rgb*=mix(1.,.72,track)*(.72+.5*rn(rp*.21));
+      float track=exp(-pow(abs(abs(mod(rp.x+7.5,3.)-1.5)-.78)*3.2,2.));diffuseColor.rgb*=mix(1.,.72,track)*(.72+.5*rn(rp*.21));
       float seam=ln(rp.x+.12*sin(rp.y*.7),4.35,.03,aa)+ln(rp.x+.1*sin(rp.y*.5+2.),-1.9,.025,aa);gTar=clamp(seam,0.,1.)*(1.-far);
       // where the road was dug up and filled: squarer, darker, finer asphalt with a tarred edge
       vec2 pc=vec2(floor((rp.x+6.)/3.),floor(rp.y/8.)),pf=vec2(fract((rp.x+6.)/3.)*3.,fract(rp.y/8.)*8.);float ph=rh(pc+17.);

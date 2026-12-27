@@ -10,12 +10,12 @@ const VERT = `
     #include <project_vertex>
     vA=along;vL=position;vN=normalMatrix*normal;vV=-mvPosition.xyz;}`;
 const FRAG = `
-  uniform vec3 uColor;uniform float uOp,uTime,uEdge,uFall,uHaze;varying float vA;varying vec3 vN,vV,vL;
+  uniform vec3 uColor;uniform vec2 uNear;uniform float uOp,uTime,uEdge,uFall,uHaze;varying float vA;varying vec3 vN,vV,vL;
   float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
   float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);
     return mix(mix(mix(h3(i),h3(i+e.yxx),f.x),mix(h3(i+e.xyx),h3(i+e.yyx),f.x),f.y),mix(mix(h3(i+e.xxy),h3(i+e.yxy),f.x),mix(h3(i+e.xyy),h3(i+1.),f.x),f.y),f.z);}
   void main(){float d=length(vV),e=abs(dot(normalize(vN),vV/d));
-    float a=smoothstep(0.,uEdge,e)*smoothstep(0.,.05,vA)*pow(clamp(1.-vA,0.,1.),uFall)*smoothstep(1.2,6.5,d)*exp(-d*uHaze);
+    float a=smoothstep(0.,uEdge,e)*smoothstep(0.,.05,vA)*pow(clamp(1.-vA,0.,1.),uFall)*smoothstep(uNear.x,uNear.y,d)*exp(-d*uHaze);
     #ifdef CHEAP
       a*=1.+.3*sin(vL.x*1.7+vL.z*.6+uTime*.9)*sin(vL.y*1.3-vL.z*.4+uTime*.6);
     #else
@@ -28,8 +28,8 @@ const FRAG = `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;
-export function shaftMaterial({ color, opacity = 1, edge = .7, fall = 1.5, haze = .012, time, cheap = false }) {
-  return new T.ShaderMaterial({ defines: cheap ? { CHEAP: '' } : {}, uniforms: { uColor: { value: color }, uOp: { value: opacity }, uEdge: { value: edge }, uFall: { value: fall }, uHaze: { value: haze }, uTime: time ?? { value: 0 } },
+export function shaftMaterial({ color, opacity = 1, edge = .7, fall = 1.5, haze = .012, time, cheap = false, near = [1.2, 6.5] }) {   // near: metres from the camera over which a beam fades in, so one overhead isn't a wedge across the sky
+  return new T.ShaderMaterial({ defines: cheap ? { CHEAP: '' } : {}, uniforms: { uNear: { value: new T.Vector2(...near) }, uColor: { value: color }, uOp: { value: opacity }, uEdge: { value: edge }, uFall: { value: fall }, uHaze: { value: haze }, uTime: time ?? { value: 0 } },
     vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
 }
 // One or more cones in one mesh. from: [x, y, z] of each lamp; dir 'down' or 'ahead' (towards -z).
