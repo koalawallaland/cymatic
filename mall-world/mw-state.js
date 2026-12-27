@@ -53,7 +53,8 @@ export const CHAPTER = ['Wilshire', 'Eyes Above', 'The Event', 'Power & relay', 
 // Where Chapter I stands. The same rules as story-map.html's checkpoint(), so the two never disagree.
 export function chapterStop(read) {
   const route = read('mw-chapter-demo-v1'), d = read('mw-depths'), o = read('mw-opening');
-  if (route.v === 1 && (route.beat === 'daycare' || route.beat === 'lower')) return 4;   // the end of the drive: dropping Sonny off, then the floor below
+  if (route.v === 1 && route.beat === 'daycare') return 4;   // the end of the drive: dropping Sonny off
+  if (route.v === 1 && route.beat === 'lower') return 5;   // guards and Poolrooms, on the way to the mushrooms
   const i = route.v === 1 ? ['drive', 'trail', 'shrine', 'return', 'complete'].indexOf(route.beat) : -1;
   if (i >= 0 && i < 4) return 4 + i;
   if (d.ended === true) return 8;

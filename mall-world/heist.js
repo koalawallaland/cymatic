@@ -1,6 +1,6 @@
 // Gate 0: the small heist. heist-rules.js decides what happens; this file draws it, listens to your hands and shows the screens.
 import * as H from './heist-rules.js?v=1';
-import * as W from './mw-state.js?v=15';
+import * as W from './mw-state.js?v=16';
 import { mountHud } from './mw-hud.js?v=17';
 import { lightMaps, buildScene, canvas } from './heist-scene.js?v=1';
 import { makeGuard } from './heist-guard.js?v=1';
