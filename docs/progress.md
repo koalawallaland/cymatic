@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-27 · The Reaper has a round glass eye, a smooth panelled body and pearl-edged feathers. The daycare glitch is redrawn. The agents' gear can be made out in the dark, in four plain outfits, and Gate 0 has them instead of the cartoon men. `mall-world/tests/character_lab.py` photographs every character in the same four lights. (Claude)
 - 2026-12-26 · Published “Ma-ah / Ma’at” in the Diary with KT’s rainbow photograph for Ponyo.
 - 2026-12-26 · Sonny's Daycare, the rocking horse (KT): one of the animal babies has the saddle now, never Sonny. It's an animal who isn't signed in for that shift. Sonny stands beside the horse and rocks it. `daycare-play.js?v=horse1`, `daycare-game.js?v=8`, `daycare-world.js?v=horse1`, `daycare.js?v=horse1`. (Claude)
 - 2026-12-26 · The flickering walls in KT's apartment are gone (KT's husband didn't like them). The solid body of her building, and next door's, ran through her living room: stripes on the walls, half the window blocked, and a white screen when the camera backed into it. `dream-street.js`, `dream-morning.js`.
