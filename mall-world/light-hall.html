@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../kwl-assets/kwl-shared.css"><meta name="description" content="The Light Hall in Mall World: a temple hall after closing. Four lotuses each keep a rhythm and a colour of their own. Answer them, and the whole hall lights up."><link rel="icon" href="../favicon.svg"><meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="The Light Hall · Mall World"><meta property="og:description" content="Four lotuses, four rhythms, four colours. Answer them and the whole hall lights up."><meta property="og:url" content="https://koalawallaland.github.io/cymatic/mall-world/light-hall.html"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/light-hall.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05040b">
+<title>The Light Hall · Mall World</title>
+<link rel="stylesheet" href="fonts/shrines.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI","https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw","https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5"}}</script>
+<link rel="stylesheet" href="edelweiss.css?v=1"><link rel="stylesheet" href="light-hall.css?v=1">
+</head>
+<!-- The Light Hall (KT, 27 Dec 2026), from a reel about Gyosen Asakura's Techno Hoyo. Rules: light-hall-game.js. Room: light-hall-scene.js.
+     Music: light-hall-sound.js. The room's own words are placeholders for Astra. Treat it as somebody's temple: no jokes about it, no figure of the Buddha. -->
+<body>
+<main id="game">
+  <canvas id="stage" aria-label="A temple hall at night with four lotuses in a pond"></canvas>
+  <div class="top" id="top" hidden><button class="ico" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="goal"><b id="goal"></b><div class="dots" id="dots" role="img" aria-label="Lotuses awake"><i></i><i></i><i></i><i></i></div></div><button class="ico" id="mute" aria-label="Sound: on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM17 9a4 4 0 0 1 0 6"/></svg></button></div>
+
+  <section class="sheet title" id="title"><div><h1>The Light Hall</h1><p class="zh" lang="zh-Hant">光之堂</p>
+    <p>A temple hall, after closing. Four lotuses are asleep in the pond. Each one has a rhythm and a colour that belong to nobody else.</p>
+    <p class="zh" lang="zh-Hant">打烊後的佛堂。池裡睡著四朵蓮花，每一朵都有自己的節奏和自己的顏色。</p>
+    <button class="go" id="enter" disabled>Lighting the candles…</button><div class="row"><button id="realBtn">Where this comes from</button><a class="btn" href="./">Mall World</a></div><p class="small">Best with sound. It works without it too: watch the lights.</p></div></section>
+
+  <section class="sheet" id="hud" hidden aria-label="The hall"><div>
+    <p id="say" role="status" aria-live="polite"></p><p class="zh" id="zh" lang="zh-Hant"></p>
+    <div id="bar16" role="img" aria-label="The rhythm"></div>
+    <div id="keys"></div>
+  </div></section>
+
+  <section class="card" id="real" hidden aria-label="Where this comes from"><div><h2>Where this comes from</h2><p class="zh" lang="zh-Hant">這個房間的由來</p>
+    <div class="real"><h3>REAL</h3>
+      <p>Gyosen Asakura is the head priest of Shō-on-ji, a Jōdo Shinshū temple in Fukui, Japan, that dates from the 1470s. In 2016 he began the Techno Hōyō: a Buddhist service with electronic music, stage lighting and projection mapping. He had worked as a DJ when he was young.</p>
+      <p>He doesn’t think of it as new. Gold leaf and carving were the most advanced ways of their time to picture the Pure Land, and light is one of ours. He says he keeps the melody and rhythm of the old chants and adds a backing track, so older visitors can still sing along.</p>
+      <p>Since 2024 his hall has also been open as a quiet light and sound space called Gokuraku Ambient. If you are ever in Fukui, go and see the real one.</p>
+      <p>The words on the pillars are real too. The four short ones are from the Amida Sutra, about the lotuses in the Pure Land’s pond: blue ones shine blue, yellow ones yellow, red ones red, white ones white. The last is from the Shōshinge, written by Shinran in the 1200s and still chanted in Shin temples: people of every kind, of one heart.</p>
+      <p class="zh" lang="zh-Hant">柱子上的字是真的：前四句出自《阿彌陀經》，說蓮花各放自己的光；最後一句出自親鸞的〈正信偈〉。</p>
+      <ul><li><a href="https://bunshun.jp/articles/-/9589">Bunshun Online: interview with Gyosen Asakura (Japanese)</a></li><li><a href="https://www.fuku-e.com/en/attractions/detail_6436.html">Discover Fukui: Shō-on-ji and Gokuraku Ambient</a></li><li><a href="https://gigazine.net/gsc_news/en/20180331-techno-hoyo">Gigazine: the priest who performs Techno Hōyō</a></li></ul></div>
+    <div class="story"><h3>STORY</h3><p>This hall isn’t Shō-on-ji, and he had no part in it. The room, the carvings, the light and the music were made from scratch for Mall World. The lotuses keeping a rhythm is our idea. There is no statue here on purpose: only light where one would be.</p></div>
+    <button class="go" id="realClose">Close</button></div></section>
+
+  <section class="card" id="menu" hidden aria-label="Menu"><div><h2>Paused</h2><nav style="display:grid;gap:8px"><button class="go" id="resume">Back to the hall</button><button id="calm" aria-pressed="false">Gentler lights: off</button><button id="menuReal">Where this comes from</button><button id="restart">Let the lotuses sleep again</button><a class="btn" href="./">Mall World</a><a class="btn" href="../home.html">Back to the desk</a></nav></div></section>
+  <noscript><p style="padding:20px">This room needs JavaScript. <a href="../home.html">Back to the desk</a></p></noscript>
+</main>
+<script type="module" src="light-hall.js?v=1"></script>
+<script type="module" src="spore-root.js?scene=lighthall&amp;into=%23menu%20nav&amp;v=web10"></script>
+<script type="module" src="../kwl-assets/site-count.js?v=1"></script></body></html>
