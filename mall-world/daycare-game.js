@@ -83,7 +83,7 @@ export function createDaycare({ roster, seed = 1, night = makeNight(roster, seed
   };
   const makeSpot = () => ({ salad: SPOT.board, pizza: SPOT.oven, sandwich: SPOT.bread })[s.cook?.q[s.cook.k]?.kind] || SPOT.board;
   const where = (what, q) => what === 'make' ? makeSpot() : what === 'serve' ? (() => { const p = STOOLS[s.babies.findIndex(b => b.id === q.id)]; return p && [p[0], p[1] > 1.6 ? p[1] + .6 : p[1] - .6]; })() : what === 'tuck' ? (() => { const p = BEDS[s.babies.findIndex(b => b.id === q.id)]; return p && [p[0] + .75, p[1] + .2]; })() : what === 'job' ? s.night?.jobs.find(j => j.key === q.key)?.at : what === 'hug' ? q.at : SPOT[what];
-  const hop = () => { if (s.ride && s.ride.t > .8) s.ride.end = Math.min(s.ride.end, s.ride.t + .45); };   // asking for anything else gets her off the horse
+  const hop = () => { if (s.ride && s.ride.t > .8) s.ride.end = Math.min(s.ride.end, s.ride.t + .45); };   // asking for anything else stops her rocking the horse
   const act = {
     move({ x, z }) { hop(); if (o.dizzy > 0 || s.slide || s.ride || !Number.isFinite(x) || !Number.isFinite(z)) return; s.using = null; o.then = null; o.vx = o.vz = 0; o.path = route(o.x, o.z, x, z); },
     drive({ x, z }) { if (Math.hypot(x, z) > .15) hop(); if (o.dizzy > 0 || s.slide || s.ride) return; const l = Math.hypot(x, z); o.vx = l > .15 ? x / Math.max(1, l) : 0; o.vz = l > .15 ? z / Math.max(1, l) : 0; if (l > .15) { s.using = null; o.path = []; o.then = null; } },
