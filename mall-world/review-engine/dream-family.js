@@ -46,7 +46,7 @@ export function createFamily({ storage = null, step = 'contact', past = false } 
   };
 }
 
-const SOFA_SHOT = { wide: { from: [870 - 5.55, 1.32, 2.15], at: [870 - 2.75, .74, 1.2] }, tall: { from: [870 - 6.1, 1.62, 1.75], at: [870 - 2.9, .62, 1.22] } };
+const SOFA_SHOT = { wide: { from: [870 - 5.55, 1.32, 2.15], at: [870 - 2.75, .74, 1.2] }, tall: { from: [870 - 5.35, 1.36, 1.55], at: [870 - 2.75, .7, 1.24] } };
 const CX = 870, BED = [CX + 5.75, .57, -2.95], BY_BED = [CX + 3.5, -2.7], COOKING = [CX - 2.55, -3.25], BY_SOFA = [CX - 3.45, 1.68], SOFA = [CX - 2.62, 1.68];
 const WAY = { kitchen: [[CX + 2.4, -1.6], [CX - 1.4, -2.2], COOKING], sofa: [[CX - 3.55, -1.6], [CX - 3.55, .1], BY_SOFA] };
 
