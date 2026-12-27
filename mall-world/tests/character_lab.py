@@ -3,7 +3,7 @@ The lights are the classic planes-of-the-head set: front, below, side and top, o
   python3 -m http.server 8769 (repo root), then THREE_DIR=<node_modules> python3 mall-world/tests/character_lab.py kt,sonny OUTDIR"""
 import asyncio, os, re, sys
 from playwright.async_api import async_playwright
-NM = os.environ['THREE_DIR']; WHO = sys.argv[1].split(',') if len(sys.argv) > 1 else ['kt', 'sonny', 'guard', 'boba', 'deer', 'reaper', 'babies', 'critters']; OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/lab'
+NM = os.environ['THREE_DIR']; WHO = sys.argv[1].split(',') if len(sys.argv) > 1 else ['kt', 'sonny', 'guard', 'guards', 'boba', 'deer', 'reaper', 'babies', 'critters']; OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/lab'
 BASE = os.environ.get('BASE', 'http://localhost:8769/'); PAGE = """<!doctype html><body style="margin:0"><script type="importmap">{"imports":{"three":"/__nm/three/build/three.module.js","three/addons/":"/__nm/three/examples/jsm/","@mall/dream-glb":"/mall-world/review-engine/dream-glb.js"}}</script><script type="module">
 import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const S = 384, R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(S * 4, S * 2); document.body.append(R.domElement); R.setScissorTest(true); R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
@@ -11,7 +11,8 @@ const glb = async u => { const l = new GLTFLoader(); l.setMeshoptDecoder(Meshopt
 const MAKE = {
   async kt() { const g = (await glb('kt.glb')).scene, { dressKT } = await import('/mall-world/review-engine/kt-look.js'); dressKT(g, { patch: true }); return { o: g, face: .885, zoom: .24 }; },
   async sonny() { const m = (await import('/mall-world/daycare-sonny.js')).createSonny(); await (m.ready ?? new Promise(r => setTimeout(r, 6000))); return { o: m.root ?? m.group ?? m, face: .8, zoom: .34 }; },
-  async guard() { const f = await glb('guard.glb'), g = f.scene; g.traverse(o => { if (o.isMesh) { const m = o.material; m.metalness = Math.min(.5, m.metalness); } }); return { o: g, face: .92, zoom: .24 }; },
+  async guard() { const { dressGuard } = await import('/mall-world/guard-look.js'); return { o: dressGuard(T, (await glb('guard.glb')).scene, window.OUTFIT || 'black'), face: .92, zoom: .24 }; },
+  async guards() { const { dressGuard, OUTFITS } = await import('/mall-world/guard-look.js'), f = await glb('guard.glb'), { clone } = await import('three/addons/utils/SkeletonUtils.js'), g = new T.Group(); Object.keys(OUTFITS).forEach((k, i) => { const o = dressGuard(T, clone(f.scene), k); o.position.x = (i - 1.5) * .95; g.add(o); }); return { o: g, face: .82, zoom: .3 }; },
   async boba() { return { o: (await glb('boba.glb')).scene, face: .78, zoom: .5 }; },
   async deer() { const g = (await glb('deer.glb')).scene; g.rotation.y = -Math.PI / 2; return { o: g, face: .86, zoom: .3 }; },
   async reaper() { const m = (await import('/mall-world/reaper-angel.js')).makeReaperAngel(T, { still: true }); return { o: m.root ?? m.group ?? m, face: .5, zoom: .5 }; },

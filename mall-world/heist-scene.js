@@ -4,7 +4,7 @@
 import * as H from './heist-rules.js?v=1';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps } from './hillsdale-props.js?v=1';
-import { rounded } from './heist-guard.js?v=1';
+import { rounded } from './heist-guard.js?v=2';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
