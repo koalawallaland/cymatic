@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-26 · KT: the Old Mill and the other maps are third person with her in them; Kudos's scenes are first person for now, so his look can wait. **Claude's choices** (pending KT): hiding in a photo booth and the testing room before the dive stay first person, and V or the pause card switches views.
 - 2026-12-26 · KT: Mall World lags too much to play on her phone, and asked about the walk and run. **Claude's choices** (pending KT): speed before sharpness on phones, and run by pushing the stick past its edge; DASH still bursts, and holding it still sprints.
 - 2026-12-26 · KT sent a screenshot of Mall World on her phone with every panel stacked over the game. **Claude's choices** (pending KT): on phones and iPads ☰ is a page, never an overlay; crystals, hailstones and hunting drones have their own switch there; the desktop is unchanged.
 - 2026-12-26 · Under the mall, **Claude's choices** (pending KT): Kudos is a shape against the light until KT decides how he looks, the call happens at the small pool, and holding the signal is a timing game with no way to lose. All new lines are placeholders for Astra.
