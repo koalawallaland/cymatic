@@ -3,7 +3,7 @@
 // from Unity Fan's public-domain concept car. Logos and plate removed, repainted, slimmed (tools/car/bake.mjs).
 // Traffic: ordinary cars lofted in code from a side profile, with real wheel arches, glass and lamps.
 import * as T from 'three';
-import { bend } from './night-run-street.js?v=1';
+import { bend } from './night-run-street.js?v=2';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const std = (color, roughness, metalness, more) => new T.MeshStandardMaterial({ color, roughness, metalness, ...more });

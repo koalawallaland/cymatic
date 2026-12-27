@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STEP, CENTRE, TOP_R, PARTS, at } from './coast-line.js?v=1';
-import { facadeMaterial, street } from './night-run-street.js?v=1';
+import { facadeMaterial, street } from './night-run-street.js?v=2';
 street.uBend.value.set(0, 0, 0, 0);   // that street bends its walls; this road has real curves, so nothing here should
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), M4 = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
 let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * R();
@@ -66,9 +66,12 @@ export function makeRoadMesh(L, aniso) {
   g.setAttribute('half', new T.BufferAttribute(new Float32Array(L.n * cols).map((_, o) => L.half[Math.floor(o / cols)]), 1));
   const m = new T.MeshStandardMaterial({ map: tex('asphalt_02', 'diff', aniso, true), normalMap: tex('asphalt_02', 'nor', aniso), roughnessMap: tex('asphalt_02', 'rough', aniso), normalScale: new T.Vector2(.9, .9), roughness: .95, color: 0xa79fae });
   for (const k of ['map', 'normalMap', 'roughnessMap']) m[k].repeat.set(1 / 4.5, 1 / 4.5);
-  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHalf;varying vec3 vR;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvR=vec3(uv,aHalf);');
+  // sea mist has settled on it: smoother where tyres run and in broad damp patches, so it takes the colour of the sky at a low angle
+  m.envMapIntensity = .9; m.onBeforeCompile = sh => { sh.uniforms.uNight = skyU.uNight; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHalf;varying vec3 vR;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvR=vec3(uv,aHalf);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vR;float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rh(i),rh(i+vec2(1,0)),f.x),mix(rh(i+vec2(0,1)),rh(i+1.),f.x),f.y);}float ln(float x,float at,float w,float a){return 1.-smoothstep(w-a,w+a,abs(x-at));}float gP;`)
+      varying vec3 vR;float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rh(i),rh(i+vec2(1,0)),f.x),mix(rh(i+vec2(0,1)),rh(i+1.),f.x),f.y);}float ln(float x,float at,float w,float a){return 1.-smoothstep(w-a,w+a,abs(x-at));}float gP,gDamp;uniform float uNight;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.3,gDamp*(1.-.5*gP));')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,gDamp*.55));')
       .replace('#include <map_fragment>', `#include <map_fragment>
       float x=vR.x,s=vR.y,H=vR.z,a=max(fwidth(x),.005),town=step(5.6,H),worn=smoothstep(.16,.6,rn(vec2(x*5.,s*2.1))*.6+rn(vec2(x,s)*15.)*.4+.16);
       float yel=ln(x,-.15,.05,a)+ln(x,.15,.05,a),wh=ln(abs(x),H-.32,.055,a)*(1.-town)+town*(ln(abs(x),3.25,.055,a)*step(.6,fract(s/11.)))+town*ln(abs(x),H-.2,.04,a)*step(.72,fract(s/6.4));
@@ -76,7 +79,8 @@ export function makeRoadMesh(L, aniso) {
       float tr=exp(-pow((abs(abs(x)-H*.46)-.8)*3.,2.));diffuseColor.rgb*=mix(1.,.76,tr)*(.74+.46*rn(vec2(x*.3,s*.12)));
       float crack=smoothstep(.035,.0,abs(rn(vec2(x*.9,s*.32))-.5))*step(.55,rn(vec2(x*.2,s*.05)+4.));diffuseColor.rgb*=1.-.42*crack;
       gP=clamp(max(wh,yel),0.,1.)*worn;diffuseColor.rgb=mix(diffuseColor.rgb,yel>wh?vec3(.66,.36,.05):vec3(.66,.63,.6),gP);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.4,.3),town*.55*smoothstep(H-1.1,H,abs(x))*rn(vec2(x*2.,s*.7)));`); };
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.4,.3),town*.55*smoothstep(H-1.1,H,abs(x))*rn(vec2(x*2.,s*.7)));
+      gDamp=smoothstep(.4,.72,rn(vec2(x*.34,s*.11)+6.)*.68+rn(vec2(x*1.3,s*.45))*.32+tr*.1)*(.62+.25*uNight);diffuseColor.rgb*=1.-.28*gDamp;`); };
   g.setAttribute('aHalf', g.getAttribute('half')); g.deleteAttribute('half');
   const o = new T.Mesh(g, m); o.receiveShadow = true; o.frustumCulled = false; return o;
 }
