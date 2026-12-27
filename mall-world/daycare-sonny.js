@@ -5,15 +5,28 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { celRamp } from '../studio/rig-lab/kt-model.js?v=game1';
+import { celShade, planes } from './review-engine/kt-look.js?v=cel2';
 
 const TAU = Math.PI * 2, smooth = T.MathUtils.smoothstep, ORDER = { iris: 1, hl: 2, line: 3, lash: 3, brow: 4 };
 // What each face is, as amounts of her face shapes.
 const FACES = { open: { smile: .7 }, glad: { joy: 1, grin: .8, browHappy: .5 }, wide: { wide: .9, oh: .7, browUp: .8 }, sad: { sad: .7, browSad: 1 } };
 
+// How the light sees her (celShade in kt-look.js): a round face with a small nose and a soft jaw, a neck tucked under it, a shine across her hair.
+const FACE = `
+  vec3 o = vec3( p.x, p.y - 1.225, p.z ); float egg = sqrt( max( .06, 1. - o.x * o.x / .0135 - o.y * o.y / .040 ) );
+  vec2 s = vec2( o.x / .0135, o.y / mix( .075, .0135, step( 0., o.y ) ) ) * .105 / egg;
+  float jaw = p.y - 1.127 - o.x * o.x * 7.5; s.y -= .8 * smoothstep( .020, .003, jaw );
+  ${planes([[0, 1.187, .0095, .0052, .0011], [0, 1.225, .011, .055, .005], [.05, 1.24, .032, .020, -.004]])}
+  n = vec3( s, 1. ); amt = smoothstep( .0, .03, p.z ) * ( 1. - smoothstep( .098, .108, abs( p.x ) ) ); skin = 1.;`;
+const FORM = { face: FACE, skin: `n = normalize( vec3( normalize( vec2( p.x, p.z + .012 ) ), -.6 ).xzy ); amt = smoothstep( 1.055, 1.070, p.y - p.x * p.x * 9. ) * ( 1. - smoothstep( .05, .065, abs( p.x ) ) ); skin = 1.;`,
+  hair: `vec3 h = normalize( vec3( p.x, p.y - 1.28, p.z ) ); n = h; amt = .5; hair = 1.; ring = smoothstep( .09, .02, abs( h.y - .60 - .03 * sin( p.x * 60. + .6 ) ) );`, tail: 'hair = 1.;' };
+for (const k of ['white', 'mouth', 'line', 'lash', 'brow', 'iris']) FORM[k] = FACE;
+const PALE = new Set(['face', 'skin', 'white', 'mouth', 'line', 'lash', 'brow', 'iris']);
+
 function dress(o) {
   const m = o.material, k = m.name.replace('Sonny_', ''), see = m.transparent;
   o.material = k === 'hl' ? new T.MeshBasicMaterial({ name: m.name, map: m.map, transparent: true, depthWrite: false })
-    : new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: m.side, transparent: see, depthWrite: !see, alphaTest: see ? .02 : m.alphaTest, color: '#f4efec', emissive: '#ffffff', emissiveMap: m.map, emissiveIntensity: .38 });
+    : celShade(new T.MeshToonMaterial({ name: m.name, map: m.map, gradientMap: celRamp(), side: m.side, transparent: see, depthWrite: !see, alphaTest: see ? .02 : m.alphaTest, color: PALE.has(k) ? '#ecdacf' : '#f0eae7', emissive: '#ffffff', emissiveMap: m.map, emissiveIntensity: .24 }), { key: 'sonny-' + (FORM[k] === FACE ? 'face' : FORM[k] ? k : 'plain'), form: FORM[k], self: k === 'dress' || k === 'shoe' ? .6 : undefined, sheen: .35, shade: [.44, .31, .38] });
   if (m.map) m.map.anisotropy = 8;
   o.renderOrder = ORDER[k] || 0; o.castShadow = !see && k !== 'face' && k !== 'white' && k !== 'mouth'; o.receiveShadow = k === 'dress' || k === 'shoe'; o.frustumCulled = false; o.userData.live = true; m.dispose();
 }

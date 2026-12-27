@@ -7,7 +7,7 @@ import * as M from './fordcity-watch.js?v=3';
 import * as CURE from './cure.js?v=1';
 import { drawMen } from './fordcity-men.js?v=3';
 import { mountHud } from './mw-hud.js?v=17';
-import { mountKT } from './kt-body.js?v=1';
+import { mountKT } from './kt-body.js?v=2';
 import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();

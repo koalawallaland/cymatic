@@ -3,7 +3,7 @@
 import * as B from './backrooms-rules.js?v=5';
 import * as W from './mw-state.js?v=15';
 import { mountHud } from './mw-hud.js?v=17';
-import { mountKT } from './kt-body.js?v=1';
+import { mountKT } from './kt-body.js?v=2';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

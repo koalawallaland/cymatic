@@ -4,7 +4,7 @@ import * as G from './venusfort-game.js?v=1';
 import * as P from './venusfort-plan.js?v=2';
 import { buildVenusFort, PLACE } from './venusfort-world.js?v=9';
 import { mountHud } from './mw-hud.js?v=17';
-import { mountKT } from './kt-body.js?v=1';
+import { mountKT } from './kt-body.js?v=2';
 import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();

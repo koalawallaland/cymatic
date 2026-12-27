@@ -4,7 +4,7 @@
 // V, or the button on the pause card, switches between the two views. Kudos's scenes will be first person (KT, same day).
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { dressKT } from './review-engine/kt-look.js?v=karpa1';
+import { dressKT } from './review-engine/kt-look.js?v=cel2';
 
 const KEY = 'mw-maps-view', HEIGHT = 1.66, STEP = .12, CLOSE = .95, AIM = 9;
 const STRIDE = { walk: 1.38, run: 2.65 };   // metres her planted foot covers in a full stride, as in dream-avatar.js
@@ -15,7 +15,7 @@ export function reach(blocked, from, dir, far) { for (let d = STEP; d <= far; d 
 export function gaitFor(v) { const run = clamp((v - 2) / 1.9, 0, 1), move = clamp((v - .75) / .5, 0, 1); return { idle: 1 - move, walk: move * (1 - run), run: move * run, stride: STRIDE.walk + (STRIDE.run - STRIDE.walk) * run }; }
 
 // No lamp may light her past her own colours, however close she stands to it: she'd turn into a lamp herself.
-const capped = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'vec3 ktL = outgoingLight / max(diffuseColor.rgb, vec3(.004)); outgoingLight *= min(1., 1.1 / max(max(ktL.r, max(ktL.g, ktL.b)), .001));\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'kt-capped'; m.needsUpdate = true; };
+const capped = m => { const cel = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { cel.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'vec3 ktL = outgoingLight / max(diffuseColor.rgb, vec3(.004)); outgoingLight *= min(1., 1.1 / max(max(ktL.r, max(ktL.g, ktL.b)), .001));\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => key + '|kt-capped'; m.needsUpdate = true; };
 
 // at():      { x, y (floor), z, yaw, pitch, show, sit, scene, dim, rise } for this moment; rise lifts the camera; dim turns the light on her down (or up) where a room's lamps are strong (or weak)
 // blocked(): is there a wall at this point? top(): the highest the camera may go here
