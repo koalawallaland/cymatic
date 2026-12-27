@@ -30,3 +30,7 @@ body[data-mode=potty] .for-trouble,body[data-mode=trouble] .for-potty{display:no
 #panel{grid-template-columns:minmax(0,1fr)}#panel>*{min-width:0}
 .room .roomtools button{white-space:nowrap;padding-inline:10px;font-size:15px}
 @media(max-height:360px),(max-width:340px){.room #panel{gap:5px;padding:8px}.room #say{font-size:16px}.room #panel button{min-height:40px;font-size:14px;padding:6px 8px}.room .hint{font-size:13px}}
+#start ol{margin:0;padding-left:24px;display:grid;gap:8px;font-size:17px}
+.help{position:absolute;left:50%;top:36%;translate:-50% -50%;z-index:2;min-height:60px;padding:12px 22px;font-size:19px;font-weight:700;white-space:nowrap;color:#2b1d42;background:#ffe27a;border-radius:99px;box-shadow:0 6px 20px #0007}.help.low{top:calc(84px + env(safe-area-inset-top));font-size:17px;min-height:52px;background:#fff}
+@media(max-height:480px) and (orientation:landscape){.help{left:25%;top:58%;font-size:16px;padding:10px 16px;min-height:52px}#start{padding:8px}#start>div{max-width:640px;padding:12px 18px;gap:7px;grid-template-columns:1fr 1fr}#start>div>:not(button){grid-column:1/-1}#start h2{font-size:21px}#start ol{font-size:15px;gap:3px}#camgo,#nocam{min-height:48px}}
+main:has(#start:not([hidden])) .kwl-home{visibility:hidden}

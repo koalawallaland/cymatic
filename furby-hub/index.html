@@ -315,7 +315,7 @@
   }
 </style>
 <link rel="stylesheet" href="tv.css">
-<link rel="stylesheet" href="boba.css?v=12">
+<link rel="stylesheet" href="boba.css?v=13">
 <link rel="stylesheet" href="plush-hero.css?v=5">
 </head>
 <body><a class="kwl-home" href="../home.html" aria-label="Back to the koalawallaland desk">koalawallaland</a>
@@ -696,20 +696,24 @@
       </div>
     </div>
     <dialog id="boba-ar" class="boba-ar" aria-label="Play with Boba in your room" hidden>
-      <div class="boba-ar-top"><div><strong>🐾 Boba in my room</strong><small id="boba-ar-mode">3D camera play · stay in a safe spot</small></div><button type="button" id="boba-ar-close">✕ Done</button></div>
+      <div class="boba-ar-top"><div><strong>🐾 Boba in my room</strong><small id="boba-ar-mode">Stay in one safe spot</small></div><button type="button" id="boba-ar-close">✕ Done</button></div>
       <div id="boba-ar-world" class="boba-ar-world" data-camera="off">
         <video id="boba-ar-video" muted playsinline autoplay aria-hidden="true"></video>
-        <span class="boba-ar-preview">Playroom preview</span>
+        <span class="boba-ar-preview">Playroom</span>
+        <button type="button" id="boba-ar-wake" class="boba-ar-help" hidden>📷 Tap to wake the camera</button>
+        <button type="button" id="boba-ar-motion" class="boba-ar-help low" hidden>🧭 Keep Boba in his spot</button>
         <div id="boba-ar-dog" class="boba-ar-dog" aria-label="Tap or stroke Boba"><img id="boba-ar-fallback" src="boba-poster.webp" alt="Fluffy white Boba"><span class="boba-ar-heart" aria-hidden="true">💗</span></div>
       </div>
       <div class="boba-ar-controls">
-        <p id="boba-ar-hint" role="status" aria-live="polite">Preview mode. Turn on the camera with a grown-up.</p>
-        <a id="boba-floor" rel="ar" href="boba-floor.usdz?v=meshy1" hidden><img src="boba-front.webp" alt="">Place 3D Boba on my floor</a>
-        <small id="boba-floor-note" hidden>On iPad Chrome this button may only download the model. If it does, open this page in Safari and tap it again.</small>
-        <div class="boba-ar-actions"><button type="button" id="boba-ar-camera">📷 Camera on/off</button><button type="button" id="boba-ar-place" aria-pressed="false">📍 Move Boba</button><button type="button" id="boba-ar-center">↺ Center</button><button type="button" id="boba-ar-turn" disabled>↷ Turn Boba</button></div>
-        <label class="boba-size-label">Boba's size <input id="boba-ar-size" type="range" min="30" max="75" value="58"></label>
+        <p id="boba-ar-hint" role="status" aria-live="polite">Tap Turn on the camera to see Boba in your room. Ask a grown-up first.</p>
+        <button type="button" class="main" id="boba-ar-camera">📷 Turn on the camera</button>
+        <a id="boba-floor" rel="ar" href="boba-floor.usdz?v=meshy2" hidden><img src="boba-front.webp" alt="">Put Boba on my floor</a>
+        <small id="boba-floor-note" hidden>This one works best in Safari.</small>
         <div class="boba-ar-actions"><button class="main" type="button" id="boba-ar-pet">💗 Pet</button><button type="button" id="boba-ar-paw">🐾 Paw</button><button type="button" id="boba-ar-fetch">🎾 Fetch</button></div>
-        <small>Camera stays on this device, never recorded or uploaded. Boba stays in his spot when you turn the iPad. To walk all the way around him, use “Place 3D Boba on my floor”. Finish care questions in the daycare.</small>
+        <details class="boba-ar-more"><summary>Move Boba or change his size</summary>
+        <div class="boba-ar-actions"><button type="button" id="boba-ar-place" aria-pressed="false">📍 Move</button><button type="button" id="boba-ar-center">↺ Center</button><button type="button" id="boba-ar-turn" disabled>↷ Turn</button></div>
+        <label class="boba-size-label">Size <input id="boba-ar-size" type="range" min="30" max="75" value="58" aria-label="Boba's size"></label></details>
+        <small>The camera picture stays on this device. It is never saved or sent. To walk all the way around Boba, use “Put Boba on my floor”.</small>
       </div>
     </dialog>
   </section>
@@ -1546,7 +1550,7 @@ if (!navigator.bluetooth){
 log('Ready. Furby Connect: press Connect. Furby Boom: press Wake him up.');
 </script>
 <script src="tv.js"></script>
-<script type="module" src="boba-chat.mjs?v=14"></script>
+<script type="module" src="boba-chat.mjs?v=15"></script>
 <script>
 (() => {
   const toggle = document.getElementById("window-motion");

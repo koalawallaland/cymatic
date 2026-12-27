@@ -3,6 +3,7 @@ import * as T from 'three';
 import {createDog} from './dog.mjs?v=1';
 import {createYard, SPOTS, shadowed} from './yard.mjs?v=2';
 import {S, wake, mute, muted} from './sounds.mjs?v=1';
+import {createCameraWatch, createMotionHelp} from '../ar-helper.mjs?v=1';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, $ = id => document.getElementById(id), qa = location.hash === '#qa', lite = matchMedia('(max-width:820px)').matches || (navigator.hardwareConcurrency || 8) < 6 || /Quest|Oculus/i.test(navigator.userAgent);
 let R; try { R = new T.WebGLRenderer({canvas:$('view'), antialias:true, alpha:true, powerPreference:'high-performance'}); } catch (e) { $('load').querySelector('p').textContent = "This browser can't show 3D, so Boba can't come out. Try Safari or Chrome on a phone, iPad or computer."; throw e; }
  R.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.6 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .82;
@@ -113,7 +114,7 @@ async function enter() { wake(); const b = $('vr'); b.disabled = true; try { awa
 
 // ---------- in your room: full AR where the browser has it, or the camera and the motion sensor (iPad, iPhone)
 const video = $('cam'), MID = new T.Vector3(0, 0, -1.7), EYE = 1.35, qDev = new T.Quaternion, eDev = new T.Euler, qFix = new T.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), qTurn = new T.Quaternion, UP = new T.Vector3(0,1,0), Zed = new T.Vector3(0,0,1);
-let pending = false, stream = null, gyro = false, tilt = -.42, big = 1/.7, spot = null, fresh = false, hitSource = null, lastHit = null, tries = 0, arOK = false;
+let pending = false, stream = null, gyro = false, tilts = 0, tilt = -.42, big = 1/.7, spot = null, fresh = false, hitSource = null, lastHit = null, tries = 0, arOK = false;
 // Put the middle of his mess on a spot of the real floor, laid out facing the way you look. p is in your room's metres.
 function place(p, fx, fz) { spot = {p:p.clone(), a:Math.atan2(fx, -fz)}; settle(); }
 function settle() { rig.scale.setScalar(big); rig.rotation.set(0, spot.a, 0); rig.position.copy(spot.p).multiplyScalar(-big).applyAxisAngle(UP, spot.a).add(MID); rig.updateMatrixWorld(true);
@@ -121,10 +122,15 @@ function settle() { rig.scale.setScalar(big); rig.rotation.set(0, spot.a, 0); ri
 function putHere() { rig.updateMatrixWorld(true); cam.getWorldPosition(V); rig.worldToLocal(V); cam.getWorldDirection(V2); V2.applyAxisAngle(UP, -rig.rotation.y); const flat = Math.hypot(V2.x, V2.z) || 1e-3, fx = V2.x/flat, fz = V2.z/flat; if (lastHit) { place(lastHit, fx, fz); return; } const d = V2.y < -.12 ? clamp(V.y*flat/-V2.y, 1.3, 3) : 2; place(new T.Vector3(V.x+fx*d, 0, V.z+fz*d), fx, fz); }
 function spin(a) { cam.getWorldPosition(V); rig.worldToLocal(V); const c = V.clone(); cam.getWorldPosition(eyeAt); rig.rotation.y += a; rig.position.copy(c).multiplyScalar(-big).applyAxisAngle(UP, rig.rotation.y).add(eyeAt); if (spot) { spot.a = rig.rotation.y; spot.p.copy(MID).sub(rig.position).applyAxisAngle(UP, -spot.a).divideScalar(big); } }
 const resizeTo = v => { big = 100/clamp(v, 40, 100); $('size').value = Math.round(100/big); if (spot) settle(); };
-function onTilt(e) { if (e.alpha == null || e.beta == null || room !== 'cam') return; const d = Math.PI/180; eDev.set(e.beta*d, e.alpha*d, -e.gamma*d, 'YXZ'); qDev.setFromEuler(eDev).multiply(qFix).multiply(qTurn.setFromAxisAngle(Zed, -(screen.orientation?.angle ?? window.orientation ?? 0)*d)); if (!gyro) { gyro = true; $('hint').hidden = true; cam.quaternion.copy(qDev); putHere(); } }
+function onTilt(e) { if (e.alpha == null || e.beta == null || room !== 'cam') return; tilts++; const d = Math.PI/180; eDev.set(e.beta*d, e.alpha*d, -e.gamma*d, 'YXZ'); qDev.setFromEuler(eDev).multiply(qFix).multiply(qTurn.setFromAxisAngle(Zed, -(screen.orientation?.angle ?? window.orientation ?? 0)*d)); if (!gyro) { gyro = true; $('hint').hidden = true; cam.quaternion.copy(qDev); putHere(); } }
 // The start card. Saying no, Escape or leaving the page calls the camera off even while it is still asking.
 const card = on => { $('start').hidden = !on; for (const n of [$('stage'), $('panel'), document.querySelector('header')]) n.inert = on; if (on) $('camgo').focus(); };
-const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; };
+const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; camWatch.stop(); motion.stop(); };
+const getCam = () => navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false}), onEnd = s => s.getVideoTracks()[0]?.addEventListener('ended', () => s === stream && room === 'cam' && leaveRoom('The camera stopped, so Boba went back to the yard.'));
+// The picture went black or froze: ask for the same camera again. Boba and his mess stay where they are.
+async function reopenCam() { const token = tries; stream?.getTracks().forEach(t => t.stop()); const next = await getCam(); if (token !== tries || room !== 'cam' || document.hidden) { next.getTracks().forEach(t => t.stop()); return false; } stream = next; video.srcObject = next; onEnd(next); await Promise.race([video.play().catch(() => {}), new Promise(r => setTimeout(r, 1500))]); return token === tries; }
+const camWatch = createCameraWatch({video, focus:$('leave'),button:$('wakecam'), reopen:reopenCam, onAsleep:() => say('The camera fell asleep. Tap the big button to wake it up.'), onAwake:() => say('The camera is back! Where did Boba go?')});
+const motion = createMotionHelp({focus:$('leave'),button:$('motion'), readings:() => tilts, ask:() => window.DeviceOrientationEvent?.requestPermission?.(), onReady:() => say('Boba will stay on the floor now.'), onDenied:() => say('Motion is off, so drag the picture to look around. A grown-up can close Safari, open it again and tap Allow.')});
 function cancel() { tries++; stopCam(); document.body.classList.remove('xr'); cancelDone(); say('Boba stays in the yard.'); }
 // Tidy up and move everything between the yard's layout and the room's.
 const rehits = {bin:[0,0], pot:[0,0], mud:[0,0], sock:[0,-.2], dig:[0,0], paper:[.15,-.05]};
@@ -133,11 +139,11 @@ function inRoom(kind) { room = kind; document.body.classList.add('room'); card(f
 function leaveRoom(why) { if (!room) { rig.position.set(0,0,0); rig.rotation.set(0,0,0); rig.scale.setScalar(1); return; } room = ''; tries++; document.body.classList.remove('room', 'xr'); stopCam(); removeEventListener('deviceorientation', onTilt); gyro = false; spot = null; rehome(false); $('where').hidden = true; rig.position.set(0,0,0); rig.rotation.set(0,0,0); rig.scale.setScalar(1); size(); say(why || 'Back in the yard. Your room is clean again.'); }
 async function cameraRoom(token, tiltOK) {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('no camera');
-  const next = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false});
+  const next = await getCam();
   if (token !== tries || document.hidden) { next.getTracks().forEach(t => t.stop()); return false; }
-  stream = next; video.srcObject = next; next.getVideoTracks()[0]?.addEventListener('ended', () => room === 'cam' && leaveRoom('The camera stopped, so Boba went back to the yard.')); await Promise.race([video.play().catch(() => {}), new Promise(r => setTimeout(r, 3000))]); await tiltOK;
+  stream = next; video.srcObject = next; onEnd(next); await Promise.race([video.play().catch(() => {}), new Promise(r => setTimeout(r, 3000))]); await tiltOK;
   if (token !== tries || document.hidden) { next.getTracks().forEach(t => t.stop()); return false; }
-  inRoom('cam'); tilt = -.42; cam.position.set(0, EYE, 0); cam.quaternion.setFromEuler(new T.Euler(tilt, 0, 0)); size(); putHere(); addEventListener('deviceorientation', onTilt); return true; }
+  inRoom('cam'); tilt = -.42; cam.position.set(0, EYE, 0); cam.quaternion.setFromEuler(new T.Euler(tilt, 0, 0)); size(); putHere(); addEventListener('deviceorientation', onTilt); camWatch.start(); motion.start(); return true; }
 async function goRoom() { if (room || pending) return; wake(); pending = true; const token = ++tries, b = [$('room'), $('camgo')]; b.forEach(x => x.disabled = true); $('nocam').focus(); $('camgo').textContent = 'Waiting for a grown-up...'; say('Ask a grown-up to say yes to the camera.');
   // iPads only let a tap ask for the motion sensor, so ask before anything waits.
   let tiltOK = null; if (!arOK) try { tiltOK = window.DeviceOrientationEvent?.requestPermission?.().catch(() => 'denied'); } catch {}
