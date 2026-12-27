@@ -5,7 +5,7 @@
 // lines carved on that relief; nothing else here is written text.
 import * as T from 'three';
 import { loadSlot } from '@mall/dream-glb';
-import { mountRig } from './kt-springs.js?v=1';
+import { mountRig } from './kt-springs.js?v=2';
 
 export const FOUNTAIN = { x: 9.6, z: 10.9, r: 1.32 };
 const WATER_Y = .5, STAND_Y = 1.14, HEIGHT = 1.7, FACING = -Math.PI / 2 + .35;   // she faces the runner, turned a little to the way in

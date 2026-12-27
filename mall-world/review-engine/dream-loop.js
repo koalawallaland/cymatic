@@ -241,7 +241,7 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
       route('Down to the poolrooms','pools');
       route('Go to the airport','airport');
     }
-    if(here==='airport')route('Board Flight 220','aircraft');
+    if(here==='airport')route('Board Flight 222','aircraft');
     if(here==='aircraft'){
       route('Land at the terminal','airport');
       route('Land at Coronado','victorian');

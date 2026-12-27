@@ -3,8 +3,8 @@
 import * as T from 'three';
 import { bindRightHand } from './dream-reach.js';
 import { loadSlot } from '@mall/dream-glb';
-import { dressKT, STORY_FACES } from './kt-look.js?v=karpa1';
-import { mountRig, withoutChains } from './kt-springs.js?v=1';
+import { dressKT, STORY_FACES } from './kt-look.js?v=rig3';
+import { mountRig, withoutChains } from './kt-springs.js?v=2';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 
 // Her pace in metres a second, and how much weight she carries (23 Dec, KT: weighty and cinematic). Her walk, run and
@@ -199,6 +199,8 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const y = Math.max(.35, Math.min(2.75, head + Math.sin(pitch) * camDist + .85 * over));
       camera.position.set(fx + bx * cp * camDist + bz * side, y, fz + bz * cp * camDist - bx * side);
       const ahead = 1.2 + over; camera.lookAt(fx + bz * side * .6 - bx * ahead, head - Math.sin(pitch) * .6 - (tall ? .25 : 0) - .55 * over, fz - bx * side * .6 - bz * ahead);   // on a tall phone screen, look down a little so the frame is her and the floor, not the ceiling
+      // A scene can ask for its own shot (breakfast on the sofa, seen from the front, not from behind the couch).
+      if (player.view) { const v = player.view[tall ? 'tall' : 'wide'] ?? player.view; camera.position.set(...v.from); camera.lookAt(...v.at); }
     },
   };
 }

@@ -16,7 +16,7 @@ def swap(text, old, new):
 out = swap(src, '<script src="lock.js"></script>', '<meta name="robots" content="noindex"><script src="preview.js?v=wilshire1"></script>')
 out = swap(out, '<script src="dive-door.js?v=1"></script>', '')   # the teaser doesn't go in by the dive
 out = swap(out, '<title>After Closing · Mall World</title>', '<title>After Closing · preview</title>')
-out = swap(out, 'content="Enter After Closing, a browser-based Mall World dream environment in CRYNET."', 'content="Fly your scout over Wilshire in the 3D world of After Closing."')
+out = swap(out, 'content="A dream you can walk around in. Chapter I of Mall World, free in your browser."', 'content="Fly your scout over Wilshire in the 3D world of After Closing."')
 out = swap(out, '<script type="module" src="../kwl-assets/site-count.js?v=1"></script>', '')   # the teaser isn't counted as the game
 intro = re.search(r'<div id="intro">.*?</div></div>', out, re.S)
 if not intro: sys.exit('make-preview: intro card not found in index.html')
