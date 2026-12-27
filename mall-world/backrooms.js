@@ -3,6 +3,7 @@
 import * as B from './backrooms-rules.js?v=5';
 import * as W from './mw-state.js?v=15';
 import { mountHud } from './mw-hud.js?v=17';
+import { mountKT } from './kt-body.js?v=1';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -209,7 +210,7 @@ function collide(p) {
 }
 let stepT = 0, flickT = 0, lightT = 0, panelLit = false, staminaT = 6, blinkT = 4, darkT2 = 0, hemiBase = .55;
 function frame(dt) {
-  me.t += dt; const k = c => keys.has(c);
+  kt?.tick(dt); me.t += dt; const k = c => keys.has(c);
   let f = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0), s = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
   if (joy.on) { f = -joy.y; s = joy.x; }
   const run = (k('ShiftLeft') || k('ShiftRight') || Math.hypot(joy.x, joy.y) > .92) && staminaT > 0; staminaT = Math.max(0, Math.min(6, staminaT + (run && (f || s) ? -dt : dt * .6)));
@@ -347,12 +348,14 @@ async function boot() {
   $('fromName').textContent = from ? `You pushed through a wall in ${D.NAMES[from]}.` : 'You pushed through a wall.';
   $('wake').href = $('wakeUp').href = from ? D.urlFor(from) : 'index.html'; $('levelName').textContent = B.LEVELS[level].name; $('levelNote').textContent = B.LEVELS[level].note; $('levelCredit').hidden = level !== A3;
   $('loading').hidden = true; card('title');
-  if (debug) window.__br = { me, watcher, st: () => st, B, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => { me.x = x; me.z = z; updateChunks(); }, near, use, keys, setLevel, chunks: () => chunks.size, records: () => records, water: () => water, scene: () => scene, look: (y, p = 0) => { me.yaw = y; me.pitch = p; }, dark: () => darkT2 > 0, props: () => [...chunks.values()].flatMap(c => c.props || []) };
+  const pt = { x: 0, z: 0 }; kt = mountKT({ cam, menuRow: document.querySelector('#menu .row'), dist: 2.4, at: () => ({ x: me.x, y: 0, z: me.z, yaw: me.yaw, pitch: me.pitch, show: !dead, scene }), blocked: (x, y, z) => { pt.x = x; pt.z = z; pt.hit = false; collide(pt); return pt.hit; }, top: () => B.H - .35 });
+  if (debug) window.__br = { kt, me, watcher, st: () => st, B, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, render, place: (x, z) => { me.x = x; me.z = z; updateChunks(); }, near, use, keys, setLevel, chunks: () => chunks.size, records: () => records, water: () => water, scene: () => scene, look: (y, p = 0) => { me.yaw = y; me.pitch = p; }, dark: () => darkT2 > 0, props: () => [...chunks.values()].flatMap(c => c.props || []) };
   let last = performance.now();
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (started && !paused) frame(dt); render(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
-function render() { const bob = Math.sin(me.t * 7) * .025; cam.position.set(me.x, EYE + bob, me.z); cam.rotation.set(me.pitch, me.yaw, 0); if (comp) comp.render(); else R3.render(scene, cam); }
+function render() { const bob = Math.sin(me.t * 7) * .025; cam.position.set(me.x, EYE + bob, me.z); cam.rotation.set(me.pitch, me.yaw, 0); if (kt) kt.draw(paint); else paint(); }
+const paint = () => { if (comp) comp.render(); else R3.render(scene, cam); }; let kt = null;
 
 // ---------- input ----------
 addEventListener('keydown', e => { keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if (!started || paused) return; if (e.code === 'KeyE' || e.code === 'Enter') use(); if (e.code === 'Escape') card('menu'); });
