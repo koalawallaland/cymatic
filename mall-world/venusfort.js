@@ -1,9 +1,11 @@
 // VenusFort: the screen. Walking three floors, the coins that turn the sky, the doors, the gondola and the plaques.
 // Rules: venusfort-game.js. Plan and collision: venusfort-plan.js. World: venusfort-world.js. On-screen words are placeholders for Astra [ph].
 import * as G from './venusfort-game.js?v=1';
-import * as P from './venusfort-plan.js?v=1';
-import { buildVenusFort, PLACE } from './venusfort-world.js?v=1';
+import * as P from './venusfort-plan.js?v=2';
+import { buildVenusFort, PLACE } from './venusfort-world.js?v=9';
 import { mountHud } from './mw-hud.js?v=17';
+import { mountKT } from './kt-body.js?v=night2';
+import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -25,22 +27,25 @@ const audio = (() => { let ac, master, roomG, k = 0, n = 0; const buf = (s, f) =
 async function boot() {
   T = await import('three'); const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'); try { await Promise.race([Promise.all([document.fonts.load('italic 500 60px Fraunces'), document.fonts.load('700 60px "Inter Tight"'), document.fonts.load('400 60px Michroma')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
   R3 = new T.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('debug') }); R3.setPixelRatio(+q.get('px') || Math.min(devicePixelRatio, mobile ? 1.5 : 2)); R3.setSize(innerWidth, innerHeight); R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = 1.02; $('view').append(R3.domElement);
-  cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 420); cam.rotation.order = 'YXZ'; W = buildVenusFort(T, { renderer: R3, mobile, merge: g => mergeGeometries(g, false) });
+  cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 420); cam.rotation.order = 'YXZ'; W = buildVenusFort(T, { renderer: R3, mobile, merge: g => mend(mergeGeometries(g, false)) });
   try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); bloom = new Pp.BloomEffect({ intensity: .5, luminanceThreshold: .9, luminanceSmoothing: .2, mipmapBlur: true }); comp.addPass(new Pp.EffectPass(cam, bloom, new Pp.VignetteEffect({ darkness: .4, offset: .3 }))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
   hudM = mountHud({ here: 'VenusFort', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { paused = anyCard(); } });
   $('loading').hidden = true; $('title').hidden = false; words(); spot(st.zone); enter(); for (const i of st.finds) got(i); place(); hud(true);
-  if (q.has('debug')) R3.info.autoReset = false, window.__vf = { state: () => st, me, G, P, W, keys, riding: () => !!ride, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { W.assign(me.x, me.y, me.z); R3.info.reset(); render(); } }, near: () => near()?.kind, hour: h => { st.hour = h; W.setHour(h, true); }, go: z => { st.zone = z; spot(z); enter(); }, use, info: () => ({ ...R3.info.render }) };
+  // Behind her: anywhere you could stand counts as open, at whatever height; walls, carts and columns stop the camera.
+  const open = (x, z) => P.AREAS.some(a => (a.r ? Math.hypot(x - a.cx, z - a.cz) < a.r : x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1) && Math.abs(P.heightIn(a, x, z) - me.y) < 3.2);
+  kt = mountKT({ cam, zh, menuRow: $('resume').parentElement, at: () => ({ x: me.x, y: me.y + (ride ? .5 : 0), z: me.z, yaw: me.yaw, pitch: me.pitch, show: true, sit: ride ? Math.PI / 2 : 0, rise: ride ? 1 : 0, scene: W.scene }), blocked: (x, y, z) => { if (st.zone === 'canal' && x < P.CX + .1) return true; if (ride) return false; if (st.zone !== 'desert' && [[.2, 0], [-.2, 0], [0, .2], [0, -.2]].some(([a, b]) => !open(x + a, z + b)) && !(st.zone === 'canal' && Math.abs(z) < 4 && x > P.CX + 7 && x < P.CX + 85)) return true; return P.POSTS.some(p => Math.abs(p[3] - me.y) < 1.3 && Math.hypot(x - p[0], z - p[1]) < p[2] + .15) || P.BOXES.some(b => Math.abs(b[4] - me.y) < 1.3 && x > b[0] - .15 && x < b[2] + .15 && z > b[1] - .15 && z < b[3] + .15); }, top: () => me.y + (st.zone === 'tomb' ? 2.1 : 3) });
+  if (q.has('debug')) R3.info.autoReset = false, window.__vf = { kt, state: () => st, me, G, P, W, keys, riding: () => !!ride, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { W.assign(me.x, me.y, me.z); R3.info.reset(); render(); } }, near: () => near()?.kind, hour: h => { st.hour = h; W.setHour(h, true); }, go: z => { st.zone = z; spot(z); enter(); }, use, info: () => ({ ...R3.info.render }) };
   let last = performance.now(), slow = 0, seen = 0; const loop = now => { const raw = now - last, dt = Math.min(.05, raw / 1000); last = now; if (started && !paused && !hudM.isOpen()) { frame(dt); if (seen++ > 40 && raw < 400) { slow = Math.max(0, slow + (raw > 40 ? 1 : -1)); if (slow > 70 && R3.getPixelRatio() > .8) { slow = 0; R3.setPixelRatio(R3.getPixelRatio() * .8); comp?.setSize(innerWidth, innerHeight); } } } if (!q.has('hold')) render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
-const render = () => { comp ? comp.render() : R3.render(W.scene, cam); };
+let kt = null; const paint = () => { comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
 function coins() { for (const k in W.coins) W.coins[k].visible = G.coin(st)?.id === k; }
 function enter() { W.setZone(st.zone, st.hour); W.setOpen(st.open); W.setLamp(lampOn); coins(); if (bloom) bloom.intensity = PLACE[st.zone].bloom; W.assign(me.x, me.y, me.z); }
 const got = i => { const p = W.plaques[i]; p.userData.got = true; p.material.opacity = 0; };
 
 // ---------- per frame ----------
 function frame(dt) {
-  clock += dt; st.t += dt; const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, l = Math.hypot(f, s) || 1, sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, Math.hypot(f, s)), sn = Math.sin(me.yaw), cs = Math.cos(me.yaw);
+  kt?.tick(dt); clock += dt; st.t += dt; const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, l = Math.hypot(f, s) || 1, sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, Math.hypot(f, s)), sn = Math.sin(me.yaw), cs = Math.cos(me.yaw);
   if (ride) { ride.x = Math.min(P.RIDE.x1, ride.x + dt * 3.1 * Math.min(1, .25 + ride.t * .4)); ride.t += dt; if ((ride.oar -= dt) < 0) { ride.oar = 2.6; audio.oar(); } W.gondola.position.x = ride.x; me.x = ride.x - .4; me.z = 0; me.y = P.RIDE.y - .28; if (ride.x >= P.RIDE.x1) land(); }
   else { const dx = (-sn * f + cs * s) / l * sp * dt, dz = (-cs * f - sn * s) / l * sp * dt, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n); if (sp > .1) { bob += dt * sp * 2.2; stepT -= dt * sp; if (stepT < 0) { stepT = 1.4; audio.step(st.zone === 'desert' || st.zone === 'tomb'); } } }
   place(dt); const c = G.coin(st); if (c && st.zone === 'fort') { const [x, z, y] = P.COIN_AT[c.id]; if (Math.abs(me.y - y) < 1 && Math.hypot(me.x - x, me.z - z) < 1.6) pick(c); }

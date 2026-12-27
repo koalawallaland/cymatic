@@ -2,6 +2,8 @@
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=2';
 import { mountHud } from './mw-hud.js?v=17';
+import { mountKT } from './kt-body.js?v=night2';
+import { mend } from './mend.js?v=1';
 let mwHud;
 import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=3';
 import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=4';
@@ -73,7 +75,7 @@ async function boot() {
   R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = 1.1; R3.outputColorSpace = T.SRGBColorSpace;
   $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(mobile ? 72 : 68, innerWidth / innerHeight, .08, 900); cam.rotation.order = 'YXZ';
-  W = buildWorld(T, { renderer: R3, mobile, merge: mergeGeometries });
+  W = buildWorld(T, { renderer: R3, mobile, merge: (...a) => mend(mergeGeometries(...a)) });
   scene = W.scene; buildClub(T, W); buildSushi(T, W); W.vision = buildVision(T, mergeGeometries);
   // scanned props stream in after the first frame; their collision is in place now
   if (!/noprops/.test(location.search)) W.props = placeProps(T, propSpots(W, { DIM, DRIVE: G.DRIVE, RAMP, SPAN, MALL, CLUB, SUSHI, mobile })).then(n => { W.propCount = n; }, e => console.warn(e));
@@ -112,7 +114,12 @@ async function boot() {
   $('attr').textContent = `Map: ${ATTRIBUTION}. Aerial: USGS. ${PROP_CREDIT}. Target sheet: CIA ${G.DOC.id}.`;
   mwHud = mountHud({ here: 'the Receiving Level', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { if ($('feedback').hidden && $('menu').hidden) paused = false; } });
   $('loading').hidden = true; $('title').hidden = false;
-  if (debug) window.__hd = { state: () => st, me, carS, W, G, warp, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, look: (yaw, pitch) => { me.yaw = yaw; me.pitch = pitch; }, use, toggleCar, render,
+  // Behind her: walls, pillars, trucks and shopfronts stop the camera; benches, plants and kerbs don't.
+  const LOW = new Set(['bench', 'planter', 'platform', 'trench', 'hydrant', 'counter', 'fountain', 'esc', 'pole', 'car', 'dump', 'bar', 'dj', 'cube', 'pane']), low = s => LOW.has(s[4]), pt = { x: 0, z: 0 }, hit = (w, x, z) => { pt.x = x; pt.z = z; return w.resolve(pt, .2, low) > 0; };
+  const nearCar = (x, y, z) => { const a = x - carS.x, b = z - carS.z, s = Math.sin(carS.yaw), c = Math.cos(carS.yaw); return y < carS.y + 2.1 && Math.abs(a * c - b * s) < 1.3 && Math.abs(a * s + b * c) < 2.9; };
+  kt = mountKT({ cam, zh,  menuRow: $('resume').parentElement, at: () => { const mall = me.level.startsWith('mall'); return { x: me.x, z: me.z, y: me.level === 'mall1' ? MALL.upper : mall ? me.yOff || 0 : me.y, yaw: me.yaw, pitch: me.pitch, speed: pace, show: !me.inCar, dim: mall ? .85 : 1, scene: mall ? W.mallScene : scene }; },
+    blocked: (x, y, z) => { if (me.level.startsWith('mall')) return z < .3 || z > CLUB.z1 - .3 || (z < MALL.len && x < -MALL.courtHalf + .2) || (x > (z > MALL.len ? CLUB.x1 : z > SUSHI.z0 && z < SUSHI.z1 ? SUSHI.x1 : MALL.courtHalf) - .2) || hit(W.mallWalls[me.level === 'mall1' ? 1 : 0], x, z); if (nearCar(x, y, z)) return true; if (me.level === 'surface') return hit(W.surface, x, z); const [lx, lz] = toLocal(x, z); return Math.abs(lx) > (lz < RAMP ? RW : 8.2) - .2 || hit(W.under, lx, lz); }, top: () => (me.level === 'mall1' ? MALL.upper : me.level === 'mall0' ? me.yOff || 0 : me.y) + 3.2 });
+  if (debug) window.__hd = { kt, state: () => st, me, carS, W, G, warp, step: (n, dt) => { for (let i = 0; i < n; i++) frame(dt || 1 / 30); }, look: (yaw, pitch) => { me.yaw = yaw; me.pitch = pitch; }, use, toggleCar, render,
     place: (lx, lz) => { const [x, z] = toWorld(lx, lz); Object.assign(me, { x, z, y: floorAt(lz), level: lz < 0 ? 'surface' : 'under', inCar: false }); },
     aim: (lx, y, lz) => { const [x, z] = toWorld(lx, lz), dx = x - me.x, dz = z - me.z, dy = y - (me.y + EYE); me.yaw = Math.atan2(-dx, -dz); me.pitch = Math.atan2(dy, Math.hypot(dx, dz)); },
     looking: () => lookId, keys, near: () => nearby().map(n => n.kind), vision: () => visionOn, playVision };
@@ -121,19 +128,19 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 
-let visionOn = false;
+let visionOn = false, kt = null, pace = 0;
 function playVision() { visionOn = true; W.vision.t = 0; document.exitPointerLock?.(); document.body.classList.add('vision'); $('vision').hidden = false; }
 function endVision() { if (!visionOn) return; visionOn = false; if (!mobile && started) R3.domElement.requestPointerLock?.(); document.body.classList.remove('vision'); $('vision').hidden = true; say(zh ? '盡頭有什麼打開了。' : 'Something opened at the far end.', 3.5); }
 function render() {
   if (visionOn) { if (W.vision.tick(1 / 60, innerWidth / innerHeight)) endVision(); if (comp) { W.rp.mainScene = W.vision.scene; W.rp.mainCamera = W.vision.cam; comp.render(); W.rp.mainCamera = cam; } else R3.render(W.vision.scene, W.vision.cam); return; }
-  const mall = me.level.startsWith('mall');
-  if (comp) { W.rp.mainScene = mall ? W.mallScene : scene; comp.render(); } else R3.render(mall ? W.mallScene : scene, cam);
+  const mall = me.level.startsWith('mall'), paint = () => { if (comp) { W.rp.mainScene = mall ? W.mallScene : scene; comp.render(); } else R3.render(mall ? W.mallScene : scene, cam); };
+  if (kt) kt.draw(paint); else paint();
 }
 
 // ---------- per frame ----------
 let stepT = 0, lightT = 0, lookId = null, lookT = 0;
 function frame(dt) {
-  st.t += dt;
+  kt?.tick(dt); pace = 0; st.t += dt;
   // input
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) + (joy.on ? -joy.y : 0);
   const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + (joy.on ? joy.x : 0);
@@ -187,7 +194,7 @@ function walk(dt, f, s, run) {
   const vx = (fx * f + rx * s) / len * sp, vz = (fz * f + rz * s) / len * sp;
   const nx = me.x + vx * dt, nz = me.z + vz * dt, ox = me.x, oz = me.z;
   moveBody(me, nx, nz, R);
-  noclip(dt, sp * dt, Math.hypot(me.x - ox, me.z - oz));
+  pace = Math.min(sp, Math.hypot(me.x - ox, me.z - oz) / dt); noclip(dt, sp * dt, Math.hypot(me.x - ox, me.z - oz));
   if (sp > .1) { stepT -= dt * (run ? 1.6 : 1); if (stepT <= 0) { stepT = .48; audio.step(me.level); } }
   me.bob = sp > .1 ? (me.bob || 0) + dt * sp * 2.2 : (me.bob || 0) * .9;
 }

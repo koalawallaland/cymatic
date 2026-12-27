@@ -9,8 +9,10 @@
 import * as T from 'three';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { G, HEAR, makeGrid, makeGuard, think, tell, hot, tall, clearSight, wrap } from './pursuit-core.js?v=1';
+import { dressGuard } from '../guard-look.js?v=1';
 import { load as loadWorld, save as saveWorld, bump, give } from '../mw-state.js?v=16';
 
+const WEAR = ['black', 'camo', 'navy'];   // one of each on every level
 const KEY = 'mw-pursuit-v1', QUIET_FOR = 20 * 60e3;   // how long a level forgets you
 // Each level: where guards may go, their rounds, the W4TCHER's round, lockers [x, z, facing], decks [x, z, facing], where you wake.
 export const LEVELS = {
@@ -144,9 +146,9 @@ export function mountPursuit({ scene, world, player, camera, avatar, morning, wh
   }
   async function dress(lv) {   // the guards themselves arrive with their model
     if (lv.dressing) return; lv.dressing = true; const gl = await guardFile(); if (!gl) return;
-    gl.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material.roughness = Math.min(1, (o.material.roughness ?? 1) * 1.05); o.material.color.setScalar(1.45); o.material.emissive?.set('#ffffff'); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = .5; o.material.metalness = Math.min(.6, o.material.metalness); } });
+    gl.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; } });
     lv.L.rounds.forEach((route, id) => {
-      const rig = cloneRig(gl.scene), bone = n => rig.getObjectByName(n), body = new T.Group(); body.add(rig); lv.group.add(body);
+      const rig = dressGuard(T, cloneRig(gl.scene), WEAR[id % WEAR.length], { lift: 1.7, rim: .28 }), bone = n => rig.getObjectByName(n), body = new T.Group(); body.add(rig); lv.group.add(body);
       const mixer = new T.AnimationMixer(rig), clips = {}; for (const a of gl.animations) { const c = clips[a.name] = mixer.clipAction(a); c.play(); c.setEffectiveWeight(a.name === 'Idle' ? 1 : 0); if (['Swing', 'Spot'].includes(a.name)) { c.timeScale = 0; } if (a.name === 'Idle') c.time = id * 1.3; }
       const wand = new T.Group(); wand.scale.setScalar(100); bone('RightHand')?.add(wand); const grip = mesh(new T.CylinderGeometry(.016, .019, .17, 12), std('#101118', { roughness: .4 }), 0, 0, 0, wand), light = new T.MeshBasicMaterial({ color: '#8ff6ff' }); wand.position.set(0, 9, 3); wand.rotation.set(Math.PI / 2, 0, 0); mesh(new T.CapsuleGeometry(.017, .46, 6, 12), light, 0, .33, 0, wand); mesh(new T.CylinderGeometry(.024, .024, .02, 12), std('#cfd6da', { metalness: .8, roughness: .3 }), 0, .09, 0, wand);
       const paint = new T.Mesh(new T.SphereGeometry(12.9, 20, 14, Math.PI / 2 - .95, 1.9, .85, 1.5), new T.MeshBasicMaterial({ map: splat(), transparent: true, depthWrite: false, color: COL[0], polygonOffset: true, polygonOffsetFactor: -4, side: T.DoubleSide, fog: false })); paint.visible = false; bone('Head')?.add(paint); paint.position.set(0, 12, -.6);   // wrapped round the visor, not stuck in front of it
