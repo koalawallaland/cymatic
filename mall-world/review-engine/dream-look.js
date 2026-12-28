@@ -63,7 +63,7 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
     concourse: box(702, -331, 46, 70, { strength: .3, rough: .6, blur: 2 }), pools: box(721, -340, 30, 32, { y: .02, strength: .4, rough: .3, blur: 1.4 }), plaza: box(708, -223.5, 34, 21, { strength: .4, rough: .7, blur: 2 }),
     lobby: box(1300, 40, 7.8, 10.8, { y: .01, strength: .4, rough: .3 }), roof: box(ROOF.x, ROOF.z, ROOF.w, ROOF.d, { strength: .35, rough: .9, blur: 2, reach: 160 }), condo: box(870, 0, 14.2, 10.2, { strength: .16, rough: .6, blur: 2.6 }),
     workshop: box(960, 0, 10.2, 8.2, { strength: .22, rough: .6, blur: 2.4 }), exit: box(1180, 0, 8, 6, { strength: .4, rough: .25 }), court: box(1120 + WING.cx, (WING.near + WING.far) / 2, WING.half * 2, WING.far - WING.near, { strength: .35, rough: .4, blur: 1.6 }), streetDark: box(street.road[0], street.road[1], street.road[2], street.road[3], { y: .006, strength: .55, rough: 1, blur: 1.6 }),
-    zeptoverse: box(1720, 0, 16, 17, { strength: .3, rough: .3 }),
+    zeptoverse: box(1720, 0, 16, 17, { strength: .16, rough: .45 }),
   };
   FLOORS.missionbeach = FLOORS.missionmarket = FLOORS.belmont = box(coast.road[0], coast.road[1], coast.road[2], coast.road[3], { y: .012, strength: .5, rough: 1, blur: 1.6, reach: 110 });
   // ---- light in the air: [lamps, how] ----

@@ -53,7 +53,7 @@ export function createPost({ renderer, scene, camera, mobile = false }) {
       if (state.second !== undefined) return state.second; state.second = null;
       const gl = renderer.extensions; if (!gl.has('EXT_color_buffer_float') && !gl.has('EXT_color_buffer_half_float')) return null;
       const c = new P.EffectComposer(renderer, { multisampling: 0, frameBufferType: HalfFloatType }); c.addPass(new P.RenderPass(scene, camera));
-      const glow = new P.BloomEffect({ intensity: .55, luminanceThreshold: 1, luminanceSmoothing: .25, mipmapBlur: true, resolutionScale: mobile ? .4 : .5 });
+      const glow = new P.BloomEffect({ intensity: mobile ? .22 : .32, luminanceThreshold: 1.25, luminanceSmoothing: .2, mipmapBlur: true, resolutionScale: mobile ? .4 : .5 });
       c.addPass(new P.EffectPass(camera, glow, new P.ToneMappingEffect({ mode: P.ToneMappingMode.ACES_FILMIC }), grade(P))); c.setSize(innerWidth, innerHeight); return state.second = c;
     };
     state.composer = composer; state.ca = ca; state.noise = noise; state.bloom = bloom; state.ready = true;
