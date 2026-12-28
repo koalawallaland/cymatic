@@ -318,7 +318,7 @@ $('#vig').addEventListener('animationend',()=>stage.classList.remove('hit'));
 const ANISO=MOBILE?4:8;const renderer=new T.WebGLRenderer({antialias:!MOBILE,powerPreference:'high-performance'});
 let DPR=Math.min(MOBILE?1.5:2,devicePixelRatio);renderer.setPixelRatio(DPR);renderer.info.autoReset=false;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 stage.prepend(renderer.domElement);
-const scene=new T.Scene();const FOG=new T.Color(0x1c0f2e);scene.fog=new T.FogExp2(FOG,.0098);
+const scene=new T.Scene();const FOG=new T.Color(0x1c0f2e),HAZE={city:new T.Color(0x4a2850),lot:new T.Color(0x4a2850),dark:new T.Color(0x2c1838),tunnel:new T.Color(0x1c0f2e)};scene.fog=new T.FogExp2(FOG,.0098);
 const camera=new T.PerspectiveCamera(62,1,.1,700),rearCam=new T.PerspectiveCamera(24,3.1,.1,400);
 const FONT_TEX=[];
 function ctex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(o.srgb!==false)t.colorSpace=T.SRGBColorSpace;t.anisotropy=MOBILE?4:8;if(o.repeat)t.wrapS=t.wrapT=T.RepeatWrapping;if(o.font){t.userData.draw=draw;FONT_TEX.push(t)}return t}
@@ -358,7 +358,7 @@ const skyTex=ctex(2048,256,(g,w,h)=>{g.clearRect(0,0,w,h);let x=0;while(x<w){con
 skyTex.repeat.set(3,1);
 const skyline=new T.Mesh(new T.CylinderGeometry(340,340,90,48,1,true),new T.MeshBasicMaterial({map:skyTex,transparent:true,side:T.BackSide,fog:false,color:new T.Color(.8,.75,.95),depthWrite:false}));straight(skyline.material);skyline.position.y=30;skyline.renderOrder=-9;scene.add(skyline);
 const hemi=new T.HemisphereLight(0x8a7ad8,0x140a20,.55);scene.add(hemi);
-const moonL=new T.DirectionalLight(0xcfc2ff,.45);moonL.position.set(-30,50,-40);scene.add(moonL);
+const moonL=new T.DirectionalLight(0xc4c8ff,.65);moonL.position.set(-30,50,-40);scene.add(moonL);
 
 /* ---------- the boulevard ---------- */
 street.uVary.value=1;let mirror=null;   // made with the post effects below; until then, and on a slow device, painted smears stand in for reflections
@@ -398,13 +398,11 @@ for(let i=0;i<ROWN;i++){const g=new T.Group();g.position.z=ZBACK-i*SP;scene.add(
   r.signs=[-1,1].map(s=>{if(Math.random()<.35)return null;const k=Math.floor(Math.random()*SIGNS.length),pl=new T.Mesh(new T.PlaneGeometry(4.4,1.1),signOn[k]);pl.position.set(s*10.3,rnd(4.2,5.8),rnd(-3,3));pl.rotation.y=-s*Math.PI/2;g.add(pl);
     const sm=new T.Mesh(new T.PlaneGeometry(1.4,7),addM(new T.Color(SIGNS[k][1]).multiplyScalar(.5),.16,smearTex));sm.rotation.x=-Math.PI/2;sm.position.set(s*6.4,.02,pl.position.z+2);g.add(sm);return {pl,sm,k}});
   const ls=i%2?1:-1;const lamp=new T.Group();lamp.position.x=ls*7.4;g.add(lamp);
-  {const M4=T.Matrix4,pole=r.pole=new T.Mesh(merge([[new T.CylinderGeometry(.09,.12,7.4,8),new M4().makeTranslation(0,3.7,0)],[new T.CylinderGeometry(.17,.2,.5,8),new M4().makeTranslation(0,.25,0)],[new T.BoxGeometry(2.2,.1,.1),new M4().makeTranslation(-ls*1.05,7.3,0)]]),poleM);lamp.add(pole);
-    r.head=new T.Mesh(new T.BoxGeometry(.7,.14,.3),lampOn);r.head.position.set(-ls*2.05,7.22,0);lamp.add(r.head);r.halo=glow(new T.Color(2.6,1.65,.85),3.4,.8);r.halo.material.map=haloTex;r.halo.position.set(-ls*2.05,7.0,0);lamp.add(r.halo);
+  {r.head=new T.Mesh(new T.BoxGeometry(.7,.14,.3),lampOn);r.head.position.set(-ls*2.05,7.22,0);lamp.add(r.head);r.halo=glow(new T.Color(2.6,1.65,.85),3.4,.8);r.halo.material.map=haloTex;r.halo.position.set(-ls*2.05,7.0,0);lamp.add(r.halo);
     r.beam=new T.Mesh(lampShaftG,lampShaftM);r.beam.position.set(-ls*2.05,7.12,0);lamp.add(r.beam);   // light in the rain under each lamp
     r.smear=new T.Mesh(new T.PlaneGeometry(1.2,9),addM(new T.Color(1,.65,.35),.14,smearTex));r.smear.rotation.x=-Math.PI/2;r.smear.position.set(-ls*2.6,.04,3.4);lamp.add(r.smear)}
   r.lamp=lamp;
-  if(i%3!==1){r.palm=new T.Group();const h=rnd(8,11.5),tr=new T.Mesh(new T.CylinderGeometry(.13,.24,h,8),trunkM);tr.position.y=h/2;tr.rotation.z=-ls*.05;r.palm.add(tr);
-    {const fr=new T.Mesh(palmTop,frondM);fr.position.y=h;fr.rotation.y=Math.random()*6.28;r.palm.add(fr)}r.palm.position.set(-ls*rnd(8.2,9.4),0,rnd(-4,4));g.add(r.palm)}
+  if(i%3!==1){r.palm=new T.Group();const h=rnd(8,11.5);r.palm.userData={h,lean:-ls*.05,turn:Math.random()*6.28};r.palm.position.set(-ls*rnd(8.2,9.4),0,rnd(-4,4));g.add(r.palm)}
   // tunnel section (Act III): tiled walls, ceiling, light strips that can flicker
   const arch=new T.Group();arch.visible=false;g.add(arch);
   for(const s of [-1,1]){const w=new T.Mesh(boxUV(.6,7.6,SP),wallM);w.position.set(s*7.4,3.8,0);arch.add(w);const st=new T.Mesh(new T.BoxGeometry(.18,.12,SP*.7),stripOn);st.position.set(s*5.2,7.35,0);arch.add(st);(r.strips||(r.strips=[])).push(st);
@@ -412,6 +410,12 @@ for(let i=0;i<ROWN;i++){const g=new T.Group();g.position.z=ZBACK-i*SP;scene.add(
   const ceil=new T.Mesh(new T.BoxGeometry(15.6,.8,SP),ceilM);ceil.position.y=7.9;arch.add(ceil);
   r.portal=new T.Mesh(new T.BoxGeometry(17,4,1.2),new T.MeshStandardMaterial({color:0x2a2532,roughness:.8}));r.portal.position.set(0,9.6,-SP/2);r.portal.visible=false;arch.add(r.portal);
   r.arch=arch;rows.push(r)}
+// Lamp posts, palm trunks and fronds repeat down the whole street, so each is one instanced draw instead of one a row.
+const many=(g,m)=>{const o=new T.InstancedMesh(g,m,ROWN);o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;scene.add(o);return o};
+const posts=many(merge([[new T.CylinderGeometry(.09,.12,7.4,8),new T.Matrix4().makeTranslation(0,3.7,0)],[new T.CylinderGeometry(.17,.2,.5,8),new T.Matrix4().makeTranslation(0,.25,0)],[new T.BoxGeometry(2.2,.1,.1),new T.Matrix4().makeTranslation(-1.05,7.3,0)]]),poleM),trunks=many(new T.CylinderGeometry(.13,.24,1,8),trunkM),fronds=many(palmTop,frondM);
+const setInst=(()=>{const o=new T.Object3D();return (m,i,on,x,y,z,ry,rz,sy)=>{o.position.set(x,y,z);o.rotation.set(0,ry,rz);o.scale.set(on?1:0,on?sy:0,on?1:0);o.updateMatrix();m.setMatrixAt(i,o.matrix)}})();
+function placeStreet(){rows.forEach((r,i)=>{const z=r.g.position.z,p=r.palm,q=p?.userData;setInst(posts,i,r.lamp.visible,r.lamp.position.x,0,z,r.lamp.position.x>0?0:Math.PI,0,1);
+  const on=!!p&&p.visible,x=p?p.position.x:0,pz=p?z+p.position.z:0;setInst(trunks,i,on,x,p?q.h/2:0,pz,0,p?q.lean:0,p?q.h:1);setInst(fronds,i,on,x,p?q.h:0,pz,p?q.turn:0,0,1)});for(const m of [posts,trunks,fronds])m.instanceMatrix.needsUpdate=true}
 const portalSign=new T.Mesh(new T.PlaneGeometry(7,1.2),new T.MeshBasicMaterial({map:ctex(512,96,(g,w,h)=>{g.fillStyle='#0b5a3a';g.fillRect(0,0,w,h);g.strokeStyle='#e9fff3';g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#e9fff3';g.font='bold 44px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('OVERPASS 9  ·  MALL ↑',w/2,h/2+2)})}));
 portalSign.position.set(0,9.4,.62);rows.forEach(r=>{const ps=portalSign.clone();r.portal.add(ps)});
 function dressRow(r,env){const city=env==='city'||env==='dark';r.env=env;
@@ -724,7 +728,7 @@ let flashV=0;function lightning(v=1){if(RM)return;flashV=Math.max(flashV,v)}
 
 /* ---------- post: bloom, tone, grain (falls back to plain if it can't load or the device is slow) ---------- */
 mirror=Q.get('mirror')==='0'?null:makeMirror(renderer,scene,{size:MOBILE?288:640,every:1});if(!mirror)street.uWet.value=0;rows.forEach(r=>dressRow(r,r.env));
-const mirrorHide=[...rows.flatMap(r=>[...(MOBILE?[r.halo]:[]),r.beam,r.smear,r.pole,...r.ledges,...r.signs.filter(Boolean).map(s=>s.sm),...(r.palm&&MOBILE?[r.palm]:[])]),road,...walks,ground,rain,sparks.pts,moths.pts,smoke.pts,beamCone,...lots];
+const mirrorHide=[...rows.flatMap(r=>[...(MOBILE?[r.halo]:[]),r.beam,r.smear,...r.ledges,...r.signs.filter(Boolean).map(s=>s.sm)]),posts,...(MOBILE?[trunks,fronds]:[]),road,...walks,ground,rain,sparks.pts,moths.pts,smoke.pts,beamCone,...lots];
 let composer=null,postOK=!Q.has('fx')||Q.get('fx')!=='0';
 async function addPost(){const Pp=await import('postprocessing');renderer.toneMapping=T.NoToneMapping;
   const c=new Pp.EffectComposer(renderer,{multisampling:0,frameBufferType:T.HalfFloatType});c.addPass(new Pp.RenderPass(scene,camera));
@@ -872,7 +876,7 @@ function sim(dt){S.t+=dt;const play=S.mode==='play',act=S.act,R=S.reaper;
     if(S.holding&&lined)S.channel=Math.min(1,S.channel+dt/3.4);else S.channel=Math.max(0,S.channel-dt*(S.holding?.12:.22));
     if(S.channel>=1){S.channel=1;hud();playCine(CINE.win())}
     else if(R.z>-7.5&&R.mode==='giant'){hurt('It reached the car');R.z=-46;S.channel*=.5;sparkBurst(S.x,1,-2,40,8);SFX.crash()}}
-  if(S.brake>0&&mall.visible)S.mallZ=damp(S.mallZ,-78,.7,dt);scene.fog.density=damp(scene.fog.density,S.act===4?.0042:S.envBase==='tunnel'?.012:.0098,1,dt);
+  if(S.brake>0&&mall.visible)S.mallZ=damp(S.mallZ,-78,.7,dt);scene.fog.color.lerp(HAZE[S.envBase]??FOG,1-Math.exp(-dt*1.5));moonL.intensity=damp(moonL.intensity,S.envBase==='tunnel'?.12:.65,2,dt);scene.fog.density=damp(scene.fog.density,S.act===4?.0042:S.envBase==='tunnel'?.012:.0098,1,dt);
   mall.position.set(0,0,S.mallZ);if(mall.visible)mall.userData.sign.material.color.setScalar(1.6+Math.sin(S.t*3)*.15);
   S.invuln=Math.max(0,S.invuln-dt);
   if(S.pendingBlackout>0){S.pendingBlackout-=dt;if(S.pendingBlackout<=0&&S.act===1&&S.mode==='play')playCine(CINE.blackout())}
@@ -953,7 +957,7 @@ function frame(nowT){if(!FILM)requestAnimationFrame(frame);let dt=FILM?filmDt:Ma
   // the blackout reaches the windows as its wave passes; after it only a few candles are left
   street.uDark.value=S.wave?S.wave.z:S.envBase==='dark'?1e4:-1e4;street.uFlash.value=fl;street.uTime.value=S.t%600;street.uRain.value=S.envBase==='tunnel'||RM?0:1;street.uWet.value=S.envBase==='tunnel'?.55:1;street.uLamp.value=damp(street.uLamp.value,S.envBase==='tunnel'?0:LAMP_LUX,3,dt);
   // draw
-  renderer.info.reset();
+  placeStreet();renderer.info.reset();
   if(mirror){if(!mirrorHide.includes(spray.pts))mirrorHide.push(spray.pts);mirror.draw(camera,mirrorHide)}
   if(composer)composer.render(dt);else renderer.render(scene,camera);
   if(rearRect&&S.act===2&&S.mode==='play'&&!S.rearDim){rearCam.position.set(S.x,1.25,2.4);rearCam.lookAt(S.x,1.8,40);const wetNow=street.uWet.value;street.uWet.value=0;spray.pts.visible=false;const tm=renderer.toneMapping;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.setScissorTest(true);renderer.setScissor(rearRect.x,rearRect.y,rearRect.w,rearRect.h);renderer.setViewport(rearRect.x,rearRect.y,rearRect.w,rearRect.h);

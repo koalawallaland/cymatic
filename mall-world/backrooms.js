@@ -9,6 +9,8 @@ import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { makeLook } from './look.js?v=1';
+import { lampCones } from './maps-look.js?v=1';
 
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search), debug = qs.has('debug');
@@ -27,7 +29,7 @@ let mwHud; const places = D.allIds().filter(id => id !== 'backrooms');
 function canvasTex(w, h, draw, color = true, rep = [1, 1]) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; return t; }
 const noise = (x, w, h, n, a, col = '0,0,0') => { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${col},${Math.random() * a})`; const s = 1 + Math.random() * 3; x.fillRect(Math.random() * w, Math.random() * h, s, s); } };
 function levelMats(lv) {
-  const std = o => new T.MeshStandardMaterial(o);
+  const std = o => new T.MeshStandardMaterial(o), relief = n => { const p = tex.named(n); return { normalMap: p.normalMap, roughnessMap: p.roughnessMap }; };   // the scanned nap and plaster under the drawn colours
   if (lv === 0) {
     const paper = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#c9b45a'; x.fillRect(0, 0, w, h);
       for (let i = 0; i < w; i += 32) { x.fillStyle = 'rgba(120,95,20,.13)'; x.fillRect(i, 0, 3, h); x.fillStyle = 'rgba(255,240,170,.08)'; x.fillRect(i + 16, 0, 2, h); }
@@ -37,7 +39,7 @@ function levelMats(lv) {
     const carpet = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#8f7c4b'; x.fillRect(0, 0, w, h); noise(x, w, h, 40000, .12); noise(x, w, h, 12000, .08, '255,240,200');
       for (let k = 0; k < 5; k++) { const cx = Math.random() * w, cy = Math.random() * h, r = 40 + Math.random() * 100, g = x.createRadialGradient(cx, cy, 4, cx, cy, r); g.addColorStop(0, 'rgba(50,40,15,.35)'); g.addColorStop(1, 'rgba(50,40,15,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); } });
     const ceil = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d8d2b8'; x.fillRect(0, 0, w, h); noise(x, w, h, 4000, .06); x.strokeStyle = '#8f8a74'; x.lineWidth = 3; for (let i = 0; i <= w; i += 128) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } });
-    return { wall: std({ map: paper, roughness: .92, color: '#fff2c4' }), floor: std({ map: carpet, roughness: 1 }), ceil: std({ map: ceil, roughness: .95 }), panel: new T.MeshBasicMaterial({ color: '#fffbe6', toneMapped: false }), trim: std({ color: '#8b7a3c', roughness: .8 }) };
+    return { wall: std({ map: paper, roughness: 1, color: '#fff2c4', ...relief('white_plaster_02') }), floor: std({ map: carpet, roughness: 1, ...relief('velour_velvet') }), ceil: std({ map: ceil, roughness: .95, ...relief('white_plaster_02') }), panel: new T.MeshBasicMaterial({ color: '#fffbe6', toneMapped: false }), trim: std({ color: '#8b7a3c', roughness: .8 }) };
   }
   if (lv === 1) {
     const cw = tex.concreteWall(), cf = tex.concreteFloor();
@@ -56,7 +58,7 @@ function levelMats(lv) {
       x.strokeStyle = 'rgba(40,36,30,.35)'; x.lineWidth = 2; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * q, 0); x.lineTo(i * q, h); x.moveTo(0, i * q); x.lineTo(w, i * q); x.stroke(); } noise(x, w, h, 9000, .06); });
     const plaster = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d9a596'; x.fillRect(0, 0, w, h); noise(x, w, h, 5000, .05); noise(x, w, h, 2000, .05, '255,230,210'); });
     return { wall: std({ map: tile, roughnessMap: tileGloss, roughness: .9, color: '#d6eadf', envMapIntensity: .3 }), floor: new T.MeshStandardMaterial({ map: checker, roughness: .42, envMapIntensity: .25 }),
-      ceil: std({ map: plaster, roughness: .95, side: T.BackSide, color: '#ffd9c9' }), panel: new T.MeshBasicMaterial({ color: '#fff4dc', toneMapped: false }), trim: std({ color: '#4f6b5d', roughness: .35 }),
+      ceil: std({ map: plaster, roughness: 1, side: T.BackSide, color: '#ffd9c9', ...relief('white_plaster_02') }), panel: new T.MeshBasicMaterial({ color: '#fff4dc', toneMapped: false }), trim: std({ color: '#4f6b5d', roughness: .35 }),
       gold: new T.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: .28 }), rib: std({ color: '#e6b4a4', roughness: .9 }), wet: new T.MeshBasicMaterial({ color: '#2f4842', transparent: true, opacity: .55, depthWrite: false }) };
   }
   const mar = tex.terrazzo(), sh = tex.rollDoor();
@@ -338,10 +340,13 @@ async function boot() {
     mirror = new Reflector(new T.PlaneGeometry(160, 160), { textureWidth: innerWidth * k | 0, textureHeight: innerHeight * k | 0, color: 0xd8e4e0, clipBias: .003, shader });
     mirror.material.transparent = true; mirror.material.depthWrite = false; mirror.rotation.x = -Math.PI / 2; mirror.visible = false; mirror.renderOrder = 2; scene.add(mirror);
   }
+  // The finish: polished floors mirror on levels 1 and 2 (carpet doesn't, and the archive has its own water), a little light hangs under the panels.
+  fin = makeLook({ renderer: R3, scene, mobile, still: matchMedia('(prefers-reduced-motion:reduce)').matches }); { const m = fin.floor({ w: 90, d: 90, y: .002, strength: .5, rough: .8, blur: 1.4, when: () => level === 1 || level === 2 }), c = lampCones(fin, lights, { opacity: .085, lift: .2, r0: .42, r1: 1.4, length: B.H - .1, fall: 1.3 });
+    finish = () => { if (m) { m.strength = level === 1 ? .34 : .55; m.mesh.position.x = me.x; m.mesh.position.z = me.z; m.mesh.updateMatrixWorld(); } c(l => level === A3 ? 0 : Math.min(1, l.intensity / 9)); fin.draw(cam); }; }
   setLevel(level, false);
   try { const P = await import('postprocessing'); comp = new P.EffectComposer(R3, { frameBufferType: T.HalfFloatType }); comp.addPass(new P.RenderPass(scene, cam));
     const grain = new P.NoiseEffect({ blendFunction: P.BlendFunction.SCREEN, premultiply: true }); grain.blendMode.opacity.value = .07;
-    comp.addPass(new P.EffectPass(cam, (bloom = new P.BloomEffect({ intensity: .9, luminanceThreshold: .7, mipmapBlur: true })), new P.VignetteEffect({ darkness: .62, offset: .28 }), grain));
+    comp.addPass(new P.EffectPass(cam, (bloom = new P.BloomEffect({ intensity: .9, luminanceThreshold: .7, mipmapBlur: true })), new P.VignetteEffect({ darkness: .62, offset: .28 }), grain, fin.grade(P, 'honey', { lift: [.03, .026, .012], warm: [1.02, 1, .96], amount: .6 })));
     if (level === A3) bloom.luminanceMaterial.threshold = .92;
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
@@ -355,7 +360,7 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 function render() { const bob = Math.sin(me.t * 7) * .025; cam.position.set(me.x, EYE + bob, me.z); cam.rotation.set(me.pitch, me.yaw, 0); if (kt) kt.draw(paint); else paint(); }
-const paint = () => { if (comp) comp.render(); else R3.render(scene, cam); }; let kt = null;
+let fin = null, finish = null; const paint = () => { finish?.(); if (comp) comp.render(); else R3.render(scene, cam); }; let kt = null;
 
 // ---------- input ----------
 addEventListener('keydown', e => { keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if (!started || paused) return; if (e.code === 'KeyE' || e.code === 'Enter') use(); if (e.code === 'Escape') card('menu'); });

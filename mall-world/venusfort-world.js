@@ -3,6 +3,7 @@
 import * as P from './venusfort-plan.js?v=2';
 import { FINDS } from './venusfort-game.js?v=1';
 import { label } from './hillsdale-tex.js?v=3';
+import { scan } from './maps-look.js?v=1';
 export const SKY = [
   { top: '#2f7fd6', low: '#bfe2f7', cloud: '#ffffff', stars: 0, sun: ['#fff1dc', 1.15], hemi: ['#cfe4ff', '#a98a6a', 1.0], dome: '#6f9bff', glow: .6, env: .5 },
   { top: '#5a4aa0', low: '#ff9a5c', cloud: '#ffc9b0', stars: .1, sun: ['#ffb27c', .8], hemi: ['#e9bfd6', '#6b566e', .95], dome: '#ff8a5c', glow: .95, env: .42 },
@@ -13,7 +14,7 @@ export const PLACE = { fort: { fog: .0045, bloom: .55 }, canal: { fog: .006, blo
 const rnd = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 export function buildVenusFort(T, { renderer, mobile, merge }) {
-  const { F3, F1, ROT, CX, DX, TX } = P, scene = new T.Scene(), W = { scene, lamps: [] }, S = mobile ? 512 : 1024, an = Math.min(8, renderer.capabilities.getMaxAnisotropy()), HP = Math.PI / 2;
+  const { F3, F1, ROT, CX, DX, TX } = P, scene = new T.Scene(), W = { scene, lamps: [], lanterns: [] }, S = mobile ? 512 : 1024, an = Math.min(8, renderer.capabilities.getMaxAnisotropy()), HP = Math.PI / 2;
   scene.background = new T.Color('#05060f'); scene.fog = new T.FogExp2('#000', .004);
   const Z = W.zones = Object.fromEntries(['fort', 'canal', 'desert', 'tomb'].map(z => { const g = new T.Group(); scene.add(g); return [z, g]; }));
   const cv = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
@@ -43,6 +44,7 @@ export function buildVenusFort(T, { renderer, mobile, merge }) {
     sand: pbr(sandC, .2, 1.6, { roughness: .95 }), onyx: M3({ color: '#0d1120', roughness: .16, metalness: .7, envMapIntensity: 2.6, emissive: '#0c1c4a', emissiveIntensity: .35 }), gold: M3({ color: '#ffc848', roughness: .28, metalness: .9, envMapIntensity: 2.4, emissive: '#5a3200', emissiveIntensity: .55 }), lapis: M3({ color: '#1f3f9a', roughness: .35 }), tomb: M3({ map: tx(tombC), roughness: .85 }), rock: pbr(ashlarC, .42, 2.6, { roughness: .95, color: '#c39a68' }), brow: M3({ color: '#ffe3a0', roughness: .4, metalness: .55, emissive: '#6a4a10', emissiveIntensity: .5 }), edge: new T.MeshBasicMaterial({ color: '#ffbe58', fog: false, toneMapped: false }), hull: M3({ color: '#14121a', roughness: .22, metalness: .3, side: T.DoubleSide, envMapIntensity: 1.8 }), face: pbr(plasterC, .5, 1.2, { roughness: .9, color: '#cdb692' }), black: M3({ color: '#121014', roughness: .5 }), red: M3({ color: '#a8322a', roughness: .6 }),
   };
   M.warm.map.offset.y = -5 / 3.9;
+  scan([M.cream, M.pink, M.ochre, M.rose, M.blue, M.trim], 'white_plaster_02', { repeat: .34, match: '#efe6d6', aniso: an }); scan(M.marble, 'marble_01', { repeat: .5, match: '#8a4a3a', relief: .5, aniso: an });   // real plaster and marble
   M.dome = new T.MeshStandardMaterial({ map: tx(domeC, 24, 5), side: T.BackSide, roughness: .8, emissive: '#fff', emissiveMap: tx(domeC, 24, 5), emissiveIntensity: .8 });
   // ---- kit: everything is merged by place and material ----
   let G = Z.fort, TR = null; const bins = new Map(), wm = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), ONE = new T.Vector3(1, 1, 1), V = new T.Vector3();
@@ -61,7 +63,7 @@ export function buildVenusFort(T, { renderer, mobile, merge }) {
   const arch = (w, h, ow, oh, d = .3, point = 0) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath(); const p = new T.Path(), r = ow / 2, k = oh - r * (point ? 1.25 : 1); p.moveTo(-r, .001); p.lineTo(-r, k); if (point) { p.quadraticCurveTo(-r, k + r * .75, 0, oh); p.quadraticCurveTo(r, k + r * .75, r, k); } else p.absarc(0, k, r, Math.PI, 0, true); p.lineTo(r, .001); p.closePath(); s.holes.push(p); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 10 }); };
   const ring = (m, x, y, z, r, t = .16) => put(m, new T.TorusGeometry(r, t, 6, 18, Math.PI), x, y, z);
   const column = (m, x, y, z, r, h, cap = M.trim) => { cyl(m, x, y + h / 2, z, r, h - .5, 16, r * 1.08); box(cap, x, y + .12, z, r * 2.9, .24, r * 2.9); cyl(cap, x, y + .32, z, r * 1.25, .16, 16); put(cap, new T.CylinderGeometry(r * 1.55, r * .95, .5, 8), x, y + h - .32, z); box(cap, x, y + h - .05, z, r * 3.1, .12, r * 3.1); };
-  const lantern = (x, y, z) => { box(M.iron, x, y + .5, z + .3, .05, .05, .8); box(M.iron, x, y + .34, z, .34, .06, .34); box(M.bulb, x, y + .06, z, .2, .4, .2); for (const a of [-.13, .13]) for (const b of [-.13, .13]) box(M.iron, x + a, y + .06, z + b, .025, .5, .025); box(M.iron, x, y - .2, z, .26, .05, .26); put(M.iron, new T.ConeGeometry(.24, .2, 4), x, y + .47, z, 0, Math.PI / 4); lamp(x, y, z - .5, .8); };
+  const lantern = (x, y, z) => { W.lanterns.push(world(x, y - .2, z)); box(M.iron, x, y + .5, z + .3, .05, .05, .8); box(M.iron, x, y + .34, z, .34, .06, .34); box(M.bulb, x, y + .06, z, .2, .4, .2); for (const a of [-.13, .13]) for (const b of [-.13, .13]) box(M.iron, x + a, y + .06, z + b, .025, .5, .025); box(M.iron, x, y - .2, z, .26, .05, .26); put(M.iron, new T.ConeGeometry(.24, .2, 4), x, y + .47, z, 0, Math.PI / 4); lamp(x, y, z - .5, .8); };
   const flowers = (x, y, z, w, n, r) => { for (let i = 0; i < n; i++) { const p = world(x + (r() - .5) * w, y + r() * .3, z + (r() - .5) * .24), f = r() < .4; many(f ? petalG : leafG, f ? petalM : leafM, [...p, r() * 6, .06 + r() * .06, .06 + r() * .05, .06 + r() * .06, f ? ['#d8324c', '#ff8fb0', '#fff0f0'][r() * 3 | 0] : ['#3f6b3a', '#5a8a4a'][r() * 2 | 0]]); } };
 
   // ---- the painted sky ----
@@ -179,7 +181,7 @@ export function buildVenusFort(T, { renderer, mobile, merge }) {
 
   // ---- build ----
   for (const [g, b] of bins) for (const [m, l] of b) { const o = new T.Mesh(merge(l), m); g.add(o); l.length = 0; } { const d = new T.Object3D(), c = new T.Color(); for (const { G: g, g: geo, m, l } of lists.values()) { const o = new T.InstancedMesh(geo, m, l.length); l.forEach((e, i) => { d.position.set(e[0], e[1], e[2]); d.rotation.set(e[8] || 0, e[3], 0, 'YXZ'); d.scale.set(e[4], e[5], e[6]); d.updateMatrix(); o.setMatrixAt(i, d.matrix); if (e[7]) o.setColorAt(i, c.set(e[7])); }); o.computeBoundingSphere(); g.add(o); } }
-  const hemi = new T.HemisphereLight('#fff', '#000', 1), sun = new T.DirectionalLight('#fff', 1); sun.position.set(-20, 40, 26); scene.add(hemi, sun); const pool = Array.from({ length: mobile ? 5 : 8 }, () => { const l = new T.PointLight('#fff', 0, 11, 1.6); scene.add(l); return l; });
+  const hemi = new T.HemisphereLight('#fff', '#000', 1), sun = new T.DirectionalLight('#fff', 1); sun.position.set(-20, 40, 26); scene.add(hemi, sun); W.sun = sun; const pool = Array.from({ length: mobile ? 5 : 8 }, () => { const l = new T.PointLight('#fff', 0, 11, 1.6); scene.add(l); return l; });
   const env = new T.Scene(), envS = new T.MeshBasicMaterial({ side: T.BackSide }), envL = glowMat('#fff'); env.add(new T.Mesh(new T.SphereGeometry(10, 16, 12), envS)); for (let i = 0; i < 6; i++) { const m = new T.Mesh(new T.PlaneGeometry(2.4, 1.2), envL); m.position.set(Math.cos(i * 1.05) * 7, 2.4, Math.sin(i * 1.05) * 7); m.lookAt(0, 0, 0); env.add(m); } const pm = new T.PMREMGenerator(renderer), envs = {};
   const c1 = new T.Color(), mixC = (a, b, k, out) => out.set(a).lerp(c1.set(b), k); let zone = 'fort', from = 0, to = 0, mix = 1, lit2 = false; const FIX = { canal: 0, desert: 2, tomb: 2 };
   const envFor = k => envs[k] ||= (() => { if (k === 'tomb') { envS.color.set('#2a1a08'); envL.color.set('#ffc060').multiplyScalar(1.6); } else { const s = SKY[+k]; envS.color.set(s.top).lerp(c1.set(s.low), .5).multiplyScalar(.7); envL.color.set('#ffe2b8').multiplyScalar(1.5); } return pm.fromScene(env, .04).texture; })();
