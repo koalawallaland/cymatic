@@ -55,8 +55,32 @@ export function mountBook({ morning, read, mobile }) {
   #book-toast{position:fixed;z-index:9;left:50%;top:22%;transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:#17121fee;border:2px solid #f3c56b;color:#fff8e6;font:italic 14px Georgia,serif;box-shadow:0 0 30px #f3c56b66;opacity:0;transition:opacity .6s;pointer-events:none}#book-toast.on{opacity:1}`;
   document.head.append(css);
   const dlg = document.createElement('dialog'); dlg.id = 'book'; dlg.innerHTML = '<canvas width="640" height="800" role="img"></canvas><nav><button type="button" class="prev">‹</button><span class="n"></span><button type="button" class="next">›</button><a class="save" download>save page</a><button type="button" class="x">close</button></nav>'; document.body.append(dlg);
+  const file = document.createElement('details');
+  file.hidden = true;
+  file.style.cssText = 'margin-top:12px;line-height:1.55;color:#f7daeb';
+  file.innerHTML = `<summary style="cursor:pointer;padding:10px 0;color:#f3c56b">CRYNET · EX-404 · Missing destination</summary>
+    <p>Three exit scans. Three returns. The directory says you chose to stay.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button">Check again</button><button type="button">Read the door sensor</button><button type="button">Leave it blank</button></div>
+    <p role="status" style="min-height:3em"></p>
+    <a href="./exteriority.html#paper" target="_blank" rel="noopener" style="display:inline-block">Research file ↗</a>`;
+  dlg.append(file);
+  const report = file.querySelector('[role=status]');
+  let scans = 3, checked = false;
+  const [repeat, sensor, blank] = file.querySelectorAll('button');
+  repeat.onclick = () => {
+    scans++;
+    report.textContent = checked ? 'The directory repeats STAY. The door log still disagrees.' : scans + ' confirmations of STAY. Source: the same three scans.';
+  };
+  sensor.onclick = () => {
+    checked = true;
+    report.textContent = 'Door log · Three outward crossings. No inward crossings. Who put you back inside?';
+  };
+  blank.onclick = () => {
+    report.textContent = checked ? 'INTENT: ______. For once, the archive lets me finish my own sentence.' : 'INTENT: ______. I can leave a question unanswered.';
+  };
+  file.ontoggle = () => { if (file.open) file.scrollIntoView({block:'nearest'}); };
   const cv = dlg.querySelector('canvas'); let at = 0;
-  const show = i => { if (!pages.length) return; at = Math.max(0, Math.min(pages.length - 1, i)); const p = pages[at]; paint(cv, p); cv.setAttribute('aria-label', `${p.title}. ${p.line}`); dlg.querySelector('.n').textContent = `${at + 1} / ${pages.length}`;
+  const show = i => { if (!pages.length) return; at = Math.max(0, Math.min(pages.length - 1, i)); const p = pages[at]; file.hidden = p.id !== 'ch1'; file.open = false; scans = 3; checked = false; report.textContent = ''; dlg.scrollTop = 0; paint(cv, p); cv.setAttribute('aria-label', `${p.title}. ${p.line}`); dlg.querySelector('.n').textContent = `${at + 1} / ${pages.length}`;
     dlg.querySelector('.prev').disabled = at === 0; dlg.querySelector('.next').disabled = at === pages.length - 1; const a = dlg.querySelector('.save'); a.href = cv.toDataURL('image/png'); a.download = `mall-world-book-${String(at + 1).padStart(2, '0')}-${p.id}.png`; };
   dlg.querySelector('.prev').onclick = () => show(at - 1); dlg.querySelector('.next').onclick = () => show(at + 1); dlg.querySelector('.x').onclick = () => dlg.close();
   const btn = document.createElement('button'); btn.id = 'book-btn'; btn.type = 'button'; btn.hidden = true; btn.onclick = () => { show(pages.length - 1); if (!dlg.open) dlg.showModal(); };
