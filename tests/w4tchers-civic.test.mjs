@@ -24,7 +24,7 @@ test('W4TCHERS manifesto, city filters and reading modes in Chrome', async t => 
   const page = read('map.html').replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="default-src \'self\' data: \'unsafe-inline\' blob:">');
   const server = createServer((req,res) => {
     const path = req.url.split('?')[0];
-    const type = path.endsWith('.png') ? 'image/png' : path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html';
+    const type = path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html';
     res.writeHead(files.has(path) ? 200 : 404, {'Content-Type':type+'; charset=utf-8'});
     res.end(files.get(path));
   });
@@ -61,12 +61,6 @@ test('W4TCHERS manifesto, city filters and reading modes in Chrome', async t => 
       </script></body>`));
       const url = 'http://127.0.0.1:'+server.address().port+'/#w4tchers';
       const args = ['--headless','--disable-gpu','--no-sandbox','--user-data-dir='+dir,'--window-size='+width+',840','--virtual-time-budget=5000'];
-      await run('google-chrome',[...args,'--screenshot='+dir+'/view.png',url],{timeout:20000});
-      files.set("/shot.png",readFileSync(dir+"/view.png"));
-      files.set("/preview",'<img src="/shot.png" onload="let c=document.createElement(&quot;canvas&quot;);c.width=Math.min(660,this.width);c.height=this.height*c.width/this.width;c.getContext(&quot;2d&quot;).drawImage(this,0,0,c.width,c.height);document.title=c.toDataURL(&quot;image/jpeg&quot;,0.65)">');
-      const shot=await run("google-chrome",[...args,"--dump-dom",url.split("#")[0]+"preview"],{timeout:20000});
-      const data=shot.stdout.split("base64,")[1]?.split("<")[0]||"";
-      for(let i=0;i<data.length;i+=3000) console.log("ATLAS"+width+"IMG"+data.slice(i,i+3000)+"ENDIMG");
       const {stdout} = await run('google-chrome',[...args,'--dump-dom',url],{timeout:20000,maxBuffer:4000000});
       assert.equal(stdout.match(/<title>(.*?)<\/title>/)?.[1],'atlas-passed',width+' px '+stdout.match(/<title>(.*?)<\/title>/)?.[1]);
     }
