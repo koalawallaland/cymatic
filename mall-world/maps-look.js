@@ -27,6 +27,10 @@ function shape(f, g) {
   g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.parameters = { width, height }; g.computeBoundingSphere(); o.geometry.dispose(); o.geometry = g; return f;
 }
 
+// A mirror draws the scene a second time. This leaves that second drawing only what reads in a floor: keep(o) says what stays,
+// and everything else that is in the scene now goes on the look's hide list. Whoever joins later (KT) is still mirrored.
+export function mirrorOnly(look, scene, keep) { scene.traverse(o => { if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && !o.name.startsWith('look-') && !keep(o)) look.hide.push(o); }); }
+
 // One soft cone for each of a map's roaming lamps. Call what it returns once a frame: how(light, i) says how strong, 0 hides it.
 export function lampCones(look, lights, { opacity = .1, lift = 0, ...o } = {}) {
   const cones = lights.map(() => look.beams([[0, 0, 0]], { opacity, ...o }));
