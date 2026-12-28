@@ -3,7 +3,7 @@
 import * as P from './venusfort-plan.js?v=2';
 import { FINDS } from './venusfort-game.js?v=1';
 import { label } from './hillsdale-tex.js?v=3';
-import { scan } from './maps-look.js?v=1';
+import { scan } from './maps-look.js?v=look8';
 export const SKY = [
   { top: '#2f7fd6', low: '#bfe2f7', cloud: '#ffffff', stars: 0, sun: ['#fff1dc', 1.15], hemi: ['#cfe4ff', '#a98a6a', 1.0], dome: '#6f9bff', glow: .6, env: .5 },
   { top: '#5a4aa0', low: '#ff9a5c', cloud: '#ffc9b0', stars: .1, sun: ['#ffb27c', .8], hemi: ['#e9bfd6', '#6b566e', .95], dome: '#ff8a5c', glow: .95, env: .42 },

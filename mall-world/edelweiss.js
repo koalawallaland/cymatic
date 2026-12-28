@@ -191,7 +191,7 @@ addEventListener('pagehide', () => G.save(st, STORE));
 if (st.done) put($('sit'), 'Look up again');
 let view = null;   // the 3D room; until it loads, or where WebGL can't run, the flat drawing stands in
 size(); show('title'); requestAnimationFrame(frame);
-(async () => { try { const T = await import('three'); view = await (await import('./edelweiss-scene.js?v=7')).buildScene(T, $('room3d'), { still, dusk: !!kid, letters: G.LETTERS, plate, words: G.SITTINGS.map(s => s.word.length) }); layout(); } catch (e) { console.warn('3D unavailable, drawing the room flat', e); view = null; } })();
+(async () => { try { const T = await import('three'); view = await (await import('./edelweiss-scene.js?v=look8')).buildScene(T, $('room3d'), { still, dusk: !!kid, letters: G.LETTERS, plate, words: G.SITTINGS.map(s => s.word.length) }); layout(); } catch (e) { console.warn('3D unavailable, drawing the room flat', e); view = null; } })();
 
 // ?debug lets the headless tests play by the clock instead of by hand.
 if (new URLSearchParams(location.search).has('debug')) window.__ew = { state: () => st, mode: () => mode, three: () => !!view, hand: () => ({ held, spd: Math.round(spd), cool }), sit: () => $('sit').click(),

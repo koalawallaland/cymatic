@@ -1,7 +1,7 @@
 // Adapted environment for Toby D's MIT-licensed Backrooms movement/rendering engine.
 import * as THREE from 'three';
 import {createTextures} from '@mall/textures';
-import {surf} from './dream-surfaces.js?v=1';
+import {surf} from './dream-surfaces.js?v=look8';
 export const CELL=4,EYE=1.6;
 export class World{
 constructor(scene,seed,anisotropy){

@@ -4,7 +4,7 @@
 // Nothing here is a task and nothing tells you what to do (Astra's rule for this floor): it is a place to walk through.
 // The shop and stall names are Claude's placeholders, in the voice of DEPTHS_COPY.signs, until Astra or KT rewrites them.
 import * as T from 'three';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 
 export const WING = { door: [.6, 4.4], near: 10, far: 30, half: 14, cx: 2.5, h: 4.4 };   // offsets from the concourse centre
 export const WING_COPY = {

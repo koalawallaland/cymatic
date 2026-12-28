@@ -4,7 +4,7 @@
 // in the lift to here, and the glass doors go out to the street; coming home is the same in reverse.
 // Everything is generated in code. Prompt words are Astra's (3 Dec 2026).
 import * as T from 'three';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 import { EYE } from '@mall/world';
 
 const LB = [1300, 40], W = 9, D = 12, H = 3.3;                 // centre of the room; the glass doors are on +z, the lift on -z

@@ -8,8 +8,8 @@ import { MALL, makeArches, makeRoom, makeStream, makeRim, makeMall, makeWater } 
 import { dressKT } from './review-engine/kt-look.js?v=night4';
 import { makeSound } from './dive-sound.js?v=2';
 import { makeGate } from './dive-gate.js?v=3';
-import { makeLook } from './look.js?v=1';
-import { scan } from './look-props.js?v=1';
+import { makeLook } from './look.js?v=look8';
+import { scan } from './look-props.js?v=look8';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 560;

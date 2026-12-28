@@ -2,7 +2,7 @@ import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
 import { material, mesh } from '@mall/dream-models';
 import { destinations } from '@mall/dream-map';
-import { isOpen, PAGE, ROAD } from '../flight222-gate.js?v=1';
+import { isOpen, PAGE, ROAD } from '../flight222-gate.js?v=look8';
 
 const memories = {
   zeptoverse:['A room between worlds','Nothing follows you into the refuge.'],

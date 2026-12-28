@@ -6,8 +6,8 @@
 import * as T from 'three';
 import { EYE } from '@mall/world';
 import { material } from '@mall/dream-models';
-import { surf } from './dream-surfaces.js?v=1';
-import { dressPools, POOL_H, POOL_ENTRY, inPools } from './dream-poolhall.js?v=2';
+import { surf } from './dream-surfaces.js?v=look8';
+import { dressPools, POOL_H, POOL_ENTRY, inPools } from './dream-poolhall.js?v=look8';
 
 export const PLAZA = [708, -230];   // well south of Mission Beach (x 690, z -22..110)
 const HALL = 3.2, H = HALL;   // ceiling height below ground (a room can set its own h)

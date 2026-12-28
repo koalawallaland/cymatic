@@ -5,7 +5,7 @@
 // It loads lazily and falls back to the plain renderer if anything fails, if the device is slow,
 // or with ?fx=0 in the URL. Quiet mode and reduced motion keep the glow but drop the wobble.
 import { HalfFloatType } from 'three';
-import { GRADES } from '../look.js?v=1';
+import { GRADES } from '../look.js?v=look8';
 import { makeGrade } from '../drive-finish.js?v=night4';
 
 // The film grade (KT, 27 Dec 2026), one set of numbers for every way the picture gets drawn. It eases to the room you walk

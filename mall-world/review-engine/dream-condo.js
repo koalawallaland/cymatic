@@ -3,7 +3,7 @@
 // her own art on the walls, and the Samoyed's bed and water bowl in his corner. Nothing here is needed to finish a task;
 // it is here so the room is worth coming back to once the world outside goes wrong.
 import * as T from 'three';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 
 const CX = 870;
 export function mountCondo({ scene, world, getPhase = () => 'day' }) {

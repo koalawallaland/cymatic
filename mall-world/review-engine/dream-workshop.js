@@ -4,7 +4,7 @@
 // University of Pennsylvania, built dial-and-pulley devices he called spiritoscopes to test mediums, and published them in 1855.
 // What the instrument says in the game is fiction and is labelled as fiction. Astra owns those words; [ph] marks Claude's placeholders.
 import * as T from 'three';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 import { EYE } from '@mall/world';
 
 export const WORKSHOP_COPY = {

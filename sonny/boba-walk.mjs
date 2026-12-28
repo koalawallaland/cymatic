@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {createRealSonny} from './sonny-real.mjs?v=night4';
 import {buildBoba} from '../mall-world/review-engine/dream-boba.js?v=night4';
-import {mountStreet} from '../mall-world/review-engine/dream-street.js?v=sonny1';
+import {mountStreet} from '../mall-world/review-engine/dream-street.js?v=look8';
 
 import {createAnchor} from '../furby-hub/boba-anchor.mjs?v=2';
 import {createCameraWatch,createMotionHelp} from '../furby-hub/ar-helper.mjs?v=1';

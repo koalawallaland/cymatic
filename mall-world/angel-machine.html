@@ -539,7 +539,7 @@ if(new URLSearchParams(location.search).has('test'))window.__angel=()=>({target:
 try{
   const T=await import('three');
   const {RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
-  const [{makeLook},{scan,gather}]=await Promise.all([import('./look.js?v=1'),import('./look-props.js?v=1')]);
+  const [{makeLook},{scan,gather}]=await Promise.all([import('./look.js?v=look8'),import('./look-props.js?v=look8')]);
   buildMachine(T,RoundedBoxGeometry,{makeLook,scan,gather});
   $('#load').remove();
 }catch(e){console.error(e);$('#load').textContent='The machine needs WebGL and a network connection to load. The keys under it still play.'}

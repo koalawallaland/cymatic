@@ -9,9 +9,9 @@
 //   · soft dark edges where walls and furniture meet the floor, from the same footprints you bump into: one draw a room
 // Surfaces are in dream-surfaces.js, repeated boxes in world.batch(). ?look=0 or ?fx=0 turns the mirrors and beams off.
 import * as T from 'three';
-import { makeLook } from '../look.js?v=1';
-import { ROOF } from './dream-roof.js?v=1';
-import { WING } from './dream-depths-mall.js?v=1';
+import { makeLook } from '../look.js?v=look8';
+import { ROOF } from './dream-roof.js?v=look8';
+import { WING } from './dream-depths-mall.js?v=look8';
 
 const GRADE = { atrium: 'mall', toilets: 'mall', hotel: 'honey', tokyo: 'mall', premium: 'pastel', concourse: 'mall', p2: 'honey', pools: 'water', goldfish: 'honey', skynode: 'night', shrine: 'pastel', zeptoverse: 'dream', aquarium: 'water',
   condo: 'pastel', street: 'pastel', streetDark: 'night', lobby: 'mall', roof: 'dream', depths: 'mall', court: 'mall', arcade: 'night', exit: 'mall', workshop: 'honey', airport: 'mall', aircraft: 'mall', ahwahnee: 'honey', jiufen: 'dream', plaza: 'dream',

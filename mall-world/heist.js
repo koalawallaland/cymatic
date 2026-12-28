@@ -1,7 +1,7 @@
 // Gate 0: the small heist. heist-rules.js decides what happens; this file draws it, listens to your hands and shows the screens.
 import * as H from './heist-rules.js?v=1';
-import * as W from './mw-state.js?v=17';
-import { mountHud } from './mw-hud.js?v=night4';
+import * as W from './mw-state.js?v=look8';
+import { mountHud } from './mw-hud.js?v=look8';
 import { lightMaps, buildScene, canvas } from './heist-scene.js?v=2';
 import { loadGuards } from './heist-guard.js?v=2';
 import { makeSound } from './heist-sound.js?v=1';
@@ -10,8 +10,8 @@ import * as T from 'three';
 import { dressKT, withLamps } from './review-engine/kt-look.js?v=night4';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeLook } from './look.js?v=1';
-import { carve, rect } from './maps-look.js?v=1';
+import { makeLook } from './look.js?v=look8';
+import { carve, rect } from './maps-look.js?v=look8';
 
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search), debug = qs.has('debug'), mobile = document.body.classList.contains('mob'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = (() => { try { return localStorage; } catch { return null; } })(), sound = makeSound(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerpA = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;

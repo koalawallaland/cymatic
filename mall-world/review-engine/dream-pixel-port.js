@@ -3,7 +3,7 @@
 // apart from two key bindings. This file gives them what the old page gave them: the elements they look up by id,
 // a visual-novel dialogue box behind speak(who, lines), and the two toggles (Pixel dream look, Drones).
 import { keyLabel } from './key-label.js?v=1';
-import { createPixelDream } from './pd-pixel.js?v=soft-memory1';
+import { createPixelDream } from './pd-pixel.js?v=look8';
 import { mountPortraits } from './pd-portraits.js';
 import { mountDrones } from './pd-drones.js?v=ktcam1';
 import { mountMission } from './pd-mission.js';

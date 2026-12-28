@@ -3,7 +3,7 @@
 import * as P from './fordcity-plan.js?v=2';
 import { EXITS, FINDS } from './fordcity-game.js?v=2';
 import { label } from './hillsdale-tex.js?v=3';
-import { scan } from './maps-look.js?v=1';
+import { scan } from './maps-look.js?v=look8';
 export const ERA_LOOK = [
   { fog: ['#1a1429', .021], hemi: ['#6d5c9c', '#2a1e26', .95], lamp: ['#d3e88a', 14], every: 2, wall: '#8d8494', ceil: '#6a6472', floor: '#b9a7ac', trim: '#39406e', neon: '#4f7dff', neonOn: .35, env: .36, door: '#b8d65a', bloom: .8 },
   { fog: ['#2a1c33', .012], hemi: ['#ffc4e4', '#3b4a63', .8], lamp: ['#fff0dc', 12], every: 1, wall: '#f1e6e2', ceil: '#efe9ea', floor: '#ffffff', trim: '#e77fb0', neon: '#ff6fb7', neonOn: 1.25, env: .5, door: '#dff2ff', bloom: .9 },

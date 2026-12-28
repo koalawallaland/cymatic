@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { material, mesh, models } from '@mall/dream-models';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 
 export const destinations = {
   airport: ['Sunset Terminal',150,0], aircraft: ['The plane at the gate',150,78],

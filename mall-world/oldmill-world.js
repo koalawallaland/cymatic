@@ -3,7 +3,7 @@
 import * as P from './oldmill-plan.js?v=1';
 import { CARDS } from './oldmill-files.js?v=1';
 import { label } from './hillsdale-tex.js?v=3';
-import { scan } from './maps-look.js?v=1';
+import { scan } from './maps-look.js?v=look8';
 
 export const LOOK = {
   fog: ['#1d2038', .0135], sky: '#8fb0ff', skyGlow: 1.25, moon: ['#a9c0ff', 1.8], hemi: ['#66749f', '#4a2c20', .7], globe: '#ffd9a0', exposure: 1.05,

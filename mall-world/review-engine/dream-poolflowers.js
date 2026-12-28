@@ -3,7 +3,7 @@
 // The flower-pool post was the reference; the rooms stay Poolrooms: tile, fluorescent hum, no sky.
 import * as T from 'three';
 
-import { BASINS, inPools } from './dream-poolhall.js?v=2';   // x, z, width, depth, flowers
+import { BASINS, inPools } from './dream-poolhall.js?v=look8';   // x, z, width, depth, flowers
 
 const WATER = .06;
 const KINDS = {

@@ -2,15 +2,15 @@
 // Plan and collision: fordcity-plan.js. World: fordcity-world.js. On-screen words are placeholders for Astra [ph].
 import * as G from './fordcity-game.js?v=2';
 import * as P from './fordcity-plan.js?v=2';
-import { buildFordCity, ERA_LOOK } from './fordcity-world.js?v=2';
+import { buildFordCity, ERA_LOOK } from './fordcity-world.js?v=look8';
 import * as M from './fordcity-watch.js?v=3';
 import * as CURE from './cure.js?v=1';
 import { drawMen } from './fordcity-men.js?v=3';
-import { mountHud } from './mw-hud.js?v=night4';
+import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
-import { makeLook } from './look.js?v=1';
-import { carve, lampCones, mirrorOnly, rect } from './maps-look.js?v=1';
+import { makeLook } from './look.js?v=look8';
+import { carve, lampCones, mirrorOnly, rect } from './maps-look.js?v=look8';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;

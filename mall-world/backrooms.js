@@ -1,16 +1,16 @@
 // The Backrooms: an endless back-of-house under every real place in Mall World. You arrive by noclipping through a
 // wall. Rooms are built 32 m at a time around you from a seed (backrooms-rules.js) and dropped behind you.
 import * as B from './backrooms-rules.js?v=5';
-import * as W from './mw-state.js?v=17';
-import { mountHud } from './mw-hud.js?v=night4';
+import * as W from './mw-state.js?v=look8';
+import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { makeLook } from './look.js?v=1';
-import { lampCones } from './maps-look.js?v=1';
+import { makeLook } from './look.js?v=look8';
+import { lampCones } from './maps-look.js?v=look8';
 
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search), debug = qs.has('debug');

@@ -14,9 +14,9 @@ import { createOldRoom, OLD } from './daycare-oldroom.js?v=2';
 import { createSonny } from './daycare-sonny.js?v=night4';
 import { createGlitch } from './daycare-glitch.js?v=1';
 import { createPlay } from './daycare-play.js?v=horse1';
-import { makeLook } from './look.js?v=1';
-import { scan } from './look-props.js?v=1';
-import { makeSoft } from './daycare-look.js?v=1';
+import { makeLook } from './look.js?v=look8';
+import { scan } from './look-props.js?v=look8';
+import { makeSoft } from './daycare-look.js?v=look8';
 
 const TAU = Math.PI * 2, V = (x, y, z) => new T.Vector3(x, y, z), lerp = T.MathUtils.lerp, ease = x => x * x * (3 - 2 * x), damp = (k, dt) => 1 - Math.exp(-k * dt);
 const tex = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };

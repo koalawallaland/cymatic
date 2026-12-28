@@ -3,16 +3,16 @@
 // Once the plane is down everything is seen through Kudos's eyes. He is never shown, not even in the wet floor.
 import * as T from 'three';
 import { BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
-import { makeLook } from './look.js?v=1';
+import { makeLook } from './look.js?v=look8';
 import { shaftGeometry, shaftMaterial } from './drive-finish.js?v=night4';
-import { makeLittlePlane } from './little-plane.js?v=1';
-import { makeMyceliumPilot } from './mycelium-pilot.js?v=1';
-import { makeSky } from './flight222-sky.js?v=1';
-import { FRONT, makeBay } from './flight222-bay.js?v=1';
-import { makeHands, makeKT, makeSonny } from './flight222-cast.js?v=1';
-import { GUSTS, makeCatch } from './flight222-game.js?v=1';
-import { makeSound } from './flight222-sound.js?v=1';
-import { isOpen, reunite } from './flight222-gate.js?v=1';
+import { makeLittlePlane } from './little-plane.js?v=look8';
+import { makeMyceliumPilot } from './mycelium-pilot.js?v=look8';
+import { makeSky } from './flight222-sky.js?v=look8';
+import { FRONT, makeBay } from './flight222-bay.js?v=look8';
+import { makeHands, makeKT, makeSonny } from './flight222-cast.js?v=look8';
+import { GUSTS, makeCatch } from './flight222-game.js?v=look8';
+import { makeSound } from './flight222-sound.js?v=look8';
+import { isOpen, reunite } from './flight222-gate.js?v=look8';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), TEST = q.has('test'), small = Math.min(innerWidth, innerHeight) < 600, calm = matchMedia('(prefers-reduced-motion:reduce)');
 const V = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, PI = Math.PI;
 

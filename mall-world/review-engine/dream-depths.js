@@ -3,8 +3,8 @@
 // with the stores closed and the merchandise still there — an escalator that goes on too long, and an exit that
 // lets you back in. None of it is on the atlas. Words and sound direction are Astra's (2 Dec 2026).
 import * as T from 'three';
-import { surf } from './dream-surfaces.js?v=1';
-import { mountDepthsMall, inWings } from './dream-depths-mall.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
+import { mountDepthsMall, inWings } from './dream-depths-mall.js?v=look8';
 import { EYE } from '@mall/world';
 
 export const DEPTHS_COPY = {

@@ -1,7 +1,7 @@
 // dream-coast.js — Mission Beach strip, tension-driven flood, and a drivable car.
 // Self-contained: reads the shared `amount` (insanity/tension) value, never writes it.
 import * as T from 'three';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 import {dressModelY} from './dream-model-y.js?v=1';
 import { EYE } from '@mall/world';
 

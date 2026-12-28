@@ -447,7 +447,7 @@ async function buildAltar(T){
   const diag=()=>{const i=renderer.info;window.__THREE_GAME_DIAGNOSTICS__={renderer:{calls:i.render.calls,triangles:i.render.triangles,geometries:i.memory.geometries,textures:i.memory.textures}}};
   stage.prepend(renderer.domElement);
   const scene=new T.Scene();scene.fog=new T.Fog(0x3d1749,6.5,25);   // rose haze: the far lanterns fall back into it
-  const [{makeLook},{scan:relief,gather}]=await Promise.all([import('./look.js?v=1'),import('./look-props.js?v=1')]),small=matchMedia('(max-width:700px)').matches,finish=makeLook({renderer,scene,mobile:small,still:RM});
+  const [{makeLook},{scan:relief,gather}]=await Promise.all([import('./look.js?v=look8'),import('./look-props.js?v=look8')]),small=matchMedia('(max-width:700px)').matches,finish=makeLook({renderer,scene,mobile:small,still:RM});
   scene.environment=holoEnv(T,renderer,[[0xff7ac8,3,-5,2.5,2,4,6],[0x8affd6,2.4,5,2,-1,3,5],[0xb9a6ff,2,0,6,-3,9,2],[0xffffff,4,0,8,4,6,1.5],[0xffb45a,1.6,3,1,5,3,2],[0xff2e55,1.4,-3,0,-5,4,2]]);scene.environmentIntensity=.85;
   scene.add(nightSky(T,0x04020a,0x160626,0x3a0d3a,0x0e3a3a));
   const starTex=starSprite(T);scene.add(starField(T,RM?120:340,starTex));

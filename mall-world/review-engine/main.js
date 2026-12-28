@@ -1,4 +1,4 @@
-import {mountCondoEco} from './condo-eco.js?v=7';
+import {mountCondoEco} from './condo-eco.js?v=look8';
 import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
@@ -35,16 +35,16 @@ import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=night3';
 import {mountWake} from './dream-wake.js?v=wake3';
 import {mountTags} from './dream-tags.js?v=speed1';
-import {mountConcourse} from './dream-concourse.js?v=map1';
+import {mountConcourse} from './dream-concourse.js?v=look8';
 import {mountEvent} from './dream-event.js?v=1';
-import {mountPursuit} from './dream-pursuit.js?v=night3';
-import {mountPoolFlowers} from './dream-poolflowers.js?v=pools3';
+import {mountPursuit} from './dream-pursuit.js?v=look8';
+import {mountPoolFlowers} from './dream-poolflowers.js?v=look8';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
 import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
 import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=7';
 import {mountSkyNode,SKY_ENTRY,SKY_LABEL} from './dream-sky-node.js?v=3';
 import {mountPinkShrine,SHRINE_ENTRY,SHRINE_AT} from './dream-shrine.js?v=14';
-import {mountRoof} from './dream-roof.js?v=1';import {mountLobby} from './dream-lobby.js?v=roof1';   // relative, like dream-chip   // relative, so a stale import map can never break the page
+import {mountRoof} from './dream-roof.js?v=look8';import {mountLobby} from './dream-lobby.js?v=look8';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
 Object.assign(destinations,workshopDestinations);
@@ -54,13 +54,13 @@ Object.assign(destinations,coastDestinations);
 import {mountWilshireFlight} from './wilshire-flight.js?v=dash1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
-import {mountSpores} from './dream-spores.js?v=web10';
+import {mountSpores} from './dream-spores.js?v=look8';
 import {mountReaperAlly} from './dream-reaper-ally.js?v=3';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=night1';
 import {mountChapterWorld,skipLower,chapterState,advanceChapter,chapterURL,inChapter} from '../chapter-demo.js?v=5';
 import {mountFountain} from './dream-fountain.js?v=rig2';
-import {mountLook} from './dream-look.js?v=1';   // KT's six looks, room by room
+import {mountLook} from './dream-look.js?v=look8';   // KT's six looks, room by room
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=2';

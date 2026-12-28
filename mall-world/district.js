@@ -2,14 +2,14 @@
 // OpenStreetMap, the USGS aerial under the US ones, scanned street furniture, and the place's public art to find.
 // One file draws any district: district.html?a=shibuya. Static geometry is merged per 160 m cell and material.
 import * as D from './district-data.js?v=2';
-import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
+import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=look8';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
-import { mountHud } from './mw-hud.js?v=night4';
+import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
-import { SEEN } from './mw-state.js?v=17';
-import { makeLook } from './look.js?v=1';
-import { contact, trace, wet } from './maps-look.js?v=1';
+import { SEEN } from './mw-state.js?v=look8';
+import { makeLook } from './look.js?v=look8';
+import { contact, trace, wet } from './maps-look.js?v=look8';
 let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);

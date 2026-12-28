@@ -7,7 +7,7 @@
 // Words marked [ph] are Claude's placeholders for Astra.
 import * as T from 'three';
 import * as G from './balcony-game.js?v=2';
-import { makeLook } from './look.js?v=1';
+import { makeLook } from './look.js?v=look8';
 const { CROPS, LIGHTS, WEATHER } = G;
 export const CREDIT = 'Surfaces and props: Poly Haven (CC0)';
 const TEX = new URL('./assets/polyhaven/tex/', import.meta.url).href, PROPS = new URL('./assets/polyhaven/props/', import.meta.url).href;

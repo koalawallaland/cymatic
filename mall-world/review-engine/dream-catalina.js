@@ -1,7 +1,7 @@
 // dream-catalina.js — Avalon: the green pier, a glass bottom boat over kelp and garibaldi,
 // flying fish alongside, and reported sightings replayed from the public record.
 import * as T from 'three';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 import { EYE } from '@mall/world';
 
 const CX = 780, PIER_END = 14, DOCK_Z = PIER_END + 5.5;

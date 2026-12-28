@@ -1,6 +1,6 @@
 import { keyLabel } from './key-label.js?v=1';
 import * as THREE from 'three';
-import { surf } from './dream-surfaces.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
 
 export const PREMIUM_LABEL = 'Mall World Premium™';
 export const PREMIUM_ENTRY = [0, 307];
