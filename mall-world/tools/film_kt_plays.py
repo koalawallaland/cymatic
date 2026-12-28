@@ -100,7 +100,7 @@ async def glitch(b):
     ctx, pg, errors, f = await hl.page(b, 'daycare.html?hold&seed=5', '!!window.__day'); run = lambda n: pg.evaluate('n=>{for(let i=0;i<n;i++)__day.frame(1/30)}', n)
     await pg.click('[data-r=sonny]'); await run(30); await pg.click('#drop button'); await run(60)
     await pg.evaluate("()=>{const g=__day.game;g.night.map(v=>v.id).filter((id,i,a)=>id&&a.indexOf(id)===i).slice(0,3).forEach((id,k)=>g.s.babies.push({id,slot:k}));g.s.gap=99;g.act('move',{x:-.6,z:.6})}"); await run(60)
-    await pg.evaluate('void __day.world.turn(Math.PI*1.25,0)'); await pg.evaluate(hl.KEEP); f.scene('glitch', 'A W4TCHER GOT IN', 'it looked just like one of the babies'); await hl.roll(f, 1.2, '__day.world.turn(0,0);__day.frame(h)')
+    await pg.evaluate('void __day.world.turn(Math.PI*.65,0)'); await pg.evaluate(hl.KEEP); f.scene('glitch', 'A W4TCHER GOT IN', 'past the shutter and into the playroom'); await hl.roll(f, 1.2, '__day.world.turn(0,0);__day.frame(h)')
     await pg.evaluate("()=>{const g=__day.game;g.s.visitor={id:g.night.find(v=>v.tell).id,tell:'watcher',at:1,t:0};g.act('letin',{});__day.frame(1/30);const e=document.getElementById('banner');window.__hold=e.cloneNode(true);__hold.id='banner';__hold.style.animation='none';e.style.display='none';document.body.append(__hold);for(const n of [__hold,...__hold.querySelectorAll('*')])n.classList.add('film-keep')}")
     await hl.roll(f, 2.6, '__day.world.turn(0,0);__day.frame(h)'); await pg.evaluate("()=>{__hold.remove();__day.game.act('come',{})}"); await hl.roll(f, 2.6, '__day.world.turn(0,0);__day.frame(h)')
     s = f.scenes; await ctx.close(); return s, errors
