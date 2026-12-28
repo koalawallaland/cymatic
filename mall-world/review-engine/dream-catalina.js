@@ -1,6 +1,7 @@
 // dream-catalina.js — Avalon: the green pier, a glass bottom boat over kelp and garibaldi,
 // flying fish alongside, and reported sightings replayed from the public record.
 import * as T from 'three';
+import { surf } from './dream-surfaces.js?v=1';
 import { EYE } from '@mall/world';
 
 const CX = 780, PIER_END = 14, DOCK_Z = PIER_END + 5.5;
@@ -25,12 +26,12 @@ export function mountCatalina({ scene, world, player, mobile }) {
   const B = world.box;
   const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...extra });
   const glow = (c, i = .9) => mat(c, { emissive: c, emissiveIntensity: i });
-  const walk = mat('#e9dccb'), green = mat('#3f8f6a'), white = mat('#f6f1ea'), tile = mat('#b6503c'), sandM = mat('#d9c59c');
+  const walk = surf(mat('#e9dccb'), 'concrete_pavement', { size: 3.6 }), green = mat('#3f8f6a'), white = mat('#f6f1ea'), tile = mat('#b6503c'), sandM = mat('#d9c59c');
 
   // ---- Shore: promenade, pastel fronts, the round Casino ----
   B(CX, -.12, -13, 46, .24, 14, walk);
   const fronts = ['#f2c6b8', '#bfe0d6', '#f3e2a8', '#d8c6ee', '#f7d3dd'];
-  for (let i = 0; i < 5; i++) { B(CX - 18 + i * 7, 2, -18.5, 6.4, 4 + (i % 2), 3, mat(fronts[i]), true); B(CX - 18 + i * 7, 4.3 + (i % 2), -18.5, 6.8, .3, 3.4, tile); }
+  for (let i = 0; i < 5; i++) { B(CX - 18 + i * 7, 2, -18.5, 6.4, 4 + (i % 2), 3, surf(mat(fronts[i]), 'white_plaster_02', { size: 3 }), true); B(CX - 18 + i * 7, 4.3 + (i % 2), -18.5, 6.8, .3, 3.4, tile); }
   world.sign('AVALON', CX - 4, 3.2, -16.9, 0, 6);
   const casino = new T.Mesh(new T.CylinderGeometry(6, 6, 8, 32), white); casino.position.set(CX + 16, 4, -12); scene.add(casino);
   const cap = new T.Mesh(new T.ConeGeometry(6.6, 2.6, 32), tile); cap.position.set(CX + 16, 9.3, -12); scene.add(cap);
@@ -39,7 +40,7 @@ export function mountCatalina({ scene, world, player, mobile }) {
   world.sign('CASINO', CX + 16, 6.6, -5.9, 0, 5);
   // ---- The green Pleasure Pier ----
   B(CX, -.1, 4, 4.4, .24, 20, green);
-  for (let z = -4; z <= 14; z += 3) for (const sx of [-1, 1]) B(CX + sx * 2.1, .55, z, .12, 1.1, .12, white);
+  world.batch(() => { for (let z = -4; z <= 14; z += 3) for (const sx of [-1, 1]) B(CX + sx * 2.1, .55, z, .12, 1.1, .12, white); }, { touch: false });
   for (const sx of [-1, 1]) B(CX + sx * 2.1, 1.05, 4, .1, .1, 20, white);
   B(CX - 1.2, 1.5, 10.5, 1.6, 3, 2.4, green, true); B(CX - 1.2, 3.1, 10.5, 2.1, .25, 2.9, white);
   world.sign('GLASS BOTTOM BOAT', CX - .35, 2.4, 10.5, Math.PI / 2, 2.3);

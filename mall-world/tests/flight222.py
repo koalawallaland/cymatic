@@ -19,7 +19,7 @@ def run(pw, name, size, phone):
     def shot(n, raw=False):
         if not OUT: return
         if not raw: ev('f.draw();f.draw()')
-        p.wait_for_timeout(450); p.screenshot(path=f'{OUT}/{name}-{n}.jpg', type='jpeg', quality=88, timeout=120000)
+        p.wait_for_timeout(900); p.screenshot(path=f'{OUT}/{name}-{n}.jpg', type='jpeg', quality=88, timeout=120000)
     def ready(): p.goto(BASE + 'flight222.html?test&look=keep'); p.wait_for_function("document.documentElement.dataset.ready", timeout=120000, polling=300)
     cdp = c.new_cdp_session(p) if phone else None
     def side(s, down):   # a finger on that half of the picture, or an arrow key
@@ -38,7 +38,7 @@ def run(pw, name, size, phone):
 
     if PART in (None, 'flight'):
         ready(); ok(p.is_visible('#board') and not p.is_visible('#shut'), N('now it is boarding')); ev('f.run(1)'); shot('2-title'); ok(p.evaluate('document.documentElement.scrollWidth<=innerWidth'), N('nothing scrolls sideways'))
-        tap('#board'); ok(info()['at'] == 'grow', N('Board takes off')); ev('f.run(3)'); shot('3a-empty-seat'); ev('f.run(3.6)'); shot('3b-growing'); ev('f.run(4)'); shot('3c-dials'); ev('f.run(4.6)'); shot('3d-wing'); ev("f.until('gusts')"); took = []
+        tap('#board'); ok(info()['at'] == 'grow', N('Board takes off')); ev('f.run(2.2)'); shot('3a-empty-seat'); ev('f.run(2.2)'); shot('3b-growing'); ev('f.run(2.2)'); shot('3b-look'); ev('f.run(4)'); shot('3c-dials'); ev('f.run(4.6)'); shot('3d-wing'); ev("f.until('gusts')"); took = []
         for i in range(5):
             n = 0
             while not info()['side'] and n < 200: ev('f.run(.1)'); n += 1

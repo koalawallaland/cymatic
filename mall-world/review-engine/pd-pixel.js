@@ -8,6 +8,7 @@ const FRAG = `
 uniform sampler2D tDiffuse;
 uniform vec2 res;
 uniform float amt;
+uniform vec3 gLift,gWarm;uniform float gCon,gSat,gAmt;
 varying vec2 vUv;
 const float M[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 float bayer(vec2 p){ivec2 q=ivec2(mod(floor(p),4.));return (M[q.x+q.y*4]+.5)/16.;}
@@ -19,11 +20,20 @@ vec3 ramp(float l){
   if(l<3.)return mix(c,d,l-2.);
   return mix(d,e,l-3.);
 }
+// The film grade, the same sum as ../drive-finish.js, on the picture before it is turned into pixels.
+vec3 film(vec3 s){
+  vec3 c=clamp(s,0.,1.);c=mix(c,c*c*(3.-2.*c),gCon);
+  float l=dot(c,vec3(.2126,.7152,.0722)),hot=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
+  c=mix(vec3(l),c,mix(gSat,1.,smoothstep(.35,.8,hot)));
+  c=c*(1.-gLift)+gLift*(1.-smoothstep(0.,.6,l)*.55);
+  c*=mix(vec3(1.),gWarm,smoothstep(.45,.95,l));
+  return mix(s,clamp(c,0.,1.),gAmt);
+}
 void main(){
   gl_FragColor=vec4(texture2D(tDiffuse,vUv).rgb,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  vec3 c=gl_FragColor.rgb;
+  vec3 c=film(gl_FragColor.rgb);
   float t=bayer(vUv*res);
   float lum=dot(c,vec3(.299,.587,.114));
   // The old five-level ramp + full-amplitude Bayer threshold made broad,
@@ -45,7 +55,7 @@ export function createPixelDream(renderer, scene, camera, { mobile = false } = {
   const half = renderer.capabilities.isWebGL2 &&
     (renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float'));
   const material = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, amt: { value: 1 } },
+    uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, amt: { value: 1 }, gLift: { value: new THREE.Vector3() }, gWarm: { value: new THREE.Vector3(1, 1, 1) }, gCon: { value: 0 }, gSat: { value: 1 }, gAmt: { value: 0 } },
     vertexShader: VERT,
     fragmentShader: FRAG,
     depthTest: false,
@@ -76,6 +86,7 @@ export function createPixelDream(renderer, scene, camera, { mobile = false } = {
   resize();
 
   return {
+    grade: new Map(Object.entries(material.uniforms)),   // dream-post.js writes the room's grade in here
     get enabled() { return on; },
     set enabled(value) { on = Boolean(value); },
     get amount() { return amount; },

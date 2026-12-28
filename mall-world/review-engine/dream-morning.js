@@ -2,6 +2,7 @@
 // and an explosion, a vague phone alert, and the same room in its limbo version.
 // Also owns the signal strip (car, deck, cell, wifi, grid, radio) that stays on screen for the whole game.
 import * as T from 'three';
+import { surf } from './dream-surfaces.js?v=1';
 import { furnishApartment } from '../../desk/mall-world/apartment.js?v=sonny1';
 import { EYE } from '@mall/world';
 import { mountGacha } from '@mall/dream-gacha';
@@ -80,7 +81,7 @@ export function mountMorning({ scene, world, player, camera, mobile, travel, pau
   try { if (new URLSearchParams(location.search).has('morning')) localStorage.removeItem(DAY_KEY); if (phase === 'day') for (const id of JSON.parse(localStorage.getItem(DAY_KEY) || '[]')) done.add(id); } catch {}
 
   // ---- The condo: a made-up layout, not a real floor plan ----
-  const wallM = mat('#efe6e2'), floorM = mat('#b9a08c', { roughness: .6 }), wood = mat('#3a302c'), white = mat('#f6f2ee');
+  const wallM = surf(mat('#efe6e2'), 'white_plaster_02', { size: 2.6, picture: .4, relief: .35 }), floorM = surf(mat('#b9a08c', { roughness: .5 }), 'herringbone_parquet', { size: 2.2, relief: .35 }), wood = mat('#3a302c'), white = mat('#f6f2ee');
   B(CX, -.12, CZ, 14.4, .24, 10.4, floorM); B(CX, 3.1, CZ, 14.4, .2, 10.4, wallM);
   B(CX, 1.5, -5.1, 14.4, 3, .2, wallM, true); B(CX, 1.5, 5.1, 14.4, 3, .2, wallM, true); B(CX + 7.1, 1.5, CZ, .2, 3, 10.4, wallM, true);
   B(CX - 7.1, .45, CZ, .2, .9, 10.4, wallM, true); B(CX - 7.1, 2.75, CZ, .2, .5, 10.4, wallM); B(CX - 7.1, 1.7, -4.2, .2, 1.6, 2, wallM, true); B(CX - 7.1, 1.7, 4.2, .2, 1.6, 2, wallM, true);

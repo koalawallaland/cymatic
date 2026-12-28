@@ -4,6 +4,7 @@
 // Nothing here is a task and nothing tells you what to do (Astra's rule for this floor): it is a place to walk through.
 // The shop and stall names are Claude's placeholders, in the voice of DEPTHS_COPY.signs, until Astra or KT rewrites them.
 import * as T from 'three';
+import { surf } from './dream-surfaces.js?v=1';
 
 export const WING = { door: [.6, 4.4], near: 10, far: 30, half: 14, cx: 2.5, h: 4.4 };   // offsets from the concourse centre
 export const WING_COPY = {
@@ -25,7 +26,7 @@ export function mountDepthsMall({ scene, world, LX, LZ }) {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const sign = (text, x, y, z, ry, col, w = 2.6, hh = .65) => { const t = tex(512, 128, g => { g.fillStyle = '#1b1620'; g.fillRect(0, 0, 512, 128); g.fillStyle = col; g.font = '700 58px Georgia,serif'; g.textAlign = 'center'; g.shadowColor = col; g.shadowBlur = 22; g.fillText(text, 256, 84, 480); });
     const m = add(new T.PlaneGeometry(w, hh), new T.MeshBasicMaterial({ map: t }), x, y, z); m.rotation.y = ry; return m; };
-  const wallM = mat('#e7d3b3'), darkM = mat('#1f1a24'), steel = mat('#aab0b8', { metalness: .7, roughness: .35 }), cream = mat('#efe6da'), wood = mat('#7a4a2a', { roughness: .45 });
+  const wallM = surf(mat('#e7d3b3'), 'white_plaster_02', { size: 2.6, relief: .5 }), darkM = mat('#1f1a24'), steel = mat('#aab0b8', { metalness: .7, roughness: .35 }), cream = mat('#efe6da'), wood = mat('#7a4a2a', { roughness: .45 });
   const NEON = ['#ff5fa2', '#3fe0d0', '#ffd24a', '#b48cff', '#ff8a5c', '#7fd6ff'];
 
   // ---- the shell of one wing: a short passage from the concourse, then a wide room. s = +1 south, -1 north ----
