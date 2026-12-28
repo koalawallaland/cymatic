@@ -88,7 +88,7 @@ export function mountKT({ cam, at, blocked, top = () => 1e9, zh = false, menuRow
     cam.position.copy(pivot).addScaledVector(back, d); cam.position.y = clamp(cam.position.y, p.y + .3, Math.max(p.y + 1, top(cam.position.x, cam.position.z))); cam.lookAt(aim); cam.updateMatrixWorld(); return true;
   }
   // Leaves right in front of the camera dissolve while you're behind her, so a big plant never hides her.
-  const part = { value: 0 }, parts = m => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.uniforms.ktPart = part; s.fragmentShader = 'uniform float ktPart;\n' + s.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif (ktPart > .5 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > smoothstep(1.3, 2.4, length(vViewPosition))) discard;'); }; m.customProgramCacheKey = () => key + '|kt-part'; m.needsUpdate = true; };
+  const part = { value: 0 }, parts = m => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.uniforms.ktPart = part; s.fragmentShader = 'uniform float ktPart;\n' + s.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif (ktPart > .5 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > smoothstep(ktPart - .3, ktPart + .1, length(vViewPosition))) discard;'); }; m.customProgramCacheKey = () => key + '|kt-part'; m.needsUpdate = true; };
   const dot = document.getElementById('dot'), mark = on => { if (dot) dot.style.visibility = on ? '' : 'hidden'; };   // the aiming dot belongs to her eyes
   return {
     loaded, root, parts, get third() { return third && ready; }, set, get dist() { return d; }, get speed() { return v; }, get shown() { return wasShown; },
@@ -104,7 +104,7 @@ export function mountKT({ cam, at, blocked, top = () => 1e9, zh = false, menuRow
     // Draw the picture from behind her, then hand the camera back to her eyes.
     draw(render) {
       const p = at(), dt = due; due = 0; wasShown = false; if (!ready || !p.show || !third) { root.visible = false; if (!p.show) d = 0; last.x = p.x; last.z = p.z; mark(true); part.value = 0; return render(); }
-      if (p.scene && root.parent !== p.scene) p.scene.add(root); pose(p, dt); wasShown = root.visible = shift(p, dt); mark(!wasShown); part.value = wasShown ? 1 : 0; render();
+      if (p.scene && root.parent !== p.scene) p.scene.add(root); pose(p, dt); wasShown = root.visible = shift(p, dt); mark(!wasShown); part.value = wasShown ? d : 0; render();
       if (wasShown) { cam.position.copy(eye); cam.quaternion.copy(q); cam.updateMatrixWorld(); }
     },
   };
