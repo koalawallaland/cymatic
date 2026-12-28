@@ -1,0 +1,65 @@
+[
+  {
+    "city": "LA",
+    "date": "2026-10-21",
+    "stage": "Council review",
+    "title": "Committee recommends veto of the Axon pilot",
+    "summary": "After taking up file 26-1394 on October 6, the council received a veto recommendation from its Public Safety Committee on October 20. The council continued the item to October 27.",
+    "limit": "The December 17 action history shows no final veto or approval after the recommendation.",
+    "url": "https://cityclerk.lacity.org/lacityclerkconnect/index.cfm?cfnumber=26-1394&fa=vcfi.dsp_CFMS_Report&rptid=99"
+  },
+  {
+    "city": "LA",
+    "date": "2026-10-02",
+    "stage": "Motion",
+    "title": "Axon Lightpost pilot faces council scrutiny",
+    "summary": "Motion 26-1394 sought review of a license plate reader agreement the Police Commission approved on September 22. It raised questions about data retention and sharing.",
+    "limit": "The motion does not establish how the council voted.",
+    "url": "https://cityclerk.lacity.org/onlinedocs/2026/26-1394_misc_10-2-26.pdf"
+  },
+  {
+    "city": "WH",
+    "date": "2025-06-23",
+    "stage": "Policy review",
+    "title": "Drone pilot awaits a policy change",
+    "summary": "The council directed staff to continue working with the LA County Sheriff’s Department on a drone policy amendment to allow the Drone as First Responder pilot.",
+    "limit": "The city update gives no launch date.",
+    "url": "https://www.weho.org/city-government/city-departments/community-safety/public-safety/safer-weho"
+  },
+  {
+    "city": "LA",
+    "date": "2025-02-18",
+    "stage": "Report adopted",
+    "title": "$202,000 in plate reader equipment and services",
+    "summary": "The council adopted report 25-0036 on an in-kind donation from the Los Angeles Police Foundation covering equipment, installation and warranty service for LAPD West LA.",
+    "limit": "The vote does not confirm installation.",
+    "url": "https://cityclerk.lacity.org/onlinedocs/2025/25-0036_caf_2-18-25.pdf"
+  },
+  {
+    "city": "BH",
+    "date": "2025-01-31",
+    "stage": "Committee packet",
+    "title": "Police access to school cameras",
+    "summary": "Exhibit C calls for logging emergency police access to Beverly Hills Unified School District camera feeds and requiring written authorization for other uses.",
+    "limit": "The packet specifies capacity for 13 months of footage. Actual retention is unverified.",
+    "url": "https://www.beverlyhills.org/AgendaCenter/ViewFile/Agenda/_01312025-335#page=34"
+  },
+  {
+    "city": "WH",
+    "date": "2024-07-15",
+    "stage": "Pilot approved",
+    "title": "Council approves a one-year safety technology pilot",
+    "summary": "The city described plans for drones and fixed video cameras, with an evaluation one year after implementation.",
+    "limit": "Approval alone does not establish when each project began or whether the evaluation took place.",
+    "url": "https://www.weho.org/home/showpublisheddocument/60481/638663300133230000#page=1"
+  },
+  {
+    "city": "BH",
+    "date": "2023-07-12",
+    "stage": "Opposition letter",
+    "title": "Mayor opposes a 30-day deletion rule",
+    "summary": "The mayor opposed AB 1463’s proposal to delete unmatched license plate reads within 30 days, citing cold case investigations.",
+    "limit": "The letter gives no proof of current city retention practices.",
+    "url": "https://www.beverlyhills.org/DocumentCenter/View/410/AB-1463-Lowenthal---Automated-License-Plate-Recognition-Systems---Retention-and-Use-of-Information---Oppose-PDF"
+  }
+]
