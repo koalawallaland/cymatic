@@ -7,7 +7,7 @@ import { mountHud } from './mw-hud.js?v=night4';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
 import { makeLook } from './look.js?v=1';
-import { carve, rect } from './maps-look.js?v=1';
+import { carve, mirrorOnly, rect } from './maps-look.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -36,6 +36,7 @@ async function boot() {
     carve(floor({ x: -30.5, z: 0, w: 221, d: 36, when: lvl(.2, F3 + .3) }), [rect(-141, -18, 80, 18)], [rect(-36, 7, -24, 17)]); carve(floor({ x: -58, z: 13.6, w: 83, d: 15, y: F3, when: lvl(F3 + .3, 99) }), [rect(-41, 16.6, -24, 21), rect(-41, 10.5, -36.3, 16.6), rect(-99.5, 6.3, -60, 10.2), rect(-45, 6.3, -16.8, 10.2), rect(-62, 10.2, -42, 14.3)]); carve(floor({ x: -13, z: 23.7, w: 56, d: 15.4, y: F1, when: lvl(-9, .2) }), [rect(-41, 17, 15, 31.4)]);
     carve(floor({ x: CX + 47.5, z: 0, w: 101, d: 20, strength: .24, when: () => st.zone === 'canal' }), [rect(CX - 3, -10, CX + 7, 10), rect(CX + 7, -9.6, CX + 85.4, -4), rect(CX + 7, 4, CX + 85.4, 9.6), rect(CX + 85.4, -10, CX + 98, 10)]);
     air = { fort: fin.beams([[0, 15.4, 0]], { color: '#fff', opacity: .7, r0: 2.1, r1: 5.2, length: 14.6, fall: .9, near: [3, 9] }), canal: fin.beams(W.lanterns, { color: '#ffd09a', opacity: .22, r0: .12, r1: 1.05, length: 2.4 }), tomb: fin.beams([[0, 0, 0]], { color: '#cfe0ff', opacity: .34, r0: .7, r1: 1.7, length: 11, fall: 1.1, near: [1, 4] }) };
+    mirrorOnly(fin, W.scene, o => W.reads.has(o.material));
     if (air.tomb) { air.tomb.position.set(TX - .4, 1.5, 0); air.tomb.rotation.z = Math.PI / 2 - .24; } }
   try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); bloom = new Pp.BloomEffect({ intensity: .5, luminanceThreshold: .9, luminanceSmoothing: .2, mipmapBlur: true }); comp.addPass(new Pp.EffectPass(cam, bloom, new Pp.VignetteEffect({ darkness: .4, offset: .3 }), fin.grade(Pp, 'mall'))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });

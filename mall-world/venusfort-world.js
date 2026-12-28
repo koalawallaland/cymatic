@@ -44,8 +44,9 @@ export function buildVenusFort(T, { renderer, mobile, merge }) {
     sand: pbr(sandC, .2, 1.6, { roughness: .95 }), onyx: M3({ color: '#0d1120', roughness: .16, metalness: .7, envMapIntensity: 2.6, emissive: '#0c1c4a', emissiveIntensity: .35 }), gold: M3({ color: '#ffc848', roughness: .28, metalness: .9, envMapIntensity: 2.4, emissive: '#5a3200', emissiveIntensity: .55 }), lapis: M3({ color: '#1f3f9a', roughness: .35 }), tomb: M3({ map: tx(tombC), roughness: .85 }), rock: pbr(ashlarC, .42, 2.6, { roughness: .95, color: '#c39a68' }), brow: M3({ color: '#ffe3a0', roughness: .4, metalness: .55, emissive: '#6a4a10', emissiveIntensity: .5 }), edge: new T.MeshBasicMaterial({ color: '#ffbe58', fog: false, toneMapped: false }), hull: M3({ color: '#14121a', roughness: .22, metalness: .3, side: T.DoubleSide, envMapIntensity: 1.8 }), face: pbr(plasterC, .5, 1.2, { roughness: .9, color: '#cdb692' }), black: M3({ color: '#121014', roughness: .5 }), red: M3({ color: '#a8322a', roughness: .6 }),
   };
   M.warm.map.offset.y = -5 / 3.9;
+  W.reads = new Set([M.cream, M.stone, M.pink, M.ochre, M.rose, M.blue, M.trim, M.marble, M.statue, M.coffer, M.roof, M.warm]);   // what shows in the floor (the dome and the sky join below)
   scan([M.cream, M.pink, M.ochre, M.rose, M.blue, M.trim], 'white_plaster_02', { repeat: .34, match: '#efe6d6', aniso: an }); scan(M.marble, 'marble_01', { repeat: .5, match: '#8a4a3a', relief: .5, aniso: an });   // real plaster and marble
-  M.dome = new T.MeshStandardMaterial({ map: tx(domeC, 24, 5), side: T.BackSide, roughness: .8, emissive: '#fff', emissiveMap: tx(domeC, 24, 5), emissiveIntensity: .8 });
+  W.reads.add(M.dome = new T.MeshStandardMaterial({ map: tx(domeC, 24, 5), side: T.BackSide, roughness: .8, emissive: '#fff', emissiveMap: tx(domeC, 24, 5), emissiveIntensity: .8 }));
   // ---- kit: everything is merged by place and material ----
   let G = Z.fort, TR = null; const bins = new Map(), wm = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), ONE = new T.Vector3(1, 1, 1), V = new T.Vector3();
   const uvm = g => { const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); uv[i * 2] = ay > .7 ? p.getX(i) : ax > az ? p.getZ(i) : p.getX(i); uv[i * 2 + 1] = ay > .7 ? p.getZ(i) : p.getY(i); } g.setAttribute('uv', new T.BufferAttribute(uv, 2)); return g; };
@@ -75,7 +76,7 @@ export function buildVenusFort(T, { renderer, mobile, merge }) {
     vec2 g=p.xz*1.3+p.y;vec2 id=floor(g);float r=H(id);float d=length(fract(g)-.5-(vec2(H(id+3.),H(id+7.))-.5)*.6);s+=stars*(1.-c)*smoothstep(.09,.0,d)*step(.93,r)*(.6+.4*sin(t*2.+r*60.))*vec3(.9,.95,1.);gl_FragColor=vec4(s,1.);
 #include <colorspace_fragment>
     }` });
-  const vault = (z, x, sx, sy, sz) => { const o = new T.Mesh(new T.SphereGeometry(1, 48, 24), skyMat); o.scale.set(sx, sy, sz); o.position.set(x, 3, 0); o.renderOrder = -1; Z[z].add(o); }; vault('fort', -32, 156, 17, 58); vault('canal', CX + 46, 84, 14, 40);
+  W.reads.add(skyMat); const vault = (z, x, sx, sy, sz) => { const o = new T.Mesh(new T.SphereGeometry(1, 48, 24), skyMat); o.scale.set(sx, sy, sz); o.position.set(x, 3, 0); o.renderOrder = -1; Z[z].add(o); }; vault('fort', -32, 156, 17, 58); vault('canal', CX + 46, 84, 14, 40);
 
   // ---- façades: bays of shop arches with an open gallery above ----
   const lit = [glowMat('#ffdcae'), glowMat('#ffe9cf'), glowMat('#ffcf9a'), glowMat('#f6e6ff')].map(m => { m.toneMapped = true; return m; }), NAMES = ['GELATO', 'HATS', 'PERFUME', 'SHOES', 'LACE', 'TEA', 'BOOKS', 'SILK', 'RINGS', 'DOLLS', 'BAGS', 'CANDLES', 'CAKE', 'GLOVES', 'MASKS', 'PAPER']; let shop = 0;

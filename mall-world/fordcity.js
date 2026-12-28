@@ -10,7 +10,7 @@ import { mountHud } from './mw-hud.js?v=night4';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
 import { makeLook } from './look.js?v=1';
-import { carve, lampCones, rect } from './maps-look.js?v=1';
+import { carve, lampCones, mirrorOnly, rect } from './maps-look.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -42,6 +42,7 @@ async function boot() {
   fin = makeLook({ renderer: R3, scene: W.scene, mobile, still: calm }); { const D = P.DOWN, H = P.HALF, Z = P.SOUTH_Z, E0 = P.ESC.x0 - .35 - .1, E1 = P.ESC.x1 + .35, floor = o => fin.floor({ rough: .7, blur: 1.4, ...o });
     mirrors = [carve(floor({ x: 0, z: -8.5, w: 16, d: 17, y: 0, when: () => st.era !== 3 && cam.position.y > 0 }), [rect(-8, -17, E0, 0), rect(E1, -17, 8, 0), rect(E0, -17, E1, P.ESC.z0)]),
       carve(floor({ x: 0, z: 68, w: 30, d: 144, y: D, when: () => st.era !== 3 && cam.position.y < -1.4 }), [rect(-H, 2.1, H, Z - 6), rect(-H, -1.4, 6.7, 2.1), rect(-9, Z - 6, 9, Z + 8), rect(-12, 17, -H, 27), rect(-14.5, 68, -H, 84), rect(H, 40, 12.4, 54)])]; }
+  mirrorOnly(fin, W.scene, o => W.reads.has(o.material));
   cones = lampCones(fin, W.pool, { opacity: .1, lift: .46, r0: .34, r1: 1.5, length: 3.1, fall: 1.3 });
   try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); bloom = new Pp.BloomEffect({ intensity: .8, luminanceThreshold: .82, luminanceSmoothing: .25, mipmapBlur: true }); comp.addPass(new Pp.EffectPass(cam, bloom, new Pp.VignetteEffect({ darkness: .45, offset: .3 }), fin.grade(Pp, 'mall'))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
