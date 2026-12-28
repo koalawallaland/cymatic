@@ -164,5 +164,5 @@ function setEchoPrivacy(active) {
     health('flight','wait','Individual tracks hidden in W4TCHERS');
   }
 }
-import('./w4tchers.js?v=echo-2').then(({mount}) => mount(map,L,()=>showDeskPanel('',true),setEchoPrivacy));
+import('./w4tchers.js?v=civic-1').then(({mount}) => mount(map,L,()=>showDeskPanel('',true),setEchoPrivacy));
 })();
