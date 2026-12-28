@@ -30,7 +30,7 @@ const but = (base, o) => ({ ...LIGHT[base], ...o }), C = c => new T.Color(c), V 
 Object.assign(LIGHT, {
   premium: but('mall', { power: .3, hold: .62, haze: C('#ece0fa'), near: 16, far: 110 }), concourse: but('mall', { power: .55, haze: C('#5a4a4e'), near: 10, far: 95 }), p2: but('honey', { key: C('#ffe08a'), power: .7, haze: C('#6b5a2c'), near: 7, far: 62 }),
   airport: but('sunset', { power: .75 }), aircraft: but('sunset', { power: 1.1 }), ahwahnee: but('honey', { key: C('#ffb482'), from: V(...SUNSET), power: 1.2, haze: C('#6a4450'), near: 18, far: 120 }),
-  condo: but('mall', { sky: C('#f3e2da'), ground: C('#7d6a60'), key: C('#ffe3c2'), from: V(-1, .7, .15), power: .9, hold: .85, haze: C('#c9b2bd'), near: 16, far: 200 }), workshop: but('honey', { power: .5, hold: .9, haze: C('#3a2432'), near: 8, far: 70 }),
+  condo: but('mall', { sky: C('#f1dfe8'), ground: C('#7b6a6c'), key: C('#ffe2d6'), from: V(-1, .7, .15), power: .9, hold: .85, haze: C('#c9b2bd'), near: 16, far: 200 }), workshop: but('honey', { power: .5, hold: .9, haze: C('#3a2432'), near: 8, far: 70 }),
   lobby: but('mall', { power: .7, haze: C('#a8957c'), near: 12, far: 110 }), court: but('mall', { power: .35, key: C('#eaf6ff'), from: V(.2, 1, -.3), haze: C('#4a4058') }), depths: but('honey', { near: 10, far: 90 }), arcade: but('mall', { key: C('#d9b8ff'), power: .6, haze: C('#241c42'), near: 9, far: 80 }),
   roof: but('sunset', { key: C('#ff9a78'), power: .8, haze: C('#6a4478'), near: 30, far: 190 }), plaza: but('sunset', { power: 1.1 }), coast: but('own', { carry: .4, haze: C('#e6a3b2'), near: 34, far: 190 }), street: but('own', { haze: C('#e3d0d4'), near: 34, far: 170 }), streetDark: but('own', { haze: C('#33263f'), near: 16, far: 110 }),
   zeptoverse: but('mall', { power: .15, hold: .85, haze: C('#66617f'), near: 24, far: 100 }), aquarium: but('water', { power: 0, hold: 1, sky: C('#f0d9e6'), ground: C('#6d6b65'), haze: C('#213b38'), near: 18, far: 65 }),
@@ -58,11 +58,11 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
   const box = (x, z, w, d, more) => ({ x, z, w, d, ...more });
   // ---- floors you can see yourself in ----
   const FLOORS = {
-    atrium: box(0, 0, 32, 48, { strength: .42, rough: .35, blur: 1.6 }), toilets: box(29, 2, 26, 28, { strength: .4, rough: .3 }), tokyo: box(0, -41, 48, 34, { strength: .6, rough: .3, reach: 110 }),
-    premium: box(0, 300, 16, 20, { strength: .3, rough: .3 }), airport: box(150, 0, 46, 42, { strength: .42, rough: .4, blur: 1.8, reach: 110 }), ahwahnee: box(420, 0, 46, 42, { strength: .3, rough: .7, blur: 2.6 }),
-    concourse: box(702, -331, 46, 70, { strength: .3, rough: .6, blur: 2 }), pools: box(721, -340, 30, 32, { y: .02, strength: .4, rough: .3, blur: 1.4 }), plaza: box(708, -223.5, 34, 21, { strength: .4, rough: .7, blur: 2 }),
+    atrium: box(0, 0, 32, 48, { strength: .42, rough: .35, blur: 1.6 }), toilets: box(29, 2, 26, 28, { strength: .28, rough: .6, blur: 2.4 }), tokyo: box(0, -41, 48, 34, { strength: .32, rough: .6, blur: 2.4, reach: 110 }),
+    premium: box(0, 300, 16, 20, { strength: .3, rough: .3 }), airport: box(150, 0, 46, 42, { strength: .26, rough: .65, blur: 2.6, reach: 110 }), ahwahnee: box(420, 0, 46, 42, { strength: .3, rough: .7, blur: 2.6 }),
+    concourse: box(702, -331, 46, 70, { strength: .2, rough: .7, blur: 2.8 }), pools: box(721, -340, 30, 32, { y: .02, strength: .4, rough: .3, blur: 1.4 }), plaza: box(708, -223.5, 34, 21, { strength: .4, rough: .7, blur: 2 }),
     lobby: box(1300, 40, 7.8, 10.8, { y: .01, strength: .4, rough: .3 }), roof: box(ROOF.x, ROOF.z, ROOF.w, ROOF.d, { strength: .35, rough: .9, blur: 2, reach: 160 }), condo: box(870, 0, 14.2, 10.2, { strength: .16, rough: .6, blur: 2.6 }),
-    workshop: box(960, 0, 10.2, 8.2, { strength: .22, rough: .6, blur: 2.4 }), exit: box(1180, 0, 8, 6, { strength: .4, rough: .25 }), court: box(1120 + WING.cx, (WING.near + WING.far) / 2, WING.half * 2, WING.far - WING.near, { strength: .35, rough: .4, blur: 1.6 }), streetDark: box(street.road[0], street.road[1], street.road[2], street.road[3], { y: .006, strength: .55, rough: 1, blur: 1.6 }),
+    workshop: box(960, 0, 10.2, 8.2, { strength: .22, rough: .6, blur: 2.4 }), exit: box(1180, 0, 8, 6, { strength: .4, rough: .25 }), court: box(1120 + WING.cx, (WING.near + WING.far) / 2, WING.half * 2, WING.far - WING.near, { strength: .26, rough: .6, blur: 2.4 }), streetDark: box(street.road[0], street.road[1], street.road[2], street.road[3], { y: .006, strength: .55, rough: 1, blur: 1.6 }),
     zeptoverse: box(1720, 0, 16, 17, { strength: .16, rough: .45 }),
   };
   FLOORS.missionbeach = FLOORS.missionmarket = FLOORS.belmont = box(coast.road[0], coast.road[1], coast.road[2], coast.road[3], { y: .012, strength: .5, rough: 1, blur: 1.6, reach: 110 });

@@ -60,7 +60,7 @@ import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=night1';
 import {mountChapterWorld,skipLower,chapterState,advanceChapter,chapterURL,inChapter} from '../chapter-demo.js?v=5';
 import {mountFountain} from './dream-fountain.js?v=rig2';
-import {mountLook} from './dream-look.js?v=look8';   // KT's six looks, room by room
+import {mountLook} from './dream-look.js?v=look9';   // KT's six looks, room by room
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=2';

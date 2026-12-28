@@ -7,7 +7,7 @@ import { makeLook } from './look.js?v=look8';
 import { shaftGeometry, shaftMaterial } from './drive-finish.js?v=night4';
 import { makeLittlePlane } from './little-plane.js?v=look8';
 import { makeMyceliumPilot } from './mycelium-pilot.js?v=look8';
-import { makeSky } from './flight222-sky.js?v=look8';
+import { makeSky } from './flight222-sky.js?v=look9';
 import { FRONT, makeBay } from './flight222-bay.js?v=look8';
 import { makeHands, makeKT, makeSonny } from './flight222-cast.js?v=look8';
 import { GUSTS, makeCatch } from './flight222-game.js?v=look8';
@@ -112,7 +112,7 @@ const PHASE = {
     // he goes down to her height as he reaches
     const r = smooth(0, 1, S.reach); wantEye.set(0, mix(1.7, 1.2, r), 0); wantAim.set(p.x * .5 + .12 * (1 - r), mix(mix(1.15, .95, smooth(-9, -3, p.z)), 1.08, r), Math.min(p.z, -.9)); gaze(dt, 5); hands.group.visible = S.reach > .01; $('reach').querySelector('i').style.transform = `scaleX(${S.reach})`;
     if (S.gone && S.reach < 1) S.reach = Math.min(1, S.reach + dt / 2); if (S.gone && d < .03 && S.reach >= 1) { S.arrived = (S.arrived ?? 0) + dt; sonny.state.pose = ''; sonny.state.hold = ARMS; $('reach').hidden = true; if (S.arrived > 2.2) blink(() => to('close')); } },
-  close(dt) { once('hi', 1.0, () => say('hi', 3.6)); once('gl', 2.2, () => { sonny.state.face = 'glad'; }); const t = S.t; sonny.state.tip = -.24; sonny.state.yaw = -.1; kt.state.yaw = 0; if (t < 5) wantAim.set(.02, 1.12, -2); else { wantAim.set(0, 1.22, -3.6); kt.state.yaw = -.35; } landing.forEach(s => { s.material.opacity = t > 6 && t < 6.5 || t > 6.9 && t < 7.4 ? 1 : .12; }); gaze(dt, 1.6); if (t > 9.4) to('end'); },
+  close(dt) { once('hi', 1.0, () => say('hi', 3.6)); once('gl', 2.2, () => { sonny.state.face = 'glad'; }); const t = S.t; sonny.state.tip = -.24; sonny.state.yaw = -.1; kt.state.yaw = 0; if (t < 5) wantAim.set(.02, tall() ? 1.12 : .93, -2); else { wantAim.set(0, tall() ? 1.22 : 1.0, -3.6); kt.state.yaw = -.35; } landing.forEach(s => { s.material.opacity = t > 6 && t < 6.5 || t > 6.9 && t < 7.4 ? 1 : .12; }); gaze(dt, 1.6); if (t > 9.4) to('end'); },
   end(dt) { tall() ? wantAim.set(0, .35, -2.2) : wantAim.set(-1.15, 1.15, -3.4); gaze(dt, .6); },
 };
 const ARMS = { lean: .10, out: .50, legOut: .05, look: -.1, L: { hand: [1.02, .37], foot: [.09, .02] }, R: { hand: [1.02, .37], foot: [.09, -.03] } };
