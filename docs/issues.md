@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-27 · Field Note 026's Traditional Chinese hasn't been checked by a native reader. The 2002 and 2005 papers were read as abstracts only, and most numbers come from a 2000 review. (Claude)
 - 2026-12-27 · The new finish hasn't been seen on a real phone or heard: speed there is unknown (mirrors drop out by themselves on a slow device, untested on hardware). VenusFort's tomb and desert still have drawn surfaces (no scanned sand or rough stone in the assets). Only 2 of the 23 real-place streets were looked at after the change. The street's day sky is now blue to peach instead of overcast; KT may want the old one. Flight 222: gamepad and reduced motion are coded but untested.
 - 2026-12-27 · `mall-world/tests/spores.py` stops after 16 checks: it waits for the mushroom button on the Night Run (`reaper-chase.html`) while that button is hidden. Same on `main` before the Light Hall, so the test is out of date; the button itself wasn't checked.
 - 2026-12-27 · Night Glass relies on a trusted handoff. The on-screen blind does not cover inspection of browser storage. Private mode or clearing site data can remove a study. Use the encrypted backup between nights.
