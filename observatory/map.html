@@ -93,23 +93,7 @@
 @media(max-width:520px){#ecg-dialog{width:calc(100% - 10px);height:calc(100% - 10px);max-height:calc(100% - 10px)}.ecg-dialog-head a{font-size:11px}.ecg-dialog-head b{font-size:11px}}
 </style>
 <script>if(new URLSearchParams(location.search).get('desk')==='1')document.documentElement.classList.add('desk-embed');</script>
-<style>
-#w4-panel{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(660px,94vw);max-height:88dvh;padding:0;overscroll-behavior:contain}
-#w4-panel::backdrop{background:#020b14aa}
-#w4-panel header{position:sticky;top:0;background:var(--panel);padding:16px;border-bottom:1px solid var(--line)}
-#w4-panel h2{color:var(--mint);font-size:18px;letter-spacing:.14em;margin:0 0 10px}
-#w4-close{float:right;margin-left:8px}
-#w4-panel p{font:14px/1.5 system-ui;margin:7px 0 10px}
-#w4-panel button{min-height:36px}
-@media(max-width:540px){#w4-panel .buttons{display:grid;grid-template-columns:1fr 1fr}#w4-panel header{position:static}}
-#w4-panel [aria-pressed=true],.w4-pin{background:var(--mint);color:#081c1b}
-#w4-panel article{padding:18px;border-bottom:1px solid var(--line)}
-#w4-panel h3{font:600 19px/1.25 system-ui;margin:7px 0}
-#w4-panel small,#w4-status,#w4-panel article p+p{color:#b2c9ce}
-#w4-status{margin-top:9px;font-size:12px}
-#w4-panel a{color:var(--mint);text-decoration:underline;font-size:14px}
-.w4-pin{border:3px double #12343b;border-radius:50%;text-align:center;font:bold 13px/30px monospace;box-shadow:0 0 0 4px #a6f4dc33}
-</style>
+<link rel="stylesheet" href="echo.css?v=1">
 </head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="emblem" aria-hidden="true">◎</div><div><div class="eyebrow">Koalawallaland / Cymatic</div><h1>LIVE WORLD OBSERVATORY</h1><div class="hint" style="margin:2px 0 0">Multi-sensor tactical map · Earth / sky / sea</div></div></div><nav class="nav"><span class="live">AUTO REFRESH</span><a href="../home.html">Desk</a><a href="pulse.html">Sensor lab</a><a href="cameras.html">Camera index</a><a href="field-notes.html">Field notes</a></nav></header>
@@ -140,16 +124,38 @@
 <dialog id="ecg-dialog" aria-label="Planetary ECG"><div class="ecg-dialog-head"><b>♡ PLANETARY ECG</b><a href="planetary-ecg.html" target="_blank" rel="noopener">Full instrument</a><button id="ecg-close" type="button" aria-label="Close planetary ECG">Close ×</button></div><iframe id="ecg-frame" src="about:blank" title="Planetary ECG live data instrument"></iframe></dialog>
 <script src="planetary-ecg.js?v=4-live-instruments" defer></script>
 <script src="vendor/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="map.js?v=w4-1" defer></script>
+<script src="map.js?v=echo-2" defer></script>
 <dialog id="w4-panel" aria-labelledby="w4-title">
 <header>
-<button id="w4-close" autofocus>View map ×</button>
-<h2 id="w4-title">◎ W4TCHERS</h2>
-<p>Who watches the watchers? Explore city records on surveillance. Choose a city below or return to the map and select a marker.</p>
-<div class="buttons"><button data-city="all">All cities</button><button data-city="BH">Beverly Hills</button><button data-city="WH">West Hollywood</button><button data-city="LA">Los Angeles</button></div>
-<div id="w4-status" role="status"></div>
+<button id="w4-close" autofocus>Map ×</button>
+<div class="w4-kicker">Cymatic Studio / Field Atlas</div>
+<h2 id="w4-title">W4TCHERS <span aria-hidden="true">◉</span></h2>
+<p>Public airspace and institutional accountability · Beverly Hills, West Hollywood, Los Angeles</p>
+<nav class="w4-nav" aria-label="W4TCHERS views"><button id="w4-echo-tab" aria-pressed="true">ECHO · Airspace</button><button id="w4-records-tab" aria-pressed="false">Public records</button></nav>
 </header>
+<section id="w4-echo" class="echo-content" aria-label="Regional airspace">
+<div class="echo-main">
+<div class="echo-radar">
+<div class="echo-disc" aria-hidden="true"><span>REGIONAL<br>AIRSPACE</span></div>
+<div class="echo-caption">Radar illustration · no live plotted targets</div>
+</div>
+<div class="echo-stats">
+<div class="echo-stat"><label>Aircraft returns · regional snapshot</label><strong id="echo-air-count">—</strong><small id="echo-air-status" role="status">Checking feed</small></div>
+<div class="echo-stat"><label>Live drone activity</label><strong id="echo-drone-count">—</strong><small id="echo-receiver">Remote ID receiver coverage unknown</small></div>
+</div>
+</div>
+<div class="echo-meta"><div><div id="echo-source">Source pending</div><div id="echo-checked">Last check pending</div></div><button id="echo-refresh">Refresh data ↻</button></div>
+<p id="echo-note">ADS-B aircraft reports do not establish drone presence. A missing receiver feed cannot establish zero drones.</p>
+<h3 class="echo-section-title">Reported drone deployments</h3>
+<p>Historical city and agency figures. Different reporting periods and definitions may apply.</p>
+<div id="echo-report-list" aria-live="polite"></div>
+<p><a href="https://www.faa.gov/uas/getting_started/remote_id" target="_blank" rel="noopener noreferrer">FAA Remote ID and broadcast coverage</a></p>
+</section>
+<section id="w4-records" hidden aria-label="City public records">
+<div class="buttons w4-city-filter"><button data-city="all">All cities</button><button data-city="BH">Beverly Hills</button><button data-city="WH">West Hollywood</button><button data-city="LA">Los Angeles</button></div>
+<div id="w4-status" role="status"></div>
 <div id="w4-list"></div>
-<footer style="padding:16px">Reviewed 27 Dec 2026 · Historical documents. Markers represent cities. Live sensor filters do not apply.</footer>
+</section>
+<footer class="echo-footer">City markers identify jurisdictions only. No individual aircraft or drone tracks are shown in W4TCHERS.</footer>
 </dialog>
 </body></html>
