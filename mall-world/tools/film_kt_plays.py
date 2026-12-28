@@ -83,17 +83,41 @@ async def flight(b):
 
 async def night(b): return await pt.chase(b, '#hearts,#pauseB,#obj,#hint,#brake,#boost,#speedo,#clean,#pass,#beam,#skip,#mwEye,#rear,#say,#sub,#stage a,#stage button,canvas~*{opacity:0!important}')
 
-OWN = {'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
+async def breakfast(b):
+    """After the Event: the stove is gas, so KT cooks for two with Sonny beside her, and they eat on the sofa."""
+    ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'contact'}));localStorage.setItem('mw-family-v1',JSON.stringify({v:1,beat:'cook'}));")
+    await pg.add_style_tag(content=hl.BARE); await pg.evaluate(hl.KEEP); await pg.wait_for_function('window.__t.family', timeout=60000)
+    await f.at(866, -3.7, 'match'); await f.use(); await f.skip(2); await f.at(866, -3.7, 'bread'); await f.use(); await f.skip(1)
+    await f.at(866, -3.7, 'eggs'); await f.stand(866, -3.6, 0, -.12); await f.skip(1)
+    await pg.evaluate("void Object.defineProperty(__t.player,'view',{configurable:true,get:()=>window.__shot||null,set(){}})"); await pg.evaluate("void(window.__shot={wide:{from:[864.75,1.66,-4.35],at:[866.5,1.08,-3.95]},tall:{from:[864.75,1.66,-4.35],at:[866.5,1.08,-3.95]}})"); await f.skip(1)
+    f.scene('cook', 'BREAKFAST FOR TWO', 'the stove is gas, so it still works'); await f.frames(.6); await f.use(); await f.frames(3)
+    await pg.evaluate('void(delete __t.player.view,__t.player.view=null)'); await f.skip(2); await f.at(866, -3.7, 'Plate it'); await f.use(); await f.skip(7); await f.at(866.4, .4, 'Sit down with Sonny'); await f.use(); await f.skip(3)
+    f.scene('eat', None); await f.frames(.5); await f.use(); await f.frames(3.2)
+    s = f.scenes; await ctx.close(); return s, errors
+
+async def glitch(b):
+    """A W4TCHER gets into the daycare. KT's own words fill the screen (KT, 25 Dec 2026), and she steps between it and Sonny."""
+    ctx, pg, errors, f = await hl.page(b, 'daycare.html?hold&seed=5', '!!window.__day'); run = lambda n: pg.evaluate('n=>{for(let i=0;i<n;i++)__day.frame(1/30)}', n)
+    await pg.click('[data-r=sonny]'); await run(30); await pg.click('#drop button'); await run(60)
+    await pg.evaluate("()=>{const g=__day.game;g.night.map(v=>v.id).filter((id,i,a)=>id&&a.indexOf(id)===i).slice(0,3).forEach((id,k)=>g.s.babies.push({id,slot:k}));g.s.gap=99;g.act('move',{x:-.6,z:.6})}"); await run(60)
+    await pg.evaluate('void __day.world.turn(Math.PI*.65,0)'); await pg.evaluate(hl.KEEP); f.scene('glitch', 'A W4TCHER GOT IN', 'past the shutter and into the playroom'); await hl.roll(f, 1.2, '__day.world.turn(0,0);__day.frame(h)')
+    await pg.evaluate("()=>{const g=__day.game;g.s.visitor={id:g.night.find(v=>v.tell).id,tell:'watcher',at:1,t:0};g.act('letin',{});__day.frame(1/30);const e=document.getElementById('banner');window.__hold=e.cloneNode(true);__hold.id='banner';__hold.style.animation='none';e.style.display='none';document.body.append(__hold);for(const n of [__hold,...__hold.querySelectorAll('*')])n.classList.add('film-keep')}")
+    await hl.roll(f, 2.6, '__day.world.turn(0,0);__day.frame(h)'); await pg.evaluate("()=>{__hold.remove();__day.game.act('come',{})}"); await hl.roll(f, 2.6, '__day.world.turn(0,0);__day.frame(h)')
+    s = f.scenes; await ctx.close(); return s, errors
+
+OWN = {'breakfast': (breakfast, None), 'glitch': (glitch, None), 'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
 # name on the page, group, its clips, trim [start, seconds or None] per clip, KT's line, her face
 SHOTS = [
     ('The Pink Drink', 'H', 'drink', {}, 'Okay, it glows. Cheers!', 'curious'),
     ('The Whale Shark', 'H', 'whale', {}, 'This mall has no bottom floor.', 'wow'),
     ('Walk Boba', 'K', 'boba', {'street': (0, 2.9)}, 'Morning walk with Boba.', 'happy'),
     ('The Event', 'K', 'event', {}, 'Why is the window glowing?', 'shock'),
+    ('Breakfast with Sonny', 'K', 'breakfast', {}, 'One for you, one for me.', 'love'),
     ('The Balcony Garden', 'H', 'balcony', {}, 'My tomatoes made it!', 'happy'),
     ('The Scout', 'H', 'drone', {}, 'I built her myself.', 'victory'),
     ('The Night Run', 'K', 'chase', {'drive': (0, 2.8), 'reaper': (6.1, 2.4), 'reaper2': (2.4, None)}, 'High beams. Now!', 'locked'),
     ('Sonny’s Daycare', 'H', 'daycare', {}, 'Look at these babies.', 'love'),
+    ('Get Away From Her!', 'K', 'glitch', {}, None, 'locked'),
     ('The Mall After Closing', 'H', 'mall', {'atrium': (0, None), 'concourse': (0, None)}, 'Best time to be at the mall.', 'happy'),
     ('You’re Being Followed', 'K', 'guards', {}, 'Nope nope nope!', 'shock'),
     ('The Poolrooms', 'H', 'mall', {'pools': (0, None)}, 'Closed. Sure it is.', 'smug'),
@@ -168,7 +192,9 @@ def art():
     ring = Image.new('RGBA', (W, H), (0, 0, 0, 0)); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).rounded_rectangle((x - 2, y - 2, x + s + 1, y + s + 1), 24, outline=(255, 143, 220, 200), width=6); ring.alpha_composite(g.filter(ImageFilter.GaussianBlur(8))); ImageDraw.Draw(ring).rounded_rectangle((x - 2, y - 2, x + s + 1, y + s + 1), 24, outline=(255, 180, 230, 255), width=3); ring.save(WORK + '/ring.png')
     F = ImageFont.truetype(os.path.join(film.HERE_FONTS, 'fraunces-latin-500-italic.woff'), 30)
     def pill(text, path):
-        im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); w = d.textlength(text, font=F) + 44; box = (x + s - w, y - 62, x + s, y - 12)
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        if not text.strip(): im.save(path); return
+        d = ImageDraw.Draw(im); w = d.textlength(text, font=F) + 44; box = (x + s - w, y - 62, x + s, y - 12)
         glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).rounded_rectangle(box, 25, fill=(255, 143, 220, 110)); im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(12)))
         d = ImageDraw.Draw(im); d.rounded_rectangle(box, 25, fill=(44, 26, 70, 236), outline=(255, 209, 243, 160), width=1); d.text((box[0] + 22, (box[1] + box[3]) / 2), text, font=F, fill=(255, 255, 255), anchor='lm'); im.save(path)
     return pill
@@ -182,7 +208,7 @@ def build():
         im = Image.new('RGBA', (W, H), (24, 14, 40, 255)); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); d.ellipse((60, 40, 860, 640), fill=(255, 80, 180, 70)); d.ellipse((600, 200, 1300, 800), fill=(90, 220, 240, 50)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
         d = ImageDraw.Draw(im); font = lambda z: ImageFont.truetype(os.path.join(film.HERE_FONTS, 'fraunces-latin-500-italic.woff'), z); d.text((90, 290), top, font=font(84), fill=(255, 214, 240), anchor='lm'); d.text((94, 372), under, font=font(34), fill=(190, 236, 245), anchor='lm'); im.convert('RGB').save(WORK + '/cut/%s.png' % name)
         o = WORK + '/cut/%s.mp4' % name; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', str(film.FPS), '-t', str(dur), '-i', WORK + '/cut/%s.png' % name, '-vf', 'fade=t=in:d=0.3'] + enc + [o], check=True); parts.append(o); t += seconds(o)
-    says = [(.4, 2.3, 'curious', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-two places after closing', 2.5)
+    says = [(.4, 2.3, 'curious', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-four scenes after closing', 2.5)
     for k, (title, src, group, trims, line, mood) in enumerate(SHOTS):
         start = t
         for j, (path, a, dur) in enumerate(clips(src, group, trims)):
@@ -196,6 +222,7 @@ def build():
     pill = art(); x, y, s = CAM; cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', base, '-i', face, '-loop', '1', '-i', WORK + '/mask.png', '-loop', '1', '-i', WORK + '/ring.png', '-stream_loop', '-1', '-i', MUSIC]
     fc = f"[1:v]scale={s}:{s}[f];[2:v]format=gray[m];[f][m]alphamerge[c];[0:v][c]overlay={x}:{y}:shortest=1[a];[a][3:v]overlay=shortest=1[v0]"
     for k, (a, z, _, line) in enumerate(says):
+        if not line: line = ' '   # her words are already on the screen
         path = WORK + '/say-%02d.png' % k; pill(line, path); cmd += ['-loop', '1', '-t', '%.2f' % (z - a), '-framerate', str(film.FPS), '-i', path]
         fc += f";[{5 + k}:v]format=rgba,fade=t=in:d=0.2:alpha=1,fade=t=out:st={z - a - .25:.2f}:d=0.25:alpha=1,setpts=PTS+{a:.3f}/TB[s{k}];[v{k}][s{k}]overlay=eof_action=pass[v{k + 1}]"
     fc += f";[4:a]atrim=0:{t:.2f},afade=t=in:d=0.5,afade=t=out:st={t - 2.5:.2f}:d=2.5[au]"
