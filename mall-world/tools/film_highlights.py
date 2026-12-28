@@ -14,7 +14,9 @@ import film_playthrough as pt
 from playwright.async_api import async_playwright
 OUT = os.environ.get('OUT', '/tmp/mall-world-highlights.mp4'); STILLS = os.environ.get('STILLS'); ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))
 film.FPS = 1 if STILLS else 24; ROOT = os.environ.get('WORK', '/tmp/mw-highlights') + ('-stills' if STILLS else '')
-BARE = 'body>*:not(canvas):not(:has(canvas)){opacity:0!important}'   # the picture alone, no buttons or labels
+BARE = '.film-bare *:not(.film-keep){opacity:0!important}'   # the picture alone, no buttons, maps or labels
+KEEP = "()=>{const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0];document.body.classList.add('film-bare');for(let e=c;e&&e!==document.body;e=e.parentElement)e.classList.add('film-keep')}"
+PARTS = '["Airframe","Motor set ×4","ESC","Flight controller","IMU","Radio module","Camera module","GNSS receiver","Battery module","Propeller set ×4"]'   # every part of the scout seated on the bench
 SUB = 24 if STILLS else 1   # stills still move the page in small steps
 # A clock for pages that have none of their own: nothing moves until __tick(seconds).
 CLOCK = '''(()=>{const RAF=requestAnimationFrame.bind(window),PN=performance.now.bind(performance);let on=false,base=0,t=0,q=[];
@@ -24,7 +26,7 @@ window.__hold=()=>{base=PN();on=true;return new Promise(r=>RAF(()=>RAF(r)))};win
 async def page(b, url, ready, css='', init=''):
     ctx, pg, errors = await quest_log.start(b, "localStorage.setItem('mw-quiet','1');" + init, desktop=True)
     await pg.add_init_script(CLOCK); await pg.set_viewport_size({'width': film.W, 'height': film.H}); await pg.goto(quest_log.BASE.rstrip('/') + '/' + url, wait_until='domcontentloaded')
-    await pg.wait_for_function(ready, polling=200, timeout=150000); await pg.add_style_tag(content=css or 'x{}'); return ctx, pg, errors, film.Film(pg)
+    await pg.wait_for_function(ready, polling=200, timeout=150000); await pg.add_style_tag(content=css or BARE); return ctx, pg, errors, film.Film(pg)
 async def roll(f, seconds, step, every=None):
     """`step` is JavaScript that moves the page h seconds and draws it."""
     for i in range(max(1, round(seconds * film.FPS))):
@@ -47,46 +49,53 @@ async def whale(b):
     s = f.scenes; await ctx.close(); return s, errors
 
 async def daycare(b):
-    ctx, pg, errors, f = await page(b, 'daycare.html?hold&seed=5', '!!window.__day', 'body>*:not(canvas):not(:has(canvas)){opacity:0!important}')
+    ctx, pg, errors, f = await page(b, 'daycare.html?hold&seed=5', '!!window.__day')
     await pg.click('[data-r=sonny]'); await pg.evaluate('()=>{for(let i=0;i<30;i++)__day.frame(1/30)}'); await pg.click('#drop button'); await pg.evaluate('()=>{for(let i=0;i<60;i++)__day.frame(1/30)}')
     # five babies already signed in, and Sonny among them
     await pg.evaluate("()=>{const g=__day.game;g.night.map(v=>v.id).filter((id,i,a)=>id&&a.indexOf(id)===i).slice(0,5).forEach((id,k)=>g.s.babies.push({id,slot:k}));g.s.gap=99;for(let i=0;i<90;i++)__day.frame(1/30)}")
+    await pg.evaluate(KEEP)
     f.scene('daycare', 'SONNY’S DAYCARE', 'inside the mall'); await roll(f, 3.2, '__day.world.turn(.16*h,0);__day.frame(h)')
-    await pg.evaluate("()=>{__day.game.act('move',{x:1.6,z:1.6})}"); await roll(f, 3, '__day.world.turn(.1*h,0);__day.frame(h)')
+    await pg.evaluate("()=>{__day.game.act('move',{x:.3,z:.4})}"); await roll(f, 3, '__day.world.turn(-.06*h,0);__day.frame(h)')
     s = f.scenes; await ctx.close(); return s, errors
 
 async def mall(b):
     ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:[]}));localStorage.setItem('mw-dive-v1','1');")
-    await pg.add_style_tag(content=BARE)
+    await pg.add_style_tag(content=BARE); await pg.evaluate(KEEP)
     x, z = await pt.go(f, 'atrium'); f.scene('atrium', 'THE MALL AFTER CLOSING', 'the atrium'); await f.stand(x, z, 0, .02); await f.walk(3.4)
     f.scene('concourse', 'DOWN TO THE SHOPS'); await f.stand(690, -308, 0, -.02); await f.walk(3)
     f.scene('pools', 'THE POOLROOMS'); await f.stand(708.2, -339.2, -1.32, -.04); await f.walk(2.8)
     s = f.scenes; await ctx.close(); return s, errors
 
 async def mill(b):
-    ctx, pg, errors, f = await page(b, 'oldmill.html?debug&hold', 'window.__om?.kt', '#hud{opacity:0!important}'); await pg.evaluate('__om.kt.loaded'); await pg.click('#start'); await pg.wait_for_timeout(300); await pg.evaluate('()=>void __hold()'); await pg.wait_for_timeout(200)
+    ctx, pg, errors, f = await page(b, 'oldmill.html?debug&hold', 'window.__om?.kt'); await pg.evaluate('__om.kt.loaded'); await pg.click('#start'); await pg.wait_for_timeout(300); await pg.evaluate('()=>void __hold()'); await pg.wait_for_timeout(200)
     await pg.evaluate("()=>{Object.assign(__om.me,{u:-12,v:-11.2,lvl:0,stair:null,yaw:-Math.PI/2,pitch:-.04});__om.keys.add('KeyW');__om.frame(30,1/30,false)}")
+    await pg.evaluate(KEEP)
     f.scene('mill', 'THE OLD MILL', 'one of the lost malls'); await roll(f, 4, '__om.frame(1,h,true)'); s = f.scenes; await ctx.close(); return s, errors
 
 async def mushrooms(b):
-    ctx, pg, errors, f = await page(b, 'unreal/mushroom-trail/?test', '!!window.__trail', BARE)
+    ctx, pg, errors, f = await page(b, 'unreal/mushroom-trail/?test', '!!window.__trail')
     await pg.wait_for_timeout(1500); await pg.click('#start'); await pg.wait_for_timeout(1200); await pg.evaluate('()=>void __hold()'); await pg.wait_for_timeout(200)
+    await pg.evaluate(KEEP)
     f.scene('trail', 'THE MUSHROOM TRAIL', 'they answer when you touch them'); await pg.keyboard.down('w'); await roll(f, 3, '__tick(h)'); await pg.keyboard.up('w')
     for i in range(3):
         await pg.keyboard.press(' '); await roll(f, 1.3, '__tick(h)')
     s = f.scenes; await ctx.close(); return s, errors
 
 async def drone(b):
-    """KT walks up to the pink scout in limbo, it follows her off, and she sees the mall through it."""
-    ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'parts',got:['inverter']}));")
-    await pg.add_style_tag(content=BARE); await pt.until(f, "__t.morning.phase==='limbo'", 12)
-    await f.stand(9.4, 22.6, -.36, .03); await f.skip(.6); f.scene('scout', 'THE SCOUT', 'a stray drone in limbo'); await f.walk(1.5); await pg.keyboard.press('KeyF'); await f.frames(1.6)
-    await f.stand(3, 17.5, .2, 0); await f.skip(1.2); await pg.keyboard.press('KeyX'); await f.skip(.5); f.scene('dronecam', 'DRONE CAM', 'the mall from above'); await f.walk(3.2)
+    """The scout KT built follows her down Wilshire, she sends it up, and it flies the avenue."""
+    seed = "(()=>{localStorage.setItem('mw-drone-workbench-v1',JSON.stringify({opened:[],manual:true,seated:%s,checked:true}))})();" % PARTS
+    ctx, pg, errors, f = await film.open_game(b, seed); await pg.add_style_tag(content=BARE); await pg.evaluate(KEEP); await pg.evaluate("document.querySelector('#wilshire-flight canvas')?.classList.add('film-keep')")
+    await f.stand(864, 12.6, -math.pi / 2, .02); await pt.until(f, '__t.scoutFollow.visible', 60); await f.skip(1.5)
+    f.scene('scout', 'THE SCOUT', 'she built it; now it follows her'); await f.walk(3.4)
+    print('    she walked from x 864 to', await pg.evaluate('__t.player.pos.x'))
+    await pt.until(f, "document.getElementById('use').textContent.includes('Send the scout up')", 20); await f.use(); f.scene('launch', 'EYES ABOVE', None); await pt.until(f, "__t.wilshire.state==='air'", 20)
+    await f.walk(4.2)
     s = f.scenes; await ctx.close(); return s, errors
 
 async def road(b):
-    ctx, pg, errors, f = await page(b, 'coast-drive.html?film&open', '!!window.__step', BARE); await pg.wait_for_timeout(2500); ev = pg.evaluate
+    ctx, pg, errors, f = await page(b, 'coast-drive.html?film&open', '!!window.__step'); await pg.wait_for_timeout(2500); ev = pg.evaluate
     await ev('void __step(33,true)'); await pg.evaluate("document.querySelector('#play').click()"); await ev('()=>{for(let i=0;i<200;i++)__step(33.3,true)}'); n = 0
+    await pg.evaluate(KEEP)
     for s, t, v, cap, sub in ((900, 3.2, 22, 'THE WINDING ROAD', 'up an impossible mountain'), (1980, 3.4, 22, None, None)):
         await ev('s=>{__coast.put(s,17);__coast.tide(__coast.at(s).y-13);__coast.S.night=Math.min(1,Math.max(0,(__coast.car.y-28)/222));for(let i=0;i<20;i++){__coast.pilot(20);__step(33.3,true)}}', s)
         f.scene('road%d' % s, cap, sub); await roll(f, t, '__coast.pilot(%d);__step(h*1000)' % v)
@@ -94,12 +103,30 @@ async def road(b):
 
 async def plane(b):
     ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:[]}));localStorage.setItem('mw-dive-v1','1');")
-    await pg.add_style_tag(content=BARE)
+    await pg.add_style_tag(content=BARE); await pg.evaluate(KEEP)
     await pt.go(f, 'airport'); f.scene('gate', 'GATE 22', 'now boarding'); await f.walk(2.4)
-    await pt.go(f, 'aircraft'); f.scene('plane', 'FLIGHT 220', 'every seat is empty'); await f.walk(4)
+    await pt.go(f, 'aircraft'); f.scene('plane', 'FLIGHT 222', 'every seat is empty'); await f.walk(4)
     s = f.scenes; await ctx.close(); return s, errors
 
-GROUPS = [('drink', drink), ('whale', whale), ('daycare', daycare), ('mall', mall), ('mill', mill), ('mushrooms', mushrooms), ('drone', drone), ('road', road), ('plane', plane)]
+async def balcony(b):
+    """The balcony garden, pots grown in, with the sun going down over limbo."""
+    pods = [{'crop': c, 'age': a, 'dry': 0} for c, a in (('basil', 4), ('shiso', 3), ('scallion', 4), ('bok', 2), ('berry', 6), ('berry', 4), ('tomato', 4), ('tomato', 2), ('lettuce', 3), ('micro', 1), ('mizuna', 2), ('tomato', 6.5))]
+    save = json.dumps({'day': 47, 'done': 7, 'charge': 1.6, 'tank': 6, 'lights': 'full', 'make': .5, 'pantry': {}, 'pods': pods})
+    ctx, pg, errors, f = await page(b, 'balcony.html', '!!window.__b?.view', init="localStorage.setItem('mw-balcony',%s);" % json.dumps(save))
+    await pg.wait_for_timeout(2500); await pg.evaluate("()=>{let e=__b.view.canvas.parentElement;e.style.cssText+=';position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;border-radius:0!important;margin:0!important;z-index:99';for(let p=e.parentElement;p;p=p.parentElement){p.style.transform='none';p.style.filter='none';p.style.overflow='visible'}}"); await pg.wait_for_timeout(1500); await pg.evaluate('()=>void __hold()'); await pg.wait_for_timeout(200); await pg.evaluate(KEEP); await pg.evaluate('__b.view.time(2.5,0)')
+    r = await pg.evaluate('(()=>{const r=__b.view.canvas.getBoundingClientRect();return [r.left+r.width*.62,r.top+r.height*.4]})()'); await pg.mouse.move(*r); await pg.mouse.down()
+    async def pan(i): await pg.mouse.move(r[0] - 10 - i / film.FPS * 34, r[1])
+    f.scene('balcony', 'THE BALCONY GARDEN', 'grown over limbo'); await roll(f, 4.4, '__tick(h);__b.view.render()', pan); await pg.mouse.up()
+    s = f.scenes; await ctx.close(); return s, errors
+
+async def garden(b):
+    """Ciao Garden with its little ones out."""
+    ctx, pg, errors, f = await page(b, 'ciao-garden.html?film&hour=17', '!!window.__g')
+    await pg.evaluate("()=>{const s=__g.s,G=__g.G;s.eggs=[];s.pals=G.KINDS.slice(0,6).map((kind,i)=>({id:i+1,kind,name:G.NAMES[i],hue:(i*.17+.05)%1,love:9,rainbow:i===2}));s.next=9;G.save(s)}")
+    await pg.reload(); await pg.wait_for_function('!!window.__g', polling=200, timeout=150000); await pg.add_style_tag(content=BARE); await pg.wait_for_timeout(1500); await pg.click('#play'); await pg.evaluate(KEEP); await pg.evaluate('()=>{for(let i=0;i<120;i++)__g.step(1/30,false)}')
+    f.scene('garden', 'CIAO GARDEN', 'a quiet place that grows'); await roll(f, 4.6, '__g.step(h)'); s = f.scenes; await ctx.close(); return s, errors
+
+GROUPS = [('balcony', balcony), ('drink', drink), ('whale', whale), ('mall', mall), ('drone', drone), ('daycare', daycare), ('garden', garden), ('mill', mill), ('mushrooms', mushrooms), ('road', road), ('plane', plane)]
 async def main():
     os.makedirs(ROOT, exist_ok=True); scenes = []
     async with async_playwright() as p:
