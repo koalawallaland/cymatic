@@ -80,7 +80,7 @@ async def play(b, w, h, tag):
     C(f'{tag} the chef serves a piece', await pg.evaluate('__hd.W.sushi.served') == 1)
     await pg.screenshot(path=f'{OUT}/{tag}-5b-sushi.jpg', type='jpeg', quality=78)
     # the club: through the doorway at the far end
-    await pg.evaluate("Object.assign(__hd.me,{level:'mall0',x:11,z:146,yaw:Math.PI,pitch:0})"); await pg.evaluate("__hd.keys.add('KeyW')"); await pg.evaluate('__hd.step(75, 1/30)'); await pg.evaluate("__hd.keys.delete('KeyW')")
+    await pg.evaluate("Object.assign(__hd.me,{level:'mall0',x:11,z:146,yaw:Math.PI,pitch:0})"); await pg.evaluate("__hd.keys.add('KeyW')"); await pg.evaluate('__hd.step(125, 1/30)'); await pg.evaluate("__hd.keys.delete('KeyW')")
     C(f'{tag} through the doorway into the club', await pg.evaluate('__hd.me.z > 152'), await pg.evaluate('__hd.me.z.toFixed(1)'))
     await pg.evaluate('__hd.step(3)'); await pg.screenshot(path=f'{OUT}/{tag}-5c-club.jpg', type='jpeg', quality=78)
     await pg.evaluate("Object.assign(__hd.me,{x:22.5,z:171.4,yaw:Math.PI,pitch:0})"); await pg.evaluate('__hd.step(1)')

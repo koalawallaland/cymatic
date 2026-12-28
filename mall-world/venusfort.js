@@ -4,7 +4,7 @@ import * as G from './venusfort-game.js?v=1';
 import * as P from './venusfort-plan.js?v=2';
 import { buildVenusFort, PLACE } from './venusfort-world.js?v=9';
 import { mountHud } from './mw-hud.js?v=night4';
-import { mountKT } from './kt-body.js?v=night4';
+import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
@@ -47,7 +47,7 @@ const got = i => { const p = W.plaques[i]; p.userData.got = true; p.material.opa
 function frame(dt) {
   kt?.tick(dt); clock += dt; st.t += dt; const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, l = Math.hypot(f, s) || 1, sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, Math.hypot(f, s)), sn = Math.sin(me.yaw), cs = Math.cos(me.yaw);
   if (ride) { ride.x = Math.min(P.RIDE.x1, ride.x + dt * 3.1 * Math.min(1, .25 + ride.t * .4)); ride.t += dt; if ((ride.oar -= dt) < 0) { ride.oar = 2.6; audio.oar(); } W.gondola.position.x = ride.x; me.x = ride.x - .4; me.z = 0; me.y = P.RIDE.y - .28; if (ride.x >= P.RIDE.x1) land(); }
-  else { const dx = (-sn * f + cs * s) / l * sp * dt, dz = (-cs * f - sn * s) / l * sp * dt, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n); if (sp > .1) { bob += dt * sp * 2.2; stepT -= dt * sp; if (stepT < 0) { stepT = 1.4; audio.step(st.zone === 'desert' || st.zone === 'tomb'); } } }
+  else { const go = kt.glide((-sn * f + cs * s) / l * sp, (-cs * f - sn * s) / l * sp, dt, WALK), dx = go.x * dt, dz = go.z * dt, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n); if (go.speed > .1) { bob += dt * go.speed * 2.2; stepT -= dt * go.speed; if (kt.footfall() ?? stepT < 0) { stepT = 1.4; audio.step(st.zone === 'desert' || st.zone === 'tomb'); } } }
   place(dt); const c = G.coin(st); if (c && st.zone === 'fort') { const [x, z, y] = P.COIN_AT[c.id]; if (Math.abs(me.y - y) < 1 && Math.hypot(me.x - x, me.z - z) < 1.6) pick(c); }
   lightT -= dt; if (lightT < 0) { lightT = .2; W.assign(me.x, me.y, me.z); } W.update(clock, dt, calm); audio.tick(dt, st.zone, Math.hypot(me.x, me.z, me.y * 2));
   hud(); if (toastT > 0 && (toastT -= dt) <= 0) $('say').textContent = ''; saveT += dt; if (saveT > 3) { saveT = 0; G.save(store, st); }

@@ -3,7 +3,7 @@
 import * as B from './backrooms-rules.js?v=5';
 import * as W from './mw-state.js?v=17';
 import { mountHud } from './mw-hud.js?v=night4';
-import { mountKT } from './kt-body.js?v=night4';
+import { mountKT } from './kt-body.js?v=walk1';
 import * as D from './district-data.js?v=2';
 import { makeTex } from './hillsdale-tex.js?v=3';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -218,9 +218,9 @@ function frame(dt) {
   if (level === A3) { water.position.set(me.x, depth, me.z); water.material.normalMap.offset.set(me.t * .01, me.t * .013); water.material.opacity = .2 + depth * 1.1;
     if (mirror) { mirror.position.set(me.x, depth, me.z); const u = mirror.material.uniforms; u.time.value = me.t; u.alpha.value = .3 + depth * 1.1; u.color.value.setRGB(.86 - depth * .7, .9 - depth * .45, .88 - depth * .5); }
     for (const c of chunks.values()) c.g.children.forEach(o => { if (o.userData.waterline) o.position.y = depth; }); }
-  const sp = (run ? 5.4 : 2.9) * wade * dt, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw), p = { x: me.x + (-sin * f + cos * s) * sp, z: me.z + (-cos * f - sin * s) * sp };
+  const v = (run ? 5.4 : 2.9) * wade, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw), go = kt.glide((-sin * f + cos * s) * v, (-cos * f - sin * s) * v, dt, 2.9), sp = go.speed * dt, p = { x: me.x + go.x * dt, z: me.z + go.z * dt };
   collide(p); const moved = Math.hypot(p.x - me.x, p.z - me.z); me.x = p.x; me.z = p.z;
-  if (moved > .001) { stepT -= moved; if (stepT < 0) { stepT = run ? 1.1 : .8; audio?.step(level === A3); } }
+  if (moved > .001) { stepT -= moved; if (kt.footfall() ?? stepT < 0) { stepT = run ? 1.1 : .8; audio?.step(level === A3); } }
   updateChunks();
   // flicker and the light pool
   flickT -= dt; if (flickT < 0) { flickT = .05 + Math.random() * .25; for (const c of chunks.values()) for (const i of c.flick) { const on = Math.random() > .35; c.im.setColorAt(i, new T.Color(on ? 0xffffff : 0x222222)); c.im.instanceColor.needsUpdate = true; } if (Math.random() < .15) audio?.buzz(); }

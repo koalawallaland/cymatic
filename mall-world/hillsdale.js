@@ -2,7 +2,7 @@
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=2';
 import { mountHud } from './mw-hud.js?v=night4';
-import { mountKT } from './kt-body.js?v=night4';
+import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
 let mwHud;
 import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=3';
@@ -191,12 +191,12 @@ function noclip(dt, want, got) {
 function walk(dt, f, s, run) {
   const sp = (run ? RUN : WALK) * Math.min(1, Math.hypot(f, s));
   const len = Math.hypot(f, s) || 1, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), rx = Math.cos(me.yaw), rz = -Math.sin(me.yaw);
-  const vx = (fx * f + rx * s) / len * sp, vz = (fz * f + rz * s) / len * sp;
+  const go = kt.glide((fx * f + rx * s) / len * sp, (fz * f + rz * s) / len * sp, dt, WALK), vx = go.x, vz = go.z;
   const nx = me.x + vx * dt, nz = me.z + vz * dt, ox = me.x, oz = me.z;
   moveBody(me, nx, nz, R);
-  pace = Math.min(sp, Math.hypot(me.x - ox, me.z - oz) / dt); noclip(dt, sp * dt, Math.hypot(me.x - ox, me.z - oz));
-  if (sp > .1) { stepT -= dt * (run ? 1.6 : 1); if (stepT <= 0) { stepT = .48; audio.step(me.level); } }
-  me.bob = sp > .1 ? (me.bob || 0) + dt * sp * 2.2 : (me.bob || 0) * .9;
+  pace = Math.min(go.speed, Math.hypot(me.x - ox, me.z - oz) / dt); noclip(dt, go.speed * dt, Math.hypot(me.x - ox, me.z - oz));
+  if (go.speed > .1) { stepT -= dt * (run ? 1.6 : 1); if (kt.footfall() ?? stepT <= 0) { stepT = .48; audio.step(me.level); } }
+  me.bob = go.speed > .1 ? (me.bob || 0) + dt * go.speed * 2.2 : (me.bob || 0) * .9;
 }
 
 // Move a body (walker or car) with collision for its level; handles ramp entry and exit.

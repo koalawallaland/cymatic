@@ -6,7 +6,7 @@ import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
 import { mountHud } from './mw-hud.js?v=night4';
-import { mountKT } from './kt-body.js?v=night4';
+import { mountKT } from './kt-body.js?v=walk1';
 import { SEEN } from './mw-state.js?v=17';
 let mwHud, speedAcc = 0;
 
@@ -200,8 +200,8 @@ function frame(dt) {
   let f = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0), s = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
   if (joy.on) { f = -joy.y; s = joy.x; }
   if (me.inCar) driveCar(dt, f, s);
-  else { const sp = (k('ShiftLeft') || k('ShiftRight') || Math.hypot(joy.x, joy.y) > .9 ? 6.2 : 3.4) * dt, sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
-    const p = { x: me.x + (-sin * f + cos * s) * sp, z: me.z + (-cos * f - sin * s) * sp }, want = Math.hypot(p.x - me.x, p.z - me.z); walls.resolve(p, R); clampIn(p); noclip(dt, want, Math.hypot(p.x - me.x, p.z - me.z)); me.x = p.x; me.z = p.z; }
+  else { const sp = (k('ShiftLeft') || k('ShiftRight') || Math.hypot(joy.x, joy.y) > .9 ? 6.2 : 3.4), sin = Math.sin(me.yaw), cos = Math.cos(me.yaw), go = kt.glide((-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp, dt, 3.4, 2.1);
+    const p = { x: me.x + go.x * dt, z: me.z + go.z * dt }, want = Math.hypot(p.x - me.x, p.z - me.z); walls.resolve(p, R); clampIn(p); noclip(dt, want, Math.hypot(p.x - me.x, p.z - me.z)); me.x = p.x; me.z = p.z; }
   // lights follow you to the nearest lamps
   if ((lightT -= dt) < 0) { lightT = .25; const near = lamps.map(l => [l, (l.x - me.x) ** 2 + (l.z - me.z) ** 2]).sort((a, b) => a[1] - b[1]); lights.forEach((pl, i) => { const l = near[i]?.[0]; if (!l) { pl.intensity = 0; return; } pl.position.set(l.x, 3.8, l.z); pl.intensity = 26; }); }
   for (const o of artObjs) { const d = Math.hypot(o.a.x - me.x, o.a.z - me.z); o.sp.visible = d < 140; o.ring.rotation.y += dt * .6; }
