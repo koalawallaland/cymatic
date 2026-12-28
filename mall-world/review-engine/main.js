@@ -60,7 +60,8 @@ import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=night1';
 import {mountChapterWorld,skipLower,chapterState,advanceChapter,chapterURL,inChapter} from '../chapter-demo.js?v=5';
 import {mountFountain} from './dream-fountain.js?v=rig2';
-import {mountLook} from './dream-look.js?v=look10';   // KT's six looks, room by room
+import {mountGrounds} from './dream-grounds.js?v=look11';   // lamps, lanterns, palms and pool chairs outdoors
+import {mountLook} from './dream-look.js?v=look11';   // KT's six looks, room by room
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=2';
@@ -237,6 +238,7 @@ const reaperAlly=mountReaperAlly({scene,camera,player,morning,tags,drones:port.d
 const foundTeeth=mountFoundTeeth({scene,world,player,morning,pause,enter,heal:()=>port.drones.heal(),getActive:()=>active,ally:()=>reaperAlly.on,blinded:()=>tags.blinded,machines:()=>morning.parts,teaser:isTeaser});
 if(!isTeaser)morning.purse=foundTeeth;
 mountChapterWorld({ morning, street: STREET, teaser: isTeaser, healed: () => bloom.healed > 0, resume, travel, blocked: () => coast.driving || !!wilshire?.active || !!depths.where(), below: () => { player.pos.set(690, EYE, -307.6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; } });
+mountGrounds({scene,world});
 const looks=mountLook({renderer,scene,camera,player,mobile,street,coast,concourse,morning,hemi,lamp:light,colliders:world.colliders,getPost:()=>port.post,places:polish});
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
 if(new URLSearchParams(location.search).has('debug'))window.__t={looks,get family(){return family;},get signal(){return signal;},rupture,pursuit,director,kingyo,skynode,shrine,renderer,wake,camera,balcony,roof,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};

@@ -65,7 +65,8 @@ export function makeLook({ renderer, scene, mobile = false, still = false } = {}
     clip.set(dir.set(0, 1, 0), -f.y).applyMatrix4(virt.matrixWorldInverse); cp.set(clip.normal.x, clip.normal.y, clip.normal.z, clip.constant);   // cut away everything below the floor
     const p = virt.projectionMatrix.elements; q.set((Math.sign(cp.x) + p[8]) / p[0], (Math.sign(cp.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]); cp.multiplyScalar(2 / cp.dot(q)); p[2] = cp.x; p[6] = cp.y; p[10] = cp.z + 1 - .003; p[14] = cp.w;
     n = 0; for (let i = 0; i < floors.length; i++) put(floors[i].mesh); for (let i = 0; i < beams.length; i++) put(beams[i]); for (let i = 0; i < hide.length; i++) put(hide[i]); const sh = renderer.shadowMap.autoUpdate, rt = renderer.getRenderTarget(), ac = renderer.autoClear;
-    renderer.shadowMap.autoUpdate = false; renderer.autoClear = true; renderer.setRenderTarget(f.rt); renderer.clear(); renderer.render(scene, virt); renderer.setRenderTarget(rt); renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh; for (let i = 0; i < n; i++) off_[i].visible = vis[i];
+    if (film()) renderer.getContext().finish();   // the software renderer we film with can crash when passes overlap
+    renderer.shadowMap.autoUpdate = false; renderer.autoClear = true; renderer.setRenderTarget(f.rt); renderer.clear(); renderer.render(scene, virt); if (film()) renderer.getContext().finish(); renderer.setRenderTarget(rt); renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh; for (let i = 0; i < n; i++) off_[i].visible = vis[i];
     return true;
   }
   return {

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { material, mesh, models } from '@mall/dream-models';
 import { surf } from './dream-surfaces.js?v=look8';
+import { poolWater, waterTime } from './dream-grounds.js?v=look11';
 
 export const destinations = {
   airport: ['Sunset Terminal',150,0], aircraft: ['The plane at the gate',150,78],
@@ -20,13 +21,13 @@ export function buildDreamMap(scene, world) {
   const stone=material('#66525e'), wood=material('#754c4e'), teal=material('#3b999b');
   const glass=material('#a0d2e0',{transparent:true,opacity:.20,depthWrite:false});
   const lamp=material('#ffd4a0',{emissive:'#e68cb3',emissiveIntensity:.38});
-  const water=material('#53bac6',{roughness:.2,metalness:.22,emissive:'#1a5869'});
+  const water=poolWater(material('#2f9fb4',{roughness:.12,metalness:.1})), pane=material('#ffdcae',{emissive:'#ffb870',emissiveIntensity:1.05});
   const dark=material('#282439');
   // Scanned surfaces: polished stone in the terminal, parquet in the lounge, paving outdoors, plaster on the houses.
   const terrazzo=surf(material('#ead1cc',{roughness:.4}),'marble_01',{size:3.4}), paving=surf(material('#ead1cc'),'concrete_pavement',{size:4}), plaster=surf(material('#ead1cc'),'white_plaster_02',{size:3});
   const parquet=surf(material('#754c4e',{roughness:.45}),'herringbone_parquet',{size:2.6,relief:.4}), timber=surf(material('#754c4e'),'herringbone_parquet',{size:4,picture:.5,relief:.2}), deck=surf(material('#ae2d58'),'concrete_pavement',{size:4}), rock=surf(material('#66525e'),'concrete_pavement',{size:3.2});
   const apron=surf(material('#282439'),'asphalt_02',{size:5}), aisle=surf(material('#b180ae'),'velour_velvet',{size:1.1}), seat=surf(material('#b180ae'),'velour_velvet',{size:.8,picture:.7}), path=surf(material('#b180ae'),'concrete_pavement',{size:3.2});
-  const waterLines=[], planes=[];
+  const planes=[];
   const signs=(label,x,y,z,w=9)=>world.sign(label,x,y,z,0,w);
   function floor(x,z,m=paving) {
     B(x,-.12,z,46,.24,42,m);
@@ -36,14 +37,10 @@ export function buildDreamMap(scene, world) {
     }
   }
   function basin(x,z,w,d) {
-    B(x,.015,z,w,.035,d,water);
+    B(x,.004,z,w,.012,d,water);   // under the mirror dream-look.js lays over it
     for(const side of [-1,1]){
       B(x+side*w/2,.06,z,.36,.12,d,mauve);
       B(x,.06,z+side*d/2,w,.12,.36,mauve);
-    }
-    for(let i=0;i<9;i++){
-      const line=B(x,.049,z-d*.41+i*d*.1,w*.72,.012,.04,lamp);
-      waterLines.push([line,i]);
     }
     for(let i=0;i<3;i++) B(x-w/2+.3+i*.22,.025+i*.035,z+d/2-.6,.23,.07,1.1,cream);
   }
@@ -57,7 +54,7 @@ export function buildDreamMap(scene, world) {
   function house(x,z,w,d,h) {
     B(x,h/2,z,w,h,d,plaster,true);
     pitchedRoof(x,h+.89,z,w+1,d+1);
-    world.batch(()=>{for(let offset=-w/2+1;offset<w/2;offset+=2) B(x+offset,h*.61,z+d/2+.05,.65,.98,.12,lamp);},{touch:false});
+    world.batch(()=>{for(let offset=-w/2+1;offset<w/2;offset+=2) { B(x+offset,h*.61,z+d/2+.05,.65,.98,.12,pane); B(x+offset,h*.61,z+d/2+.02,.86,1.2,.09,mauve); B(x+offset,h*.61,z+d/2+.12,.05,.98,.04,mauve); B(x+offset,h*.61+.1,z+d/2+.12,.65,.05,.04,mauve); };},{touch:false});
   }
   function jet(x,y,z,speed) {
     const plane=new T.Group();
@@ -92,9 +89,8 @@ export function buildDreamMap(scene, world) {
   for(const side of [-1,1]){
     B(150+side*2.55,1.45,72.5,.14,2.9,16,glass,true);
     world.batch(()=>{for(let i=0;i<7;i++){
-      B(150+side*1.63,.45,68+i*1.45,1.1,.65,.67,stone,true);
-      B(150+side*1.63,.85,67.75+i*1.45,1.1,.9,.2,seat);
-      B(150+side*2.57,1.7,68+i*1.45,.15,.53,.72,lamp);
+      B(150+side*1.63,.45,68+i*1.45,1.1,.65,.67,stone,true).visible=false;   // what you bump into; dream-grounds.js draws the seat
+      B(150+side*2.57,1.7,68+i*1.45,.15,.53,.72,pane);
     }},{touch:false});
   }
   signs('FLIGHT 222',150,2.15,65,4);
@@ -119,12 +115,12 @@ export function buildDreamMap(scene, world) {
   world.batch(()=>{for(let i=-3;i<=3;i++){
     B(420+i*5,5.6,-1,.53,.65,34,timber);
     B(420+i*5,2.7,-17,3.7,4.8,.2,glass,true);
-    B(420+i*5,4.9,-16.8,3.6,.7,.15,lamp);
+    B(420+i*5,4.9,-16.8,3.6,.7,.15,pane);
   }});
   for(const side of [-1,1]){
     B(420+side*18,1.85,-6,2.4,3.7,5,rock,true);
     B(420+side*16.7,1.04,-6,.15,1.3,2.7,dark);
-    B(420+side*16.56,.63,-6,.16,.32,2,lamp);
+    B(420+side*16.56,.63,-6,.16,.32,2,material('#ff9a4a',{emissive:'#ff7a28',emissiveIntensity:2.2}));
     B(420+side*8,.53,-5,4,1.06,1.8,seat,true);
   }
   signs('THE AHWAHNEE · GREAT LOUNGE',420,3.3,-16.6,14);
@@ -150,7 +146,7 @@ export function buildDreamMap(scene, world) {
 
   floor(510,360);
   B(510,.02,341,45,.04,4,teal);
-  B(510,.026,335,84,.05,12,water);
+  B(510,.004,335,84,.012,12,water);
   signs('THE DEL · GROUNDS & BEACH',510,3.2,352,14);
   for(const [label,x,z,w] of [
     ['CROWN ROOM',496,371,7],['ICE HOUSE',506,373,7],
@@ -167,10 +163,6 @@ export function buildDreamMap(scene, world) {
   for(let i=0;i<14;i++){
     for(const side of [-1,1]){
       if(i%3===0) house(600+side*5.5,-4-i*.84,5.4,3,2.6+i*.05);
-      if(i%2===0){
-        const lantern=new T.Mesh(new T.SphereGeometry(.24,14,10),lamp);
-        lantern.position.set(600+side*2.25,2.02+i*.07,-4-i*.84);scene.add(lantern);
-      }
     }
   }
   signs('九份 · JIUFEN',600,3,-13,7);
@@ -223,7 +215,7 @@ export function buildDreamMap(scene, world) {
       sky.material.uniforms.drift.value=horror?0:amount;
       const t=quiet?0:time;
       animateModels(t,quiet);
-      for(const [line,i] of waterLines)line.scale.x=.65+.22*Math.sin(t*.8+i*1.2);
+      waterTime.value=t;
       for(const {plane,x,z,speed} of planes){
         plane.position.x=x+Math.sin(t*.09)*speed*7;
         plane.position.z=z+Math.sin(t*.09)*speed;

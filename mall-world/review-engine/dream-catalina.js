@@ -68,7 +68,7 @@ export function mountCatalina({ scene, world, player, mobile }) {
 
   // ---- The boat ----
   const boat = new T.Group(); scene.add(boat);
-  const hullM = mat('#f4efe6'), put = (w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); boat.add(o); return o; };
+  const hullM = surf(mat('#f4efe6', { roughness: .5 }), 'herringbone_parquet', { size: 2.4, picture: .55, relief: .4 }), teakM = surf(mat('#9a6448', { roughness: .5 }), 'herringbone_parquet', { size: 1.4 }), lampM = glow('#ffd9a8', 1.6), trimM = mat('#2f6f86', { roughness: .4 }), put = (w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); boat.add(o); return o; };
   put(1.5, .24, 9, hullM, -1.75, -.12, 0); put(1.5, .24, 9, hullM, 1.75, -.12, 0); put(2, .24, 2, hullM, 0, -.12, -3.5); put(2, .24, 2, hullM, 0, -.12, 3.5);
   put(2, .05, 5, mat('#bfeaf2', { transparent: true, opacity: .16, roughness: .05, depthWrite: false }), 0, -.02, 0);       // the glass bottom
   for (const [x, z] of [[-1.1, -2.6], [1.1, -2.6], [-1.1, 2.6], [1.1, 2.6]]) put(.08, .5, .08, green, x, .25, z);             // rail round the glass
@@ -76,6 +76,8 @@ export function mountCatalina({ scene, world, player, mobile }) {
   put(5.2, .7, .3, hullM, 0, .1, -4.6); put(5.2, .7, .3, hullM, 0, .1, 4.6); put(.3, .7, 9.4, hullM, -2.55, .1, 0); put(.3, .7, 9.4, hullM, 2.55, .1, 0);
   for (const [x, z] of [[-2.3, -4.2], [2.3, -4.2], [-2.3, 4.2], [2.3, 4.2]]) put(.1, 2.6, .1, white, x, 1.3, z);
   put(5.4, .12, 9.6, green, 0, 2.65, 0);
+  // benches down both sides, a painted rail, lamps under the canopy and a wooden rim round the glass
+  for (const sx of [-1, 1]) { put(.5, .07, 7.2, teakM, sx * 2.12, .46, 0); put(.07, .4, 7.2, teakM, sx * 2.36, .72, 0); for (const z of [-3, 0, 3]) put(.4, .42, .08, trimM, sx * 2.12, .22, z); put(.36, .09, 9.5, trimM, sx * 2.55, .48, 0); put(.09, .05, 8.6, lampM, sx * 1.9, 2.57, 0); put(.12, .05, 5.2, teakM, sx * 1.02, .03, 0); put(5.4, .22, .1, white, 0, 2.52, sx * 4.8); put(5.2, .09, .36, trimM, 0, .48, sx * 4.6); put(2.1, .05, .12, teakM, 0, .03, sx * 2.52); }
   const pos = { x: CX, z: DOCK_Z }; let tau = 0, rest = 0, aboard = false, wantToggle = false;
   boat.position.set(pos.x, 0, pos.z);
 

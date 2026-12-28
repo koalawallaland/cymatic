@@ -5,6 +5,10 @@ import {word,wordLength,flash,speak} from './mushroom-voice.js';
 import {EffectComposer} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/EffectComposer.js';
 import {RenderPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/ShaderPass.js';
+import {makeLook} from '../../look.js';
+import {gather} from '../../look-props.js';
+import {surf} from '../../review-engine/dream-surfaces.js';
 import {OutputPass} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/OutputPass.js';
 
 const el=id=>document.getElementById(id), app=el('app'), world=el('world');
@@ -28,6 +32,13 @@ const camera=new T.PerspectiveCamera(67,1,.06,62);camera.rotation.order='YXZ';
 }
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new T.Vector2(256,256),.32,.42,.82);composer.addPass(bloom);composer.addPass(new OutputPass());
+// The shared Mall World finish (2026-12-28): the film grade, wet mirrored floors, light in the air, scanned surfaces, instances.
+const mobile=matchMedia('(pointer:coarse)').matches, look=makeLook({renderer,scene,mobile,still:reduced});
+if(!/[?&](look|fx)=0/.test(location.search)){
+ let g=null;look.grade({Effect:class{constructor(n,f,o){g={f,u:Object.fromEntries(o.uniforms)};}}},'dream',{amount:.8});
+ const p=new ShaderPass(new T.ShaderMaterial({uniforms:{tDiffuse:{value:null},...g.u},toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'varying vec2 u;uniform sampler2D tDiffuse;'+g.f+'void main(){vec4 o;mainImage(vec4(pow(texture2D(tDiffuse,u).rgb,vec3(2.2)),1.),u,o);gl_FragColor=vec4(pow(max(o.rgb,0.),vec3(1./2.2)),1.);}'}));composer.addPass(p);
+}
 let seed=20261216;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function canvasTex(w,h,draw,repeat){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(repeat){t.wrapS=t.wrapT=T.RepeatWrapping;}t.anisotropy=4;return t;}
 // Mushrooms: a domed cap with a lip, gills underneath, and a stalk with a bulb, in the same unit box as the Unreal sphere and cylinder.
@@ -48,6 +59,7 @@ for(const [k,[rgb,em,r]] of Object.entries(model.palette)){
  const col=new T.Color(...rgb);
  materials[k]=new T.MeshStandardMaterial({color:col,roughness:r,emissive:col,emissiveIntensity:em*.82,metalness:k==='DarkGlass'?.12:0});
 }
+for(const [k,scan,o] of [['Wood','herringbone_parquet',{size:2.6,relief:.5}],['Cream','white_plaster_02',{size:3}],['Teal','marble_01',{size:3.2,relief:.4}],['Ink','precast_concrete_wall',{size:3,relief:.9}]])if(materials[k])surf(materials[k],scan,o);
 const soft=document.createElement('canvas');soft.width=soft.height=64;
 const cx=soft.getContext('2d'), grd=cx.createRadialGradient(32,32,0,32,32,32);grd.addColorStop(0,'rgba(255,255,255,.77)');grd.addColorStop(.36,'rgba(255,255,255,.22)');grd.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=grd;cx.fillRect(0,0,64,64);
 const glowMap=new T.CanvasTexture(soft);
@@ -65,7 +77,7 @@ function veinWall(){ // faint mycelium veins climbing the trail walls, brighter 
  const tex=canvasTex(1024,256,(g,w,h)=>{const gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'#2b1838');gr.addColorStop(.45,'#140c1e');gr.addColorStop(1,'#07050c');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.globalCompositeOperation='lighter';g.lineCap='round';
   for(let i=0;i<60;i++){let x0=rnd()*w,y0=h-rnd()*40;g.strokeStyle='#a98ad6';g.globalAlpha=.07+rnd()*.11;g.lineWidth=.7+rnd();g.shadowColor=g.strokeStyle;g.shadowBlur=6;g.beginPath();g.moveTo(x0,y0);const n=4+Math.floor(rnd()*9);for(let j=0;j<n;j++){x0+=(rnd()-.5)*36;y0-=8+rnd()*22;g.lineTo(x0,y0);}g.stroke();}});
- veinMat=new T.MeshStandardMaterial({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.3,roughness:.8});return veinMat;
+ veinMat=new T.MeshStandardMaterial({color:'#ffffff',map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.3,roughness:.8});surf(veinMat,'precast_concrete_wall',{size:2.6,relief:1.1,picture:.8});return veinMat;
 }
 const fleckMat=new T.MeshStandardMaterial({color:'#fff6ea',emissive:'#fff1e0',emissiveIntensity:.5,roughness:.6});
 const stalkMat=new T.MeshStandardMaterial({color:'#e9dccd',roughness:.62,emissive:'#ffe9f6',emissiveIntensity:.07});
@@ -78,7 +90,7 @@ for(let [name,x,y,z,w,d,h,k,hit=false,kind='Cube',yaw=0,pitch=0] of model.shape)
  const cue=cues.find(c=>c.match===name), mat=isCap?capMaterial(k,!!cue):isStalk?stalkMat:isTrailWall?veinWall():materials[k], geo=isCap?capGeo:isStalk?stalkGeo:(shapes[kind]||shapes.Cube);
  if(SINGER.test(name)){z=(z+6)*TALL-6;w*=TALL*.86;d*=TALL*.86;h*=TALL;if(name.endsWith('fleck')){w/=1.4;d/=1.4;h/=1.4;}}
  const m=new T.Mesh(geo,mat);
- if(name==='Mushroom trail floor'){m.material=materials.DarkGlass.clone();m.material.roughness=.42;} m.position.copy(mapPos(x,y,z)); m.scale.set(w,h,d);m.rotation.y=yaw*pi/180;m.rotation.z=pitch*pi/180;scene.add(m);
+ if(name==='Mushroom trail floor'){m.material=materials.DarkGlass.clone();m.material.roughness=.42;surf(m.material,'garage_floor',{size:3,relief:.7});} m.position.copy(mapPos(x,y,z)); m.scale.set(w,h,d);m.rotation.y=yaw*pi/180;m.rotation.z=pitch*pi/180;scene.add(m);
  if(hit&&!isFloor&&m.position.y-h/2<1.45&&m.position.y+h/2>.12){
   blockers.push({x:m.position.x,z:m.position.z,rx:w/2,rz:d/2,round:kind==='Cylinder'||kind==='Sphere'});
  }
@@ -218,7 +230,7 @@ const city=(()=>{
  a.position.set(0,3.1,-42.79);b.position.set(0,3.1,-42.78);scene.add(a,b);decal(new T.Vector3(0,.022,-41),new T.Color('#8a3a78'),9,.3);return {glow:b,on:0};
 })();
 { // the two sofas, soft instead of square
- const velvet=new T.MeshStandardMaterial({color:'#5d3358',roughness:.92,emissive:'#2a1230',emissiveIntensity:.3}),pillow=new T.MeshStandardMaterial({color:'#b9a3dd',roughness:.9}),wood=materials.Wood;
+ const velvet=surf(new T.MeshStandardMaterial({color:'#5d3358',roughness:.92,emissive:'#2a1230',emissiveIntensity:.3}),'velour_velvet',{size:.8}),pillow=new T.MeshStandardMaterial({color:'#b9a3dd',roughness:.9}),wood=materials.Wood;
  for(const sx of [-1,1]){
   const add=(w,h,d,r,m,px,py,pz,rz=0)=>{const o=new T.Mesh(new RoundedBoxGeometry(w,h,d,4,r),m);o.position.set(sx*px,py,pz);o.rotation.z=sx*rz;scene.add(o);};
   add(2.4,.2,2.7,.06,wood,3.5,.12,-37.1);for(const pz of [-37.75,-36.45])add(2.1,.36,1.26,.13,velvet,3.38,.4,pz);
@@ -237,6 +249,13 @@ function arrive(){if(arrived)return;arrived=true;const n=cues.filter(c=>c.heard)
  arrival.hidden=false;quest();}
 arrival.querySelector('[data-close]').onclick=()=>{arrival.hidden=true;if(cues.some(c=>!c.heard)){arrived=false;arrivalWait=-6;}};
 arrival.querySelector('[data-again]').onclick=()=>{reset();};
+// --- The finish: repeated pieces become instances, the floors mirror, the lanterns throw light you can see.
+gather(scene,{min:3,only:o=>o.geometry!==capGeo&&o.geometry!==gillGeo});
+look.floor({x:0,z:-21,w:7.7,d:16,y:0,strength:.95,rough:.7,blur:1.2,when:()=>z<-6&&z>-31});
+look.floor({x:0,z:-36,w:15.7,d:13.8,y:0,strength:.5,rough:.6,blur:1.8,when:()=>z<=-27});
+look.beams(lanterns.map(p=>[p.x,3.2,p.z]),{color:'#ffb877',opacity:.2,r0:.16,r1:1.15,length:3.1,near:[1.1,3.6],haze:.03});
+look.beams([[0,3.4,-39],[-3.5,3.4,-37.1],[3.5,3.4,-37.1]],{color:'#ffc48a',opacity:.1,r0:.2,r1:1.3,length:3.2,near:[1.4,4],haze:.03});
+if(mobile)look.hide.push(spores.p);
 let ctx,master,started=false,muted=false,auto=false,trail=false,time=0;
 let murmur=0,asked=0,x=0,z=-9.1,yaw=0,pitch=-.045,tick=performance.now(),walkPhase=0;
 const keys=new Set(), touchKeys=new Set(), held=(...a)=>a.some(x=>keys.has(x)||touchKeys.has(x));
@@ -448,7 +467,7 @@ function frame(now){
   if(l.positionX){l.positionX.value=x;l.positionY.value=1.6;l.positionZ.value=z;l.forwardX.value=fx;l.forwardY.value=0;l.forwardZ.value=fz;l.upX.value=0;l.upY.value=1;l.upZ.value=0;}
   else {l.setPosition(x,1.6,z);l.setOrientation(fx,0,fz,0,1,0);}
  }
- composer.render(dt);
+ look.draw(camera,dt);composer.render(dt);
 }
 requestAnimationFrame(frame);
 if(new URLSearchParams(location.search).has('test'))window.__trail={caps,cues,camera,get at(){return {x,z,yaw};},put(a,b,c=0){x=a;z=b;yaw=c;},screen(id){const c=caps.find(c=>c.id===id),v=c.obj.position.clone().project(camera),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];}};
