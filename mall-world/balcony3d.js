@@ -7,6 +7,7 @@
 // Words marked [ph] are Claude's placeholders for Astra.
 import * as T from 'three';
 import * as G from './balcony-game.js?v=2';
+import { makeLook } from './look.js?v=1';
 const { CROPS, LIGHTS, WEATHER } = G;
 export const CREDIT = 'Surfaces and props: Poly Haven (CC0)';
 const TEX = new URL('./assets/polyhaven/tex/', import.meta.url).href, PROPS = new URL('./assets/polyhaven/props/', import.meta.url).href;
@@ -386,7 +387,7 @@ export function mountBalcony3D(container, api) {
   dust.material.uniforms.dir.value.set(1, -.03, .12).normalize(); dust.material.uniforms.speed.value = 16; dust.material.uniforms.len.value = 1.4;
 
   // ---- light: the sun (with the one shadow map), sky fill, the room's lamp behind us at night, and the sky as reflections
-  const sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 4.2, bottom: -4.2, near: .5, far: 36 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.target.position.set(0, .5, 0); scene.add(sun, sun.target);
+  const sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 4.2, bottom: -4.2, near: .5, far: 36 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.target.position.set(0, .5, 0); scene.add(sun, sun.target); const rimL = new T.DirectionalLight(0xffffff, .5); rimL.position.set(-1.5, .25, -6); scene.add(rimL);   // the sky through the door, along the edges of the pots
   const hemi = new T.HemisphereLight(0xcfe2ee, 0x8a7d6e, 1); scene.add(hemi); const lamp = new T.PointLight(0xffe0bc, 0, 8, 1.2); lamp.position.set(.2, 2.35, 1.7);   // the room's ceiling light, behind us scene.add(lamp);
   const pmrem = new T.PMREMGenerator(renderer), envScene = new T.Scene(), envSky = new T.Mesh(sky.geometry, sky.material); envScene.add(envSky); let envRT = null, envKey = '';
 
@@ -451,7 +452,7 @@ export function mountBalcony3D(container, api) {
     scene.fog.color.copy(look.fog); scene.fog.density = mix(L.dens, Math.max(L.dens, .0022), night);
     sun.position.copy(sun.target.position).addScaledVector(dir, 16); sun.intensity = L.sun * day * (limbo ? .85 : 1); sun.color.copy(skyU.sunC.value); sun.castShadow = sun.intensity > .05;
     hemi.intensity = L.hemi * (.18 + .82 * clamp(up * 3 + .3)) * (1 - night * .82); hemi.color.copy(look.top).lerp(C('#ffffff'), limbo ? .8 : .45); hemi.groundColor.set(wx === 'santa' ? '#9a7e60' : '#857a6c').multiplyScalar(1 - night * .7);
-    lamp.intensity = 1.3 + night * 1.8; winU.uNight.value = limbo ? 0 : clamp(night + dusk * .35); winU.uGlass.value.set(limbo ? '#7d7499' : '#262f3a'); M.floor.roughness = L.rain ? .5 : 1; M.floor.envMapIntensity = L.rain ? 1.6 : 1; lightPts.material.opacity = limbo ? 0 : clamp(night * 1.15 + dusk * .25 + (L.cloud > .9 ? .12 : 0)) * (wx === 'marine' ? .55 : 1);   // the grid is down in Limbo
+    rimL.color.copy(look.hor); rimL.intensity = .3 + .5 * day; lamp.intensity = 1.3 + night * 1.8; winU.uNight.value = limbo ? 0 : clamp(night + dusk * .35); winU.uGlass.value.set(limbo ? '#7d7499' : '#262f3a'); M.floor.roughness = L.rain ? .5 : 1; M.floor.envMapIntensity = L.rain ? 1.6 : 1; lightPts.material.opacity = limbo ? 0 : clamp(night * 1.15 + dusk * .25 + (L.cloud > .9 ? .12 : 0)) * (wx === 'marine' ? .55 : 1);   // the grid is down in Limbo
     renderer.toneMappingExposure = .92 + night * .35 + (L.cloud > .9 ? .08 : 0) - (limbo ? .08 : 0);
     M.land.color.set(limbo ? '#ffe6f4' : wx === 'santa' ? '#e8cfae' : '#ffffff'); M.land.emissive.set(limbo ? '#2a1f33' : '#000000'); rain.material.uniforms.alpha.value = L.rain ? (limbo ? .3 : .38) : 0; rain.material.uniforms.speed.value = limbo ? 4.2 : 9; rain.material.uniforms.color.value.set(limbo ? '#f7e9f3' : '#dfe9f2'); rain.visible = !!L.rain; dust.material.uniforms.alpha.value = L.wind ? .22 : 0; dust.visible = !!L.wind;
     scene.environmentIntensity = .35 + .65 * clamp(up * 3) * (1 - night * .85);
@@ -463,7 +464,7 @@ export function mountBalcony3D(container, api) {
   // (World x is screen right; world z runs back into the room.)
   const EYE = [new T.Vector3(-.92, 1.6, 2.45), new T.Vector3(-.42, 1.5, 2.6)], AIM = [new T.Vector3(-.72, .9, -.45), new T.Vector3(-.44, .62, -.5)], HFOV = [57, 66];
   const eye = new T.Vector3(), aim = new T.Vector3(); let base = new T.Spherical(), yaw = 0, pitch = 0, w0 = 0, h0 = 0;
-  function frame() { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; if (w !== w0 || h !== h0) { w0 = w; h0 = h; renderer.setSize(w, h, false); const t = clamp((w - 400) / 200), hf = mix(HFOV[0], HFOV[1], t); eye.lerpVectors(EYE[0], EYE[1], t); aim.lerpVectors(AIM[0], AIM[1], t); base = new T.Spherical().setFromVector3(aim.clone().sub(eye)); rackKey = ''; poke(); camera.aspect = w / h; camera.fov = clamp(2 * Math.atan(Math.tan(hf / 2 * Math.PI / 180) / camera.aspect) * 180 / Math.PI, 48, 78); camera.updateProjectionMatrix(); } }
+  function frame() { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; if (w !== w0 || h !== h0) { w0 = w; h0 = h; renderer.setSize(w, h, false); comp?.setSize(w, h, false); const t = clamp((w - 400) / 200), hf = mix(HFOV[0], HFOV[1], t); eye.lerpVectors(EYE[0], EYE[1], t); aim.lerpVectors(AIM[0], AIM[1], t); base = new T.Spherical().setFromVector3(aim.clone().sub(eye)); rackKey = ''; poke(); camera.aspect = w / h; camera.fov = clamp(2 * Math.atan(Math.tan(hf / 2 * Math.PI / 180) / camera.aspect) * 180 / Math.PI, 48, 78); camera.updateProjectionMatrix(); } }
   function aimCam(t) { const sp = base.clone(); sp.theta += yaw + (calm.matches ? 0 : Math.sin(t * .00021) * .006); sp.phi -= pitch + (calm.matches ? 0 : Math.sin(t * .00017) * .004); camera.position.copy(eye); camera.lookAt(new T.Vector3().setFromSpherical(sp).add(eye)); }
 
   // ---- what's under the finger
@@ -504,6 +505,14 @@ export function mountBalcony3D(container, api) {
   // Walls hide a point; the tap zones round the pots and switches don't.
   function seenAt(v) { frame(); aimCam(performance.now()); camera.updateMatrixWorld(); const p = toScreen(v); if (p.behind || p.x < 0 || p.y < 0 || p.x > w0 || p.y > h0) return null;
     ndc.set(p.x / w0 * 2 - 1, -p.y / h0 * 2 + 1); ray.setFromCamera(ndc, camera); const got = ray.intersectObjects(hits, false).find(h => !h.object.userData.kind); if (got && got.distance < camera.position.distanceTo(v)) return null; const r = cv.getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; }
+
+  // ---- the finish: parquet that mirrors the door and the shelf, light under the pendant, glow and grade. Where the effects can't load, the plain picture stays.
+  const finish = makeLook({ renderer, scene, mobile, still: calm.matches }), Q0 = new URLSearchParams(location.search); let comp = null, mirrorAt = 0; finish.floor({ x: .25, z: IN / 2, w: 5.2, d: IN - .06, y: .001, strength: .5, blur: 1.4, rough: .5, tint: '#ffeede', far: .05 });
+  const pool = finish.beams([[-1.75, CEIL - .78, 1.2]], { color: '#ffdcb0', opacity: .06, r0: .08, r1: .5, length: .95, haze: .05, near: [.9, 2] });
+  if (Q0.get('fx') !== '0') import('postprocessing').then(P => { if (gone) return; const c = new P.EffectComposer(renderer, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 0 : 4 }); c.addPass(new P.RenderPass(scene, camera)); renderer.toneMapping = T.NoToneMapping;
+    c.addPass(new P.EffectPass(camera, new P.BloomEffect({ intensity: .3, luminanceThreshold: 1.1, luminanceSmoothing: .25, mipmapBlur: true, radius: .65, resolutionScale: mobile ? .4 : .5 }), new P.ToneMappingEffect({ mode: P.ToneMappingMode.ACES_FILMIC }), new P.VignetteEffect({ darkness: .3, offset: .3 }), finish.grade(P, 'mall', { amount: .5 }))); comp = c; if (w0) c.setSize(w0, h0, false); poke(); }).catch(() => {});
+  // At rest the loop runs at about 20 frames a second on purpose, so the mirror is only refreshed once a second then (or look.js would take it for a slow device).
+  function draw(now = performance.now(), moving = true) { if (pool) pool.material.uniforms.uOp.value = .05 + night * .15; if (moving || now - mirrorAt > 1050) { finish.draw(camera, Math.min(.05, (now - mirrorAt) / 1000)); mirrorAt = now; } comp ? comp.render() : renderer.render(scene, camera); }
 
   // ---- pointer: tap acts, drag looks, mouse hovers
   let down = null; const pt = e => ({ x: e.clientX, y: e.clientY });
@@ -548,7 +557,7 @@ export function mountBalcony3D(container, api) {
       let k = pl.base; if (pl.hop > 0) { pl.hop = Math.max(0, pl.hop - dt / .6); k *= 1 + Math.sin((1 - pl.hop) * Math.PI) * .18; } if (i === sing || i === focus) k *= 1.06; pl.mesh.scale.setScalar(k); });
     if (tag._o && !hover && focus < 0 && now > tagUntil && tagUntil) { tagUntil = 0; showTag(null); }
     if (tag.classList.contains('on') && tag._o) tag.textContent = say(tag._o);
-    placeTag(); placeRack(); renderer.render(scene, camera);
+    placeTag(); placeRack(); draw(now, !!moving);
   }
 
   frame(); aimCam(0); raf = requestAnimationFrame(loop);
@@ -568,9 +577,9 @@ export function mountBalcony3D(container, api) {
     kindAt: (x, y) => under(x, y)?.kind ?? null, exposure: () => renderer.toneMappingExposure,
     frames: () => renderer.info.render.frame,   // what a tap at this window point would reach (for tests)
     stats: () => (renderer.render(scene, camera), { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
-    render() { frame(); aimCam(performance.now()); renderer.render(scene, camera); },
+    render() { frame(); aimCam(performance.now()); draw(); },
     dispose() { gone = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); rack?.removeEventListener('focusin', onFocus); rack?.removeEventListener('focusout', onBlur); if (rack) for (const b of rack.querySelectorAll('[data-pod]')) b.style.transform = '';
-      scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose?.(); } }); for (const t of [...[...cache.values()].map(e => e.t), ...disposers, glowTex]) t.dispose(); envRT?.dispose(); pmrem.dispose();
+      scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose?.(); } }); for (const t of [...[...cache.values()].map(e => e.t), ...disposers, glowTex]) t.dispose(); envRT?.dispose(); pmrem.dispose(); comp?.dispose();
       renderer.dispose(); renderer.forceContextLoss(); cv.remove(); tag.remove(); credit.remove(); },
   };
 }

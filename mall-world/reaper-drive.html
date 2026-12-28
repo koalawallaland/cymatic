@@ -7,7 +7,7 @@
 <title>The Reaper on the Drive · Mall World</title>
 <meta name="claude:search" content="Mall World Chapter I boss fight: a 3D night drive down a neon boulevard to the mall after closing. The Reaper, an angel drone reprogrammed by the W4TCHERS, hovers over the road on six bladed wings; its sweeps light up a lane before they land, so you change lanes to dodge, then line up with it and flash your high beams to turn it back to the good side. Three phases, three hearts. Leads into the Mushroom Trail and the Angel Machine.">
 <link rel="stylesheet" href="fonts/shrines.css?v=1">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js"},"integrity":{"https://cdn.jsdelivr.net/npm/postprocessing@6.38.2/build/index.js":"sha384-dVqP0CE9q3YMf33MJtPfz6CU/Qtkimq5Lh2Rb1MWgLQueO55uvyt/B5P6UZEU0N5","https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js":"sha384-Qvl1RLjZOCDFOOH2bKcGnaDHMM8MVv3zVtMvhy3juQdiIOs6RgQ/7zYdM1FbpHzI"}}</script>
 <style>
 /* VOICE: the drive from Wilshire to the mall after closing. Night, neon, a little funny until it isn't.
    IDEA: Chapter I's boss is a Reaper that follows the borrowed car (KT, 17 Dec). It telegraphs every sweep on the road; you dodge and answer with light.
@@ -129,6 +129,8 @@ details.how p{color:var(--dim);max-width:72ch}
 <script type="module">
 import * as T from 'three';
 import { makeReaperAngel } from './reaper-angel.js?v=2';
+import { makeLook } from './look.js?v=1';
+import { scan, gather } from './look-props.js?v=1';
 const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LANES=[-2.6,0,2.6];
@@ -146,17 +148,18 @@ function noise(t,len=.3,v=.2,hp=600){if(!ac)return;const n=Math.floor(ac.sampleR
 /* ---------- scene ---------- */
 const stage=$('#stage');
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputColorSpace=T.SRGBColorSpace;stage.prepend(renderer.domElement);
-const scene=new T.Scene();scene.fog=new T.Fog(0x1a0f33,18,120);
+const scene=new T.Scene();scene.fog=new T.Fog(0x3a1c4e,14,135);   // the sky's own violet, so the road runs out into it
 const camera=new T.PerspectiveCamera(58,1,.1,400);
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 
 // sky: gradient dome, a big pale moon, stars
-scene.add(new T.Mesh(new T.SphereGeometry(300,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
+const sky=new T.Mesh(new T.SphereGeometry(300,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{uLin:{value:0}},
   vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec3 vp;void main(){float y=vp.y;vec3 c=mix(vec3(.42,.17,.42),vec3(.13,.07,.3),smoothstep(0.,.18,y));c=mix(c,vec3(.03,.02,.08),smoothstep(.18,.6,y));gl_FragColor=vec4(c,1.);}'})));
+  fragmentShader:'varying vec3 vp;uniform float uLin;void main(){float y=vp.y;vec3 c=mix(vec3(.42,.17,.42),vec3(.13,.07,.3),smoothstep(0.,.18,y));c=mix(c,vec3(.03,.02,.08),smoothstep(.18,.6,y));gl_FragColor=vec4(uLin>.5?pow(mix(vec3(dot(c,vec3(.3,.5,.2))),c,.78),vec3(2.))*1.35:c,1.);}'}));
 const moon=new T.Mesh(new T.CircleGeometry(9,48),new T.MeshBasicMaterial({color:new T.Color(1.4,1.25,1.5),fog:false}));moon.position.set(-70,60,-220);scene.add(moon);
 {const n=RM?150:400,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI-Math.PI/2-Math.PI/2,e=.12+Math.random()*.9;p.set([Math.cos(a)*Math.cos(e)*280,Math.sin(e)*280,Math.sin(a)*Math.cos(e)*280],i*3)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));scene.add(new T.Points(g,new T.PointsMaterial({size:1.2,color:0xffffff,fog:false,transparent:true,opacity:.8})))}
+scene.add(sky);
 // the mall on the horizon: a lit dome and a sign that just says MALL, original
 const mallTex=canvasTex(1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#ff8fc833');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='#120a22';g.beginPath();g.moveTo(0,h);g.lineTo(0,190);g.lineTo(220,190);g.lineTo(220,150);g.lineTo(360,150);g.ellipse(512,150,150,95,0,Math.PI,0);g.lineTo(800,150);g.lineTo(800,175);g.lineTo(1024,175);g.lineTo(1024,h);g.fill();
@@ -168,21 +171,25 @@ const mall=new T.Mesh(new T.PlaneGeometry(220,55),new T.MeshBasicMaterial({map:m
 const roadTex=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#1b1626';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
   g.fillStyle='#f1e9c9';for(const x of [w*.333,w*.667])for(let y=0;y<h;y+=128)g.fillRect(x-3,y,6,64);g.fillStyle='#ffd36a';g.fillRect(6,0,6,h);g.fillRect(w-12,0,6,h)});
 roadTex.wrapS=roadTex.wrapT=T.RepeatWrapping;roadTex.repeat.set(1,10);
-const road=new T.Mesh(new T.PlaneGeometry(8.6,240),new T.MeshStandardMaterial({map:roadTex,roughness:.5,metalness:.2}));road.rotation.x=-Math.PI/2;road.position.z=-100;scene.add(road);
+const road=new T.Mesh(new T.PlaneGeometry(8.6,240),new T.MeshStandardMaterial({map:roadTex,roughness:.5,metalness:.2}));let grit=null;scan(road.material,'asphalt_02',{repeat:[2,60],relief:.7,roughness:.75,then:q=>{grit=q}});road.rotation.x=-Math.PI/2;road.position.z=-100;scene.add(road);
 const ground=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({color:0x0d0818,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.02,-120);scene.add(ground);
-scene.add(new T.HemisphereLight(0x9a88e8,0x150c22,.7));
-const moonL=new T.DirectionalLight(0xd8ccff,.6);moonL.position.set(20,40,-60);scene.add(moonL);
+scene.add(new T.HemisphereLight(0x9a88e8,0x2a1838,.85));
+const moonL=new T.DirectionalLight(0xd8ccff,1.5);moonL.position.set(-26,22,-70);scene.add(moonL);
 
 // streetlights and palms that rush past
 const props=[];const poleM=new T.MeshStandardMaterial({color:0x2a2436,metalness:.7,roughness:.4});
-const lampM=new T.MeshBasicMaterial({color:new T.Color(2.4,1.7,1.1)}),poolM=new T.MeshBasicMaterial({color:0xffc58a,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending});
+const lampM=new T.MeshBasicMaterial({color:new T.Color(2.4,1.7,1.1)}),poolM=new T.MeshBasicMaterial({color:0xffb878,map:canvasTex(128,128,g=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#fff');q.addColorStop(.3,'#8a8a8a');q.addColorStop(.65,'#262626');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,128,128)}),transparent:true,opacity:.2,depthWrite:false,blending:T.AdditiveBlending});
 const trunkM=new T.MeshStandardMaterial({color:0x1a1226,roughness:.9}),frondM=new T.MeshStandardMaterial({color:0x140d20,roughness:.9,side:T.DoubleSide});
+const poleG=new T.CylinderGeometry(.08,.1,6,8),armG=new T.BoxGeometry(1.6,.08,.08),lampG=new T.BoxGeometry(.5,.12,.22),poolG=new T.PlaneGeometry(5.6,5.6),trunkG=new T.CylinderGeometry(.14,.24,1,8),frondG=new T.ConeGeometry(.35,3,4,1,true),palms=new T.Group();scene.add(palms);
 for(let k=0;k<12;k++)for(const side of [-1,1]){const g=new T.Group();
-  if(k%2===0){const pole=new T.Mesh(new T.CylinderGeometry(.08,.1,6,8),poleM);pole.position.y=3;g.add(pole);const arm=new T.Mesh(new T.BoxGeometry(1.6,.08,.08),poleM);arm.position.set(-side*.75,6,0);g.add(arm);
-    const lamp=new T.Mesh(new T.BoxGeometry(.5,.12,.22),lampM);lamp.position.set(-side*1.45,5.92,0);g.add(lamp);const pool=new T.Mesh(new T.CircleGeometry(2.4,24),poolM);pool.rotation.x=-Math.PI/2;pool.position.set(-side*2,.02,0);g.add(pool);g.position.x=side*5.6}
-  else{const h=8+Math.random()*3,tr=new T.Mesh(new T.CylinderGeometry(.14,.24,h,8),trunkM);tr.position.y=h/2;tr.rotation.z=side*.06;g.add(tr);
-    for(let f=0;f<7;f++){const fr=new T.Mesh(new T.ConeGeometry(.35,3,4,1,true),frondM);fr.position.y=h;fr.rotation.set(Math.PI/2.3,f/7*6.28,0,'YXZ');fr.translateY(1.3);g.add(fr)}g.position.x=side*(8+Math.random()*3)}
-  g.position.z=-k*14;scene.add(g);props.push(g)}
+  if(k%2===0){const pole=new T.Mesh(poleG,poleM);pole.position.y=3;g.add(pole);const arm=new T.Mesh(armG,poleM);arm.position.set(-side*.75,6,0);g.add(arm);
+    const lamp=new T.Mesh(lampG,lampM);lamp.position.set(-side*1.45,5.92,0);g.add(lamp);const pool=new T.Mesh(poolG,poolM);pool.rotation.x=-Math.PI/2;pool.position.set(-side*2,.02,0);g.add(pool);g.position.x=side*5.6}
+  else{const h=8+Math.random()*3,tr=new T.Mesh(trunkG,trunkM);tr.scale.y=h;tr.position.y=h/2;tr.rotation.z=side*.06;g.add(tr);
+    for(let f=0;f<7;f++){const fr=new T.Mesh(frondG,frondM);fr.position.y=h;fr.rotation.set(Math.PI/2.3,f/7*6.28,0,'YXZ');fr.translateY(1.3);g.add(fr)}g.position.x=side*(8+Math.random()*3)}
+  g.position.z=-k*14;palms.add(g);props.push(g)}
+// the finish: lamps, trunks and fronds each in one draw; a wet road; light under every lamp; bloom and the night grade
+const crowd=gather(palms,{live:true}),small=Math.min(innerWidth,innerHeight)<600,look=makeLook({renderer,scene,mobile:small,still:RM});look.floor({z:-52,w:8.5,d:120,strength:.9,blur:1.6,rough:.8,tint:'#e6d8ff',far:.02});
+const cones=props.filter((g,i)=>(i>>1)%2===0).map(g=>{const s=Math.sign(g.position.x);return look.beams([[-s*1.45,5.9,0]],{color:'#ffcf9a',opacity:.17,r0:.14,r1:1.9,length:5.8,haze:.022,near:[4,10],parent:g})});
 
 // KT's borrowed car: invented, no make or badge. Pearl lilac paint, a red light bar.
 const car=new T.Group();scene.add(car);
@@ -255,18 +262,22 @@ stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x;con
 const tmp=new T.Vector3();
 
 /* ---------- loop ---------- */
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const narrow=w/h<.8;camera.fov=narrow?72:58;camera.position.set(0,narrow?4.4:3.6,narrow?9.6:8.4);camera.lookAt(0,1.6,-12);camera.updateProjectionMatrix()}
+let comp=null;
+if(new URLSearchParams(location.search).get('fx')!=='0')import('postprocessing').then(P=>{const c=new P.EffectComposer(renderer,{frameBufferType:T.HalfFloatType,multisampling:small?0:4});c.addPass(new P.RenderPass(scene,camera));renderer.toneMapping=T.NoToneMapping;
+  c.addPass(new P.EffectPass(camera,new P.BloomEffect({intensity:.8,luminanceThreshold:.75,luminanceSmoothing:.25,mipmapBlur:true,radius:.7,resolutionScale:small?.4:.5}),new P.ToneMappingEffect({mode:P.ToneMappingMode.ACES_FILMIC}),new P.VignetteEffect({offset:.3,darkness:.45}),look.grade(P,'night')));
+  sky.material.uniforms.uLin.value=1;comp=c;resize()}).catch(e=>console.warn('plain render',e));
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);comp?.setSize(w,h,false);camera.aspect=w/h;const narrow=w/h<.8;camera.fov=narrow?72:58;camera.position.set(0,narrow?4.4:3.6,narrow?9.6:8.4);camera.lookAt(0,1.6,-12);camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);resize();$('#load').remove();hud();beamUi();
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   const sp=state==='play'||state==='intro'?speed:state==='won'?speed*.6:speed*.15;
-  roadTex.offset.y+=sp*dt/24;for(const g of props){g.position.z+=sp*dt;if(g.position.z>12)g.position.z-=168}
+  roadTex.offset.y+=sp*dt/24;if(grit)grit.n.offset.y=grit.r.offset.y=(grit.n.offset.y+sp*dt/4)%1;for(const g of props){g.position.z+=sp*dt;if(g.position.z>12)g.position.z-=168;g.updateMatrixWorld()}crowd.update();
   carX+=(LANES[lane]-carX)*Math.min(1,dt*(RM?30:9));car.position.x=carX;car.rotation.z=(carX-LANES[lane])*.05;car.rotation.y=(carX-LANES[lane])*.04;car.position.y=RM?0:Math.sin(time*18)*.012;
   if(eng&&ac)eng.o.frequency.setTargetAtTime(state==='play'?52+Math.sin(time*.7)*3:40,ac.currentTime,.3);
   // the Reaper drifts between lanes, sways, flutters
   if(state==='play'){if((time%PH[phase].drift)<dt&&!atk)reaperLane=Math.random()<.45?lane:Math.floor(Math.random()*3)}
   reaperX+=(LANES[reaperLane]-reaperX)*Math.min(1,dt*2.2);stagger=Math.max(0,stagger-dt*1.6);
-  freed+=((state==='won'?1:0)-freed)*Math.min(1,dt*1.4);reaper.position.set(reaperX*(1-freed),3.6+freed*1.3+(RM?0:Math.sin(time*1.6)*.25),-12-stagger*6*(1-freed));rim.material.opacity=.08+stagger*.3;reaper.rotation.y=(RM?0:Math.sin(time*.9)*.25);
+  freed+=((state==='won'?1:0)-freed)*Math.min(1,dt*1.4);reaper.position.set(reaperX*(1-freed),3.6+freed*1.3+(RM?0:Math.sin(time*1.6)*.25),-12-stagger*6*(1-freed));rim.material.opacity=(.08+stagger*.3)*(comp?.3:1);reaper.rotation.y=(RM?0:Math.sin(time*.9)*.25);
   if(team){join=Math.min(1,join+dt*(team>0?.6:.35));const e=join*join*(3-2*join);if(team>0){reaper.position.lerp(tmp.set(carX+(carX>1?-2.2:2.2),3.1,-1.5),e);reaper.scale.setScalar(1.25-.55*e)}}
   good+=((state==='won'?1:(1-hp/HPMAX)*.6)-good)*Math.min(1,dt*3);rim.material.color.setRGB(1.6-good*1.2,.25+good*1.1,.6+good*.4);wisps.material.color.setRGB(2-good*1.4,.6+good*1.6,2.2-good*.4);if(!RM)wisps.rotation.y+=dt*.8;
   angel.update(time,{good,heat:stagger,strike:atk?(atk.t<atk.tele?atk.t/atk.tele:Math.max(-1,1-(atk.t-atk.tele)*9)):0});
@@ -284,7 +295,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   shake=Math.max(0,shake-dt*2.2);if(!RM&&shake){camera.position.x=(Math.random()-.5)*.25*shake+carX*.25}else camera.position.x+=(carX*.25-camera.position.x)*.1;
   for(let i=bursts.length-1;i>=0;i--){const B=bursts[i],k=(now-B.t0)/1400;if(k>1){scene.remove(B.pts);B.pts.geometry.dispose();bursts.splice(i,1);continue}const a=B.pts.geometry.attributes.position;for(let j=0;j<B.v.length;j++){B.v[j][1]-=dt*3;a.setXYZ(j,a.getX(j)+B.v[j][0]*dt,a.getY(j)+B.v[j][1]*dt,a.getZ(j)+B.v[j][2]*dt+sp*dt*.3)}a.needsUpdate=true;B.pts.material.opacity=1-k}
   if(sayT&&now>sayT){$('#say').innerHTML='';sayT=0}
-  beamUi();renderer.render(scene,camera)}
+  beamUi();look.draw(camera,dt);if(comp)comp.render(dt);else renderer.render(scene,camera)}
 requestAnimationFrame(frame);
 if(new URLSearchParams(location.search).has('test'))window.__scene=scene,window.__reaper=Object.assign(()=>({state,phase,hp,hearts,lane,reaperLane,charge:+charge.toFixed(2),atk:atk?{lanes:atk.lanes,t:+atk.t.toFixed(2)}:null}),{charge:()=>{charge=1},align:()=>{reaperLane=lane},calm:()=>{nextAtk=99;atk=null},begin,fire,move});
 </script>
