@@ -1,5 +1,6 @@
-// City reference points only. No device positions or live activity.
-export function mount(map, L, closePanel) {
+// City reference points only. No device positions or individual aircraft tracks.
+import { mountEcho } from "./echo.js?v=1";
+export function mount(map, L, closePanel, setAirspacePrivacy) {
   const cities = {
     BH: ['Beverly Hills', 34.0736, -118.4004],
     WH: ['West Hollywood', 34.0900, -118.3617],
@@ -8,6 +9,15 @@ export function mount(map, L, closePanel) {
   const get = id => document.getElementById(id);
   const panel = get('w4-panel'), launch = get('w4-open'), list = get('w4-list');
   const layer = L.layerGroup();
+  const refreshEcho = mountEcho(panel);
+  function tab(view) {
+    get('w4-echo').hidden = view !== 'echo';
+    get('w4-records').hidden = view !== 'records';
+    get('w4-echo-tab').setAttribute('aria-pressed', view === 'echo');
+    get('w4-records-tab').setAttribute('aria-pressed', view === 'records');
+    panel.scrollTop = 0;
+    if (view === 'echo') refreshEcho();
+  }
   let records, selected = 'all', previous;
   function el(tag, text) {
     const item = document.createElement(tag);
@@ -34,6 +44,7 @@ export function mount(map, L, closePanel) {
   async function open(city) {
     selected = city;
     if (!panel.open) panel.showModal();
+    tab('records');
     if (!records) {
       get('w4-status').textContent = 'Loading records…';
       try {
@@ -56,21 +67,26 @@ export function mount(map, L, closePanel) {
     closePanel();
     if (!map.hasLayer(layer)) {
       previous = [map.getCenter(),map.getZoom()];
+      setAirspacePrivacy(true);
       layer.addTo(map);
       get('w4-off').hidden = false;
       launch.classList.add('active');
     }
     map.fitBounds(Object.values(cities).map(c=>c.slice(1)),{padding:[48,60],animate:false,maxZoom:12});
-    open('all');
+    if (!panel.open) panel.showModal();
+    tab('echo');
   }
   launch.onclick = activate;
   get('w4-off').onclick = () => {
     layer.remove();
+    setAirspacePrivacy(false);
     launch.classList.remove('active');
     get('w4-off').hidden = true;
     map.setView(...previous,{animate:false});
     if (location.hash === '#w4tchers') history.replaceState(null,'',location.pathname+location.search);
   };
+  get('w4-echo-tab').onclick = () => tab('echo');
+  get('w4-records-tab').onclick = () => open(selected);
   get('w4-close').onclick = () => panel.close();
   panel.querySelectorAll('[data-city]').forEach(b => b.onclick = () => open(b.dataset.city));
   if (location.hash === '#w4tchers') activate();
