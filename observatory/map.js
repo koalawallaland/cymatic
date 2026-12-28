@@ -124,7 +124,7 @@ if(embedded){
   document.querySelectorAll('a[href]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
   $('desk-layers').onclick=()=>showDeskPanel('layers');
   $('desk-activity').onclick=()=>showDeskPanel('activity');
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.documentElement.dataset.deskPanel)showDeskPanel('');else if(parent!==window)parent.postMessage({type:'world-pulse:desk'},location.origin)}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape' && !$('w4-panel').open){if(document.documentElement.dataset.deskPanel)showDeskPanel('');else if(parent!==window)parent.postMessage({type:'world-pulse:desk'},location.origin)}});
   const isMini=()=>innerWidth<=160&&innerHeight<=130;
   let miniViewport=isMini(), expandedView=null;
   function resizeDeskMap(){
@@ -149,4 +149,5 @@ setInterval(()=>{if(!document.hidden)loadFlight()},45000);
 setInterval(()=>{if(!document.hidden){refreshRadar();loadSpace();loadWeather();loadAir();loadMag();loadTide()}},300000);
 setInterval(()=>{if(!document.hidden)loadRoads()},600000);
 function clock(){$('clock').textContent=new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'})+' / '+new Date().toISOString().slice(11,19)+' UTC'}clock();setInterval(clock,1000);
+import('./w4tchers.js?v=1').then(({mount}) => mount(map,L,()=>showDeskPanel('',true)));
 })();
