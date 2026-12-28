@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import film, quest_log, film_highlights as hl, film_playthrough as pt
 from playwright.async_api import async_playwright
 OUT = os.environ.get('OUT', '/tmp/kt-plays.mp4'); WORK = os.environ.get('WORK', '/tmp/ktp'); HIGH = os.environ.get('HIGHLIGHTS', '/tmp/mw-highlights'); MUSIC = os.path.join(HERE, '..', 'media', 'kt-plays-music.m4a')
+pt.CLEAN += '#zone,#hud,#hud *,button{opacity:0!important}'   # the place's own label and buttons, under our captions
 film.FPS = 1 if os.environ.get('STILLS') else 24; hl.film.FPS = film.FPS; hl.SUB = 24 if film.FPS == 1 else 1
 W, H = film.W, film.H
 
@@ -80,7 +81,7 @@ async def flight(b):
     while (await info())['mode'] == 'fly': await skip(3)
     await skip(24); f.scene('moon', None); await hl.roll(f, 3.4, '__step(h*1000)'); s = f.scenes; await ctx.close(); return s, errors
 
-async def night(b): return await pt.chase(b, '#hearts,#pauseB,#obj,#hint,#brake,#boost,#speedo,#clean,#pass,#beam,#skip,#stage a,#stage button{opacity:0!important}')
+async def night(b): return await pt.chase(b, '#hearts,#pauseB,#obj,#hint,#brake,#boost,#speedo,#clean,#pass,#beam,#skip,#mwEye,#rear,#say,#sub,#stage a,#stage button,canvas~*{opacity:0!important}')
 
 OWN = {'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
 # name on the page, group, its clips, trim [start, seconds or None] per clip, KT's line, her face
@@ -181,7 +182,7 @@ def build():
         im = Image.new('RGBA', (W, H), (24, 14, 40, 255)); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); d.ellipse((60, 40, 860, 640), fill=(255, 80, 180, 70)); d.ellipse((600, 200, 1300, 800), fill=(90, 220, 240, 50)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
         d = ImageDraw.Draw(im); font = lambda z: ImageFont.truetype(os.path.join(film.HERE_FONTS, 'fraunces-latin-500-italic.woff'), z); d.text((90, 290), top, font=font(84), fill=(255, 214, 240), anchor='lm'); d.text((94, 372), under, font=font(34), fill=(190, 236, 245), anchor='lm'); im.convert('RGB').save(WORK + '/cut/%s.png' % name)
         o = WORK + '/cut/%s.mp4' % name; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', str(film.FPS), '-t', str(dur), '-i', WORK + '/cut/%s.png' % name, '-vf', 'fade=t=in:d=0.3'] + enc + [o], check=True); parts.append(o); t += seconds(o)
-    says = [(.4, 2.3, 'hi_chat', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-two places after closing', 2.5)
+    says = [(.4, 2.3, 'curious', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-two places after closing', 2.5)
     for k, (title, src, group, trims, line, mood) in enumerate(SHOTS):
         start = t
         for j, (path, a, dur) in enumerate(clips(src, group, trims)):
