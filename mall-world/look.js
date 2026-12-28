@@ -39,7 +39,7 @@ export function makeLook({ renderer, scene, mobile = false, still = false } = {}
   const Q = new URLSearchParams(location.search), off = Q.get('look') === '0' || Q.get('fx') === '0', film = () => !!document.documentElement.dataset.film;
   const time = { value: 0 }, floors = [], beams = [], hide = [];
   const virt = new T.PerspectiveCamera(), clip = new T.Plane(), cp = new T.Vector4(), q = new T.Vector4(), pos = new T.Vector3(), dir = new T.Vector3(), rot = new T.Matrix4(), fr = new T.Frustum(), fm = new T.Matrix4(), size = new T.Vector2();
-  let slow = 0, seen = 0, last = 0, tick = 0, dropped = false;
+  const was = new T.Vector3(), wasQ = new T.Quaternion(), nowQ = new T.Quaternion(); let slow = 0, seen = 0, last = 0, tick = 0, dropped = false;
 
   function floor({ x = 0, z = 0, w = 10, d = 10, y = 0, strength = .5, blur = 1.2, rough = .5, tint = '#ffffff', far = .012, when = null } = {}) {
     if (off) return null;
@@ -78,7 +78,8 @@ export function makeLook({ renderer, scene, mobile = false, still = false } = {}
       camera.updateMatrixWorld(); fr.setFromProjectionMatrix(fm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); pos.setFromMatrixPosition(camera.matrixWorld);
       let best = null, bd = 1e9; for (const f of floors) { const on = (!f.when || f.when()) && fr.intersectsObject(f.mesh); f.mesh.visible = on && f.drawn; if (!on) continue; const s = f.mesh.geometry.parameters ?? {}, dx = Math.max(0, Math.abs(pos.x - f.mesh.position.x) - (s.width ?? 0) / 2), dz = Math.max(0, Math.abs(pos.z - f.mesh.position.z) - (s.height ?? 0) / 2), dd = dx * dx + dz * dz + Math.abs(pos.y - f.y) * .1; if (dd < bd) { bd = dd; best = f; } }
       for (const f of floors) if (f !== best) f.mesh.visible = false;   // the others would show an old picture
-      if (best && (!mobile || film() || tick++ % 2 === 0 || !best.drawn)) best.drawn = mirror(best, camera); if (best) best.mesh.visible = best.drawn;
+      nowQ.setFromRotationMatrix(rot.extractRotation(camera.matrixWorld)); const cut = pos.distanceTo(was) > 1.2 || nowQ.angleTo(wasQ) > .35; was.copy(pos); wasQ.copy(nowQ);   // a cut to another camera: the last picture is of somewhere else
+      if (best && (cut || !mobile || film() || tick++ % 2 === 0 || !best.drawn)) best.drawn = mirror(best, camera); if (best) best.mesh.visible = best.drawn;
     },
   };
 }
