@@ -61,3 +61,16 @@
   #w4-panel .echo-disc span{font-size:9px;padding:7px}
   #w4-panel .echo-caption{margin-top:8px}
 }
+
+
+#w4-manifesto{padding:clamp(18px,4vw,40px);background:radial-gradient(ellipse at 90% 80%,#925fb31c,transparent 55%)}
+#w4-manifesto blockquote{margin:20px 0;padding-left:clamp(14px,3vw,28px);border-left:1px solid #cca0eb99;max-width:65ch}
+#w4-panel #w4-manifesto blockquote p{color:#f4eaff;font:clamp(18px,2.4vw,24px)/1.4 Georgia,serif;margin:0 0 .8em}
+#w4-manifesto i{color:#cfafea}
+#w4-read{margin-top:10px}
+#w4-panel .w4-lenses{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+@media(max-width:450px){
+  #w4-panel .w4-nav{gap:4px}
+  #w4-panel .w4-nav button{padding:8px 3px;min-width:0;font-size:12px}
+  #w4-panel .w4-lenses button{flex:auto;padding:8px}
+}

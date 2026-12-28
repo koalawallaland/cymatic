@@ -93,7 +93,7 @@
 @media(max-width:520px){#ecg-dialog{width:calc(100% - 10px);height:calc(100% - 10px);max-height:calc(100% - 10px)}.ecg-dialog-head a{font-size:11px}.ecg-dialog-head b{font-size:11px}}
 </style>
 <script>if(new URLSearchParams(location.search).get('desk')==='1')document.documentElement.classList.add('desk-embed');</script>
-<link rel="stylesheet" href="echo.css?v=1">
+<link rel="stylesheet" href="echo.css?v=2">
 </head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="emblem" aria-hidden="true">◎</div><div><div class="eyebrow">Koalawallaland / Cymatic</div><h1>LIVE WORLD OBSERVATORY</h1><div class="hint" style="margin:2px 0 0">Multi-sensor tactical map · Earth / sky / sea</div></div></div><nav class="nav"><span class="live">AUTO REFRESH</span><a href="../home.html">Desk</a><a href="pulse.html">Sensor lab</a><a href="cameras.html">Camera index</a><a href="field-notes.html">Field notes</a></nav></header>
@@ -124,15 +124,26 @@
 <dialog id="ecg-dialog" aria-label="Planetary ECG"><div class="ecg-dialog-head"><b>♡ PLANETARY ECG</b><a href="planetary-ecg.html" target="_blank" rel="noopener">Full instrument</a><button id="ecg-close" type="button" aria-label="Close planetary ECG">Close ×</button></div><iframe id="ecg-frame" src="about:blank" title="Planetary ECG live data instrument"></iframe></dialog>
 <script src="planetary-ecg.js?v=4-live-instruments" defer></script>
 <script src="vendor/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="map.js?v=echo-2" defer></script>
+<script src="map.js?v=civic-1" defer></script>
 <dialog id="w4-panel" aria-labelledby="w4-title">
 <header>
 <button id="w4-close" autofocus>Map ×</button>
 <div class="w4-kicker">Cymatic Studio / Field Atlas</div>
 <h2 id="w4-title">W4TCHERS <span aria-hidden="true">◉</span></h2>
 <p>Public airspace and institutional accountability · Beverly Hills, West Hollywood, Los Angeles</p>
-<nav class="w4-nav" aria-label="W4TCHERS views"><button id="w4-echo-tab" aria-pressed="true">ECHO · Airspace</button><button id="w4-records-tab" aria-pressed="false">Public records</button></nav>
+<nav class="w4-nav" aria-label="W4TCHERS views"><button id="w4-echo-tab" aria-pressed="true">ECHO · Airspace</button><button id="w4-records-tab" aria-pressed="false">Public records</button><button id="w4-manifesto-tab" aria-pressed="false">Manifesto</button></nav>
 </header>
+<section id="w4-manifesto" hidden aria-label="W4TCHERS manifesto">
+  <div class="w4-kicker">W4TCHERS / A manifesto</div>
+  <blockquote>
+    <p>We believe the instruments of observation should themselves be observable.</p>
+    <p>That privacy belongs to individuals, transparency belongs to institutions, and accountability belongs to everyone.</p>
+    <p>That the public should have access to the means of measuring the world it inhabits.</p>
+    <p>That no observer should be exempt from observation.</p>
+  </blockquote>
+  <p><i lang="la">Quis custodiet ipsos custodes?</i><br>Who watches the watchers?</p>
+  <button id="w4-read">Explore the public records →</button>
+</section>
 <section id="w4-echo" class="echo-content" aria-label="Regional airspace">
 <div class="echo-main">
 <div class="echo-radar">
