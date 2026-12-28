@@ -539,7 +539,8 @@ if(new URLSearchParams(location.search).has('test'))window.__angel=()=>({target:
 try{
   const T=await import('three');
   const {RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
-  buildMachine(T,RoundedBoxGeometry);
+  const [{makeLook},{scan,gather}]=await Promise.all([import('./look.js?v=1'),import('./look-props.js?v=1')]);
+  buildMachine(T,RoundedBoxGeometry,{makeLook,scan,gather});
   $('#load').remove();
 }catch(e){console.error(e);$('#load').textContent='The machine needs WebGL and a network connection to load. The keys under it still play.'}
 
@@ -578,24 +579,26 @@ async function addPost(T,renderer,scene,camera,opts){
   const bloom=new Pp.BloomEffect({intensity:opts.bloom*(mobile?.85:1),luminanceThreshold:opts.threshold,luminanceSmoothing:.25,mipmapBlur:true,radius:.75,resolutionScale:mobile?.4:.5});
   const tm=new Pp.ToneMappingEffect({mode:Pp.ToneMappingMode.ACES_FILMIC});
   const noise=new Pp.NoiseEffect({premultiply:true});noise.blendMode.opacity.value=.22;
-  c.addPass(new Pp.EffectPass(camera,bloom,tm,new Pp.VignetteEffect({offset:.28,darkness:.55}),noise));
+  c.addPass(new Pp.EffectPass(camera,bloom,tm,new Pp.VignetteEffect({offset:.28,darkness:.55}),noise,opts.finish.grade(Pp,'dream',{amount:.75})));
   if(!mobile)c.addPass(new Pp.EffectPass(camera,new Pp.ChromaticAberrationEffect({offset:new T.Vector2(.0007,.0005),radialModulation:true,modulationOffset:.35})));
   return c}
 
-function buildMachine(T,RoundedBoxGeometry){
+function buildMachine(T,RoundedBoxGeometry,{makeLook,scan,gather}){
   const stage=$('#stage');
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.info.autoReset=false;
   const diag=()=>{const i=renderer.info;window.__THREE_GAME_DIAGNOSTICS__={renderer:{calls:i.render.calls,triangles:i.render.triangles,geometries:i.memory.geometries,textures:i.memory.textures}}};
   stage.prepend(renderer.domElement);
-  const scene=new T.Scene();scene.fog=new T.Fog(0x2a1a4a,8,24);
+  const scene=new T.Scene();scene.fog=new T.Fog(0x3a2664,8,24);   // violet haze behind the machine
+  const small=matchMedia('(max-width:700px)').matches,finish=makeLook({renderer,scene,mobile:small,still:RM});
   scene.environment=holoEnv(T,renderer,[[0xff8fc8,3,-5,2.5,2,4,6],[0x8affd6,2.2,5,2,-1,3,5],[0xc2b0ff,2.4,0,6,-3,9,2],[0xffffff,4,0,8,4,6,1.5],[0xffe9a8,1.6,3,1,5,3,2],[0x9fd8ff,1.6,-3,0,-5,4,2]]);scene.environmentIntensity=.9;
   scene.add(nightSky(T,0x05030e,0x1c1240,0x4a2a6e,0x5a3a8a));
   const starTex=starSprite(T);scene.add(starField(T,RM?120:300,starTex));
   const camera=new T.PerspectiveCamera(34,1,.1,90);const look=new T.Vector3(0,1.62,-.2);
   const tex=(w,h,draw)=>canvasTex(T,w,h,draw);
-  const sweep=sonarFloor(T,scene,'rgba(255,170,220,.9)');
+  const sweep=sonarFloor(T,scene,'rgba(255,170,220,.9)');finish.floor({z:-3,w:26,d:26,strength:.9,blur:1.2,rough:.5,tint:'#ecdcff',far:.03});
+  finish.beams([[0,5.4,0]],{color:'#e9dcff',opacity:.1,r0:.35,r1:1.55,length:5.2,haze:.03,near:[2,5]});   // a soft fall of light on the dais
 
   /* far bokeh: the Wing B atrium lights after closing */
   sparkles(T,scene,RM?20:70,[26,5.5,4,-11],starTex,.42);
@@ -624,7 +627,7 @@ function buildMachine(T,RoundedBoxGeometry){
       if(k>=0&&k<=1){const a=s.l.geometry.attributes.position,head=s.from.clone().addScaledVector(s.dir,k*16),tail=head.clone().addScaledVector(s.dir,-3.2);a.setXYZ(0,tail.x,tail.y,tail.z);a.setXYZ(1,head.x,head.y,head.z);a.needsUpdate=true;s.l.material.opacity=Math.sin(k*Math.PI)*.9}else s.l.material.opacity=0}}
   /* materials */
   const chromeIri=new T.MeshPhysicalMaterial({color:0xf4f0ff,metalness:1,roughness:.12,iridescence:1,iridescenceIOR:1.7,iridescenceThicknessRange:[180,620]});
-  const pearl=new T.MeshPhysicalMaterial({color:0xf3eefa,roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.1,sheen:.6,sheenColor:new T.Color(0xffc2e6),iridescence:.5});
+  const pearl=new T.MeshPhysicalMaterial({color:0xf3eefa,roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.1,sheen:.6,sheenColor:new T.Color(0xffc2e6),iridescence:.5});scan(pearl,'marble_01',{repeat:[6,2],relief:.25,roughness:.5});
 
   /* the Wing B fountain, turned in pearl, dry until the angel wakes */
   const fountain=new T.Group();fountain.position.set(1.9,0,-3.0);scene.add(fountain);
@@ -648,9 +651,10 @@ function buildMachine(T,RoundedBoxGeometry){
   const box=new T.Mesh(new RoundedBoxGeometry(BW,BH,BD,5,.06),steel);box.position.y=BH/2;box.castShadow=box.receiveShadow=true;machine.add(box);
   const dark=new T.MeshPhysicalMaterial({color:0x1c1f26,metalness:.7,roughness:.3,clearcoat:1});
   const lip=new T.Mesh(new RoundedBoxGeometry(BW+.08,.06,BD+.08,3,.025),chromeIri);lip.position.y=BH+.02;machine.add(lip);
-  for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const bolt=new T.Mesh(new T.CylinderGeometry(.032,.032,.025,16),chromeIri);bolt.rotation.x=Math.PI/2;bolt.position.set(x*(BW/2-.09),BH/2+y*(BH/2-.09),BD/2+.012);machine.add(bolt)}
+  const boltG=new T.CylinderGeometry(.032,.032,.025,16),knobG=new T.CylinderGeometry(.05,.05,.03,24);
+  for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const bolt=new T.Mesh(boltG,chromeIri);bolt.rotation.x=Math.PI/2;bolt.position.set(x*(BW/2-.09),BH/2+y*(BH/2-.09),BD/2+.012);machine.add(bolt)}
   const knobLeds=[];
-  for(let i=0;i<6;i++){const x=-BW/2+.22+i*(BW-.44)/5;const k=new T.Mesh(new T.CylinderGeometry(.05,.05,.03,24),dark);k.rotation.x=Math.PI/2;k.position.set(x,BH-.15,BD/2+.01);machine.add(k);
+  for(let i=0;i<6;i++){const x=-BW/2+.22+i*(BW-.44)/5;const k=new T.Mesh(knobG,dark);k.rotation.x=Math.PI/2;k.position.set(x,BH-.15,BD/2+.01);machine.add(k);
     const r=new T.Mesh(new T.TorusGeometry(.062,.008,6,32),new T.MeshBasicMaterial({color:new T.Color(1.2,.3,.6)}));r.position.set(x,BH-.15,BD/2+.022);machine.add(r);knobLeds.push(r)}
   const plateTex=tex(640,96,(g,w,h)=>{g.fillStyle='#16102c';g.fillRect(0,0,w,h);g.strokeStyle='#d9def0';g.lineWidth=3;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#eef0fa';g.font='27px DotGothic16, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('W4TCHERS SEAL 444 · DO NOT POWER',w/2,h/2+2)});
   const plateMat=new T.MeshStandardMaterial({map:plateTex,metalness:.2,roughness:.5,emissive:0xff8fc8,emissiveIntensity:0});const plate=new T.Mesh(new T.PlaneGeometry(1.1,.2),plateMat);plate.position.set(0,BH*.46,BD/2+.007);machine.add(plate);
@@ -669,9 +673,10 @@ function buildMachine(T,RoundedBoxGeometry){
     m.position.set(-GW/2+G+PW/2+c*(PW+G),baseY+G+PH/2+r*(PH+G),.085);m.userData.i=i;machine.add(m);paneMeshes.push(m);
     const l=new T.PointLight(new T.Color(...HUES[i].map(v=>v/255)),0,2.2,2);l.position.set(m.position.x,m.position.y,.5);machine.add(l);paneLights.push(l)}
   const leadMat=new T.MeshPhysicalMaterial({color:0x3a3542,metalness:.85,roughness:.42,clearcoat:.35});
-  const bar=(w,h,x,y)=>{const b=new T.Mesh(new RoundedBoxGeometry(w,h,.06,2,.016),leadMat);b.position.set(x,y,.095);b.castShadow=true;machine.add(b)};
+  const barG={},bar=(w,h,x,y)=>{const b=new T.Mesh(barG[w+'x'+h]??=new RoundedBoxGeometry(w,h,.06,2,.016),leadMat);b.position.set(x,y,.095);b.castShadow=true;machine.add(b)};
   for(let c=0;c<=cols;c++)bar(G,GH,-GW/2+G/2+c*(PW+G),baseY+GH/2);
   for(let r=0;r<=rows;r++)bar(GW,G,0,baseY+G/2+r*(PH+G));
+  gather(machine,{only:o=>o.material===leadMat||o.geometry===boltG||o.geometry===knobG});
 
   /* coloured light thrown through the glass onto the dais and floor */
   const poolC=document.createElement('canvas');poolC.width=22;poolC.height=20;
@@ -723,8 +728,8 @@ function buildMachine(T,RoundedBoxGeometry){
   /* light */
   scene.add(new T.HemisphereLight(0x9a88e8,0x120c20,.6));
   const key=new T.SpotLight(0xf6eeff,40,14,.5,.6,1.5);key.position.set(2.4,5.4,3.6);key.target.position.set(0,1.3,0);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;key.shadow.normalBias=.02;scene.add(key,key.target);
-  const rim=new T.PointLight(0xff8fc8,10,8,2);rim.position.set(-2.4,2.6,-1.6);scene.add(rim);
-  const rim2=new T.PointLight(0x8fe9ff,7,8,2);rim2.position.set(2.4,2.2,-1.8);scene.add(rim2);
+  const rim=new T.PointLight(0xff8fc8,15,8,2);rim.position.set(-2.4,2.6,-1.6);scene.add(rim);
+  const rim2=new T.PointLight(0x8fe9ff,11,8,2);rim2.position.set(2.4,2.2,-1.8);scene.add(rim2);
   const motes=sparkles(T,scene,RM?0:160,[8,5,6,-1],starTex,.06);
 
   /* hooks from the game logic */
@@ -767,7 +772,7 @@ function buildMachine(T,RoundedBoxGeometry){
   const wakeBase=onAwake;onAwake=v=>{wakeBase(v);if(v){halo.getWorldPosition(tmpW);burst(tmpW,0xffe9a8,60,1.4)}};
 
   let composer=null;
-  addPost(T,renderer,scene,camera,{bloom:1.25,threshold:.76}).then(c=>{composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
+  if(new URLSearchParams(location.search).get('fx')!=='0')addPost(T,renderer,scene,camera,{bloom:1.25,threshold:.76,finish}).then(c=>{composer=c;resize()}).catch(e=>console.warn('postprocessing unavailable, plain render',e));
   function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h;renderer.setSize(w,h,false);composer?.setSize(w,h);camera.aspect=a;
     if(a<.8){camera.fov=44;camera.position.set(0,2.15,7.6)}else{camera.fov=34;camera.position.set(.3,2.2,8.3)}camera.updateProjectionMatrix();camera.lookAt(look)}
   new ResizeObserver(resize).observe(stage);resize();
@@ -796,7 +801,7 @@ function buildMachine(T,RoundedBoxGeometry){
     for(let i=bursts.length-1;i>=0;i--){const B=bursts[i],k=(now-B.t0)/1100;if(k>1){scene.remove(B.pts);B.pts.geometry.dispose();B.pts.material.dispose();bursts.splice(i,1);continue}
       const a=B.pts.geometry.attributes.position;for(let j=0;j<B.v.length;j++){const v=B.v[j];v[1]-=dt*2.4;a.setXYZ(j,a.getX(j)+v[0]*dt,a.getY(j)+v[1]*dt,a.getZ(j)+v[2]*dt)}a.needsUpdate=true;B.pts.material.opacity=1-k*k}
     for(let i=0;i<8;i++){const f=flashUntil[i]>now;paneMeshes[i].scale.setScalar(f&&!RM?1.06:1)}
-    renderer.info.reset();if(composer)composer.render(dt);else renderer.render(scene,camera);diag()}
+    renderer.info.reset();finish.draw(camera,dt);if(composer)composer.render(dt);else renderer.render(scene,camera);diag()}
   requestAnimationFrame(frame);
 }
 </script>

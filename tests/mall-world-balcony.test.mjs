@@ -28,7 +28,7 @@ test('the planner gives the chat’s own answer', () => { const p = G.plan({ wat
 const read = p => readFileSync(new URL(`../mall-world/${p}`, import.meta.url), 'utf8');
 test('the 3D garden loads only what the pages map, with the same rules module as the screen', () => {
   const b3 = read('balcony3d.js'), ui = read('balcony.js'), page = read('balcony.html'), mall = read('index.html');
-  const deps = [...b3.matchAll(/(?:import\s[^'"]*|import\()\s*'([^']+)'/g)].map(m => m[1]); assert.deepEqual(deps.sort(), ['./balcony-game.js?v=2', 'three', 'three/addons/loaders/GLTFLoader.js']);
+  const deps = [...b3.matchAll(/(?:import\s[^'"]*|import\()\s*'([^']+)'/g)].map(m => m[1]); assert.deepEqual(deps.sort(), ['./balcony-game.js?v=2', './look.js?v=1', 'postprocessing', 'three', 'three/addons/loaders/GLTFLoader.js']);
   assert.match(ui, /from '\.\/balcony-game\.js\?v=2'/); assert.match(ui, /import\('\.\/balcony3d\.js\?v=\d+'\)/);
   const map = JSON.parse(page.match(/<script type="importmap">(.*?)<\/script>/)[1]), cdn = 'https://cdn.jsdelivr.net/npm/three@0.165.0/';
   assert.equal(map.imports.three, cdn + 'build/three.module.js'); assert.equal(map.imports['three/addons/'], cdn + 'examples/jsm/');

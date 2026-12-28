@@ -8,6 +8,8 @@ import { MALL, makeArches, makeRoom, makeStream, makeRim, makeMall, makeWater } 
 import { dressKT } from './review-engine/kt-look.js?v=night4';
 import { makeSound } from './dive-sound.js?v=2';
 import { makeGate } from './dive-gate.js?v=3';
+import { makeLook } from './look.js?v=1';
+import { scan } from './look-props.js?v=1';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 560;
@@ -39,7 +41,11 @@ const snow = makeStream(shared, { count: Math.round(900 * few), range: 60, rmin:
 const rims = [0, 1, 2].map(i => makeRim(shared, 9 + i * .8)), mall = makeMall(shared);
 scene.add(water.mesh, arches.group, room.mesh, sharkAt, whale, near.mesh, bells.mesh, crowd.mesh, snow.mesh, glitter.mesh, mall.group, ...rims.map(r => r.mesh));
 scene.fog = new T.FogExp2('#1238e6', .001);
-const sky = new T.HemisphereLight('#bfe0ff', '#4a3cff', 2.1), key = new T.DirectionalLight('#dff4ff', 1.7); key.position.set(2, 8, 4); scene.add(sky, key);
+const sky = new T.HemisphereLight('#bfe0ff', '#4a3cff', 2.1), key = new T.DirectionalLight('#dff4ff', 1.7); key.position.set(2, 8, 4); const rim = new T.DirectionalLight('#8fdcff', 1.6); rim.position.set(-2, 3, -9); scene.add(sky, key, rim);   // the rim comes from ahead, so KT keeps an edge against the blue
+// The finish (look.js): the hall of arches and the screen room mirror underfoot until the sea takes the floor; then light slants down from the surface.
+const finish = makeLook({ renderer, scene, mobile: small, still: calm }), dry = () => S.t < AT.seated - 1.4; finish.hide.push(sharkAt);
+const glossy = [[0, 0, 15.8, 23.8, 1.1], [0, 12 + arches.length / 2, 6.9, arches.length, .3]].map(([x, z, w, d, k]) => [finish.floor({ x, z, w, d, strength: 1.1, blur: 1.1, rough: .6, tint: '#dfe6ff', far: .02, when: dry }), k]).filter(q => q[0]);
+const shafts = finish.beams([[-13, 17, -15], [-4, 19, -24], [6, 18, -19], [14, 17, -10], [1, 19, -33]], { color: '#8fcfff', opacity: 0, r0: .9, r1: 4.6, length: 30, edge: 1, fall: 1.1, haze: .012, near: [5, 16] }); if (shafts) shafts.rotation.z = .12;
 document.fonts?.load?.('700 74px "Noto Serif TC"', '唱片鐘錶香水玩具寫真電玩麵包旅行水族館鞋花眼鏡').then(() => document.fonts.load('34px Michroma')).then(() => mall.redraw(), () => {});
 
 // ---- KT, and what falls with her ----
@@ -65,13 +71,13 @@ function loadFalling() {
 }
 
 // ---- Glow. Turns itself off where the device can't keep up. ----
-let composer = null, bloom = null;
+let composer = null, bloom = null, gatePost = null, gateSlow = 0;
 async function loadGlow() {
   if (q.get('fx') === '0') return;
   try { const P = await import('postprocessing'); const c = new P.EffectComposer(renderer, { frameBufferType: T.HalfFloatType, multisampling: 0 }); c.addPass(new P.RenderPass(scene, camera));
-    bloom = new P.BloomEffect({ intensity: 1.05, luminanceThreshold: .42, luminanceSmoothing: .35, mipmapBlur: true, radius: .72 }); c.addPass(new P.EffectPass(camera, bloom, new P.VignetteEffect({ darkness: .42, offset: .3 }))); composer = c; size(); } catch (e) { composer = null; }
+    bloom = new P.BloomEffect({ intensity: 1.05, luminanceThreshold: .42, luminanceSmoothing: .35, mipmapBlur: true, radius: .72 }); c.addPass(new P.EffectPass(camera, bloom, new P.VignetteEffect({ darkness: .42, offset: .3 }), finish.grade(P, 'dream', { amount: .6 }))); composer = c; loadGlow.P = P; size(); } catch (e) { composer = null; }
 }
-function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); composer?.setSize(w, h, false); camera.aspect = w / h; shared.uPx.value = h * ratio * .9; crowd.material.uniforms.uPx.value = h * ratio * .9; }
+function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); composer?.setSize(w, h, false); gatePost?.setSize(w, h, false); camera.aspect = w / h; shared.uPx.value = h * ratio * .9; crowd.material.uniforms.uPx.value = h * ratio * .9; }
 addEventListener('resize', size);
 
 // ---- Steering: drag anywhere, or arrows and WASD, or a stick ----
@@ -180,6 +186,8 @@ function step(dt) {
   for (let i = 0; i < bells.count; i++) { const jz = bells.z(i, S.dist), o = i * 3; let h = bells.hit[i]; if (inSea > .8 && light < .3 && h < .02 && Math.abs(jz + .5) < 3.2 && Math.hypot(bells.at[o] - sharkAt.position.x, bells.at[o + 1] - sharkAt.position.y) < 2.7) { h = 1; sound.bell(i); S.bells = (S.bells || 0) + 1; } else h = Math.max(0, h - dt * .55); bells.hit[i] = h; } bells.iHit.needsUpdate = true;
   sound.update(dt, { arch: 1 - ease(AT.stop, AT.seated, t), sea: sea, fall: Math.max(ease(AT.rim + 3, AT.mall + 6, t), 0), mall: inMall, hush: ease(AT.bottom + 2, AT.lids - 1, t) });
 
+  for (const [f, k] of glossy) f.strength = k * (1 - ease(AT.rise - .4, AT.seated - 1.4, t)); if (shafts) { const on = inSea * (1 - inMall); shafts.visible = on > .01; shafts.material.uniforms.uOp.value = .2 * on; }
+
   // Camera
   const [p, l, fov] = shot(t, z, tall), f = ease(AT.gone, 32, t) * .62; p.x += sharkAt.position.x * f; p.y += steer.y * f; l.x += sharkAt.position.x * f * 1.25; l.y += steer.y * f * 1.2;
   if (!S.on) { p.x += Math.sin(S.idle * .3) * .25; p.y += Math.sin(S.idle * .23) * .1; }
@@ -193,7 +201,7 @@ function step(dt) {
   const lid = ease(AT.lids, AT.end - .6, t); document.documentElement.style.setProperty('--lid', lid.toFixed(3));
   if (t >= AT.end && !S.done) { S.done = true; leave(); }
 }
-const draw = () => { if (composer) composer.render(); else renderer.render(scene, camera); };
+const draw = (dt = 1 / 60) => { finish.draw(camera, dt); if (composer) composer.render(); else renderer.render(scene, camera); };
 
 // ---- Out the other side ----
 function leave() {
@@ -204,7 +212,15 @@ function leave() {
 const go = $('go');
 // First the testing room, once; then the walk in. If it can't be built, the walk starts straight away.
 let gate = null;
-function enter() { try { sound.start(); gate = makeGate({ renderer, sound, calm, onDone: () => { begin(); document.body.classList.remove('gating'); } }); document.body.classList.add('going', 'gating'); $('title').inert = true; $('skip').hidden = false; $('skip').textContent = 'Skip the test'; $('view').setAttribute('aria-label', gate.about); $('view').focus?.(); gate.begin().catch(e => { console.warn('testing room', e); gate.stop(); begin(); }); } catch (e) { console.warn('testing room', e); gate = null; begin(); } }
+function enter() { try { sound.start(); gate = makeGate({ renderer, sound, calm, onDone: () => { begin(); document.body.classList.remove('gating'); } }); dressGate(); document.body.classList.add('going', 'gating'); $('title').inert = true; $('skip').hidden = false; $('skip').textContent = 'Skip the test'; $('view').setAttribute('aria-label', gate.about); $('view').focus?.(); gate.begin().catch(e => { console.warn('testing room', e); gate.stop(); begin(); }); } catch (e) { console.warn('testing room', e); gate = null; begin(); } }
+// The testing room gets the same finish: painted block walls with a real surface, light falling from the tube, a little haze, glow and grade.
+function dressGate() {
+  const { scene: room2, camera: cam2 } = gate, P = loadGlow.P, dress = makeLook({ renderer, scene: room2, mobile: small, still: calm }); room2.fog = new T.Fog('#4a3f7c', 1.8, 9);
+  room2.traverse(o => { if (o.material?.isMeshStandardMaterial && o.geometry?.parameters?.height > .3 && o.material.map && !o.material.normalMap) scan(o.material, 'white_plaster_02', { repeat: [2, 1.4], relief: .35, rough: false }); });
+  gate.air = dress.beams([-.4, 0, .4].map(x => [x, 2.6, -.3]), { color: '#fff0fb', opacity: .07, r0: .08, r1: .75, length: 1.8, haze: .05, near: [.7, 1.8] });
+  if (P && composer) { const c = new P.EffectComposer(renderer, { frameBufferType: T.HalfFloatType, multisampling: small ? 0 : 4 }); c.addPass(new P.RenderPass(room2, cam2)); c.addPass(new P.EffectPass(cam2, new P.BloomEffect({ intensity: .55, luminanceThreshold: .78, luminanceSmoothing: .2, mipmapBlur: true, radius: .65 }), new P.VignetteEffect({ darkness: .4, offset: .3 }), dress.grade(P, 'dream', { amount: .55 }))); gatePost = c; c.setSize(innerWidth, innerHeight, false); }
+  const plain = gate.draw; gate.draw = () => { if (gate.air) gate.air.material.uniforms.uOp.value = .07 * Math.max(0, 1 - (gate.G.at === 'last' || gate.G.at === 'line' || gate.G.at === 'through' ? 1 : 0)); gatePost && (gate.G.on || gate.G.t) ? gatePost.render() : plain(); };
+}
 const gating = () => !!gate && !gate.G.done && !S.on;
 const VIEW = $('view').getAttribute('aria-label');
 function begin() { sound.start(); $('view').setAttribute('aria-label', VIEW); $('skip').textContent = 'Skip'; loadFalling(); S.on = true; document.body.classList.add('going'); $('title').inert = true; $('skip').hidden = false; $('view').focus?.(); }
@@ -214,7 +230,7 @@ document.addEventListener('visibilitychange', () => sound.sleep(document.hidden)
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (S.on || gating()) leave(); });
 size();
 let last = 0, slow = 0, run = true, count = 0;
-function frame(n) { if (!run) return; requestAnimationFrame(frame); const raw = (n - last) / 1000; last = n; if (raw > 2) return; if (gating()) { for (let left = Math.min(.4, raw); left > .001; left -= .05) gate.step(Math.min(.05, left)); if (gating()) gate.draw(); return; } for (let left = Math.min(.4, raw); left > .001; left -= .05) step(Math.min(.05, left)); draw();
+function frame(n) { if (!run) return; requestAnimationFrame(frame); const raw = (n - last) / 1000; last = n; if (raw > 2) return; if (gating()) { for (let left = Math.min(.4, raw); left > .001; left -= .05) gate.step(Math.min(.05, left)); if (gating()) gate.draw(); gateSlow = raw > 1 / 27 ? gateSlow + raw : Math.max(0, gateSlow - raw * .5); if (gateSlow > 2 && gatePost) { gatePost.dispose(); gatePost = null; renderer.setRenderTarget(null); } return; } for (let left = Math.min(.4, raw); left > .001; left -= .05) step(Math.min(.05, left)); draw();
   // Too slow for two seconds: first fewer pixels, then no glow.
   count++; slow = raw > 1 / 27 ? slow + raw : Math.max(0, slow - raw * .5); if (slow > 2 && count > 90) { slow = 0; if (ratio > 1) { ratio = Math.max(1, ratio * .72); size(); } else if (composer) { composer.dispose(); composer = null; bloom = null; renderer.setRenderTarget(null); size(); } }
 }
