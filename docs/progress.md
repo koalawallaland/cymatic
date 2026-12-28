@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-28 · The KT plays video on KT Live has the drone flight from the top of the Coast Road again, after the winding road: the scout lifts off the car, flies the lights and comes home by the moon. Twenty-two places, 2 minutes 24. The flight itself never left the game; the Coast Road test passes on phone and desktop.
 - 2026-12-27 · Field Note 026, Star in a jar: sonoluminescence, from a post KT sent saying nobody knows why it happens. The leading explanation, what is still open, and the fusion claim that did not hold up. English and Traditional Chinese, in `fieldnotes/index.html`. (Claude)
 - 2026-12-27 · W4TCHERS · KT’s manifesto and city-level sousveillance and equiveillance views for the Cymatic Field Atlas.
 - 2026-12-27 · KT Live's Watch KT play section has a new video: KT on facecam in twenty-one places across Mall World, in story order, 2 minutes 13 (`mall-world/media/kt-plays-all.mp4`). Her jacket is zipped on the facecam, she has her new walk, and the drone she built, the balcony, the Old Mill, the winding road and the plane are in it. Filmed with `mall-world/tools/film_kt_plays.py`. It replaces the 68-second one from 23 December. Scripted moves and lines.
