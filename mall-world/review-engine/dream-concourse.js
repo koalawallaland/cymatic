@@ -6,7 +6,8 @@
 import * as T from 'three';
 import { EYE } from '@mall/world';
 import { material } from '@mall/dream-models';
-import { dressPools, POOL_H, POOL_ENTRY, inPools } from './dream-poolhall.js?v=2';
+import { surf } from './dream-surfaces.js?v=look8';
+import { dressPools, POOL_H, POOL_ENTRY, inPools } from './dream-poolhall.js?v=look8';
 
 export const PLAZA = [708, -230];   // well south of Mission Beach (x 690, z -22..110)
 const HALL = 3.2, H = HALL;   // ceiling height below ground (a room can set its own h)
@@ -97,6 +98,9 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   const meshes = [];
   const add = m => { scene.remove(m); below.add(m); meshes.push(m); return m; };
   const lit = (c, s = .16) => material(c, { emissive: c, emissiveIntensity: s });
+  // Scans: brick laid in a herringbone, polished stone in the food court, painted plaster, and bare concrete past EMPLOYEES ONLY.
+  const FLOORS = { bay: ['herringbone_parquet', { size: 2, relief: .3, picture: .7 }], north: ['herringbone_parquet', { size: 2, relief: .3, picture: .7 }], south: ['herringbone_parquet', { size: 2, relief: .3, picture: .7 }], food: ['marble_01', { size: 2.8 }], service: ['garage_floor', { size: 3, picture: .7, relief: .35 }], ramp: ['garage_floor', { size: 3, picture: .7, relief: .35 }], p2: ['garage_floor', { size: 3.4, picture: .45, relief: .25 }] };
+  const lamps = [];   // the ceiling panels that work: dream-look.js hangs a little light under them
   const panel = new T.MeshBasicMaterial({ color: '#f4f7e8' }), dead = new T.MeshBasicMaterial({ color: '#5d5f58' });
   const tile = new T.MeshStandardMaterial({ map: tileTexture(), roughness: .25, emissive: '#ffffff', emissiveIntensity: .35 }); tile.emissiveMap = tile.map;
   const mirror = new T.MeshStandardMaterial({ color: '#cfd8e6', metalness: .9, roughness: .08, emissive: '#55607a', emissiveIntensity: .35 });
@@ -106,7 +110,7 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   const comb = new T.MeshBasicMaterial({ color: '#f2c43a' });
 
   // ---- the plaza, on the surface ----
-  const [PX, PZ] = PLAZA, granite = lit('#3b3a42', .08), planter = lit('#4b4652', .1);
+  const [PX, PZ] = PLAZA, granite = surf(lit('#3b3a42', .08), 'concrete_pavement', { size: 3.4 }), planter = lit('#4b4652', .1);
   B(PX, -.02, PZ + 6.5, 34, .04, 21, granite);              // south of the pit
   B(PX, -.02, PZ - 15.5, 34, .04, 3, granite);              // north of the pit
   B(PX - 10.5, -.02, PZ - 9, 13, .04, 10, granite); B(PX + 10.5, -.02, PZ - 9, 13, .04, 10, granite);
@@ -114,11 +118,11 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   B(PX - 4, -3, PZ - 9, .3, 6, 10, tile); B(PX + 4, -3, PZ - 9, .3, 6, 10, tile); B(PX, -3, PZ - 14, 8, 6, .3, tile);
   B(PX, -6, PZ - 9, 8, .1, 10, lit('#8c3b2e', .1));
   B(PX, -4.3, PZ - 13.8, 3.2, 2.4, .05, green);             // the glass doors at the foot, lit green
-  for (const s of [-1.1, 1.1]) for (let i = 0; i < 16; i++) {
+  world.batch(() => { for (const s of [-1.1, 1.1]) for (let i = 0; i < 16; i++) {
     const t = i / 15;
     B(PX + s, -t * 6 + .02, PZ - 4.6 - t * 9.2, 1.6, .12, .62, steel);
     B(PX + s, -t * 6 + .085, PZ - 4.32 - t * 9.2, 1.6, .012, .06, comb);   // yellow step edges
-  }
+  } }, { touch: false });
   for (const s of [-2, 0, 2]) { const rail = B(PX + s, -2.0, PZ - 9.2, .14, .5, 11.2, steel); rail.rotation.x = -Math.atan2(6, 9.2); }
   // glass rails around the pit; the escalator's mouth is roped off, you ride it with the button
   B(PX - 4, .55, PZ - 9, .06, 1.1, 10, glass, true); B(PX + 4, .55, PZ - 9, .06, 1.1, 10, glass, true); B(PX, .55, PZ - 14, 8, 1.1, .06, glass, true);
@@ -138,8 +142,9 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
   let shopIndex = 0;
   for (const r of ROOMS) {
     const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, w = r.x1 - r.x0, d = r.z1 - r.z0;
-    const wallMat = r.wall === 'tile' ? tile : lit(r.wall, r.yellow ? .3 : .07), H = r.h ?? HALL;
-    add(B(cx, -.02, cz, w, .04, d, lit(r.floor, r.yellow ? .2 : .1)));
+    const rough = r.pipes, wallMat = r.wall === 'tile' ? tile : r.pool ? lit(r.wall, .07) : surf(lit(r.wall, r.yellow ? .3 : .07), rough ? 'concrete_wall_008' : 'white_plaster_02', { size: rough ? 3.2 : 2.4, relief: rough ? .8 : .45 }), H = r.h ?? HALL;
+    const floorMat = lit(r.floor, r.yellow ? .2 : .1); if (FLOORS[r.id]) surf(floorMat, ...FLOORS[r.id]);
+    add(B(cx, -.02, cz, w, .04, d, floorMat));
     add(B(cx, H + .05, cz, w, .1, d, lit(r.yellow ? '#d8cf9a' : '#cfcac2', r.dim ? .04 : .12)));
     for (const e of edges(r)) for (const [a, b] of wallRuns(r, e)) {
       const m = (a + b) / 2, len = b - a;
@@ -148,25 +153,27 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
     if (r.pool) continue;   // dressed by dream-poolhall.js
     // fluorescent panels on a grid; a few flicker, a few are dead
     const step = r.dim ? 8 : r.yellow ? 4 : 4.5;
-    for (let x = r.x0 + step / 2; x < r.x1; x += step) for (let z = r.z0 + step / 2; z < r.z1; z += step) {
+    world.batch(() => { for (let x = r.x0 + step / 2; x < r.x1; x += step) for (let z = r.z0 + step / 2; z < r.z1; z += step) {
       const roll = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
-      const p = add(B(x, H - .01, z, r.yellow ? 1.2 : .7, .04, r.yellow ? .6 : 1.4, roll < (r.dim ? .35 : .06) ? dead : panel));
-      if (roll > .9) flick.push(p);
-    }
-    if (r.shops) {   // shutters down along both long walls
+      const off = roll < (r.dim ? .35 : .06), p = add(B(x, H - .01, z, r.yellow ? 1.2 : .7, .04, r.yellow ? .6 : 1.4, off ? dead : panel));
+      if (roll > .9) { flick.push(p); world.gathering.pop(); }   // the ones that flicker change their paint, so they stay themselves
+      else if (!off && !r.yellow && !r.dim) lamps.push([x, H - .06, z]);
+    } }, { touch: false });
+    if (r.shops) world.batch(() => {   // shutters down along both long walls
       for (const side of [-1, 1]) for (let z = r.z0 + 3.5; z < r.z1 - 2; z += 6) {
         const x = side < 0 ? r.x0 + .14 : r.x1 - .14, name = SHOPS[shopIndex++ % SHOPS.length];
         add(B(x, 1.25, z, .06, 2.5, 4.6, steel));
         for (let y = .2; y < 2.5; y += .22) add(B(x - side * .04, y, z, .02, .03, 4.6, tread));
         world.sign(name, x - side * .06, 2.8, z, side < 0 ? Math.PI / 2 : -Math.PI / 2, 3.6); add(scene.children.at(-1));
       }
-    }
+    });
     if (r.food) {
-      for (let i = 0; i < 6; i++) {
+      const top = lit('#e7dccb', .1), seat = lit('#c0409c', .15);
+      world.batch(() => { for (let i = 0; i < 6; i++) {
         const x = r.x0 + 4 + (i % 3) * 7, z = r.z0 + 5 + Math.floor(i / 3) * 6;
-        add(B(x, .74, z, 1.3, .06, 1.3, lit('#e7dccb', .1), true)); add(B(x, .37, z, .12, .74, .12, steel));
-        for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) add(B(x + dx, .45, z + dz, .42, .06, .42, lit('#c0409c', .15)));
-      }
+        add(B(x, .74, z, 1.3, .06, 1.3, top, true)); add(B(x, .37, z, .12, .74, .12, steel));
+        for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) add(B(x + dx, .45, z + dz, .42, .06, .42, seat));
+      } });
       world.sign('FOOD COURT · CLOSED', r.x0 + .14, 2.7, (r.z0 + r.z1) / 2, Math.PI / 2, 5); add(scene.children.at(-1));
       add(B(r.x1 - .14, 1.9, r.z0 + 13, .06, 1.2, 5, lit('#202022', .02)));   // a dead menu board
     }
@@ -181,13 +188,13 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
     }
     if (r.yellow) {   // pillars, seeded so P2 is the same every night
       let seed = 17;
-      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let i = 0; i < 22; i++) {
+      const pillar = surf(lit(r.wall, .26), 'white_plaster_02', { size: 2.4, relief: .45 }), rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      world.batch(() => { for (let i = 0; i < 22; i++) {
         const x = r.x0 + 2 + rnd() * (w - 4), z = r.z0 + 2 + rnd() * (d - 6);
         if (Math.abs(x - 723) < 3 && z > r.z1 - 6) continue;   // keep the way in clear
         if (Math.abs(x - NOCLIP[0]) < 2.5 && z < r.z0 + 4) continue;
-        add(B(x, H / 2, z, .8, H, .8, lit(r.wall, .26), true));
-      }
+        add(B(x, H / 2, z, .8, H, .8, pillar, true));
+      } });
       world.sign('P2 ↓  PARKING', 723, 2.85, -396, 0, 3.4); add(scene.children.at(-1));
       add(B(NOCLIP[0], 1.1, r.z0 + .12, 1.1, 2.2, .04, new T.MeshBasicMaterial({ color: '#0b0a08' })));   // a gap in the wall
     }
@@ -263,6 +270,6 @@ export function mountConcourse({ scene, world, player, morning, camera }) {
     get label() { const r = roomAt(player.pos.x, player.pos.z); return 'THE CONCOURSE · ' + (r?.zone ?? r?.name ?? 'below').toUpperCase(); },
     get inPools() { return inPools(player.pos.x, player.pos.z); }, poolEntry: POOL_ENTRY,
     get seen() { return [...seen]; },
-    rooms: ROOMS,
+    rooms: ROOMS, lamps, skylights: pools.skylights,
   };
 }

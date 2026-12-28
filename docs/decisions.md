@@ -1,5 +1,7 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-27 · KT: every scene gets each layer of the reference look, lighting and fog included. Claude's rules for it: a look is left out where it would hurt a scene (no mirror on grass or carpet), the daycare keeps its pastel fog, KT's anime shading must survive the grade, and the 200-draw limit in the map tests stays (a storey loses its mirror before the limit moves).
+- 2026-12-27 · KT: the drone flight on the mountain unlocks Flight 222. Claude's choices, pending KT: the mountain flight is the scout's flight at the top of the Coast Road; skipping it or missing lights still unlocks; the old plane room stays as "The plane at the gate".
 - 2026-12-27 · KT asked for the Techno Hōyō reel to be found and built out. **Claude's choices** (pending KT): it's a playable room in Mall World called the Light Hall, not a copy of his temple; the lotuses' colours come from the Amida Sutra; no statue of the Buddha, only light; no use or imitation of his music. The reel calls him the 49th-generation head; interviews say 17th, so the page gives no number.
 - 2026-12-27 · KT asked for a blind experiment in Cymatic Studio. The helper and sleeper see separate cup instructions. The solo version labels every routine openly.
 - 2026-12-27 · KT: Chapter I should be ready to deploy professionally, with her host avatar. **Claude's choices** (pending KT): the end card says Chapter II is still to come and its button says Keep exploring (placeholder words for Astra); the switches on the title card sit under Options.

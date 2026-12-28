@@ -3,7 +3,8 @@
 // with the stores closed and the merchandise still there — an escalator that goes on too long, and an exit that
 // lets you back in. None of it is on the atlas. Words and sound direction are Astra's (2 Dec 2026).
 import * as T from 'three';
-import { mountDepthsMall, inWings } from './dream-depths-mall.js?v=1';
+import { surf } from './dream-surfaces.js?v=look8';
+import { mountDepthsMall, inWings } from './dream-depths-mall.js?v=look8';
 import { EYE } from '@mall/world';
 
 export const DEPTHS_COPY = {
@@ -29,7 +30,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   const tone = (...a) => morning.sound.tone(...a), now = () => morning.sound.now;
   const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return t; };
   const carpet = tex(128, 128, g => { g.fillStyle = '#2f3f52'; g.fillRect(0, 0, 128, 128); const c = ['#e0457f', '#3fc7c0', '#f3c56b', '#8a5fd0']; for (let i = 0; i < 26; i++) { g.fillStyle = c[i % 4]; g.save(); g.translate((i * 53) % 128, (i * 89) % 128); g.rotate(i); if (i % 3 === 0) g.fillRect(-7, -1.5, 14, 3); else if (i % 3 === 1) { g.beginPath(); g.moveTo(0, -6); g.lineTo(6, 5); g.lineTo(-6, 5); g.fill(); } else { g.beginPath(); g.arc(0, 0, 3, 0, 7); g.fill(); } g.restore(); } }, 10, 3);
-  const wood = mat('#7a4a2a', { roughness: .45 }), brass = mat('#c9a45a', { metalness: .7, roughness: .3 }), wallM = mat('#e7d3b3'), dark = mat('#2a2230'), amber = '#ffb65c';
+  const wood = mat('#7a4a2a', { roughness: .45 }), brass = mat('#c9a45a', { metalness: .7, roughness: .3 }), wallM = surf(mat('#e7d3b3'), 'white_plaster_02', { size: 2.6, relief: .5 }), dark = mat('#2a2230'), amber = '#ffb65c';
   const sign = (text, x, y, z, ry, col) => { const t = tex(256, 64, g => { g.fillStyle = '#1b1620'; g.fillRect(0, 0, 256, 64); g.fillStyle = col; g.font = '700 30px Georgia,serif'; g.textAlign = 'center'; g.shadowColor = col; g.shadowBlur = 12; g.fillText(text, 128, 42, 240); }); const m = add(new T.PlaneGeometry(2.6, .65), new T.MeshBasicMaterial({ map: t }), x, y, z); m.rotation.y = ry; return m; };
 
   // ---- the elevator door in the atrium, and the cabin ----
@@ -80,7 +81,7 @@ export function mountDepths({ scene, world, player, camera, morning, field = nul
   const shaft = add(new T.PlaneGeometry(4.2, 1.7), new T.MeshBasicMaterial({ color: '#050308' }), LX + 19.8, 3.39, LZ); shaft.rotation.x = Math.PI / 2;   // it goes up into the dark
   const glow = add(new T.PlaneGeometry(2, 3), new T.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: .8 }), LX + 21.7, 3.2, LZ); glow.rotation.y = -Math.PI / 2;
   // the exit hall
-  B(TOP[0], -.1, TOP[1], 8, .2, 6, mat('#cfc6b8')); B(TOP[0], 3.1, TOP[1], 8, .2, 6, mat('#efe6da')); B(TOP[0], 1.5, TOP[1] - 3, 8, 3, .2, wallM, true); B(TOP[0], 1.5, TOP[1] + 3, 8, 3, .2, wallM, true); B(TOP[0] - 4, 1.5, TOP[1], .2, 3, 6, wallM, true);
+  B(TOP[0], -.1, TOP[1], 8, .2, 6, surf(mat('#cfc6b8', { roughness: .4 }), 'marble_01', { size: 2.6 })); B(TOP[0], 3.1, TOP[1], 8, .2, 6, mat('#efe6da')); B(TOP[0], 1.5, TOP[1] - 3, 8, 3, .2, wallM, true); B(TOP[0], 1.5, TOP[1] + 3, 8, 3, .2, wallM, true); B(TOP[0] - 4, 1.5, TOP[1], .2, 3, 6, wallM, true);
   const exitGlass = add(new T.PlaneGeometry(3.2, 2.5), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .92 }), TOP[0] + 3.95, 1.25, TOP[1]); exitGlass.rotation.y = -Math.PI / 2; sign('EXIT', TOP[0] + 3.9, 2.78, TOP[1], -Math.PI / 2, '#5cff8a').scale.set(.5, .7, 1);
   const exitLight = new T.PointLight('#ffffff', 0, 12); exitLight.position.set(TOP[0] + 2.5, 2, TOP[1]); scene.add(exitLight);
 

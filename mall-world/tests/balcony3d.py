@@ -13,7 +13,7 @@ fails = []
 def C(name, ok, info=''):
     print(('ok   ' if ok else 'FAIL ') + name + (f'  [{info}]' if info != '' else ''), flush=True); ok or fails.append(name)
 async def local(route):
-    m = re.search(r'npm/(three)@[^/]+/(.*)$', route.request.url.split('?')[0])
+    m = re.search(r'npm/(three|postprocessing)@[^/]+/(.*)$', route.request.url.split('?')[0])
     if not m or not NM: return await route.continue_()
     await route.fulfill(path=f'{NM}/{m[1]}/{m[2]}', content_type='text/javascript', headers={'access-control-allow-origin': '*'})
 # Draw one frame and read it back small: how many distinct colours, and how bright on average.

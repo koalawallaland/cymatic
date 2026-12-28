@@ -61,7 +61,8 @@ export function mountPolish({ renderer, scene, player, morning, workshop, bloom,
     box.setFromObject(c); if (box.isEmpty()) return; const p = places.get(c) ?? { at: new T.Vector3(), ball: new T.Sphere() }; p.at.copy(c.position); box.getBoundingSphere(p.ball); places.set(c, p);
   }
   let text = '';
-  return { get lamps() { return [...lamps, ...blanks].filter(l => l.layers.mask).length; },
+  return { ball: o => { const p = places.get(o); return p?.at.equals(o.position) ? p.ball : null; },   // where a big place is, for the mirror (dream-look.js)
+    get lamps() { return [...lamps, ...blanks].filter(l => l.layers.mask).length; },
     get ratio() { return ratio; },
     // The mall is one scene, and most of it is hundreds of metres away and out of sight. While the frame is drawn, big places
     // past the edge of view are put aside, and nothing in them (or in anything switched off) has its position worked out.

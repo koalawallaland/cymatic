@@ -2,12 +2,14 @@
 // OpenStreetMap, the USGS aerial under the US ones, scanned street furniture, and the place's public art to find.
 // One file draws any district: district.html?a=shibuya. Static geometry is merged per 160 m cell and material.
 import * as D from './district-data.js?v=2';
-import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=4';
+import { Walls, inPoly, makeCar } from './hillsdale-world.js?v=look8';
 import { makeTex, label } from './hillsdale-tex.js?v=3';
 import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
-import { mountHud } from './mw-hud.js?v=night4';
+import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
-import { SEEN } from './mw-state.js?v=17';
+import { SEEN } from './mw-state.js?v=look8';
+import { makeLook } from './look.js?v=look10';
+import { contact, trace, wet } from './maps-look.js?v=look8';
 let mwHud, speedAcc = 0;
 
 const $ = id => document.getElementById(id);
@@ -102,7 +104,7 @@ async function boot() {
   R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = 1.1; R3.outputColorSpace = T.SRGBColorSpace; $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(mobile ? 72 : 66, innerWidth / innerHeight, .1, 2600); cam.rotation.order = 'YXZ';
   scene = new T.Scene(); const asia = map.origin[1] > 60;
-  scene.background = new T.Color('#05070d'); fogD = mobile ? .0042 : .0032; scene.fog = new T.FogExp2(asia ? '#1a1424' : '#15131a', fogD);
+  scene.background = new T.Color('#05070d'); fogD = mobile ? .0042 : .0032; scene.fog = new T.FogExp2(asia ? '#2b1d40' : '#262034', fogD);
   const tex = makeTex(T, R3, { mobile });
   const ph = n => tex.named(n), as = tex.asphalt(), pv = ph('concrete_pavement'), cw = tex.concreteWall();
   const std = o => new T.MeshStandardMaterial(o);
@@ -161,7 +163,7 @@ async function boot() {
     scene.add(g); artObjs.push({ g, ring, sp, a, i });
   });
   // sky, moon, environment
-  scene.add(new T.HemisphereLight('#4a5a80', '#1a140e', .9)); const moon = new T.DirectionalLight('#a9bdff', .9); moon.position.set(-300, 500, -200); scene.add(moon);
+  scene.add(new T.HemisphereLight('#4d5288', '#2a1a14', .72)); const moon = new T.DirectionalLight('#b3c3ff', 1.7); moon.position.set(-420, 330, -260); scene.add(moon);
   const sky = new T.Mesh(new T.SphereGeometry(2400, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { tint: { value: new T.Color(asia ? '#2a1238' : '#2a160c') } },
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: 'uniform vec3 tint; varying vec3 v; float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164))) * 43758.5453); } void main(){ float y = max(v.y, 0.); vec3 c = mix(tint * .7, vec3(.02,.03,.07), pow(y, .45)); c += tint * pow(1. - y, 6.); float s = step(.9975, h(floor(v * 900.))); c += vec3(s) * smoothstep(.1, .5, y) * .8; gl_FragColor = vec4(c, 1.); }' }));
@@ -173,12 +175,16 @@ async function boot() {
   for (const r of map.roads) if (r.w >= 6 && !['runway', 'taxiway'].includes(r.cls)) for (let i = 0; i < r.pts.length - 1; i++) { const [x, z] = r.pts[i], d = Math.hypot(x - target[0], z - target[1]); if (d < bd && !inB(x, z)) { bd = d; best = { x, z, yaw: Math.atan2(-(r.pts[i + 1][0] - x), -(r.pts[i + 1][1] - z)), w: r.w }; } }
   best ||= { x: 0, z: 0, yaw: 0, w: 6 };
   Object.assign(me, { x: best.x, z: best.z, yaw: best.yaw }); Object.assign(carS, { x: best.x + Math.cos(best.yaw) * Math.min(3, best.w / 3), z: best.z - Math.sin(best.yaw) * Math.min(3, best.w / 3), yaw: best.yaw });
-  car = makeCar(T, { color: asia ? '#e8e6e0' : '#1b2a3a' }); scene.add(car);
+  car = makeCar(T, { color: asia ? '#e8e6e0' : '#1b2a3a' }); car.add(contact()); scene.add(car);
   const hl = new T.SpotLight('#fff3dc', 0, 80, .5, .45, 1.4); hl.position.set(0, .8, 2.3); hl.target.position.set(0, -.5, 14); car.add(hl, hl.target); car.userData.hl = hl;
+  // The finish: the roads are still wet, so lamps and windows lie in them, and light hangs under every street lamp.
+  fin = makeLook({ renderer: R3, scene, mobile, still: matchMedia('(prefers-reduced-motion:reduce)').matches }); { const S = mobile ? 1200 : 2000, DRY = new Set(['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'runway', 'taxiway']);
+    road = wet(fin.floor({ x: me.x, z: me.z, w: S, d: S, y: .052, strength: .5, rough: 1, blur: 2, tint: asia ? '#f1ecff' : '#fff2e2', when: () => !overview }), x => { for (const r of map.roads) if (!DRY.has(r.cls)) { x.lineWidth = Math.max(1.5, r.w - .5); trace(x, r.pts, false); x.stroke(); } }, mobile ? 1024 : 2048);
+    fin.beams(lamps.map(l => [l.x, 4, l.z]), { color: '#ffd2a0', opacity: .26, r0: .2, r1: 1.9, length: 3.9, near: [2, 6] }); }
   // postprocessing
   try { const P = await import('postprocessing');
     comp = new P.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 0 : 4 }); rp = new P.RenderPass(scene, cam); comp.addPass(rp);
-    comp.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: 1.1, luminanceThreshold: .6, luminanceSmoothing: .35, mipmapBlur: true }), new P.VignetteEffect({ darkness: .5, offset: .32 })));
+    comp.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: 1.1, luminanceThreshold: .6, luminanceSmoothing: .35, mipmapBlur: true }), new P.VignetteEffect({ darkness: .5, offset: .32 }), fin.grade(P, 'night')));
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   $('attr').textContent = `${map.attribution}.${map.aerial ? ' Aerial: USGS (public domain).' : ''} Public art: OpenStreetMap and Wikidata. ${PROP_CREDIT}.`;
@@ -235,7 +241,7 @@ function place(dt = 1 / 30) {
     cam.lookAt(carS.x - Math.sin(carS.yaw) * 4, 1.2, carS.z - Math.cos(carS.yaw) * 4); car.userData.hl.intensity = 90; return; }
   car.userData.hl.intensity = 0; cam.position.set(me.x, EYE, me.z); cam.rotation.set(me.pitch, me.yaw, 0);
 }
-let kt = null; const paint = () => { if (comp) comp.render(); else R3.render(scene, cam); };
+let kt = null; let fin = null, road = null; const paint = () => { road?.follow?.(me.x, me.z, mobile ? 250 : 600); fin?.draw(cam); if (comp) comp.render(); else R3.render(scene, cam); };
 function render() { place(); if (kt) kt.draw(paint); else paint(); }
 
 // ---------- interaction ----------
