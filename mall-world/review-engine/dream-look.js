@@ -10,6 +10,8 @@
 // Surfaces are in dream-surfaces.js, repeated boxes in world.batch(). ?look=0 or ?fx=0 turns the mirrors and beams off.
 import * as T from 'three';
 import { makeLook } from '../look.js?v=look10';
+import { wet } from '../maps-look.js?v=look8';
+import { LAMPS, WET } from './dream-grounds.js?v=look11';
 import { ROOF } from './dream-roof.js?v=look8';
 import { WING } from './dream-depths-mall.js?v=look8';
 
@@ -33,13 +35,15 @@ Object.assign(LIGHT, {
   condo: but('mall', { sky: C('#f1dfe8'), ground: C('#7b6a6c'), key: C('#ffe2d6'), from: V(-1, .7, .15), power: .9, hold: .85, haze: C('#c9b2bd'), near: 16, far: 200 }), workshop: but('honey', { power: .5, hold: .9, haze: C('#3a2432'), near: 8, far: 70 }),
   lobby: but('mall', { power: .7, haze: C('#a8957c'), near: 12, far: 110 }), court: but('mall', { power: .35, key: C('#eaf6ff'), from: V(.2, 1, -.3), haze: C('#4a4058') }), depths: but('honey', { near: 10, far: 90 }), arcade: but('mall', { key: C('#d9b8ff'), power: .6, haze: C('#241c42'), near: 9, far: 80 }),
   roof: but('sunset', { key: C('#ff9a78'), power: .8, haze: C('#6a4478'), near: 30, far: 190 }), plaza: but('sunset', { power: 1.1 }), coast: but('own', { carry: .4, haze: C('#e6a3b2'), near: 34, far: 190 }), street: but('own', { haze: C('#e3d0d4'), near: 34, far: 170 }), streetDark: but('own', { haze: C('#33263f'), near: 16, far: 110 }),
+  // KT, 28 Dec 2026: lamps lit under the same pink sky, so the ground sits darker than the sky and the wet paving can show it
+  dusk: but('sunset', { key: C('#ff9f78'), power: 1.25, sky: C('#b9a4ea'), ground: C('#6a4a62'), hold: .4, carry: .28, haze: C('#c58aa8'), near: 24, far: 150 }), rainy: but('sunset', { key: C('#ff8f78'), power: .7, sky: C('#9c8fd8'), ground: C('#4a3450'), hold: .32, carry: .3, haze: C('#8e5f8c'), near: 14, far: 100 }),
   zeptoverse: but('mall', { power: .15, hold: .85, haze: C('#66617f'), near: 24, far: 100 }), aquarium: but('water', { power: 0, hold: 1, sky: C('#f0d9e6'), ground: C('#6d6b65'), haze: C('#213b38'), near: 18, far: 65 }),
 });
-const ROOM = { atrium: 'mall', toilets: 'mall', hotel: 'honey', tokyo: 'mall', pools: 'water', exit: 'lobby', missionbeach: 'coast', missionmarket: 'coast', belmont: 'coast' };   // the rest go by their own name, and outdoors by 'sunset'
+const ROOM = { atrium: 'mall', toilets: 'mall', hotel: 'honey', tokyo: 'mall', pools: 'water', exit: 'lobby', missionbeach: 'coast', missionmarket: 'coast', belmont: 'coast', standard: 'dusk', victorian: 'dusk', cabanas: 'dusk', views: 'dusk', village: 'dusk', shore: 'dusk', delgrounds: 'dusk', catalina: 'dusk', catalinabay: 'dusk', jiufen: 'rainy' };   // the rest go by their own name, and outdoors by 'sunset'
 const THEIRS = { goldfish: 1, skynode: 1, shrine: 1 };   // these three light and fog themselves, last of all
 
 // Where things touch the floor. Region in metres: x0, x1, z0, z1, floor height.
-const REGIONS = { mall: [-43, 43, -59, 25, 0], premium: [-9, 9, 289, 311, 0], airport: [126, 174, -22, 22, 0], ahwahnee: [396, 444, -22, 22, 0], condo: [862.6, 877.4, -5.4, 5.4, 0], workshop: [954, 966, -5, 5, 0], concourse: [678, 738, -426, -295, .02], lobby: [1295, 1305, 33, 47, .01], depths: [1095, 1145, -32, 32, 0], exit: [1175, 1185, -4, 4, 0], plaza: [690, 726, -247, -212, 0] };
+const REGIONS = { mall: [-43, 43, -59, 25, 0], premium: [-9, 9, 289, 311, 0], airport: [126, 174, -22, 22, 0], ahwahnee: [396, 444, -22, 22, 0], condo: [862.6, 877.4, -5.4, 5.4, 0], workshop: [954, 966, -5, 5, 0], concourse: [678, 738, -426, -295, .02], lobby: [1295, 1305, 33, 47, .01], standard: [307, 353, -21, 21, .012], victorian: [487, 533, -21, 21, .012], cabanas: [487, 533, 51, 93, .012], views: [487, 533, 123, 165, .012], village: [487, 533, 195, 237, .012], shore: [487, 533, 267, 309, .012], delgrounds: [487, 533, 339, 381, .012], jiufen: [577, 623, -21, 21, .012], aircraft: [146, 154, 63, 82, .05], catalina: [757, 803, -21, -5, 0], depths: [1095, 1145, -32, 32, 0], exit: [1175, 1185, -4, 4, 0], plaza: [690, 726, -247, -212, 0] };
 const REGION = { atrium: 'mall', toilets: 'mall', hotel: 'mall', tokyo: 'mall', pools: 'concourse', p2: 'concourse', court: 'depths', arcade: 'depths' };
 function contacts(scene, colliders, [x0, x1, z0, z1, y]) {
   const list = colliders.filter(c => { const w = c.maxX - c.minX, d = c.maxZ - c.minZ; return c.minX > x0 - 1 && c.maxX < x1 + 1 && c.minZ > z0 - 1 && c.maxZ < z1 + 1 && Math.min(w, d) < 5 && Math.min(w, d) > .1; }), PAD = .38;
@@ -83,7 +87,6 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
 
   // Beams thin out with distance at the rate the room's haze thickens.
   const lightOf = z => LIGHT[ROOM[z] ?? z] ?? LIGHT.sunset;
-  for (const z in BEAMS) { const h = lightOf(z); BEAMS[z][1].haze ??= .9 / (h.far - h.near); }
   const key = new T.DirectionalLight('#fff', 0); key.name = 'look-key'; scene.add(key, key.target);   // its target stays at the origin: only the direction matters
   const now = { ...LIGHT.own, key: LIGHT.own.key.clone(), from: LIGHT.own.from.clone(), sky: LIGHT.own.sky.clone(), ground: LIGHT.own.ground.clone(), lamp: LIGHT.own.lamp.clone(), haze: LIGHT.own.haze.clone() }, before = new T.Vector3(1e9, 0, 0), shades = {}; let shade = null;
   function lightRoom(dt, amount, horror) {
@@ -95,10 +98,28 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
     if (horror) return;   // the nightmare keeps its own dark
     const f = scene.fog; f.color.lerpColors(now.haze, f.color, amount * .4); f.near = Math.max(1, now.near + (f.near - 32) * .5); f.far = now.far + (f.far - 110) * .5;   // the wind still thickens it
   }
+  // ---- the open-air places, the plane and the rooms with no lamps of their own (KT, 28 Dec 2026) ----
+  const wetFloor = (k, x, z, w, d, more) => FLOORS[k] = box(x, z, w, d, { y: .006, strength: .8, rough: .8, blur: 1.2, reach: 95, wet: WET[k], ...more });
+  wetFloor('standard', 330, 0, 45, 41, { reach: 120 }); wetFloor('aircraft', 150, 78, 45, 41, { strength: .5 }); wetFloor('jiufen', 600, 0, 45, 41, { strength: .85 }); wetFloor('victorian', 510, 0, 45, 41);
+  for (const [k, z] of [['cabanas', 72], ['views', 144], ['village', 216], ['shore', 288]]) wetFloor(k, 510, z, 45, 41); wetFloor('delgrounds', 510, 355, 84, 52);
+  FLOORS.catalina = FLOORS.catalinabay = box(780, 26, 90, 95, { y: -.535, strength: .5, rough: 1, blur: 1.4, reach: 150 });
+  FLOORS.street = { ...FLOORS.streetDark, strength: .22 };   // the same road by day, only damp
+  const lantern = { color: '#ffd7a0', opacity: .17, r0: .1, r1: 1.25, length: 2.85, near: [1.6, 5] };
+  for (const k in LAMPS) BEAMS[k] = [LAMPS[k], k === 'jiufen' ? { ...lantern, color: '#ff8dbb', opacity: .2, r0: .14, r1: .8, length: 1.75, near: [1, 3.4] } : lantern]; BEAMS.catalinabay = BEAMS.catalina; delete FLOORS.catalinabay;   // aboard, you look down through the glass, so the sea there stays clear
+  // Low sun through the windows. slant: how far a shaft runs in x and z for every metre it falls (the painted sun is ahead of you).
+  const low = { color: '#ffb98c', opacity: .3, near: [1.2, 4], fall: .5, edge: 1 }, row = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  BEAMS.airport = [row(8, i => [132.5 + i * 5, 3.05, -10]), { ...low, r0: .95, r1: 1.25, length: 3, slant: [.35, 2.1] }]; BEAMS.ahwahnee = [row(7, i => [405 + i * 5, 5, -16.6]), { ...low, opacity: .34, r0: 1.1, r1: 1.6, length: 5, slant: [.4, 1.9] }];
+  BEAMS.aircraft = [row(7, i => [147.6, 1.95, 68 + i * 1.45]), { ...low, opacity: .08, r0: .22, r1: .5, length: 1.9, near: [1.4, 4], slant: [1.35, .2] }]; BEAMS.street = [row(6, i => [street.road[0] + (i - 2.5) * 9, 6.5, street.road[1] - 5]), { ...low, color: '#ffe0b8', opacity: .09, r0: 1, r1: 1.7, length: 6.4, near: [3, 9], slant: [.3, 1.2] }];
+  BEAMS.premium = [grid([-4, 4], 3.3, [294, 300, 306]), { ...panel, color: '#f1e4ff', opacity: .12, length: 3.2, r1: 1.4 }]; BEAMS.depths = [[1106, 1120, 1134].map(x => [x, 3, 0]), { color: '#ffcf8f', opacity: .14, r0: .2, r1: 1.5, length: 2.9, near: [1.5, 5] }];
+  BEAMS.arcade = [[1112, 1120, 1128].map(x => [x, WING.h - .2, -19]), { color: '#c79cff', opacity: .1, r0: .5, r1: 1.7, length: WING.h - .3, near: [2, 6] }]; BEAMS.exit = [[[1180, 2.9, 0]], { ...panel, color: '#ffffff', length: 2.8, r1: 1.5 }];
+  BEAMS.roof = [[[ROOF.x - 2, 2.6, ROOF.z + 4.6]], { color: '#ffcf9a', opacity: .16, r1: 1.4, length: 2.5, near: [1.5, 5] }];
+  for (const z in BEAMS) { const h = lightOf(z); BEAMS[z][1].haze ??= .9 / (h.far - h.near); }
+  const lean = (m, [dx, dz] = [0, 0], list) => { if (!m || !(dx || dz)) return m; const p = m.geometry.attributes.position, n = p.count / list.length; for (let i = 0; i < p.count; i++) { const f = list[Math.floor(i / n)][1] - p.getY(i); p.setX(i, p.getX(i) + f * dx); p.setZ(i, p.getZ(i) + f * dz); } p.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); return m; };
+
   const floors = {}, beams = {}, made = new Map();   // three rooms share one road, so each is built once, the first time it is needed
   const once = (o, build) => { if (!made.has(o)) made.set(o, build()); return made.get(o); };
-  const floorOf = k => FLOORS[k] ? floors[k] ??= once(FLOORS[k], () => { const f = look.floor({ ...FLOORS[k], when: () => on === f }); if (f) f.spec = FLOORS[k]; return f; }) : null;
-  const beamsOf = k => BEAMS[k] ? beams[k] ??= once(BEAMS[k], () => look.beams(...BEAMS[k])) : null;
+  const floorOf = k => FLOORS[k] ? floors[k] ??= once(FLOORS[k], () => { const f = look.floor({ ...FLOORS[k], when: () => on === f }); if (f) { f.spec = FLOORS[k]; if (f.spec.wet) wet(f, f.spec.wet, mobile ? 512 : 1024); } return f; }) : null;
+  const beamsOf = k => BEAMS[k] ? beams[k] ??= once(BEAMS[k], () => lean(look.beams(BEAMS[k][0], BEAMS[k][1]), BEAMS[k][1].slant, BEAMS[k][0])) : null;
   let zone = '', on = null, rays = null, raysWhen = null, k = 0, near = [], was = new Uint8Array(0), sorted = -1e9, clock = 0;
 
   // Which room is this? The game's own names, and the few places that have none.
@@ -138,7 +159,7 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
       if (rays) rays.visible = !raysWhen || raysWhen();
       const flooded = coast.floodLevel > .01 && FLOORS[zone] === FLOORS.missionbeach, dry = zone === 'streetDark' && !street.dusk;
       const want = flooded || dry ? null : floorOf(zone);
-      if (want !== on) { k -= dt * 5; if (k <= 0 || !on) { k = 0; on = want; sorted = -1e9; } } else if (k < 1) k = Math.min(1, k + dt * 2.5);
+      if (want !== on) { k -= dt * 5; if (k <= 0 || !on) { k = 0; if (on) { on.rt.dispose(); on.drawn = false; } on = want; sorted = -1e9; } } else if (k < 1) k = Math.min(1, k + dt * 2.5);
       if (on) on.strength = on.spec.strength * k;
       clock += dt;
       const hid = !!on && !look.dropped;   // decided before the draw: the mirrors can drop out during it, and what was hidden must still come back
