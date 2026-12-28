@@ -4,6 +4,7 @@
 // University of Pennsylvania, built dial-and-pulley devices he called spiritoscopes to test mediums, and published them in 1855.
 // What the instrument says in the game is fiction and is labelled as fiction. Astra owns those words; [ph] marks Claude's placeholders.
 import * as T from 'three';
+import { surf } from './dream-surfaces.js?v=look8';
 import { EYE } from '@mall/world';
 
 export const WORKSHOP_COPY = {
@@ -40,14 +41,14 @@ export function mountWorkshop({ scene, world, player, morning, positions, pause,
   const tone = (...a) => morning.sound.tone(...a), now = () => morning.sound.now;
 
   // ---------- The room ----------
-  const wall = mat('#3b2c3a'), floor = mat('#5a3f3a', { roughness: .6 }), wood = mat('#4a3328'), velvet = mat('#6d2748'), brass = mat('#c9a45a', { metalness: .7, roughness: .3 });
+  const wall = surf(mat('#3b2c3a'), 'white_plaster_02', { size: 2.6, relief: .5 }), floor = surf(mat('#5a3f3a', { roughness: .5 }), 'herringbone_parquet', { size: 2.2, relief: .4 }), wood = surf(mat('#4a3328'), 'herringbone_parquet', { size: 3.4, picture: .8, relief: .2 }), velvet = surf(mat('#6d2748'), 'velour_velvet', { size: .6 }), brass = mat('#c9a45a', { metalness: .7, roughness: .3 });
   B(WX, -.12, WZ, 10.4, .24, 8.4, floor); B(WX, 3.1, WZ, 10.4, .2, 8.4, wall);
   B(WX, 1.5, WZ - 4.1, 10.4, 3, .2, wall, true); B(WX, 1.5, WZ + 4.1, 10.4, 3, .2, wall, true); B(WX - 5.1, 1.5, WZ, .2, 3, 8.4, wall, true); B(WX + 5.1, 1.5, WZ, .2, 3, 8.4, wall, true);
   B(WX, .45, WZ - 3.5, 4.6, .9, 1, wood, true); B(WX, .92, WZ - 3.5, 4.8, .06, 1.1, mat('#2e2019'));                 // the bench
   B(WX - 3.9, 1.1, WZ - 3.85, 1.6, 2.2, .3, wood, true); for (let i = 0; i < 4; i++) B(WX - 3.9, .35 + i * .5, WZ - 3.68, 1.45, .03, .05, brass);   // plate shelf
   B(WX + 3.6, .4, WZ - 3.5, 1.4, .8, .8, wood, true); B(WX + 3.6, .83, WZ - 3.5, 1.3, .06, .7, velvet);               // velvet-lined case
   B(WX, 1.05, WZ + 4.02, 1, 2.1, .08, mat('#8a6f63'));                                                               // the way back
-  B(WX, .007, WZ - .4, 5, .012, 3.4, mat('#4b2238'));
+  B(WX, .007, WZ - .4, 5, .012, 3.4, surf(mat('#4b2238'), 'velour_velvet', { size: .5, relief: .9 }));
   const lampM = mat('#ffd9a8', { emissive: '#ffb86b', emissiveIntensity: 1.6 }); add(new T.SphereGeometry(.14, 14, 10), lampM, WX, 2.35, WZ - 2.6); add(new T.CylinderGeometry(.006, .006, .65, 5), brass, WX, 2.75, WZ - 2.6);
   const glow = new T.PointLight('#ffc98a', 9, 11); glow.position.set(WX, 2.2, WZ - 2.2); scene.add(glow);
   const candleM = mat('#fff3d6', { emissive: '#ffcf8a', emissiveIntensity: .2 }); add(new T.CylinderGeometry(.03, .03, .14, 10), candleM, WX + 3.6, .93, WZ - 3.5);

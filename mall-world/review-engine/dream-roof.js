@@ -5,7 +5,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EYE } from '@mall/world';
-import { LOBBY } from './dream-lobby.js?v=roof1';
+import { LOBBY } from './dream-lobby.js?v=look8';
 import { buildEggShip } from './egg-ship.js?v=1';
 import { hasBox, load } from '../balcony-game.js?v=2';
 

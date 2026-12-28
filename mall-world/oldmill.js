@@ -3,12 +3,14 @@
 import * as G from './oldmill-game.js?v=1';
 import * as P from './oldmill-plan.js?v=1';
 import * as F from './oldmill-files.js?v=1';
-import { Walls } from './hillsdale-world.js?v=4';
-import { buildOldMill, LOOK } from './oldmill-world.js?v=walk1';
+import { Walls } from './hillsdale-world.js?v=look8';
+import { buildOldMill, LOOK } from './oldmill-world.js?v=look8';
 import * as CURE from './cure.js?v=1';
-import { mountHud } from './mw-hud.js?v=night4';
+import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
+import { makeLook } from './look.js?v=look10';
+import { carve } from './maps-look.js?v=look8';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -31,7 +33,11 @@ async function boot() {
   T = await import('three'); const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'); try { await Promise.race([Promise.all([document.fonts.load('italic 500 60px Fraunces'), document.fonts.load('700 60px "Inter Tight"')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
   R3 = new T.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('debug') }); R3.setPixelRatio(+q.get('px') || Math.min(devicePixelRatio, mobile ? 1.5 : 2)); R3.setSize(innerWidth, innerHeight); R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = LOOK.exposure; $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 220); cam.rotation.order = 'YXZ'; W = buildOldMill(T, { renderer: R3, mobile, merge: g => mend(mergeGeometries(g, false)) });
-  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); comp.addPass(new Pp.EffectPass(cam, new Pp.BloomEffect({ intensity: LOOK.bloom[0], luminanceThreshold: LOOK.bloom[1], luminanceSmoothing: .3, mipmapBlur: true }), new Pp.VignetteEffect({ darkness: .42, offset: .3 }))); } catch { comp = null; }
+  // The finish: red tile that mirrors (cut round the creek, one mirror a storey), light under the globe lamps, and the grade.
+  fin = makeLook({ renderer: R3, scene: W.scene, mobile, still: calm }); { const all = { w: 102, d: 49, rough: .8, blur: 1.6, tint: '#ffe9d6' };
+    carve(fin.floor({ ...all, y: .008, strength: .5, when: () => cam.position.y < P.UP }), [P.OUT], [P.creekEdge(1.5)]); carve(fin.floor({ ...all, y: P.UP + .008, strength: .44, when: () => cam.position.y > P.UP + .4 }), [P.OUT], [[[P.VOID[0], P.VOID[1]], [P.VOID[2], P.VOID[1]], [P.VOID[2], P.VOID[3]], [P.VOID[0], P.VOID[3]]]]);
+    fin.beams(W.globes.map(([x, y, z]) => [x, y - .1, z]), { color: LOOK.globe, opacity: .2, r0: .2, r1: 1.5, length: 2.9, fall: 1.4 }); }
+  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); comp.addPass(new Pp.EffectPass(cam, new Pp.BloomEffect({ intensity: LOOK.bloom[0], luminanceThreshold: LOOK.bloom[1], luminanceSmoothing: .3, mipmapBlur: true }), new Pp.VignetteEffect({ darkness: .42, offset: .3 }), fin.grade(Pp, 'honey'))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
   hudM = mountHud({ here: 'the Old Mill', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { paused = anyCard(); } });
   $('loading').hidden = true; $('title').hidden = false; words(); hud(true); W.assign(me.u, EYE, me.v); place();
@@ -41,7 +47,7 @@ async function boot() {
   if (q.has('debug')) R3.info.autoReset = false, window.__om = { kt, state: () => st, me, G, P, W, keys, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { R3.info.reset(); render(); } }, aim: (u, y, v) => { const a = u - me.u, b = v - me.v; me.yaw = Math.atan2(-a, -b); me.pitch = Math.atan2(y - cam.position.y, Math.hypot(a, b)); }, looking: () => lookId, near: () => near()?.kind, use, info: () => ({ ...R3.info.render }) };
   let last = performance.now(), slow = 0, seen = 0; const loop = now => { const dt = Math.min(.05, (now - last) / 1000); const raw = now - last; last = now; if (started && !paused) { frame(dt); if (seen++ > 40 && raw < 400) { slow += raw > 40 ? 1 : -1; slow = Math.max(0, slow); if (slow > 70 && R3.getPixelRatio() > .8) { slow = 0; const k = R3.getPixelRatio() * .8; R3.setPixelRatio(k); comp?.setSize(innerWidth, innerHeight); } } } if (!q.has('hold')) render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
-const paint = () => { comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
+let fin = null; const paint = () => { fin?.draw(cam); comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
 
 // ---------- per frame ----------
 function frame(dt) {

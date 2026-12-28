@@ -1,12 +1,14 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=2';
-import { mountHud } from './mw-hud.js?v=night4';
+import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
+import { makeLook } from './look.js?v=look10';
+import { carve, contact, lampCones, rect, trace, wet } from './maps-look.js?v=look8';
 let mwHud;
-import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=3';
-import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=4';
+import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=look8';
+import { buildWorld, toLocal, toWorld, floorAt, FRAME, RAMP, END, SPAN, DIM, MALL, inPoly, makeCar, ATTRIBUTION } from './hillsdale-world.js?v=look8';
 import { propSpots, placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
 
 const $ = id => document.getElementById(id);
@@ -81,8 +83,8 @@ async function boot() {
   if (!/noprops/.test(location.search)) W.props = placeProps(T, propSpots(W, { DIM, DRIVE: G.DRIVE, RAMP, SPAN, MALL, CLUB, SUSHI, mobile })).then(n => { W.propCount = n; }, e => console.warn(e));
   // night sky, moon, environment for reflections
   scene.background = new T.Color('#05070d'); scene.fog = new T.FogExp2('#14121a', .0042);
-  W.mallScene.background = new T.Color('#06070b'); W.mallScene.fog = new T.FogExp2('#0d0c10', .014);
-  const moon = new T.DirectionalLight('#a9bdff', 1.1); W.moon = moon; moon.position.set(-200, 300, -100); scene.add(moon);
+  W.mallScene.background = new T.Color('#06070b'); W.mallScene.fog = new T.FogExp2('#1b1622', .014);
+  const moon = new T.DirectionalLight('#a9bdff', 1.1); W.moon = moon; moon.position.set(-260, 210, -130); scene.add(moon);
   W.hemi = new T.HemisphereLight('#4a5a80', '#1a140e', 1.0); scene.add(W.hemi);
   const skyG = new T.SphereGeometry(800, 32, 16), skyM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: {},
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
@@ -97,17 +99,27 @@ async function boot() {
   for (let i = 0; i < N; i++) { const l = new T.PointLight('#fff', 0, 18, 2); scene.add(l); lights.push(l); }
   W.mallLights = []; for (let i = 0; i < N; i++) { const l = new T.PointLight('#fff', 0, 22, 1.6); W.mallScene.add(l); W.mallLights.push(l); }
   // the car, with headlights
-  car = makeCar(T); scene.add(car);
+  car = makeCar(T); car.add(contact()); scene.add(car);
   const hl = new T.SpotLight('#fff3dc', 0, 60, .5, .45, 1.4); hl.position.set(0, .8, 2.3); hl.target.position.set(0, -.5, 14); car.add(hl, hl.target); car.userData.hl = hl;
   // the lot: start by the car, at the top of the ramp
   const [sx, sz] = toWorld(-6.8, -19); Object.assign(carS, { x: sx, z: sz, yaw: FRAME.yaw + Math.PI, v: 0 });
   const [px, pz] = toWorld(-4.6, -20); Object.assign(me, { x: px, z: pz, y: 0, yaw: FRAME.yaw + Math.PI, level: 'surface' });
   if (st.step === 'mall' || st.step === 'directory' || st.step === 'done') { me.level = 'mall0'; me.x = -5; me.z = 3; me.yaw = Math.PI; }
+  // The finish. Outside: asphalt still wet from rain, light under the lamps. Below: the sealed floor shines. Inside: the terrazzo mirrors.
+  { const o = { renderer: R3, mobile, still: matchMedia('(prefers-reduced-motion:reduce)').matches }, [mx, mz] = toWorld(0, RAMP + SPAN / 2), S = 340, [c0, c1] = MALL.court, H = MALL.half, C = MALL.courtHalf, V = MALL.voidHalf, U = MALL.upper;
+    fin = makeLook({ ...o, scene }); finMall = makeLook({ ...o, scene: W.mallScene });
+    wet(fin.floor({ x: FRAME.x, z: FRAME.z, w: S, d: S, y: .034, strength: .5, rough: 1, blur: 2, tint: '#fff2e2', when: () => !me.level.startsWith('mall') && me.level !== 'under' }), x => { W.wetGround(x, trace); x.fillStyle = '#000'; trace(x, [[-5.4, -.2], [5.4, -.2], [5.4, RAMP + 2], [-5.4, RAMP + 2]].map(p => toWorld(...p))); x.fill(); });
+    carve(fin.floor({ x: mx, z: mz, w: 300, d: 300, y: -6.2 + .004, strength: .3, rough: .6, blur: 2.6, when: () => me.level === 'under' }), [[[-DIM.HW, RAMP], [DIM.HW, RAMP], [DIM.HW, END], [-DIM.HW, END]].map(p => toWorld(...p))]);
+    const inside = up => () => me.level.startsWith('mall') && (cam.position.y > U + .3) === up, long = { x: 5, z: 90, w: 42, d: 180, rough: .5, blur: 1, tint: '#fff0dd' };
+    carve(finMall.floor({ ...long, y: .002, strength: .36, when: inside(false) }), [rect(-H, 0, H, c0), rect(-C, c0, C, c1), rect(-H, c1, H, MALL.len), rect(CLUB.x0, CLUB.z0, CLUB.x1, CLUB.z1)]);
+    carve(finMall.floor({ ...long, y: U + .102, strength: .4, when: inside(true) }), [...[-1, 1].flatMap(s => { const r = (a, b, z, q) => rect(Math.min(s * a, s * b), z, Math.max(s * a, s * b), q); return [r(V, H, 0, c0), r(V, H, c1, MALL.len), r(12.4, C, c0, c1), r(H, 12.4, c0, c0 + 4), r(H, 12.4, c1 - 4, c1)]; }), rect(-12.4, MALL.bridge[0], 12.4, MALL.bridge[1])]);
+    const lot = lampCones(fin, lights, { opacity: .45, lift: .25, r0: .22, r1: 3.6, length: 8.6, near: [2.5, 8] }), tube = lampCones(fin, lights, { opacity: .24, lift: .3, r0: .3, r1: 1.7, length: 4.4 }), can = lampCones(finMall, W.mallLights, { opacity: .24, lift: .42, r0: .24, r1: 1.7, length: 4.6 }), is = k => l => l.userData.kind === k ? l.intensity / (l.userData.base || l.intensity) : 0;
+    cones = mall => mall ? can(is('mall')) : (lot(is('sodium')), tube(is('tube'))); }
   // postprocessing
   try { const P = await import('postprocessing');
     const grain = new P.NoiseEffect({ premultiply: true, blendFunction: P.BlendFunction.SCREEN }); grain.blendMode.opacity.value = .035;
     comp = new P.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 0 : 4 }); W.rp = new P.RenderPass(scene, cam); comp.addPass(W.rp);
-    comp.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: 1.05, luminanceThreshold: .62, luminanceSmoothing: .35, mipmapBlur: true }), new P.VignetteEffect({ darkness: .5, offset: .32 }), grain));
+    comp.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: 1.05, luminanceThreshold: .62, luminanceSmoothing: .35, mipmapBlur: true }), new P.VignetteEffect({ darkness: .5, offset: .32 }), grain, fin.grade(P, 'mall')));
   } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp?.setSize(innerWidth, innerHeight); });
   updateDockNumbers(); setStair(); hud(true);
@@ -128,12 +140,12 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 
-let visionOn = false, kt = null, pace = 0;
+let fin = null, finMall = null, cones = null, visionOn = false, kt = null, pace = 0;
 function playVision() { visionOn = true; W.vision.t = 0; document.exitPointerLock?.(); document.body.classList.add('vision'); $('vision').hidden = false; }
 function endVision() { if (!visionOn) return; visionOn = false; if (!mobile && started) R3.domElement.requestPointerLock?.(); document.body.classList.remove('vision'); $('vision').hidden = true; say(zh ? '盡頭有什麼打開了。' : 'Something opened at the far end.', 3.5); }
 function render() {
   if (visionOn) { if (W.vision.tick(1 / 60, innerWidth / innerHeight)) endVision(); if (comp) { W.rp.mainScene = W.vision.scene; W.rp.mainCamera = W.vision.cam; comp.render(); W.rp.mainCamera = cam; } else R3.render(W.vision.scene, W.vision.cam); return; }
-  const mall = me.level.startsWith('mall'), paint = () => { if (comp) { W.rp.mainScene = mall ? W.mallScene : scene; comp.render(); } else R3.render(mall ? W.mallScene : scene, cam); };
+  const mall = me.level.startsWith('mall'), paint = () => { cones?.(mall); (mall ? finMall : fin)?.draw(cam); if (comp) { W.rp.mainScene = mall ? W.mallScene : scene; comp.render(); } else R3.render(mall ? W.mallScene : scene, cam); };
   if (kt) kt.draw(paint); else paint();
 }
 
@@ -171,7 +183,7 @@ function frame(dt) {
   lightT -= dt; if (lightT <= 0) { lightT = .2; assignLights(); }
   for (const l of lights) if (l.userData.flicker) l.intensity = l.userData.base * (Math.random() < .06 ? .2 : 1);
   // sound
-  { const under = me.level === 'under'; scene.fog.density += ((under ? .02 : .0042) - scene.fog.density) * Math.min(1, dt * 3); scene.fog.color.set(under ? '#0b0c0e' : '#14121a'); W.hemi.intensity = under ? .05 : 1.0; W.moon.intensity = under ? 0 : 1.1; R3.toneMappingExposure = under ? 1.05 : me.level.startsWith('mall') ? .85 : 1.1; W.sky.position.copy(cam.position); scene.environmentIntensity = under ? .12 : .35; W.mallScene.environmentIntensity = .16; }
+  { const under = me.level === 'under'; scene.fog.density += ((under ? .02 : .0042) - scene.fog.density) * Math.min(1, dt * 3); scene.fog.color.set(under ? '#15151c' : '#261f2e'); W.hemi.intensity = under ? .05 : .95; W.moon.intensity = under ? 0 : 1.7; R3.toneMappingExposure = under ? 1.05 : me.level.startsWith('mall') ? .85 : 1.1; W.sky.position.copy(cam.position); scene.environmentIntensity = under ? .12 : .35; W.mallScene.environmentIntensity = .16; }
   audio.set(me.level, carS.v, me.inCar); audio.tick(me.level, dt);
   // interactions available
   hud();
@@ -285,7 +297,7 @@ const tmpV = []; function assignLights() {
     if (!mall && (me.level === 'under') !== (sp.level === 'under')) continue;
     const d = (x - me.x) ** 2 + (z - me.z) ** 2 + (y - (me.y || 0)) ** 2; cand.push([d, x, y, z, sp.kind]); }
   cand.sort((a, b) => a[0] - b[0]);
-  pool.forEach((l, i) => { const c = cand[i]; if (!c) { l.intensity = 0; return; } l.position.set(c[1], c[2], c[3]);
+  pool.forEach((l, i) => { const c = cand[i]; if (!c) { l.intensity = 0; return; } l.position.set(c[1], c[2], c[3]); l.userData.kind = c[4];
     const k = c[4]; l.color.set(k === 'clubR' ? '#ff4a3a' : k === 'clubV' ? '#8a5cff' : k === 'clubW' ? '#ffe7d6' : k === 'clubG' ? '#7dffb0' : k === 'sakura' ? '#ff8cc6' : k === 'sodium' ? '#ffb15e' : k === 'dock' ? '#ffcc85' : k === 'tube' ? '#e6eeff' : k === 'fountain' ? '#7fd6ff' : k === 'court' ? '#b9c4ff' : '#fff0d8');
     l.intensity = k.startsWith('club') ? 60 : k === 'sakura' ? 34 : k === 'sodium' ? 520 : k === 'dock' ? 14 : k === 'tube' ? 22 : k === 'fountain' ? 30 : k === 'court' ? 90 : 110; l.distance = k === 'sodium' ? 46 : k === 'court' || k === 'mall' ? 24 : 16;
     l.userData.base = l.intensity; l.userData.club = k.startsWith('club'); l.userData.flicker = k === 'tube' && ((c[3] * 7) | 0) % 11 === 0; });

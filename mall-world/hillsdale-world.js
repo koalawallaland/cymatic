@@ -233,6 +233,8 @@ function buildExterior(T, W, osm, merge, mobile) {
   const flat = (pts, y = 0) => { const sh = new T.Shape(pts.map(p => new T.Vector2(p[0], -p[1]))); const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); worldUV(g, 8); return g; };
   for (const l of osm.land) kit.add(l.tag === 'retail' ? 'asphalt' : l.tag === 'railway' ? 'sidewalk' : 'grass', flat(l.pts, .005));
   for (const p of osm.parking) if (p.tag !== 'multi-storey') { kit.add('asphalt', flat(p.pts, .02)); stripes(T, kit, p.pts, r); }
+  // The asphalt from above, for the wet-road mirror: fill(canvas in metres, trace(canvas, points, closed)).
+  W.wetGround = (x, trace) => { for (const p of [...osm.land.filter(l => l.tag === 'retail'), ...osm.parking.filter(q => q.tag !== 'multi-storey')]) { trace(x, p.pts); x.fill(); } for (const rd of osm.roads) { x.lineWidth = roadW[rd.tag] || 6; trace(x, rd.pts, false); x.stroke(); } };
   const roadW = { primary: 16, primary_link: 8, secondary: 13, tertiary: 10, residential: 8, service: 6, living_street: 6 };
   for (const rd of osm.roads) { const w = roadW[rd.tag] || 6; ribbon(T, kit, rd.pts, w, .03, 'asphalt'); if (w >= 10) { ribbon(T, kit, rd.pts, w + 4.4, .0, 'sidewalk'); dashes(T, kit, rd.pts, rd.tag === 'primary' ? 'paintYellow' : 'paintWhite'); } }
   // Buildings: extruded footprints with real heights where OSM has them.

@@ -2,10 +2,12 @@
 // Rules: venusfort-game.js. Plan and collision: venusfort-plan.js. World: venusfort-world.js. On-screen words are placeholders for Astra [ph].
 import * as G from './venusfort-game.js?v=1';
 import * as P from './venusfort-plan.js?v=2';
-import { buildVenusFort, PLACE } from './venusfort-world.js?v=9';
-import { mountHud } from './mw-hud.js?v=night4';
+import { buildVenusFort, PLACE } from './venusfort-world.js?v=look8';
+import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
+import { makeLook } from './look.js?v=look10';
+import { carve, mirrorOnly, rect } from './maps-look.js?v=look8';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -28,7 +30,15 @@ async function boot() {
   T = await import('three'); const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'); try { await Promise.race([Promise.all([document.fonts.load('italic 500 60px Fraunces'), document.fonts.load('700 60px "Inter Tight"'), document.fonts.load('400 60px Michroma')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
   R3 = new T.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('debug') }); R3.setPixelRatio(+q.get('px') || Math.min(devicePixelRatio, mobile ? 1.5 : 2)); R3.setSize(innerWidth, innerHeight); R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = 1.02; $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 420); cam.rotation.order = 'YXZ'; W = buildVenusFort(T, { renderer: R3, mobile, merge: g => mend(mergeGeometries(g, false)) });
-  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); bloom = new Pp.BloomEffect({ intensity: .5, luminanceThreshold: .9, luminanceSmoothing: .2, mipmapBlur: true }); comp.addPass(new Pp.EffectPass(cam, bloom, new Pp.VignetteEffect({ darkness: .4, offset: .3 }))); } catch { comp = null; }
+  // The finish: polished paving that mirrors (never the canal, the sand or the tomb), light through the dome's eye and down the tomb's
+  // passage, and under the quay lanterns.
+  fin = makeLook({ renderer: R3, scene: W.scene, mobile, still: calm }); { const { F3, F1, CX, TX } = P, lvl = (a, b) => () => st.zone === 'fort' && cam.position.y > a && cam.position.y < b, floor = o => fin.floor({ strength: .3, rough: .9, blur: 1.8, tint: '#fff0dc', ...o });
+    carve(floor({ x: -30.5, z: 0, w: 221, d: 36, when: lvl(.2, F3 + .3) }), [rect(-141, -18, 80, 18)], [rect(-36, 7, -24, 17)]); carve(floor({ x: -58, z: 13.6, w: 83, d: 15, y: F3, when: lvl(F3 + .3, 99) }), [rect(-41, 16.6, -24, 21), rect(-41, 10.5, -36.3, 16.6), rect(-99.5, 6.3, -60, 10.2), rect(-45, 6.3, -16.8, 10.2), rect(-62, 10.2, -42, 14.3)]); carve(floor({ x: -13, z: 23.7, w: 56, d: 15.4, y: F1, when: lvl(-9, .2) }), [rect(-41, 17, 15, 31.4)]);
+    carve(floor({ x: CX + 47.5, z: 0, w: 101, d: 20, strength: .24, when: () => st.zone === 'canal' }), [rect(CX - 3, -10, CX + 7, 10), rect(CX + 7, -9.6, CX + 85.4, -4), rect(CX + 7, 4, CX + 85.4, 9.6), rect(CX + 85.4, -10, CX + 98, 10)]);
+    air = { fort: fin.beams([[0, 15.4, 0]], { color: '#fff', opacity: .7, r0: 2.1, r1: 5.2, length: 14.6, fall: .9, near: [3, 9] }), canal: fin.beams(W.lanterns, { color: '#ffd09a', opacity: .22, r0: .12, r1: 1.05, length: 2.4 }), tomb: fin.beams([[0, 0, 0]], { color: '#cfe0ff', opacity: .34, r0: .7, r1: 1.7, length: 11, fall: 1.1, near: [1, 4] }) };
+    mirrorOnly(fin, W.scene, o => W.reads.has(o.material));
+    if (air.tomb) { air.tomb.position.set(TX - .4, 1.5, 0); air.tomb.rotation.z = Math.PI / 2 - .24; } }
+  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); bloom = new Pp.BloomEffect({ intensity: .5, luminanceThreshold: .9, luminanceSmoothing: .2, mipmapBlur: true }); comp.addPass(new Pp.EffectPass(cam, bloom, new Pp.VignetteEffect({ darkness: .4, offset: .3 }), fin.grade(Pp, 'mall'))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
   hudM = mountHud({ here: 'VenusFort', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { paused = anyCard(); } });
   $('loading').hidden = true; $('title').hidden = false; words(); spot(st.zone); enter(); for (const i of st.finds) got(i); place(); hud(true);
@@ -38,7 +48,7 @@ async function boot() {
   if (q.has('debug')) R3.info.autoReset = false, window.__vf = { kt, state: () => st, me, G, P, W, keys, riding: () => !!ride, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { W.assign(me.x, me.y, me.z); R3.info.reset(); render(); } }, near: () => near()?.kind, hour: h => { st.hour = h; W.setHour(h, true); }, go: z => { st.zone = z; spot(z); enter(); }, use, info: () => ({ ...R3.info.render }) };
   let last = performance.now(), slow = 0, seen = 0; const loop = now => { const raw = now - last, dt = Math.min(.05, raw / 1000); last = now; if (started && !paused && !hudM.isOpen()) { frame(dt); if (seen++ > 40 && raw < 400) { slow = Math.max(0, slow + (raw > 40 ? 1 : -1)); if (slow > 70 && R3.getPixelRatio() > .8) { slow = 0; R3.setPixelRatio(R3.getPixelRatio() * .8); comp?.setSize(innerWidth, innerHeight); } } } if (!q.has('hold')) render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
-let kt = null; const paint = () => { comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
+let kt = null; let fin = null, air = {}; const paint = () => { for (const k in air) if (air[k]) air[k].visible = k === st.zone; air.fort?.material.uniforms.uColor.value.copy(W.sun.color); fin?.draw(cam); comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
 function coins() { for (const k in W.coins) W.coins[k].visible = G.coin(st)?.id === k; }
 function enter() { W.setZone(st.zone, st.hour); W.setOpen(st.open); W.setLamp(lampOn); coins(); if (bloom) bloom.intensity = PLACE[st.zone].bloom; W.assign(me.x, me.y, me.z); }
 const got = i => { const p = W.plaques[i]; p.userData.got = true; p.material.opacity = 0; };
