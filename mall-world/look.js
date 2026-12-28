@@ -37,7 +37,7 @@ const GLASS_F = `
 
 export function makeLook({ renderer, scene, mobile = false, still = false } = {}) {
   const Q = new URLSearchParams(location.search), off = Q.get('look') === '0' || Q.get('fx') === '0', film = () => !!document.documentElement.dataset.film;
-  const time = { value: 0 }, floors = [], beams = [], hide = [];
+  const time = { value: 0 }, floors = [], beams = [], hide = [], off_ = [], vis = [];   // off_ and vis: what the mirror pass hid, reused every frame
   const virt = new T.PerspectiveCamera(), clip = new T.Plane(), cp = new T.Vector4(), q = new T.Vector4(), pos = new T.Vector3(), dir = new T.Vector3(), rot = new T.Matrix4(), fr = new T.Frustum(), fm = new T.Matrix4(), size = new T.Vector2();
   const was = new T.Vector3(), wasQ = new T.Quaternion(), nowQ = new T.Quaternion(); let slow = 0, seen = 0, last = 0, tick = 0, dropped = false;
 
@@ -64,8 +64,8 @@ export function makeLook({ renderer, scene, mobile = false, still = false } = {}
     f.mesh.material.uniforms.uTex.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(virt.projectionMatrix).multiply(virt.matrixWorldInverse);
     clip.set(dir.set(0, 1, 0), -f.y).applyMatrix4(virt.matrixWorldInverse); cp.set(clip.normal.x, clip.normal.y, clip.normal.z, clip.constant);   // cut away everything below the floor
     const p = virt.projectionMatrix.elements; q.set((Math.sign(cp.x) + p[8]) / p[0], (Math.sign(cp.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]); cp.multiplyScalar(2 / cp.dot(q)); p[2] = cp.x; p[6] = cp.y; p[10] = cp.z + 1 - .003; p[14] = cp.w;
-    const was = [...floors.map(o => o.mesh), ...beams, ...hide].map(o => { const v = o.visible; o.visible = false; return [o, v]; }), sh = renderer.shadowMap.autoUpdate, rt = renderer.getRenderTarget(), ac = renderer.autoClear;
-    renderer.shadowMap.autoUpdate = false; renderer.autoClear = true; renderer.setRenderTarget(f.rt); renderer.clear(); renderer.render(scene, virt); renderer.setRenderTarget(rt); renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh; for (const [o, v] of was) o.visible = v;
+    let n = 0; const put = o => { off_[n] = o; vis[n++] = o.visible; o.visible = false; }; for (const o of floors) put(o.mesh); for (const o of beams) put(o); for (const o of hide) put(o); const sh = renderer.shadowMap.autoUpdate, rt = renderer.getRenderTarget(), ac = renderer.autoClear;
+    renderer.shadowMap.autoUpdate = false; renderer.autoClear = true; renderer.setRenderTarget(f.rt); renderer.clear(); renderer.render(scene, virt); renderer.setRenderTarget(rt); renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh; for (let i = 0; i < n; i++) off_[i].visible = vis[i];
     return true;
   }
   return {
