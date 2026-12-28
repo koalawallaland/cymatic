@@ -54,6 +54,7 @@ async def daycare(b):
     # five babies already signed in, and Sonny among them
     await pg.evaluate("()=>{const g=__day.game;g.night.map(v=>v.id).filter((id,i,a)=>id&&a.indexOf(id)===i).slice(0,5).forEach((id,k)=>g.s.babies.push({id,slot:k}));g.s.gap=99;for(let i=0;i<90;i++)__day.frame(1/30)}")
     await pg.evaluate(KEEP)
+    await pg.evaluate('()=>void __day.world.turn(0,.62)')   # tip down, so the babies on the floor are all in the picture
     f.scene('daycare', 'SONNY’S DAYCARE', 'inside the mall'); await roll(f, 3.2, '__day.world.turn(.16*h,0);__day.frame(h)')
     await pg.evaluate("()=>{__day.game.act('move',{x:.3,z:.4})}"); await roll(f, 3, '__day.world.turn(-.06*h,0);__day.frame(h)')
     s = f.scenes; await ctx.close(); return s, errors
@@ -86,7 +87,7 @@ async def drone(b):
     seed = "(()=>{localStorage.setItem('mw-drone-workbench-v1',JSON.stringify({opened:[],manual:true,seated:%s,checked:true}))})();" % PARTS
     ctx, pg, errors, f = await film.open_game(b, seed); await pg.add_style_tag(content=BARE); await pg.evaluate(KEEP); await pg.evaluate("document.querySelector('#wilshire-flight canvas')?.classList.add('film-keep')")
     await f.stand(864, 12.6, -math.pi / 2, .02); await pt.until(f, '__t.scoutFollow.visible', 60); await f.skip(1.5)
-    f.scene('scout', 'THE SCOUT', 'she built it; now it follows her'); await f.walk(3.4)
+    f.scene('scout', 'THE SCOUT', 'built on her own workbench'); await f.walk(3.4)
     print('    she walked from x 864 to', await pg.evaluate('__t.player.pos.x'))
     await pt.until(f, "document.getElementById('use').textContent.includes('Send the scout up')", 20); await f.use(); f.scene('launch', 'EYES ABOVE', None); await pt.until(f, "__t.wilshire.state==='air'", 20)
     await f.walk(4.2)
@@ -105,7 +106,7 @@ async def plane(b):
     ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'powered',got:[]}));localStorage.setItem('mw-dive-v1','1');")
     await pg.add_style_tag(content=BARE); await pg.evaluate(KEEP)
     await pt.go(f, 'airport'); f.scene('gate', 'GATE 22', 'now boarding'); await f.walk(2.4)
-    await pt.go(f, 'aircraft'); f.scene('plane', 'FLIGHT 222', 'every seat is empty'); await f.walk(4)
+    await pt.go(f, 'aircraft'); f.scene('plane', 'THE PLANE AT THE GATE'); await f.walk(4)
     s = f.scenes; await ctx.close(); return s, errors
 
 async def balcony(b):

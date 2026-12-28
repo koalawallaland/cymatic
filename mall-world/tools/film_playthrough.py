@@ -241,7 +241,7 @@ async def shrine(b):
     """The Pink Shrine and its ghost deer."""
     ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-shrine-seen','1');localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));")
     await pg.add_style_tag(content=CLEAN + '#shrine-frame{display:none}')
-    await go(f, 'shrine', 1.0); await until(f, "!!(__t.shrine && __t.shrine.ready)", 60); await f.skip(1.5); NX = -9000
+    await go(f, 'shrine', 1.0); await until(f, "!!(__t.shrine && __t.shrine.ready)", 60); await f.skip(4); NX = -9000
     f.scene('shrine', 'THE PINK SHRINE', 'always spring · nothing follows you here')
     await f.stand(NX, 5, 0, .04); await f.walk(3.0)
     f.scene('pagoda', 'THROUGH THE BLOSSOM')
