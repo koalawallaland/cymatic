@@ -2,7 +2,7 @@ import * as T from 'three';
 import { material, mesh, models } from '@mall/dream-models';
 
 export const destinations = {
-  airport: ['Sunset Terminal',150,0], aircraft: ['Flight 222',150,78],
+  airport: ['Sunset Terminal',150,0], aircraft: ['The plane at the gate',150,78],
   pools: ['The Mall · Poolrooms',719,-336.4],   // under the plaza, off the food court (dream-poolhall.js)
   standard: ['The Standard · Downtown LA',330,0],
   ahwahnee: ['The Ahwahnee · Great Lounge',420,0],
