@@ -61,14 +61,33 @@ async def boba(b):
     f.scene('street', 'WALK BOBA', 'past her own stencils'); await f.stand(859.5, 7.0, -math.pi / 2 + .35, .05); await f.walk(4.6)
     s = f.scenes; await ctx.close(); return s, errors
 
+async def flight(b):
+    """The top of the Coast Road: the scout lifts off the car, flies the lights around the mountain and comes home by the moon."""
+    ctx, pg, errors, f = await hl.page(b, 'coast-drive.html?film&open', '!!window.__step'); await pg.click('#play', force=True); info = lambda: pg.evaluate('__coast.info()')
+    skip = lambda n: pg.evaluate('n=>{for(let i=0;i<n;i++)__step(33.33,true);__step(1)}', n)
+    await skip(300); await pg.evaluate('void __coast.put(2150,12)')
+    for _ in range(120):
+        await pg.evaluate('()=>{for(let i=0;i<15;i++){__coast.pilot(26);__step(33.33,true)}__step(1)}')
+        if (await info())['top']: break
+    await pg.evaluate('void __coast.auto(null)')
+    for _ in range(140):   # the summit scene, up to where the scout leaves the roof
+        if await pg.evaluate("__coast.fly.group.visible"): break
+        await skip(6)
+    await pg.evaluate(hl.KEEP); f.scene('lift', 'THE DRONE FLIGHT', 'up from the roof of the car'); await hl.roll(f, 3, '__step(h*1000)')
+    while (await info())['mode'] != 'fly': await skip(3)
+    await pg.evaluate('void(__coast.S.autoFly=true)'); await skip(60); f.scene('lights', None); await hl.roll(f, 3.4, '__step(h*1000)')
+    await skip(300); f.scene('sea', None); await hl.roll(f, 3, '__step(h*1000)')
+    while (await info())['mode'] == 'fly': await skip(3)
+    await skip(24); f.scene('moon', None); await hl.roll(f, 3.4, '__step(h*1000)'); s = f.scenes; await ctx.close(); return s, errors
+
 async def night(b): return await pt.chase(b, '#hearts,#pauseB,#obj,#hint,#brake,#boost,#speedo,#clean,#pass,#beam,#skip,#stage a,#stage button{opacity:0!important}')
 
-OWN = {'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
+OWN = {'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
 # name on the page, group, its clips, trim [start, seconds or None] per clip, KT's line, her face
 SHOTS = [
     ('The Pink Drink', 'H', 'drink', {}, 'Okay, it glows. Cheers!', 'curious'),
     ('The Whale Shark', 'H', 'whale', {}, 'This mall has no bottom floor.', 'wow'),
-    ('Walk Boba', 'K', 'boba', {}, 'Morning walk with Boba.', 'happy'),
+    ('Walk Boba', 'K', 'boba', {'street': (0, 2.9)}, 'Morning walk with Boba.', 'happy'),
     ('The Event', 'K', 'event', {}, 'Why is the window glowing?', 'shock'),
     ('The Balcony Garden', 'H', 'balcony', {}, 'My tomatoes made it!', 'happy'),
     ('The Scout', 'H', 'drone', {}, 'I built her myself.', 'victory'),
@@ -86,6 +105,7 @@ SHOTS = [
     ('The Old Mill', 'H', 'mill', {}, 'I can hear the creek.', 'soft'),
     ('Gate 0', 'K', 'gate0', {}, 'Quiet shoes on.', 'smug'),
     ('The Winding Road', 'H', 'road', {}, 'Who built this road?', 'laugh'),
+    ('The Drone Flight', 'K', 'flight', {}, 'Go, go, go! Look at that moon.', 'victory'),
     ('The Plane', 'H', 'plane', {'gate': (0, None), 'plane': (.7, None)}, 'Every seat is empty.', 'shock'),
 ]
 
@@ -161,7 +181,7 @@ def build():
         im = Image.new('RGBA', (W, H), (24, 14, 40, 255)); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); d.ellipse((60, 40, 860, 640), fill=(255, 80, 180, 70)); d.ellipse((600, 200, 1300, 800), fill=(90, 220, 240, 50)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
         d = ImageDraw.Draw(im); font = lambda z: ImageFont.truetype(os.path.join(film.HERE_FONTS, 'fraunces-latin-500-italic.woff'), z); d.text((90, 290), top, font=font(84), fill=(255, 214, 240), anchor='lm'); d.text((94, 372), under, font=font(34), fill=(190, 236, 245), anchor='lm'); im.convert('RGB').save(WORK + '/cut/%s.png' % name)
         o = WORK + '/cut/%s.mp4' % name; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', str(film.FPS), '-t', str(dur), '-i', WORK + '/cut/%s.png' % name, '-vf', 'fade=t=in:d=0.3'] + enc + [o], check=True); parts.append(o); t += seconds(o)
-    says = [(.4, 2.3, 'hi_chat', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-one places after closing', 2.5)
+    says = [(.4, 2.3, 'hi_chat', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-two places after closing', 2.5)
     for k, (title, src, group, trims, line, mood) in enumerate(SHOTS):
         start = t
         for j, (path, a, dur) in enumerate(clips(src, group, trims)):
