@@ -3,6 +3,7 @@
 // her own art on the walls, and the Samoyed's bed and water bowl in his corner. Nothing here is needed to finish a task;
 // it is here so the room is worth coming back to once the world outside goes wrong.
 import * as T from 'three';
+import { surf } from './dream-surfaces.js?v=1';
 
 const CX = 870;
 export function mountCondo({ scene, world, getPhase = () => 'day' }) {
@@ -17,7 +18,7 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
     if (frame) add(new T.BoxGeometry(w + .08, h + .08, .03), mat(frame), 0, 0, -.02, g);
     add(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .05, toneMapped: false }), 0, 0, 0, g); return g;
   };
-  const wood = mat('#3a302c'), cream = mat('#f6f2ee'), pink = mat('#f3c9da'), lilac = mat('#cdb8ee'), sage = mat('#cfe3b0'), butter = mat('#f7e2a8');
+  const wood = mat('#3a302c'), cream = surf(mat('#f6f2ee'), 'velour_velvet', { size: .7, picture: .6, relief: .5 }), pink = mat('#f3c9da'), lilac = mat('#cdb8ee'), sage = mat('#cfe3b0'), butter = mat('#f7e2a8');   // the sofa is velour
 
   // Lilac wall behind the desk, and a shelf over it with the axolotl and the bao.
   box(CX + 4.25, 1.72, 4.985, 6.3, 2.56, .03, mat('#d9c8f2'));
@@ -38,7 +39,7 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
     const spot = new T.SpotLight('#ffe8cc', 6, 3.2, .6, .7); spot.position.set(0, 1.0, 1.2); g.add(spot, spot.target); }
 
   // Living corner: rug, a sofa facing the window, a low table with the boba on it.
-  box(CX - 3.7, .006, .8, 4.4, .012, 3.2, mat('#f1cfdc')); box(CX - 3.7, .013, .8, 3.9, .004, 2.7, mat('#f8e6ee'));
+  box(CX - 3.7, .006, .8, 4.4, .012, 3.2, surf(mat('#f1cfdc'), 'velour_velvet', { size: .5, relief: .9 })); box(CX - 3.7, .013, .8, 3.9, .004, 2.7, surf(mat('#f8e6ee'), 'velour_velvet', { size: .5, relief: .9 }));
   box(CX - 2.5, .24, .8, 1, .48, 2.6, cream, true); box(CX - 2.05, .62, .8, .26, .9, 2.6, cream);
   for (const dz of [-1.38, 1.38]) box(CX - 2.5, .42, .8 + dz, 1, .56, .18, cream);
   for (const [dz, m] of [[-.8, pink], [0, lilac], [.8, sage]]) { const c = box(CX - 2.32, .66, .8 + dz, .16, .44, .5, m); c.rotation.z = -.22; }

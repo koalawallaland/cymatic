@@ -4,6 +4,7 @@
 // in the lift to here, and the glass doors go out to the street; coming home is the same in reverse.
 // Everything is generated in code. Prompt words are Astra's (3 Dec 2026).
 import * as T from 'three';
+import { surf } from './dream-surfaces.js?v=1';
 import { EYE } from '@mall/world';
 
 const LB = [1300, 40], W = 9, D = 12, H = 3.3;                 // centre of the room; the glass doors are on +z, the lift on -z
@@ -32,7 +33,7 @@ export function mountLobby({ scene, world, player, morning }) {
   for (const z of [LB[1] - 2.5, LB[1] + 2.5]) box(2.4, .03, 1.2, new T.MeshBasicMaterial({ color: '#fff6e6' }), LB[0], H - .02, z);   // recessed panels
 
   // ---- walls: cream, panelled, with a dado rail ----
-  const cream = M('#ece3cf'), trim = M('#f6f0e2'), wall = (w, x, z, ry) => {
+  const cream = surf(M('#ece3cf'), 'white_plaster_02', { size: 2.4, picture: .4, relief: .35 }), trim = M('#f6f0e2'), wall = (w, x, z, ry) => {
     const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; root.add(g);
     box(w, H, .12, cream, 0, H / 2, 0, g); box(w, .08, .05, trim, 0, 1.05, .07, g); box(w, .18, .05, trim, 0, .09, .07, g);
     for (let px = -w / 2 + .9; px < w / 2 - .5; px += 1.6) { for (const [py, ph] of [[.55, .7], [2.1, 1.6]]) { box(1.2, .04, .03, trim, px + .6, py - ph / 2, .07, g); box(1.2, .04, .03, trim, px + .6, py + ph / 2, .07, g); box(.04, ph, .03, trim, px, py, .07, g); box(.04, ph, .03, trim, px + 1.2, py, .07, g); } }

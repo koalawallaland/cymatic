@@ -1,5 +1,6 @@
 import { keyLabel } from './key-label.js?v=1';
 import * as THREE from 'three';
+import { surf } from './dream-surfaces.js?v=1';
 
 export const PREMIUM_LABEL = 'Mall World Premium™';
 export const PREMIUM_ENTRY = [0, 307];
@@ -18,9 +19,9 @@ const tiers = [
 export function mountPremium({world, player, travel}) {
   const {scene, box, colliders} = world;
   const finish = (color, roughness = .37) => new THREE.MeshStandardMaterial({color, roughness});
-  const porcelain = finish('#fff5ff');
+  const porcelain = surf(finish('#fff5ff'), 'marble_01', { size: 2.6, picture: .5, relief: .2 });
   const grout = finish('#bab1d9');
-  const tile = [finish('#fff1fc'), finish('#dcfff6')];
+  const tile = ['#fff1fc', '#dcfff6'].map(c => surf(finish(c), 'marble_01', { size: 1.7, picture: .6, relief: .3 }));
   const chrome = finish('#9b90b3', .18);
   const lavender = finish('#dec0f4');
   const frosted = new THREE.MeshStandardMaterial({
@@ -36,11 +37,11 @@ export function mountPremium({world, player, travel}) {
   world.sign('PREMIUM™ / FREE TRIAL', 18, 2.75, -3.12, 0, 2.2);
 
   box(0, -.18, CENTER_Z, 16, .30, 20, grout);
-  for (let x = -7; x <= 7; x += 2) {
+  world.batch(() => { for (let x = -7; x <= 7; x += 2) {
     for (let z = -9; z <= 9; z += 2) {
       box(x, -.07, CENTER_Z + z, 1.96, .14, 1.96, tile[((x + z) / 2 + 8) % 2]);
     }
-  }
+  } }, { touch: false });
   box(0, 3.8, CENTER_Z, 16, .2, 20, porcelain);
   for (const side of [-1, 1]) {
     box(side * 8, 1.85, CENTER_Z, .28, 3.7, 20, porcelain, true);

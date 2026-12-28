@@ -44,8 +44,8 @@ const waterMat = time => new T.ShaderMaterial({ uniforms: { uTime: time },
 
 export function dressPools({ group, world, add }) {
   const time = { value: 0 }, map = tileMap();
-  const white = new T.MeshStandardMaterial({ map, roughness: .22, emissive: '#e9fbf7', emissiveMap: map, emissiveIntensity: .1 });
-  const aqua = new T.MeshStandardMaterial({ map, color: '#8fd3cf', roughness: .2, emissive: '#5fc4c2', emissiveIntensity: .16 });
+  const white = new T.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.2, roughness: .22, emissive: '#e9fbf7', emissiveMap: map, emissiveIntensity: .1 });
+  const aqua = new T.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.2, color: '#8fd3cf', roughness: .2, emissive: '#5fc4c2', emissiveIntensity: .16 });
   const pinkT = new T.MeshStandardMaterial({ map, color: '#f3b9cf', roughness: .25, emissive: '#e88fb4', emissiveIntensity: .14 });
   const glow = new T.MeshBasicMaterial({ color: '#fbfff4' }), dark = new T.MeshBasicMaterial({ color: '#0b2a30' });
   const steel = new T.MeshStandardMaterial({ color: '#dfe9ec', metalness: .7, roughness: .2, emissive: '#7fa0a4', emissiveIntensity: .25 });
@@ -83,11 +83,12 @@ export function dressPools({ group, world, add }) {
     for (let k = 0; k < 4; k++) { const q = 1 - k * .19, wet = put(new T.PlaneGeometry(w * q, .13), new T.MeshBasicMaterial({ color: new T.Color('#4fe0dc').lerp(new T.Color('#06303a'), k * .28) }), X1 - .24, .11 + (1 - q) * .5, z); wet.rotation.y = -Math.PI / 2; }
   }
   // round skylights with nothing above them
-  for (const [x, z] of [[714, -350], [723, -350], [732, -350], [714, -341], [732, -341], [714, -330.5], [727, -330.5]]) { const l = put(new T.CircleGeometry(1.05, 28), glow, x, H - .06, z); l.rotation.x = Math.PI / 2; const ring = put(new T.TorusGeometry(1.1, .09, 8, 28), aqua, x, H - .08, z); ring.rotation.x = Math.PI / 2; }
+  const skylights = [[714, -350], [723, -350], [732, -350], [714, -341], [732, -341], [714, -330.5], [727, -330.5]];
+  for (const [x, z] of skylights) { const l = put(new T.CircleGeometry(1.05, 28), glow, x, H - .06, z); l.rotation.x = Math.PI / 2; const ring = put(new T.TorusGeometry(1.1, .09, 8, 28), aqua, x, H - .08, z); ring.rotation.x = Math.PI / 2; }
   // a slide that comes out of the wall and stops above the small pool
   const path = new T.CatmullRomCurve3([[728, 5, -324.3], [728, 4.3, -327.5], [725.5, 3.3, -330.5], [722.6, 2.2, -330.2], [721.2, 1.1, -331.5]].map(p => new T.Vector3(...p)));
   put(new T.TubeGeometry(path, 40, .62, 16), new T.MeshStandardMaterial({ color: '#ffd1e3', roughness: .18, emissive: '#f28db8', emissiveIntensity: .18, side: T.DoubleSide }), 0, 0, 0);
   world.sign('POOLS →', 700.86, 2.7, -342, -Math.PI / 2, 2.6); add(world.scene.children.at(-1));
   world.sign('POOL CLOSED · WATER STILL RUNNING', CX, 4.3, Z0 + .24, 0, 7); add(world.scene.children.at(-1));
-  return { update(t) { time.value = t; } };
+  return { skylights: skylights.map(([x, z]) => [x, H - .1, z]), update(t) { time.value = t; } };
 }
