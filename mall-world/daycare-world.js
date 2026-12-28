@@ -193,7 +193,8 @@ export async function createWorld({ canvas, mobile = false, onProgress = () => {
   // The finish (look.js): a whisper of shine on the hard floors (never the grass or the rug), soft light under the ceiling lamps, a
   // pink edge of light on whoever the camera follows, then the glow and pastel grade. The mist is KT's and stays as it was.
   const finish = makeLook({ renderer, scene, mobile, still: calm }), soften = makeSoft({ renderer, look: finish, mobile }), edgeL = new T.DirectionalLight('#ffd9f0', 0); scene.add(edgeL, edgeL.target); finish.hide.push(boba.root, dots, ...banks, ...hearts.map(h => h.s));
-  for (const [x, z, w, d] of [[0, .65, 24, 5.6], [6.9, 6.1, 5.6, 5], [0, -6.3, 5.9, 8]]) { const f = finish.floor({ x, z, w, d, strength: .035, blur: 1.4, rough: .3, tint: '#fff4fb', far: .05, when: () => view !== 'corridor' }); if (f) f.mesh.material.polygonOffset = false; }   // so it stays under the rug
+  if (mobile) wood.roughness = lino.roughness = .42;   // an iPad gets a satin floor, which costs nothing; the mirror would draw the room again
+  else for (const [x, z, w, d] of [[0, .65, 24, 5.6], [6.9, 6.1, 5.6, 5], [0, -6.3, 5.9, 8]]) { const f = finish.floor({ x, z, w, d, strength: .035, blur: 1.4, rough: .3, tint: '#fff4fb', far: .05, when: () => view !== 'corridor' }); if (f) f.mesh.material.polygonOffset = false; }   // so it stays under the rug
   const glowUnder = finish.beams([[-1.9, 2.9, .6], [1.9, 2.9, .6], [-9.7, 2.9, .4], [-6.4, 2.9, .4], [6.2, 2.9, .6], [9.8, 2.9, .6], [6.9, 2.9, 6.2]], { color: '#fff1dc', opacity: .1, r0: .42, r1: 1.25, length: 2.75, edge: 1, fall: 1, haze: .06, near: [1.4, 3.6] });
 
   function frame(game, dt, t, role) {

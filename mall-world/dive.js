@@ -44,7 +44,7 @@ scene.fog = new T.FogExp2('#1238e6', .001);
 const sky = new T.HemisphereLight('#bfe0ff', '#4a3cff', 2.1), key = new T.DirectionalLight('#dff4ff', 1.7); key.position.set(2, 8, 4); const rim = new T.DirectionalLight('#8fdcff', 1.6); rim.position.set(-2, 3, -9); scene.add(sky, key, rim);   // the rim comes from ahead, so KT keeps an edge against the blue
 // The finish (look.js): the hall of arches and the screen room mirror underfoot until the sea takes the floor; then light slants down from the surface.
 const finish = makeLook({ renderer, scene, mobile: small, still: calm }), dry = () => S.t < AT.seated - 1.4; finish.hide.push(sharkAt);
-const glossy = [[0, 0, 15.8, 23.8], [0, 12 + arches.length / 2, 6.9, arches.length]].map(([x, z, w, d]) => finish.floor({ x, z, w, d, strength: 1.1, blur: 1.1, rough: .6, tint: '#dfe6ff', far: .02, when: dry })).filter(Boolean);
+const glossy = [[0, 0, 15.8, 23.8, 1.1], [0, 12 + arches.length / 2, 6.9, arches.length, .3]].map(([x, z, w, d, k]) => [finish.floor({ x, z, w, d, strength: 1.1, blur: 1.1, rough: .6, tint: '#dfe6ff', far: .02, when: dry }), k]).filter(q => q[0]);
 const shafts = finish.beams([[-13, 17, -15], [-4, 19, -24], [6, 18, -19], [14, 17, -10], [1, 19, -33]], { color: '#8fcfff', opacity: 0, r0: .9, r1: 4.6, length: 30, edge: 1, fall: 1.1, haze: .012, near: [5, 16] }); if (shafts) shafts.rotation.z = .12;
 document.fonts?.load?.('700 74px "Noto Serif TC"', '唱片鐘錶香水玩具寫真電玩麵包旅行水族館鞋花眼鏡').then(() => document.fonts.load('34px Michroma')).then(() => mall.redraw(), () => {});
 
@@ -186,7 +186,7 @@ function step(dt) {
   for (let i = 0; i < bells.count; i++) { const jz = bells.z(i, S.dist), o = i * 3; let h = bells.hit[i]; if (inSea > .8 && light < .3 && h < .02 && Math.abs(jz + .5) < 3.2 && Math.hypot(bells.at[o] - sharkAt.position.x, bells.at[o + 1] - sharkAt.position.y) < 2.7) { h = 1; sound.bell(i); S.bells = (S.bells || 0) + 1; } else h = Math.max(0, h - dt * .55); bells.hit[i] = h; } bells.iHit.needsUpdate = true;
   sound.update(dt, { arch: 1 - ease(AT.stop, AT.seated, t), sea: sea, fall: Math.max(ease(AT.rim + 3, AT.mall + 6, t), 0), mall: inMall, hush: ease(AT.bottom + 2, AT.lids - 1, t) });
 
-  for (const f of glossy) f.strength = 1.1 * (1 - ease(AT.rise - .4, AT.seated - 1.4, t)); if (shafts) { const on = inSea * (1 - inMall); shafts.visible = on > .01; shafts.material.uniforms.uOp.value = .2 * on; }
+  for (const [f, k] of glossy) f.strength = k * (1 - ease(AT.rise - .4, AT.seated - 1.4, t)); if (shafts) { const on = inSea * (1 - inMall); shafts.visible = on > .01; shafts.material.uniforms.uOp.value = .2 * on; }
 
   // Camera
   const [p, l, fov] = shot(t, z, tall), f = ease(AT.gone, 32, t) * .62; p.x += sharkAt.position.x * f; p.y += steer.y * f; l.x += sharkAt.position.x * f * 1.25; l.y += steer.y * f * 1.2;
