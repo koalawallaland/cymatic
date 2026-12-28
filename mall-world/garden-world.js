@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createSonny } from './daycare-sonny.js?v=night4';
 import { createCritter, eggLook } from './garden-critters.js?v=2';
 import { R, POND, CLIFF, TABLE, NEST, GATE, TREES, FRUIT, inPond, blocked, walk } from './garden-game.js?v=1';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { scan, gather } from './look-props.js?v=look8';
 const TAU = Math.PI * 2, V = (x, y, z) => new T.Vector3(x, y, z), cl = T.MathUtils.clamp, lerp = T.MathUtils.lerp, ss = T.MathUtils.smoothstep, damp = (k, dt) => 1 - Math.exp(-k * dt);
 const hash = (a, b = 0, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };

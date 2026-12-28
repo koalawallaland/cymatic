@@ -8,7 +8,7 @@ import { placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.js?v=1';
 import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import { SEEN } from './mw-state.js?v=look8';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { contact, trace, wet } from './maps-look.js?v=look8';
 let mwHud, speedAcc = 0;
 

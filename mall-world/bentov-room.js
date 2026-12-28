@@ -88,6 +88,6 @@ function tick(dt) { if (!view) return; if (g && !paused && mode !== 'card' && mo
   view.frame(paused ? 0 : dt, { g, mode, stop: mode === 'look' ? stop : -1, locks: mode === 'title' ? (save.solved ? 3 : save.level) : lvl + (g?.done ? 1 : 0), status: i => G.status(g, i) }); }
 let wait2 = 0, last = performance.now(); function loop(now) { requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, .05); last = now; tick(dt); }
 g = G.createGame(save.level); title();
-try { const T = await import('three'); view = await (await import('./bentov-scene.js?v=look8')).buildScene(T, (await import('three/addons/geometries/RoundedBoxGeometry.js')).RoundedBoxGeometry, stage, still); } catch (e) { console.warn('3D unavailable, drawing it flat', e); view = flat(); }
+try { const T = await import('three'); view = await (await import('./bentov-scene.js?v=look10')).buildScene(T, (await import('three/addons/geometries/RoundedBoxGeometry.js')).RoundedBoxGeometry, stage, still); } catch (e) { console.warn('3D unavailable, drawing it flat', e); view = flat(); }
 $('load').remove(); refit(); addEventListener('resize', refit); document.fonts?.ready.then(refit); requestAnimationFrame(loop);
 if (new URLSearchParams(location.search).has('test')) window.__room = { get g() { return g; }, get mode() { return mode; }, get total() { return total; }, G, tick, view, set(m) { total = m; } };

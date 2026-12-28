@@ -1,5 +1,5 @@
 // The Pendulum Room in three.js: the tiled laboratory, the lock, the Eye and the five cases. It only draws; the rules are in bentov-game.js.
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { scan, gather } from './look-props.js?v=look8';
 import { plateField, quasi, waveSet, TAU, clamp } from '../works/bentov-lab/math.js?v=1';
 const CASES = [['heart'], ['chamber'], ['gateway'], ['time'], ['archive']];

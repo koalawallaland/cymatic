@@ -3,7 +3,7 @@
 // Once the plane is down everything is seen through Kudos's eyes. He is never shown, not even in the wet floor.
 import * as T from 'three';
 import { BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { shaftGeometry, shaftMaterial } from './drive-finish.js?v=night4';
 import { makeLittlePlane } from './little-plane.js?v=look8';
 import { makeMyceliumPilot } from './mycelium-pilot.js?v=look8';
@@ -17,9 +17,10 @@ const $ = id => document.getElementById(id), q = new URLSearchParams(location.se
 const V = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, PI = Math.PI;
 
 /* ---------- words. Every line is a placeholder for Astra. [ph] ---------- */
+const DESK = matchMedia('(pointer:fine)').matches && !('ontouchstart' in window);   // a keyboard is the likely way to play: name its keys
 const SAY = {
   nobody: ['Sonny: “Mama, nobody’s driving.”', 'Sonny：「媽媽，沒有人在開飛機。」'], look: ['KT: “Somebody is. Look.”', 'KT：「有喔，你看。」'],
-  left: ['A gust under the left wing. Hold the left side.', '左翼下面有陣風。按住左邊。'], right: ['Now the right wing. Hold the right side.', '換右翼。按住右邊。'], less: ['It’s learning. This one needs less of you.', '它在學了。這次不用按那麼久。'], alone: ['Watch. It has this one.', '看，這次它自己來。'],
+  left: [DESK ? 'A gust under the left wing. Hold A or the left arrow.' : 'A gust under the left wing. Hold the left side.', DESK ? '左翼下面有陣風。按住 A 或左方向鍵。' : '左翼下面有陣風。按住左邊。'], right: [DESK ? 'Now the right wing. Hold D or the right arrow.' : 'Now the right wing. Hold the right side.', DESK ? '換右翼。按住 D 或右方向鍵。' : '換右翼。按住右邊。'], less: ['It’s learning. This one needs less of you.', '它在學了。這次不用按那麼久。'], alone: ['Watch. It has this one.', '看，這次它自己來。'],
   flying: ['Sonny: “It’s flying!”', 'Sonny：「它會飛了！」'], lights: ['Sonny: “I can see lights!”', 'Sonny：「我看到燈光了！」'], here: ['Sonny: “Kudos!”', 'Sonny：「Kudos！」'], hi: ['KT: “Hi. We got a ride.”', 'KT：「嗨。有人載我們來。」'] };
 let sayFor = 0; const say = (k, s = 3.6) => { $('say').textContent = SAY[k][0]; $('zh').textContent = SAY[k][1]; $('words').classList.add('on'); sayFor = s; }, hush = () => { sayFor = 0; $('words').classList.remove('on'); };
 
@@ -143,7 +144,7 @@ stage.addEventListener('pointerdown', e => { if (e.target.closest('button,a,.car
 const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'go', Enter: 'go' }; addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyM' && !e.repeat) { mute(); return; } const k = KEYS[e.code]; if (!k || S.at === 'title' || S.at === 'end' || k === 'go' && e.target.closest?.('#top')) return; e.preventDefault(); if (!e.repeat) k === 'go' ? holds.go = true : press(k === 'l' ? 1 : -1, true); }); addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) k === 'go' ? holds.go = false : press(k === 'l' ? 1 : -1, false); }); addEventListener('blur', () => { holds = { l: false, r: false, go: false }; fingers.clear(); });
 let padWas = {}; function pads() { const p = [...(navigator.getGamepads?.() ?? [])].find(Boolean); if (!p) return; const b = i => !!p.buttons[i]?.pressed, x = p.axes[0] ?? 0, now = { l: x < -.4 || b(14) || b(4) || b(6), r: x > .4 || b(15) || b(5) || b(7), go: b(0) }; if (now.l !== !!padWas.l) press(1, now.l); if (now.r !== !!padWas.r) press(-1, now.r); if (now.go !== !!padWas.go) { holds.go = now.go; if (now.go && S.at === 'title') $('board').click(); else if (now.go && S.at === 'end' && !$('home').disabled) $('home').click(); } padWas = now; }
 const mute = () => { sound.mute(sound.on); $('mute').setAttribute('aria-pressed', String(sound.on)); }; $('mute').onclick = mute;
-const begin = () => { sound.start(); Object.assign(S, { reach: 0, gone: false, arrived: undefined, white: 0, blink: 0, note: -1 }); plane.door(0); plane.spin(1); $('title').hidden = $('end').hidden = true; $('top').hidden = $('skip').hidden = false; $('board').blur(); to('grow'); }; $('again').onclick = begin;
+const begin = () => { if (!isOpen()) return; sound.start(); Object.assign(S, { reach: 0, gone: false, arrived: undefined, white: 0, blink: 0, note: -1 }); plane.door(0); plane.spin(1); $('title').hidden = $('end').hidden = true; $('top').hidden = $('skip').hidden = false; $('board').blur(); to('grow'); }; $('again').onclick = begin;
 // Skip goes to the next big moment: from the air to Kudos, and from there to the end. The reunion counts either way.
 $('skip').onclick = () => { hush(); $('skip').blur(); $('reach').hidden = true; if (S.blink) return; if (riding && S.at !== 'terrace') { S.white = 0; if (inSky()) aboard(); blink(() => { S.white = 0; to('terrace'); }); } else blink(() => { S.reach = 1; if (riding) { ENTER.run(); hush(); } to('close'); S.said.add('hi'); S.t = 9; }); };
 document.addEventListener('visibilitychange', () => document.hidden ? sound.sleep() : sound.wake());
@@ -153,6 +154,6 @@ if (!isOpen()) { $('open').hidden = true; $('shut').hidden = false; }
 place(sky.scene); aboard(); step(1 / 60);
 Promise.all([kt.ready, sonny.ready]).then(() => new Promise(r => { const m = T.DefaultLoadingManager; m.onLoad = r; setTimeout(r, 4000); })).then(async () => {
   // one still of the shore for the water, and everything warmed up, so nothing stalls once you're in the air
-  bay.mirror(); await R.compileAsync?.(night, cam).catch(() => {}); $('board').textContent = 'Board'; $('board').disabled = false; $('board').onclick = begin; document.documentElement.dataset.ready = '1'; }).catch(e => { console.error(e); window.f222Fail?.(); });
+  bay.mirror(); await R.compileAsync?.(night, cam).catch(() => {}); $('board').textContent = 'Board'; $('board').disabled = !isOpen(); $('board').onclick = begin; document.documentElement.dataset.ready = '1'; }).catch(e => { console.error(e); window.f222Fail?.(); });
 if (TEST) window.__f222 = { S, comp, get game() { return game; }, holds, kt, sonny, hands, cam, look, R, pilot, night, T, to, run(s, fps = 30) { for (let n = Math.round(s * fps); n > 0; n--) step(1 / fps); }, until(name, max = 60) { let n = max * 30; while (S.at !== name && n-- > 0) step(1 / 30); return S.at === name; }, draw() { shot(); cam.updateMatrixWorld(); draw(1 / 30); }, info: () => ({ at: S.at, t: +S.t.toFixed(2), z: +S.z.toFixed(1), y: +S.y.toFixed(1), reach: +S.reach.toFixed(2), caught: game.caught, side: game.side, left: +game.left.toFixed(2), sonny: sonny.root.position.toArray().map(v => +v.toFixed(2)) }) };
 else { let last = 0, slow = 0, n = 0, first = 0; R.setAnimationLoop(ms => { const gap = (ms - last) / 1000 || .016; last = ms; if (gap < .5) { slow += gap; n++; if (slow > 3) { if (n / slow < 34 && dpr > .8) { dpr = Math.max(.8, dpr - .25); R.setPixelRatio(dpr); fit(); } slow = n = 0; } } const dt = Math.min(.05, gap); step(dt); draw(dt); first++; }); }

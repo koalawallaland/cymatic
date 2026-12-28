@@ -8,7 +8,7 @@ import { MALL, makeArches, makeRoom, makeStream, makeRim, makeMall, makeWater } 
 import { dressKT } from './review-engine/kt-look.js?v=night4';
 import { makeSound } from './dive-sound.js?v=2';
 import { makeGate } from './dive-gate.js?v=3';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { scan } from './look-props.js?v=look8';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);

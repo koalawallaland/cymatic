@@ -6,7 +6,7 @@ import { buildVenusFort, PLACE } from './venusfort-world.js?v=look8';
 import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { carve, mirrorOnly, rect } from './maps-look.js?v=look8';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();

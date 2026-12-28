@@ -539,7 +539,7 @@ if(new URLSearchParams(location.search).has('test'))window.__angel=()=>({target:
 try{
   const T=await import('three');
   const {RoundedBoxGeometry}=await import('three/addons/geometries/RoundedBoxGeometry.js');
-  const [{makeLook},{scan,gather}]=await Promise.all([import('./look.js?v=look8'),import('./look-props.js?v=look8')]);
+  const [{makeLook},{scan,gather}]=await Promise.all([import('./look.js?v=look10'),import('./look-props.js?v=look8')]);
   buildMachine(T,RoundedBoxGeometry,{makeLook,scan,gather});
   $('#load').remove();
 }catch(e){console.error(e);$('#load').textContent='The machine needs WebGL and a network connection to load. The keys under it still play.'}
@@ -805,6 +805,6 @@ function buildMachine(T,RoundedBoxGeometry,{makeLook,scan,gather}){
   requestAnimationFrame(frame);
 }
 </script>
-<script type="module" src="spore-root.js?scene=angel&amp;into=nav.nav&amp;v=web10"></script>
+<script type="module" src="spore-root.js?scene=angel&amp;into=nav.nav&amp;v=web11"></script>
 <script type="module" src="../kwl-assets/site-count.js?v=1"></script></body>
 </html>

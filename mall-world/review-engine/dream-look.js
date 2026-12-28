@@ -9,7 +9,7 @@
 //   · soft dark edges where walls and furniture meet the floor, from the same footprints you bump into: one draw a room
 // Surfaces are in dream-surfaces.js, repeated boxes in world.batch(). ?look=0 or ?fx=0 turns the mirrors and beams off.
 import * as T from 'three';
-import { makeLook } from '../look.js?v=look8';
+import { makeLook } from '../look.js?v=look10';
 import { ROOF } from './dream-roof.js?v=look8';
 import { WING } from './dream-depths-mall.js?v=look8';
 
@@ -141,8 +141,9 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
       if (want !== on) { k -= dt * 5; if (k <= 0 || !on) { k = 0; on = want; sorted = -1e9; } } else if (k < 1) k = Math.min(1, k + dt * 2.5);
       if (on) on.strength = on.spec.strength * k;
       clock += dt;
-      if (on && !look.dropped) { if (clock - sorted > 4) { sorted = clock; sort(on.spec.reach ?? 60); } for (let i = 0; i < near.length; i++) { const o = near[i]; was[i] = o.visible ? 1 : 0; o.visible = false; } }
-      try { look.draw(camera, quiet ? 0 : dt); } finally { if (on && !look.dropped) for (let i = 0; i < near.length; i++) near[i].visible = was[i] === 1; }
+      const hid = !!on && !look.dropped;   // decided before the draw: the mirrors can drop out during it, and what was hidden must still come back
+      if (hid) { if (clock - sorted > 4) { sorted = clock; sort(on.spec.reach ?? 60); } for (let i = 0; i < near.length; i++) { const o = near[i]; was[i] = o.visible ? 1 : 0; o.visible = false; } }
+      try { look.draw(camera, quiet ? 0 : dt); } finally { if (hid) for (let i = 0; i < near.length; i++) near[i].visible = was[i] === 1; }
     },
   };
 }

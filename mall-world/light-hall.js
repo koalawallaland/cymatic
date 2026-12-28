@@ -4,7 +4,7 @@ import { BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, Rende
 import { BAR, LOTUS, STEP, STEPS, TOGETHER, createHall, readSave, writeSave } from './light-hall-game.js?v=1';
 import { makeSound } from './light-hall-sound.js?v=1';
 import { makeHall } from './light-hall-scene.js?v=1';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), TEST = q.has('test'), small = Math.min(innerWidth, innerHeight) < 600;
 window.__hallUp = true; const R = new T.WebGLRenderer({ canvas: $('stage'), powerPreference: 'high-performance', preserveDrawingBuffer: TEST }); R.setPixelRatio(TEST ? 1 : Math.min(devicePixelRatio, small ? 1.6 : 1.6)); R.shadowMap.enabled = false;
 const hall = makeHall({ small }), cam = new T.PerspectiveCamera(50, 1, .05, 60), sound = makeSound(); let g = createHall(readSave());

@@ -129,7 +129,7 @@ details.how p{color:var(--dim);max-width:72ch}
 <script type="module">
 import * as T from 'three';
 import { makeReaperAngel } from './reaper-angel.js?v=2';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { scan, gather } from './look-props.js?v=look8';
 const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -299,6 +299,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 requestAnimationFrame(frame);
 if(new URLSearchParams(location.search).has('test'))window.__scene=scene,window.__reaper=Object.assign(()=>({state,phase,hp,hearts,lane,reaperLane,charge:+charge.toFixed(2),atk:atk?{lanes:atk.lanes,t:+atk.t.toFixed(2)}:null}),{charge:()=>{charge=1},align:()=>{reaperLane=lane},calm:()=>{nextAtk=99;atk=null},begin,fire,move});
 </script>
-<script type="module" src="spore-root.js?scene=night&amp;into=nav.nav&amp;v=web10"></script>
+<script type="module" src="spore-root.js?scene=night&amp;into=nav.nav&amp;v=web11"></script>
 <script type="module" src="../kwl-assets/site-count.js?v=1"></script></body>
 </html>

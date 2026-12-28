@@ -2,7 +2,7 @@
 // bead on top, a brass frame and a brass ring), a pearl floor, the circle's round table with its brass rail of letters, the
 // Psychorette trolley, and the plates of finished sittings hanging in the arches. "Look up" moves the camera to the floor.
 // It only draws. Rules: edelweiss-game.js. Screen and hands: edelweiss.js.
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { scan, gather } from './look-props.js?v=look8';
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ARC0 = 120, ARC = 300;   // the letters run from 120° round to 420°, leaving a gap on the near side where you sit

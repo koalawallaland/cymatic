@@ -4,7 +4,7 @@ import * as G from './hillsdale-game.js?v=2';
 import { mountHud } from './mw-hud.js?v=look8';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { carve, contact, lampCones, rect, trace, wet } from './maps-look.js?v=look8';
 let mwHud;
 import { buildClub, buildSushi, buildVision, CLUB, SUSHI } from './hillsdale-extra.js?v=look8';

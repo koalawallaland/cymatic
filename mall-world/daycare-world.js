@@ -14,7 +14,7 @@ import { createOldRoom, OLD } from './daycare-oldroom.js?v=2';
 import { createSonny } from './daycare-sonny.js?v=night4';
 import { createGlitch } from './daycare-glitch.js?v=1';
 import { createPlay } from './daycare-play.js?v=horse1';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { scan } from './look-props.js?v=look8';
 import { makeSoft } from './daycare-look.js?v=look8';
 

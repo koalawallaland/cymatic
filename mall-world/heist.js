@@ -10,7 +10,7 @@ import * as T from 'three';
 import { dressKT, withLamps } from './review-engine/kt-look.js?v=night4';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { makeLook } from './look.js?v=look8';
+import { makeLook } from './look.js?v=look10';
 import { carve, rect } from './maps-look.js?v=look8';
 
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search), debug = qs.has('debug'), mobile = document.body.classList.contains('mob'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
