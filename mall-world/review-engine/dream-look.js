@@ -22,16 +22,16 @@ const GRADE = { atrium: 'mall', toilets: 'mall', hotel: 'honey', tokyo: 'mall', 
 const L = (key, power, from, sky, ground, hold, lamp, haze, near, far, carry = .5 + .5 * hold) => ({ carry, key: new T.Color(key), power, from: new T.Vector3(...from).normalize(), sky: new T.Color(sky), ground: new T.Color(ground), hold, lamp: new T.Color(lamp), haze: new T.Color(haze), near, far });
 const LAMPLIT = [.45, .8, .4], SUNSET = [-.22, .34, -1];   // the painted sky's sun is at -.22, .13, -1
 const LIGHT = {
-  mall: L('#ffd9ae', .75, LAMPLIT, '#d6cdfb', '#5c4f66', .78, '#ffeedd', '#40304f', 12, 105), honey: L('#ffc88a', .9, LAMPLIT, '#e2cdf0', '#5e4a3c', .78, '#ffe6c8', '#3f2a22', 12, 100),
-  water: L('#f4fff4', .45, [.25, 1, .3], '#cfe6f2', '#6d8a8c', .8, '#f4fbf6', '#86b4b8', 14, 85), sunset: L('#ffb482', 1.5, SUNSET, '#dccbff', '#80666e', .8, '#ffeadb', '#e6a3b2', 26, 170, .7),
+  mall: L('#ffd9ae', .75, LAMPLIT, '#d6cdfb', '#5c4f66', .78, '#ffeedd', '#80597c', 14, 125), honey: L('#ffc88a', .9, LAMPLIT, '#e2cdf0', '#5e4a3c', .78, '#ffe6c8', '#3f2a22', 12, 100),
+  water: L('#f4fff4', .45, [.25, 1, .3], '#dfe9f0', '#6d8a8c', .8, '#f4fbf6', '#86b4b8', 14, 85), sunset: L('#ffb482', 1.5, SUNSET, '#dccbff', '#80666e', .8, '#ffeadb', '#e6a3b2', 26, 170, .7),
   own: L('#ffffff', 0, LAMPLIT, '#f0d9e6', '#6d6b65', 1, '#f8e9de', '#262331', 32, 110),
 };
 const but = (base, o) => ({ ...LIGHT[base], ...o }), C = c => new T.Color(c), V = (...a) => new T.Vector3(...a).normalize();
 Object.assign(LIGHT, {
   premium: but('mall', { power: .3, hold: .62, haze: C('#ece0fa'), near: 16, far: 110 }), concourse: but('mall', { power: .55, haze: C('#5a4a4e'), near: 10, far: 95 }), p2: but('honey', { key: C('#ffe08a'), power: .7, haze: C('#6b5a2c'), near: 7, far: 62 }),
-  airport: but('sunset', { power: 1.1 }), aircraft: but('sunset', { power: 1.1 }), ahwahnee: but('honey', { key: C('#ffb482'), from: V(...SUNSET), power: 1.2, haze: C('#6a4450'), near: 18, far: 120 }),
+  airport: but('sunset', { power: .75 }), aircraft: but('sunset', { power: 1.1 }), ahwahnee: but('honey', { key: C('#ffb482'), from: V(...SUNSET), power: 1.2, haze: C('#6a4450'), near: 18, far: 120 }),
   condo: but('mall', { sky: C('#f3e2da'), ground: C('#7d6a60'), key: C('#ffe3c2'), from: V(-1, .7, .15), power: .9, hold: .85, haze: C('#c9b2bd'), near: 16, far: 200 }), workshop: but('honey', { power: .5, hold: .9, haze: C('#3a2432'), near: 8, far: 70 }),
-  lobby: but('mall', { power: .7, haze: C('#a8957c'), near: 12, far: 110 }), court: but('mall', { key: C('#eaf6ff'), from: V(.2, 1, -.3), haze: C('#4a4058') }), depths: but('honey', { near: 10, far: 90 }), arcade: but('mall', { key: C('#d9b8ff'), power: .6, haze: C('#241c42'), near: 9, far: 80 }),
+  lobby: but('mall', { power: .7, haze: C('#a8957c'), near: 12, far: 110 }), court: but('mall', { power: .35, key: C('#eaf6ff'), from: V(.2, 1, -.3), haze: C('#4a4058') }), depths: but('honey', { near: 10, far: 90 }), arcade: but('mall', { key: C('#d9b8ff'), power: .6, haze: C('#241c42'), near: 9, far: 80 }),
   roof: but('sunset', { key: C('#ff9a78'), power: .8, haze: C('#6a4478'), near: 30, far: 190 }), plaza: but('sunset', { power: 1.1 }), coast: but('own', { carry: .4, haze: C('#e6a3b2'), near: 34, far: 190 }), street: but('own', { haze: C('#e3d0d4'), near: 34, far: 170 }), streetDark: but('own', { haze: C('#33263f'), near: 16, far: 110 }),
   zeptoverse: but('mall', { power: .15, hold: .85, haze: C('#66617f'), near: 24, far: 100 }), aquarium: but('water', { power: 0, hold: 1, sky: C('#f0d9e6'), ground: C('#6d6b65'), haze: C('#213b38'), near: 18, far: 65 }),
 });
@@ -77,7 +77,7 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
     lobby: [[[1300, 3.25, 37.5], [1300, 3.25, 42.5]], { color: '#fff0d8', opacity: .07, r0: .6, r1: 1.5, length: 3.1, near: [1.5, 4] }], workshop: [[[960, 2.3, -2.6]], { color: '#ffc98a', opacity: .2, r1: 1, length: 2.2, near: [1, 3] }],
     condo: [[[865, 2.26, -4.35], [866.6, 2.26, -4.35], [868.2, 2.26, -4.35]], { color: '#ffe2b8', opacity: .12, r0: .1, r1: .42, length: 1.3, near: [1, 2.5] }, () => morning.phase === 'day'],
     streetDark: [street.lamps, { color: '#e8f0ff', opacity: .16, r1: 1.7, length: 4.3, near: [2, 6] }, () => street.lampsOn],
-    court: [[[1120 + WING.cx, WING.h - .1, 19]], { color: '#eaf6ff', opacity: .07, r0: 3.6, r1: 5, length: WING.h - .3, near: [3, 8] }],
+    court: [[[1120 + WING.cx, WING.h - .1, 19]], { color: '#eaf6ff', opacity: .035, r0: 3.6, r1: 5, length: WING.h - .3, near: [3, 8] }],
   };
   BEAMS.missionbeach = BEAMS.missionmarket = BEAMS.belmont = [coast.lamps, { color: '#ffd9a8', opacity: .13, r1: 1.7, length: 4.4, near: [2, 6] }];
 
@@ -113,15 +113,20 @@ export function mountLook({ renderer, scene, camera, player, mobile, street, coa
   // The mirror sees a slanted view with no far end, so it would draw the whole mall. Anything past the room's reach, and
   // specks, sparks and halos, sit out its pass. Sorted when the room changes and every few seconds, never per frame.
   const ball = new T.Sphere();
-  function sort(reach) {
-    near.length = 0; const c = camera.position;
-    for (const o of scene.children) {
+  function sort(reach) { near.length = 0; weigh(scene.children, mobile ? reach * .6 : reach, 0); if (was.length < near.length) was = new Uint8Array(near.length + 256); }
+  function weigh(list, reach, deep) {
+    for (const o of list) {
       if (o.isLight || o.name === 'look-floor' || o.name === 'look-beams' || o.name === 'look-contacts') continue;
       if (o.isPoints || o.isSprite) { near.push(o); continue; }
-      const p = places.ball(o); if (p) ball.copy(p); else if (o.isMesh && !o.isSkinnedMesh && o.geometry?.attributes?.position) { if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); ball.copy(o.boundingSphere); } else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ball.copy(o.geometry.boundingSphere); } ball.applyMatrix4(o.matrixWorld); } else continue;
-      if (ball.center.distanceTo(c) - ball.radius > reach) near.push(o);
+      const p = deep ? null : places.ball(o);
+      if (p) ball.copy(p);
+      else if (o.isMesh) {
+        if (o.isSkinnedMesh || !o.geometry?.attributes?.position) continue;
+        const g = o.isInstancedMesh ? o : o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); ball.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
+      } else { if (mobile && deep < 4) weigh(o.children, reach, deep + 1); continue; }
+      if (mobile && ball.radius < .35 || ball.center.distanceTo(camera.position) - ball.radius > reach) near.push(o);   // on a phone, crumbs stay out of the reflection too
+      else if (p && mobile) weigh(o.children, reach, deep + 1);
     }
-    if (was.length < near.length) was = new Uint8Array(near.length + 256);
   }
 
   return { look, key, get zone() { return zone; }, get floor() { return on; }, get left() { return near.length; },
