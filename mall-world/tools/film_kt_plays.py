@@ -59,7 +59,7 @@ async def boba(b):
     await f.at(873.6, 2.2, 'Turn on the radio'); await f.use(); await f.skip(1.2)
     for x, z, label in ((864.2, -1.55, 'water purifier'), (864.2, -2.7, 'Switch on the garden'), (864.6, 4.0, 'Put on your shoes')): await f.at(x, z, label); await f.use(); await f.skip(1.5)
     await f.at(866, 4.3, 'Take Boba out'); await f.use(); await f.skip(3)
-    f.scene('street', 'WALK BOBA', 'past her own stencils'); await f.stand(859.5, 7.0, -math.pi / 2 + .35, .05); await f.walk(4.6)
+    f.scene('street', 'WALK BOBA', 'past her own stencils'); await f.stand(864.7, 6.6, -math.pi / 2 + .09, .05); await f.walk(2.9)   # along the sidewalk, past the portrait and clear of the hedge
     s = f.scenes; await ctx.close(); return s, errors
 
 async def flight(b):
@@ -152,10 +152,10 @@ SHOTS = [
     ('The Pink Drink', 'H', 'drink', {}, 'Okay, it glows. Cheers!', 'curious'),
     ('The Whale Shark', 'H', 'whale', {}, 'This mall has no bottom floor.', 'wow'),
     ('The Balcony Garden', 'H', 'balcony', {}, 'My tomatoes made it!', 'happy'),
-    ('Walk Boba', 'K', 'boba', {'street': (0, 2.9)}, 'Morning walk with Boba.', 'happy'),
-    ('The Scout', 'H', 'drone', {}, 'I built her myself.', 'victory'),
+    ('Walk Boba', 'K', 'boba', {}, 'Morning walk with Boba.', 'happy'),
     ('The Event', 'K', 'event', {}, 'Why is the window glowing?', 'shock'),
     ('Breakfast with Sonny', 'K', 'breakfast', {}, 'One for you, one for me.', 'love'),
+    ('The Scout', 'H', 'drone', {}, 'I built her myself.', 'victory'),
     ('The Reaper', 'K', 'chase', {'drive': (0, 2.8), 'reaper': (6.1, 2.4), 'reaper2': (2.4, None)}, 'High beams. Now!', 'locked'),
     ('Sonny’s Daycare', 'H', 'daycare', {}, 'Look at these babies.', 'love'),
     ('Get Away From Her!', 'K', 'glitch', {}, None, 'locked'),
@@ -175,7 +175,7 @@ SHOTS = [
     ('The Winding Road', 'H', 'road', {}, 'Who built this road?', 'laugh'),
     ('The Drone Flight', 'K', 'flight', {}, 'Go, go, go! Look at that moon.', 'victory'),
     ('The Angel Machine', 'K', 'angel', {}, 'Hang on. I’ll get you out.', 'soft'),
-    ('The Plane', 'H', 'plane', {'gate': (0, None), 'plane': (.7, None)}, 'Every seat is empty.', 'shock'),
+    ('The Plane', 'H', 'plane', {'gate': (0, None), 'plane': (.7, None)}, 'Gate 22. Nobody’s here.', 'shock'),
     ('Flight 222', 'K', 'flight222', {'seat': (0, None), 'gust': (0, None), 'city': (0, None)}, 'Nobody’s driving. They are.', 'wow'),
     ('Together', 'K', 'flight222', {'run': (0, None), 'close': (0, None)}, 'Hi, Kudos.', 'love'),
 ]
