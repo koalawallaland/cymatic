@@ -12,6 +12,7 @@ import { makeHands } from './flight222-cast.js?v=look8';
 import { AIM, CAPS, EVERY, PATCHES, ROOT, ROUNDS, SAY, STAND, START, TRAVEL, stroll, join, load, makeLink, makeTune, near, save } from './other-end-game.js?v=1';
 import { makeWeb } from './other-end-web.js?v=1';
 import { makeSound } from './other-end-sound.js?v=1';
+import { rootPlace } from './spore-web.js?v=web12';
 import { chapterHandoff } from './chapter-demo.js?v=web12';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), TEST = q.has('test'), small = Math.min(innerWidth, innerHeight) < 600, TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, calmQ = matchMedia('(prefers-reduced-motion:reduce)'), calm = () => calmQ.matches;
 const PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, turn = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -40,7 +41,7 @@ const ENTER = {
   walk() { goal('walk'); },
   tune() { goal('tune'); Object.assign(S, { seat: 1 }); web.root_(); say('root', 4.5); sound.warm(.3); save({ at: 'tune', woke: S.woke }); },
   link() { goal('call'); S.lit = 1; act('', ''); link = makeLink(); link.t = -2.4; say('hum3', 3.6); sound.warm(.7); save({ at: 'link', woke: S.woke }); },
-  done() { goal(''); act('', ''); $('pulses').replaceChildren(); join(); sound.joined(); sound.warm(1); $('skip').hidden = true; },
+  done() { goal(''); act('', ''); $('pulses').replaceChildren(); join(); rootPlace('odaiba'); sound.joined(); sound.warm(1); $('skip').hidden = true; },
   end() { hush(); $('next').href = chapterHandoff('other', 'shrine', 'angel-machine.html'); $('end').hidden = false; $('next').focus({ preventScroll: true }); },
 };
 function begin() { sound.start(); $('title').hidden = true; $('top').hidden = false; document.activeElement?.blur?.(); for (let k = 0; k < S.woke; k++) web.wake(k, true); const at = kept.at;
