@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-28 · Studio’s original face controls only appeared after 3D loaded. On a stalled camera stream the tracker could report a missing face even when it had no new frames to inspect.
 - 2026-12-28 · Studio face tracking needs camera access and a connection to load MediaPipe. A VRM can only show the expressions its maker included. Camera behavior and performance on physical iPhones and iPads are unverified.
 - 2026-12-28 · The new outdoor lamps, mirrors and pool water haven't been seen on a real phone. In the software-drawn test browser a mirror can, rarely, crash the graphics process; film mode now waits after each mirror, which stopped nearly all of it. (Claude)
 - 2026-12-27 · Field Note 026's Traditional Chinese hasn't been checked by a native reader. The 2002 and 2005 papers were read as abstracts only, and most numbers come from a 2000 review. (Claude)
