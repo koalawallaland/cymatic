@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-28 · Oreo uses the existing Diary layout. No new scripts or dependencies.
 - 2026-12-29 · Night Shift hasn't been driven on a real phone or iPad, so how the stick and the lift buttons feel is a guess, and its Traditional Chinese hasn't been checked by a native reader. (Claude)
 - 2026-12-28 · Studio face tracking needs camera access and a connection to load MediaPipe. A VRM can only show the expressions its maker included. Camera behavior and performance on physical iPhones and iPads are unverified.
 - 2026-12-28 · The new outdoor lamps, mirrors and pool water haven't been seen on a real phone. In the software-drawn test browser a mirror can, rarely, crash the graphics process; film mode now waits after each mirror, which stopped nearly all of it. (Claude)
