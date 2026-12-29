@@ -37,7 +37,7 @@ import {mountWake} from './dream-wake.js?v=wake3';
 import {mountTags} from './dream-tags.js?v=speed1';
 import {mountConcourse} from './dream-concourse.js?v=look8';
 import {mountEvent} from './dream-event.js?v=1';
-import {mountPursuit} from './dream-pursuit.js?v=look8';
+import {mountPursuit} from './dream-pursuit.js?v=web12';
 import {mountPoolFlowers} from './dream-poolflowers.js?v=look8';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
 import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
@@ -54,11 +54,11 @@ Object.assign(destinations,coastDestinations);
 import {mountWilshireFlight} from './wilshire-flight.js?v=dash1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
-import {mountSpores} from './dream-spores.js?v=look8';
+import {mountSpores} from './dream-spores.js?v=web12';
 import {mountReaperAlly} from './dream-reaper-ally.js?v=3';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=night1';
-import {mountChapterWorld,skipLower,chapterState,advanceChapter,chapterURL,inChapter} from '../chapter-demo.js?v=5';
+import {mountChapterWorld,skipLower,chapterState,advanceChapter,chapterURL,inChapter} from '../chapter-demo.js?v=web12';
 import {mountFountain} from './dream-fountain.js?v=rig2';
 import {mountGrounds} from './dream-grounds.js?v=look11';   // lamps, lanterns, palms and pool chairs outdoors
 import {mountLook} from './dream-look.js?v=look11';   // KT's six looks, room by room
@@ -208,7 +208,7 @@ const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depth
 // After the Event: wake Sonny, eat together, set up the two decks. Not in the short public preview.
 // Chapter I under the mall: past the guards, and the scout reaches Kudos.
 let signal=null;if(!isTeaser&&chapterState()==='lower')import('./dream-signal.js?v=1').then(m=>m.mountSignal({scene,player,avatar,morning,concourse,pursuit,beat:chapterState,onward:()=>{if(!advanceChapter('lower','trail'))return false;setTimeout(()=>location.assign(chapterURL('trail')),900);return true;}})).then(s=>{signal=s;if(s.launched&&inChapter('lower')&&!active)s.place();}).catch(e=>{console.warn('the signal did not load',e);skipLower();signal={near:false,update(){},objective:()=>'The scout can’t reach anyone from here. Pause, and go on to the Mushroom Trail.'};});
-let family=null;if(!isTeaser)import('./dream-family.js?v=egg1').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored,healed:()=>bloom.healed>0,further:()=>!!(depths.arrived||depths.exits||depths.ended),below:()=>!!depths.where(),talking:()=>!!sequences?.playing})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
+let family=null;if(!isTeaser)import('./dream-family.js?v=web12').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored,healed:()=>bloom.healed>0,further:()=>!!(depths.arrived||depths.exits||depths.ended),below:()=>!!depths.where(),talking:()=>!!sequences?.playing})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 kingyo=mountKingyo({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile,lanternTide:()=>aquarium});
 skynode=mountSkyNode({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile});

@@ -3,7 +3,7 @@
     python3 -m http.server 8769                      # at the repo root
     THREE_DIR=/path/to/node_modules/three python3 mall-world/tools/film_kt_plays.py
 
-Films what film_highlights.py and film_playthrough.py do not (the Event, the guards, Gate 0, the Angel Machine), takes the
+Films what film_highlights.py and film_playthrough.py do not (the Event, the guards, Gate 0, the Angel Machine, the call, Kudos's side, Flight 222), takes the
 rest from those two, then lays KT's facecam, her lines and the music over it. Finished groups are kept in WORK, so a
 stopped run goes on where it left off; delete a group's .json to film it again. FILM=0 only puts the video together.
 Her moves and lines are scripted. The facecam is KT Live's own 3D model, with her jacket zipped.
@@ -105,24 +105,67 @@ async def glitch(b):
     await hl.roll(f, 2.6, '__day.world.turn(0,0);__day.frame(h)'); await pg.evaluate("()=>{__hold.remove();__day.game.act('come',{})}"); await hl.roll(f, 2.6, '__day.world.turn(0,0);__day.frame(h)')
     s = f.scenes; await ctx.close(); return s, errors
 
-OWN = {'breakfast': (breakfast, None), 'glitch': (glitch, None), 'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
+async def call(b):
+    """The small pool: the scout throws its picture on the steam and Kudos is on it, a shape against the light."""
+    ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));localStorage.setItem('mw-lantern-lane-v1',JSON.stringify({version:1,restored:true}));localStorage.setItem('mw-kudos-v1',JSON.stringify({v:1,up:true,met:false}));localStorage.setItem('mw-chapter-demo-v1',JSON.stringify({v:1,beat:'lower'}));")
+    await pg.goto(quest_log.BASE + '?chapter=1&debug&film', wait_until='domcontentloaded'); await pg.wait_for_function("window.__vclock&&window.__t&&__t.signal&&document.getElementById('enter')&&!document.getElementById('enter').disabled", polling=200, timeout=90000)
+    await pg.click('#enter'); await pg.wait_for_function('__t.player.locked', polling=200, timeout=30000); await pg.add_style_tag(content=film.HIDE_HUD); await pg.add_style_tag(content=hl.BARE); await pg.evaluate(hl.KEEP); await f.skip(2)
+    await f.stand(713.3, -334.9, math.pi - .12, .05); await pg.wait_for_timeout(1500); await f.skip(1); f.scene('call', 'SOMEONE ON THE LINE', 'the scout’s picture, on the steam'); await f.frames(1.2)
+    for k in range(3):
+        for _ in range(300):
+            if await pg.evaluate('__t.signal.clear>.8'): break
+            await f.skip(.1)
+        await pg.keyboard.press('KeyE'); await (f.frames(.7) if k else f.skip(.5))
+    await f.skip(1); await f.frames(1.6); s = f.scenes; await ctx.close(); return s, errors
+
+async def other(b):
+    """Kudos in Odaiba, first person: he touches the mushrooms, tunes a cap, and the light runs both ways across the painted sky."""
+    ctx, pg, errors, f = await hl.page(b, 'other-end.html?test&look=keep', "document.documentElement.dataset.ready==='1'"); run = lambda t: pg.evaluate('t=>void __oe.run(t)', t); roll = lambda t, js='', every=None: hl.roll(f, t, js + ';__oe.tick(h)', every)
+    await pg.click('#begin', force=True); await pg.evaluate(hl.KEEP); await run(1); await pg.evaluate('void Object.assign(__oe.me,{x:70.6,z:.9,yaw:Math.PI/2+.05})'); await run(.4)
+    f.scene('walk', 'THE OTHER END', 'you are Kudos, in Odaiba'); await pg.keyboard.down('KeyW'); await roll(1.1); await pg.keyboard.up('KeyW'); await roll(.3); await pg.evaluate('void(__oe.down(),__oe.up())'); await roll(1.9)
+    await pg.evaluate("()=>{for(let k=__oe.S.woke;k<4;k++)__oe.web.wake(k,true);__oe.S.woke=4;Object.assign(__oe.me,{x:12.6,z:4.4,yaw:1.72,pitch:.12});__oe.S.dip=0}"); await run(1); f.scene('hall', None); await pg.keyboard.down('KeyW'); await roll(2.2); await pg.keyboard.up('KeyW')
+    await pg.evaluate("document.getElementById('skip').click()"); await run(2.6); f.scene('cap', None); await pg.evaluate('void __oe.down()'); await roll(2.05); await pg.evaluate('void __oe.up()'); await roll(.7)
+    await pg.evaluate("document.getElementById('skip').click()"); await run(2.9); f.scene('light', 'BOTH ENDS', 'light and words, both ways'); beat = {round(1.9 * film.FPS)}
+    async def answer(i):
+        if i in beat: await pg.evaluate('void __oe.down()')
+    await roll(3.2, every=answer)
+    await pg.evaluate("()=>{const l=__oe.link;l.i=3;l.at='both';l.t=0;l.sent=l.came=0;l.sync=.5;__oe.S.warm=.8;__oe.web.st.fine=.7}"); await run(2.2); await pg.evaluate('()=>{__oe.link.sync=1}'); await run(.7); f.scene('joined', None); await roll(3.6)
+    s = f.scenes; await ctx.close(); return s, errors
+
+async def flight222(b):
+    """The mushrooms fly the little plane, and it lands where Kudos is."""
+    ctx, pg, errors, f = await hl.page(b, 'flight222.html?test&look=keep', '!!document.documentElement.dataset.ready', init="localStorage.setItem('mw-coast-flown','1');"); ev = lambda js: pg.evaluate('()=>{const f=__f222;%s}' % js); roll = lambda t, js='': hl.roll(f, t, js + ';__f222.run(h,1/h);__f222.draw()')
+    await pg.click('#board', force=True); await pg.evaluate(hl.KEEP); await ev('f.run(7.9)'); f.scene('seat', 'FLIGHT 222', 'the mushrooms are flying'); await roll(2)
+    await ev("f.until('gusts');f.run(.4)")
+    for _ in range(200):
+        if await ev('return f.info().side'): break
+        await ev('f.run(.1)')
+    f.scene('gust', None); await roll(2.6, 'const g=__f222.info().side;__f222.holds.l=g>0;__f222.holds.r=g<0'); await ev("f.holds.l=f.holds.r=false;f.to('cockpit');f.run(3)"); f.scene('city', None); await roll(1.8)
+    await ev("f.until('terrace');f.until('run',40);f.run(1.2)"); f.scene('run', 'TOGETHER', 'he is waiting on the terrace'); await roll(2.8, '__f222.holds.go=true'); await ev("f.holds.go=true;f.until('close',30);f.holds.go=false;f.run(1.2)"); f.scene('close', None); await roll(3.6)
+    s = f.scenes; await ctx.close(); return s, errors
+
+OWN = {'call': (call, None), 'other': (other, None), 'flight222': (flight222, None), 'breakfast': (breakfast, None), 'glitch': (glitch, None), 'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
 # name on the page, group, its clips, trim [start, seconds or None] per clip, KT's line, her face
+# KT's own story order (25 and 29 Dec 2026): the guards and pools early, Kudos's half of the mushrooms after hers, and the mountain drone before
+# the Angel Machine. The side places come once both ends are joined, because that is when the mushrooms can carry you to them.
 SHOTS = [
     ('The Pink Drink', 'H', 'drink', {}, 'Okay, it glows. Cheers!', 'curious'),
     ('The Whale Shark', 'H', 'whale', {}, 'This mall has no bottom floor.', 'wow'),
+    ('The Balcony Garden', 'H', 'balcony', {}, 'My tomatoes made it!', 'happy'),
     ('Walk Boba', 'K', 'boba', {'street': (0, 2.9)}, 'Morning walk with Boba.', 'happy'),
+    ('The Scout', 'H', 'drone', {}, 'I built her myself.', 'victory'),
     ('The Event', 'K', 'event', {}, 'Why is the window glowing?', 'shock'),
     ('Breakfast with Sonny', 'K', 'breakfast', {}, 'One for you, one for me.', 'love'),
-    ('The Balcony Garden', 'H', 'balcony', {}, 'My tomatoes made it!', 'happy'),
-    ('The Scout', 'H', 'drone', {}, 'I built her myself.', 'victory'),
-    ('The Night Run', 'K', 'chase', {'drive': (0, 2.8), 'reaper': (6.1, 2.4), 'reaper2': (2.4, None)}, 'High beams. Now!', 'locked'),
+    ('The Reaper', 'K', 'chase', {'drive': (0, 2.8), 'reaper': (6.1, 2.4), 'reaper2': (2.4, None)}, 'High beams. Now!', 'locked'),
     ('Sonny’s Daycare', 'H', 'daycare', {}, 'Look at these babies.', 'love'),
     ('Get Away From Her!', 'K', 'glitch', {}, None, 'locked'),
     ('The Mall After Closing', 'H', 'mall', {'atrium': (0, None), 'concourse': (0, None)}, 'Best time to be at the mall.', 'happy'),
     ('You’re Being Followed', 'K', 'guards', {}, 'Nope nope nope!', 'shock'),
     ('The Poolrooms', 'H', 'mall', {'pools': (0, None)}, 'Closed. Sure it is.', 'smug'),
+    ('He Picks Up', 'K', 'call', {}, 'It’s him. It’s him!', 'love'),
     ('The Mushroom Trail', 'H', 'mushrooms', {}, 'Touch one. It answers.', 'curious'),
-    ('The Angel Machine', 'K', 'angel', {}, 'Hang on. I’ll get you out.', 'soft'),
+    ('The Other End', 'K', 'other', {'walk': (0, None), 'hall': (0, None), 'cap': (0, None)}, 'That’s Kudos. He’s in Odaiba.', 'soft'),
+    ('Both Ends', 'K', 'other', {'light': (0, None), 'joined': (0, None)}, 'He can see us!', 'wow'),
     ('Kingyo Hall', 'K', 'kingyo', {'kingyo': (0, 3), 'prism': (0, 2.6), 'bamboo': (0, 2.4)}, 'Dinner time, fishies.', 'happy'),
     ('Sky Node', 'K', 'skynode', {'panels': (0, 2.4), 'answer': (0, 2.4), 'window': (0, 2)}, 'Every panel is a message.', 'curious'),
     ('The Pink Shrine', 'K', 'shrine', {'shrine': (0, 3), 'bow': (0, 4)}, 'It’s always spring here.', 'love'),
@@ -131,7 +174,10 @@ SHOTS = [
     ('Gate 0', 'K', 'gate0', {}, 'Quiet shoes on.', 'smug'),
     ('The Winding Road', 'H', 'road', {}, 'Who built this road?', 'laugh'),
     ('The Drone Flight', 'K', 'flight', {}, 'Go, go, go! Look at that moon.', 'victory'),
+    ('The Angel Machine', 'K', 'angel', {}, 'Hang on. I’ll get you out.', 'soft'),
     ('The Plane', 'H', 'plane', {'gate': (0, None), 'plane': (.7, None)}, 'Every seat is empty.', 'shock'),
+    ('Flight 222', 'K', 'flight222', {'seat': (0, None), 'gust': (0, None), 'city': (0, None)}, 'Nobody’s driving. They are.', 'wow'),
+    ('Together', 'K', 'flight222', {'run': (0, None), 'close': (0, None)}, 'Hi, Kudos.', 'love'),
 ]
 
 FACE = '''<!doctype html><meta charset=utf-8><style>body{margin:0;background:#c8a2d6}</style><canvas id=c width=320 height=320></canvas>
@@ -208,7 +254,7 @@ def build():
         im = Image.new('RGBA', (W, H), (24, 14, 40, 255)); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); d.ellipse((60, 40, 860, 640), fill=(255, 80, 180, 70)); d.ellipse((600, 200, 1300, 800), fill=(90, 220, 240, 50)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
         d = ImageDraw.Draw(im); font = lambda z: ImageFont.truetype(os.path.join(film.HERE_FONTS, 'fraunces-latin-500-italic.woff'), z); d.text((90, 290), top, font=font(84), fill=(255, 214, 240), anchor='lm'); d.text((94, 372), under, font=font(34), fill=(190, 236, 245), anchor='lm'); im.convert('RGB').save(WORK + '/cut/%s.png' % name)
         o = WORK + '/cut/%s.mp4' % name; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', str(film.FPS), '-t', str(dur), '-i', WORK + '/cut/%s.png' % name, '-vf', 'fade=t=in:d=0.3'] + enc + [o], check=True); parts.append(o); t += seconds(o)
-    says = [(.4, 2.3, 'curious', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-four scenes after closing', 2.5)
+    says = [(.4, 2.3, 'curious', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-nine scenes after closing', 2.5)
     for k, (title, src, group, trims, line, mood) in enumerate(SHOTS):
         start = t
         for j, (path, a, dur) in enumerate(clips(src, group, trims)):

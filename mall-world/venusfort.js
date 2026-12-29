@@ -3,7 +3,7 @@
 import * as G from './venusfort-game.js?v=1';
 import * as P from './venusfort-plan.js?v=2';
 import { buildVenusFort, PLACE } from './venusfort-world.js?v=look8';
-import { mountHud } from './mw-hud.js?v=look8';
+import { mountHud } from './mw-hud.js?v=web12';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
 import { makeLook } from './look.js?v=look10';

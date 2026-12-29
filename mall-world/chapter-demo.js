@@ -3,12 +3,13 @@ export const CHAPTER_KEY = 'mw-chapter-demo-v1';
 const root = new URL('./', import.meta.url);
 // KT, 25 Dec: the daycare is inside the mall. KT drives there with Sonny, leaves her safe, then goes in:
 // under the mall, past the guards to the Poolrooms, where the scout finds Kudos (dream-signal.js), and only then the mushrooms.
-const order = ['drive', 'daycare', 'lower', 'trail', 'shrine', 'return', 'complete'];
+// KT, 26 and 29 Dec: her mushrooms first, then Kudos's (other-end.html). Only then can the Angel Machine be reached.
+const order = ['drive', 'daycare', 'lower', 'trail', 'other', 'shrine', 'return', 'complete'];
 const routes = {
-  drive: 'reaper-chase.html', daycare: 'daycare.html', lower: 'index.html', trail: 'unreal/mushroom-trail/',
+  drive: 'reaper-chase.html', daycare: 'daycare.html', lower: 'index.html', trail: 'unreal/mushroom-trail/', other: 'other-end.html',
   shrine: 'angel-machine.html', return: 'index.html'
 };
-const labels = { drive: 'The Reaper drive', daycare: 'Sonny’s Daycare', lower: 'Under the mall', trail: 'Mushroom Trail', shrine: 'Angel Machine', return: 'Mall atrium' };
+const labels = { drive: 'The Reaper drive', daycare: 'Sonny’s Daycare', lower: 'Under the mall', trail: 'Mushroom Trail', other: 'The Other End', shrine: 'Angel Machine', return: 'Mall atrium' };
 const mode = new URLSearchParams(globalThis.location?.search).get('chapter') === '1';
 
 export function chapterState(storage = globalThis.localStorage) {

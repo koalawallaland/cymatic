@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2026-12-29 · The Other End has been played headless at desktop, phone and sideways phone size only: nobody has heard it, or tried its speed and rhythm taps on a real phone. Its Traditional Chinese hasn't been checked by a native reader. It has no gamepad controls yet. (Claude)
 - 2026-12-28 · The new outdoor lamps, mirrors and pool water haven't been seen on a real phone. In the software-drawn test browser a mirror can, rarely, crash the graphics process; film mode now waits after each mirror, which stopped nearly all of it. (Claude)
 - 2026-12-27 · Field Note 026's Traditional Chinese hasn't been checked by a native reader. The 2002 and 2005 papers were read as abstracts only, and most numbers come from a 2000 review. (Claude)
 - 2026-12-27 · The new finish hasn't been seen on a real phone or heard: speed there is unknown (mirrors drop out by themselves on a slow device, untested on hardware). VenusFort's tomb and desert still have drawn surfaces (no scanned sand or rough stone in the assets). Only 2 of the 23 real-place streets were looked at after the change. The street's day sky is now blue to peach instead of overcast; KT may want the old one. Flight 222: gamepad and reduced motion are coded but untested.

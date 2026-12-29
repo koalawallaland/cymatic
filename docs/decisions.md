@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-29 · KT: build Kudos's Odaiba scene (follow the mushrooms, then tune one patch, both short), the two-way network with light pulses and words, and put the KT plays video in her story order. **Claude's choices** (pending KT): the name The Other End; it reuses the VenusFort mall at night; mint light is Kudos and pink is home; nothing can be lost; the Angel Machine page still opens on its own outside Chapter I. All its lines are placeholders for Astra.
 - 2026-12-28 · KT: every place gets the new finish, daytime and outdoor ones too ("They all need the new look dude"). Outdoors the sky stays pink and the ground light is darker, so lamps and reflections show.
 - 2026-12-27 · KT: every scene gets each layer of the reference look, lighting and fog included. Claude's rules for it: a look is left out where it would hurt a scene (no mirror on grass or carpet), the daycare keeps its pastel fog, KT's anime shading must survive the grade, and the 200-draw limit in the map tests stays (a storey loses its mirror before the limit moves).
 - 2026-12-27 · KT: the drone flight on the mountain unlocks Flight 222. Claude's choices, pending KT: the mountain flight is the scout's flight at the top of the Coast Road; skipping it or missing lights still unlocks; the old plane room stays as "The plane at the gate".
