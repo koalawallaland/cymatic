@@ -216,19 +216,21 @@ async def shoot():
 
 async def facecam(path, total, says):
     """KT at her desk for the whole video. `says` is [(start, end, mood)]: she turns to you and talks while a line is up."""
-    n = round(total * film.FPS); enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(film.FPS), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', path + '.tmp.mp4'], stdin=subprocess.PIPE)
+    n = round(total * film.FPS); keep = path[:-4]; os.makedirs(keep, exist_ok=True)   # every frame is kept, so a stopped run goes on where it left off
     async with async_playwright() as p:
         b = await p.chromium.launch(args=quest_log.ARGS); pg = await b.new_page(viewport={'width': 340, 'height': 340})
         async def stage(route): await route.fulfill(body=FACE, content_type='text/html')
         await pg.route('**/kt-face-stage', stage); await pg.goto('http://127.0.0.1:8769/kt-face-stage'); await pg.wait_for_function('window.__ready', timeout=120000); fired = set()
         for i in range(n):
+            jpg = keep + '/%05d.jpg' % i
+            if os.path.exists(jpg): continue
             t = i / film.FPS; now = next((k for k, (a, z, _) in enumerate(says) if a <= t < z), None); mood = None
             if now is not None and now not in fired: fired.add(now); mood = says[now][2]
             talk = now is not None and t < says[now][0] + min(1.7, says[now][1] - says[now][0])
-            u = await pg.evaluate('([t,k,m])=>__face(t,0,k,m)', [3 + t, talk, mood]); enc.stdin.write(base64.b64decode(u.split(',')[1]))
+            u = await pg.evaluate('([t,k,m])=>__face(t,0,k,m)', [3 + t, talk, mood]); open(jpg + '.tmp', 'wb').write(base64.b64decode(u.split(',')[1])); os.rename(jpg + '.tmp', jpg)
             if i % 600 == 0: print('  facecam', i, 'of', n, flush=True)
         await b.close()
-    enc.stdin.close(); assert enc.wait() == 0; os.rename(path + '.tmp.mp4', path)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(film.FPS), '-i', keep + '/%05d.jpg', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', path + '.tmp.mp4'], check=True); os.rename(path + '.tmp.mp4', path); shutil.rmtree(keep)
 
 CAM = (W - 28 - 256, H - 36 - 256, 256)   # x, y, size
 def art():
