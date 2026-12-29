@@ -2,13 +2,15 @@
 // Plan and collision: fordcity-plan.js. World: fordcity-world.js. On-screen words are placeholders for Astra [ph].
 import * as G from './fordcity-game.js?v=2';
 import * as P from './fordcity-plan.js?v=2';
-import { buildFordCity, ERA_LOOK } from './fordcity-world.js?v=2';
+import { buildFordCity, ERA_LOOK } from './fordcity-world.js?v=look8';
 import * as M from './fordcity-watch.js?v=3';
 import * as CURE from './cure.js?v=1';
 import { drawMen } from './fordcity-men.js?v=3';
-import { mountHud } from './mw-hud.js?v=night4';
-import { mountKT } from './kt-body.js?v=night4';
+import { mountHud } from './mw-hud.js?v=look8';
+import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
+import { makeLook } from './look.js?v=look10';
+import { carve, lampCones, mirrorOnly, rect } from './maps-look.js?v=look8';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -36,7 +38,13 @@ async function boot() {
   R3 = new T.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('debug') }); R3.setPixelRatio(+q.get('px') || Math.min(devicePixelRatio, mobile ? 1.5 : 2)); R3.setSize(innerWidth, innerHeight); R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = 1.05; $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 260); cam.rotation.order = 'YXZ'; W = buildFordCity(T, { renderer: R3, mobile, merge: g => mend(mergeGeometries(g, false)) });
   men = drawMen(T, W.scene, { merge: g => mend(mergeGeometries(g, false)), mobile, calm });
-  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); bloom = new Pp.BloomEffect({ intensity: .8, luminanceThreshold: .82, luminanceSmoothing: .25, mipmapBlur: true }); comp.addPass(new Pp.EffectPass(cam, bloom, new Pp.VignetteEffect({ darkness: .45, offset: .3 }))); } catch { comp = null; }
+  // The finish: the checkered floor mirrors, one mirror a storey (1943 has bare factory concrete, so none), and light hangs under the lit panels.
+  fin = makeLook({ renderer: R3, scene: W.scene, mobile, still: calm }); { const D = P.DOWN, H = P.HALF, Z = P.SOUTH_Z, E0 = P.ESC.x0 - .35 - .1, E1 = P.ESC.x1 + .35, floor = o => fin.floor({ rough: .7, blur: 1.4, ...o });
+    mirrors = [carve(floor({ x: 0, z: -8.5, w: 16, d: 17, y: 0, when: () => st.era !== 3 && cam.position.y > 0 }), [rect(-8, -17, E0, 0), rect(E1, -17, 8, 0), rect(E0, -17, E1, P.ESC.z0)]),
+      carve(floor({ x: 0, z: 68, w: 30, d: 144, y: D, when: () => st.era !== 3 && cam.position.y < -1.4 }), [rect(-H, 2.1, H, Z - 6), rect(-H, -1.4, 6.7, 2.1), rect(-9, Z - 6, 9, Z + 8), rect(-12, 17, -H, 27), rect(-14.5, 68, -H, 84), rect(H, 40, 12.4, 54)])]; }
+  mirrorOnly(fin, W.scene, o => W.reads.has(o.material));
+  cones = lampCones(fin, W.pool, { opacity: .1, lift: .46, r0: .34, r1: 1.5, length: 3.1, fall: 1.3 });
+  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); bloom = new Pp.BloomEffect({ intensity: .8, luminanceThreshold: .82, luminanceSmoothing: .25, mipmapBlur: true }); comp.addPass(new Pp.EffectPass(cam, bloom, new Pp.VignetteEffect({ darkness: .45, offset: .3 }), fin.grade(Pp, 'mall'))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
   hudM = mountHud({ here: 'the Connection', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { paused = anyCard(); } });
   $('loading').hidden = true; $('title').hidden = false; words(); setEra(); for (const i of st.finds) got(i); W.assign(me.x, me.y, me.z); place(); hud(true);
@@ -46,16 +54,16 @@ async function boot() {
   if (q.has('debug')) R3.info.autoReset = false, window.__fc = { kt, watch, ready: men.ready, state: () => st, men: on => { st.men = on; }, me, G, P, W, keys, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { W.assign(me.x, me.y, me.z); R3.info.reset(); render(); } }, near: () => near()?.kind, era: i => { st.era = i; setEra(); }, use, info: () => ({ ...R3.info.render }) };
   let last = performance.now(), slow = 0, seen = 0; const loop = now => { const raw = now - last, dt = Math.min(.05, raw / 1000); last = now; if (started && !paused && !hudM.isOpen()) { frame(dt); if (seen++ > 40 && raw < 400) { slow = Math.max(0, slow + (raw > 40 ? 1 : -1)); if (slow > 70 && R3.getPixelRatio() > .8) { slow = 0; R3.setPixelRatio(R3.getPixelRatio() * .8); comp?.setSize(innerWidth, innerHeight); } } } if (!q.has('hold')) render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
-let kt = null, pace = 0; const paint = () => { comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
-function setEra() { W.setEra(st.era); W.setLights(st.lights); W.openDoor(st.step === 'out'); if (bloom) bloom.intensity = ERA_LOOK[st.era].bloom; }
+let kt = null, pace = 0; let fin = null, cones = null, mirrors = []; const paint = () => { cones?.(l => l.distance > 20 ? 0 : l.intensity / (l.userData.k || 1)); fin?.draw(cam); comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
+function setEra() { W.setEra(st.era); W.setLights(st.lights); W.openDoor(st.step === 'out'); if (bloom) bloom.intensity = ERA_LOOK[st.era].bloom; for (const f of mirrors) if (f) f.strength = [.46, .55, .5, 0][st.era]; }
 const got = i => { const p = W.plaques[i]; p.userData.got = true; p.material.opacity = 0; };
 
 // ---------- per frame ----------
 function frame(dt) {
   kt?.tick(dt); pace = 0; clock += dt; st.t += dt; here ||= men.here && (me.y > -2 || sneak.guards.every(g => Math.hypot(g.x - me.x, g.z - me.z) > 14)); sneak.on = here && st.men && st.step !== 'out'; if (sneak.caught) return held(dt); if (sneak.hide >= 0) return booth(dt);
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, l = Math.hypot(f, s) || 1, sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, Math.hypot(f, s)), sn = Math.sin(me.yaw), cs = Math.cos(me.yaw), out = st.step === 'out';
-  const ride = st.era !== 3 && P.areaAt(me.x, me.z, me.y, out)?.id === 'esc' ? .65 * dt : 0, dx = (-sn * f + cs * s) / l * sp * dt, dz = (-cs * f - sn * s) / l * sp * dt + ride, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n, out); pace = sp;   // the escalator moves her without her walking
-  if (sp > .1) { bob += dt * sp * 2.3; stepT -= dt * sp; if (stepT < 0) { stepT = 1.35; audio.step(); } } place(dt);
+  const ride = st.era !== 3 && P.areaAt(me.x, me.z, me.y, out)?.id === 'esc' ? .65 * dt : 0, go = kt.glide((-sn * f + cs * s) / l * sp, (-cs * f - sn * s) / l * sp, dt, WALK, 2.1), dx = go.x * dt, dz = go.z * dt + ride, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); for (let i = 0; i < n; i++) P.step(me, dx / n, dz / n, out); pace = go.speed;   // the escalator moves her without her walking
+  if (go.speed > .1) { bob += dt * go.speed * 2.3; stepT -= dt * go.speed; if (kt.footfall() ?? stepT < 0) { stepT = 1.35; audio.step(); } } place(dt);
   watch.step(dt, me, { loud: sp > 4 }); heard(); men.update(dt, clock, sneak, st, me);
   lightT -= dt; if (lightT < 0) { lightT = .2; W.assign(me.x, me.y, me.z); } W.update(clock, calm); audio.tick(dt, st.era, me.y < -1.5);
   hud(); if (toastT > 0 && (toastT -= dt) <= 0) $('say').textContent = ''; saveT += dt; if (saveT > 3) { saveT = 0; G.save(store, st); }

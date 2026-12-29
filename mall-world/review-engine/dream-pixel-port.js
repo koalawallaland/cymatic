@@ -3,7 +3,7 @@
 // apart from two key bindings. This file gives them what the old page gave them: the elements they look up by id,
 // a visual-novel dialogue box behind speak(who, lines), and the two toggles (Pixel dream look, Drones).
 import { keyLabel } from './key-label.js?v=1';
-import { createPixelDream } from './pd-pixel.js?v=soft-memory1';
+import { createPixelDream } from './pd-pixel.js?v=look8';
 import { mountPortraits } from './pd-portraits.js';
 import { mountDrones } from './pd-drones.js?v=ktcam1';
 import { mountMission } from './pd-mission.js';
@@ -67,7 +67,7 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
   const dronesBox = box('drones', 'Drones', 'mall-drones', true), pixelBox = box('pixel', 'Pixel dream look', 'mall-pixel', false);
 
   const pixel = createPixelDream(renderer, scene, camera, { mobile }); mountPortraits(scene);
-  const post = createPost({ renderer, scene, camera, mobile });
+  const post = createPost({ renderer, scene, camera, mobile }); post.film.add(pixel.grade);
   const syncPixel = () => { pixel.enabled = pixelBox.checked; document.body.classList.toggle('pixel-dream', pixelBox.checked); }; pixelBox.addEventListener('change', syncPixel); syncPixel();
   addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.target.matches?.('input,textarea,select') && !document.querySelector('dialog[open]')) { pixelBox.checked = !pixelBox.checked; pixelBox.dispatchEvent(new Event('change')); } });
 
@@ -86,6 +86,6 @@ export function mountPixelPort({ renderer, scene, camera, world, player, room, t
     },
     applyCamera() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))drones.resetCamera();else drones.applyCamera(); },
     post,
-    render() { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium')))renderer.render(scene,camera);else if(!pixel.enabled&&post.ready)post.render();else pixel.render(); },
+    render(dt) { if((document.body.classList.contains('mw-refuge')||document.body.classList.contains('mw-aquarium'))){if(!post.renderToned(dt))renderer.render(scene,camera);}else if(!pixel.enabled&&post.ready)post.render(dt);else{post.film.step(dt);pixel.render();} },
   };
 }

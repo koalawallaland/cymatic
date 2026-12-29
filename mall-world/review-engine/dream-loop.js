@@ -2,6 +2,7 @@ import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
 import { material, mesh } from '@mall/dream-models';
 import { destinations } from '@mall/dream-map';
+import { isOpen, PAGE, ROAD } from '../flight222-gate.js?v=look8';
 
 const memories = {
   zeptoverse:['A room between worlds','Nothing follows you into the refuge.'],
@@ -241,7 +242,14 @@ export function mountDreamLoop({scene,renderer,world,travel,room,pause,enter}) {
       route('Down to the poolrooms','pools');
       route('Go to the airport','airport');
     }
-    if(here==='airport')route('Board Flight 222','aircraft');
+    if(here==='airport'){   // Flight 222 waits for the scout's flight from the top of the Coast Road (KT, 27 Dec 2026)
+      const gate=document.createElement('a');
+      gate.href=isOpen()?PAGE:ROAD;gate.style.cssText='display:inline-flex;align-items:center;min-height:48px;padding:0 4px';
+      gate.textContent=isOpen()?'Board Flight 222':'Drive the Coast Road';
+      if(!isOpen())status.textContent='Flight 222 isn’t boarding yet. The way opens from the top of the mountain, at the end of the Coast Road.'; // [ph]
+      local.append(gate);
+      route('Sit in the plane at the gate','aircraft');
+    }
     if(here==='aircraft'){
       route('Land at the terminal','airport');
       route('Land at Coronado','victorian');

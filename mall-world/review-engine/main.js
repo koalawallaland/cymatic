@@ -1,4 +1,4 @@
-import {mountCondoEco} from './condo-eco.js?v=7';
+import {mountCondoEco} from './condo-eco.js?v=look10';
 import {createPadReader,navigatePadMenu} from './gamepad.js?v=pad1';
 // Rendering and Player foundation adapted from Toby D's MIT Backrooms simulator.
 import * as THREE from 'three';import {World,EYE} from '@mall/world';import {Player} from '@mall/player';
@@ -35,16 +35,16 @@ import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
 import {mountMorningExperience} from './dream-morning-experience.js?v=night3';
 import {mountWake} from './dream-wake.js?v=wake3';
 import {mountTags} from './dream-tags.js?v=speed1';
-import {mountConcourse} from './dream-concourse.js?v=map1';
+import {mountConcourse} from './dream-concourse.js?v=look8';
 import {mountEvent} from './dream-event.js?v=1';
-import {mountPursuit} from './dream-pursuit.js?v=night3';
-import {mountPoolFlowers} from './dream-poolflowers.js?v=pools3';
+import {mountPursuit} from './dream-pursuit.js?v=look8';
+import {mountPoolFlowers} from './dream-poolflowers.js?v=look8';
 import {mountZeptoverse} from './dream-zeptoverse.js?v=z2473';
 import {mountAquarium} from './dream-aquarium.js?v=kingyo1';
 import {mountKingyo,KINGYO_ENTRY,KINGYO_LABEL} from './dream-kingyo.js?v=7';
 import {mountSkyNode,SKY_ENTRY,SKY_LABEL} from './dream-sky-node.js?v=3';
 import {mountPinkShrine,SHRINE_ENTRY,SHRINE_AT} from './dream-shrine.js?v=14';
-import {mountRoof} from './dream-roof.js?v=1';import {mountLobby} from './dream-lobby.js?v=roof1';   // relative, like dream-chip   // relative, so a stale import map can never break the page
+import {mountRoof} from './dream-roof.js?v=look8';import {mountLobby} from './dream-lobby.js?v=look8';   // relative, like dream-chip   // relative, so a stale import map can never break the page
 import {mountField} from '@mall/dream-field';
 import {mountWorkshop,workshopDestinations} from '@mall/dream-workshop';
 Object.assign(destinations,workshopDestinations);
@@ -54,12 +54,14 @@ Object.assign(destinations,coastDestinations);
 import {mountWilshireFlight} from './wilshire-flight.js?v=dash1';
 import {mountScoutFollow} from './dream-scout-follow.js?v=1';
 import {mountResume} from './dream-resume.js?v=1';
-import {mountSpores} from './dream-spores.js?v=web10';
+import {mountSpores} from './dream-spores.js?v=look8';
 import {mountReaperAlly} from './dream-reaper-ally.js?v=3';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
 import {readDrones} from './chapter-drones.js?v=night1';
 import {mountChapterWorld,skipLower,chapterState,advanceChapter,chapterURL,inChapter} from '../chapter-demo.js?v=5';
 import {mountFountain} from './dream-fountain.js?v=rig2';
+import {mountGrounds} from './dream-grounds.js?v=look11';   // lamps, lanterns, palms and pool chairs outdoors
+import {mountLook} from './dream-look.js?v=look11';   // KT's six looks, room by room
 import {mountAtmosphere} from '@mall/atmosphere';
 import {mountPremium, PREMIUM_ENTRY, PREMIUM_LABEL} from '@mall/premium';
 import {REGIONS as REAL_REGIONS,NAMES as REAL_NAMES,urlFor as realUrl} from '../district-data.js?v=2';
@@ -206,7 +208,7 @@ const modes=mountModes({port,morning,field,bloom,dentition,workshop,mobile,depth
 // After the Event: wake Sonny, eat together, set up the two decks. Not in the short public preview.
 // Chapter I under the mall: past the guards, and the scout reaches Kudos.
 let signal=null;if(!isTeaser&&chapterState()==='lower')import('./dream-signal.js?v=1').then(m=>m.mountSignal({scene,player,avatar,morning,concourse,pursuit,beat:chapterState,onward:()=>{if(!advanceChapter('lower','trail'))return false;setTimeout(()=>location.assign(chapterURL('trail')),900);return true;}})).then(s=>{signal=s;if(s.launched&&inChapter('lower')&&!active)s.place();}).catch(e=>{console.warn('the signal did not load',e);skipLower();signal={near:false,update(){},objective:()=>'The scout can’t reach anyone from here. Pause, and go on to the Mushroom Trail.'};});
-let family=null;if(!isTeaser)import('./dream-family.js?v=night4').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored,healed:()=>bloom.healed>0,further:()=>!!(depths.arrived||depths.exits||depths.ended),below:()=>!!depths.where(),talking:()=>!!sequences?.playing})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
+let family=null;if(!isTeaser)import('./dream-family.js?v=egg1').then(m=>m.mountFamily({scene,player,morning,street:STREET,relayDone:()=>experience.laneRestored,healed:()=>bloom.healed>0,further:()=>!!(depths.arrived||depths.exits||depths.ended),below:()=>!!depths.where(),talking:()=>!!sequences?.playing})).then(f=>{family=f;morning.family=f;}).catch(e=>console.warn('Sonny and breakfast did not load',e));
 refuge=mountZeptoverse({scene,world,player,morning,experience,crystals,depths,coast,field,dream,pause,enter,mobile,onArrival:()=>{studioFramed=false;},getActive:()=>active,getProgress:()=>({connected:true,phase:morning.phase,step:morning.step,droneCount:experience.collected.length,storedDrone:experience.storedDrone,healed:bloom.healed,lower:depths.arrived,exits:depths.exits,ended:depths.ended,quietPath:quietFrame.on&&!depths.next,workshopCard:workshop.card,workshopBuilt:workshop.built,workshopDoor:workshop.door,toothHeard:dentition.heard>0,toothKey:dentition.key,door019:dentition.door})});
 kingyo=mountKingyo({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile,lanternTide:()=>aquarium});
 skynode=mountSkyNode({scene,world,player,camera,renderer,morning,hemi,light,pause,enter,travel,getActive:()=>active,mobile});
@@ -236,8 +238,10 @@ const reaperAlly=mountReaperAlly({scene,camera,player,morning,tags,drones:port.d
 const foundTeeth=mountFoundTeeth({scene,world,player,morning,pause,enter,heal:()=>port.drones.heal(),getActive:()=>active,ally:()=>reaperAlly.on,blinded:()=>tags.blinded,machines:()=>morning.parts,teaser:isTeaser});
 if(!isTeaser)morning.purse=foundTeeth;
 mountChapterWorld({ morning, street: STREET, teaser: isTeaser, healed: () => bloom.healed > 0, resume, travel, blocked: () => coast.driving || !!wilshire?.active || !!depths.where(), below: () => { player.pos.set(690, EYE, -307.6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0; } });
+mountGrounds({scene,world});
+const looks=mountLook({renderer,scene,camera,player,mobile,street,coast,concourse,morning,hemi,lamp:light,colliders:world.colliders,getPost:()=>port.post,places:polish});
 // ?debug exposes the running game to the playthrough test in mall-world/tests. Nothing reads it otherwise.
-if(new URLSearchParams(location.search).has('debug'))window.__t={get family(){return family;},get signal(){return signal;},rupture,pursuit,director,kingyo,skynode,shrine,renderer,wake,camera,balcony,roof,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
+if(new URLSearchParams(location.search).has('debug'))window.__t={looks,get family(){return family;},get signal(){return signal;},rupture,pursuit,director,kingyo,skynode,shrine,renderer,wake,camera,balcony,roof,reaperAlly,foundTeeth,tags,spores,resume,scoutFollow,wilshire,aquarium,refuge,experience,music,living,chip,lobby,quietFrame,deck,sequences,modes,depths,book,crystals,player,morning,street,coast,scene,avatar,field,workshop,keys,bloom,hail,dentition,port,polish,condo,concourse,poolflowers};
 let moving=null,looking=null;
 const pad=$('move'),look=$('look');
 pad.onpointerdown=e=>{studioFramed=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -315,7 +319,9 @@ const reduced=$('dream-quiet').checked||matchMedia('(prefers-reduced-motion: red
 const premiumRisk=premium.update(dt,room()==='premium',active,reduced);
 light.position.copy(camera.position);light.intensity=morning.phase==='event'&&morning.eventT>6.4&&director.active?3.5:12;skynode.update(dt,clock.elapsedTime,active);shrine.update(dt,clock.elapsedTime,active);const here=room();const zone=here==='concourse'||here==='pools'&&concourse.inside?concourse.label:here==='aquarium'?'GINZA / LANTERN TIDE':here==='goldfish'?kingyo.label:here==='skynode'?skynode.label:here==='shrine'&&shrine.inside?shrine.label:here==='zeptoverse'?'Zeptoverse · Refuge':$('destination').value==='studio'&&here==='atrium'?'STUDIO / CHARACTER VIEW':destinations[here]?.[0]??({tokyo:'TOKYO / NIGHT GALLERY',toilets:'TOILET WORLD',premium:PREMIUM_LABEL,hotel:'HOTEL LOBBY',atrium:'THE ATRIUM'})[here];
 const horror=!refuge.inside&&!aquarium.inside&&$('nightmare').checked;const {amount,quiet}=dream.update(dt,camera,active,horror,premiumRisk);
-dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);rupture.update(dt,active);wake.update(dt,active,quiet);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);family?.update(dt,active);signal?.update(dt,active,quiet);lobby.update(dt);roof?.update(dt,clock.elapsedTime,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);reaperAlly.update(dt,clock.elapsedTime);foundTeeth.update(dt,clock.elapsedTime,quiet);morning.deckLife=foundTeeth.has('cell')?3:1;hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);if(avatar.third&&avatar.body.visible)lampBehind();dashFx.update(dt,active);if(morning.phase!==cutPhase){if(morning.phase==='event')director.play('limbo',limboScene({player}));cutPhase=morning.phase;}const sr=skynode.hall?.control?.st?.replies||0;if(sr>skyReplies){if(!skyReplies)director.play('sky-answer',skyAnswerScene({player}));skyReplies=sr;}if(active)director.update(dt);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);kingyo.update(dt,clock.elapsedTime,active);skynode.look();shrine.look();scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();polish.beforeDraw(camera);try{port.render()}finally{polish.afterDraw()}}animate();
+dreamMap.update(clock.elapsedTime,camera,amount,horror,quiet);dreamAmount=amount;coast.update(dt,clock.elapsedTime,amount,active,quiet);catalina.update(dt,clock.elapsedTime,amount,active,quiet);resume.update(dt);morning.update(dt,clock.elapsedTime,amount,active,quiet,refuge.inside||aquarium.inside);rupture.update(dt,active);wake.update(dt,active,quiet);living.update(dt,active);street.update(dt,clock.elapsedTime,amount,active,quiet);family?.update(dt,active);signal?.update(dt,active,quiet);lobby.update(dt);roof?.update(dt,clock.elapsedTime,quiet);condo.update(clock.elapsedTime,quiet);updateModels(dt,quiet);if(zone!==lastZone||$('zone').dataset.over==='0'){$('zone').textContent=zone;lastZone=zone;delete $('zone').dataset.over}resonance.update(active);atmosphere.update(dt,here,active&&!refuge.inside&&!aquarium.inside);field.update(dt,clock.elapsedTime,active,atHome(),quiet,refuge.inside||aquarium.inside);workshop.update(dt,clock.elapsedTime,quiet);keys.update();bloom.update(dt,clock.elapsedTime,quiet);spores.update(dt,clock.elapsedTime,quiet);fountain.update(dt,clock.elapsedTime,quiet);reaperAlly.update(dt,clock.elapsedTime);foundTeeth.update(dt,clock.elapsedTime,quiet);morning.deckLife=foundTeeth.has('cell')?3:1;hail.update(dt,clock.elapsedTime,quiet);dentition.update(dt,clock.elapsedTime,quiet);crystals.update(dt,clock.elapsedTime,quiet);depths.update(dt,clock.elapsedTime,quiet);quietFrame.update();if(active)book.update(dt);polish.update(dt,active);driverDoor.update(dt,active);experience.beforeAvatar(dt,active);avatar.update(dt,active,quiet);if(avatar.third&&avatar.body.visible)lampBehind();dashFx.update(dt,active);if(morning.phase!==cutPhase){if(morning.phase==='event')director.play('limbo',limboScene({player}));cutPhase=morning.phase;}const sr=skynode.hall?.control?.st?.replies||0;if(sr>skyReplies){if(!skyReplies)director.play('sky-answer',skyAnswerScene({player}));skyReplies=sr;}if(active)director.update(dt);experience.afterAvatar();modes.update(active);updateMusic();sequences.update(active);deck.update(active);port.update(active,dt,clock.elapsedTime);port.applyCamera();refuge.update(dt,clock.elapsedTime,active,quiet);aquarium.update(dt,clock.elapsedTime,quiet);kingyo.update(dt,clock.elapsedTime,active);skynode.look();shrine.look();scoutFollow?.update(dt,clock.elapsedTime);wilshire?.update(dt,clock.elapsedTime);wilshire?.applyCamera();polish.beforeDraw(camera);try{
+// Everything has moved: place it once here, for the mirror and the picture both.
+scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;looks.draw(here,dt,quiet,amount,horror);port.render(dt)}finally{scene.matrixWorldAutoUpdate=true;polish.afterDraw()}}animate();
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
 if(!isTeaser&&$('introStory')){   // coming back: say where you are, not always the first morning
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}},route=read('mw-chapter-demo-v1').beat,d=read('mw-depths');

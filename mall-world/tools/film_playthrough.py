@@ -241,7 +241,7 @@ async def shrine(b):
     """The Pink Shrine and its ghost deer."""
     ctx, pg, errors, f = await film.open_game(b, "localStorage.setItem('mw-shrine-seen','1');localStorage.setItem('mw-opening',JSON.stringify({step:'powered'}));")
     await pg.add_style_tag(content=CLEAN + '#shrine-frame{display:none}')
-    await go(f, 'shrine', 1.0); await until(f, "!!(__t.shrine && __t.shrine.ready)", 60); await f.skip(1.5); NX = -9000
+    await go(f, 'shrine', 1.0); await until(f, "!!(__t.shrine && __t.shrine.ready)", 60); await f.skip(4); NX = -9000
     f.scene('shrine', 'THE PINK SHRINE', 'always spring · nothing follows you here')
     await f.stand(NX, 5, 0, .04); await f.walk(3.0)
     f.scene('pagoda', 'THROUGH THE BLOSSOM')
@@ -257,11 +257,12 @@ async def shrine(b):
     s = f.scenes; await ctx.close(); return s, errors
 
 
-async def chase(b):
+async def chase(b, css=''):
     """The Reaper chase page, on its own frame clock (?film), wide."""
     ctx, pg, errors = await quest_log.start(b, '', desktop=True); await pg.set_viewport_size({'width': film.W, 'height': film.H})
     await pg.goto(quest_log.BASE.replace('index.html', '').rstrip('/') + '/reaper-chase.html?film', wait_until='load')
     await pg.wait_for_function('!!(window.__chase&&window.__step)', polling=300, timeout=120000)
+    if css: await pg.add_style_tag(content=css)
     ev = pg.evaluate; f = film.Film(pg)
     async def frames(sec, each=None, shoot=True):
         for i in range(round(sec * film.FPS)):

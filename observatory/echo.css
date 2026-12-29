@@ -1,0 +1,76 @@
+/* Smoked opal glass. All radar rings are illustrative; no signal dots. */
+#w4-panel {
+  --opal:#e9d8ff;--lavender:#b9a4d4;--edge:#bda2e640;
+  color:#f3eaff;background:radial-gradient(ellipse at 14% 4%,#4d335d 0,transparent 48%),linear-gradient(135deg,#1e1930,#100e1b 70%);border:1px solid #bda2e67d;
+  border-radius:24px;width:min(930px,calc(100% - 36px));max-width:none;max-height:90dvh;padding:0;
+  box-shadow:0 24px 90px #030209b8,0 0 24px #b89aea30;overscroll-behavior:contain;scrollbar-color:#6a557f #1b1629;
+}
+#w4-panel::backdrop{background:#090713b8;backdrop-filter:blur(7px)}
+#w4-panel [hidden]{display:none!important}
+#w4-panel header{padding:24px 28px 15px;background:linear-gradient(110deg,#a382bc14,transparent);border-bottom:1px solid var(--edge)}
+#w4-panel .w4-kicker{color:#c8b2e7;font:10px/1.5 monospace;letter-spacing:.22em;text-transform:uppercase;margin:0 0 7px}
+#w4-title{color:var(--opal);font:400 clamp(26px,4.5vw,42px)/1.12 system-ui;letter-spacing:.11em;margin:0;text-shadow:0 0 22px #c3a4ef64}
+#w4-panel p{font:14px/1.6 system-ui;margin:8px 0;color:#e5d9ed}
+#w4-close{float:right;margin-left:12px}
+#w4-panel button{min-height:44px;background:#c1a3ed0d;border:1px solid var(--edge);color:#e9d9ff;border-radius:12px;font:600 13px/1.25 system-ui;padding:9px 13px;touch-action:manipulation}
+#w4-panel button:hover{background:#c1a3ed27}
+#w4-panel button:focus-visible,#w4-panel a:focus-visible,#w4-open:focus-visible{outline:2px solid #f1dfff;outline-offset:3px}
+#w4-panel [aria-pressed=true]{background:linear-gradient(110deg,#e1c7fa,#b5a1db);border-color:#dbc5f4;color:#21172c}
+#w4-panel .w4-nav{display:flex;gap:8px;margin-top:18px}
+#w4-panel .w4-nav button{flex:1}
+#w4-panel .echo-content,#w4-records{padding:20px 28px 28px}
+#w4-panel .echo-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:14px;align-items:stretch}
+#w4-panel .echo-radar,#w4-panel .echo-stat,#w4-panel #echo-report-list article{border:1px solid var(--edge);border-radius:18px;background:linear-gradient(140deg,#b7a2e310,#1613247d);box-shadow:inset 0 1px 0 #eddaff15}
+#w4-panel .echo-radar{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:255px;padding:17px;overflow:hidden;position:relative}
+#w4-panel .echo-disc{width:min(100%,212px);aspect-ratio:1;border:1px solid #c0a7e755;border-radius:50%;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(90deg,transparent 49.7%,#aa91d936 50%,transparent 50.3%),linear-gradient(0deg,transparent 49.7%,#aa91d936 50%,transparent 50.3%),repeating-radial-gradient(circle,transparent 0 24%,#a98bc453 24.4% 24.8%,transparent 25% 33%),radial-gradient(circle,#8664b027,transparent 70%)}
+#w4-panel .echo-disc:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 310deg,#c9a6fa25 359deg);animation:echo-sweep 14s linear infinite}
+@keyframes echo-sweep{to{transform:rotate(1turn)}}
+#w4-panel .echo-disc span{z-index:1;background:#171222d9;padding:12px;text-align:center;color:#e0c9fc;border-radius:50%;font:11px/1.65 monospace;letter-spacing:.07em}
+#w4-panel .echo-caption{color:var(--lavender);font:11px/1.5 monospace;margin-top:12px;text-align:center}
+#w4-panel .echo-stats{display:grid;gap:10px}
+#w4-panel .echo-stat{padding:14px 16px;min-width:0}
+#w4-panel .echo-stat strong{display:block;font:400 32px/1.1 system-ui;letter-spacing:-.04em;color:#f0dcff;margin:4px 0}
+#w4-panel .echo-stat small,#w4-panel .echo-meta,#w4-panel #echo-note{color:#c5b5d7;font:12px/1.6 system-ui;overflow-wrap:anywhere}
+#w4-panel .echo-stat label{display:block;text-transform:uppercase;color:#d6c3ed;font:10px/1.4 monospace;letter-spacing:.13em}
+#w4-panel .echo-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 8px;flex-wrap:wrap}
+#w4-panel .echo-section-title{font:500 19px/1.3 system-ui;margin:26px 0 12px;color:var(--opal)}
+#w4-panel #echo-report-list,#w4-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#w4-panel article{padding:17px;border:1px solid var(--edge);border-radius:15px;background:#c1a3ed0b;min-width:0}
+#w4-panel h3{font:600 17px/1.4 system-ui;color:#f1e5ff;margin:8px 0}
+#w4-panel article small,#w4-status{color:#c3aee0;font:11px/1.5 monospace}
+#w4-panel article p+p{color:#c5b5d7}
+#w4-panel a{color:#e4c7ff;text-underline-offset:4px;font-size:13px;overflow-wrap:anywhere}
+#w4-panel #w4-status{margin:12px 0}
+#w4-panel .echo-footer{padding:15px 28px;border-top:1px solid var(--edge);color:#c5b5d7;font:12px/1.5 system-ui}
+#w4-open.active{color:#22182e;background:#d9c0f5;border-color:#e6d5f7}
+.w4-pin{display:grid;place-items:center;background:#2d1d43ed;color:#f2dfff;border:1px solid #d8b8ff;border-radius:50%;font:bold 12px monospace;box-shadow:0 0 0 5px #bb91e638,0 0 18px #b88dfaa1}
+@media(max-width:620px){
+  #w4-panel{width:calc(100% - 18px);max-height:94dvh;border-radius:18px}
+  #w4-panel header{padding:16px 16px 13px}
+  #w4-panel .echo-content,#w4-records{padding:14px 16px 20px}
+  #w4-panel .echo-main,#w4-panel #echo-report-list,#w4-list{grid-template-columns:1fr}
+  #w4-panel .echo-radar{min-height:190px}
+  #w4-panel .echo-disc{width:min(62%,170px)}
+  #w4-panel .w4-city-filter{display:grid;grid-template-columns:1fr 1fr}
+  #w4-panel .echo-footer{padding:12px 16px}
+}
+@media(prefers-reduced-motion:reduce){#w4-panel .echo-disc:before{animation:none}}
+@media(max-width:420px){
+  #w4-panel .echo-radar{min-height:0;padding:12px}
+  #w4-panel .echo-disc{width:118px}
+  #w4-panel .echo-disc span{font-size:9px;padding:7px}
+  #w4-panel .echo-caption{margin-top:8px}
+}
+
+
+#w4-manifesto{padding:clamp(18px,4vw,40px);background:radial-gradient(ellipse at 90% 80%,#925fb31c,transparent 55%)}
+#w4-manifesto blockquote{margin:20px 0;padding-left:clamp(14px,3vw,28px);border-left:1px solid #cca0eb99;max-width:65ch}
+#w4-panel #w4-manifesto blockquote p{color:#f4eaff;font:clamp(18px,2.4vw,24px)/1.4 Georgia,serif;margin:0 0 .8em}
+#w4-manifesto i{color:#cfafea}
+#w4-read{margin-top:10px}
+#w4-panel .w4-lenses{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+@media(max-width:450px){
+  #w4-panel .w4-nav{gap:4px}
+  #w4-panel .w4-nav button{padding:8px 3px;min-width:0;font-size:12px}
+  #w4-panel .w4-lenses button{flex:auto;padding:8px}
+}

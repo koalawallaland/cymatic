@@ -1,0 +1,34 @@
+[
+  {
+    "city": "Beverly Hills",
+    "period": "2025 report · March 24, 2026",
+    "title": "Drone as First Responder activity",
+    "summary": "The city's 2025 General Plan Annual Progress Report reports more than 18,000 drone flights and more than 9,000 first-on-scene arrivals.",
+    "limit": "Official reported totals. The cited passage does not define a cumulative start date. This is historical activity, not current flights or a receiver feed.",
+    "url": "https://beverlyhills.granicus.com/MetaViewer.php?clip_id=10743&meta_id=670768&view_id=49#page=14"
+  },
+  {
+    "city": "Beverly Hills",
+    "period": "April 7, 2026",
+    "title": "Drone-in-a-Box program announced",
+    "summary": "Beverly Hills Police announced implementation of its Drone-in-a-Box program to support emergency response.",
+    "limit": "This describes a deployment program. It does not establish current drone positions or activity.",
+    "url": "https://www.beverlyhills.org/DocumentCenter/View/14923/Beverly-Hills-Police-Department-Launches-Drone-in-a-Box-Program#page=1"
+  },
+  {
+    "city": "Los Angeles",
+    "period": "2025 annual review",
+    "title": "Drone as First Responder operations",
+    "summary": "LAPD's 2025 annual review reports 1,779 flights and 754 first-on-scene arrivals since July 2025.",
+    "limit": "Report-period counts, not current aerial activity. No live tracking or individual incident locations are included here.",
+    "url": "https://www.lapdonline.org/app/uploads/APPROVED_2025-LAPD-ANNUAL-Review_Crime-69e650bb3108e.pdf#page=18"
+  },
+  {
+    "city": "West Hollywood",
+    "period": "June 23, 2025",
+    "title": "Proposed drone pilot policy changes",
+    "summary": "The City Council directed staff to continue working with the Sheriff's Department to amend its drone policy so a first responder pilot could proceed.",
+    "limit": "A policy direction does not establish operational deployment, a launch date or a flight count.",
+    "url": "https://www.weho.org/city-government/city-departments/community-safety/public-safety/safer-weho"
+  }
+]

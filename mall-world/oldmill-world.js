@@ -3,9 +3,10 @@
 import * as P from './oldmill-plan.js?v=1';
 import { CARDS } from './oldmill-files.js?v=1';
 import { label } from './hillsdale-tex.js?v=3';
+import { scan } from './maps-look.js?v=look8';
 
 export const LOOK = {
-  fog: ['#141827', .0125], sky: '#8fb0ff', skyGlow: 1.25, moon: ['#a9c0ff', 1.5], hemi: ['#6d7fb5', '#3a2520', .75], globe: '#ffd9a0', exposure: 1.05,
+  fog: ['#1d2038', .0135], sky: '#8fb0ff', skyGlow: 1.25, moon: ['#a9c0ff', 1.8], hemi: ['#66749f', '#4a2c20', .7], globe: '#ffd9a0', exposure: 1.05,
   tile: ['#5f2f27', '#74392d', '#824736', '#693329'], grout: '#24150f', band: '#b8a088', timber: '#6b4227', timberDark: '#432818', plaster: '#cdbfae', slab: '#8d7c69',
   stone: ['#8b8378', '#a0978a', '#776f66', '#94866f'], mortar: '#6a6157', water: '#0e4a4c', waterDeep: '#07282c', leaf: ['#2f6b41', '#3f8350', '#5b9a57', '#24553a'], cover: ['#2c5b38', '#467d47', '#6d9a50'],
   sign: ['#ffb3d9', '#9fe8ff', '#ffe08a', '#c9b2ff', '#a6f5cd'], grille: '#a7adb3', door: '#5a3a26', glass: '#c9ecff', impression: '#7dffb0', brick: ['#8e3f27', '#a34a2c', '#b35a37', '#7c3522', '#96452e'], brickMortar: '#5b4438', card: '#070a0b', pink: '#ff7fb6', pot: '#23272b', monstera: ['#23482f', '#2f5c3b', '#416f48'], cream: '#e9ecd2',
@@ -33,11 +34,12 @@ export function buildOldMill(T, { renderer, mobile, merge }) {
   const woodC = (c, seed) => cv(S / 2, S / 2, (x, w) => { const r = rnd(seed); x.fillStyle = c; x.fillRect(0, 0, w, w); for (let i = 0; i < 150; i++) { x.strokeStyle = r() < .6 ? `rgba(20,8,0,${r() * .28})` : `rgba(255,210,160,${r() * .12})`; x.lineWidth = .6 + r() * 2; const y = r() * w; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .3, y + (r() - .5) * 14, w * .7, y + (r() - .5) * 14, w, y); x.stroke(); } });
   const plasterC = c => cv(S / 2, S / 2, (x, w) => { const r = rnd(2); x.fillStyle = c; x.fillRect(0, 0, w, w); speck(x, w, w, r, w * 9, .05); });
   const M = {
-    tile: pbr(tileC, .75, .75, 1.3, { roughness: .24, envMapIntensity: 2.2 }), brick: pbr(brickC, .4, .4, 2.6, { roughness: .88 }), pot: new T.MeshStandardMaterial({ color: L.pot, roughness: .55 }), stem: new T.MeshStandardMaterial({ color: '#4c6b3c', roughness: .7 }), moss: new T.MeshStandardMaterial({ color: '#6b4a2c', roughness: 1 }), stone: pbr(stoneC, .5, .5, 3.4, { roughness: .92 }), wood: pbr(woodC(L.timber, 4), .5, .5, 1.6, { roughness: .7 }), dark: pbr(woodC(L.timberDark, 5), .5, .5, 1.6, { roughness: .75 }),
+    tile: pbr(tileC, .75, .75, 1.3, { roughness: .24, envMapIntensity: 2.2 }), brick: pbr(brickC, .4, .4, 2.6, { roughness: .88 }), pot: new T.MeshStandardMaterial({ color: L.pot, roughness: .55, name: 'plant-pot' }), stem: new T.MeshStandardMaterial({ color: '#4c6b3c', roughness: .7, name: 'plant-stem' }), moss: new T.MeshStandardMaterial({ color: '#6b4a2c', roughness: 1, name: 'plant-trunk' }), stone: pbr(stoneC, .5, .5, 3.4, { roughness: .92 }), wood: pbr(woodC(L.timber, 4), .5, .5, 1.6, { roughness: .7 }), dark: pbr(woodC(L.timberDark, 5), .5, .5, 1.6, { roughness: .75 }),
     plaster: pbr(plasterC(L.plaster), .3, .3, .5, { roughness: .9 }), slab: pbr(plasterC(L.slab), .3, .3, .5, { roughness: .85 }), band: new T.MeshStandardMaterial({ color: L.band, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }),
     grille: new T.MeshStandardMaterial({ color: L.grille, roughness: .4, metalness: .8 }), black: new T.MeshStandardMaterial({ color: '#0b0a0d', roughness: .95 }), globe: new T.MeshBasicMaterial({ color: L.globe, toneMapped: false }), brass: new T.MeshStandardMaterial({ color: '#b98d4a', roughness: .3, metalness: .9 }),
     soil: new T.MeshStandardMaterial({ color: '#241a14', roughness: 1 }), door: pbr(woodC(L.door, 6), .5, .5, 1.4, { roughness: .55 }), glass: new T.MeshPhysicalMaterial({ color: L.glass, transparent: true, opacity: .14, roughness: .04, metalness: 0, clearcoat: 1, side: T.DoubleSide, depthWrite: false }),
   };
+  scan(M.plaster, 'white_plaster_02', { repeat: .34, match: L.plaster, relief: .8, aniso }); scan(M.slab, 'concrete_wall_008', { repeat: .3, match: L.slab, aniso });   // real plaster and concrete
   // ---- kit: gather geometry by material, then merge ----
   const parts = new Map(), world = new T.Matrix4(), Q = new T.Quaternion(), EU = new T.Euler(), V1 = new T.Vector3(1, 1, 1);
   // UVs in metres, chosen by which way each face points

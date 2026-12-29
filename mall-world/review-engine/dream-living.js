@@ -128,8 +128,8 @@ export function mountLiving({ scene, player, morning, mobile }) {
       // The desk chair turns to face the screens while you are in it, and back when you leave.
       for (const s of SEATS) { const sw = seatObject(s); if (!sw) continue; const want = player.seat === s ? (scooted ? 0 : s.swivelTo) : sw.home; sw.o.rotation.y += (want - sw.o.rotation.y) * (1 - Math.exp(-6 * dt)); }
       // Steam.
-      steamClock += dt; if (steamFor > 0) { steamFor -= dt; if (steamClock > .14) { steamClock = 0; const p = puffs.find(p => p.t > 1.6); if (p) { p.t = 0; p.x = steamAt[0] + (Math.random() - .5) * .06; p.y = steamAt[1]; p.z = steamAt[2] + (Math.random() - .5) * .06; } } }
-      for (const p of puffs) { if (p.t > 1.6) { p.m.visible = false; continue; } p.t += dt; const k = p.t / 1.6; p.m.visible = true; p.m.position.set(p.x + Math.sin(p.t * 3 + p.x * 40) * .03, p.y + k * .55, p.z); p.m.scale.setScalar(.6 + k * 1.8); p.m.material.opacity = .34 * Math.sin(Math.PI * Math.min(1, k)); }
+      steamClock += dt; if (steamFor > 0) { steamFor -= dt; if (steamClock > .14) { steamClock = 0; const p = puffs.find(p => p.t > 1.6); if (p) { p.t = 0; p.x = steamAt[0] + (Math.random() - .5) * .06; p.y = steamAt[1]; p.z = steamAt[2] + (Math.random() - .5) * .06; p.soft = steamAt[0] === PAN[0]; if (p.soft) p.z += .12; } } }
+      for (const p of puffs) { if (p.t > 1.6) { p.m.visible = false; continue; } p.t += dt; const k = p.t / 1.6; p.m.visible = true; p.m.position.set(p.x + Math.sin(p.t * 3 + p.x * 40) * .03, p.y + k * .55, p.z); p.m.scale.setScalar(p.soft ? .4 + k : .6 + k * 1.8); p.m.material.opacity = (p.soft ? .16 : .34) * Math.sin(Math.PI * Math.min(1, k)); }
     },
   };
 }

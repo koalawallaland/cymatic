@@ -1,6 +1,6 @@
 // Ciao Garden: the screen, fingers and sound. Rules: garden-game.js. World: garden-world.js. All wording is [ph] for Astra.
 import * as G from './garden-game.js?v=1';
-import { createGarden, STONES } from './garden-world.js?v=night4';
+import { createGarden, STONES } from './garden-world.js?v=look10';
 const $ = q => document.querySelector(q), Q = new URLSearchParams(location.search), TEST = Q.has('film'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
 const inside = parent !== self && (() => { try { return Q.get('from') === 'door' || sessionStorage.getItem('mw-garden-from') === 'door'; } catch { return Q.get('from') === 'door'; } })();   // opened over the daycare by its secret door
 const OUTS = { door: ['daycare.html', 'Back to the daycare'], daycare: ['daycare.html' + (Q.get('chapter') === '1' ? '?chapter=1' : ''), 'Back to the daycare'], map: ['./', 'Back to Mall World'], hub: ['../furby-hub/', 'Back to the Furby Hub'] }, from = (() => { let f = Q.get('from'); try { if (!(f in OUTS)) f = sessionStorage.getItem('mw-garden-from'); } catch { /* fine */ } return f in OUTS && (f !== 'door' || inside) ? f : 'hub'; })();

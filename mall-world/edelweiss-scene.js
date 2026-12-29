@@ -2,12 +2,14 @@
 // bead on top, a brass frame and a brass ring), a pearl floor, the circle's round table with its brass rail of letters, the
 // Psychorette trolley, and the plates of finished sittings hanging in the arches. "Look up" moves the camera to the floor.
 // It only draws. Rules: edelweiss-game.js. Screen and hands: edelweiss.js.
+import { makeLook } from './look.js?v=look10';
+import { scan, gather } from './look-props.js?v=look8';
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ARC0 = 120, ARC = 300;   // the letters run from 120° round to 420°, leaving a gap on the near side where you sit
 export async function buildScene(T, host, { still = false, letters, plate, words = [6, 4, 4], dusk = false }) {
   const R = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; host.append(R.domElement);
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 60); S.background = new T.Color(0x140a1a); S.fog = new T.Fog(0x140a1a, 9, 22); if (dusk) { S.fog = new T.Fog(0xe0a0c4, 6, 15); }   // dusk: the same table out in Ciao Garden (garden-table.html)
+  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.22; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; host.append(R.domElement);
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 60); S.background = new T.Color(0x1d1229); S.fog = new T.Fog(0x2c1c40, 5.5, 17); if (dusk) { S.fog = new T.Fog(0xe0a0c4, 6, 15); }   // violet haze: the far arches fall back   // dusk: the same table out in Ciao Garden (garden-table.html)
   // a soft studio of coloured light for the glass to reflect (no image files)
   const env = new T.Scene(); for (const [c, x, y, z, w, h] of [[0xfff2ff, 0, 6, 0, 8, 2], [0xc9a3ff, -7, 2, 0, 5, 5], [0x8affd6, 7, 2, 1, 5, 5], [0xffc56b, 0, 2, -7, 6, 4], [0xff8cc6, 0, 1, 7, 6, 3], [0x1a0d22, 0, -4, 0, 14, 14]]) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); }
@@ -34,6 +36,8 @@ export async function buildScene(T, host, { still = false, letters, plate, words
   }
   const floor = mesh(new T.CircleGeometry(5.2, 96), new T.MeshPhysicalMaterial({ color: 0xa996c4, roughness: .3, metalness: .05, envMapIntensity: .55, iridescence: .7, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 620], clearcoat: .6 }));
   floor.rotation.x = -Math.PI / 2; mesh(new T.RingGeometry(5.2, 14, 96), new T.MeshStandardMaterial({ color: dusk ? 0x7fbf9a : 0x1c1024, roughness: .9 })).rotation.x = -Math.PI / 2; if (dusk) garden();
+
+  scan(floor.material, 'marble_01', { repeat: [5, 5], relief: .12, roughness: .5 });
 
   // the ring of arches
   // the floor mandala: a 14-fold brass inlay, one ray for each arch
@@ -64,6 +68,8 @@ export async function buildScene(T, host, { still = false, letters, plate, words
       const rib = mesh(new T.TubeGeometry(curve, 48, .06, 10), new T.MeshPhysicalMaterial({ color: new T.Color().setHSL(hue, .8, .7), roughness: .08, metalness: .2, iridescence: 1, iridescenceIOR: 1.7, clearcoat: 1, emissive: new T.Color().setHSL(hue, .9, .5), emissiveIntensity: .35 })); rib.castShadow = false;
       for (const u of [.35, .65]) { const b = mesh(beadG, brass); b.scale.setScalar(.45); b.position.copy(curve.getPoint(u)); b.castShadow = false; } } }
 
+  gather(arches); gather(S, { only: o => o.geometry === beadG });   // frames, inlays, roses and beads: one draw each
+
   // the table, its rail of letters, the trolley
   const TR = 1.55, TOP = .82, RAIL = 1.3, table = new T.Group(); S.add(table);
   mesh(new T.CylinderGeometry(TR, TR, .08, 96), new T.MeshStandardMaterial({ color: dusk ? 0x5a3f8a : 0x3a2350, roughness: .5, metalness: .1 }), table).position.y = TOP - .04;
@@ -79,7 +85,7 @@ export async function buildScene(T, host, { still = false, letters, plate, words
     const m = new T.MeshBasicMaterial({ map: t2, transparent: true, opacity: .12, depthWrite: false, blending: T.AdditiveBlending }), d = mesh(new T.CircleGeometry(RAIL - .3, 96), m, table); d.rotation.x = -Math.PI / 2; d.position.y = TOP + .004 + i * .001; d.castShadow = false; return { d, m, on: 0 }; });
   const glow = mesh(new T.CircleGeometry(.09, 32), new T.MeshBasicMaterial({ color: 0x8affd6, transparent: true, opacity: 0, depthWrite: false }), table); glow.rotation.x = -Math.PI / 2; glow.position.y = TOP + .006; glow.castShadow = false;
   const trolley = new T.Group(); table.add(trolley);
-  { const body = mesh(new T.BoxGeometry(.3, .07, .18), brass, trolley); body.position.y = .07; const rest = mesh(new T.SphereGeometry(.1, 24, 16), new T.MeshStandardMaterial({ color: 0xf6e7c4, roughness: .45 }), trolley); rest.scale.set(1.25, .45, .85); rest.position.y = .12;
+  { const body = mesh(new T.BoxGeometry(.3, .07, .18), brass, trolley); body.position.y = .07; const rest = mesh(new T.SphereGeometry(.1, 24, 16), scan(new T.MeshStandardMaterial({ color: 0xf6e7c4, roughness: .45 }), 'velour_velvet', { repeat: [2, 1], relief: .4, rough: false }), trolley); rest.scale.set(1.25, .45, .85); rest.position.y = .12;
     for (const x of [-.11, .11]) for (const z of [-.07, .07]) { const w = mesh(new T.CylinderGeometry(.03, .03, .02, 16), new T.MeshStandardMaterial({ color: 0x2a1838, roughness: .5 }), trolley); w.rotation.x = Math.PI / 2; w.position.set(x, .03, z); }
     const tip = mesh(new T.ConeGeometry(.022, .12, 10), brass, trolley); tip.rotation.z = -Math.PI / 2; tip.position.set(.2, .06, 0); trolley.userData.tip = tip; }
   const handM = new T.MeshBasicMaterial({ color: 0x8affd6, transparent: true, opacity: 0, depthWrite: false }), hand = mesh(new T.RingGeometry(.2, .26, 40), handM, trolley); hand.rotation.x = -Math.PI / 2; hand.position.y = .02; hand.castShadow = false;
@@ -99,10 +105,15 @@ export async function buildScene(T, host, { still = false, letters, plate, words
   S.add(new T.HemisphereLight(dusk ? 0xffe3f2 : 0xe8d8ff, dusk ? 0x8a78c0 : 0x2a1438, dusk ? 1.9 : .55));
   const key = new T.SpotLight(0xfff0f6, 46, 18, .55, .6, 1.6); key.position.set(.6, 7, 2.4); key.target.position.set(0, TOP, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0005; S.add(key, key.target);
   for (const [c, x, z] of [[0xc9a3ff, -3, -2], [0x8affd6, 3, -2], [0xffc56b, 0, 3]]) { const l = new T.PointLight(c, 9, 9, 1.6); l.position.set(x, 2.4, z); S.add(l); }
+  const rimL = new T.DirectionalLight(dusk ? 0xffd2e6 : 0xb9a6ff, dusk ? .7 : 1.1); rimL.position.set(-3, 1.1, -7); S.add(rimL);   // from behind, so the table and trolley stand off the floor
   const lamp = new T.PointLight(0xffd9a0, 4, 3, 2); lamp.position.set(0, TOP + .9, 0); S.add(lamp);
 
-  let comp = null; try { const P = await import('postprocessing'), mob = matchMedia('(max-width:700px)').matches; comp = new P.EffectComposer(R, { frameBufferType: T.HalfFloatType, multisampling: mob ? 0 : 4 }); comp.addPass(new P.RenderPass(S, cam));
-    comp.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: .75, luminanceThreshold: .72, luminanceSmoothing: .3, mipmapBlur: true }), new P.VignetteEffect({ darkness: .45, offset: .35 }))); } catch { comp = null; }
+  // the finish: a pearl floor that mirrors the arches, light coming down through the ring in the roof, and the grade
+  const mob = matchMedia('(max-width:700px)').matches, finish = makeLook({ renderer: R, scene: S, mobile: mob, still }), glossy = finish.floor({ w: 10.4, d: 10.4, strength: dusk ? .8 : 1.5, blur: .7, rough: .5, tint: dusk ? '#ffe9f4' : '#f0e4ff' });
+  if (glossy) { glossy.mesh.geometry.dispose(); glossy.mesh.geometry = new T.CircleGeometry(5.16, 72).rotateX(-Math.PI / 2); }   // round, like the floor
+  const shaft = finish.beams([[0, OY, 0]], { color: dusk ? '#ffe3ee' : '#f1e2ff', opacity: dusk ? .12 : .2, r0: OR * .9, r1: 1.7, length: OY - .02, near: [1, 4] }), shaftOp = shaft?.material.uniforms.uOp.value;
+  let comp = null; if (new URLSearchParams(location.search).get('fx') !== '0') try { const P = await import('postprocessing'); comp = new P.EffectComposer(R, { frameBufferType: T.HalfFloatType, multisampling: mob ? 0 : 4 }); comp.addPass(new P.RenderPass(S, cam));
+    comp.addPass(new P.EffectPass(cam, new P.BloomEffect({ intensity: .75, luminanceThreshold: .72, luminanceSmoothing: .3, mipmapBlur: true }), new P.ToneMappingEffect({ mode: P.ToneMappingMode.NEUTRAL }), new P.VignetteEffect({ darkness: .45, offset: .35 }), finish.grade(P, dusk ? 'pastel' : 'dream', dusk ? {} : { amount: .6, contrast: .06, saturation: 1.04 }))); } catch { comp = null; }
 
   const pos = new T.Vector3(), look = new T.Vector3(), wp = new T.Vector3(), wl = new T.Vector3(); let W2 = 1, H2 = 1, inset = 0, first = true, t = 0, up = 0;
   function fit(bottom = inset) { inset = bottom; const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; W2 = w; H2 = h; R.setSize(w, h, false); comp?.setSize(w, h); cam.aspect = w / h; cam.fov = (cam.aspect < .8 ? 64 : 52) + up * up * (cam.aspect < .8 ? 50 : 58);
@@ -136,7 +147,8 @@ export async function buildScene(T, host, { still = false, letters, plate, words
       if (up > .001) { const u = up * up * (3 - 2 * up); wp.lerp(new T.Vector3(.01, .7, .01), u); wl.lerp(new T.Vector3(Math.sin(t * .05) * .25, OY + 2, Math.cos(t * .05) * .25 - .01), u); }
       const fov = (cam.aspect < .8 ? 64 : 52) + up * up * (cam.aspect < .8 ? 50 : 58); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
       const k = first || still ? 1 : 1 - Math.exp(-dt * 2.5); first = false; pos.lerp(wp, k); look.lerp(wl, k); cam.position.copy(pos); cam.lookAt(look);
-      comp ? comp.render(dt) : R.render(S, cam);
+      if (shaft) { shaft.visible = up < .6; shaft.material.uniforms.uOp.value = shaftOp * (1 - up / .6); }   // not over your eyes when you lie down
+      finish.draw(cam, dt); comp ? comp.render(dt) : R.render(S, cam);
     },
   };
 }

@@ -47,7 +47,7 @@ export function createFamily({ storage = null, step = 'contact', past = false } 
 }
 
 const SOFA_SHOT = { wide: { from: [870 - 5.55, 1.32, 2.15], at: [870 - 2.75, .74, 1.2] }, tall: { from: [870 - 5.35, 1.36, 1.55], at: [870 - 2.75, .7, 1.24] } };
-const CX = 870, BED = [CX + 5.75, .57, -2.95], BY_BED = [CX + 3.5, -2.7], COOKING = [CX - 2.55, -3.25], BY_SOFA = [CX - 3.45, 1.68], SOFA = [CX - 2.62, 1.68];
+const CX = 870, BED = [CX + 5.75, .57, -2.95], BY_BED = [CX + 3.5, -2.7], COOKING = [CX - 2.55, -3.25], BY_SOFA = [CX - 3.45, 1.68], SOFA = [CX - 2.84, 1.68];
 const WAY = { kitchen: [[CX + 2.4, -1.6], [CX - 1.4, -2.2], COOKING], sofa: [[CX - 3.55, -1.6], [CX - 3.55, .1], BY_SOFA] };
 
 export async function mountFamily({ scene, player, morning, street, relayDone = () => false, healed = () => false, further = () => false, below = () => false, talking = () => false }) {
@@ -77,6 +77,11 @@ export async function mountFamily({ scene, player, morning, street, relayDone = 
     add(new T.CylinderGeometry(.13, .12, .015, 22), mat('#f3b8cc'), 0, .008, 0, p); const eat = new T.Group(); p.add(eat);
     add(new T.BoxGeometry(.13, .02, .11), mat('#e0a84f'), -.02, .026, .01, eat); add(new T.SphereGeometry(.024, 10, 8), mat('#ff9d1c', { emissive: '#ff9d1c', emissiveIntensity: .3 }), -.02, .038, .01, eat).scale.y = .5;
     for (let k = 0; k < 3; k++) add(new T.ConeGeometry(.016, .03, 8), mat('#d9263b'), .075, .03, -.04 + k * .036, eat).rotation.z = Math.PI; p.userData.eat = eat; return p; });
+  // What is in the pan while they cook: two slices with a hole, the rounds beside them, then the eggs.
+  const pan = new T.Group(), eggs = new T.Group(); pan.position.set(CX - 4, 1.03, -4.5); pan.visible = false; scene.add(pan); pan.add(eggs);
+  { const slice = new T.Shape(); slice.moveTo(-.09, -.09); slice.lineTo(.09, -.09); slice.lineTo(.09, .09); slice.lineTo(-.09, .09); slice.closePath(); const hole = new T.Path(); hole.absarc(0, 0, .042, 0, Math.PI * 2, true); slice.holes.push(hole);
+    const bread = new T.ExtrudeGeometry(slice, { depth: .02, bevelEnabled: true, bevelSize: .008, bevelThickness: .006, bevelSegments: 2, curveSegments: 20 }).rotateX(-Math.PI / 2), crust = mat('#d99a4a');
+    for (const z of [-.115, .115]) { add(bread, crust, -.1, .004, z, pan); add(new T.CylinderGeometry(.041, .041, .022, 20), crust, .12, .014, z, pan); add(new T.CylinderGeometry(.041, .041, .02, 20), mat('#fff8ee', { roughness: .35 }), -.1, .017, z, eggs); add(new T.SphereGeometry(.022, 14, 10), mat('#ffa21f', { roughness: .25, emissive: '#ff8a00', emissiveIntensity: .35 }), -.1, .028, z, eggs).scale.y = .6; } }
   const decks = [['#d8ff3e', -.26], ['#ff8fc8', .4]].map(([c, z]) => { const g = new T.Group(); g.position.set(.13, .004, z); g.rotation.y = Math.PI / 2; table.add(g); g.visible = false;
     const shell = mat(c, { roughness: .25, emissive: c, emissiveIntensity: .18 }), lcd = mat('#0d1408', { emissive: c, emissiveIntensity: .1 });
     add(new T.BoxGeometry(.24, .02, .11), shell, 0, .01, 0, g); const lid = add(new T.BoxGeometry(.24, .1, .012), shell, 0, .07, -.055, g); lid.rotation.x = -.25; const s = add(new T.PlaneGeometry(.2, .07), lcd, 0, .071, -.047, g); s.rotation.x = -.25;
@@ -125,6 +130,7 @@ export async function mountFamily({ scene, player, morning, street, relayDone = 
       const byCar = ph === 'limbo' && fam.done && !atDaycare && ((morning.step === 'powered' && relayDone()) || healed()) && !!street;
       player.view = null; const near = Math.abs(player.pos.x - CX) < 30 && Math.abs(player.pos.z) < 40; root.visible = near && !atDaycare; blanket.visible = near; blanket.scale.y = asleep ? 1 : .45; if (!near) return;
       player.view = player.seat === sofa && !fam.done && place === 'sofa' ? SOFA_SHOT : null;   // the two of them and the plates, from across the low table
+      pan.visible = ph === 'limbo' && fam.beat === 'cook' && fam.index > 1; eggs.visible = fam.index > 2;
       if (fam.beat !== 'eat') for (const p of plates) p.visible = false; else for (const p of plates) p.visible = true;
       if (fam.done) for (const d of decks) d.visible = !byCar && !atDaycare;
       const dim = ph === 'limbo'; for (const m of skins) { m.emissiveIntensity = byCar ? .2 : dim ? .05 : .16; m.color.setScalar(byCar ? .75 : dim ? .4 : .62); }

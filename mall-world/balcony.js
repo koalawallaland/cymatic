@@ -174,7 +174,7 @@ export function mountBalcony(root, { onExit = null, exitLabel = 'Leave', onChang
   let mounting = null, late = false;
   const flat2d = why => { if (why) console.warn('The Balcony: 2D view.', why); v3?.dispose?.(); v3 = null; scene.querySelectorAll('canvas.b3,.tag,.credit').forEach(e => e.remove()); scene.classList.remove('v3'); root.classList.remove('b3on'); scene.dataset.view = '2d'; };
   const mount3d = () => { if (v3 || mounting || !gl || late) return; const clock = setTimeout(() => { if (!v3) { late = true; flat2d('3D took too long to load'); } }, 4000);
-    mounting = import('./balcony3d.js?v=4').then(m => { mounting = null; clearTimeout(clock); if (late || asleep || !root.isConnected) return;
+    mounting = import('./balcony3d.js?v=6').then(m => { mounting = null; clearTimeout(clock); if (late || asleep || !root.isConnected) return;
       v3 = m.mountBalcony3D(scene, { rack, busy: () => busy, act: (k, i) => { if (busy && k !== 'battery' && k !== 'tank') return; ACT[k]?.(i); } }); scene.classList.add('v3'); root.classList.add('b3on'); paint(); scene.dataset.view = '3d'; })
       .catch(e => { mounting = null; clearTimeout(clock); flat2d(e); }); };
   if (gl) new IntersectionObserver(([e]) => { if (e.isIntersecting) { asleep = false; mount3d(); } }).observe(scene); else flat2d();

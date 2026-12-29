@@ -1,6 +1,7 @@
 // dream-coast.js — Mission Beach strip, tension-driven flood, and a drivable car.
 // Self-contained: reads the shared `amount` (insanity/tension) value, never writes it.
 import * as T from 'three';
+import { surf } from './dream-surfaces.js?v=look8';
 import {dressModelY} from './dream-model-y.js?v=1';
 import { EYE } from '@mall/world';
 
@@ -28,9 +29,9 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   const sky = new T.CubeTexture([face('#6a4bd0', '#ff8fb8', '#2a3c58'), face('#3a6fd8', '#58e0d0', '#2a3c58'), face('#b9a6ff', '#ffd9f0', '#fff'), face('#20222c', '#20222c', '#20222c'), face('#7b52c9', '#ffb07a', '#2a3c58'), face('#3f58c4', '#8be6c2', '#2a3c58')]);
   sky.colorSpace = T.SRGBColorSpace; sky.needsUpdate = true;
   // Mission Blvd is always a little wet: low roughness plus the painted sky gives sunset streaks on the road.
-  const sand = mat('#e6d3b4'), walk = mat('#cfc6c0', { roughness: .6 }), asphalt = mat('#2c2b35', { roughness: .3, metalness: .15, envMap: sky, envMapIntensity: .6 });
+  const sand = mat('#e6d3b4'), walk = surf(mat('#cfc6c0', { roughness: .6 }), 'concrete_pavement', { size: 3.6 }), asphalt = surf(mat('#2c2b35', { roughness: .3, metalness: .15, envMap: sky, envMapIntensity: .6 }), 'asphalt_02', { size: 4, relief: .35 });
   const paint = mat('#f1e9c9', { emissive: '#6b6247', emissiveIntensity: .25 }), wallM = mat('#d9c7d6');
-  const stucco = mat('#f0e2d2'), teal = mat('#4aa7a3'), pink = mat('#e59ac0'), white = mat('#f7f2ee');
+  const painted = c => surf(mat(c), 'white_plaster_02', { size: 3 }), stucco = painted('#f0e2d2'), teal = painted('#4aa7a3'), pink = painted('#e59ac0'), white = painted('#f7f2ee');
   const neon = (c) => mat(c, { emissive: c, emissiveIntensity: .9 });
   const sea = mat('#2f8fa6', { roughness: .12, metalness: .3, transparent: true, opacity: .86, envMap: sky, envMapIntensity: .7 });
   const midZ = (Z0 + Z1) / 2, len = Z1 - Z0;
@@ -42,7 +43,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   B(ROAD_X, -.11, midZ, 8, .24, len, asphalt);          // Mission Blvd 695..703
   B(CX + 16, -.12, midZ, 6, .24, len, walk);            // bay courts   703..709
   B(CX + 21, -.13, midZ, 4, .24, len, sand);            // bay beach    709..713
-  for (let z = Z0 + 3; z < Z1; z += 6) B(ROAD_X, .012, z, .16, .01, 2.6, paint);
+  world.batch(() => { for (let z = Z0 + 3; z < Z1; z += 6) B(ROAD_X, .012, z, .16, .01, 2.6, paint); }, { touch: false });
   const ocean = B(CX - 44, -.06, midZ, 50, .02, len + 80, sea);
   const bay = B(CX + 48, -.06, midZ, 50, .02, len + 80, sea);
 
@@ -58,8 +59,20 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   bound(CX - 21, CX + 23, Z0 - 1, Z0); bound(CX - 21, CX + 23, Z1, Z1 + 1);
 
   // ---- Buildings on the shop row ----
+  const trim = painted('#e9dcd0'), plinth = painted('#8a7580'), pane = mat('#33465c', { roughness: .12, metalness: .5, envMap: sky, envMapIntensity: .9 }), warmPane = mat('#6a4c34', { roughness: .3, emissive: '#ffb878', emissiveIntensity: .7 }), door = mat('#6b4a4e', { roughness: .5 });
   function shop(z, d, color, label, h = 4.2) {
     B(CX, h / 2, z, 8, h, d, color, true);
+    world.batch(() => {                                         // a plinth, a cornice, and windows on all four sides, so an end wall isn't a blank box
+      B(CX, .22, z, 8.12, .44, d + .12, plinth); B(CX, h - .1, z, 8.3, .3, d + .3, trim);
+      for (const s of [-1, 1]) {
+        const ez = z + s * d / 2, up = h > 4;
+        for (const [dx, w, y, t, m] of [[-2.35, 1.5, 1.6, 1.5, pane], [2.35, 1.5, 1.6, 1.5, warmPane], ...(up ? [[-2.35, 1.2, 3.25, .8, warmPane], [0, 1.2, 3.25, .8, pane], [2.35, 1.2, 3.25, .8, pane]] : [])]) {
+          B(CX + dx, y, ez + s * .03, w, t, .04, m); B(CX + dx, y - t / 2 - .06, ez + s * .08, w + .26, .1, .18, trim); B(CX + dx, y + t / 2 + .05, ez + s * .05, w + .2, .1, .1, trim); for (const e of [-1, 1]) B(CX + dx + e * (w / 2 + .05), y, ez + s * .05, .1, t, .1, trim); B(CX + dx, y, ez + s * .06, .05, t, .06, trim);
+        }
+        B(CX, 1.2, ez + s * .03, 1.05, 2.4, .06, door); for (const e of [-1, 1]) B(CX + e * .58, 1.24, ez + s * .06, .12, 2.48, .12, trim); B(CX, 2.5, ez + s * .06, 1.3, .12, .14, trim);   // a side door
+        for (let i = 0, n = Math.max(2, Math.floor(d / 3)); i < n; i++) { const wz = z - d / 2 + d * (i + .5) / n; B(CX + s * 4.02, 1.45, wz, .06, 1.9, d / n - .9, i % 2 ? warmPane : pane); B(CX + s * 4.05, .46, wz, .14, .1, d / n - .7, trim); }   // shop windows under the awnings
+      }
+    });
     B(CX - 4.3, 2.75, z, .9, .12, d * .9, pink);               // boardwalk awning
     B(CX + 4.3, 2.75, z, .9, .12, d * .9, pink);               // street awning
     world.sign(label, CX - 4.1, 3.5, z, -Math.PI / 2, Math.min(7, d * .8));
@@ -82,10 +95,11 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
   B(CX, 5.4, BZ - 9, 8, .9, .4, neon('#ee7fb5'));
   world.sign('BELMONT PARK', CX, 5.4, BZ - 9.25, Math.PI, 7);
   world.sign('BELMONT PARK', CX, 5.4, BZ - 8.75, 0, 7);
-  for (let i = 0; i <= 22; i++) {                                // wooden coaster hills
+  const timber = painted('#b7a49f');                             // weathered, not white: right beside you, white wood under the ride's light burned out
+  world.batch(() => { for (let i = 0; i <= 22; i++) {                                // wooden coaster hills
     const z = BZ - 6 + i * 1.05, h = 3.2 + 2.6 * Math.sin(i * .62) + 1.2 * Math.sin(i * .21);
-    B(CX - 3.2, h / 2, z, .14, h, .14, white); B(CX - 3.2, h, z, .5, .1, 1.1, white);
-  }
+    B(CX - 3.2, h / 2, z, .14, h, .14, timber); B(CX - 3.2, h, z, .5, .1, 1.1, timber);
+  } }, { touch: false });
   const ride = new T.Group(); ride.position.set(CX + 1.2, 0, BZ + 4); scene.add(ride);
   const deck = new T.Mesh(new T.CylinderGeometry(4, 4, .25, 28), pink); deck.position.y = .13; ride.add(deck);
   const shells = [];
@@ -100,14 +114,15 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
     ride.add(g); shells.push(g);
   }
   world.colliders.push({ minX: CX + 1.2 - 4, maxX: CX + 1.2 + 4, minZ: BZ, maxZ: BZ + 8 });
-  const rideLight = new T.PointLight('#ffb3d9', 30, 22); rideLight.position.set(CX + 1.2, 4, BZ + 4); scene.add(rideLight);
+  const rideLight = new T.PointLight('#ffb3d9', 16, 22); rideLight.position.set(CX + 1.2, 4, BZ + 4); scene.add(rideLight);
   // Street lamps down the bay side of the boulevard; every other one carries a real light.
-  const bulbM = neon('#ffd9a8');
+  const bulbM = neon('#ffd9a8'), post = mat('#3b3a46'), lamps = [];
+  world.batch(() => {
   for (let z = Z0 + 10, i = 0; z < Z1; z += 20, i++) {
-    B(ROAD_X + 4.6, 2.4, z, .14, 4.8, .14, mat('#3b3a46')); B(ROAD_X + 3.9, 4.75, z, 1.5, .1, .1, mat('#3b3a46'));
+    B(ROAD_X + 4.6, 2.4, z, .14, 4.8, .14, post); B(ROAD_X + 3.9, 4.75, z, 1.5, .1, .1, post); lamps.push([ROAD_X + 3.2, 4.55, z]);
     const bulb = new T.Mesh(new T.SphereGeometry(.2, 10, 8), bulbM); bulb.position.set(ROAD_X + 3.2, 4.62, z); scene.add(bulb);
     if (i % 2 === 0) { const l = new T.PointLight('#ffd2a0', 34, 26, 1.6); l.position.copy(bulb.position); scene.add(l); }
-  }
+  } }, { touch: false });
   // A low sunset sun over the ocean. It follows you so shadows stay sharp, and it is off everywhere else in the mall.
   const sun = new T.DirectionalLight('#ffb48a', 2.4); sun.castShadow = shade; sun.visible = false; scene.add(sun, sun.target);
   if (shade) { sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -30; c.right = c.top = 30; c.near = 1; c.far = 120; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; }
@@ -258,7 +273,7 @@ export function mountCoast({ scene, world, player, camera, mobile, renderer }) {
 
   return {
     get driving() { return driving; }, carModel: car, carPaint: bodyM,
-    get floodLevel() { return level; },
+    get floodLevel() { return level; }, lamps, road: [ROAD_X, midZ, 8, len],
     update(dt, time, amount, active, quiet) {
       const px = driving ? state.x : player.pos.x, pz = driving ? state.z : player.pos.z;
       const here = px > CX - 24 && px < CX + 26 && pz > Z0 - 4 && pz < Z1 + 4;

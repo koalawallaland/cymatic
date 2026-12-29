@@ -3,12 +3,14 @@
 import * as G from './oldmill-game.js?v=1';
 import * as P from './oldmill-plan.js?v=1';
 import * as F from './oldmill-files.js?v=1';
-import { Walls } from './hillsdale-world.js?v=4';
-import { buildOldMill, LOOK } from './oldmill-world.js?v=1';
+import { Walls } from './hillsdale-world.js?v=look8';
+import { buildOldMill, LOOK } from './oldmill-world.js?v=look8';
 import * as CURE from './cure.js?v=1';
-import { mountHud } from './mw-hud.js?v=night4';
-import { mountKT } from './kt-body.js?v=night4';
+import { mountHud } from './mw-hud.js?v=look8';
+import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
+import { makeLook } from './look.js?v=look10';
+import { carve } from './maps-look.js?v=look8';
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || q.has('zh'), tr = (en, z) => zh ? z : en;
@@ -31,22 +33,27 @@ async function boot() {
   T = await import('three'); const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'); try { await Promise.race([Promise.all([document.fonts.load('italic 500 60px Fraunces'), document.fonts.load('700 60px "Inter Tight"')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
   R3 = new T.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('debug') }); R3.setPixelRatio(+q.get('px') || Math.min(devicePixelRatio, mobile ? 1.5 : 2)); R3.setSize(innerWidth, innerHeight); R3.toneMapping = T.ACESFilmicToneMapping; R3.toneMappingExposure = LOOK.exposure; $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(innerWidth < innerHeight ? 74 : 66, innerWidth / innerHeight, .07, 220); cam.rotation.order = 'YXZ'; W = buildOldMill(T, { renderer: R3, mobile, merge: g => mend(mergeGeometries(g, false)) });
-  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); comp.addPass(new Pp.EffectPass(cam, new Pp.BloomEffect({ intensity: LOOK.bloom[0], luminanceThreshold: LOOK.bloom[1], luminanceSmoothing: .3, mipmapBlur: true }), new Pp.VignetteEffect({ darkness: .42, offset: .3 }))); } catch { comp = null; }
+  // The finish: red tile that mirrors (cut round the creek, one mirror a storey), light under the globe lamps, and the grade.
+  fin = makeLook({ renderer: R3, scene: W.scene, mobile, still: calm }); { const all = { w: 102, d: 49, rough: .8, blur: 1.6, tint: '#ffe9d6' };
+    carve(fin.floor({ ...all, y: .008, strength: .5, when: () => cam.position.y < P.UP }), [P.OUT], [P.creekEdge(1.5)]); carve(fin.floor({ ...all, y: P.UP + .008, strength: .44, when: () => cam.position.y > P.UP + .4 }), [P.OUT], [[[P.VOID[0], P.VOID[1]], [P.VOID[2], P.VOID[1]], [P.VOID[2], P.VOID[3]], [P.VOID[0], P.VOID[3]]]]);
+    fin.beams(W.globes.map(([x, y, z]) => [x, y - .1, z]), { color: LOOK.globe, opacity: .2, r0: .2, r1: 1.5, length: 2.9, fall: 1.4 }); }
+  try { const Pp = await import('postprocessing'); comp = new Pp.EffectComposer(R3, { frameBufferType: T.HalfFloatType, multisampling: mobile ? 2 : 4 }); comp.addPass(new Pp.RenderPass(W.scene, cam)); comp.addPass(new Pp.EffectPass(cam, new Pp.BloomEffect({ intensity: LOOK.bloom[0], luminanceThreshold: LOOK.bloom[1], luminanceSmoothing: .3, mipmapBlur: true }), new Pp.VignetteEffect({ darkness: .42, offset: .3 }), fin.grade(Pp, 'honey'))); } catch { comp = null; }
   addEventListener('resize', () => { R3.setSize(innerWidth, innerHeight); comp?.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 74 : 66; cam.updateProjectionMatrix(); });
   hudM = mountHud({ here: 'the Old Mill', hidden: true, zh, avoid: ['.top'], minTop: () => innerWidth < 560 ? 200 : 172, onOpen: () => { paused = true; }, onClose: () => { paused = anyCard(); } });
   $('loading').hidden = true; $('title').hidden = false; words(); hud(true); W.assign(me.u, EYE, me.v); place();
   // Behind her: only the building itself, the shopfronts and the stone tower stop the camera; tables, plants and rails don't.
   const TALL = new Set(['outer', 'front', 'tower']), low = s => !TALL.has(s[4]), pt = { x: 0, z: 0 }; kt = mountKT({ cam, zh, menuRow: $('resume').parentElement, at: () => ({ x: me.u, y: me.y || 0, z: me.v, yaw: me.yaw, pitch: me.pitch, show: true, dim: me.y > 2 ? .85 : 1, scene: W.scene }), blocked: (x, y, z) => { pt.x = x; pt.z = z; return W2[y > P.UP + .3 ? 1 : 0].resolve(pt, .22, low) > 0; }, top: (x, z) => !(me.y > 1) && (x < P.VOID[0] || x > P.VOID[2] || z < P.VOID[1] || z > P.VOID[3]) ? P.UP - .45 : (me.y || 0) + 3 });
+  { const leaves = new Set(); W.scene.traverse(o => { const m = o.material; if (m?.name?.startsWith('plant-') || o.isInstancedMesh && m.side === T.DoubleSide && m.isMeshStandardMaterial) leaves.add(m); }); leaves.forEach(kt.parts); }
   if (q.has('debug')) R3.info.autoReset = false, window.__om = { kt, state: () => st, me, G, P, W, keys, frame: (n = 1, dt = 1 / 30, draw = true) => { for (let i = 0; i < n; i++) frame(dt); if (draw) { R3.info.reset(); render(); } }, aim: (u, y, v) => { const a = u - me.u, b = v - me.v; me.yaw = Math.atan2(-a, -b); me.pitch = Math.atan2(y - cam.position.y, Math.hypot(a, b)); }, looking: () => lookId, near: () => near()?.kind, use, info: () => ({ ...R3.info.render }) };
   let last = performance.now(), slow = 0, seen = 0; const loop = now => { const dt = Math.min(.05, (now - last) / 1000); const raw = now - last; last = now; if (started && !paused) { frame(dt); if (seen++ > 40 && raw < 400) { slow += raw > 40 ? 1 : -1; slow = Math.max(0, slow); if (slow > 70 && R3.getPixelRatio() > .8) { slow = 0; const k = R3.getPixelRatio() * .8; R3.setPixelRatio(k); comp?.setSize(innerWidth, innerHeight); } } } if (!q.has('hold')) render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
-const paint = () => { comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
+let fin = null; const paint = () => { fin?.draw(cam); comp ? comp.render() : R3.render(W.scene, cam); }, render = () => { kt ? kt.draw(paint) : paint(); };
 
 // ---------- per frame ----------
 function frame(dt) {
   kt?.tick(dt); clock += dt; st.t += dt; const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y, s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x, m = Math.min(1, Math.hypot(f, s)), sp = (run || keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * m, l = Math.hypot(f, s) || 1;
-  const sn = Math.sin(me.yaw), cs = Math.cos(me.yaw), dx = (-sn * f + cs * s) / l * sp * dt, dz = (-cs * f - sn * s) / l * sp * dt; const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let y = 0; for (let i = 0; i < n; i++) y = P.step(me, me.u + dx / n, me.v + dz / n, RAD, W2); me.y = y;
-  if (sp > .1) { bob += dt * sp * 2.3; stepT -= dt * sp; if (stepT < 0) { stepT = 1.35; audio.step(me.stair || y > .02 && y < 1); } } place(dt);
+  const sn = Math.sin(me.yaw), cs = Math.cos(me.yaw), go = kt.glide((-sn * f + cs * s) / l * sp, (-cs * f - sn * s) / l * sp, dt, WALK), dx = go.x * dt, dz = go.z * dt; const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let y = 0; for (let i = 0; i < n; i++) y = P.step(me, me.u + dx / n, me.v + dz / n, RAD, W2); me.y = y;
+  if (go.speed > .1) { bob += dt * go.speed * 2.3; stepT -= dt * go.speed; if (kt.footfall() ?? stepT < 0) { stepT = 1.35; audio.step(me.stair || y > .02 && y < 1); } } place(dt);
   if (st.step === 'mall') { lookId = looking(); land(G.perceive(st, lookId, dt)); if (!me.stair) land(G.walkRing(st, G.side(me.u, me.v))); }
   const p = st.step === 'mall' ? G.progress(st, lookId) : 0; $('ring').style.setProperty('--p', p); $('ring').classList.toggle('on', p > 0);
   hintT += dt; if (hintT > 16 && st.step === 'mall') { hintT = 0; const h = G.nextHint(st); if (h) say(tr(h.hint, h.zh), 4); }

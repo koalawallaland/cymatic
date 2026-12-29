@@ -16,12 +16,12 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const shade = !mobile && !!renderer?.shadowMap.enabled, R = rng(7), root = new T.Group(); scene.add(root);
   const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
-  // ---- A morning sky for glass and paint to reflect, and a dome to stand under. Day is a flat silver overcast (KT's footage, 3 Dec 2026). ----
+  // ---- A morning sky for glass and paint to reflect, and a dome to stand under. Day was a flat silver overcast (KT's footage, 3 Dec 2026); since 28 Dec it has colour: blue overhead, lilac, then peach where the marine layer thins. ----
   const skyFace = (a, b, c) => canvas(64, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, a); gr.addColorStop(.6, b); gr.addColorStop(1, c); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   const env = new T.CubeTexture([skyFace('#8fb6e8', '#ffe2c0', '#8a8f9a'), skyFace('#7ea4dc', '#e9d6d0', '#8a8f9a'), skyFace('#9cc0f0', '#b9d2f2', '#dfe8f5'), skyFace('#55585f', '#55585f', '#55585f'), skyFace('#86acE2', '#f6dcc4', '#8a8f9a'), skyFace('#80a6dc', '#e2d4d6', '#8a8f9a')]);
   env.colorSpace = T.SRGBColorSpace; env.needsUpdate = true;
   const domeTex = (stops) => tex(canvas(8, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); for (const [o, c] of stops) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }));
-  const skyDay = domeTex([[0, '#b9bec6'], [.3, '#d3d6db'], [.47, '#e9eaec'], [.52, '#f1f1ef'], [1, '#ecebe7']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]),
+  const skyDay = domeTex([[0, '#7f9fd0'], [.22, '#a3b9de'], [.36, '#cbc6e2'], [.45, '#eccfd2'], [.5, '#f6d9c4'], [.54, '#ecdccf'], [1, '#e0d6cf']]), skyLimbo = domeTex([[0, '#0d0f14'], [.4, '#1f2026'], [.5, '#5a3324'], [.56, '#2a2422'], [1, '#2a2422']]),
     skyDusk = domeTex([[0, '#1c1638'], [.28, '#3d2a66'], [.4, '#8a3f7a'], [.47, '#e0607a'], [.51, '#f59a55'], [.56, '#3a2738'], [1, '#2a2030']]);   // violet overhead, a coral-orange band on the horizon
   const dome = new T.Mesh(new T.SphereGeometry(140, 24, 16), new T.MeshBasicMaterial({ map: skyDay, side: T.BackSide, fog: false, depthWrite: false })); dome.position.set(CX, 0, 12); dome.renderOrder = -1; dome.visible = false; scene.add(dome);
 
@@ -294,7 +294,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   const litGlassColor=mats.glassLit.color.clone(), closedGlassColor=new T.Color('#31273c');
   const bulbDay = new T.Color('#ffd9a0'), bulbDusk = new T.Color('#e8f0ff');
   let wasDusk = null;
-  const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#e6e7e8'), smoke = new T.Color('#1d1c1f');
+  const hemi = scene.children.find(o => o.isHemisphereLight), hemiBase = hemi ? hemi.intensity : 1, haze = new T.Color('#e6d5d6'), smoke = new T.Color('#1d1c1f');
 
   function setDusk(on) {
     if (renderer) { if (on) { dusk.exposure = renderer.toneMappingExposure; renderer.toneMappingExposure = dusk.exposure * .68; } else if (dusk.exposure) { renderer.toneMappingExposure = dusk.exposure; dusk.exposure = 0; } }   // the lit world darkens; neon is not tone-mapped, so it stays bright
@@ -305,7 +305,7 @@ export function mountStreet({ scene, world, player, mobile, renderer, carModel, 
   return {
     get lanternLit(){return lanternWindow?.material===lanternGlass;},
     get dusk() { return !!wasDusk; }, get real() { return !!realShown; },
-    playerCar,
+    playerCar, lamps: bulbs.map(b => [b.position.x, b.position.y - .1, b.position.z]), road: [mx, (ZC1 + ZC2) / 2, L, ZC2 - ZC1], get lampsOn() { return bulbs[0].material.emissiveIntensity > 0; },
     update(dt, time, amount, active, quiet) {
       const p = getViewPosition(), blackout = getBlackout();
       const here = p.x > X0 - 1 && p.x < X1 + 1 && p.z > ZN - .1 && p.z < ZF + .4, d = here && getDusk(), limbo = getPhase() === 'limbo' && !d;
