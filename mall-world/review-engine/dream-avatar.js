@@ -13,6 +13,7 @@ const FOOT_PACE = { walk: 1.5, run: 4.3, accel: 6.5, decel: 10 };
 const STRIDE = { walk: 1.38, run: 2.65, runAt: 4.3, walkAt: 1.5 };   // metres of ground her planted foot covers in one left-to-left stride, and the pace that suits it (measured on the clips, 24 Dec)
 const FIDGET_AFTER = 9;   // seconds standing still before she shifts and looks about
 const GHOSTS = 3, GHOST_LIFE = .34;   // afterimages a dash leaves behind
+const LAP = [.36, .42];   // hands in her lap on a soft seat: upper arms forward, elbows bent
 const HEIGHT = 1.66, CAM_DIST = 3.1, CAM_MIN = .7, HEAD = 1.5, SIT_HIP = .86;   // SIT_HIP: how high her hip joints are when she stands
 export function mountAvatar({ scene, world, player, camera, mobile, isDriving = () => false, isFramed = () => false, onStep = () => {} }) {
   const body = new T.Group(); body.visible = false; scene.add(body);
@@ -23,7 +24,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
   let ready = false, third = true, facing = 0, phase = 0, moveAmt = 0, lean = 0, lastStep = 0, mixer = null, clips = {}, camDist = CAM_DIST, shoulderX = 0, statue = null;
   const previous = new T.Vector3(), aim = new T.Vector3();
   let reachTurn = true;
-  let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, air = 0;
+  let sampled = false, reach = 0, hand = null, grip = null, shoulder = null, elbow = null, legs = null, pelvis = null, sitAmt = 0, soft = 0, air = 0;
   let rig = null;   // her springs, shoulders and hands (kt-springs.js)
   let face = null, feel = 'calm', gazeX = 0, gazeY = 0; const nowFeels = { browL: 0, browR: 0, jaw: 0, pucker: 0 };
   let headBone = null, braceAmt = 0, lookAmt = 0;
@@ -112,6 +113,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const seat = player.seat, speed = dt > 0 && !seat ? distance/dt : 0, moving = speed > .06;
       const dashing = !!player.dashing && !seat;
       sitAmt += ((seat ? 1 : 0) - sitAmt) * (1 - Math.exp(-9 * dt)); air += ((player.airborne ? 1 : 0) - air) * (1 - Math.exp(-16 * dt));
+      if (seat) soft = seat.soft ? 1 : 0;   // a couch or a bed: she settles back into it
       if (seat && seat.yaw !== undefined) { const d = seat.yaw + Math.PI - facing; facing += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-10 * dt)); }   // sit facing the way the seat faces
       if (actor.face !== null) { const d = actor.face - facing; facing += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-6 * dt)); }   // a cutscene turns her
       else if (moving || (reach > 0 && reachTurn)) {
@@ -124,7 +126,7 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
       const ease = (v, want, up, down) => v + (want - v) * (1 - Math.exp(-(want > v ? up : down) * dt));
       dashAmt = ease(dashAmt, dashing && !player.dashBack ? 1 : 0, 30, 9); backAmt = ease(backAmt, dashing && player.dashBack ? 1 : 0, 30, 9);
       sprintAmt = ease(sprintAmt, player.sprinting ? 1 : 0, 8, 6); landAmt *= Math.exp(-7 * dt);
-      braceAmt = ease(braceAmt, actor.brace, 14, 3); lookAmt = ease(lookAmt, actor.look ? 1 : 0, 5, 4);
+      braceAmt = ease(braceAmt, actor.brace, 14, 3); const lookAt = actor.look ?? (seat ? player.company : null); lookAmt = ease(lookAmt, lookAt ? 1 : 0, 5, 4);   // company: who is beside her
       ghostAt -= dt; if (dashing && ghostAt <= 0 && active && !player.calmFx) { leaveGhost(); ghostAt = .06; }   // none in quiet mode or reduced motion
       for (const g of ghosts) if (g.life > 0) { g.life -= active ? dt : 0; const k = Math.max(0, g.life / GHOST_LIFE); g.mat.opacity = (player.dashBack ? .34 : .24) * k * k * Math.min(1, g.root.position.distanceTo(body.position) / 1.2) * inSight(g.root.position); if (g.life <= 0) g.root.visible = false; }   // faint enough that the solid KT always reads on top
       moveAmt += ((moving ? Math.min(1, speed / 3) : 0) - moveAmt) * (1 - Math.exp(-14 * dt)); phase = mixer ? (stepPhase += Math.PI * 2 * ((gaitPhase - lastGait + 1) % 1)) : player.stride * (Math.PI / .75); lastGait = gaitPhase;   // a footfall for each half stride: the sound lands with her heel
@@ -142,7 +144,8 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         for (const o of posed) { o.q.copy(o.b.quaternion); o.p.copy(o.b.position); }
         if (hand && reach > 0) hand(aim,reach);
         // Poses laid over the clip: thighs forward and shins down for sitting, a small tuck in the air.
-        if (legs && (sitAmt > .001 || air > .001)) for (const l of legs) { l.hip.rotateX(-(1.5 * sitAmt + .5 * air)); l.knee.rotateX(1.5 * sitAmt + .9 * air); }
+        if (legs && (sitAmt > .001 || air > .001)) for (const l of legs) { const lounge = sitAmt * soft; l.hip.rotateX(-(1.5 * sitAmt - .34 * lounge + .5 * air)); l.knee.rotateX(1.5 * sitAmt - .42 * lounge + .9 * air); }
+        if (arms && sitAmt * soft > .001) { const k = sitAmt * soft, breath = Math.sin(performance.now() / 1400) * .012; if (chest) chest.rotateX((-.05 + breath) * k); for (const a of arms) { a.up.rotateX(-LAP[0] * k); a.low.rotateX(-LAP[1] * k); } }   // back a little, hands in her lap
         // Hand-keyed moves (22 Dec), laid over the clips. Dash: low and forward, lead leg reaching, arms swept back.
         // Hop back: weight back, knees soft, arms forward for balance. Landing: a quick knee bend.
         const d = dashAmt, bk = backAmt + .7 * braceAmt, ld = landAmt * (1 - sitAmt) + .5 * braceAmt;   // a flinch borrows the hop back's weight and the landing's knees
@@ -151,9 +154,9 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
           legs[1].hip.rotateX(.3 * d - .15 * bk - .35 * ld); legs[1].knee.rotateX(.5 * d + .45 * bk + .7 * ld);
         }
         if (arms) for (const a of arms) if (d > .001 || bk > .001) { a.up.rotateX(.5 * d - .45 * bk - .3 * braceAmt); a.low.rotateX(-.35 * d - .3 * bk - .55 * braceAmt); }
-        if (headBone && lookAmt > .001 && actor.look) {   // turn her head toward a point: at most about 65° side to side and 30° up or down
+        if (headBone && lookAmt > .001 && lookAt) {   // turn her head toward a point: at most about 65° side to side and 30° up or down
           body.updateMatrixWorld(true); headBone.getWorldPosition(headW);
-          const lx = actor.look.x - headW.x, ly = actor.look.y - headW.y, lz = actor.look.z - headW.z;
+          const lx = lookAt.x - headW.x, ly = lookAt.y - headW.y, lz = lookAt.z - headW.z;
           let yaw = Math.atan2(lx, lz) - facing; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
           const pitch = Math.max(-.5, Math.min(.5, Math.atan2(ly, Math.hypot(lx, lz)))), turn = Math.max(-1.05, Math.min(1.05, yaw));
           // Aim an upright head, not the clip's own tilt plus a turn: a tilt in a close-up reads as posing (KT, 23 Dec).
@@ -170,8 +173,12 @@ export function mountAvatar({ scene, world, player, camera, mobile, isDriving = 
         if (chest && (d > .001 || bk > .001 || sprintAmt > .001)) chest.rotateX(.14 * d + .08 * sprintAmt - .1 * bk);
         inner.rotation.x = .15 * d + .1 * runAmt * gait * (1 - d) + .05 * sprintAmt - .1 * bk + .06 * Math.max(-1, Math.min(1, lean)) * (1 - d);   // the whole body leans into a dash and a sprint, back on a hop or a stop
         { const turn = dt > 0 ? Math.atan2(Math.sin(facing - lastFacing), Math.cos(facing - lastFacing)) / dt : 0; bank += (Math.max(-1, Math.min(1, turn * speed / 16)) - bank) * (1 - Math.exp(-6 * dt)); }
-        inner.rotation.z = -.13 * bank * (1 - d); inner.rotation.y = 0;   // she leans into a turn, more the faster she goes
+        inner.rotation.x -= .1 * sitAmt * soft; inner.rotation.z = -.13 * bank * (1 - d); inner.rotation.y = 0;   // she leans into a turn, more the faster she goes
         inner.position.y = -.06 * d - .05 * bk - .07 * ld; lastFacing = facing;
+        if (pelvis && seat && soft * sitAmt > .001) {   // her hips stay on the seat: the idle's sway and the lean back would slide them into the cushions
+          body.updateMatrixWorld(true); pelvis.getWorldPosition(headW); const k = sitAmt * soft;
+          body.position.x += (seat.x - headW.x) * k; body.position.z += (seat.z - headW.z) * k; body.position.y += (seat.height - .05 - headW.y) * k;
+        }
         if (rig) {   // last, on the finished pose. While she reaches, her shoulder stays put so her hand lands on the handle.
           rig.arms(1 - reach); rig.hands.set('R', reach > .02 ? 'hold' : 'fist', reach > .02 ? reach : .5 * runAmt * gait); rig.hands.set('L', 'fist', .5 * runAmt * gait); rig.update(active ? dt : 0);
         }

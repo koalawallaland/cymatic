@@ -10,7 +10,7 @@ import * as T from 'three';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { G, HEAR, makeGrid, makeGuard, think, tell, hot, tall, clearSight, wrap } from './pursuit-core.js?v=1';
 import { dressGuard } from '../guard-look.js?v=1';
-import { load as loadWorld, save as saveWorld, bump, give } from '../mw-state.js?v=web12';
+import { load as loadWorld, save as saveWorld, bump, give } from '../mw-state.js?v=web14';
 
 const WEAR = ['black', 'camo', 'navy'];   // one of each on every level
 const KEY = 'mw-pursuit-v1', QUIET_FOR = 20 * 60e3;   // how long a level forgets you

@@ -18,8 +18,8 @@ const CX = 870;
 // yaw: the way the player faces while seated (0 looks toward -z, like the rest of the engine).
 export const SEATS = [
   { id: 'desk-chair', label: 'Sit at your desk', x: CX + 2.75, z: 3.26, yaw: Math.PI + .86, height: .55, exit: [CX + 2.75, 2.35], reach: 1.5, desk: true, swivel: 'Lilac wingback', swivelTo: .86 },
-  { id: 'sofa', label: 'Sit on the sofa', x: CX - 2.8, z: .8, yaw: Math.PI / 2, height: .48, exit: [CX - 3.5, .8], reach: 1.5 },
-  { id: 'bed', label: 'Sit on the bed', x: CX + 4.24, z: -3.2, yaw: Math.PI / 2, height: .52, exit: [CX + 3.6, -3.4], reach: 1.45 },
+  { id: 'sofa', label: 'Sit on the sofa', x: CX - 2.69, z: .8, yaw: Math.PI / 2, height: .53, soft: true, exit: [CX - 3.5, .8], reach: 1.5 },
+  { id: 'bed', label: 'Sit on the bed', x: CX + 4.24, z: -3.2, yaw: Math.PI / 2, height: .52, soft: true, exit: [CX + 3.6, -3.4], reach: 1.45 },
 ];
 
 // Steps for chores, by task id. `wait` is seconds before the next step can be done; `fx` names an effect below.
