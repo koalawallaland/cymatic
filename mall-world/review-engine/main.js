@@ -325,7 +325,7 @@ scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;looks.draw(here,dt,q
 if(isTeaser)$('enter').onclick=()=>wilshire.open();
 if(!isTeaser&&$('introStory')){   // coming back: say where you are, not always the first morning
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}},route=read('mw-chapter-demo-v1').beat,d=read('mw-depths');
-  const line=d.ended===true?'Chapter I is behind you. The mall is still open.':d.arrived===true||route==='return'||route==='complete'?'You’re inside the mall. There is a way further down.':['lower','trail','shrine'].includes(route)?'Sonny is safe in her room. The rest of the mall is waiting.':morning.phase==='limbo'?'Wilshire is dark. Your place still has a little light.':'';
+  const line=d.ended===true?'Chapter I is behind you. The mall is still open.':d.arrived===true||route==='return'||route==='complete'?'You’re inside the mall. There is a way further down.':['lower','trail','other','shrine'].includes(route)?'Sonny is safe in her room. The rest of the mall is waiting.':morning.phase==='limbo'?'Wilshire is dark. Your place still has a little light.':'';
   if(line)$('introStory').textContent=line;
 }
 $('enter').disabled=false;$('introText').textContent=isTeaser?'Hold the arrows to fly. On a keyboard, use WASD and E.':mobile?'Left thumb to walk; push past the edge of the circle to run. Drag the right side to look. DASH for a burst.':'WASD to walk. Mouse to look. Shift to dash, hold to run. Escape to pause.';

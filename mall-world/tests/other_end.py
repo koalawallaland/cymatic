@@ -37,7 +37,7 @@ def run(pw, name, size, phone):
         else: finger(2)
 
     ready(); ok(p.is_visible('#begin') and p.inner_text('#begin') == 'Look for them', N('the title is up')); shot('0-title'); ok(p.evaluate('document.documentElement.scrollWidth<=innerWidth'), N('nothing runs off the side')); tap('#begin'); ev('f.run(1.5)'); ok('more mall' in info()['say'], N('he says where he is'), info()['say']); secs = 1.5
-    x0 = info()['x']; press(True) if not phone else None; press(False) if not phone else None; ok(info()['woke'] == 0, N('nothing to touch from far away')); shot('1-start')
+    tap('#mute'); ok(p.evaluate('document.activeElement===document.body'), N('after clicking a button the keys still belong to the game')); tap('#mute'); press(True) if not phone else None; press(False) if not phone else None; ok(info()['woke'] == 0, N('nothing to touch from far away')); shot('1-start')
     for k, q in enumerate(PATCH):
         for g in WAY.get(k, []) + [q]:
             for _ in range(200):
@@ -85,7 +85,7 @@ def run(pw, name, size, phone):
         if info()['link'] != 'both': break
         if ev('return f.link.t>1.1&&f.link.off()<.03'): press(True); press(False)
         ev('f.run(.034)')
-    ok(info()['at'] == 'done', N('together, it holds'), info()); ok(not p.is_visible('#act'), N('nothing left to press')); ok(p.evaluate("localStorage.getItem('mw-two-way')") == '1', N('and it is saved')); ev('f.run(2.4)'); shot('10-joined'); ev('f.run(8)'); ok(p.is_visible('#end') and p.is_visible('#next'), N('the end card')); shot('11-end')
+    ok(info()['at'] == 'done', N('together, it holds'), info()); ok(not p.is_visible('#act'), N('nothing left to press')); ok(p.evaluate("localStorage.getItem('mw-two-way')") == '1', N('and it is saved')); ev('f.run(1.6)'); shot('10-joined'); ev('f.run(9)'); ok(p.is_visible('#end') and p.is_visible('#next'), N('the end card')); shot('11-end')
     r = p.evaluate(C('#endRow')); ok(r['b'] <= size['height'] + 1, N('its buttons fit'), r); ok('angel-machine.html' in p.get_attribute('#next', 'href'), N('and the Angel Machine is next')); ok(not errs, N('no page errors'), errs[:3]); b.close()
 
 with sync_playwright() as pw:

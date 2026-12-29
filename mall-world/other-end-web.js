@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { PATCHES, ROOT, CAPS } from './other-end-game.js?v=1';
 const V = (x, y, z) => new T.Vector3(x, y, z), rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647, PI = Math.PI, TAU = PI * 2;
-export const HOME = '#ff9fd2', HIM = '#8dffd0';
+export const HOME = '#ff6fbe', HIM = '#8dffd0';
 // the painted sky is a stretched ball (venusfort-world.js); this is just inside it
 const SKY = { x: -32, a: 156 * .985, h: 17 * .985, b: 58 * .985 }, sky = (x, z) => V(x, 3 + SKY.h * Math.sqrt(Math.max(.02, 1 - ((x - SKY.x) / SKY.a) ** 2 - (z / SKY.b) ** 2)), z);
 
@@ -37,7 +37,7 @@ export function makeWeb({ scene, mobile = false }) {
       uniforms: { ...shared, uGrow: { value: 0 }, uAB: { value: new T.Vector2(a, b) }, uC: { value: new T.Color(color) }, uK: { value: line ? 1 : 0 }, uOp: { value: op }, uWarm: { value: 0 }, uFade: { value: fade } },
       vertexShader: 'varying vec2 u;varying float vD;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);vD=-p.z;gl_Position=projectionMatrix*p;}',
       fragmentShader: `uniform float uT,uGrow,uK,uOp,uWarm,uFade;uniform vec2 uAB;uniform vec3 uC,uHome,uHim;uniform vec4 uP[${PN}];varying vec2 u;varying float vD;
-        void main(){if(u.x>uGrow)discard;float d=mix(uAB.x,uAB.y,u.x);vec3 c=mix(uC,uHome,uWarm*smoothstep(.15,.9,d)*uK)*(.26+.12*sin(u.x*40.-uT*2.2));c+=mix(uC,vec3(1.),.5)*exp(-pow((uGrow-u.x)*26.,2.))*step(uGrow,.995)*1.6;
+        void main(){if(u.x>uGrow)discard;float d=mix(uAB.x,uAB.y,u.x);float wm=uWarm*smoothstep(.1,.6,d)*uK;vec3 c=mix(uC,uHome,smoothstep(.25,.75,wm))*(.26+.12*wm+.12*sin(u.x*40.-uT*2.2));c+=mix(uC,vec3(1.),.5)*exp(-pow((uGrow-u.x)*26.,2.))*step(uGrow,.995)*1.6;
         for(int i=0;i<${PN};i++){float e=(d-uP[i].x)/uP[i].y;c+=(uP[i].w>.5?uHome:uHim)*uP[i].z*exp(-e*e)*uK*2.6;}gl_FragColor=vec4(c*uOp*(1.-uFade*smoothstep(.35,1.,u.x))*exp(-vD*.006),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -51,14 +51,14 @@ export function makeWeb({ scene, mobile = false }) {
 
   // the line home: from the stone seat across the paving, up the corners of the avenue and over the painted sky, a long way west
   const home = sky(-133, 0), trunks = [], g1 = [], g2 = [], g3 = [], ways = [], fine = [], q = rnd(9);
-  for (const s of [-1, 1]) for (let k = 0; k < (mobile ? 2 : 3); k++) { const z = s * (6.9 + k * 1.1), w = () => (q() - .5) * .5;
+  for (const s of [-1, 1]) for (let k = 0; k < (mobile ? 2 : 3); k++) { const z = s * (6.9 + k * 1.1), w = () => (q() - .5) * 1.05;
     g1.push(tube([V(ROOT.x - 1.4, .03, s * 1.5), V(-55.4 + w(), .03, s * (3.4 + k)), V(-58.6 + w(), .03, z - s * .7 + w()), V(-60.72, .04, z)], .026, 40));
-    g2.push(tube([V(-60.72, .04, z), V(-60.6, 1.6, z + w()), V(-60.62, 3.4, z + w()), V(-60.6, 5.1, z + w()), V(-60.62, 7.2, z + w()), V(-60.6, 9.9, z)], .032, 44));
+    g2.push(tube([V(-60.72, .04, z), V(-60.6, 1.6, z + w()), V(-60.62, 3.4, z + w()), V(-60.6, 5.1, z + w()), V(-60.62, 7.2, z + w()), V(-60.6, 9.9, z)], .03 - k * .006, 44));
     const pts = [V(-60.6, 9.9, z), V(-62.6, 12.2, z + s * .1), V(-67.5, 15.4, z + s * .3)]; for (let i = 0; i <= 14; i++) { const u = i / 14, x = -78 + (home.x + 78) * u, b = s * (7.6 + k * 2.1) * (1 - u) ** .8 + Math.sin(u * 9 + k * 2 + s) * 1.1 * (1 - u); pts.push(sky(x, b)); } ways.push(pts.slice(3)); g3.push(tube(pts, .085 - k * .012, 130)); }
   trunks.push(thread(merge(g1), { a: 0, b: .12 }), thread(merge(g2), { a: .12, b: .26 }), thread(merge(g3), { a: .26, b: 1 }));
   // finer threads fill the sky as the two sides find each other
   for (let k = 0; k < 4; k++) { const gs = [], off = (n0, long) => { for (let i = 0; i < n0; i++) { const w = ways[Math.floor(q() * ways.length)], j = 1 + Math.floor(q() ** 1.5 * (w.length - 3)), o = w[j], d = w[j + 1].clone().sub(o); let x = o.x, z = o.z, a = Math.atan2(d.z, d.x) + (q() < .22 ? 1 : -1) * Math.sign(o.z || 1) * -Math.sign(d.x || -1) * -(.45 + q() * .8) + (q() < .3 ? PI : 0), l = long * (.7 + q() * .6); const pts = [o.clone()]; for (let m = 0; m < 8; m++) { a += (q() - .5) * .7; x += Math.cos(a) * l; z += Math.sin(a) * l; if (z * z > 900) break; pts.push(sky(x, z)); } if (pts.length > 3) gs.push(tube(pts, .042, 40)); } };   // each one leaves a thread that is already there
-    off(mobile ? 13 : 18, 2.5); fine.push(thread(merge(gs), { a: .3 + k * .1, b: .6 + k * .1, op: .8, fade: 1 })); }
+    off(mobile ? 13 : 18, 2.5); fine.push(thread(merge(gs), { a: .3 + k * .1, b: .6 + k * .1, op: .95, fade: 1, color: k % 2 ? HIM : HOME })); }
 
   // soft light sources: home, low in the west, and one over each patch's floor
   const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), f = g.createRadialGradient(64, 64, 0, 64, 64, 64); f.addColorStop(0, '#fff'); f.addColorStop(.12, '#ffffffc8'); f.addColorStop(.38, '#ffffff3a'); f.addColorStop(1, '#ffffff00'); g.fillStyle = f; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
@@ -81,6 +81,6 @@ export function makeWeb({ scene, mobile = false }) {
       fine.forEach((o, k) => { const g = o.material.uniforms; g.uGrow.value = ease(g.uGrow.value, Math.min(1, Math.max(0, st.fine * 4 - k)), 1.4); g.uWarm.value = st.warm; o.visible = g.uGrow.value > .002; });
       for (const p of pulses) p.z = 0; for (let i = live.length; i--;) { const p = live[i]; p.t += dt; const u = p.t / p.secs; if (u > 1.12) { live.splice(i, 1); continue; } pulses[p.i].set(p.who === 'him' ? u : 1 - u, .034, Math.min(1, u * 9) * (u > 1 ? 1 - (u - 1) * 8 : 1), p.who === 'him' ? 0 : 1); }
       st.flash = Math.max(0, st.flash - dt * 2.4); st.flash2 = Math.max(0, (st.flash2 ?? 0) - dt * 2); star.material.opacity = ease(star.material.opacity, st.warm * .55 + (live.some(p => p.who === 'home' && p.t < .3) ? .4 : 0), 6); star.visible = star.material.opacity > .01;
-      const k = Math.min(K, st.woke), p = k < K ? PATCHES[Math.max(0, k - (st.me.distanceTo(V(PATCHES[Math.max(0, k - 1)].x, 0, PATCHES[Math.max(0, k - 1)].z)) < 6 && k ? 1 : 0))] : { x: ROOT.x + 3.2, z: tune ? [.66, 0, -.66][Math.min(2, tune.i)] : 0 }; lamp.position.set(p.x, tune ? .62 : 1.05, p.z); lamp.color.set(k < K ? cols[PATCHES.indexOf(p) % 3] : tune ? cols[Math.min(2, tune.i)] : HIM); lamp.intensity = ease(lamp.intensity, k < K ? (PATCHES.indexOf(p) < st.woke ? 7 : 2.4) : (st.link ? 7 : tune ? 1 + tune.v * 5 : 1.5) + (st.flash2 ?? 0) * 8, 6); lamp2.intensity = st.warm * 26 * (.6 + .8 * (st.flash2 ?? 0)); },
+      const k = Math.min(K, st.woke), p = k < K ? PATCHES[Math.max(0, k - (st.me.distanceTo(V(PATCHES[Math.max(0, k - 1)].x, 0, PATCHES[Math.max(0, k - 1)].z)) < 6 && k ? 1 : 0))] : { x: ROOT.x + 3.2, z: tune ? [.66, 0, -.66][Math.min(2, tune.i)] : 0 }; lamp.position.set(p.x, tune ? .62 : 1.05, p.z); lamp.color.set(k < K ? cols[PATCHES.indexOf(p) % 3] : tune ? cols[Math.min(2, tune.i)] : HIM); lamp.intensity = ease(lamp.intensity, k < K ? (PATCHES.indexOf(p) < st.woke ? 7 : 2.4) : (st.link ? 3 : tune ? 1 + tune.v * 5 : 1.5) + (st.flash2 ?? 0) * 8, 6); lamp2.intensity = st.warm * 26 * (.6 + .8 * (st.flash2 ?? 0)); },
   };
 }

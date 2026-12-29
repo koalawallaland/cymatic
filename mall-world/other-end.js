@@ -40,9 +40,10 @@ function to(at) { S.at = at; S.t = 0; keys.clear(); joy.x = joy.y = 0; S.hold = 
 const ENTER = {
   walk() { goal('walk'); },
   tune() { goal('tune'); Object.assign(S, { seat: 1 }); web.root_(); say('root', 4.5); sound.warm(.3); save({ at: 'tune', woke: S.woke }); },
-  link() { goal('call'); S.lit = 1; act('', ''); link = makeLink(); link.t = -2.4; say('hum3', 3.6); sound.warm(.7); save({ at: 'link', woke: S.woke }); },
-  done() { goal(''); act('', ''); $('pulses').replaceChildren(); join(); rootPlace('odaiba'); sound.joined(); sound.warm(1); $('skip').hidden = true; },
-  end() { hush(); $('next').href = chapterHandoff('other', 'shrine', 'angel-machine.html'); $('end').hidden = false; $('next').focus({ preventScroll: true }); },
+  link() { sound.hold(220, 0, AIM, false); goal('call'); S.lit = 1; act('', ''); link = makeLink(); link.t = -2.4; say('hum3', 3.6); sound.warm(.7); save({ at: 'link', woke: S.woke }); },
+  done() { goal(''); act('', ''); $('pulses').replaceChildren(); join(); rootPlace('odaiba'); try { $('next').href = chapterHandoff('other', 'shrine', 'angel-machine.html'); } catch {}   // saved now, so a reload during the ending keeps it
+    sound.joined(); sound.warm(1); $('skip').hidden = true; },
+  end() { hush(); $('end').hidden = false; $('next').focus({ preventScroll: true }); },
 };
 function begin() { sound.start(); $('title').hidden = true; $('top').hidden = false; document.activeElement?.blur?.(); for (let k = 0; k < S.woke; k++) web.wake(k, true); const at = kept.at;
   if (at === 'walk') { if (S.woke) { const p = PATCHES[S.woke - 1]; me.x = p.x; me.z = p.z - Math.sign(p.z) * 1.4; } to('walk'); if (!S.woke) setSay = 1.2; } else { sit(); if (at === 'link') { tune.i = CAPS.length; web.root_(true); } to(at); } }
@@ -100,13 +101,15 @@ const draw = () => { look.draw(cam); comp.render(); };
 const lookBy = (x, y) => { if (!['walk', 'link'].includes(S.at)) return; S.drag = 1.2; me.yaw -= x * .0034; me.pitch = clamp(me.pitch - y * .0034, -1.2, 1.2); };
 function down() { sound.start(); if (S.at === 'walk') { if (!$('act').hidden && S.woke < PATCHES.length && near(me, S.woke)) touch(); } else if (S.at === 'tune') S.hold = true; else if (S.at === 'link') { $('act').classList.add('down'); setTimeout(() => $('act').classList.remove('down'), 120); for (const e of link.tap()) told(e); } }
 const up = () => { S.hold = false; };
-{ const b = $('act'); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} down(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, up); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail && S.at !== 'tune') down(); }); }
+// A switch or a screen reader only clicks: once to hold, once to let go.
+{ const b = $('act'); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} down(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, up); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (e.detail) return; if (S.at !== 'tune') down(); else if (S.hold) up(); else down(); }); }
 const USE = ['Space', 'Enter', 'KeyE']; addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || S.at === 'title' || S.at === 'end') return; if (USE.includes(e.code)) { if (e.target.closest?.('#top')) return; e.preventDefault(); down(); } else { keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); } });
 addEventListener('keyup', e => { keys.delete(e.code); if (USE.includes(e.code)) up(); }); addEventListener('blur', () => { keys.clear(); up(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); up(); sound.sleep(); } else sound.wake(); });
 { const c = $('stage'); let id = null, x = 0, y = 0, far = 0; c.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; x = e.clientX; y = e.clientY; far = 0; try { c.setPointerCapture(id); } catch {} sound.start(); }); c.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const a = e.clientX - x, b = e.clientY - y; far += Math.abs(a) + Math.abs(b); lookBy(a * (TOUCH ? 1.25 : 1), b * (TOUCH ? 1.25 : 1)); x = e.clientX; y = e.clientY; }); const end = e => { if (e.pointerId === id) id = null; }; c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end); }
 { const pad = $('pad'), knob = $('knob'), mv = e => { const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const m = Math.hypot(x, y); joy.far = m > 1.35; if (m > 1) { x /= m; y /= m; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 40}px,${y * 40}px)`; }, off = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; joy.far = false; knob.style.transform = ''; };
   pad.addEventListener('pointerdown', e => { joy.id = e.pointerId; pad.setPointerCapture(e.pointerId); mv(e); sound.start(); }); pad.addEventListener('pointermove', e => { if (e.pointerId === joy.id) mv(e); }); pad.addEventListener('pointerup', off); pad.addEventListener('pointercancel', off); }
 if (TOUCH) $('game').classList.add('touch'); $('how').textContent = TOUCH ? 'Stick to walk, push it further to run. Drag to look.' : 'WASD or arrows to walk, Shift to run, drag to look. Space or E to touch.';
+for (const b of [$('skip'), $('mute')]) b.addEventListener('click', e => { if (e.detail) b.blur(); });   // after a mouse click the keys belong to the game again
 $('skip').onclick = skip; $('mute').onclick = () => { const on = $('mute').getAttribute('aria-pressed') !== 'true'; $('mute').setAttribute('aria-pressed', on); sound.start(); sound.mute(!on); }; $('again').onclick = () => { try { localStorage.removeItem('mw-other-end'); } catch {} location.reload(); };
 
 /* ---------- go ---------- */
