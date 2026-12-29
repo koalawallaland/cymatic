@@ -46,6 +46,7 @@ export function createFamily({ storage = null, step = 'contact', past = false } 
   };
 }
 
+const BESIDE = { x: 870 - 3.55, y: .98, z: 1.62 };   // on the sofa KT turns a little toward Sonny
 const SOFA_SHOT = { wide: { from: [870 - 5.55, 1.32, 2.15], at: [870 - 2.75, .74, 1.2] }, tall: { from: [870 - 5.35, 1.36, 1.55], at: [870 - 2.75, .7, 1.24] } };
 const CX = 870, BED = [CX + 5.75, .57, -2.95], BY_BED = [CX + 3.5, -2.7], COOKING = [CX - 2.55, -3.25], BY_SOFA = [CX - 3.45, 1.68], SOFA = [CX - 2.84, 1.68];
 const WAY = { kitchen: [[CX + 2.4, -1.6], [CX - 1.4, -2.2], COOKING], sofa: [[CX - 3.55, -1.6], [CX - 3.55, .1], BY_SOFA] };
@@ -130,6 +131,7 @@ export async function mountFamily({ scene, player, morning, street, relayDone = 
       const byCar = ph === 'limbo' && fam.done && !atDaycare && ((morning.step === 'powered' && relayDone()) || healed()) && !!street;
       player.view = null; const near = Math.abs(player.pos.x - CX) < 30 && Math.abs(player.pos.z) < 40; root.visible = near && !atDaycare; blanket.visible = near; blanket.scale.y = asleep ? 1 : .45; if (!near) return;
       player.view = player.seat === sofa && !fam.done && place === 'sofa' ? SOFA_SHOT : null;   // the two of them and the plates, from across the low table
+      player.company = player.view ? BESIDE : null;
       pan.visible = ph === 'limbo' && fam.beat === 'cook' && fam.index > 1; eggs.visible = fam.index > 2;
       if (fam.beat !== 'eat') for (const p of plates) p.visible = false; else for (const p of plates) p.visible = true;
       if (fam.done) for (const d of decks) d.visible = !byCar && !atDaycare;
