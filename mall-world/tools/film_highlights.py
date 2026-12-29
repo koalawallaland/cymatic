@@ -117,7 +117,7 @@ async def balcony(b):
     await pg.wait_for_timeout(2500); await pg.evaluate("()=>{let e=__b.view.canvas.parentElement;e.style.cssText+=';position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;border-radius:0!important;margin:0!important;z-index:99';for(let p=e.parentElement;p;p=p.parentElement){p.style.transform='none';p.style.filter='none';p.style.overflow='visible'}}"); await pg.wait_for_timeout(1500); await pg.evaluate('()=>void __hold()'); await pg.wait_for_timeout(200); await pg.evaluate(KEEP); await pg.evaluate('__b.view.time(2.5,0)')
     r = await pg.evaluate('(()=>{const r=__b.view.canvas.getBoundingClientRect();return [r.left+r.width*.62,r.top+r.height*.4]})()'); await pg.mouse.move(*r); await pg.mouse.down()
     async def pan(i): await pg.mouse.move(r[0] - 10 - i / film.FPS * 34, r[1])
-    f.scene('balcony', 'THE BALCONY GARDEN', 'grown over limbo'); await roll(f, 4.4, '__tick(h);__b.view.render()', pan); await pg.mouse.up()
+    f.scene('balcony', 'THE BALCONY GARDEN', 'grown from seed'); await roll(f, 4.4, '__tick(h);__b.view.render()', pan); await pg.mouse.up()
     s = f.scenes; await ctx.close(); return s, errors
 
 async def garden(b):
