@@ -50,6 +50,21 @@ function download(obj,name){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}))
  a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
+function validBackup(r){
+ const {plan,days,draft}=r
+ if(!Array.isArray(plan)||plan.length!==6||plan[0]!=='Baseline'||plan[5]!=='Withdrawal'||
+ !['B','C'].includes(plan[4])||plan.slice(1,4).sort().join(',')!=='A,B,C'||
+ !plan.every(x=>typeof x==='string')||typeof r.surface!=='string'||!Array.isArray(days)||days.length>42)return false
+ const vector=a=>Array.isArray(a)&&a.length===7&&a.every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Math.abs(sum(a)-100)<1e-6
+ const item=x=>topics.includes(x.topic)&&['Skipped','Watched','Liked','Saved','Shared'].includes(x.action)&&
+ ['Followed','Recommended','Unknown'].includes(x.source)&&['New','Familiar'].includes(x.known)&&
+ Array.isArray(x.ratings)&&x.ratings.length===5&&x.ratings.every(v=>Number.isInteger(v)&&v>=0&&v<=5)
+ const session=(d,i)=>i<42&&d.phase===plan[Math.floor(i/7)]&&vector(d.target)&&d.target.every(Number.isInteger)&&
+ (i?vector(d.prediction):d.prediction===null)&&Array.isArray(d.items)&&d.items.length<=50&&d.items.every(item)&&
+ (!d.edit||(item(d.edit)&&d.items.length<50))
+ return days.every((d,i)=>session(d,i)&&d.items.length===50&&vector(d.feed)&&metrics.every(k=>
+ (i===0&&['forecast','previous'].includes(k))?d[k]===null:Number.isFinite(d[k])))&&(!draft||session(draft,days.length))
+}
 function render(){
  const {days,plan,draft:d}=state,n=days.length,last=days.at(-1),phase=plan?.[Math.floor(n/7)]
  const app=$('app')
@@ -60,7 +75,7 @@ function render(){
  $('restore').onchange=async e=>{
  try{
  const r=JSON.parse(await e.target.files[0].text())
- if(!Array.isArray(r.days)||r.days.length>42||!r.days.every(d=>d.feed.length===7&&d.items.length===50)||r.plan?.length!==6||!Array.isArray(r.plan)||!r.plan.every(x=>['Baseline','A','B','C','Withdrawal'].includes(x))||(r.draft&&(!Array.isArray(r.draft.items)||r.draft.items.length>50)))throw Error()
+ if(!validBackup(r))throw Error()
  if(confirm('Replace this browser’s study with '+r.days.length+' completed sessions?')){state=r;if(save())render()}
  }catch{fail('Cannot restore this file. Use a private pilot backup.')}
  }
@@ -94,7 +109,7 @@ function render(){
  return
  }
  const j=d.items.length
- if(j){
+ if(j&&!d.edit){
  w.insertAdjacentHTML('beforeend','<button id=undo>Edit previous item</button>')
  $('undo').onclick=()=>{d.edit=d.items.pop();if(save())render()}
  }
