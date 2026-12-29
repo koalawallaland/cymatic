@@ -13,7 +13,7 @@ const FOOT_PACE = { walk: 1.5, run: 4.3, accel: 6.5, decel: 10 };
 const STRIDE = { walk: 1.38, run: 2.65, runAt: 4.3, walkAt: 1.5 };   // metres of ground her planted foot covers in one left-to-left stride, and the pace that suits it (measured on the clips, 24 Dec)
 const FIDGET_AFTER = 9;   // seconds standing still before she shifts and looks about
 const GHOSTS = 3, GHOST_LIFE = .34;   // afterimages a dash leaves behind
-const LAP = [.3, .8];   // hands in her lap on a soft seat: upper arms forward, elbows bent
+const LAP = [.36, .42];   // hands in her lap on a soft seat: upper arms forward, elbows bent
 const HEIGHT = 1.66, CAM_DIST = 3.1, CAM_MIN = .7, HEAD = 1.5, SIT_HIP = .86;   // SIT_HIP: how high her hip joints are when she stands
 export function mountAvatar({ scene, world, player, camera, mobile, isDriving = () => false, isFramed = () => false, onStep = () => {} }) {
   const body = new T.Group(); body.visible = false; scene.add(body);

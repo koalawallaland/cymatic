@@ -42,7 +42,7 @@ export function mountCondo({ scene, world, getPhase = () => 'day' }) {
   box(CX - 3.7, .006, .8, 4.4, .012, 3.2, surf(mat('#f1cfdc'), 'velour_velvet', { size: .5, relief: .9 })); box(CX - 3.7, .013, .8, 3.9, .004, 2.7, surf(mat('#f8e6ee'), 'velour_velvet', { size: .5, relief: .9 }));
   box(CX - 2.5, .24, .8, 1, .48, 2.6, cream, true); box(CX - 2.05, .62, .8, .26, .9, 2.6, cream);
   for (const dz of [-1.38, 1.38]) box(CX - 2.5, .42, .8 + dz, 1, .56, .18, cream);
-  for (const [dz, m] of [[-.8, pink], [0, lilac], [.8, sage]]) { const c = box(CX - 2.32, .66, .8 + dz, .16, .44, .5, m); c.rotation.z = -.22; }
+  for (const [dz, m] of [[-.8, pink], [0, lilac], [.8, sage]]) { const c = box(CX - 2.38, .66, .8 + dz, .36, .44, .5, m); c.rotation.z = -.22; }
   box(CX - 2.75, .5, .15, .7, .05, 1.1, butter).rotation.y = .12;                                               // the blanket, folded
   box(CX - 4.3, .3, .8, .7, .05, 1.3, wood); for (const [dx, dz] of [[-.28, -.55], [.28, -.55], [-.28, .55], [.28, .55]]) box(CX - 4.3 + dx, .14, .8 + dz, .05, .28, .05, wood);
   const cup = new T.Group(); cup.position.set(CX - 4.3, .33, .55); scene.add(cup);
