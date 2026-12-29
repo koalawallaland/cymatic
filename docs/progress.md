@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-29 · CRYNET notebook for The Observer Observed and Before I Could Walk on About.
 - 2026-12-28 · Added Oreo and the Egyptian Book of the Dead to the Diary.
 - 2026-12-29 · Night Shift (`mall-world/night-shift.html`, KT: "some forklift work in the mall after hours"): KT drives a forklift on the loading dock after closing. Three pallets go away (daycare toys, KeyKollectiv keycaps, squishies), then a truck pulls in with a W4TCHER in it while Sonny waits in the office. The headlights daze it, the forks pick it up and it goes back out in its own truck. Stick and two buttons on a phone, keys on a computer, reads in Traditional Chinese with `?zh`. Open it from the forklift on the Receiving Level or that level's menu. Rules in `night-shift-game.js`, playthrough in `mall-world/tests/night_shift.py`. (Claude)
 - 2026-12-28 · CRYNET 001 adds The Observer Observed, a local 42-session runner and a public aggregate ledger linked from Diary, About and the W4TCHERS manifesto.
