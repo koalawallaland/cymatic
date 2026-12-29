@@ -26,6 +26,7 @@ export const PLACES = [
   { id: 'pools', label: 'Poolrooms', group: 'The mall', kind: 'world', x: 765, y: 60 },
   { id: 'airport', label: 'Sunset Terminal', group: 'Further out', kind: 'world', x: 850, y: 245 },
   { id: 'aircraft', label: 'The plane at the gate', group: 'Further out', kind: 'world', x: 945, y: 165 },
+  { id: 'odaiba', label: 'The other end', group: 'Further out', kind: 'page', url: 'other-end.html', x: 285, y: 372 },
   { id: 'flight222', label: 'Flight 222', group: 'Further out', kind: 'page', url: 'flight222.html', x: 765, y: 268 },
   { id: 'jiufen', label: 'Jiufen · 九份', group: 'Further out', kind: 'world', x: 265, y: 215 },
   { id: 'lighthall', label: 'The Light Hall', group: 'Further out', kind: 'page', url: 'light-hall.html', x: 60, y: 235 },
@@ -48,7 +49,7 @@ export const PLACES = [
 export const ROOTS = [['trail', 'tokyo'], ['trail', 'angel'], ['trail', 'night'], ['trail', 'missionbeach'], ['night', 'condo'], ['condo', 'workshop'], ['condo', 'lantern'],
   ['condo', 'standard'], ['standard', 'ahwahnee'], ['tokyo', 'atrium'], ['tokyo', 'jiufen'], ['jiufen', 'shrine'], ['atrium', 'hotel'], ['atrium', 'toilets'], ['hotel', 'plaza'],
   ['toilets', 'pools'], ['angel', 'relay'], ['relay', 'bentov'], ['bentov', 'edelweiss'], ['edelweiss', 'hillsdale'], ['edelweiss', 'garden'],['angel', 'airport'], ['airport', 'aircraft'], ['missionbeach', 'missionmarket'], ['missionmarket', 'belmont'], ['missionbeach', 'catalinabay'],
-  ['catalinabay', 'catalina'], ['missionbeach', 'delgrounds'], ['delgrounds', 'victorian'], ['victorian', 'cabanas'], ['delgrounds', 'views'], ['views', 'village'], ['delgrounds', 'shore'], ['shrine', 'lighthall'], ['airport', 'flight222']];
+  ['catalinabay', 'catalina'], ['missionbeach', 'delgrounds'], ['delgrounds', 'victorian'], ['victorian', 'cabanas'], ['delgrounds', 'views'], ['views', 'village'], ['delgrounds', 'shore'], ['shrine', 'lighthall'], ['airport', 'flight222'], ['trail', 'odaiba']];
 export const byId = Object.fromEntries(PLACES.map(p => [p.id, p]));
 
 // Each place holds one note. Every root joins two notes a fifth apart and a note's colour is its place on the circle of
@@ -58,9 +59,9 @@ export const byId = Object.fromEntries(PLACES.map(p => [p.id, p]));
   const set = (p, k) => { const i = ((k % 12) + 12) % 12; Object.assign(p, { k, note: NAMES[i], hz: 261.63 * 2 ** (((i * 7) % 12) / 12), hue: (((190 - 30 * k) % 360) + 360) % 360, color: `hsl(${(((190 - 30 * k) % 360) + 360) % 360} 85% 68%)` }); };
   set(byId[TRAIL], 1); const queue = [TRAIL], seen = new Set(queue); let turn = 0;
   while (queue.length) { const a = queue.shift();
-    for (const [p, q] of ROOTS) { const b = p === a ? q : q === a ? p : null; if (!b || seen.has(b)) continue; seen.add(b); if (b === 'lighthall' || b === 'flight222') continue; queue.push(b);   // coloured below, so adding it didn't recolour the rest
+    for (const [p, q] of ROOTS) { const b = p === a ? q : q === a ? p : null; if (!b || seen.has(b)) continue; seen.add(b); if (b === 'lighthall' || b === 'flight222' || b === 'odaiba') continue; queue.push(b);   // coloured below, so adding it didn't recolour the rest
       const k = byId[a].k, up = k >= 4 ? false : k <= -2 ? true : turn++ % 2 === 0; set(byId[b], k + (up ? 1 : -1)); } }
-  set(byId.lighthall, byId.shrine.k + (byId.shrine.k >= 4 ? -1 : 1)); set(byId.flight222, byId.airport.k + (byId.airport.k >= 4 ? -1 : 1));
+  set(byId.lighthall, byId.shrine.k + (byId.shrine.k >= 4 ? -1 : 1)); set(byId.flight222, byId.airport.k + (byId.airport.k >= 4 ? -1 : 1)); set(byId.odaiba, byId[TRAIL].k + 1);
 }
 
 // ---- the save ----

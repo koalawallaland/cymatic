@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-29 · KT: build Kudos's Odaiba scene (follow the mushrooms, then tune one patch, both short), the two-way network with light pulses and words, and put the KT plays video in her story order. **Claude's choices** (pending KT): the name The Other End; it reuses the VenusFort mall at night; mint light is Kudos and pink is home; nothing can be lost; the Angel Machine page still opens on its own outside Chapter I. All its lines are placeholders for Astra.
 - 2026-12-28 · KT approved the original tree fort ending with her exact JRS parenthetical.
 - 2026-12-29 · KT: forklift work in the mall after hours, à la Ripley. **Claude's choices** (pending KT): an ordinary pink forklift with her SM00TH🧠 plate, not a walking loader; the job first, so she's good at it before she needs it; the W4TCHER only ever reaches Sonny's office door and never gets in; losing means it backs off and you try again; KT's own "GET AWAY FROM HER—YOU GLITCH!" is the one line of hers, and every other line is a placeholder for Astra.
 - 2026-12-29 · KT: the project wiki (the "second brain") has to be really applied from now on, not only set up. **Claude's choices**: every Mall World session ends by updating it, and about once a week an agent that didn't write the pages checks them against their sources.
