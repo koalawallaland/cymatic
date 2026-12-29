@@ -14,7 +14,7 @@ import { propSpots, placeProps, CREDIT as PROP_CREDIT } from './hillsdale-props.
 const $ = id => document.getElementById(id);
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; } })();
 const zh = document.documentElement.lang === 'zh-Hant' || /[?&]zh\b/.test(location.search);
-if (zh) for (const [h, t] of [['oldmill.html', '老磨坊'], ['fordcity.html', '地下街'], ['venusfort.html', 'VenusFort']]) { const l = document.querySelector(`#menu a[href="${h}"]`); if (l) { l.href = h + '?zh'; l.textContent = t; } }
+if (zh) for (const [h, t] of [['oldmill.html', '老磨坊'], ['fordcity.html', '地下街'], ['venusfort.html', 'VenusFort'], ['night-shift.html', '夜班']]) { const l = document.querySelector(`#menu a[href="${h}"]`); if (l) { l.href = h + '?zh'; l.textContent = t; } }
 const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
 const debug = /[?&]debug\b/.test(location.search);
 let st = G.load(store);
@@ -78,6 +78,8 @@ async function boot() {
   $('view').append(R3.domElement);
   cam = new T.PerspectiveCamera(mobile ? 72 : 68, innerWidth / innerHeight, .08, 900); cam.rotation.order = 'YXZ';
   W = buildWorld(T, { renderer: R3, mobile, merge: (...a) => mend(mergeGeometries(...a)) });
+  // The forklifts on the platform: get on one and it's the night shift (night-shift.html).
+  for (const it of W.inter.filter(i => i.kind === 'door' && i.dock.side === 0 && i.dock.i % 12 === 4)) W.inter.unshift({ kind: 'shift', level: 'under', lx: it.lx, lz: it.lz, r: 2.6, label: () => zh ? '開堆高機上夜班' : 'Work the night shift' });
   scene = W.scene; buildClub(T, W); buildSushi(T, W); W.vision = buildVision(T, mergeGeometries);
   // scanned props stream in after the first frame; their collision is in place now
   if (!/noprops/.test(location.search)) W.props = placeProps(T, propSpots(W, { DIM, DRIVE: G.DRIVE, RAMP, SPAN, MALL, CLUB, SUSHI, mobile })).then(n => { W.propCount = n; }, e => console.warn(e));
@@ -328,6 +330,7 @@ const mallDoor = (() => { const a = [42, 159], b = [105, 102], m = [(a[0] + b[0]
 function use() {
   audio.on(); const it = nearby()[0]; if (!it) return;
   if (it.kind === 'car') return toggleCar();
+  if (it.kind === 'shift') return go(() => { location.href = 'night-shift.html' + (zh ? '?zh' : ''); });
   if (it.kind === 'door') { it.dock.target = it.dock.target ? 0 : 1; audio.door(!!it.dock.target); return; }
   if (it.kind === 'stair') return go(() => { me.level = 'mall0'; me.inCar = false; me.x = -5; me.z = 2.4; me.yaw = Math.PI; me.pitch = 0; G.enter(st, 'mall'); G.save(store, st); say(zh ? G.GOALS.mall.zh : G.GOALS.mall.en, 4); });
   if (it.kind === 'mallDoor') return go(() => { me.level = 'mall0'; me.x = 0; me.z = MALL.len - 3; me.yaw = 0; me.pitch = 0; if (st.step === 'lot' || st.step === 'drive') say(zh ? '商場已經打烊。收貨區在下面。' : 'The mall is closed. Receiving is below it.', 4); });

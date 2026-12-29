@@ -1,0 +1,46 @@
+# Plays the whole Night Shift headless at phone and desk sizes with the same keys, stick and buttons a player has: three pallets
+# put away, the truck, the headlights, the carry out, the card, then the fight lost once on purpose. Site on :8769; NODE_MODULES = folder with three/ and postprocessing/.
+import asyncio, os, re, sys
+from playwright.async_api import async_playwright
+NM = os.environ.get('NODE_MODULES'); OUT = os.environ.get('OUT', '/tmp/night-shift'); fails = []
+def C(n, ok, x=''): print(('ok   ' if ok else 'FAIL ') + n + (f'  [{x}]' if x != '' else ''), flush=True); ok or fails.append(n)
+async def local(r):
+    m = re.search(r'npm/(three|postprocessing)@[^/]+/(.*)$', r.request.url.split('?')[0]); await r.fulfill(path=f'{NM}/{m[1]}/{m[2]}', content_type='text/javascript', headers={'access-control-allow-origin': '*'})
+# A driver that only holds keys down. press(...) replaces everything held.
+PILOT = '''(() => { const n = __ns, K = n.keys, w = a => Math.atan2(Math.sin(a), Math.cos(a)), press = (...k) => { K.clear(); k.forEach(x => x && K.add(x)); }, tick = () => n.step(1 / 30), s = () => n.game.s, fk = () => n.N.forks(s());
+  const P = window.P = { run(t, ...k) { for (let i = t * 30; i > 0; i--) { press(...k); tick(); } K.clear(); }, face(y) { for (let i = 0; i < 400 && Math.abs(w(y - s().yaw)) > .03; i++) { press(Math.abs(w(y - s().yaw)) > .12 || i % 3 === 0 ? w(y - s().yaw) > 0 ? 'KeyA' : 'KeyD' : ''); tick(); } P.run(.3); },
+    to(x, z, near = .2) { for (let i = 0; i < 1800 && Math.hypot(x - s().x, z - s().z) > near; i++) { const a = w(Math.atan2(x - s().x, z - s().z) - s().yaw), d = Math.hypot(x - s().x, z - s().z); press(Math.abs(a) > .06 ? a > 0 ? 'KeyA' : 'KeyD' : '', Math.abs(a) < .3 && (d > .8 || i % 3 === 0) ? 'KeyW' : ''); tick(); } K.clear(); return Math.hypot(x - s().x, z - s().z) <= near; },
+    lift(h) { for (let i = 0; i < 300 && Math.abs(s().lift - h) > .035; i++) { press(h > s().lift ? 'KeyR' : 'KeyF'); tick(); } K.clear(); }, until(f, t, ...k) { for (let i = t * 30; i > 0 && !f(s(), fk()); i--) { press(...k); tick(); } K.clear(); return !!f(s(), fk()); },
+    hunt(t) { for (let i = t * 30; i > 0 && s().phase === 'hunt'; i--) { const g = s().glitch, a = w(Math.atan2(g.x - s().x, g.z - s().z) - s().yaw); press(Math.abs(a) > .06 ? a > 0 ? 'KeyA' : 'KeyD' : '', Math.abs(a) < .35 && (g.dazed > 0 || g.seen > .1 || i % 2) ? 'KeyW' : '', s().lift > .12 ? 'KeyF' : ''); tick(); } K.clear(); return s().phase; } }; })()'''
+async def play(b, w, h, tag):
+    os.makedirs(OUT, exist_ok=True); pg = await b.new_page(viewport={'width': w, 'height': h}, has_touch=w < 700); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+    if NM: await pg.route('**/cdn.jsdelivr.net/**', local)
+    E = pg.evaluate
+    async def shot(n): await E('__ns.paint()'); await pg.screenshot(path=f'{OUT}/{tag}-{n}.jpg', type='jpeg', quality=88)
+    goal = lambda: pg.inner_text('#goal'); await pg.goto('http://127.0.0.1:8769/mall-world/night-shift.html?test&look=keep', wait_until='domcontentloaded'); await pg.wait_for_function('document.documentElement.dataset.ready', timeout=170000); await pg.wait_for_timeout(900); await shot('00-title'); await pg.click('#start'); await E(PILOT)
+    far = await E('''(() => { const n = __ns, v = o => o.getWorldPosition(new n.T.Vector3()); n.run(1); n.fl.root.updateMatrixWorld(true); const k = new n.T.Vector3(.15, .05, -.04); n.fl.wheel.localToWorld(k); const l = new n.T.Vector3(-.34, 1.31, -.08); n.fl.root.localToWorld(l); return [v(n.kt.bones.WristL).distanceTo(k), v(n.kt.bones.WristR).distanceTo(l)]; })()'''); C(f'{tag} her hands reach the wheel and the levers', max(far) < .095, far)
+    await E("document.getElementById('hud').hidden = true"); await E('__ns.at(2.4,1.9,1.2,-.4,1.35,-.7,38)'); await pg.screenshot(path=f'{OUT}/{tag}-01-hands.jpg', type='jpeg', quality=88); await E("document.getElementById('hud').hidden = false")
+    if w < 700:
+        r = await pg.evaluate("(() => { const r = document.getElementById('pad').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()"); await pg.mouse.move(*r); await pg.mouse.down(); await pg.mouse.move(r[0], r[1] - 55); await E('__ns.run(.6)'); C(f'{tag} the stick drives', await E('__ns.game.s.v') > .5); await pg.mouse.up(); await E('__ns.run(.8)'); C(f'{tag} letting go stops', abs(await E('__ns.game.s.v')) < .1)
+        await pg.hover('#up'); await pg.mouse.down(); await E('__ns.run(.5)'); C(f'{tag} the up button lifts', await E('__ns.game.s.lift') > .3); await pg.mouse.up(); await pg.hover('#down'); await pg.mouse.down(); await E('__ns.run(1)'); await pg.mouse.up(); C(f'{tag} the down button lowers', await E('__ns.game.s.lift') < .1)
+        big = await E("[...document.querySelectorAll('#hud button')].filter(b => b.offsetParent).every(b => b.offsetWidth >= 44 && b.offsetHeight >= 44)"); C(f'{tag} every button is thumb sized', big)
+    for i, j in enumerate(await E('__ns.N.JOBS')):
+        x, z = j['from']; await E(f'P.to({x}, 2.4)'); await E('P.face(0)'); i == 0 and await shot('02-line-up'); await E("P.until((s, f) => f[1] > 6.2, 4, 'KeyW')"); C(f'{tag} {j["id"]}: told to raise', 'Raise' in await goal(), await goal()); i == 0 and await shot('02-under'); await E('P.lift(.5)'); C(f'{tag} {j["id"]}: on the forks', await E('__ns.game.s.load') == j['id']); i == 1 and await shot('03-carry'); await E("P.run(2, 'KeyS')")
+        t = j['to']
+        if t['y']:
+            await E(f"P.to({t['x']}, -3.4)"); await E('P.face(Math.PI)'); await E('P.run(.1)'); C(f'{tag} {j["id"]}: told how high', 'green' in await goal(), await goal()); await E(f"P.lift({t['y']} + .34)"); i == 2 and await shot('04-raise'); await E(f"P.until((s, f) => f[1] < {t['z']} + .12, 5, 'KeyW')"); C(f'{tag} {j["id"]}: told to lower', 'Lower' in await goal(), await goal()); await shot(f'05-shelf{i}'); await E("P.run(1.2, 'KeyF')")
+        else: await E('P.to(3.2, -5.6)'); await E('P.face(Math.PI / 2)'); await E(f"P.until((s, f) => f[0] > {t['x']} - .15, 5, 'KeyW')"); await E("P.run(1, 'KeyF')")
+        C(f'{tag} {j["id"]}: put away', await E(f"__ns.game.s.pallets[{i}].done")); await E("P.until(s => s.phase === 'alarm', 2.4, 'KeyS')"); i < 2 and await E('P.lift(__ns.N.LOW)')
+    C(f'{tag} then the truck comes', await E('__ns.game.s.phase') == 'alarm' and await pg.is_visible('#skip')); await E('__ns.run(1.5)'); await shot('06-dip'); await E('__ns.run(3.4)'); await shot('07-truck'); await E('__ns.run(1.8)'); await shot('08-window'); await E('__ns.run(2.4)'); await pg.wait_for_timeout(500); await shot('09-line'); C(f"{tag} KT's line", await pg.inner_text('#shout') == 'GET AWAY FROM HER—YOU GLITCH!')
+    await E('__ns.run(2.6)'); C(f'{tag} the fight starts', await E('__ns.game.s.phase') == 'hunt' and not await pg.is_visible('#shout')); await shot('10-fight'); await E('P.hunt(.9)'); await shot('11-lights'); r = await E('P.hunt(60)'); C(f'{tag} she picks it up', r == 'held', r); await shot('12-caught'); await E('P.lift(1.3)'); await shot('13-high')
+    await E('P.to(6.4, 1, .25)'); await E('P.face(Math.PI / 2)'); await E("P.until(s => s.x > 11.6, 6, 'KeyW')"); await shot('14-truck'); await E("P.run(1.4, 'KeyF')"); C(f'{tag} into the truck', await E('__ns.game.s.phase') == 'leave', await E('__ns.game.s.phase')); await E("P.until(s => s.phase === 'done', 6, 'KeyS')"); C(f'{tag} and out again', await E('!!__ns.ended')); await E('__ns.run(1)'); await shot('15-shut'); await E('__ns.run(5)'); C(f'{tag} the card', await pg.is_visible('#eAgain'), await pg.inner_text('#eP')); await shot('16-end')
+    await pg.click('#eFight'); await E('__ns.run(1)'); await pg.click('#skip'); await E("P.to(2, -4)"); near = await E('''(() => { let m = 9; for (let i = 0; i < 1800 && __ns.game.s.phase === 'hunt'; i++) { __ns.step(1 / 30); const g = __ns.game.s.glitch, o = __ns.N.OFFICE.sonny; m = Math.min(m, Math.hypot(g.x - o[0], g.z - o[1])); if (g.door > 4 && !window.D) window.D = 1; } return m; })()'''); C(f'{tag} left alone it only knocks at the door', await E('__ns.game.s.phase') == 'again' and near > 1.2, near); await E('__ns.run(3)'); C(f'{tag} and the fight starts over', await E('__ns.game.s.phase') == 'hunt')
+    await pg.click('#menuBtn'); C(f'{tag} the menu opens', await pg.is_visible('#resume')); await shot('17-menu'); await pg.click('#resume'); await E('__ns.R.info.autoReset = false'); await E('(__ns.R.info.reset(), __ns.paint())'); n = await E('__ns.R.info.render'); C(f'{tag} under 200 draws', n['calls'] < 200, f"{n['calls']} draws, {n['triangles']} triangles"); C(f'{tag} no sideways scroll', await E('document.documentElement.scrollWidth <= innerWidth')); C(f'{tag} no errors', not errs, errs[:3]); await pg.close()
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); s = os.environ.get('SIZES', 'phone,desk').split(',')
+        if 'phone' in s: await play(b, 390, 844, 'phone')
+        if 'desk' in s: await play(b, 1280, 800, 'desk')
+        await b.close()
+    print('FAILED:', fails) if fails else print('ALL PASSED'); sys.exit(1 if fails else 0)
+asyncio.run(main())
