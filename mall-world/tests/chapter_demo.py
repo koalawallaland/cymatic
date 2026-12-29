@@ -107,7 +107,7 @@ async def run(browser, mobile):
     await pg.wait_for_url(re.compile(r'other-end\.html.*chapter=1'),wait_until='commit',timeout=90000)
     await pg.wait_for_function('document.documentElement.dataset.ready',timeout=180000)
     await pg.click('#begin')
-    for _ in range(3): await pg.click('#skip')
+    for _ in range(4): await pg.click('#skip')   # the walk, the caps, the line, the ending
     link = pg.locator('#next'); await link.wait_for(timeout=120000)
     await saved('shrine')
     await link.click()
