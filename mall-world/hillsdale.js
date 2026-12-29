@@ -79,7 +79,7 @@ async function boot() {
   cam = new T.PerspectiveCamera(mobile ? 72 : 68, innerWidth / innerHeight, .08, 900); cam.rotation.order = 'YXZ';
   W = buildWorld(T, { renderer: R3, mobile, merge: (...a) => mend(mergeGeometries(...a)) });
   // The forklifts on the platform: get on one and it's the night shift (night-shift.html).
-  for (const it of W.inter.filter(i => i.kind === 'door' && i.dock.side === 0 && i.dock.i % 12 === 4)) W.inter.unshift({ kind: 'shift', level: 'under', lx: it.lx, lz: it.lz, r: 2.6, label: () => zh ? '開堆高機上夜班' : 'Work the night shift' });
+  for (const it of W.inter.filter(i => i.kind === 'door' && i.dock.side === 0 && i.dock.i % 12 === 4)) W.inter.unshift({ kind: 'shift', level: 'under', lx: it.lx, lz: it.lz, r: 2.2, label: () => zh ? '開堆高機上夜班' : 'Work the night shift' });
   scene = W.scene; buildClub(T, W); buildSushi(T, W); W.vision = buildVision(T, mergeGeometries);
   // scanned props stream in after the first frame; their collision is in place now
   if (!/noprops/.test(location.search)) W.props = placeProps(T, propSpots(W, { DIM, DRIVE: G.DRIVE, RAMP, SPAN, MALL, CLUB, SUSHI, mobile })).then(n => { W.propCount = n; }, e => console.warn(e));

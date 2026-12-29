@@ -19,33 +19,30 @@ export const ahead = (s, d) => [s.x + Math.sin(s.yaw) * d, s.z + Math.cos(s.yaw)
 
 export function createShift() {
   const events = [], tell = (type, o = {}) => events.push({ type, ...o });
-  const s = { phase: 'shift', t: 0, clock: 0, bumps: 0, tries: 0, x: 0, z: -.6, yaw: 0, v: 0, turn: 0, lift: LOW, load: null, quiet: 0, honked: 9,
+  const s = { phase: 'shift', t: 0, clock: 0, bumps: 0, tries: 0, x: 0, z: -.6, yaw: 0, v: 0, turn: 0, lift: LOW, load: null, left: null /* the pallet she just set down, until the forks are out of it */, skipped: false, quiet: 0, honked: 9,
     pallets: JOBS.map(j => ({ id: j.id, x: j.from[0], z: j.from[1], y: 0, yaw: 0, done: false })), glitch: { on: false, x: GLITCH.from[0], z: GLITCH.from[1], yaw: -Math.PI / 2, seen: 0, dazed: 0, hop: 0, hx: 0, hz: 0, wait: 0, door: 0, held: 0, moving: 0, tired: 0 } };
   const g = s.glitch, of = id => s.pallets.find(p => p.id === id), job = () => JOBS.find(j => !of(j.id).done) || null;
   // what a pallet comes to rest on: a shelf if it's over one, or the floor
   const slotAt = (x, z) => z < RACK.z1 - .15 && x > RACK.x0 && x < RACK.x1 ? RACK.slots.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a) : null;
   const under = (x, z, y) => { if (slotAt(x, z) === null) return 0; const l = RACK.levels.filter(h => y >= h - .02); return l.length ? l[l.length - 1] : 0; };
 
-  // Would a round thing of radius r at x, z be inside something? tall: how high its underside is, for a load going into a shelf.
+  // How far a round thing of radius r at x, z is into something, and what. tall: how high its underside is, for a load going into a shelf.
   function solid(x, z, r, tall = null) {
-    const bay = Math.abs(z - TRUCK.z) < TRUCK.half - r;
-    if (x - r < ROOM.x0 || z - r < ROOM.z0 || z + r > ROOM.z1) return 'wall';
-    if (x + r > ROOM.x1 && !(bay && s.phase !== 'shift' && x + r < TRUCK.deep)) return 'wall';
-    if (x - r < OFFICE.x1 && z + r > OFFICE.z0 && z - r < OFFICE.z1) return 'office';
-    if (z - r < RACK.z1 && x + r > RACK.x0 && x - r < RACK.x1) { if (tall === null) return 'rack'; if (!RACK.levels.some((h, i) => tall > h + .02 && tall < (RACK.levels[i + 1] ?? 9) - .2)) return 'shelf'; }
-    return null;
+    const bay = Math.abs(z - TRUCK.z) < TRUCK.half - r, w = Math.max(ROOM.x0 - x + r, ROOM.z0 - z + r, z + r - ROOM.z1, bay && s.phase !== 'shift' ? x + r - TRUCK.deep : x + r - ROOM.x1), o = Math.min(OFFICE.x1 - x + r, z + r - OFFICE.z0, OFFICE.z1 - z + r), k = overRack(x, z, r);
+    if (w > 0) return ['wall', w]; if (o > 0) return ['office', o]; if (k > 0 && (tall === null || !RACK.levels.some((h, i) => tall > h + .02 && tall < (RACK.levels[i + 1] ?? 9) - .2))) return [tall === null ? 'rack' : 'shelf', k]; return null;
   }
+  const overRack = (x, z, r) => Math.min(RACK.z1 - z + r, x + r - RACK.x0, RACK.x1 - x + r);
   // The forks against a pallet: they slide in if they're low enough and square to it, or they hit it.
   function pocket(p, x, z, yaw) { const c = Math.cos(p.yaw), n = Math.sin(p.yaw), dx = x - p.x, dz = z - p.z, off = Math.round(wrap(yaw - p.yaw) / (Math.PI / 2)) * Math.PI / 2, a = wrap(yaw - p.yaw - off), lx = c * dx - n * dz, lz = n * dx + c * dz, side = Math.abs(Math.cos(off)) > .5 ? lx : lz, deep = Math.abs(Math.cos(off)) > .5 ? lz : lx; return { a, side, deep, in: Math.abs(lx) < SIZE / 2 + .5 && Math.abs(lz) < SIZE / 2 + .5 }; }
   const fits = (p, q) => Math.abs(q.a) < .3 && Math.abs(q.side) < .34 && s.lift < p.y + LOW + .1 && s.lift > p.y - .02;
+  // Everything the truck would be touching there: [what, how far in], or null.
   function hits(x, z, yaw) {
-    const S = Math.sin(yaw), C = Math.cos(yaw);
-    for (const [d, r] of BODY) { const X = x + S * d, Z = z + C * d, w = solid(X, Z, r); if (w) return w; for (const p of s.pallets) if (p.id !== s.load && p.y < 1 && hyp(X - p.x, Z - p.z) < r + SIZE * .5) return 'pallet'; }
-    const fx = x + S * REACH, fz = z + C * REACH;
-    if (s.load && s.load !== 'glitch') { const base = s.lift - LOW, w = solid(fx, fz, .56, base); if (w) return w; for (const p of s.pallets) if (p.id !== s.load && Math.abs(p.y - base) < 1.05 && hyp(fx - p.x, fz - p.z) < SIZE * .92) return 'pallet'; }
-    else { const w = solid(fx + S * .3, fz + C * .3, .12, 1.4); if (w && w !== 'shelf') return w;
-      for (const p of s.pallets) { const q = pocket(p, fx, fz, yaw); if (q.in && s.lift < p.y + 1.15 && s.lift > p.y - .1 && !fits(p, q) && hyp(fx - p.x, fz - p.z) < 1.02) return s.lift > p.y + LOW + .1 ? 'high' : 'crooked'; } }
-    return null;
+    const S = Math.sin(yaw), C = Math.cos(yaw), fx = x + S * REACH, fz = z + C * REACH; let what = null, sum = 0; const add = (w, n) => { what ||= w; sum += n; }, wall = h => h && add(...h);
+    for (const [d, r] of BODY) { const X = x + S * d, Z = z + C * d; wall(solid(X, Z, r)); for (const p of s.pallets) if (p.id !== s.load && p.y < 1) { const n = r + SIZE * .5 - hyp(X - p.x, Z - p.z); if (n > 0) add('pallet', n); } }
+    if (s.load && s.load !== 'glitch') { const base = s.lift - LOW; wall(solid(fx, fz, .56, base)); for (const p of s.pallets) if (p.id !== s.load && Math.abs(p.y - base) < 1.05) { const n = SIZE * .92 - hyp(fx - p.x, fz - p.z); if (n > 0) add('pallet', n); } }
+    else { const w = solid(fx + S * .3, fz + C * .3, .12, 1.4); if (w && w[0] !== 'shelf') add(...w);
+      for (const p of s.pallets) { if (p.id === s.left) continue; const q = pocket(p, fx, fz, yaw), n = 1.02 - hyp(fx - p.x, fz - p.z); if (n > 0 && q.in && s.lift < p.y + 1.15 && s.lift > p.y - .1 && !fits(p, q)) add(s.lift > p.y + LOW + .1 ? 'high' : 'crooked', n); } }
+    return what && [what, sum];
   }
 
   // in: { go: -1..1, turn: -1..1 (left is +), fork: -1..1, horn: bool }
@@ -57,26 +54,28 @@ export function createShift() {
     if (!s.load && s.v > .15) for (const p of s.pallets) { const [fx, fz] = forks(s), q = pocket(p, fx, fz, s.yaw), d = hyp(p.x - fx, p.z - fz); if (d < 2 && Math.abs(q.a) < .42 && Math.abs(q.side) < .6 && Math.abs(wrap(Math.atan2(p.x - s.x, p.z - s.z) - s.yaw)) < .5) { const e = Math.min(1, dt * 3.2); yaw -= q.a * e; const base = s.yaw - q.a, rx = Math.cos(base), rz = -Math.sin(base), off = (p.x - fx) * rx + (p.z - fz) * rz; x += rx * off * e; z += rz * off * e; } }
     // and with the place it goes
     if (s.load && s.load !== 'glitch' && s.v > .15) { const j = JOBS.find(q => q.id === s.load); if (j) { const [fx] = forks(s), dz = Math.abs(j.to.z - s.z); if (j.to.y && dz < 3.4 && Math.abs(fx - j.to.x) < .8 && Math.abs(wrap(s.yaw - Math.PI)) < .4) { const e = Math.min(1, dt * 2.6); yaw += wrap(Math.PI - s.yaw) * e; x += (j.to.x - fx) * e; } } }
-    const nx = x + Math.sin(yaw) * s.v * dt, nz = z + Math.cos(yaw) * s.v * dt; let hit = hits(nx, nz, yaw);
+    const nx = x + Math.sin(yaw) * s.v * dt, nz = z + Math.cos(yaw) * s.v * dt; const now = hits(s.x, s.z, s.yaw), into = (x, z, a) => { const h = hits(x, z, a); return h && !(now && h[1] < now[1] - 1e-7) ? h[0] : null; }; let hit = into(nx, nz, yaw);   // already touching something, she can always make it better
     if (!hit) { s.x = nx; s.z = nz; s.yaw = wrap(yaw); }
-    else { if (!hits(s.x, s.z, yaw)) s.yaw = wrap(yaw); else if (!hits(s.x + Math.sin(s.yaw) * s.v * dt, s.z + Math.cos(s.yaw) * s.v * dt, s.yaw)) { s.x += Math.sin(s.yaw) * s.v * dt; s.z += Math.cos(s.yaw) * s.v * dt; hit = null; }
+    else { if (!into(s.x, s.z, yaw)) s.yaw = wrap(yaw); else if (!into(s.x + Math.sin(s.yaw) * s.v * dt, s.z + Math.cos(s.yaw) * s.v * dt, s.yaw)) { s.x += Math.sin(s.yaw) * s.v * dt; s.z += Math.cos(s.yaw) * s.v * dt; hit = null; }
       if (hit) { if (Math.abs(s.v) > .5 && s.quiet <= 0) { s.quiet = 1.2; if (hit !== 'high' && hit !== 'crooked' && hit !== 'shelf' && Math.abs(s.v) > 1.2) s.bumps++; tell('bump', { what: hit, hard: Math.abs(s.v) }); } if (Math.abs(s.v) > .3) s.v *= -.12; else s.v = 0; } }
-    s.quiet -= dt;
+    s.quiet -= dt; if (s.left) { const p = of(s.left), [fx, fz] = forks(s); if (hyp(p.x - fx, p.z - fz) > 1.25) s.left = null; }
   }
   function lifting(dt, c) {
     const was = s.lift, f = clamp(c.fork, -1, 1); let to = clamp(was + f * (f < 0 ? 1.15 : .95) * dt, LOW, HIGH); const [fx, fz] = forks(s);
     if (s.load && s.load !== 'glitch') {
       const p = of(s.load), rest = under(fx, fz, was - LOW + .03), low = rest + LOW; if (slotAt(fx, fz) !== null && f > 0) { const top = RACK.levels.find(h => h > was - LOW + .03); if (top) to = Math.min(to, top + LOW - .25); }
+      const k = overRack(fx, fz, .56) > 0;   // over the rack it only comes down squarely on an empty shelf
+      if (k && f < 0 && to <= low + .06) { const slot = slotAt(fx, fz), full = s.pallets.some(q => q !== p && q.y === rest && q.x === slot && q.z === RACK.slotZ), ok = rest && fz < RACK.slotZ + .6 && Math.abs(fx - slot) < .85 && !full; if (!ok) { s.lift = Math.min(was, Math.max(to, (RACK.levels.filter(h => was - LOW >= h - .02).pop() ?? 0) + LOW + .06)); s.lifting = 0; if (s.quiet <= 0) { s.quiet = 1.2; tell('bump', { what: full ? 'full' : 'edge', hard: 0 }); } return; } }
       if (to <= low + .035 && f < 0) { s.lift = low; put(p, fx, fz, rest); return; } s.lift = to;
     } else if (!s.load) {
-      const p = f > 0 ? s.pallets.find(p => { const q = pocket(p, fx, fz, s.yaw); return Math.abs(q.deep) < .5 && Math.abs(q.side) < .36 && Math.abs(q.a) < .32 && was < p.y + LOW + .1 && to >= p.y + LOW + .01 && was >= p.y - .02; }) : null;
-      if (p) { s.load = p.id; p.done = false; tell('pick', { id: p.id }); } else if (f < 0) for (const q of s.pallets) { const h = q.y + LOW; if (hyp(fx - q.x, fz - q.z) < .8 && was >= h - .02 && to < h && q.y) to = h; }
+      const p = f > 0 && s.phase === 'shift' ? s.pallets.find(p => { const q = pocket(p, fx, fz, s.yaw); return Math.abs(q.deep) < .5 && Math.abs(q.side) < .36 && Math.abs(q.a) < .32 && was < p.y + LOW + .1 && to >= p.y + LOW + .01 && was >= p.y - .02; }) : null;
+      if (p) { s.load = p.id; s.left = null; p.done = false; tell('pick', { id: p.id }); } else if (f < 0) for (const q of s.pallets) { const h = q.y + LOW; if (hyp(fx - q.x, fz - q.z) < .8 && was >= h - .02 && to < h && q.y) to = h; }
       s.lift = to;
     } else s.lift = to;
     if (Math.abs(s.lift - was) > 1e-4) s.lifting = Math.sign(s.lift - was); else s.lifting = 0;
   }
   function put(p, x, z, y) {
-    const j = JOBS.find(q => q.id === p.id); p.y = y; p.x = y ? slotAt(x, z) : x; p.z = y ? RACK.slotZ : z; p.yaw = y ? 0 : s.yaw; s.load = null; s.lifting = 0;
+    const j = JOBS.find(q => q.id === p.id); p.y = y; p.x = y ? slotAt(x, z) : x; p.z = y ? RACK.slotZ : z; p.yaw = y ? 0 : s.yaw; s.load = null; s.left = p.id; s.lifting = 0;
     p.done = Math.abs(p.y - j.to.y) < .05 && hyp(p.x - j.to.x, p.z - j.to.z) < (j.to.y ? .3 : .85); tell(p.done ? 'placed' : 'down', { id: p.id, y });
   }
 
@@ -92,7 +91,7 @@ export function createShift() {
     g.tired -= dt; const lit = far < GLITCH.lightReach && off < GLITCH.lightHalf && g.tired <= 0; g.seen = clamp(g.seen + (lit ? dt / GLITCH.lightFor : -dt * .8), 0, 1); if (g.seen >= 1) { g.dazed = GLITCH.dazed; g.door = 0; return tell('dazed'); }
     if (reach < 1.7 && g.wait <= 0) { const side = Math.sign(Math.sin(Math.atan2(dx, dz) - s.yaw)) || 1; for (const q of [side, -side]) { const a = s.yaw + Math.PI / 2 * q, X = g.x + Math.sin(a) * GLITCH.hop, Z = g.z + Math.cos(a) * GLITCH.hop; if (free(X, Z)) { g.hx = X - g.x; g.hz = Z - g.z; g.hop = .4; g.wait = GLITCH.hopWait; g.door = 0; return tell('hop'); } } g.wait = .5; }
     const [tx, tz] = OFFICE.door, ex = tx - g.x, ez = tz - g.z, left = hyp(ex, ez); g.yaw += wrap(Math.atan2(far < 5 ? -dx : ex, far < 5 ? -dz : ez) - g.yaw) * Math.min(1, dt * 5);
-    if (left < .5) { const was = g.door; g.door += dt; if (Math.floor(was / 1.5) !== Math.floor(g.door / 1.5)) tell('knock'); if (g.door > GLITCH.knock) { s.phase = 'again'; s.t = 0; s.tries++; return tell('again'); } return; }
+    if (left < .5) { const was = g.door; g.door += dt; if (Math.floor(was / 1.5) !== Math.floor(g.door / 1.5)) tell('knock'); if (g.door > GLITCH.knock) { s.phase = 'again'; s.t = s.v = s.lifting = 0; s.tries++; return tell('again'); } return; }
     let vx = ex / left, vz = ez / left; const pace = GLITCH.creep * (s.tries ? .85 : 1); if (far < 3) { vx += dx / far * .7; vz += dz / far * .7; const l = hyp(vx, vz) || 1; vx /= l; vz /= l; }
     for (const a of [0, .7, -.7, 1.4, -1.4, 2.1, -2.1]) { const c = Math.cos(a), n = Math.sin(a), X = g.x + (vx * c - vz * n) * pace * dt, Z = g.z + (vx * n + vz * c) * pace * dt; if (free(X, Z)) { g.x = X; g.z = Z; g.moving = 1; break; } }
   }
@@ -114,7 +113,7 @@ export function createShift() {
       else if (s.phase === 'again' && s.t > 2.6) this.fight();
     },
     fight() { Object.assign(g, { on: true, x: 9.6, z: 1, yaw: -Math.PI / 2, seen: 0, dazed: 0, hop: 0, wait: 0, door: 0, held: 0, tired: 0 }); s.phase = 'hunt'; s.t = 0; s.load = null; if (s.x > 6) { s.x = 0; s.z = -2; s.yaw = Math.PI / 2; } tell('fight'); },
-    skipTo(phase) { if (phase === 'alarm' || phase === 'hunt') { for (const j of JOBS) Object.assign(of(j.id), { x: j.to.x, z: j.to.z, y: j.to.y, yaw: 0, done: true }); s.load = null; Object.assign(s, { x: .5, z: -1.5, yaw: 1.34, v: 0, lift: LOW, phase: 'alarm', t: 0 }); if (phase === 'hunt') this.fight(); else tell('alarm'); } },
+    skipTo(phase) { s.skipped = true; if (phase === 'alarm' || phase === 'hunt') { for (const j of JOBS) Object.assign(of(j.id), { x: j.to.x, z: j.to.z, y: j.to.y, yaw: 0, done: true }); s.load = null; Object.assign(s, { x: .5, z: -1.5, yaw: 1.34, v: 0, lift: LOW, phase: 'alarm', t: 0 }); if (phase === 'hunt') this.fight(); else tell('alarm'); } },
   };
 }
 // How the shift went, for the card at the end.
