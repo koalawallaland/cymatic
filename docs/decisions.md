@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-29 · KT: the project wiki (the "second brain") has to be really applied from now on, not only set up. **Claude's choices**: every Mall World session ends by updating it, and about once a week an agent that didn't write the pages checks them against their sources.
 - 2026-12-28 · KT wants facial tracking and customizable full avatars directly on the Avatar Studio page.
 - 2026-12-28 · KT: every place gets the new finish, daytime and outdoor ones too ("They all need the new look dude"). Outdoors the sky stays pink and the ground light is darker, so lamps and reflections show.
 - 2026-12-27 · KT: every scene gets each layer of the reference look, lighting and fog included. Claude's rules for it: a look is left out where it would hurt a scene (no mirror on grass or carpet), the daycare keeps its pastel fog, KT's anime shading must survive the grade, and the 200-draw limit in the map tests stays (a storey loses its mirror before the limit moves).
