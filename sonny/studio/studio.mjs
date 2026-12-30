@@ -9,7 +9,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let look=loadLook(localStorage),rig,renderer,scene,camera,ready=false;
 let desiredBase='classic';try{if(localStorage.getItem('sonny-studio-base-v1')==='live')desiredBase='live';}catch{}
 let base='classic', rigs=new Map(), switching=false;
-let framing='body',ratio='portrait',set='candy',expression='',expressionAt=0,recorder=null,recTracks=[],chunks=[],startAt=0,takeUrl=null,recordFrame=null,framesRecorded=0,recordStoppedAt=0, mic=null,micEpoch=0,analyser=null,audioCtx=null,audioData=null,failed=false;
+let framing='body',ratio='portrait',set='candy',expression='',expressionAt=0,recorder=null,recTracks=[],chunks=[],startAt=0,takeUrl=null,recordFrame=null,framesRecorded=0,recordStoppedAt=0, mic=null,micEpoch=0,micPending=false,trackerState='off',analyser=null,audioCtx=null,audioData=null,failed=false;
 let last=0,raf=0,lookTimer=0,loading=false,renderScale=.78,slowFrames=0,fastFrames=0;
 const status=msg=>{$('status').textContent=msg;};
 const select=(selector,key,attr)=>all(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===key)));
@@ -29,11 +29,11 @@ $('save').onclick=()=>{try{localStorage.setItem('sonny-studio-base-v1',base)}cat
 $('reset').onclick=()=>changeLook(ORIGINAL);
 for(const id of ['look','perform'])$('tab-'+id).onclick=()=>{for(const name of ['look','perform']){$(name).hidden=name!==id;$('tab-'+name).setAttribute('aria-selected',String(name===id));}};
 const tracking=createTracking((state,message)=>{
- const on=!['off','error'].includes(state);
+ trackerState=state;const on=!['off','error'].includes(state);
  $('camera').setAttribute('aria-pressed',String(on));
  $('camera').textContent=on?'Stop face tracking':'Start face tracking';
  $('recenter').disabled=!on||state==='starting';$('stageState').textContent=state==='live'?'Face tracking live':ready?'Avatar ready':'Loading avatar…';
- status(message);
+ status(message);refreshSensors();
 },createSonnyTracker);
 $('camera').onclick=()=>tracking.active?tracking.stop():tracking.start();
 $('recenter').onclick=()=>tracking.recenter();
@@ -41,7 +41,7 @@ all('[data-expression]').forEach(b=>b.onclick=()=>{if(!ready)return;if(b.dataset
 all('[data-frame]').forEach(b=>b.onclick=()=>{framing=b.dataset.frame;select('[data-frame]',framing,'frame');});
 all('[data-ratio]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{if(recorder?.state==='recording')return;ratio=b.dataset.ratio;stage.width=ratio==='portrait'?540:960;stage.height=ratio==='portrait'?960:540;$('stageWrap').dataset.ratio=ratio;select('button[data-ratio]',ratio,'ratio');});
 all('[data-set]').forEach(b=>b.onclick=()=>{set=b.dataset.set;select('[data-set]',set,'set');});
-function show(active){document.body.classList.toggle('show-mode',active);$('exitShow').hidden=!active;$('show').setAttribute('aria-pressed',String(active));if(!active)$('show').focus();}
+function show(active){document.body.classList.toggle('show-mode',active);$('exitShow').hidden=!active;$('show').setAttribute('aria-pressed',String(active));refreshSensors();(active?$('exitShow'):$('show')).focus();}
 $('show').onclick=()=>show(true);$('exitShow').onclick=()=>show(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('show-mode'))show(false)});
 async function init(){
  if(loading||ready)return;loading=true;
@@ -65,12 +65,22 @@ async function switchBase(key){
  catch(e){console.error('Avatar switch',e);status('That avatar could not load. Your current one stays on stage.');}
  finally{switching=false;all('[data-base]').forEach(b=>b.disabled=false);$('stageState').textContent='Avatar ready';updateEnabled();}
 }
+function refreshSensors(){
+ const cameraOn=!['off','error'].includes(trackerState);
+ const cameraLabel=trackerState==='starting'?'Camera starting':cameraOn?'Camera on':'Camera off';
+ const micLabel=micPending?'Mic awaiting permission':mic?'Mic on':'Mic off';
+ const recording=recorder?.state==='recording',finalizing=!!recorder&&!recording;
+ $('sensorState').textContent=cameraLabel+' · '+micLabel+' · '+(recording?'Recording':finalizing?'Finishing take':'Not recording');
+ $('stopTake').hidden=!recording;$('stopSensors').disabled=!(cameraOn||micPending||mic||recorder);
+}
 function updateEnabled(){
+ const captureSupported=!!window.MediaRecorder&&typeof stage.captureStream==='function';
  $('camera').disabled=!ready;$('show').disabled=!ready;
- $('mic').disabled=!ready||recorder?.state==='recording';
- $('record').disabled=!ready||(!window.MediaRecorder||typeof stage.captureStream!=='function');
- if(ready&&$('record').disabled)status('Recording is not supported in this browser. Show mode and face tracking still work.');
+ $('mic').disabled=!ready||!!recorder;
+ $('record').disabled=!ready||!captureSupported||micPending||!!recorder&&recorder.state!=='recording';
+ if(ready&&!captureSupported)status('Recording is not supported in this browser. Show mode and face tracking still work.');
  for(const b of all('[data-expression]'))b.disabled=!ready;
+ refreshSensors();
 }
 function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill();}
 function backdrop(w,h){
@@ -106,26 +116,33 @@ function render(now){
  if(recorder?.state==='recording'){framesRecorded++;recordFrame?.();const sec=Math.floor((now-startAt)/1000);$('elapsed').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec>=180)stopRecord();}
 }
 async function toggleMic(){
- if(mic){stopMic();return;}if(!navigator.mediaDevices?.getUserMedia){status('Microphone unavailable in this browser.');return;}
- let stream;const epoch=++micEpoch;$('mic').disabled=true;
+ if(!ready||recorder)return;
+ if(micPending){stopMic();status('Microphone request cancelled.');return;}
+ if(mic){stopMic();status('Microphone off.');return;}
+ if(!navigator.mediaDevices?.getUserMedia){status('Microphone unavailable in this browser.');return;}
+ let stream;const epoch=++micEpoch;micPending=true;$('mic').textContent='Cancel mic request';$('micState').textContent='waiting';status('Waiting for microphone permission. Cancel to record silently.');updateEnabled();
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
   if(epoch!==micEpoch){stream.getTracks().forEach(t=>t.stop());return;}
-  mic=stream;mic.getAudioTracks().forEach(t=>t.addEventListener('ended',stopMic,{once:true}));$('mic').setAttribute('aria-pressed','true');$('mic').textContent='Turn mic off';$('micState').textContent='on';status('Mic on. Your voice is included if you record.');
-  try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audioCtx=new Audio();await audioCtx.resume();if(epoch===micEpoch){analyser=audioCtx.createAnalyser();analyser.fftSize=256;audioData=new Uint8Array(analyser.fftSize);audioCtx.createMediaStreamSource(stream).connect(analyser);}}}catch{}
- }catch{stream?.getTracks().forEach(t=>t.stop());if(epoch===micEpoch)status('Microphone permission denied or unavailable.');}
- finally{if(epoch===micEpoch)$('mic').disabled=!ready||!!recorder&&recorder.state==='recording';}
+  if(!stream.getAudioTracks().some(t=>t.readyState==='live'))throw Error('No live microphone');
+  mic=stream;micPending=false;mic.getAudioTracks().forEach(t=>t.addEventListener('ended',onMicEnded,{once:true}));$('mic').setAttribute('aria-pressed','true');$('mic').textContent='Turn mic off';$('micState').textContent='on';status('Mic on. Your voice is included if you record.');updateEnabled();
+  try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){const context=new Audio();audioCtx=context;await context.resume();if(epoch===micEpoch){analyser=context.createAnalyser();analyser.fftSize=256;audioData=new Uint8Array(analyser.fftSize);context.createMediaStreamSource(stream).connect(analyser);}}}catch{}
+ }catch{stream?.getTracks().forEach(t=>t.stop());if(epoch===micEpoch){mic=null;micPending=false;$('mic').textContent='Turn mic on';$('micState').textContent='off';$('mic').setAttribute('aria-pressed','false');status('Microphone permission denied or unavailable.');}}
+ finally{if(epoch===micEpoch){micPending=false;updateEnabled();}}
 }
+function onMicEnded(){if(recorder?.state==='recording')stopRecord();stopMic();status('Microphone disconnected.');}
 function stopMic(){
- micEpoch++;const stream=mic;mic=null;stream?.getTracks().forEach(t=>{t.removeEventListener('ended',stopMic);t.stop();});audioCtx?.close().catch(()=>{});audioCtx=null;analyser=null;audioData=null;$('micMeter').value=0;$('micState').textContent='off';$('mic').textContent='Turn mic on';$('mic').setAttribute('aria-pressed','false');$('mic').disabled=!ready||recorder?.state==='recording';
+ micEpoch++;micPending=false;const stream=mic;mic=null;stream?.getTracks().forEach(t=>{t.removeEventListener('ended',onMicEnded);t.stop();});audioCtx?.close().catch(()=>{});audioCtx=null;analyser=null;audioData=null;$('micMeter').value=0;$('micState').textContent='off';$('mic').textContent='Turn mic on';$('mic').setAttribute('aria-pressed','false');updateEnabled();
 }
 $('mic').onclick=toggleMic;
-function recUI(active){all('[data-base]').forEach(b=>b.disabled=active||switching);$('record').classList.toggle('active',active);$('record').textContent=active?'■ Stop recording':'● Record a show';$('badge').hidden=!active;$('mic').disabled=active;all('button[data-ratio]').forEach(b=>b.disabled=active);updateEnabled();}
-function stopRecord(){if(recorder?.state==='recording'){try{recordStoppedAt=performance.now();recorder.stop();$('record').disabled=true;}catch{}}}
+function recUI(active){all('[data-base]').forEach(b=>b.disabled=active||switching);$('record').classList.toggle('active',active);$('record').textContent=active?'■ Stop recording':'● Record a show';$('badge').hidden=!active;all('button[data-ratio]').forEach(b=>b.disabled=active);updateEnabled();}
+function stopRecord(){if(recorder?.state==='recording'){try{recordStoppedAt=performance.now();recorder.stop();updateEnabled();}catch{}}}
+$('stopTake').onclick=()=>{stopRecord();(document.body.classList.contains('show-mode')?$('exitShow'):$('camera')).focus();};
+$('stopSensors').onclick=()=>{shutdown();status('Camera, microphone and recording stopped.');(document.body.classList.contains('show-mode')?$('exitShow'):$('camera')).focus();};
 function clearTake(){if(takeUrl)URL.revokeObjectURL(takeUrl);takeUrl=null;$('playback').pause();$('playback').removeAttribute('src');$('playback').load();$('download').removeAttribute('href');$('take').hidden=true;}
 $('discard').onclick=clearTake;
 function record(){
- if(recorder?.state==='recording'){stopRecord();return;}if(!ready||$('record').disabled)return;
+ if(recorder?.state==='recording'){stopRecord();return;}if(!ready||micPending||recorder||$('record').disabled)return;
  try{
   const stream=stage.captureStream(24);const track=stream.getVideoTracks()[0];recordFrame=typeof track?.requestFrame==='function'?()=>{if(track.readyState==='live')track.requestFrame();}:null;recTracks=stream.getVideoTracks();if(mic)for(const tr of mic.getAudioTracks().filter(t=>t.readyState==='live')){const c=tr.clone();recTracks.push(c);stream.addTrack(c);}
   const mime=mimeChoice(x=>MediaRecorder.isTypeSupported(x));const r=recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];
@@ -136,7 +153,7 @@ function record(){
  }catch{recordFrame=null;recTracks.forEach(t=>t.stop());recTracks=[];recorder=null;recUI(false);status('Recording unavailable. Show mode still works.');}
 }
 $('record').onclick=record;
-function shutdown(){tracking.stop();stopRecord();stopMic();}
+function shutdown(){tracking.stop();stopRecord();stopMic();recTracks.filter(t=>t.kind==='audio').forEach(t=>t.stop());refreshSensors();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)shutdown();});
 window.addEventListener('pagehide',()=>{shutdown();cancelAnimationFrame(raf);clearTake();});
 window.addEventListener('pageshow',e=>{if(e.persisted){cancelAnimationFrame(raf);raf=requestAnimationFrame(render);}});

@@ -4,21 +4,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sonny’s Avatar Studio · Koalawallaland</title>
 <meta name="description" content="Make your own original avatar with Sonny, rehearse a show, and record a local video.">
-<link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><link rel="stylesheet" href="studio.css?v=2">
+<link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><link rel="stylesheet" href="studio.css?v=3">
 <meta property="og:title" content="Sonny’s Avatar Studio"><meta property="og:description" content="Create and perform with your own original avatar."><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/sonny.jpg">
 <script type="importmap">{"imports":{"three":"../../studio-room/vendor/three.module.min.js","three/addons/":"../../studio-room/vendor/addons/","@mall/dream-glb":"../../mall-world/review-engine/dream-glb.js"}}</script>
 </head>
 <body>
 <header><a class="back" href="../">‹ Sonny’s room</a><div class="brand"><span aria-hidden="true">✦</span> SONNY STUDIO</div><a class="back beans" href="../../coco-beans/">Coco Beans ♡</a></header>
 <main>
- <div class="intro"><div><p class="eyebrow">MAKE • MOVE • PERFORM</p><h1>Make your own avatar<span> ♡</span></h1><p>Dress up, make faces and star in your own little show.</p></div><span class="privacy"><span aria-hidden="true">●</span> PRIVATE STUDIO</span></div>
+ <div class="intro"><div><p class="eyebrow">MAKE • MOVE • PERFORM</p><h1>Make your own avatar<span> ♡</span></h1><p>Dress up, make faces and star in your own little show.</p></div><span class="privacy"><span aria-hidden="true">●</span> LOCAL STUDIO · NO BROADCAST</span></div>
  <div class="studio">
   <section class="stage-card" aria-label="Avatar preview">
    <div class="stage-top"><div><b>YOUR STAGE</b><span id="stageState">Loading Sonny…</span></div><button id="show" type="button" class="small" disabled>⛶ Show mode</button></div>
-   <div id="stageWrap" class="stage-wrap" data-ratio="portrait"><canvas id="stage" width="540" height="960" aria-label="Your customized 3D avatar, not your camera image"></canvas><div id="loading"><img src="../../mall-world/art/sonny-portrait.webp" alt=""><p>Warming up the stage…</p></div><div id="badge" hidden>● REC <span id="elapsed">0:00</span></div><button id="exitShow" type="button" hidden>‹ Back to studio</button></div>
+   <div id="stageWrap" class="stage-wrap" data-ratio="portrait"><canvas id="stage" width="540" height="960" aria-label="Your customized 3D avatar, not your camera image"></canvas><div id="loading"><img src="../../mall-world/art/sonny-portrait.webp" alt=""><p>Warming up the stage…</p></div><div id="badge" hidden>● REC <span id="elapsed">0:00</span></div></div>
    <div class="view-controls" role="group" aria-label="Avatar framing"><button type="button" data-frame="body" aria-pressed="true">Full body</button><button type="button" data-frame="face" aria-pressed="false">Close-up</button><button type="button" data-ratio="portrait" aria-pressed="true">9:16</button><button type="button" data-ratio="wide" aria-pressed="false">16:9</button></div>
    <div class="capture"><button id="camera" class="primary" type="button" aria-pressed="false" disabled>Start face tracking</button><button id="record" type="button" class="record" disabled>● Record a show</button></div>
-   <p class="status" id="status" role="status">Camera and microphone are off.</p>
+   <div id="sensorBar" class="sensor-bar" aria-label="Camera, microphone and recording controls"><span id="sensorState" role="status">Camera off · Mic off · Not recording</span><div><button id="exitShow" type="button" hidden>‹ Back to studio</button><button id="stopTake" type="button" hidden>■ Stop take</button><button id="stopSensors" type="button" disabled>Stop all</button></div></div><p class="status" id="status" role="status">Camera and microphone are off.</p>
    <div id="take" class="take" hidden><video id="playback" controls playsinline preload="metadata"></video><div><b>Your take is ready!</b><p>Nothing has been posted.</p><a id="download" download>Save video</a><button id="discard" class="small" type="button">Discard</button></div></div>
   </section>
   <aside class="wardrobe">
@@ -50,7 +50,7 @@
    </section>
   </aside>
  </div>
- <footer><strong>Just your little stage.</strong> Camera tracking and recording happen on this device. No accounts, public chat, strangers, real gifts or public broadcast. A grown-up can choose whether to share a saved recording. <a href="../../home.html">Back to the desk</a></footer>
+ <footer><strong>Just your little stage.</strong> Camera tracking and recording happen on this device. No accounts, public chat, strangers, real gifts or public broadcast. Save videos only to this device. Ask a grown-up before sharing a video elsewhere. <a href="../../home.html">Back to the desk</a></footer>
 </main>
-<script type="module" src="studio.mjs?v=5"></script>
+<script type="module" src="studio.mjs?v=6"></script>
 </body></html>
