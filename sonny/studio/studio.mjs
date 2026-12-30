@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createDaycareAvatar} from './avatar.mjs?v=2';
 import {createTracking} from '../../studio/tracking.js?v=1';
+import {createSonnyTracker} from './tracker.mjs?v=1';
 import {neutralPose} from '../../studio/rig-lab/face-solver.js?v=live4';
 import {ORIGINAL,PRESETS,validateLook,loadLook,saveLook,expressionPose,mimeChoice} from './model.mjs?v=2';
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], stage=$('stage'), ctx=stage.getContext('2d',{alpha:false});
@@ -33,7 +34,7 @@ const tracking=createTracking((state,message)=>{
  $('camera').textContent=on?'Stop face tracking':'Start face tracking';
  $('recenter').disabled=!on||state==='starting';$('stageState').textContent=state==='live'?'Face tracking live':ready?'Avatar ready':'Loading avatar…';
  status(message);
-});
+},createSonnyTracker);
 $('camera').onclick=()=>tracking.active?tracking.stop():tracking.start();
 $('recenter').onclick=()=>tracking.recenter();
 all('[data-expression]').forEach(b=>b.onclick=()=>{if(!ready)return;if(b.dataset.expression==='tongue'&&base!=='live'){status('Choose Sonny Live to try the tongue expression.');return;}expression=b.dataset.expression;expressionAt=performance.now();status('Trying '+expression+'!');});
