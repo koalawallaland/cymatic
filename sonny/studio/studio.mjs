@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {createDaycareAvatar} from './avatar.mjs?v=1';
+import {createDaycareAvatar} from './avatar.mjs?v=2';
 import {createTracking} from '../../studio/tracking.js?v=1';
 import {neutralPose} from '../../studio/rig-lab/face-solver.js?v=live4';
-import {ORIGINAL,PRESETS,validateLook,loadLook,saveLook,expressionPose,mimeChoice} from './model.mjs?v=1';
+import {ORIGINAL,PRESETS,validateLook,loadLook,saveLook,expressionPose,mimeChoice} from './model.mjs?v=2';
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], stage=$('stage'), ctx=stage.getContext('2d',{alpha:false});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let look=loadLook(localStorage),rig,renderer,scene,camera,ready=false;
 let desiredBase='classic';try{if(localStorage.getItem('sonny-studio-base-v1')==='live')desiredBase='live';}catch{}
 let base='classic', rigs=new Map(), switching=false;
-let framing='body',ratio='portrait',set='candy',expression='',expressionAt=0,recorder=null,recTracks=[],chunks=[],startAt=0,takeUrl=null, mic=null,micEpoch=0,analyser=null,audioCtx=null,audioData=null,failed=false;
+let framing='body',ratio='portrait',set='candy',expression='',expressionAt=0,recorder=null,recTracks=[],chunks=[],startAt=0,takeUrl=null,recordFrame=null,framesRecorded=0,recordStoppedAt=0, mic=null,micEpoch=0,analyser=null,audioCtx=null,audioData=null,failed=false;
 let last=0,raf=0,lookTimer=0,loading=false,renderScale=.78,slowFrames=0,fastFrames=0;
 const status=msg=>{$('status').textContent=msg;};
 const select=(selector,key,attr)=>all(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===key)));
@@ -66,6 +66,7 @@ async function switchBase(key){
 }
 function updateEnabled(){
  $('camera').disabled=!ready;$('show').disabled=!ready;
+ $('mic').disabled=!ready||recorder?.state==='recording';
  $('record').disabled=!ready||(!window.MediaRecorder||typeof stage.captureStream!=='function');
  if(ready&&$('record').disabled)status('Recording is not supported in this browser. Show mode and face tracking still work.');
  for(const b of all('[data-expression]'))b.disabled=!ready;
@@ -101,7 +102,7 @@ function render(now){
   const cost=performance.now()-renderStart;if(cost>52){slowFrames++;fastFrames=0;}else if(cost<17){fastFrames++;slowFrames=0;}else{slowFrames=0;fastFrames=0;}
   if(slowFrames>8&&renderScale>.51){renderScale=Math.max(.5,renderScale-.08);slowFrames=0;}else if(fastFrames>150&&renderScale<.9){renderScale=Math.min(.9,renderScale+.04);fastFrames=0;}
  }
- if(recorder?.state==='recording'){const sec=Math.floor((now-startAt)/1000);$('elapsed').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec>=180)stopRecord();}
+ if(recorder?.state==='recording'){framesRecorded++;recordFrame?.();const sec=Math.floor((now-startAt)/1000);$('elapsed').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec>=180)stopRecord();}
 }
 async function toggleMic(){
  if(mic){stopMic();return;}if(!navigator.mediaDevices?.getUserMedia){status('Microphone unavailable in this browser.');return;}
@@ -112,26 +113,26 @@ async function toggleMic(){
   mic=stream;mic.getAudioTracks().forEach(t=>t.addEventListener('ended',stopMic,{once:true}));$('mic').setAttribute('aria-pressed','true');$('mic').textContent='Turn mic off';$('micState').textContent='on';status('Mic on. Your voice is included if you record.');
   try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audioCtx=new Audio();await audioCtx.resume();if(epoch===micEpoch){analyser=audioCtx.createAnalyser();analyser.fftSize=256;audioData=new Uint8Array(analyser.fftSize);audioCtx.createMediaStreamSource(stream).connect(analyser);}}}catch{}
  }catch{stream?.getTracks().forEach(t=>t.stop());if(epoch===micEpoch)status('Microphone permission denied or unavailable.');}
- finally{if(epoch===micEpoch)$('mic').disabled=!!recorder&&recorder.state==='recording';}
+ finally{if(epoch===micEpoch)$('mic').disabled=!ready||!!recorder&&recorder.state==='recording';}
 }
 function stopMic(){
- micEpoch++;const stream=mic;mic=null;stream?.getTracks().forEach(t=>{t.removeEventListener('ended',stopMic);t.stop();});audioCtx?.close().catch(()=>{});audioCtx=null;analyser=null;audioData=null;$('micMeter').value=0;$('micState').textContent='off';$('mic').textContent='Turn mic on';$('mic').setAttribute('aria-pressed','false');$('mic').disabled=recorder?.state==='recording';
+ micEpoch++;const stream=mic;mic=null;stream?.getTracks().forEach(t=>{t.removeEventListener('ended',stopMic);t.stop();});audioCtx?.close().catch(()=>{});audioCtx=null;analyser=null;audioData=null;$('micMeter').value=0;$('micState').textContent='off';$('mic').textContent='Turn mic on';$('mic').setAttribute('aria-pressed','false');$('mic').disabled=!ready||recorder?.state==='recording';
 }
 $('mic').onclick=toggleMic;
 function recUI(active){all('[data-base]').forEach(b=>b.disabled=active||switching);$('record').classList.toggle('active',active);$('record').textContent=active?'■ Stop recording':'● Record a show';$('badge').hidden=!active;$('mic').disabled=active;all('button[data-ratio]').forEach(b=>b.disabled=active);updateEnabled();}
-function stopRecord(){if(recorder?.state==='recording'){try{recorder.stop();$('record').disabled=true;}catch{}}}
+function stopRecord(){if(recorder?.state==='recording'){try{recordStoppedAt=performance.now();recorder.stop();$('record').disabled=true;}catch{}}}
 function clearTake(){if(takeUrl)URL.revokeObjectURL(takeUrl);takeUrl=null;$('playback').pause();$('playback').removeAttribute('src');$('playback').load();$('download').removeAttribute('href');$('take').hidden=true;}
 $('discard').onclick=clearTake;
 function record(){
  if(recorder?.state==='recording'){stopRecord();return;}if(!ready||$('record').disabled)return;
  try{
-  const stream=stage.captureStream(30);recTracks=stream.getVideoTracks();if(mic)for(const tr of mic.getAudioTracks().filter(t=>t.readyState==='live')){const c=tr.clone();recTracks.push(c);stream.addTrack(c);}
+  let stream=stage.captureStream(0);const track=stream.getVideoTracks()[0];if(typeof track?.requestFrame==='function'){recordFrame=()=>{if(track.readyState==='live')track.requestFrame();};}else{stream.getTracks().forEach(t=>t.stop());stream=stage.captureStream(24);recordFrame=null;}recTracks=stream.getVideoTracks();if(mic)for(const tr of mic.getAudioTracks().filter(t=>t.readyState==='live')){const c=tr.clone();recTracks.push(c);stream.addTrack(c);}
   const mime=mimeChoice(x=>MediaRecorder.isTypeSupported(x));const r=recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];
   r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  r.onstop=()=>{recTracks.forEach(t=>t.stop());recTracks=[];recorder=null;recUI(false);const blob=new Blob(chunks,{type:r.mimeType||'video/webm'});chunks=[];if(!blob.size){status('No recording was produced. Try again.');return;}clearTake();takeUrl=URL.createObjectURL(blob);$('playback').src=takeUrl;$('download').href=takeUrl;$('download').download='sonny-studio-take.'+(blob.type.includes('mp4')?'mp4':'webm');$('take').hidden=false;status('Take ready. Play it here or save it. Nothing was posted.');};
+  r.onstop=()=>{const fps=framesRecorded/Math.max(.1,(recordStoppedAt-startAt)/1000);recordFrame=null;recTracks.forEach(t=>t.stop());recTracks=[];recorder=null;recUI(false);const blob=new Blob(chunks,{type:r.mimeType||'video/webm'});chunks=[];if(!blob.size){status('No recording was produced. Try again.');return;}clearTake();takeUrl=URL.createObjectURL(blob);$('playback').src=takeUrl;$('download').href=takeUrl;$('download').download='sonny-studio-take.'+(blob.type.includes('mp4')?'mp4':'webm');$('take').hidden=false;status(fps<8?'Take saved locally, but the picture ran slowly. Preview it before sharing.':'Take ready. Play it here or save it. Nothing was posted.');};
   r.onerror=()=>{status('Recording interrupted.');stopRecord();};
-  r.start(1000);startAt=performance.now();$('elapsed').textContent='0:00';recUI(true);status(mic?'Recording avatar and voice (up to 3 minutes).':'Recording avatar only (up to 3 minutes).');
- }catch{recTracks.forEach(t=>t.stop());recTracks=[];recorder=null;recUI(false);status('Recording unavailable. Show mode still works.');}
+  framesRecorded=0;recordStoppedAt=0;r.start(1000);startAt=performance.now();recordFrame?.();$('elapsed').textContent='0:00';recUI(true);status(mic?'Recording avatar and voice (up to 3 minutes).':'Recording avatar only (up to 3 minutes).');
+ }catch{recordFrame=null;recTracks.forEach(t=>t.stop());recTracks=[];recorder=null;recUI(false);status('Recording unavailable. Show mode still works.');}
 }
 $('record').onclick=record;
 function shutdown(){tracking.stop();stopRecord();stopMic();}

@@ -2,7 +2,7 @@
 // The richer Live rig is available separately, including its manual tongue shape.
 import * as T from 'three';
 import {createSonny} from '../../mall-world/daycare-sonny.js?v=horse1';
-import {ORIGINAL} from './model.mjs?v=1';
+import {ORIGINAL} from './model.mjs?v=2';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x||0));
 function accent(root,head){
  const group=new T.Group();root.add(group);group.position.set(0,1.25,0);root.updateMatrixWorld(true);head.attach(group);

@@ -12,4 +12,4 @@ export const STORAGE='sonny-studio-look-v1';
 export function loadLook(storage){try{return validateLook(JSON.parse(storage.getItem(STORAGE)))}catch{return {...ORIGINAL}}}
 export function saveLook(storage,look){try{storage.setItem(STORAGE,JSON.stringify(validateLook(look)));return true;}catch{return false;}}
 export function expressionPose(base,expression,intensity=1){const p={...base};const k=Math.max(0,Math.min(1,intensity||0));switch(expression){case 'wink':p.blinkL=Math.max(p.blinkL||0,k);p.smile=Math.max(p.smile||0,.4*k);break;case 'smile':p.smile=p.mouthL=p.mouthR=Math.max(p.smile||0,.85*k);break;case 'wow':p.browL=p.browR=k;p.jaw=Math.max(p.jaw||0,.6*k);break;case 'tongue':p.jaw=Math.max(p.jaw||0,.45*k);p.tongue=k;p.mouthL=p.mouthR=.15*k;break;}return p}
-export function mimeChoice(support){return ['video/mp4','video/webm;codecs=vp8,opus','video/webm','video/webm;codecs=vp9,opus'].find(v=>support(v));}
+export function mimeChoice(support){return ['video/webm;codecs=vp8,opus','video/webm','video/mp4','video/webm;codecs=vp9,opus'].find(v=>support(v));}
