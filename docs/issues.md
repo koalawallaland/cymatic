@@ -1,6 +1,6 @@
 # Known issues (newest first)
 
-- 2026-12-29 · Sonny Studio’s MediaPipe tracker needs camera permission and a connection; tongue is a manual shape on the Live rig, not camera-detected. A software-rendered Chromium test created a playable WebM but only two frames in six seconds; the new recorder requests rendered frames explicitly and warns if the frame rate is low. Physical iPad camera, sound, recording and performance still need a real-device check. (Codex)
+- 2026-12-29 · Sonny Studio’s MediaPipe tracker needs camera permission and a connection; tongue is a manual shape on the Live rig, not camera-detected. A software-rendered Chromium test decoded two WebM frames from a six-second take; a manual-frame-only attempt produced no video. The current recorder uses a timed stream with optional rendered-frame requests and warns on a low render rate. Physical iPad camera, sound, recording and performance still need a real-device check. (Codex)
 
 - 2026-12-29 · The Other End has been played headless at desktop, phone and sideways phone size only: nobody has heard it, or tried its speed and rhythm taps on a real phone. Its Traditional Chinese hasn't been checked by a native reader. It has no gamepad controls yet. (Claude)
 - 2026-12-28 · Oreo uses the existing Diary layout. No new scripts or dependencies.
