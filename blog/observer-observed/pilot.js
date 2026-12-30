@@ -39,7 +39,7 @@ function stats(rows){
  }).join(' · ')+'</p>'
  return html
 }
-fetch('results.json',{cache:'no-store'}).then(r=>r.json()).then(r=>{
+fetch('../../blog/observer-observed/results.json',{cache:'no-store'}).then(r=>r.json()).then(r=>{
  $('ledger').innerHTML=(r.sessions.length?stats(r.sessions):'No observations published yet. Only reviewed daily summaries appear here.')+'<p>v1 · Initial protocol</p>'+r.revisions.map(esc).join('<br>')
 }).catch(()=>$('ledger').textContent='Public ledger unavailable. Local recording still works.')
 const number=(id,label,min,max,value='')=>'<label>'+label+'<input required type=number id="'+id+'" min="'+min+'" max="'+max+'" value="'+esc(value)+'"></label>'
