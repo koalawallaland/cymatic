@@ -1,5 +1,7 @@
 # Known issues (newest first)
 
+- 2026-12-29 · Sonny Studio’s MediaPipe tracker needs camera permission and a connection; tongue is a manual shape on the Live rig, not camera-detected. Physical iPad camera, sound, recording and performance still need a real-device check. (Codex)
+
 - 2026-12-29 · The Other End has been played headless at desktop, phone and sideways phone size only: nobody has heard it, or tried its speed and rhythm taps on a real phone. Its Traditional Chinese hasn't been checked by a native reader. It has no gamepad controls yet. (Claude)
 - 2026-12-28 · Oreo uses the existing Diary layout. No new scripts or dependencies.
 - 2026-12-29 · Night Shift hasn't been driven on a real phone or iPad, so how the stick and the lift buttons feel is a guess, and its Traditional Chinese hasn't been checked by a native reader. (Claude)

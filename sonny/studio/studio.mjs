@@ -3,13 +3,13 @@ import {createDaycareAvatar} from './avatar.mjs?v=1';
 import {createTracking} from '../../studio/tracking.js?v=1';
 import {neutralPose} from '../../studio/rig-lab/face-solver.js?v=live4';
 import {ORIGINAL,PRESETS,validateLook,loadLook,saveLook,expressionPose,mimeChoice} from './model.mjs?v=1';
-const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], stage=$('stage'), ctx=stage.getContext('2d');
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], stage=$('stage'), ctx=stage.getContext('2d',{alpha:false});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let look=loadLook(localStorage),rig,renderer,scene,camera,ready=false;
 let desiredBase='classic';try{if(localStorage.getItem('sonny-studio-base-v1')==='live')desiredBase='live';}catch{}
 let base='classic', rigs=new Map(), switching=false;
 let framing='body',ratio='portrait',set='candy',expression='',expressionAt=0,recorder=null,recTracks=[],chunks=[],startAt=0,takeUrl=null, mic=null,micEpoch=0,analyser=null,audioCtx=null,audioData=null,failed=false;
-let last=0,raf=0,lookTimer=0,loading=false;
+let last=0,raf=0,lookTimer=0,loading=false,renderScale=.78,slowFrames=0,fastFrames=0;
 const status=msg=>{$('status').textContent=msg;};
 const select=(selector,key,attr)=>all(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===key)));
 const colors=['hair','eyes','outfit'];
@@ -83,7 +83,7 @@ function backdrop(w,h){
  ellipse(w*.5,h*.88,w*.43,h*.075,set==='moon'?'#9d84ce88':'#fff9ff91');ellipse(w*.5,h*.875,w*.34,h*.055,'#ffffff48');
 }
 function render(now){
- raf=requestAnimationFrame(render);if(now-last<1000/30)return;
+ raf=requestAnimationFrame(render);if(document.hidden||now-last<1000/(tracking.active||recorder?.state==='recording'?24:15))return;const renderStart=performance.now();
  const dt=Math.min(.08,Math.max(1/120,(now-last||33)/1000));last=now;
  const w=stage.width,h=stage.height;backdrop(w,h);
  if(ready&&!failed){
@@ -95,8 +95,11 @@ function render(now){
   // Sonny's existing rig is normalized to 1.49 m. Keep the cat ears inside the close frame.
   const aspect=w/h,vertical=framing==='face'?Math.max(.70,.50/aspect):Math.max(1.83,.75/aspect),focus=framing==='face'?1.27:.79;
   Object.assign(camera,{left:-vertical*aspect/2,right:vertical*aspect/2,top:vertical/2,bottom:-vertical/2});camera.position.set(0,focus,3.2);camera.lookAt(0,focus,0);camera.updateProjectionMatrix();
-  if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false);
+  const rw=Math.max(1,Math.round(w*renderScale)),rh=Math.max(1,Math.round(h*renderScale));
+  if(renderer.domElement.width!==rw||renderer.domElement.height!==rh)renderer.setSize(rw,rh,false);
   renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,w,h);
+  const cost=performance.now()-renderStart;if(cost>52){slowFrames++;fastFrames=0;}else if(cost<17){fastFrames++;slowFrames=0;}else{slowFrames=0;fastFrames=0;}
+  if(slowFrames>8&&renderScale>.51){renderScale=Math.max(.5,renderScale-.08);slowFrames=0;}else if(fastFrames>150&&renderScale<.9){renderScale=Math.min(.9,renderScale+.04);fastFrames=0;}
  }
  if(recorder?.state==='recording'){const sec=Math.floor((now-startAt)/1000);$('elapsed').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec>=180)stopRecord();}
 }
@@ -136,4 +139,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)shutdown();
 window.addEventListener('pagehide',()=>{shutdown();cancelAnimationFrame(raf);clearTake();});
 window.addEventListener('pageshow',e=>{if(e.persisted){cancelAnimationFrame(raf);raf=requestAnimationFrame(render);}});
 if(reduced.matches)expressionAt=-1000;
-updateEnabled();raf=requestAnimationFrame(render);init();
+updateEnabled();backdrop(stage.width,stage.height);init().then(()=>{raf=requestAnimationFrame(render);});
