@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-30 · KT moved The Observer Observed out of the Diary into its own CRYNET notebook. About uses her signed researcher introduction.
 - 2026-12-29 · KT: the KT plays video follows her story order, with the mountain drone before the Angel Machine. **Claude's choice** (pending KT): the side places (Kingyo Hall, Sky Node, Pink Shrine, Ciao Garden, the Old Mill, Gate 0) come right after both ends join, and it ends on the reunion.
 - 2026-12-29 · KT: build Kudos's Odaiba scene (follow the mushrooms, then tune one patch, both short), the two-way network with light pulses and words, and put the KT plays video in her story order. **Claude's choices** (pending KT): the name The Other End; it reuses the VenusFort mall at night; mint light is Kudos and pink is home; nothing can be lost; the Angel Machine page still opens on its own outside Chapter I. All its lines are placeholders for Astra.
 - 2026-12-28 · KT approved the original tree fort ending with her exact JRS parenthetical.
