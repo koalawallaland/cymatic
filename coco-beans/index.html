@@ -22,11 +22,11 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px clamp(14px,3vw,28px)}
 h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.05;color:var(--pink);font-weight:700}
 nav{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:99px}
-nav button{min-height:44px;padding:0 18px;border-radius:99px;background:none;font-weight:600}
+.studio-door{display:flex;align-items:center;min-height:44px;padding:8px 15px;border-radius:99px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;border:2px solid var(--lilac)}nav button{min-height:44px;padding:0 18px;border-radius:99px;background:none;font-weight:600}
 nav button[aria-selected=true]{background:var(--pink);color:#fff}
 .view{display:none}.view.on{display:block}
 </style>
-<header><h1>Coco Beans</h1>
+<header><h1>Coco Beans</h1><a class="studio-door" href="../sonny/studio/">✦ Build your avatar</a>
 <nav role="tablist"><button role="tab" data-v="world" aria-selected="true">Bean World</button><button role="tab" data-v="beat" aria-selected="false">Beat Hub</button><button role="tab" data-v="ar" aria-selected="false">AR Room</button></nav></header>
 
 <style>

@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-30 · Sonny Studio (`sonny/studio/`) is available as a local avatar builder and rehearsal beta. Customize Sonny or Sonny Live, use manual expressions and optional camera tracking, choose a stage and try local recording. Links from Sonny and Coco Beans; no public streaming, comments or gifts. Physical iPad camera and recording remain unverified. (Codex)
 - 2026-12-30 · Before I Could Walk is KT’s primary About Me bio.
 - 2026-12-30 · Added the CRYNET notebook and Before I Could Walk to About. Old experiment links retain their query and section.
 - 2026-12-29 · KT Live's KT plays video is in KT's story order (`mall-world/media/kt-plays-all-6.mp4`, 27 MB, 3 minutes 10, twenty-nine scenes). Five are new: the scout reaches Kudos, The Other End, both ends joining, Flight 222, and the reunion. The Night Run is now called The Reaper there. The guards and pools come early, and the mountain drone comes before the Angel Machine. The scout flies after breakfast, once the power is back, and the walk with Boba is filmed again beside her stencil (she used to cut through a hedge). The facecam step keeps its frames, so a stopped run goes on where it left off. (Claude)
