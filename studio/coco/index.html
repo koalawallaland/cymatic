@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#271a30">
+<title>Coco’s Cyber Clinic · Cymatic Studio</title>
+<link rel="icon" href="../../favicon.svg">
+<meta name="description" content="Meet Coco and her little robot kitty at the toy repair bench. Unlock her 3D fitting room with a guest PIN.">
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/studio/coco/coco.webp">
+<link rel="stylesheet" href="clinic.css">
+<script type="importmap">{"imports":{"three":"../../studio-room/vendor/three.module.min.js","three/addons/":"../../studio-room/vendor/addons/"}}</script>
+</head>
+<body>
+<header><a href="../../home.html">← Koala’s Desk</a><a href="../">Avatar Studio ↗</a></header>
+<main>
+<div class="title"><span aria-hidden="true">✦</span><h1>Coco’s Cyber Clinic</h1><span aria-hidden="true">✦</span></div>
+<section id="cover">
+  <picture><img src="coco.webp" width="1672" height="941" alt="Coco waves from a little toy workshop beside a lavender robot cat and a blue plush owl with button eyes."></picture>
+  <form autocomplete="off" id="unlock">
+    <div><label for="pin">Visit Coco in 3D</label><small>Enter your guest PIN to play.</small></div>
+    <div class="entry"><input type="password" inputmode="numeric" required maxlength="4" minlength="4" pattern="[0-9]{4}" aria-label="Four-digit guest PIN" id="pin" placeholder="••••" autocomplete="off"><button class="main" id="open">Unlock ✦</button></div>
+  </form>
+  <p id="error" role="status"></p>
+  <noscript>Enable JavaScript to use the 3D room.</noscript>
+</section>
+<section id="room" hidden>
+  <div id="screen"><canvas aria-label="Coco in 3D. Drag sideways to rotate." id="stage"></canvas>
+   <div class="tools"><button id="reset">Front view</button><button id="frame">Full body</button><button id="close">Lock</button></div>
+   <div class="hint">Drag to turn</div>
+  </div>
+  <div class="acts"><button id="wave" class="main">Wave</button><button id="peace">Peace sign</button><button id="wink">Wink</button><button id="nod">Ear bounce</button><button id="camera">Start face tracking</button><button hidden id="hands" aria-pressed="false">Track hands</button><button hidden id="center">Recenter</button></div>
+  <p role="status" id="message">Camera off. Face tracking is optional and runs on this device.</p><p id="handsInfo" role="status"></p>
+</section>
+</main>
+<script type="module" src="clinic.js"></script>
+</body></html>
