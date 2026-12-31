@@ -15,7 +15,8 @@ export const save = (o, s = store()) => write(SAVE, JSON.stringify({ v: 1, at: o
 
 // ---------- the walk: from the door that goes to Las Vegas to the stone seat under the painted sky ----------
 export const START = { x: 73.4, z: .4, yaw: Math.PI / 2 }, STAND = { x: -46.9, z: 0, yaw: Math.PI / 2 }, ROOT = { x: -52, z: 0, r: 2.1 }, REACH = 2.9;
-export const PATCHES = [{ x: 64.6, z: 1.7 }, { x: 47.6, z: -2.9 }, { x: 31, z: 3 }, { x: 15.2, z: -3.2 }, { x: 2.4, z: 9.6 }, { x: -18.4, z: 3 }, { x: -36.6, z: -3.2 }];
+// The last one stands in the open: it used to be behind the flower cart, where KT couldn't find it (30 Dec 2026).
+export const PATCHES = [{ x: 64.6, z: 1.7 }, { x: 47.6, z: -2.9 }, { x: 31, z: 3 }, { x: 15.2, z: -3.2 }, { x: 2.4, z: 9.6 }, { x: -18.4, z: 3 }, { x: -35.4, z: 1.7 }];
 export const near = (me, woke) => { const p = PATCHES[woke]; return p ? Math.hypot(me.x - p.x, me.z - p.z) < REACH : Math.hypot(me.x - ROOT.x, me.z - ROOT.z) < ROOT.r + REACH + 1.2; };
 export const clearOf = (x, z) => free(x, z, 0) && PATCHES.every(p => Math.hypot(x - p.x, z - p.z) > .75);
 
@@ -30,9 +31,11 @@ export function stroll(me, a, b) {
 export const CAPS = [{ name: 'Mint', color: '#8dffd0', hz: 220 }, { name: 'Lilac', color: '#d3b2ff', hz: 330 }, { name: 'Amber', color: '#ffc878', hz: 440 }];
 export const AIM = .74;
 export function makeTune() {
-  const g = { i: 0, v: 0, miss: 0, held: false, rest: 0, get band() { return Math.min(.24, .11 + g.miss * .04); }, get done() { return g.i >= CAPS.length; }, get right() { return Math.abs(g.v - AIM) <= g.band; },
+  const g = { i: 0, v: 0, miss: 0, held: false, rest: 0, let: false, get band() { return Math.min(.24, .11 + g.miss * .04); }, get done() { return g.i >= CAPS.length; }, get right() { return Math.abs(g.v - AIM) <= g.band; },
     step(dt, hold) {
       const out = []; if (g.done) return out; if (g.rest > 0) { g.rest -= dt; g.held = hold; return out; }
+      if (g.let) { if (hold) return out; g.let = g.held = false; }   // still pressing from the last cap: wait for the finger to lift
+      if (hold && g.miss >= 3 && g.v >= AIM) { g.i++; g.v = 0; g.miss = 0; g.rest = .7; g.let = true; out.push('hum'); if (g.done) out.push('done'); return out; }   // after three misses the cap catches itself
       if (hold) { g.v += dt * .36; g.held = true; if (g.v > AIM + g.band + .16) { g.miss++; g.v = 0; g.rest = .5; out.push('over'); } }
       else { if (g.held && g.v > .12) { if (g.right) { g.i++; g.v = 0; g.miss = 0; g.rest = .7; out.push('hum'); if (g.done) out.push('done'); } else { g.miss++; out.push('under'); } } g.held = false; g.v = Math.max(0, g.v - dt * .9); }
       return out; } };

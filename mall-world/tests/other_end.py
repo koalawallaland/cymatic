@@ -9,7 +9,7 @@ def ok(c, m, got=''): print(('ok   ' if c else 'FAIL ') + m + ('' if c else f'  
 def route(r):
     m = re.search(r'cdn\.jsdelivr\.net/npm/((?:@[^/]+/)?[^@/]+)@[^/]+/(.*)$', r.request.url); p = os.path.join(NM, m[1], m[2]) if m else ''
     r.fulfill(path=p, content_type='application/javascript', headers={'access-control-allow-origin': '*'}) if os.path.exists(p) else r.abort()
-PATCH = [[64.6, 1.7], [47.6, -2.9], [31, 3], [15.2, -3.2], [2.4, 9.6], [-18.4, 3], [-36.6, -3.2]]; WAY = {4: [[10.2, 5.6]], 5: [[-6.4, 7.4]], 6: [[-26, 1.6], [-32, 1]]}
+PATCH = [[64.6, 1.7], [47.6, -2.9], [31, 3], [15.2, -3.2], [2.4, 9.6], [-18.4, 3], [-35.4, 1.7]]; WAY = {4: [[10.2, 5.6]], 5: [[-6.4, 7.4]], 6: [[-26, 1.6]]}
 
 def run(pw, name, size, phone):
     b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -86,7 +86,13 @@ def run(pw, name, size, phone):
         if ev('return f.link.t>1.1&&f.link.off()<.03'): press(True); press(False)
         ev('f.run(.034)')
     ok(info()['at'] == 'done', N('together, it holds'), info()); ok(not p.is_visible('#act'), N('nothing left to press')); ok(p.evaluate("localStorage.getItem('mw-two-way')") == '1', N('and it is saved')); ev('f.run(1.6)'); shot('10-joined'); ev('f.run(9)'); ok(p.is_visible('#end') and p.is_visible('#next'), N('the end card')); shot('11-end')
-    r = p.evaluate(C('#endRow')); ok(r['b'] <= size['height'] + 1, N('its buttons fit'), r); ok('angel-machine.html' in p.get_attribute('#next', 'href'), N('and the Angel Machine is next')); p.evaluate("localStorage.clear()"); ready(); tap('#begin'); [tap('#skip') for _ in range(4)]; ev('f.run(.2)'); ok(p.is_visible('#next') and not p.is_visible('#skip'), N('four skips reach the end card')); ok(not errs, N('no page errors'), errs[:3]); b.close()
+    r = p.evaluate(C('#endRow')); ok(r['b'] <= size['height'] + 1, N('its buttons fit'), r); ok('angel-machine.html' in p.get_attribute('#next', 'href'), N('and the Angel Machine is next')); p.evaluate("localStorage.clear()"); ready(); tap('#begin'); tap('#skip'); ev('f.run(2.4)'); r = p.evaluate(C('#ring')); mx, my = r['x'], r['y'] + 40
+    (finger(3, mx, my, 'touchStart') if phone else (p.mouse.move(mx, my), p.mouse.down()))
+    for _ in range(90):
+        if info()['v'] >= .72: break
+        ev('f.run(.034)')
+    ok(p.inner_text('#actT').startswith('Let go'), N('the button says when to let go'), p.inner_text('#actT')); (finger(3) if phone else p.mouse.up()); ev('f.run(.1)'); ok(info()['tune'] == 1, N('holding the mushroom itself works'), info())
+    p.evaluate("localStorage.clear()"); ready(); tap('#begin'); [tap('#skip') for _ in range(4)]; ev('f.run(.2)'); ok(p.is_visible('#next') and not p.is_visible('#skip'), N('four skips reach the end card')); ok(not errs, N('no page errors'), errs[:3]); b.close()
 
 with sync_playwright() as pw:
     for n, s, ph in [('desk', {'width': 1280, 'height': 720}, False), ('phone', {'width': 390, 'height': 844}, True), ('side', {'width': 844, 'height': 390}, True)]:
