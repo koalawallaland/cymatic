@@ -1,7 +1,7 @@
 // other-end-web.js: what grows in the Odaiba mall: the mushrooms, the threads in the floor, and the network across the painted sky.
 // Light runs along the threads in both directions: mint leaves Kudos, pink arrives from home.
 import * as T from 'three';
-import { PATCHES, ROOT, CAPS } from './other-end-game.js?v=1';
+import { PATCHES, ROOT, CAPS } from './other-end-game.js?v=last1';
 const V = (x, y, z) => new T.Vector3(x, y, z), rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647, PI = Math.PI, TAU = PI * 2;
 export const HOME = '#ff6fbe', HIM = '#8dffd0';
 // the painted sky is a stretched ball (venusfort-world.js); this is just inside it
