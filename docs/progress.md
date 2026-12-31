@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-31 · `mall-world/tests/drone_bench.py` passes again. Since #518 the drone's first flight only opens in limbo, so the test now plays the event into limbo after the fit check before it flies. It takes about 15 minutes in the software-drawn test browser. Game unchanged. (Claude)
 - 2026-12-30 · Sonny Studio (`sonny/studio/`) is available as a local avatar builder and rehearsal beta. Customize Sonny or Sonny Live, use manual expressions and optional camera tracking, choose a stage and try local recording. Links from Sonny and Coco Beans; no public streaming, comments or gifts. Physical iPad camera and recording remain unverified. (Codex)
 - 2026-12-30 · Before I Could Walk is KT’s primary About Me bio.
 - 2026-12-30 · Added the CRYNET notebook and Before I Could Walk to About. Old experiment links retain their query and section.
