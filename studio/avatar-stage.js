@@ -1,7 +1,10 @@
 import * as T from 'three';
-import {loadKTModel} from './rig-lab/kt-model.js?v=night4';
+import {loadKTModel} from './rig-lab/kt-model.js?v=arms1';
 import {createKoalaRig} from '../mall-world/review-engine/dream-models.js?v=live5';
-import {createTracking} from './tracking.js?v=1';
+import {createTracking} from './tracking.js?v=2';
+import {HANDS} from '../mall-world/review-engine/kt-springs.js?v=2';
+import {createArmFilter, ktArms} from './arm-solver.js?v=1';
+import {poseAt, lengthOf} from './arm-poses.js?v=1';
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,6 +94,11 @@ export function createStage(onFailure) {
 
   let current, framing = 'fullBody', last = 0, visible = false, pending = 0;
   const rigs = new Map();
+  const filter = createArmFilter();
+  let arms = null, rehearsal = null;   // arms: this frame's answer from the filter
+  // ?rehearse=wave-left plays a review pose (arm-poses.js lists them); &at=900 holds that moment.
+  const review = new URLSearchParams(location.search);
+  if (lengthOf(review.get('rehearse'))) rehearsal = {name:review.get('rehearse'), at:review.has('at') ? +review.get('at') || 0 : undefined};
   const tracking = createTracking((state, message) => {
     const on = !['off','error'].includes(state);
     $('trackFace').textContent = on ? 'Stop tracking' : 'Start face tracking';
@@ -98,7 +106,11 @@ export function createStage(onFailure) {
     $('recenter').disabled = !on || state === 'starting';
     $('faceState').textContent = message;
     $('faceState').dataset.state = state;
-  });
+  }, undefined, {onArms(message, state) {
+    $('armState').textContent = message;
+    if (state === 'error') $('trackArms').checked = false;
+  }});
+  $('trackArms').onchange = () => tracking.setArms($('trackArms').checked);
   $('trackFace').onclick = () => tracking.active ? tracking.stop() : tracking.start();
   $('recenter').onclick = () => tracking.recenter();
   renderer.domElement.addEventListener('webglcontextlost', e => {
@@ -144,7 +156,7 @@ export function createStage(onFailure) {
     try {
       let next = rigs.get(key);
       if (file) {
-        const {loadVRM} = await import('./vrm-avatar.js?v=1');
+        const {loadVRM} = await import('./vrm-avatar.js?v=2');
         next = await loadVRM(file);
         if (token !== pending) { next.dispose(); return; }
         next.palette = materialPalette(next.root,false);
@@ -152,6 +164,7 @@ export function createStage(onFailure) {
       } else if (!next && key === 'kt') {
         next = await loadKTModel(undefined,{desk:false});
         next.palette = ktPalette(next);
+        next.solver = ktArms(next,HANDS);
       } else if (!next && key === 'koala') {
         next = createKoalaRig();
         next.height = 1.08;
@@ -164,9 +177,12 @@ export function createStage(onFailure) {
       rigs.set(key,next);
       current = next;
       current.key = key;
+      filter.reset();
       scene.add(next.root);
       $('rigChoice').value = key;
       $('ktExtras').hidden = key !== 'kt';
+      $('trackArms').disabled = !next.solver;
+      $('trackArms').parentNode.title = next.solver ? '' : 'This avatar has no arms to move yet.';
       $('rigNote').textContent = key === 'vrm' ? 'Expressions depend on your VRM rig.' : '';
       palette();
       if (visible) label();
@@ -188,6 +204,12 @@ export function createStage(onFailure) {
     const dt = Math.min(.1,Math.max(0,(t-last)/1000));
     last = t;
     const pose = tracking.pose(t);
+    const seen = rehearsal ? poseAt(rehearsal.name,rehearsal.at ?? (t-(rehearsal.from ??= t)) % (lengthOf(rehearsal.name)*1000)) : tracking.arms?.(t);
+    arms = filter.update(seen,t);
+    if (current.solver && (seen || arms.L || arms.R || current.posed)) {
+      current.posed = !!(arms.L || arms.R);
+      pose.arms = () => current.solver.apply(arms);
+    }
     const koala = current.key === 'koala';
     if (koala && !tracking.active) current.idle(t/1000,calm.matches);
     else {
@@ -226,6 +248,11 @@ export function createStage(onFailure) {
     async init(){ await select('kt'); },
     show(){ visible = true; label(); if (renderer.getContext().isContextLost()) onFailure(); },
     hide(){ visible = false; if (tracking.active) tracking.stop(); },
-    draw
+    draw,
+    // For review: play a rehearsal pose, or hold one moment of it (at, in ms). Null goes back to the camera.
+    rehearse(name,at){ rehearsal = name ? {name,at} : null; if (at !== undefined) filter.reset(); },
+    get arms(){ return arms; }, get rig(){ return current; }, get camera(){ return camera; },
+    // What the framing may rely on: resting size, and how far a hand can get from the middle.
+    bounds(){ const a = current.solver && Object.values(current.solver.arms); return {height:current.height,faceY:current.faceY,reach:a?.length ? Math.max(...a.map(k => Math.abs(k.S.x)+k.length+k.handLen)) : 0}; }
   };
 }
