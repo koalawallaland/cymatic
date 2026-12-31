@@ -28,6 +28,5 @@ test('the patch has the anime eye from Spooky Action, and it can look around and
   assert.match(js, /watch\(\$\('\.eye'\)\)/); assert.match(html, /class="eye"[^>]*role="button" tabindex="0"/);
   assert.match(eyeSVG(1, 12, -5), /class="iris" transform="translate\(12\.0 -5\.0\)"/); assert.notEqual(eyeSVG(1), eyeSVG(0)); assert.ok(!/NaN|undefined/.test(eyeSVG(0) + eyeSVG(.5, 21, 12) + eyeDefs()));
   assert.equal(irisColors(0).length, 4);
-  const spooky = fs.readFileSync(new URL('../fieldnotes/spooky-action/index.html', import.meta.url), 'utf8'), lashes = '[[1,.2,38,14],[1,.72,31,12.5],[.86,1.2,23,10]]';
-  const eye = fs.readFileSync(new URL('../karpa/eye.js', import.meta.url), 'utf8').replace(/\s/g, ''); assert.ok(spooky.includes(lashes) && eye.includes(lashes), 'same lashes on both pages');
+  const { UPPER, LOWER } = await import('../karpa/eye.js'); assert.ok(UPPER.length >= 7 && LOWER.length >= 5, 'KT asked for more lashes');
 });
