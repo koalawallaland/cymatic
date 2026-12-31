@@ -1,10 +1,19 @@
-// Hidden daily totals for the desk and Mall World (KT, 26 Dec 2026). Adds one to a day's total and shows nothing.
-// Nothing about the visitor is sent or kept. Each event counts once per browser tab session. KT's own devices are
-// skipped (the switch on studio/rig-lab/visits.html, where the totals are), and so are frames, previews and robots.
+// Hidden daily totals for the desk and Mall World (KT, 26 Dec 2026), and for every page (KT, 30 Dec 2026). Adds one
+// to a day's total and shows nothing. Nothing about the visitor is sent or kept. Each event and each page counts once
+// per browser tab session. KT's own devices are skipped (the switch on studio/rig-lab/visits.html, where the totals
+// are), and so are frames, previews and robots. Every public page loads this file; tests/site-count.test.mjs checks.
 import { rpc, isOwner } from '../studio/rig-lab/visits.js?v=visits1';
 import { chapterStop, reader } from '../mall-world/mw-state.js';
 export const EVENTS = ['desk', 'mall', 'start', 'daycare', 'stop1', 'stop2', 'stop3', 'stop4', 'stop5', 'stop6', 'stop7', 'stop8', 'end'];
 const BEST = 'kwl-mall-best', END = 9;
+// The Mall World pages whose opens and starts make up the game's own totals. Its other pages count only as pages.
+export const GAME = ['angel-machine', 'backrooms', 'balcony', 'bentov-room', 'ciao-garden', 'classic', 'coast-drive', 'daycare', 'district', 'dive', 'edelweiss', 'flight222', 'fordcity', 'garden-table', 'heist', 'hillsdale', 'index', 'konpira', 'light-hall', 'moon-relay', 'night-shift', 'oldmill', 'other-end', 'reaper-chase', 'reaper-drive', 'venusfort'];
+// A page's name in the totals: its address under the site, without index.html or .html ("blog/oreo", "home", "index").
+export const PAGE = /^[a-z0-9][a-z0-9/_-]{0,79}$/;
+export const pageKey = path => {
+  const key = String(path).toLowerCase().replace(/^\/cymatic(\/|$)/, '').replace(/^\/+/, '').replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || 'index';
+  return PAGE.test(key) ? key : null;
+};
 
 // How far a save is: Chapter I's stops 0 to 8, then 9 once it has ended.
 export const reached = read => read('mw-depths').ended === true ? END : chapterStop(read);
@@ -12,12 +21,13 @@ export const reached = read => read('mw-depths').ended === true ? END : chapterS
 export const passed = (best, now) => Array.from({ length: Math.max(0, now - best) }, (_, i) => best + 1 + i).map(n => n === END ? 'end' : 'stop' + n);
 
 const sent = new Set();
-function count(event) {
-  if (!EVENTS.includes(event) || location.hostname !== 'koalawallaland.github.io' || window.top !== window.self || navigator.webdriver || isOwner() || sent.has(event)) return;
-  const key = 'kwl-count-' + event;
-  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch {}
-  sent.add(event); rpc('site_hit', { p_event: event }, { keepalive: true }).catch(() => {});
+function once(name) {
+  if (location.hostname !== 'koalawallaland.github.io' || window.top !== window.self || navigator.webdriver || isOwner() || sent.has(name)) return false;
+  try { if (sessionStorage.getItem(name)) return false; sessionStorage.setItem(name, '1'); } catch {}
+  sent.add(name); return true;
 }
+function count(event) { if (EVENTS.includes(event) && once('kwl-count-' + event)) rpc('site_hit', { p_event: event }, { keepalive: true }).catch(() => {}); }
+function countPage(page) { if (once('kwl-page-' + page)) rpc('page_hit', { p_page: page }, { keepalive: true }).catch(() => {}); }
 // An open is someone looking at the page for a few seconds, not a tab left in the background.
 function whenSeen(fn, after = 3000) {
   let t = 0; const go = () => { clearTimeout(t); if (!document.hidden) t = setTimeout(() => { document.removeEventListener('visibilitychange', go); fn(); }, after); };
@@ -41,10 +51,10 @@ function watchStart(page) {
   addEventListener('click', press, true); if (!main) addEventListener('keydown', press, true);
 }
 if (typeof document !== 'undefined') try {
-  const path = location.pathname;
-  if (path.includes('/mall-world/')) {
-    const page = path.split('/').pop().replace('.html', '') || 'index';
+  const key = pageKey(location.pathname), game = key?.match(/^mall-world(?:\/([a-z0-9-]+))?$/), page = game && (game[1] || 'index');
+  if (key) whenSeen(() => countPage(key));
+  if (page && GAME.includes(page)) {
     whenSeen(() => { count('mall'); if (page === 'daycare') count('daycare'); });
     watchStart(page); watchChapter();
-  } else whenSeen(() => count('desk'));
+  } else if (key === 'home') whenSeen(() => count('desk'));
 } catch {}

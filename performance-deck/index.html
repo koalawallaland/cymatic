@@ -26,4 +26,5 @@ $('record').onclick=()=>{init();if(recorder&&recorder.state==='recording'){recor
 $('download').onclick=()=>{if(!recordURL)return;const a=document.createElement('a');a.href=recordURL;a.download='koe-performance.'+(recorder.mimeType.includes('mp4')?'m4a':'webm');a.click()};
 $('midi').onclick=async()=>{if(!navigator.requestMIDIAccess){$('midiState').textContent='Web MIDI not supported here';return}try{const access=await navigator.requestMIDIAccess();const connect=()=>{for(const port of access.inputs.values())port.onmidimessage=e=>{const [status,note,velocity]=e.data;if((status&240)===144&&velocity>0&&note>=36&&note<=51)trigger(note-36)};$('midiState').textContent='MIDI: '+access.inputs.size+' input(s)'};access.onstatechange=connect;connect()}catch{$('midiState').textContent='MIDI access unavailable'}};
 document.addEventListener('keydown',e=>{if(e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const keys='12345678qwertyui';const i=keys.indexOf(e.key.toLowerCase());if(i>=0)trigger(i)});
-</script></body></html>
+</script><script type="module" src="../kwl-assets/site-count.js?v=2"></script>
+</body></html>

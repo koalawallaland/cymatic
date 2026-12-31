@@ -77,5 +77,6 @@ document.getElementById("vrm").addEventListener("change", e => {
   const f = e.target.files[0]; if (f) room.loadVRM(f).catch(() => { document.getElementById("note").textContent = "Couldn't read that file. It needs to be a .vrm."; });
 });
 </script>
+<script type="module" src="../kwl-assets/site-count.js?v=2"></script>
 </body>
 </html>

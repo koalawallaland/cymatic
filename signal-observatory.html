@@ -59,4 +59,5 @@ $('waveconnect').onclick=()=>{
 };
 $('wavedisconnect').onclick=()=>waveSocket?.close();
 $('wavefile').onchange=async e=>{try{const file=e.target.files?.[0];if(!file)return;if(file.size>3e6)throw Error('CSV exceeds 3 MB');const rate=Number($('waverate').value);if(!Number.isFinite(rate)||rate<1||rate>2000)throw Error('Invalid sample rate');const lines=(await file.text()).split(/\r?\n/);const samples=[];for(const line of lines){const fields=line.trim().split(/[;,\t]/);const v=Number(fields[fields.length-1]);if(fields[fields.length-1].trim()!==''&&Number.isFinite(v))samples.push(v)}if(samples.length<64)throw Error('CSV needs 64+ numeric samples in last column');renderWave(samples,rate,file.name,false)}catch(err){$('wavestatus').textContent='Import error: '+err.message}};
-</script></body></html>
+</script><script type="module" src="kwl-assets/site-count.js?v=2"></script>
+</body></html>
