@@ -3,5 +3,5 @@ const $=document.querySelector("[data-scene]"),nt=$.querySelector("[data-stage]"
 
 
 // Public exhibition notes use the existing board and its close-up.
-import { mountBulletinNote } from "./desk-bulletin.js?v=20261231";
+import { mountBulletinNote } from "./desk-bulletin.js?v=20261231c";
 mountBulletinNote(r("[data-pins]"), P);
