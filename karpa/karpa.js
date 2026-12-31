@@ -1,4 +1,5 @@
 import { THREADS, HISTORY, QUESTIONS, inThread } from './history.js?v=2';
+import { watch } from './eye.js?v=1';
 const $ = s => document.querySelector(s), root = document.documentElement, q = new URLSearchParams(location.search);
 const two = (en, zh) => `<span class="en">${en}</span><span class="zh">${zh}</span>`;
 const zh = () => root.dataset.lang === 'zh';
@@ -9,10 +10,7 @@ $('#line').innerHTML = HISTORY.map(h => {
   return `<li id="y-${h.id}" class="${h.out ? 'out' : h.v ? 'v' : ''}"><div class="y">${h.y}${who ? `<span class="who">${who}</span>` : ''}</div><div><h3>${two(h.en, h.zh)}</h3><p>${two(h.d, h.dz)}</p><p class="src">${two('Source: ', '出處：')}${link(h.s, h.u)}${[[h.s2, h.u2], [h.s3, h.u3]].map(([s, u]) => s ? two('; ', '；') + link(s, u) : '').join('')}</p></div></li>`;
 }).join('');
 // The floating eye watches the pointer, or your last tap.
-const iris = $('.eye .iris'), eye = $('.eye');
-addEventListener('pointermove', e => { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const b = eye.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 160);
-  iris.setAttribute('transform', `translate(${(x / d * 19 * k).toFixed(1)} ${(y / d * 7 * k - 3).toFixed(1)})`); }, { passive: true });
-addEventListener('pointerdown', e => iris.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY })), { passive: true });
+watch($('.eye'));
 let thread = THREADS.some(t => t[0] === q.get('thread')) ? q.get('thread') : 'all';
 $('#filters').innerHTML = THREADS.map(([k, e, z]) => `<button type="button" data-k="${k}">${two(e, z)}</button>`).join('');
 function filter(k) {
@@ -81,6 +79,7 @@ const names = { en: ['Language', 'Show', 'How to send it'], zh: ['語言', '顯�
 function lang(l, save) {
   root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-Hant-TW' : 'en';
   ['.langs', '#filters', '.modes'].forEach((s, i) => $(s).setAttribute('aria-label', names[l][i]));
+  $('.eye').setAttribute('aria-label', l === 'zh' ? '徽章上的眼睛，會看著你的游標。按一下，它就眨眼。' : 'The patch’s eye. It watches your pointer. Press to make it blink.');
   document.title = l === 'zh' ? 'KARPA：一個小機構，和它致敬的大機構 — koalawallaland' : 'KARPA: a small agency and the big one it’s named after — koalawallaland';
   document.querySelectorAll('[data-lang-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.langSet === l));
   if (save) { const p = new URL(location); p.searchParams.set('lang', l); history.replaceState(null, '', p); try { localStorage.setItem('karpa-lang', l); } catch {} }
