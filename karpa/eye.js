@@ -6,7 +6,7 @@ const heartD = (x, y, s) => `M${x} ${y + s * .9}C${x - s * 1.4} ${y - s * .1} ${
 const INK = '#43263f', EDGE = '#ffeef6', OPEN = 'M22 40C70 8 140-2 182 26C198 70 186 140 116 168C66 178 30 156 22 124C14 98 14 66 22 40Z';
 // Lashes: place along the lid, angle, length, width.
 export const UPPER = [[1, .12, 40, 13], [1, .5, 39, 12], [.93, .86, 35, 11], [.82, 1.12, 31, 10], [.68, 1.3, 27, 9], [.52, 1.46, 23, 8], [.36, 1.62, 19, 7]];
-export const LOWER = [[184, 106, .9, .3, 17], [181, 121, .84, .5, 18], [174, 135, .74, .66, 16], [164, 147, .6, .8, 14], [151, 157, .44, .9, 11]];
+export const LOWER = [[184, 108, .9, .34, 24], [179, 127, .8, .58, 25], [168, 144, .66, .74, 22], [152, 157, .46, .88, 17]];
 const IRIS = [[252, 38, 30], [252, 52, 58], [268, 62, 76], [318, 70, 89]];
 export const BOX = '-28 -52 280 252', REACH = [17, 10];
 export const irisColors = off => IRIS.map(([h, s, l]) => `hsl(${((h + off) % 360).toFixed(0)}, ${s}%, ${l}%)`);
@@ -34,13 +34,13 @@ export function eyeSVG(o = 1, gx = 0, gy = 0) {
     const d = D(t), v = [d[0] * Math.cos(a) + d[1] * Math.sin(a), d[1] * Math.cos(a) - d[0] * Math.sin(a)];
     return strand(up(t, th(t) * .5), v, len * (.55 + .45 * o), wid, -.24);
   }).join('');
-  const low = `<path d="M184 104C178 136 156 160 126 168" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>${LOWER.map(([x, y, a, b, n]) => strand([x, y], [a, b], n, 5.5, .2)).join('')}`;
+  const low = `<path d="M184 104C178 136 156 160 126 168" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>${LOWER.map(([x, y, a, b, n]) => strand([x, y], [a, b], n, 7, .16)).join('')}`;
   const iris = `<g class="iris" transform="translate(${gx.toFixed(1)} ${gy.toFixed(1)})"><ellipse cx="100" cy="98" rx="60" ry="74" fill="url(#keIris)"/>
 <g clip-path="url(#keRound)" filter="url(#keBlur)"><ellipse cx="78" cy="92" rx="18" ry="26" fill="#e99cc8" opacity=".5"/><ellipse cx="122" cy="124" rx="20" ry="16" fill="#a6dfd6" opacity=".45"/><ellipse cx="100" cy="144" rx="30" ry="14" fill="#fff0cf" opacity=".7"/></g>
 <ellipse cx="100" cy="86" rx="58" ry="60" fill="none" stroke="#2c1840" stroke-width="16" opacity=".28" filter="url(#keBlur)" clip-path="url(#keRound)"/><ellipse cx="100" cy="100" rx="17" ry="26" fill="url(#kePupil)"/><ellipse cx="100" cy="98" rx="59" ry="73" fill="none" stroke="#3a2450" stroke-width="5" opacity=".6" filter="url(#keSoft)"/>
 <ellipse cx="130" cy="138" rx="22" ry="9" transform="rotate(-25 130 138)" fill="#fff" opacity=".32"/><ellipse cx="76" cy="70" rx="15" ry="22" transform="rotate(-18 76 70)" fill="#fff"/><circle cx="124" cy="64" r="8" fill="#fff"/><path d="${starD(112, 122, 14)}" fill="#fff" stroke="#f0b48a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="72" cy="128" r="4" fill="#fff"/><path d="${heartD(130, 90, 6)}" fill="#fff" opacity=".9"/></g>`;
   return `<defs><clipPath id="keLid"><path d="${lidP}L240 ${lid[3][1].toFixed(1)}V260H-40V${lid[0][1].toFixed(1)}Z"/></clipPath><clipPath id="keRound"><ellipse cx="100" cy="98" rx="60" ry="74"/></clipPath></defs><ellipse cx="106" cy="78" rx="126" ry="112" fill="url(#keGlow)" opacity=".45"/>
-<g fill="${EDGE}" stroke="${EDGE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="${OPEN}"/><path d="${band}"/>${(low + lashes).replace(/ (fill|stroke|stroke-width|stroke-linecap|opacity)="[^"]*"/g, "")}</g>
+<g fill="${EDGE}" stroke="${EDGE}" stroke-linejoin="round" stroke-linecap="round"><path d="${OPEN}" stroke-width="6"/><g stroke-width="9" opacity=".5" filter="url(#keSoft)"><path d="${band}"/>${(low + lashes).replace(/ (fill|stroke|stroke-width|stroke-linecap|opacity)="[^"]*"/g, '')}</g></g>
 <g clip-path="url(#keOpen)"><g clip-path="url(#keLid)"><path d="${OPEN}" fill="url(#keWhite)"/>${iris}<path d="${lidP}" fill="none" stroke="#5d4272" stroke-width="34" opacity=".3" filter="url(#keBlur)"/></g></g>
 <path d="M182 26C198 70 186 140 116 168C66 178 30 156 22 124C14 98 14 66 22 40" fill="none" stroke="${INK}" stroke-width="2" opacity="${(.15 + .3 * o).toFixed(2)}"/>${low}<path d="${band}" fill="url(#keLash)"/>${lashes}`;
 }
