@@ -46,7 +46,7 @@ clip='''<g transform="translate(418 150) rotate(-16)"><path d="M0-54 15-19 53-16
 # A glowing halo and a floating eye (KT, 25 Dec 2026). Since 31 Dec 2026 the eye is the big anime one from the Spooky Action page.
 # karpa/eye.js draws it, so the page, the share picture and the jacket all use the same eye.
 R=__import__('pathlib').Path(__file__).resolve().parents[2]
-eye=__import__('subprocess').run(['node','--input-type=module','-e',"import{BOX,eyeDefs,eyeSVG}from'%s';console.log(`<svg x=\"540.4\" y=\"156.8\" width=\"327.6\" height=\"294.8\" viewBox=\"${BOX}\" overflow=\"visible\"><defs>${eyeDefs()}</defs>${eyeSVG()}</svg>`)"%(R/'karpa/eye.js').as_uri()],capture_output=True,text=True,check=True).stdout.strip()
+eye=__import__('subprocess').run(['node','--input-type=module','-e',"import{BOX,eyeDefs,eyeSVG}from'%s';console.log(`<svg x=\"590.8\" y=\"208.6\" width=\"226.8\" height=\"204.1\" viewBox=\"${BOX}\" overflow=\"visible\"><defs>${eyeDefs()}</defs>${eyeSVG()}</svg>`)"%(R/'karpa/eye.js').as_uri()],capture_output=True,text=True,check=True).stdout.strip()
 third=eye
 halo=lambda half:f'''<g transform="translate(588 -34) rotate(-5)" fill="none" stroke-linecap="round"><g filter="url(#bl)"><path d="{half}" stroke="#ffd76a" stroke-width="40" opacity=".55"/><path d="{half}" stroke="#ff9be0" stroke-width="22" opacity=".55"/></g><path d="{half}" stroke="#e9a93a" stroke-width="19"/><path d="{half}" stroke="#ffe68f" stroke-width="13"/><path d="{half}" stroke="#fffdf0" stroke-width="5"/></g>'''
 back,front=halo("M-172 0A172 40 0 0 1 172 0"),halo("M-172 0A172 40 0 0 0 172 0")

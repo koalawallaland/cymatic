@@ -5,7 +5,7 @@ const starD = (x, y, s) => `M${x} ${y - s}Q${x + s * .16} ${y - s * .16} ${x + s
 const heartD = (x, y, s) => `M${x} ${y + s * .9}C${x - s * 1.4} ${y - s * .1} ${x - s * .6} ${y - s * 1.1} ${x} ${y - s * .35}C${x + s * .6} ${y - s * 1.1} ${x + s * 1.4} ${y - s * .1} ${x} ${y + s * .9}Z`;
 const INK = '#241030', EDGE = '#ffe9f8', OPEN = 'M22 40C70 8 140-2 182 26C198 70 186 140 116 168C66 178 30 156 22 124C14 98 14 66 22 40Z';
 const IRIS = [[250, 62, 27], [248, 100, 68], [266, 100, 80], [320, 100, 91]];
-export const BOX = '-28 -52 280 252', REACH = [15, 9];
+export const BOX = '-28 -52 280 252', REACH = [17, 10];
 export const irisColors = off => IRIS.map(([h, s, l]) => `hsl(${((h + off) % 360).toFixed(0)}, ${s}%, ${l}%)`);
 export const eyeDefs = (off = 60) => `<radialGradient id="keGlow"><stop offset="0" stop-color="#fff6fd" stop-opacity=".95"/><stop offset=".55" stop-color="#ffb8ee" stop-opacity=".6"/><stop offset="1" stop-color="#ffb8ee" stop-opacity="0"/></radialGradient>
 <linearGradient id="keIris" x1="0" y1="0" x2="0" y2="1">${irisColors(off).map((c, i) => `<stop offset="${[0, .45, .8, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>
@@ -71,6 +71,6 @@ export function watch(svg) {
   svg.addEventListener('click', () => blink()); svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) blink(); } });
   if ('IntersectionObserver' in window) new IntersectionObserver(r => { seen = r.at(-1).isIntersecting; }).observe(svg);
   setInterval(() => { if (seen && !document.hidden && Math.random() < .16) blink(Math.random() < .2); }, 700);
-  setInterval(() => { if (seen && !document.hidden && !still.matches) irisColors(60 + performance.now() / 1000 * 24).forEach((c, i) => stops[i].setAttribute('stop-color', c)); }, 100);
+  setInterval(() => { if (seen && !document.hidden && !still.matches) irisColors(24 + 44 * Math.cos(performance.now() / 5000)).forEach((c, i) => stops[i].setAttribute('stop-color', c)); }, 100);
   return { blink, get gaze() { return [x, y]; }, get open() { return o; } };
 }
