@@ -23,3 +23,10 @@ test('KT wears the patch in the game, and its lettering is part of the picture',
   const look = fs.readFileSync(new URL('../mall-world/review-engine/kt-look.js', import.meta.url), 'utf8');
   assert.match(look, /if \(patch\) sewPatch/); assert.ok(!/patch: *true/.test(fs.readFileSync(new URL('../sonny/sonny-real.mjs', import.meta.url), 'utf8')), 'Sonny does not wear it'); assert.ok(fs.statSync(new URL('../mall-world/art/karpa-patch.webp', import.meta.url)).size < 80000); assert.ok(!/textPath/.test(html));
 });
+test('the patch has the anime eye from Spooky Action, and it can look around and shut', async () => {
+  const { eyeSVG, eyeDefs, irisColors } = await import('../karpa/eye.js'), js = fs.readFileSync(new URL('../karpa/karpa.js', import.meta.url), 'utf8');
+  assert.match(js, /watch\(\$\('\.eye'\)\)/); assert.match(html, /class="eye"[^>]*role="button" tabindex="0"/);
+  assert.match(eyeSVG(1, 12, -5), /class="iris" transform="translate\(12\.0 -5\.0\)"/); assert.notEqual(eyeSVG(1), eyeSVG(0)); assert.ok(!/NaN|undefined/.test(eyeSVG(0) + eyeSVG(.5, 21, 12) + eyeDefs()));
+  assert.equal(irisColors(0).length, 4);
+  const { UPPER, LOWER } = await import('../karpa/eye.js'); assert.ok(UPPER.length >= 7 && LOWER.length >= 4, 'KT asked for more lashes');
+});

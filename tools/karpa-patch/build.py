@@ -43,14 +43,11 @@ wing=lambda:f'<image href="{im("wing.png")}" width="456" height="612" transform=
 sat='''<g stroke="#3b1a63" stroke-width="13" stroke-linecap="round"><path d="M560 540 470 652M582 548 545 668M600 548 636 668M618 540 706 652"/></g><g stroke="url(#sil)" stroke-width="7" stroke-linecap="round"><path d="M560 540 470 652M582 548 545 668M600 548 636 668M618 540 706 652"/></g>
 <circle cx="588" cy="507" r="66" fill="url(#gl2)"/><circle cx="588" cy="507" r="47" fill="url(#ball)" stroke="#3b1a63" stroke-width="5"/><path d="M546 520q42 20 84 0" fill="none" stroke="#6b8f00" stroke-width="3" opacity=".6"/><ellipse cx="572" cy="486" rx="13" ry="8" fill="#fff" opacity=".9" transform="rotate(-28 572 486)"/>'''
 clip='''<g transform="translate(418 150) rotate(-16)"><path d="M0-54 15-19 53-16 24 9 33 47 0 27-33 47-24 9-53-16-15-19Z" fill="url(#ball)" stroke="#4b2a77" stroke-width="7" stroke-linejoin="round"/><path d="M0-36 9-13 33-11 14 5 20 28 0 16" fill="none" stroke="#fff" stroke-width="4" opacity=".55" stroke-linejoin="round"/></g>'''
-# A glowing halo and a floating eye (KT, 25 Dec 2026). The rainbow iris is our own, after the one on the Spooky Action page.
-iris=['#ff5fb0','#ff9a5c','#ffe45c','#8dff9a','#5ce1ff','#7d8bff','#d07bff','#ff5fb0']
-wheel=''.join(f'<path d="M0 0L{30*math.cos(math.pi*2*i/84-.02):.2f} {30*math.sin(math.pi*2*i/84-.02):.2f}A30 30 0 0 1 {30*math.cos(math.pi*2*(i+1)/84+.02):.2f} {30*math.sin(math.pi*2*(i+1)/84+.02):.2f}Z" fill="{mix(iris,i/84)}"/>' for i in range(84))
-third=f'''<g transform="translate(700 322) scale(1.42)"><ellipse rx="104" ry="74" fill="url(#gl3)"/>
-<g stroke="#fff3c4" stroke-width="4" stroke-linecap="round" opacity=".95"><path d="M-74-18-92-24M-46-42-58-58M46-42 58-58M74-18 92-24M-50 36-60 48M50 36 60 48M0 44V58"/></g>
-<path id="lid" d="M-60 2C-40-34-18-42 0-42S40-34 60 2C40 28 20 35 0 35S-40 28-60 2Z" fill="#fffaff"/><clipPath id="eye"><use href="#lid"/></clipPath>
-<g clip-path="url(#eye)"><g class="iris" transform="translate(0 -3)">{wheel}<circle r="30" fill="none" stroke="#4b1e7a" stroke-width="4.5"/><circle r="22" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="1.5 4.5" opacity=".8"/><path d="M0-19 4.5-4.5 19 0 4.5 4.5 0 19-4.5 4.5-19 0-4.5-4.5Z" fill="#2a1056"/><path d="M0-10 2.4-2.4 10 0 2.4 2.4 0 10-2.4 2.4-10 0-2.4-2.4Z" fill="#fff"/><circle cx="-11" cy="-13" r="6.5" fill="#fff"/><circle cx="12" cy="11" r="3.2" fill="#fff"/></g><path d="M-62-2C-40-40-18-46 0-46S40-40 62-2C40-28 20-33 0-33S-40-28-62-2Z" fill="#4b1e7a" opacity=".28"/></g>
-<path d="M-66 5C-44-33-20-43 0-43S44-33 66 5" fill="none" stroke="#3b1a4a" stroke-width="8" stroke-linecap="round"/><path d="M-60 2C-40 28-20 35 0 35S40 28 60 2" fill="none" stroke="#6b3f63" stroke-width="3.5" stroke-linecap="round"/><path d="M-58-9-74-16-50-22ZM58-9 74-16 50-22ZM-34-32-43-48-22-40ZM34-32 43-48 22-40Z" fill="#3b1a4a"/></g>'''
+# A glowing halo and a floating eye (KT, 25 Dec 2026). Since 31 Dec 2026 the eye is the big anime one from the Spooky Action page.
+# karpa/eye.js draws it, so the page, the share picture and the jacket all use the same eye.
+R=__import__('pathlib').Path(__file__).resolve().parents[2]
+eye=__import__('subprocess').run(['node','--input-type=module','-e',"import{BOX,eyeDefs,eyeSVG}from'%s';console.log(`<svg x=\"590.8\" y=\"208.6\" width=\"226.8\" height=\"204.1\" viewBox=\"${BOX}\" overflow=\"visible\"><defs>${eyeDefs()}</defs>${eyeSVG()}</svg>`)"%(R/'karpa/eye.js').as_uri()],capture_output=True,text=True,check=True).stdout.strip()
+third=eye
 halo=lambda half:f'''<g transform="translate(588 -34) rotate(-5)" fill="none" stroke-linecap="round"><g filter="url(#bl)"><path d="{half}" stroke="#ffd76a" stroke-width="40" opacity=".55"/><path d="{half}" stroke="#ff9be0" stroke-width="22" opacity=".55"/></g><path d="{half}" stroke="#e9a93a" stroke-width="19"/><path d="{half}" stroke="#ffe68f" stroke-width="13"/><path d="{half}" stroke="#fffdf0" stroke-width="5"/></g>'''
 back,front=halo("M-172 0A172 40 0 0 1 172 0"),halo("M-172 0A172 40 0 0 0 172 0")
 svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1400" width="1400" height="1400"><defs>
@@ -84,7 +81,7 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1400" width="1
 defs=lambda *ids:''.join(__import__('re').search(r'<(\w+) id="%s".*?</\1>'%i,svg,16).group(0) for i in ids)
 page=lambda t:'<body style="margin:0;background:transparent">'+t
 open('patch.html','w').write(page(svg)); open('base.html','w').write(page(svg.replace(third,'')))
-open('eye.svg','w').write('<svg class="eye" viewBox="534 200 332 244" aria-hidden="true"><defs>'+defs('gl3')+'</defs>'+third+'</svg>')
+open('eye.svg','w').write(eye)
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':1400,'height':1400});g.goto('file://'+__import__('os').getcwd()+'/patch.html');g.wait_for_timeout(500);g.screenshot(path='patch.png',omit_background=True);g.goto('file://'+__import__('os').getcwd()+'/base.html');g.wait_for_timeout(500);g.screenshot(path='base.png',omit_background=True)
