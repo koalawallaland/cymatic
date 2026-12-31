@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-31 · Lab TV opens on a new first channel at KT's request: "Everything Is a Psyop", an 11-second Instagram reel that parodies an old cable TV guide (`lab/tv/channels.json`, shelf "Up first"). The set next to the Furby TV on the home page now reads CH 1 Everything Is a Psyop. The reel's maker couldn't be read from here, so the credit links to the reel itself until KT names them. (Claude)
 - 2026-12-31 · `mall-world/tests/drone_bench.py` passes again. Since #518 the drone's first flight only opens in limbo, so the test now plays the event into limbo after the fit check before it flies. It takes about 15 minutes in the software-drawn test browser. Game unchanged. (Claude)
 - 2026-12-31 · Koala’s Desk bulletin board includes a little note for Cecilia Vicuña’s The Dream of Water at MOCA Grand Avenue through June 6, 2027, with a link to free timed admission. Existing snapshots and manifesto remain. (Codex)
 - 2026-12-30 · The Other End: KT couldn't get the last mushroom. The seventh patch was hidden behind the flower cart, so it now stands in the open. At the caps, the ring has a dark backing, the mark turns pink and the button says Let go at the right moment, holding the mushroom itself works, a long press on a phone can't be cut off by text selection, and after three misses a cap catches itself. (Claude)
