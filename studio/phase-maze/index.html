@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><meta name="description" content="Navigate four phase layers by hand and ear in Cymatic Studio."><title>Phase Maze · Cymatic Studio</title>
+<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><meta name="description" content="Navigate four phase layers by hand and ear in Cymatic Studio."><meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Navigate a 4D maze by hand and ear."><meta property="og:title" content="Phase Maze · Cymatic Studio"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/studio/phase-maze/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta name="twitter:card" content="summary_large_image"><title>Phase Maze · Cymatic Studio</title>
 <style>
 :root{color-scheme:dark;--pink:#ffacd8;--mint:#90f6db;--ink:#f8efff;--line:#493857;--dim:#c3b5d4;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
 *{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:18px;background:radial-gradient(ellipse at 25% 0,#40243f,transparent 55%),#100e17;min-height:100vh}
@@ -15,6 +15,7 @@ section{background:radial-gradient(ellipse at center,#282040,#16131f 78%);displa
 <div class="bar"><h1>Phase Maze<em> ✧</em></h1><button id="start" class="main">Start blind run · 12 trials</button></div>
 <p id="task">Guide the pink dot to the mint star. Shift W to open paths, then match the target sound.</p>
 <div id="result" hidden></div>
+<div id="camrow"><button id="cam" aria-pressed="false">Hand tracking</button><video id="video" hidden autoplay playsinline muted></video><span id="status">Optional front camera · processed on device</span></div>
 <main>
 <section>
 <div class="bar"><span class="tag" id="trial"></span><output id="coords"></output></div>
@@ -32,7 +33,7 @@ section{background:radial-gradient(ellipse at center,#282040,#16131f 78%);displa
 <div class="row"><button id="target">▷ Target</button><button id="here">▷ Here</button></div>
 <button class="main" id="lock">Check practice</button>
 </aside></main>
-<div id="camrow"><button id="cam" aria-pressed="false">Hand tracking</button><video id="video" hidden autoplay playsinline muted></video><span id="status">Optional front camera · processed on device</span></div>
+
 <details><summary>How to play &amp; what this measures</summary>
 <p>Follow lines on your deck. At a double ring, move between the same spot on Near and Far. Forward brings you from Far to Near. Each quarter-turn changes the corridors while keeping XYZ fixed. The four layers wrap around a circle.</p>
 <p>Listen to Target. At the star, turn W and compare Here until the sounds match. Practice gives immediate feedback. During the blind run you get one answer per maze. The star marks only XYZ. All four phases are possible there.</p>
@@ -62,7 +63,10 @@ function maze(){
 }
 function fresh(practice,rows=[]){
  const start=rand(2)*9+rand(2)*2+rand(2)*6;
- return {practice,rows,layers:maze(),start,pos:start,goal:17-start,w:rand(4),answer:rand(4),moves:[],plays:0,started:Date.now()};
+ const layers=maze();
+ const exits=[0,1,2,3].filter(w=>layers[w].some(code=>Math.floor(code/18)===start||code%18===start));
+ const startW=exits[rand(exits.length)];
+ return {practice,rows,layers,start,startW,pos:start,goal:17-start,w:startW,answer:rand(4),moves:[],plays:0,started:Date.now()};
 }
 let s,ctx,voice,tracking=false;
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
@@ -79,7 +83,11 @@ for(const [a,d,label] of dirs){
 function move(a,d,source){
  if(done())return;
  const j=a===3?-1:dest(s.pos,a,d);
- if(a===3){s.w=(s.w+d+4)%4;play(s.w)}
+ if(a===3){
+  const phase=(s.w*90+d*90+360)%360;
+  s.w=phase/90;
+  play(s.w);
+ }
  else if(open(s.pos,j))s.pos=j;
  else{$('hint').textContent='Closed path · try a different phase';return}
  s.moves.push([Date.now()-s.started,a,d,source]);save();render();
@@ -93,6 +101,7 @@ function render(){
  $('steps').textContent=s.moves.length+' MOVES';
  $('hint').textContent=done()?'Run complete':s.pos===s.goal?'At the star · match Target with Here':'Follow the lines or shift W to change paths.';
  $('lock').textContent=s.practice?'Check practice':'Lock answer';
+ if(!done()&&dirs.every(([a,d])=>!open(s.pos,dest(s.pos,a,d)))&&s.pos!==s.goal)$('hint').textContent='No exits here · shift W by 90°';
  $('lock').disabled=s.pos!==s.goal||!s.plays||done();
  if(s.pos===s.goal&&!s.plays)$('hint').textContent='Play Target to unlock your answer.';
  [...$('pad').children].forEach((b,i)=>{const [a,d]=dirs[i];b.disabled=done()||!open(s.pos,dest(s.pos,a,d))});
@@ -125,12 +134,17 @@ function draw(){
 }
 // Each partial uses two synchronized oscillators. A fixed offset in the
 // second bank shifts constructive interference to a new partial each turn.
-function play(w){
+async function play(w){
  try{
   ctx??=new AudioContext();
-  ctx.resume().catch(()=>{$('hint').textContent='Audio paused · tap Here to resume'});
+  if(ctx.state!=='running')await ctx.resume();
+  if(ctx.state!=='running')throw Error('Audio paused');;
   const t=ctx.currentTime;
-  if(voice){voice.gain.cancelScheduledValues(t);voice.gain.setTargetAtTime(0,t,.006)}
+  if(voice){
+   const level=voice.gain.value;
+   voice.gain.cancelScheduledValues(t);voice.gain.setValueAtTime(level,t);
+   voice.gain.linearRampToValueAtTime(0,t+.009);
+  }
   const v=voice=ctx.createGain();
   v.connect(ctx.destination);v.gain.setValueAtTime(0,t);
   v.gain.linearRampToValueAtTime($('vol').value*.0006,t+.035);
@@ -143,7 +157,10 @@ function play(w){
   return true;
  }catch{$('hint').textContent='Audio unavailable · try a browser with Web Audio';return false}
 }
-$('target').onclick=()=>{if(play(s.answer)){s.plays++;save();render()}};
+$('target').onclick=async()=>{
+ const current=s;
+ if(await play(s.answer)&&current===s&&!done()){s.plays++;save();render()}
+};
 $('here').onclick=()=>play(s.w);
 $('minus').onclick=()=>move(3,-1,'button');
 $('plus').onclick=()=>move(3,1,'button');
@@ -157,8 +174,8 @@ $('lock').onclick=()=>{
   $('hint').textContent=s.w===s.answer?'Match! Ready for the blind run.':'Different sound · shift W and listen again.';
   return;
  }
- const {start,goal,layers,moves,plays,w,answer,started}=s;
- s.rows.push({start,goal,layers,moves,plays,w,answer,started,elapsedMs:Date.now()-started});
+ const {start,startW,goal,layers,moves,plays,w,answer,started}=s;
+ s.rows.push({start,startW,goal,layers,moves,plays,w,answer,started,elapsedMs:Date.now()-started});
  if(!done())s=fresh(false,s.rows);
  else hands.stop();
  save();render();
