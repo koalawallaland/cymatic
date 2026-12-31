@@ -20,7 +20,7 @@ function rigFailure() {
 }
 async function openStage() {
   if (!performer) {
-    loading ??= import('./avatar-stage.js?v=1').then(async ({createStage}) => {
+    loading ??= import('./avatar-stage.js?v=2').then(async ({createStage}) => {
       const stage3D = createStage(rigFailure);
       await stage3D.init();
       return stage3D;
