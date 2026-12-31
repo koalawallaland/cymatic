@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-30 · Hidden daily totals for every page, at KT's request: each public page (the Diary and its entries included) adds one to its own total when someone looks at it for a few seconds, once per tab session (`kwl-assets/site-count.js`, table `page_counts`, migration `202612300001_page_counts.sql`). Nothing shows on the pages and no visitor details are sent or kept. The list is under "Every page" on `studio/rig-lab/visits.html`, behind KT's code; her switched-off devices aren't counted. The desk and Mall World totals are unchanged. A new page needs the counter line before `</body>`; `npm test` says so if it's missing. (Claude)
 - 2026-12-30 · Sonny Studio (`sonny/studio/`) is available as a local avatar builder and rehearsal beta. Customize Sonny or Sonny Live, use manual expressions and optional camera tracking, choose a stage and try local recording. Links from Sonny and Coco Beans; no public streaming, comments or gifts. Physical iPad camera and recording remain unverified. (Codex)
 - 2026-12-30 · Before I Could Walk is KT’s primary About Me bio.
 - 2026-12-30 · Added the CRYNET notebook and Before I Could Walk to About. Old experiment links retain their query and section.

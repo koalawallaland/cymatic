@@ -108,5 +108,6 @@ function treeUpdate(){const s=a+b;$("frac-current").innerHTML=a+" / "+b+"<small>
 function follow(dir){if(path.length>=32)return;path.push(dir);if(dir==="L")b=a+b;else a=a+b}
 $("tree-left").addEventListener("click",()=>{follow("L");treeUpdate()});$("tree-right").addEventListener("click",()=>{follow("R");treeUpdate()});$("tree-back").addEventListener("click",()=>{const dir=path.pop();if(dir==="L")b-=a;else if(dir==="R")a-=b;treeUpdate()});$("tree-reset").addEventListener("click",()=>{path=[];a=b=1n;treeUpdate()});$("tree-alt").addEventListener("click",()=>{for(let i=0;i<8;i++)follow(i%2?"R":"L");treeUpdate()});treeUpdate();
 </script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
 </body>
 </html>

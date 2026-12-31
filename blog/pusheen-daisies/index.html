@@ -87,5 +87,6 @@ Pay me 📕</p>
 <script type="module">const e=document.getElementById("wavefield"),r=e.getContext("2d"),p=matchMedia("(prefers-reduced-motion: reduce)").matches;function l(){e.width=e.clientWidth,e.height=e.clientHeight}l();addEventListener("resize",l);function m(n){const{width:t,height:a}=e,h=r.createImageData(t,a),i=h.data,d=.19;for(let c=0;c<a;c+=2)for(let o=0;o<t;o+=2){const u=Math.hypot(o-t*.3,c-a*.5),f=Math.hypot(o-t*.7,c-a*.5),g=Math.sin(u*d-n)+Math.sin(f*d-n),M=Math.max(0,g)*46,s=(c*t+o)*4;i[s]=255,i[s+1]=122,i[s+2]=184,i[s+3]=M}r.putImageData(h,0,0)}if(p)m(0);else{let n=0;(function t(){m(n),n+=.05,requestAnimationFrame(t)})()}</script>
 <script src="../../pocket/pocket.js?v=playroom-1"></script>
 <script defer src="../journal-analytics.js?v=owner-20261118" data-journal-track="pusheen"></script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
 </body>
 </html>

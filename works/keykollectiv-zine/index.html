@@ -138,5 +138,6 @@ function rebuild() { const z = document.getElementById('zine'); if (!z.children.
 addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(rebuild, 150); });
 words(); rebuild(); document.fonts?.ready.then(() => { sized = ''; rebuild(); });
 </script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
 </body>
 </html>

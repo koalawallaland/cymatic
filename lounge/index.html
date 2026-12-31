@@ -94,4 +94,5 @@ var moods=[['#3d5bff','#8aa0ff','#0d1245','#1b2a8a'],['#c13dff','#e0a0ff','#2a0d
 l.addEventListener('click',function(){var off=b.classList.toggle('lamp-off');l.setAttribute('aria-pressed',off?'false':'true');l.textContent='☾ lamp: '+(off?'off':'on')});
 m.addEventListener('click',function(){i=(i+1)%moods.length;var c=moods[i];b.style.setProperty('--mood',c[0]);b.style.setProperty('--mood2',c[1]);var st=document.querySelectorAll('#wall stop');st[0].setAttribute('stop-color',c[2]);st[1].setAttribute('stop-color',c[3])})})();
 </script>
+<script type="module" src="../kwl-assets/site-count.js?v=2"></script>
 </body></html>

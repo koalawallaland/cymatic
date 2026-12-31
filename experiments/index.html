@@ -28,4 +28,5 @@ $('stop').onclick=()=>stop();$('level').oninput=()=>{if(ctx&&ctx.master)ctx.mast
 for(let i=0;i<12;i++){const dot=document.createElement('span');dot.className='dot';const a=i*Math.PI/6;dot.style.left='calc('+ (50+35*Math.cos(a))+'% - 17px)';dot.style.top='calc('+(50+33*Math.sin(a))+'% - 17px)';$('field').append(dot)}
 $('visual').onclick=()=>{$('vision').hidden=false;$('close').focus()};$('close').onclick=()=>{$('vision').hidden=true;$('visual').focus()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});addEventListener('pagehide',()=>stop());addEventListener('keydown',e=>{if(e.key==='Escape'){stop();$('vision').hidden=true}});
-</script></body></html>
+</script><script type="module" src="../kwl-assets/site-count.js?v=2"></script>
+</body></html>
