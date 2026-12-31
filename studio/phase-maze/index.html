@@ -1,1 +1,199 @@
-<!doctype html><title>Phase Maze · Cymatic Studio</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><meta name="description" content="Navigate four phase layers by hand and ear in Cymatic Studio."><title>Phase Maze · Cymatic Studio</title>
+<style>
+:root{color-scheme:dark;--pink:#ffacd8;--mint:#90f6db;--ink:#f8efff;--line:#493857;--dim:#c3b5d4;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:18px;background:radial-gradient(ellipse at 25% 0,#40243f,transparent 55%),#100e17;min-height:100vh}
+header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}a{color:inherit;text-decoration:none}header,small,.tag,output{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.08em}header{border-bottom:1px solid var(--line);padding-bottom:16px}
+em,.tag{font-style:normal;color:var(--pink)}h1{font-size:clamp(31px,5vw,58px);letter-spacing:-.055em;line-height:1;margin:22px 0 10px}p{margin:6px 0 12px;color:var(--dim)}button,summary{cursor:pointer;font:inherit;font-weight:620;touch-action:manipulation}button{border-radius:12px;border:1px solid #594665;background:#2a2138;color:inherit;min-height:44px;padding:8px 13px}button:disabled{opacity:.38;cursor:default}button:enabled:hover,button[aria-pressed=true]{border-color:var(--pink)}:focus-visible{outline:3px solid var(--mint)}.main{background:var(--pink);color:#251327;border-color:transparent}.row>*{flex:1}.bar{flex-wrap:wrap}
+main{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;margin-top:16px}section,aside,details,#result{border-radius:20px;border:1px solid var(--line);background:#1a1625;padding:18px;min-width:0}
+section{background:radial-gradient(ellipse at center,#282040,#16131f 78%);display:flex;flex-direction:column;justify-content:space-between}svg{width:100%;display:block}#map{margin:auto;max-height:390px}#wave{width:100%;height:56px;margin:5px 0}output{color:var(--mint)}.legend{font-size:13px;text-align:center;color:var(--dim)}#hint{min-height:1.6em;text-align:center;color:var(--mint);margin:9px 0 0}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0 16px}#pad button{padding:6px 1px}hr{border:0;border-top:1px solid var(--line);margin:14px 0}aside .row{margin-top:8px}#lock{width:100%;margin-top:9px}#camrow{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}#status{font-size:14px;color:var(--dim);flex:1}video{width:100px;border-radius:10px;transform:scaleX(-1)}details,#result{margin-top:14px}summary{color:var(--pink)}label{display:flex;gap:12px;align-items:center;margin-top:14px}input{accent-color:var(--pink)}[hidden]{display:none!important}
+@media(max-width:760px){body{padding:11px}main{display:block;margin-top:9px}aside,section{padding:11px}aside{margin-top:8px}h1{margin:12px 0 4px}header{padding-bottom:9px}#map{max-height:225px}#wave{height:34px}p,#hint,button{font-size:14px}#pad{margin:5px 0 10px}hr{margin:9px 0}small,header,output,.tag{font-size:11px}.legend{font-size:12px}}
+</style></head>
+<body>
+<header><a href="../">← CYMATIC <em>✳</em> STUDIO</a><a href="../../home.html">DESK ↗</a></header>
+<div class="bar"><h1>Phase Maze<em> ✧</em></h1><button id="start" class="main">Start blind run · 12 trials</button></div>
+<p id="task">Guide the pink dot to the mint star. Shift W to open paths, then match the target sound.</p>
+<div id="result" hidden></div>
+<main>
+<section>
+<div class="bar"><span class="tag" id="trial"></span><output id="coords"></output></div>
+<svg id="map" viewBox="0 0 600 318" role="img" aria-label="Two parallel maze decks. Ringed rooms connect across depth."></svg>
+<div class="legend"><em>● You</em>　<span style="color:var(--mint)">✦ Goal</span>　◎ Depth gate　━ Open path</div>
+<div id="hint" role="status"></div>
+</section>
+<aside>
+<div class="bar"><span class="tag">XYZ / MOVE</span><small id="steps"></small></div>
+<div id="pad"></div>
+<div class="bar"><span class="tag">W / PHASE</span><output id="phase"></output></div>
+<svg viewBox="0 0 320 56" id="wave" preserveAspectRatio="none" aria-label="Reference and shifted oscillators"></svg>
+<div class="row"><button id="minus">−90°</button><button id="plus">+90°</button></div>
+<hr>
+<div class="row"><button id="target">▷ Target</button><button id="here">▷ Here</button></div>
+<button class="main" id="lock">Check practice</button>
+</aside></main>
+<div id="camrow"><button id="cam" aria-pressed="false">Hand tracking</button><video id="video" hidden autoplay playsinline muted></video><span id="status">Optional front camera · processed on device</span></div>
+<details><summary>How to play &amp; what this measures</summary>
+<p>Follow lines on your deck. At a double ring, move between the same spot on Near and Far. Forward brings you from Far to Near. Each quarter-turn changes the corridors while keeping XYZ fixed. The four layers wrap around a circle.</p>
+<p>Listen to Target. At the star, turn W and compare Here until the sounds match. Practice gives immediate feedback. During the blind run you get one answer per maze. The star marks only XYZ. All four phases are possible there.</p>
+<p>For camera control, hold an open palm in the center. Move left, right, up, down, closer or farther, then return to center after each move. Hide your hand for a second to recalibrate. The tracker downloads from MediaPipe on first use. No frames are saved.</p>
+<p>Keyboard arrows move in XY. F and B change depth. Q and E shift phase. Touch controls always work.</p>
+<p>Each target is drawn independently of the map with equal odds. Random guessing averages 3 of 12. This measures phase-cue matching in a simulated maze. You can solve it by ear alone once at the star. It cannot establish a fourth spatial sense. Scores stay in this browser until you export or start another run.</p>
+<label>Volume <input type="range" min="1" max="100" value="35" id="vol"></label>
+</details>
+<script src="hands.js?v=1"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), N=12, key='cymatic.phaseMaze.v1';
+const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const xyz=i=>[i%3,Math.floor(i/3)%3,Math.floor(i/9)];
+const dest=(i,a,d)=>xyz(i)[a]+d<0||xyz(i)[a]+d> (a===2?1:2)?-1:i+[1,3,9][a]*d;
+const edge=(i,j)=>Math.min(i,j)*18+Math.max(i,j);
+// Assign every grid edge to at least one phase. Free W turns make all 72 rooms reachable.
+function maze(){
+ const layers=[[],[],[],[]];
+ for(let i=0;i<18;i++) for(let a=0;a<3;a++){
+   const j=dest(i,a,1);
+   if(j<0)continue;
+   const required=rand(4);
+   layers.forEach((l,w)=>{if(w===required||rand(3)===0)l.push(edge(i,j))});
+ }
+ return layers;
+}
+function fresh(practice,rows=[]){
+ const start=rand(2)*9+rand(2)*2+rand(2)*6;
+ return {practice,rows,layers:maze(),start,pos:start,goal:17-start,w:rand(4),answer:rand(4),moves:[],plays:0,started:Date.now()};
+}
+let s,ctx,voice,tracking=false;
+try{s=JSON.parse(localStorage.getItem(key))}catch{}
+s??=fresh(true);
+function save(){
+ if(!s.practice)try{localStorage.setItem(key,JSON.stringify(s))}catch{$('status').textContent='Storage unavailable · keep this tab open'}
+}
+const done=()=>s.rows.length===N;
+const open=(i,j)=>j>=0&&s.layers[s.w].includes(edge(i,j));
+const dirs=[[2,-1,'Back'],[1,1,'↑ Up'],[2,1,'Forward'],[0,-1,'← Left'],[1,-1,'↓ Down'],[0,1,'Right →']];
+for(const [a,d,label] of dirs){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>move(a,d,'button');$('pad').append(b);
+}
+function move(a,d,source){
+ if(done())return;
+ const j=a===3?-1:dest(s.pos,a,d);
+ if(a===3){s.w=(s.w+d+4)%4;play(s.w)}
+ else if(open(s.pos,j))s.pos=j;
+ else{$('hint').textContent='Closed path · try a different phase';return}
+ s.moves.push([Date.now()-s.started,a,d,source]);save();render();
+}
+function render(){
+ $('result').hidden=!done();$('start').hidden=!s.practice&&!done();
+ $('start').textContent=done()?'New blind run':'Start blind run · 12 trials';
+ $('trial').textContent=s.practice?'PRACTICE':done()?'COMPLETE':'BLIND / '+(s.rows.length+1)+' OF '+N;
+ $('coords').textContent=xyz(s.pos).map((v,i)=>'XYZ'[i]+v).join('  ')+'  W'+s.w;
+ $('phase').textContent=s.w*90+'° / 360°';
+ $('steps').textContent=s.moves.length+' MOVES';
+ $('hint').textContent=done()?'Run complete':s.pos===s.goal?'At the star · match Target with Here':'Follow the lines or shift W to change paths.';
+ $('lock').textContent=s.practice?'Check practice':'Lock answer';
+ $('lock').disabled=s.pos!==s.goal||!s.plays||done();
+ if(s.pos===s.goal&&!s.plays)$('hint').textContent='Play Target to unlock your answer.';
+ [...$('pad').children].forEach((b,i)=>{const [a,d]=dirs[i];b.disabled=done()||!open(s.pos,dest(s.pos,a,d))});
+ for(const id of ['minus','plus','target','here','cam'])$(id).disabled=done();
+ draw();
+ if(done())results();
+}
+function draw(){
+ const pink='#ffacd8',mint='#90f6db', xy=i=>{let [x,y,z]=xyz(i);return [50+x*100+z*300,270-y*100]};
+ let html='<defs><filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="8"/></filter></defs>';
+ for(let z=0;z<2;z++){
+ const active=xyz(s.pos)[2]===z;
+ html+='<rect x="'+(6+300*z)+'" y="4" width="288" height="308" rx="26" fill="#181528" stroke="'+(active?pink:'#453b5c')+'" stroke-width="2"/><text x="'+(150+300*z)+'" y="34" text-anchor="middle" font-family="monospace" font-size="17" fill="'+(active?pink:'#b6a8c7')+'">'+(z?'NEAR':'FAR')+' · Z'+z+'</text>';
+ }
+ for(const code of s.layers[s.w]){
+ const i=Math.floor(code/18),j=code%18;if(j-i===9)continue;
+ const [x,y]=xy(i),[u,v]=xy(j);
+ html+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#514473" stroke-width="14"/><path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#b8a4eb" stroke-width="2"/>';
+ }
+ for(let i=0;i<18;i++){
+ const [x,y]=xy(i),gate=open(i,(i+9)%18);
+ html+='<g transform="translate('+x+' '+y+')"><circle r="11" fill="#251b36" stroke="#c3aff1" stroke-width="3"/>';
+ if(gate)html+='<circle r="19" fill="none" stroke="#e0d0ff" stroke-width="3"/>';
+ if(i===s.goal)html+='<path d="M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30" fill="'+mint+'"/>';
+ if(i===s.pos)html+='<circle r="19" filter="url(#glow)" fill="'+pink+'"/><circle r="12" fill="'+pink+'" stroke="white" stroke-width="3"/>';
+ html+='</g>';
+ }
+ $('map').innerHTML=html;
+ $('wave').innerHTML=[0,s.w].map((w,k)=>'<polyline fill="none" stroke="'+(k?pink:mint)+'" stroke-width="'+(k?2:4)+'" points="'+Array.from({length:321},(_,i)=>i+','+(28+19*Math.sin(i*Math.PI/80+w*Math.PI/2))).join(' ')+'"/>').join('');
+}
+// Each partial uses two synchronized oscillators. A fixed offset in the
+// second bank shifts constructive interference to a new partial each turn.
+function play(w){
+ try{
+  ctx??=new AudioContext();
+  ctx.resume().catch(()=>{$('hint').textContent='Audio paused · tap Here to resume'});
+  const t=ctx.currentTime;
+  if(voice){voice.gain.cancelScheduledValues(t);voice.gain.setTargetAtTime(0,t,.006)}
+  const v=voice=ctx.createGain();
+  v.connect(ctx.destination);v.gain.setValueAtTime(0,t);
+  v.gain.linearRampToValueAtTime($('vol').value*.0006,t+.035);
+  v.gain.linearRampToValueAtTime(0,t+.78);
+  for(let k=0;k<4;k++)for(const angle of [0,(w-k)*Math.PI/2]){
+   const o=ctx.createOscillator();o.frequency.value=220*(k+1);
+   o.setPeriodicWave(ctx.createPeriodicWave([0,Math.sin(angle)],[0,Math.cos(angle)],{disableNormalization:true}));
+   o.connect(v);o.start(t+.01);o.stop(t+.8);
+  }
+  return true;
+ }catch{$('hint').textContent='Audio unavailable · try a browser with Web Audio';return false}
+}
+$('target').onclick=()=>{if(play(s.answer)){s.plays++;save();render()}};
+$('here').onclick=()=>play(s.w);
+$('minus').onclick=()=>move(3,-1,'button');
+$('plus').onclick=()=>move(3,1,'button');
+$('start').onclick=()=>{
+ if(done()&&!confirm('Replace this score? Export first to keep a copy.'))return;
+ s=fresh(false);save();render();$('target').click();
+};
+$('lock').onclick=()=>{
+ if(done()||s.pos!==s.goal||!s.plays)return;
+ if(s.practice){
+  $('hint').textContent=s.w===s.answer?'Match! Ready for the blind run.':'Different sound · shift W and listen again.';
+  return;
+ }
+ const {start,goal,layers,moves,plays,w,answer,started}=s;
+ s.rows.push({start,goal,layers,moves,plays,w,answer,started,elapsedMs:Date.now()-started});
+ if(!done())s=fresh(false,s.rows);
+ else hands.stop();
+ save();render();
+ if(!done())$('target').click();
+ else window.scrollTo(0,0);
+};
+function results(){
+ const hits=s.rows.filter(r=>r.w===r.answer).length;
+ let p=0,comb=1;
+ for(let k=0;k<=N;k++){
+  if(k>=hits)p+=comb*.25**k*.75**(N-k);
+  comb*= (N-k)/(k+1);
+ }
+ $('result').innerHTML='<span class="tag">BLIND RUN / FINISHED</span><h2>'+hits+' of 12 matches</h2><p>Chance average · 3 of 12. Independent random guesses would score this high or higher '+(p*100).toPrecision(3)+'% of the time. This includes audible cues and is exploratory.</p><button id="export">Export trial data · JSON</button>';
+ $('export').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,hits,chanceTail:p,trials:s.rows},null,2)],{type:'application/json'}));
+  a.download='Phase-Maze-'+s.rows[0].started+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+}
+const hands=createHands($('video'),msg=>{
+ $('status').textContent=msg;
+ if(msg==='Camera off'){tracking=false;cameraUI()}
+},(a,d)=>move(a,d,'hand'));
+function cameraUI(){
+ $('cam').textContent=tracking?'Stop camera':'Hand tracking';
+ $('video').hidden=!tracking;$('cam').setAttribute('aria-pressed',String(tracking));
+}
+$('cam').onclick=()=>{if(tracking)hands.stop();else{tracking=true;cameraUI();hands.start()}};
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+ const dir={arrowleft:[0,-1],arrowright:[0,1],arrowup:[1,1],arrowdown:[1,-1],f:[2,1],b:[2,-1],q:[3,-1],e:[3,1]}[e.key.toLowerCase()];
+ if(dir){e.preventDefault();move(...dir,'key')}
+});
+render();
+</script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
+</body></html>

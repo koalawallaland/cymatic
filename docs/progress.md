@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2026-12-31 · Phase Maze in Studio, linked from Perception Rooms. Move by palm or buttons, shift corridors with oscillator phase and match twelve hidden sound targets. Results stay local with optional JSON export.
 - 2026-12-31 · Lab TV opens on a new first channel at KT's request: "Everything Is a Psyop", an 11-second Instagram reel that parodies an old cable TV guide (`lab/tv/channels.json`, shelf "Up first"). The set next to the Furby TV on the home page now reads CH 1 Everything Is a Psyop. The reel's maker couldn't be read from here, so the credit links to the reel itself until KT names them. (Claude)
 - 2026-12-31 · `mall-world/tests/drone_bench.py` passes again. Since #518 the drone's first flight only opens in limbo, so the test now plays the event into limbo after the fit check before it flies. It takes about 15 minutes in the software-drawn test browser. Game unchanged. (Claude)
 - 2026-12-31 · Koala’s Desk bulletin board includes a little note for Cecilia Vicuña’s The Dream of Water at MOCA Grand Avenue through June 6, 2027, with a link to free timed admission. Existing snapshots and manifesto remain. (Codex)
