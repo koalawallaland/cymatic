@@ -35,4 +35,5 @@ $('consent').onchange=()=>{$('start').disabled=!$('consent').checked||phase!=='i
 $('start').onclick=start;$('hide').onclick=blind;$('score').onclick=score;$('reset').onclick=()=>{if(phase==='scored'||confirm('Discard the current unscored trial?'))reset()};$('again').onclick=()=>{reset();start()};$('clear').onclick=()=>{if(confirm('Clear all completed scores in this tab?')){history=[];aggregate();if(phase==='scored')reset()}};
 $('export').onclick=()=>{if(!history.length)return;const csv=['trial,audio_correct,video_correct,combined_correct,no_signal_correct,words_per_condition',...history.map((r,i)=>[i+1,r.audio,r.video,r.both,r.none,7].join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download='signal-leak-scores.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 document.querySelectorAll('.signal:not(.none)').forEach((el,j)=>{for(let i=0;i<25;i++){const d=node('i');d.style.setProperty('--h',(3+((i*13+j*7)%15))+'px');el.append(d)}});aggregate();
-</script></body></html>
+</script><script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
+</body></html>

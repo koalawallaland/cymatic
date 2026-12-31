@@ -39,4 +39,5 @@ $('compare').onclick=()=>{if(!replayed||busy)return;if(!$('after').value.trim())
 $('reset').onclick=()=>{version++;stop();phase=0;played=false;replayed=false;for(const id of ['before','after']){$(id).value='';$(id).readOnly=false}for(const id of ['suggestion','results'])$(id).hidden=true;$('reveal').disabled=true;$('compare').disabled=true;$('status').textContent='Fresh session. The earlier suggestion may still influence what you hear.';$('play').focus()};
 function pause(){version++;stop();if(ctx)ctx.suspend().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('pagehide',pause);addEventListener('keydown',e=>{if(e.key==='Escape'){$('stop').click()}});
-</script></body></html>
+</script><script type="module" src="../kwl-assets/site-count.js?v=2"></script>
+</body></html>

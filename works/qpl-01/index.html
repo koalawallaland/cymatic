@@ -72,4 +72,5 @@ $('spectrumExport').onclick=()=>{if(profile)download('QPL-01-spectrum.csv',csv([
 function calc(){const a=finite('f0'),b=finite('f1'),f=finite('qf'),d=finite('qd'),ok=a!==null&&a>0&&b!==null&&b>0;state('df',ok?(b-a).toFixed(6):'—');state('ppm',ok?((b-a)/a*1e6).toFixed(3):'—');state('mass',f!==null&&f>0&&d!==null?(-d/(56.6*(f/5)**2)).toPrecision(4):'—')}
 ['f0','f1','qf','qd'].forEach(id=>$(id).oninput=calc);
 window.addEventListener('pagehide',()=>{stream?.getTracks().forEach(t=>t.stop());try{reader?.cancel()}catch{}});
-</script></body></html>
+</script><script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
+</body></html>

@@ -14,4 +14,5 @@ $('test').onclick=()=>{const s=slots[selected];if(!s.type)message('Open circuit:
 $('testAll').onclick=()=>{const bad=slots.map((s,i)=>!s.solder?i+1:null).filter(Boolean);message(bad.length?'Continuity incomplete: '+bad.length+' socket(s) need installation/solder. First: '+bad.slice(0,6).join(', ')+(bad.length>6?'…':''):'PASS: all 16 simulated switch circuits complete!')};
 $('reset').onclick=()=>{if(!confirm('Clear all installed switches and solder joints?'))return;slots=Array.from({length:16},()=>({type:null,solder:false}));save();render();message('Build reset.')};
 $('tips').onchange=e=>$('guide').hidden=!e.target.checked;render();
-</script></body></html>
+</script><script type="module" src="../kwl-assets/site-count.js?v=2"></script>
+</body></html>

@@ -439,4 +439,5 @@ addEventListener('keydown',e=>{if($('route').hidden||e.altKey||e.ctrlKey||e.meta
 function init(){const id=location.hash.slice(1),i=stops.findIndex(s=>s[0]===id);choose(i>=0?i:checkpoint(read)?.[0]??0);tab(['world','archive','reading'].includes(id)?id:'route')}
 init();addEventListener('hashchange',init);addEventListener('storage',()=>choose(index));addEventListener('pageshow',e=>{if(e.persisted)choose(index)});
 </script>
+<script type="module" src="../kwl-assets/site-count.js?v=2"></script>
 </body></html>

@@ -461,5 +461,6 @@ $('#pick').innerHTML=AR.map((b,i)=>(i===0||AR[i-1].g!==b.g?`<h3>${b.g}</h3>`:'')
 const setAR=i=>{const a=AR[i];mv.src=arFile(a.id,'glb');mv.setAttribute('ios-src',arFile(a.id,'usdz'));$('#tip').textContent=a.tip;document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>setAR(+b.dataset.i));setAR(0);
 </script>
+<script type="module" src="../kwl-assets/site-count.js?v=2"></script>
 </body>
 </html>

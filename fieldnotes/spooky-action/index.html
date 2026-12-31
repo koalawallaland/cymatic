@@ -635,5 +635,6 @@ function show(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',Strin
 toggle.addEventListener('click',()=>show(panel.hidden));close.addEventListener('click',()=>show(false));root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)show(false)});copy.addEventListener('click',e=>{if(e.target.closest('a')){panel.hidden=true;toggle.setAttribute('aria-expanded','false')}});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});sync();
 })();
 </script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
 </body>
 </html>

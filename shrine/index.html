@@ -227,4 +227,5 @@ $("#quiet").addEventListener("click",()=>{const on=document.body.classList.toggl
 let audio;
 $("#bell").addEventListener("click",async()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C){say("A moment of quiet","Sound is unavailable in this browser.");return;}audio=audio||new C();await audio.resume();const t=audio.currentTime;[440,660,1050,1411].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035/(i+1),t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+3.4-i*.3);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+3.5);});say("鈴 · A gentle bell","Pause and listen as the sound fades.");}catch{say("A moment of quiet","Sound is unavailable; the altar remains still.");}});
 update();
-</script></body></html>
+</script><script type="module" src="../kwl-assets/site-count.js?v=2"></script>
+</body></html>

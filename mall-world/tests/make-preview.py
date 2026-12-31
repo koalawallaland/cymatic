@@ -17,7 +17,7 @@ out = swap(src, '<script src="lock.js"></script>', '<meta name="robots" content=
 out = swap(out, '<script src="dive-door.js?v=1"></script>', '')   # the teaser doesn't go in by the dive
 out = swap(out, '<title>After Closing · Mall World</title>', '<title>After Closing · preview</title>')
 out = swap(out, 'content="A dream you can walk around in. Chapter I of Mall World, free in your browser."', 'content="Fly your scout over Wilshire in the 3D world of After Closing."')
-out = swap(out, '<script type="module" src="../kwl-assets/site-count.js?v=1"></script>', '')   # the teaser isn't counted as the game
+out = swap(out, '<script type="module" src="../kwl-assets/site-count.js?v=2"></script>', '')   # the teaser isn't counted as the game
 intro = re.search(r'<div id="intro">.*?</div></div>', out, re.S)
 if not intro: sys.exit('make-preview: intro card not found in index.html')
 # Words are Claude's placeholders for Astra. The checkbox ids stay because the game reads them.
