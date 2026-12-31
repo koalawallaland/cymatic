@@ -20,7 +20,7 @@ export function mountBulletinNote(board, dialog) {
   const style = document.createElement('style');
   style.textContent = `
     .stage .pins .moca-mini-pin {
-      position: absolute; z-index: 21; top: 4%; right: 5%;
+      position: absolute; z-index: 21; top: 6%; left: 7%;
       display: block; padding: 2px 4px; border-radius: 1px;
       background: #ffebad; color: #533a44; font: 700 clamp(5px,.75vw,10px)/1.1 Georgia,serif;
       box-shadow: 0 1px 3px #251a3355; transform: rotate(3deg); pointer-events: none;
