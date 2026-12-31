@@ -89,7 +89,7 @@ export function createStage(onFailure) {
     scene.add(key);
   }
 
-  let current, close = false, last = 0, visible = false, pending = 0;
+  let current, framing = 'fullBody', last = 0, visible = false, pending = 0;
   const rigs = new Map();
   const tracking = createTracking((state, message) => {
     const on = !['off','error'].includes(state);
@@ -127,13 +127,13 @@ export function createStage(onFailure) {
     palette();
   };
   $('headset').onchange = () => {current.mic.visible = $('headset').checked;};
-  function frame(value) {
-    close = value;
-    $('fullBody').setAttribute('aria-pressed',String(!close));
-    $('closeUp').setAttribute('aria-pressed',String(close));
+  const shots = ['fullBody', 'waistUp', 'closeUp'];
+  for (const id of shots) {
+    $(id).onclick = () => {
+      framing = id;
+      for (const name of shots) $(name).setAttribute('aria-pressed', String(name === id));
+    };
   }
-  $('fullBody').onclick = () => frame(false);
-  $('closeUp').onclick = () => frame(true);
 
   function label() {
     $('sourceLabel').textContent = $('rigChoice').selectedOptions[0].textContent;
@@ -195,10 +195,22 @@ export function createStage(onFailure) {
       current.update(pose,dt);
     }
     const height = current.height, aspect = w/h;
+    const close = framing === 'closeUp';
     const span = height * (close ? (koala ? .84 : .32) : 1.10);
     const width = koala ? (close ? .49 : 1.03) : (close ? .21 : .52);
-    const half = Math.max(span,height*width/aspect)/zoom/2;
-    const focus = close ? current.faceY - (koala ? 0 : height*.04) : Math.max(height*.5,height-half*.94);
+    let half = Math.max(span,height*width/aspect)/zoom/2;
+    let focus = close ? current.faceY - (koala ? 0 : height*.04) : Math.max(height*.5,height-half*.94);
+    if (framing === 'waistUp') {
+      // Compose from rest dimensions so a raised hand never pumps the camera.
+      // Wide heads need extra cheek space. Preserve the top edge in portrait.
+      const crown = T.MathUtils.clamp(1 - current.faceY / height, .08, .42);
+      const vertical = Math.max(.62, crown * 2.25 + .20);
+      const horizontal = koala ? 1.03 : Math.max(.69, crown * 2.55);
+      const spanAtRest = height * Math.max(vertical, horizontal / aspect);
+      const center = height - .42 * spanAtRest;
+      half = spanAtRest / (2 * zoom);
+      focus = center + (current.faceY - center) * (1 - 1 / zoom);
+    }
     camera.position.set(0,focus,height*3);
     Object.assign(camera,{left:-half*aspect,right:half*aspect,top:half,bottom:-half,near:.001,far:height*8});
     camera.updateProjectionMatrix();
