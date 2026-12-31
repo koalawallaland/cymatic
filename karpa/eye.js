@@ -5,7 +5,7 @@ const starD = (x, y, s) => `M${x} ${y - s}Q${x + s * .16} ${y - s * .16} ${x + s
 const heartD = (x, y, s) => `M${x} ${y + s * .9}C${x - s * 1.4} ${y - s * .1} ${x - s * .6} ${y - s * 1.1} ${x} ${y - s * .35}C${x + s * .6} ${y - s * 1.1} ${x + s * 1.4} ${y - s * .1} ${x} ${y + s * .9}Z`;
 const INK = '#241030', EDGE = '#ffe9f8', OPEN = 'M22 40C70 8 140-2 182 26C198 70 186 140 116 168C66 178 30 156 22 124C14 98 14 66 22 40Z';
 const IRIS = [[250, 62, 27], [248, 100, 68], [266, 100, 80], [320, 100, 91]];
-export const BOX = '-28 -52 280 252', REACH = [21, 12];
+export const BOX = '-28 -52 280 252', REACH = [15, 9];
 export const irisColors = off => IRIS.map(([h, s, l]) => `hsl(${((h + off) % 360).toFixed(0)}, ${s}%, ${l}%)`);
 export const eyeDefs = (off = 60) => `<radialGradient id="keGlow"><stop offset="0" stop-color="#fff6fd" stop-opacity=".95"/><stop offset=".55" stop-color="#ffb8ee" stop-opacity=".6"/><stop offset="1" stop-color="#ffb8ee" stop-opacity="0"/></radialGradient>
 <linearGradient id="keIris" x1="0" y1="0" x2="0" y2="1">${irisColors(off).map((c, i) => `<stop offset="${[0, .45, .8, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>
@@ -36,7 +36,7 @@ export function eyeSVG(o = 1, gx = 0, gy = 0) {
 <g clip-path="url(#keRound)" filter="url(#keBlur)"><ellipse cx="78" cy="92" rx="18" ry="26" fill="#ff8fcf" opacity=".6"/><ellipse cx="122" cy="124" rx="20" ry="16" fill="#8af0cf" opacity=".55"/><ellipse cx="100" cy="144" rx="30" ry="14" fill="#fff3b0" opacity=".75"/></g>
 <ellipse cx="100" cy="102" rx="40" ry="52" fill="none" stroke="#fff" stroke-width="2" opacity=".22"/><ellipse cx="100" cy="100" rx="17" ry="26" fill="url(#kePupil)"/><ellipse cx="100" cy="98" rx="59" ry="73" fill="none" stroke="#1e1250" stroke-width="3.5" opacity=".7"/>
 <ellipse cx="130" cy="138" rx="22" ry="9" transform="rotate(-25 130 138)" fill="#fff" opacity=".32"/><ellipse cx="76" cy="70" rx="15" ry="22" transform="rotate(-18 76 70)" fill="#fff"/><circle cx="124" cy="64" r="8" fill="#fff"/><path d="${starD(112, 122, 14)}" fill="#fff" stroke="#ff9b4a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="72" cy="128" r="4" fill="#fff"/><path d="${heartD(130, 90, 6)}" fill="#fff" opacity=".9"/></g>`;
-  return `<defs><clipPath id="keLid"><path d="${lidP}L240 ${lid[3][1].toFixed(1)}V260H-40V${lid[0][1].toFixed(1)}Z"/></clipPath><clipPath id="keRound"><ellipse cx="100" cy="98" rx="60" ry="74"/></clipPath></defs><ellipse cx="106" cy="78" rx="138" ry="122" fill="url(#keGlow)"/>
+  return `<defs><clipPath id="keLid"><path d="${lidP}L240 ${lid[3][1].toFixed(1)}V260H-40V${lid[0][1].toFixed(1)}Z"/></clipPath><clipPath id="keRound"><ellipse cx="100" cy="98" rx="60" ry="74"/></clipPath></defs><ellipse cx="106" cy="78" rx="126" ry="112" fill="url(#keGlow)" opacity=".6"/>
 <g fill="${EDGE}" stroke="${EDGE}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"><path d="${OPEN}"/><path d="${band}"/>${(low + lashes).replace(/ (fill|stroke|stroke-width|stroke-linecap|opacity)="[^"]*"/g, "")}</g>
 <g clip-path="url(#keOpen)"><g clip-path="url(#keLid)"><path d="${OPEN}" fill="url(#keWhite)"/>${iris}<path d="${lidP}" fill="none" stroke="#5b3fb0" stroke-width="30" opacity=".22"/></g></g>
 <path d="M182 26C198 70 186 140 116 168C66 178 30 156 22 124C14 98 14 66 22 40" fill="none" stroke="${INK}" stroke-width="2" opacity="${(.15 + .3 * o).toFixed(2)}"/>${low}<path d="${band}" fill="${INK}"/>${lashes}`;
