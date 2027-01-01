@@ -27,7 +27,7 @@ button:hover,#save:hover{border-color:var(--mint)}
 .modes i{font:18px Arial}
 .bench{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,23vw,330px);gap:28px}
 .visual{min-width:0}
-#pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 figcaption{height:46px;font-weight:600;font-size:16px}
 figcaption b{font:600 13px monospace;border-radius:6px;color:#100916;background:var(--pink);padding:4px 7px}
 figcaption span:last-child b,#pair figure+figure b{background:var(--mint)}
@@ -54,7 +54,7 @@ aside{border:1px solid var(--line);border-radius:20px;padding:16px 22px 21px;bac
 h2{font-size:26px}
 #reset{color:var(--mint);padding:0 6px}
 #profile{width:100%;display:block;margin:12px 0 22px}
-#tuners label{display:grid;grid-template-columns:1fr auto;align-items:center;margin:7px 0}
+#tuners>div{display:grid;grid-template-columns:1fr auto;align-items:center;margin:7px 0}
 output{color:var(--mint);text-align:right}
 input[type=range]{grid-column:1/-1;cursor:pointer;appearance:none;width:100%;height:40px;margin:0;background:linear-gradient(90deg,var(--lilac) var(--level,50%),#ffffff27 0) center/100% 3px no-repeat;accent-color:var(--lilac)}
 input[type=range]::-webkit-slider-thumb{appearance:none;background:#f5f1ff;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 4px #bda2ff26}
@@ -117,10 +117,12 @@ footer{margin-top:14px}
  .caption{font-size:13px;margin-top:10px}
  aside{padding:10px 16px 18px}
  #tuners{display:block;font-size:14px}
- #tuners label{margin:0}
+ #tuners>div{margin:0}
  input[type=range]{height:44px}
  summary{font-size:21px}
  summary span{font-size:10px}
  footer{font-size:9px}
 }
 @media(max-width:365px){.brand,summary span{display:none}summary{justify-content:space-between}h1{font-size:43px}#scores small{font-size:8px}}
+
+@media(max-width:620px){#pair .ruler{font-size:9px;letter-spacing:0;gap:4px;margin-top:10px}}
