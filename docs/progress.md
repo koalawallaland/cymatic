@@ -1,6 +1,7 @@
 # Progress (newest first)
 
 - 2026-12-31 · KT Live's KT plays video has the forklift in it, at KT's yes (`mall-world/media/kt-plays-all-7.mp4`, 34 MB, 3 minutes 29, thirty scenes). Night Shift sits with the side places, after Gate 0: a pallet onto its shelf, the truck, Sonny at the office window, her line, the catch, and the door coming down. The other twenty-nine scenes are unchanged. `film_kt_plays.py` films it too, so a full refilm keeps it. (Claude)
+- 2026-12-31 · Type Matter now plays a sine tone and tracks two hands on request. Point to push, pinch to pull and raise or lower the letters in Phase. Camera frames stay in the tab.
 - 2026-12-31 · Diary: A Mind of One’s Own, a local-model experiment reflection with Cyb3rMaddy and Ollama references, privacy and explicit permissions. A single synthetic local response was verified; no tools or public endpoint. (Codex)
 - 2026-12-31 · Type Matter in Cymatic Studio, linked from Perception Rooms. Type a phrase, drag the gravity well, tune a nodal pattern, pick an orbit, climb the stairs or resolve a signal.
 - 2026-12-31 · KARPA's patch wears the big anime eye from the Spooky Action page (KT): same lids, star and heart, painted softer to match the koala, with eleven lashes instead of five, a slow blue-to-pink colour shift, and it follows the pointer or your last tap and blinks when pressed. A soft glow behind the lashes keeps them visible on the dark patch. The share picture, the desk card and KT's jacket in Mall World match. Drawn by `karpa/eye.js`, which `tools/karpa-patch/` also uses. (Claude)
