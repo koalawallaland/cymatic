@@ -8,4 +8,3 @@ canvas.sideways{touch-action:pan-y}fieldset{border:0;padding:0;margin:0 0 .8rem}
 @media(max-width:680px){#fam-table{font-size:12.5px;min-width:0}#fam-table :is(th,td){padding:.4rem .12rem}}
 .chart text{paint-order:stroke;stroke:#21182d;stroke-width:5px;stroke-linejoin:round}input[type=checkbox],input[type=radio]{color-scheme:dark}
 .chart.narrow svg{max-width:22rem;min-width:0}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

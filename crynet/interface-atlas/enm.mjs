@@ -49,7 +49,8 @@ function start(d){
  let wide=null;const draw=()=>{const w=$('enm-chart').parentElement.clientWidth;if(w===wide&&!draw.force)return;wide=w;draw.force=false;chart($('enm-chart'),d,src(),say);};
  document.querySelectorAll('input[name="enm-src"]').forEach(r=>r.addEventListener('change',()=>{draw.force=true;draw();
   const m=src()==='model',us2=m?d.residues:d.crystalResidues,mv=(m?d.model:d.fromCrystal)[us2.indexOf(53)];
-  $('enm-rho').textContent=(m?d.stats.rho:d.stats.rhoFromCrystal).toFixed(2);$('enm-his').textContent=ord(mv);$('enm-which').textContent=m?'AlphaFold’s prediction':'the crystal';
+  const rr=(m?d.stats.rho:d.stats.rhoFromCrystal).toFixed(2);for(const id of ['enm-rho','enm-rho2'])$(id).textContent=rr;
+  for(const id of ['enm-his','enm-his2'])$(id).textContent=ord(mv);$('enm-which').textContent=m?'AlphaFold’s prediction':'the 6B94 crystal';
   $('enm-source-note').textContent=m?'Computed from AlphaFold’s coordinates, which never saw these crystals.':'The same calculation on the 6B94 crystal itself, as a control.';}));
  draw();addEventListener('resize',draw);
  // How much of the real swing the softest motions point along: overlap on a 0 to 1 scale.
