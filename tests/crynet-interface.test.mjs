@@ -38,6 +38,7 @@ test('the page does not claim more than the nulls support',()=>{
  assert.ok(!/the direction test is the strong part/i.test(page));
  assert.ok(page.includes('one protein'));
  const nb=en.baselines.find(b=>/neighbour/i.test(b[0]));assert.ok(nb&&nb[1]>=en.stats.rho-0.001,'a simpler rule matches it');
+ for(const [n] of en.baselines)assert.ok(page.includes(n),'the data file and the page must use the same rule labels: '+n);
  assert.ok(/barely varies/i.test(page));
  assert.ok(!/never saw these crystals/i.test(page),'false: these crystals predate the training cutoff');
  assert.equal(page.split('THE COUNTERCHECK').length-1,1,'the heading must appear once');
