@@ -1,5 +1,6 @@
 # Known issues (newest first)
 
+- 2027-01-01 · Interface Atlas 07: one protein only; the loop’s ranking is marginal on its own (11 of 127 windows score as high); and the direction result does not survive a structured null, so the section now claims only “where”, not “which way”. No predicted-error map (PAE) and no co-folded sugar — that would need a paid GPU.
 - 2027-01-01 · Phase Memory Lab compares fixed sites at one-second intervals. Drift reduces overlap and peaks between samples can be missed. Browser checks used simulated phone widths.
 - 2027-01-01 · Interface Atlas: the AlphaFold comparison isn’t a blind test (galectin-1 crystals were public before its training cut-off), and the open loop is seen in only two crystal structures from one team. Section 04 uses the archived v4 model and 05 uses v6. The predicted error map (PAE) isn’t shown. Checked at phone size in a desktop browser, not on a real phone.
 - 2027-01-01 · Two McKenna quotes in Limbo ("tiny fraction", "womb of mind") have no confirmed source. The Lab TV reel couldn't be opened from the cloud, so its title, creator and whether it plays there are unchecked. The note hasn't been read on a real phone.

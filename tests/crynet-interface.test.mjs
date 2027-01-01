@@ -18,3 +18,29 @@ test('headline numbers on the page match the data',()=>{for(const v of [pr.stats
  assert.equal(pr.family.length,17);assert.ok(pr.family.every(m=>m.pocket[5][0]==='W'&&m.tm>=.79));assert.ok(pr.family.filter(m=>!m.name.startsWith('Galectin-1,')&&m.name!=='Galectin-1').every(m=>m.pocket[3]==='-'));
  assert.ok(pr.stats.controls.slice(0,2).every(c=>c[2]<.5));});
 test('curve keeps chain breaks and passes through every atom',()=>{const c=spline([[1,0,0,0],[2,1,0,0],[4,5,0,0],[5,6,0,0]],2);assert.equal(c.length,2);assert.deepEqual(c[0].at(-1),[2,1,0,0]);assert.ok(Math.abs(Math.hypot(...rotate([1,2,3],.4,.7))-Math.sqrt(14))<1e-9);});
+
+const {spearman,windowRank}=await import('../crynet/interface-atlas/enm.mjs');
+const en=JSON.parse(readFileSync(new URL('../crynet/interface-atlas/enm.json',import.meta.url)));
+test('the stored profiles reproduce the correlations the page quotes',()=>{
+ assert.ok(Math.abs(spearman(en.model,en.crystal)-en.stats.rho)<.01);
+ assert.ok(Math.abs(spearman(en.plddt.map(v=>-v),en.crystal)-en.stats.rhoPlddt)<.01);
+ assert.equal(spearman([1,2,3],[3,2,1]),-1);
+ assert.equal(en.model.length,en.stats.scored);assert.equal(en.crystal.length,en.stats.scored);});
+test('His53 is the most mobile scored residue, and the page says so',()=>{
+ assert.equal(en.model[en.residues.indexOf(53)],Math.max(...en.model));assert.equal(en.stats.his53Rank,1);
+ assert.ok(en.stats.his53Plddt>=95);
+ assert.equal(windowRank(en.model,en.residues.indexOf(51)+1).atLeast,en.stats.windows);
+ assert.ok(page.includes('most mobile')&&page.includes('>'+en.stats.rhoPlddt.toFixed(2)+'<'));});
+test('the page does not claim more than the nulls support',()=>{
+ const byLoop=en.nulls.find(n=>/this loop/i.test(n[0]));assert.ok(byLoop,'the structured null must be published');
+ assert.ok(byLoop[2]>.05,'not significant, so the page must not say the direction is');
+ assert.ok(/does not tell you which way/i.test(page));
+ assert.ok(!/the direction test is the strong part/i.test(page));
+ assert.ok(page.includes('one protein'));
+ const nb=en.baselines.find(b=>/neighbour/i.test(b[0]));assert.ok(nb&&nb[1]>=en.stats.rho-0.001,'a simpler rule matches it');
+ for(const [n] of en.baselines)assert.ok(page.includes(n),'the data file and the page must use the same rule labels: '+n);
+ assert.ok(/barely varies/i.test(page));
+ assert.ok(!/never saw these crystals/i.test(page),'false: these crystals predate the training cutoff');
+ assert.equal(page.split('THE COUNTERCHECK').length-1,1,'the heading must appear once');
+ assert.ok(/only suggestive/.test(page)&&page.includes(String(en.stats.rhoNoLoop.toFixed(2))),'the single-residue claim must carry its caveat in the body');
+ assert.ok(/counted down/.test(page),'rules counted downwards must be labelled');});
