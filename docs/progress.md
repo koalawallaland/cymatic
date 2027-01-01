@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2027-01-01 · Interface Atlas sections 05 and 06: AlphaFold’s galectin-1 (v6) measured against 80 crystal copies, the pocket loop it gives only one position for, and 17 galectin domains compared. Sits after Astra’s six-structure audit, which stays as it was. Every distance is in `crynet/interface-atlas/prediction.json`, from public files only. (Claude)
 - 2027-01-01 · CRYNET Interface Atlas: added an actual archived AlphaFold v4 protein-only superposition against 6B94 A, five experimental chain comparisons, residue errors, pLDDT, geometric proximity and reproducible data/export. No docking or personal data. (Codex)
 
 - 2027-01-01 · CRYNET Interface Atlas: simulated port-state lesson, local public-reference sequence alignment, 6B94 galectin-1 contact map and separate AlphaFold confidence comparison. No active scanning or personal data. (Codex)
