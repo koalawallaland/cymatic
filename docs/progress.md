@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2027-01-01 · Spectral Weave in Cymatic Studio, linked from Perception Rooms. Tune folded harmonics against the June 2023 Tomsk chart and compare the two images.
 - 2026-12-31 · Mall World's drone bench has a Build it for me button in its sticky Next bar: one tap seats every recovered part, one by one, and runs the fit check. The manual route still works. Test: `mall-world/tests/drone_autobuild.py`.
 - 2026-12-31 · KT Live's KT plays video has the forklift in it, at KT's yes (`mall-world/media/kt-plays-all-7.mp4`, 34 MB, 3 minutes 29, thirty scenes). Night Shift sits with the side places, after Gate 0: a pallet onto its shelf, the truck, Sonny at the office window, her line, the catch, and the door coming down. The other twenty-nine scenes are unchanged. `film_kt_plays.py` films it too, so a full refilm keeps it. (Claude)
 - 2026-12-31 · Type Matter now plays a sine tone and tracks two hands on request. Point to push, pinch to pull and raise or lower the letters in Phase. Camera frames stay in the tab.
