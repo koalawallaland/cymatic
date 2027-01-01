@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2027-01-01 · KT requested coherent, phase-randomized and recursively coupled fields in Phase Memory Lab with a blind run. The study uses matched spatial Fourier magnitudes.
 - 2027-01-01 · KT: take the AlphaFold work as far as it can go. **Claude’s choices** (pending KT): it adds to Astra’s Interface Atlas page, after her overlay, and the loop is the headline finding.
 - 2027-01-01 · KT: add three McKenna quotes to the game as notes in Limbo, and credit the two without a confirmed source as "attributed to". The first follows the transcript of his 4 October 1997 talk, not the shortened version online. She put an Instagram reel on Lab TV's Philosophy & mind shelf. **Claude's choices** (pending KT): all three share one note beside the second one, and the reel's name, "A reel KT saved", is a stand-in.
 - 2026-12-31 · KT: the drone bench should have an auto build ("even i got stuck and it was clunky"). **Claude's choices** (pending KT): it's one button in the sticky Next bar called Build it for me, it always shows until the fit check passes, it shows each part seating rather than jumping to the end, and it skips the four motor screws.

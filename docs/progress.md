@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2027-01-01 · Phase Memory Lab added blind three-field trials, cutoff maps, 20 seconds of ringdown, local exports and a 48-seed comparison. The two-mode bench is unchanged.
 - 2027-01-01 · Interface Atlas sections 05 and 06: AlphaFold’s galectin-1 (v6) measured against 80 crystal copies, the pocket loop it gives only one position for, and 17 galectin domains compared. Sits after Astra’s six-structure audit, which stays as it was. Every distance is in `crynet/interface-atlas/prediction.json`, from public files only. (Claude)
 - 2027-01-01 · CRYNET Interface Atlas: added an actual archived AlphaFold v4 protein-only superposition against 6B94 A, five experimental chain comparisons, residue errors, pLDDT, geometric proximity and reproducible data/export. No docking or personal data. (Codex)
 
