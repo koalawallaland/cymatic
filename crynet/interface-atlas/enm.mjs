@@ -15,7 +15,7 @@ export function spearman(a,b){
  return p/Math.sqrt(sx*sy);
 }
 // Which 5-residue windows are at least as mobile as the loop — the page's null comparison.
-export function windowRank(v,from,to){
+export function windowRank(v,from){
  const w=[];for(let i=0;i+5<=v.length;i++)w.push(v.slice(i,i+5).reduce((s,x)=>s+x,0)/5);
  const loop=w[from-1];return {atLeast:w.filter(x=>x>=loop-1e-9).length,total:w.length};
 }
@@ -37,36 +37,30 @@ function chart(svg,d,src,say){
  path(d.residues.map((u,i)=>[u,d.crystal[i]]),C.crystal);
  path(us.map((u,i)=>[u,mine[i]]),C.model,'5 3');
  const cur=el('line',{y1:56,y2:252,stroke:INK,'stroke-width':1,visibility:'hidden'});svg.append(cur);
- const read=u=>{const m=us.indexOf(u);say('Residue '+u+': '+(m<0?'not scored':'predicted '+ord(mine[m])+' percentile')+', crystals '+(obs.has(u)?ord(obs.get(u)):'—')+', AlphaFold confidence '+(conf.get(u)??'—')+'.');};
+ const read=u=>{at=u;const m=us.indexOf(u);say('Residue '+u+': '+(m<0?'not scored':'predicted '+ord(mine[m])+' percentile')+', crystals '+(obs.has(u)?ord(obs.get(u)):'—')+', AlphaFold confidence '+(conf.get(u)??'—')+'.');};
+ svg.setAttribute('tabindex','0');let at=53;
  const move=e=>{const b=svg.getBoundingClientRect(),u=Math.max(1,Math.min(135,Math.round(((e.clientX-b.left)/b.width*W-L)/(W-L-R)*134)+1));
   cur.setAttribute('x1',x(u));cur.setAttribute('x2',x(u));cur.setAttribute('visibility','visible');read(u);};
  svg.onpointermove=move;svg.onpointerdown=move;
+ svg.onkeydown=ev=>{const k={ArrowLeft:-1,ArrowRight:1,Home:-999,End:999}[ev.key];if(k===undefined)return;ev.preventDefault();at=k===-999?1:k===999?135:Math.max(1,Math.min(135,at+k));cur.setAttribute('x1',x(at));cur.setAttribute('x2',x(at));cur.setAttribute('visibility','visible');read(at);};
 }
 
 function start(d){
  const $=id=>document.getElementById(id),say=t=>{$('enm-read').textContent=t;};
  const src=()=>document.querySelector('input[name="enm-src"]:checked').value;
- let wide=null;const draw=()=>{const w=$('enm-chart').parentElement.clientWidth;if(w===wide&&!draw.force)return;wide=w;draw.force=false;chart($('enm-chart'),d,src(),say);};
- document.querySelectorAll('input[name="enm-src"]').forEach(r=>r.addEventListener('change',()=>{draw.force=true;draw();
-  const m=src()==='model',us2=m?d.residues:d.crystalResidues,mv=(m?d.model:d.fromCrystal)[us2.indexOf(53)];
+ let wide=null;const draw=force=>{const w=$('enm-chart').parentElement.clientWidth;if(w===wide&&!force)return;wide=w;chart($('enm-chart'),d,src(),say);};
+ // Everything the control affects is set here, and this runs on load too: a browser that
+ // restores the radio after a reload must not leave the numbers describing the other run.
+ const sync=force=>{const m=src()==='model',us2=m?d.residues:d.crystalResidues,arr=m?d.model:d.fromCrystal,mv=arr[us2.indexOf(53)];
+  const n=d.stats.scored,rank=1+arr.filter(v=>v>mv).length;
   const rr=(m?d.stats.rho:d.stats.rhoFromCrystal).toFixed(2);for(const id of ['enm-rho','enm-rho2'])$(id).textContent=rr;
-  for(const id of ['enm-his','enm-his2'])$(id).textContent=ord(mv);$('enm-which').textContent=m?'AlphaFold’s prediction':'the 6B94 crystal';
-  $('enm-source-note').textContent=m?'Computed from AlphaFold’s coordinates, which never saw these crystals.':'The same calculation on the 6B94 crystal itself, as a control.';}));
- draw();addEventListener('resize',draw);
- // How much of the real swing the softest motions point along: overlap on a 0 to 1 scale.
- const sv=$('enm-modes'),n=10,w2=340,h=120,b0=38,bw=(w2-b0-10)/n,top=26,base=h-26,sc=base-top;
- sv.setAttribute('viewBox','0 0 '+w2+' '+h);sv.replaceChildren();
- for(const t of [0,0.5,1]){const yy=base-t*sc;sv.append(el('line',{x1:b0-4,x2:w2-10,y1:yy,y2:yy,stroke:GRID}));sv.append(el('text',{x:b0-8,y:yy+4,fill:SOFT,'font-size':12,'text-anchor':'end'},t));}
- d.overlapCumulative.slice(0,n).forEach((v,i)=>{
-  const rr=el('rect',{x:b0+i*bw+2,y:base-v*sc,width:bw-4,height:v*sc,fill:i===3?C.model:'#2b6457',rx:3});
-  rr.append(el('title',{},(i+1)+' softest motion'+(i?'s':'')+': overlap '+v.toFixed(2)));sv.append(rr);});
- const v4=d.stats.modes4,x4=b0+3*bw+bw/2;
- sv.append(el('text',{x:x4,y:base-v4*sc-7,fill:INK,'font-size':13,'font-weight':600,'text-anchor':'middle'},v4.toFixed(2)));
- const yr=base-d.stats.modes4Random*sc;
- sv.append(el('line',{x1:b0+3*bw,x2:b0+4*bw,y1:yr,y2:yr,stroke:C.flat,'stroke-width':2.5}));
- sv.append(el('line',{x1:w2-96,x2:w2-80,y1:10,y2:10,stroke:C.flat,'stroke-width':2.5}));sv.append(el('text',{x:w2-76,y:14,fill:C.flat,'font-size':13},'chance'));
- sv.append(el('text',{x:b0+2,y:h-6,fill:SOFT,'font-size':13},'1'));
- sv.append(el('text',{x:w2-10,y:h-6,fill:SOFT,'font-size':13,'text-anchor':'end'},'softest motions, added up'));
- sv.append(el('text',{x:0,y:14,fill:INK,'font-size':13},'Overlap with the real swing'));
+  $('enm-his').textContent=rank===1?'most mobile':ord(rank)+' of '+n;
+  $('enm-his2').textContent=rank===1?'first of all '+n:ord(rank)+' of '+n;
+  $('enm-which').textContent=m?'AlphaFold’s prediction':'the 6B94 crystal';
+  $('enm-source-note').textContent=m?'Computed from AlphaFold’s coordinates alone — no crystal went into the calculation.':'The same calculation on the 6B94 crystal itself, as a control.';
+  $('enm-chart').setAttribute('aria-label','Two lines along the 135 residues, both as percentiles among the '+n+' scored residues, for '+(m?'the AlphaFold prediction':'the 6B94 crystal')+'. They peak together at the loop around residue 53.');
+  draw(force);};
+ document.querySelectorAll('input[name="enm-src"]').forEach(el=>el.addEventListener('change',()=>sync(true)));
+ sync(true);addEventListener('resize',()=>draw(false));
 }
-if(typeof document!=='undefined')fetch('enm.json?v=1').then(r=>{if(!r.ok)throw Error('The flexibility data didn’t load. Reload the page to try again.');return r.json();}).then(start).catch(e=>{document.getElementById('enm-read').textContent=e.message;});
+if(typeof document!=='undefined')fetch('enm.json?v=2').then(r=>{if(!r.ok)throw Error('http');return r.json();}).then(start).catch(()=>{document.getElementById('enm-read').textContent='The flexibility data didn’t load. Reload the page to try again.';});

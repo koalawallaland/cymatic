@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2027-01-01 · Claude: when an independent review showed the direction claim rested on a null that could not fail, the fix was to publish the weaker true claim and the failing null beside it, not to drop the section. Same for the baselines: a neighbour count matching the spring model is printed on the page.
 - 2027-01-01 · KT: "publish your own". **Claude’s choices** (pending KT): an original analysis rather than a rented-GPU fold — the spring model costs nothing and makes a point the page was already building to. Framed as an old method applied to a new object, not as a new method.
 - 2027-01-01 · KT requested coherent, phase-randomized and recursively coupled fields in Phase Memory Lab with a blind run. The study uses matched spatial Fourier magnitudes.
 - 2027-01-01 · KT: take the AlphaFold work as far as it can go. **Claude’s choices** (pending KT): it adds to Astra’s Interface Atlas page, after her overlay, and the loop is the headline finding.

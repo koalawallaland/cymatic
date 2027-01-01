@@ -21,24 +21,23 @@ test('curve keeps chain breaks and passes through every atom',()=>{const c=splin
 
 const {spearman,windowRank}=await import('../crynet/interface-atlas/enm.mjs');
 const en=JSON.parse(readFileSync(new URL('../crynet/interface-atlas/enm.json',import.meta.url)));
-test('spearman reproduces the reported correlations from the stored profiles',()=>{
+test('the stored profiles reproduce the correlations the page quotes',()=>{
  assert.ok(Math.abs(spearman(en.model,en.crystal)-en.stats.rho)<.01);
- assert.ok(Math.abs(spearman(en.plddt.map(v=>100-v),en.crystal)-en.stats.rhoPlddt)<.01);
- const keep=en.crystalResidues.map(u=>en.residues.indexOf(u));
- assert.ok(Math.abs(spearman(en.fromCrystal,keep.map(i=>en.crystal[i]))-en.stats.rhoFromCrystal)<.01);
- assert.ok(en.stats.rho>3*en.stats.rhoPlddt,'springs must beat the confidence score');
- assert.equal(spearman([1,2,3],[3,2,1]),-1);});
-test('the loop is where the prediction and the crystals agree, and the page quotes it',()=>{
- const at=u=>en.model[en.residues.indexOf(u)];
- assert.ok(Math.abs(at(53)-en.stats.his53)<.5);assert.ok(at(53)>=95);
- assert.equal(en.plddt[en.residues.indexOf(53)],en.stats.his53Plddt);assert.ok(en.stats.his53Plddt>=95,'confident and wrong is the point');
- const w=windowRank(en.model,en.residues.indexOf(51)+1);
- assert.equal(w.total,en.stats.windowsTotal);assert.equal(w.atLeast,en.stats.windows);
- assert.ok(page.includes('>'+en.stats.his53+'th<')&&page.includes('>'+en.stats.rhoPlddt.toFixed(2)+'<'));});
-test('the softest motions beat a random direction, and nothing is overclaimed',()=>{
- assert.equal(en.overlapCumulative.length,20);
- for(let i=1;i<20;i++)assert.ok(en.overlapCumulative[i]>=en.overlapCumulative[i-1]-1e-9,'cumulative overlap must not fall');
- assert.ok(en.overlapCumulative.at(-1)<=1.0000001);
- assert.ok(Math.abs(en.overlapCumulative[3]-en.stats.modes4)<.005);
- assert.ok(en.stats.modes4>5*en.stats.modes4Random&&en.stats.modes4P<.001);
- assert.ok(page.includes('one protein')&&page.includes('0 to 1'),'the single-protein limit must stay on the page');});
+ assert.ok(Math.abs(spearman(en.plddt.map(v=>-v),en.crystal)-en.stats.rhoPlddt)<.01);
+ assert.equal(spearman([1,2,3],[3,2,1]),-1);
+ assert.equal(en.model.length,en.stats.scored);assert.equal(en.crystal.length,en.stats.scored);});
+test('His53 is the most mobile scored residue, and the page says so',()=>{
+ assert.equal(en.model[en.residues.indexOf(53)],Math.max(...en.model));assert.equal(en.stats.his53Rank,1);
+ assert.ok(en.stats.his53Plddt>=95);
+ assert.equal(windowRank(en.model,en.residues.indexOf(51)+1).atLeast,en.stats.windows);
+ assert.ok(page.includes('most mobile')&&page.includes('>'+en.stats.rhoPlddt.toFixed(2)+'<'));});
+test('the page does not claim more than the nulls support',()=>{
+ const byLoop=en.nulls.find(n=>/this loop/i.test(n[0]));assert.ok(byLoop,'the structured null must be published');
+ assert.ok(byLoop[2]>.05,'not significant, so the page must not say the direction is');
+ assert.ok(/does not tell you which way/i.test(page));
+ assert.ok(!/the direction test is the strong part/i.test(page));
+ assert.ok(page.includes('one protein'));
+ const nb=en.baselines.find(b=>/neighbour/i.test(b[0]));assert.ok(nb&&nb[1]>=en.stats.rho-0.001,'a simpler rule matches it');
+ assert.ok(/barely varies/i.test(page));
+ assert.ok(!/never saw these crystals/i.test(page),'false: these crystals predate the training cutoff');
+ assert.ok(!page.includes('COUNTERCHECKTHE'));});
