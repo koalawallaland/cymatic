@@ -1,5 +1,7 @@
 # Progress (newest first)
 
+- 2027-01-01 · CRYNET Interface Atlas: added an actual archived AlphaFold v4 protein-only superposition against 6B94 A, five experimental chain comparisons, residue errors, pLDDT, geometric proximity and reproducible data/export. No docking or personal data. (Codex)
+
 - 2027-01-01 · CRYNET Interface Atlas: simulated port-state lesson, local public-reference sequence alignment, 6B94 galectin-1 contact map and separate AlphaFold confidence comparison. No active scanning or personal data. (Codex)
 
 - 2027-01-01 · Mall World: three Terence McKenna quotes, as a third note in Limbo after the Jung and Kopp one is kept. Notes now keep their own key presses, so the E that closes one can't open the next. Lab TV has a reel KT saved, under Philosophy & mind.
