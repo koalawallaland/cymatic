@@ -9,3 +9,4 @@ canvas.sideways{touch-action:pan-y}fieldset{border:0;padding:0;margin:0 0 .8rem}
 .chart text{paint-order:stroke;stroke:#21182d;stroke-width:5px;stroke-linejoin:round}input[type=checkbox],input[type=radio]{color-scheme:dark}
 .chart.narrow svg{max-width:22rem;min-width:0}
 .chart svg{touch-action:pan-y}.chart svg:focus-visible{outline:2px solid #a3e9d5;outline-offset:3px}table.plain{border-collapse:collapse;font:14px/1.5 ui-monospace,monospace;width:100%;min-width:18rem}table.plain :is(th,td){padding:.5rem .6rem;border-bottom:1px solid #4b3a58;text-align:right;color:#efe3f4;font-weight:400}table.plain th:first-child{text-align:left;color:#d3bfdc}table.plain thead th{color:#f9effb}table.plain tbody tr:last-child :is(th,td){border-bottom:none}
+table.plain td{white-space:nowrap}table.plain thead th:first-child{color:#f9effb}#fam-table thead th:first-child{color:#f9effb}
