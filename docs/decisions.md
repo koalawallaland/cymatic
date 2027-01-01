@@ -1,5 +1,6 @@
 # Decisions (KT's calls — newest first)
 
+- 2026-12-31 · KT: the drone bench should have an auto build ("even i got stuck and it was clunky"). **Claude's choices** (pending KT): it's one button in the sticky Next bar called Build it for me, it always shows until the fit check passes, it shows each part seating rather than jumping to the end, and it skips the four motor screws.
 - 2026-12-31 · KT: KARPA should have the proper anime eye with tracking from Spooky Action. **Claude's choices** (pending KT): it replaces the almond eye on the patch everywhere, sits above the halo inside the ring and has a soft glow behind the lashes. KT, same day: soften it and give it more eyelashes.
 - 2026-12-30 · KT: count visits to all pages, hidden like the desk and Mall World counts. **Claude's choices** (pending KT): a page is named by its address (`blog/oreo`); the two teasers, KT's own totals pages and `works/genesis/private-genome.html` (it allows no outside scripts) aren't counted; pages shown inside another page aren't counted; Mall World's "opened" and "started" totals still come only from the game's own pages; the Diary's older public tallies are left as they are.
 - 2026-12-30 · KT moved The Observer Observed out of the Diary into its own CRYNET notebook. About uses her signed researcher introduction.

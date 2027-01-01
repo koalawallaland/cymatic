@@ -32,7 +32,7 @@ import {mountDepths} from '@mall/dream-depths';
 import {mountQuiet} from '@mall/dream-quiet';
 import {mountChip} from './dream-chip.js?v=one-music1';
 import {chooseMusic,musicDirector} from './dream-music.js?v=refuge1';
-import {mountMorningExperience} from './dream-morning-experience.js?v=night3';
+import {mountMorningExperience} from './dream-morning-experience.js?v=autobuild1';
 import {mountWake} from './dream-wake.js?v=wake3';
 import {mountTags} from './dream-tags.js?v=speed1';
 import {mountConcourse} from './dream-concourse.js?v=look8';
@@ -57,7 +57,7 @@ import {mountResume} from './dream-resume.js?v=1';
 import {mountSpores} from './dream-spores.js?v=web14';
 import {mountReaperAlly} from './dream-reaper-ally.js?v=3';
 import {mountFoundTeeth} from './dream-found-teeth.js?v=2';
-import {readDrones} from './chapter-drones.js?v=night1';
+import {readDrones} from './chapter-drones.js?v=autobuild1';
 import {mountChapterWorld,skipLower,chapterState,advanceChapter,chapterURL,inChapter} from '../chapter-demo.js?v=web14';
 import {mountFountain} from './dream-fountain.js?v=rig2';
 import {mountGrounds} from './dream-grounds.js?v=look11';   // lamps, lanterns, palms and pool chairs outdoors

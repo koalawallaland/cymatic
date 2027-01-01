@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDroneBenchState,testDroneFit,droneBenchNext,DRONE_BENCH_PARTS,mountDroneBench} from '../mall-world/review-engine/drone-bench.js';
+import {createDroneBenchState,testDroneFit,droneBenchNext,autoBuildDroneBench,DRONE_BENCH_PARTS,mountDroneBench} from '../mall-world/review-engine/drone-bench.js';
 
 const mounts = ['Build mat','Arm ends','Lower deck','Center deck','Sensor shelf','Tail rail','Nose mount','Top shelf','Battery saddle','Rotor hubs'];
 const rotations = [0,0,1,0,2,1,0,3,0,0];
@@ -63,4 +63,36 @@ test('the walkthrough names one next tap from the card through the desk to the d
   assert.match(walk({manual:true,opened:boxes,seated:all}).text,/Run unpowered fit check/);
   assert.equal(walk({manual:true,opened:boxes,seated:all}).target,'check');
   assert.equal(walk({manual:true,opened:boxes,seated:all,checked:true}).target,'done');
+});
+
+test('auto-build seats every part from an empty desk and opens all three boxes', () => {
+  const all = [...DRONE_BENCH_PARTS];
+  const plan = autoBuildDroneBench({}, all);
+  assert.equal(plan.steps.length,10);
+  assert.equal(plan.missing,'');
+  assert.deepEqual(plan.state.seated,DRONE_BENCH_PARTS);
+  assert.deepEqual(plan.state.opened,boxes);
+  assert.equal(plan.state.manual,true);
+  assert.equal(plan.state.checked,false);
+});
+
+test('auto-build resumes from a partial assembly', () => {
+  const plan = autoBuildDroneBench({manual:true,opened:boxes,seated:['Airframe','Motor set ×4']}, [...DRONE_BENCH_PARTS]);
+  assert.equal(plan.steps.length,8);
+  assert.equal(plan.missing,'');
+});
+
+test('auto-build stops at the first missing part and keeps its box open', () => {
+  const all = [...DRONE_BENCH_PARTS].filter(p=>p!=='Camera module');
+  const plan = autoBuildDroneBench({}, all);
+  assert.deepEqual(plan.state.seated,DRONE_BENCH_PARTS.slice(0,6));
+  assert.equal(plan.missing,'Camera module');
+  assert.ok(plan.state.opened.includes('Optics and radio tray'));
+});
+
+test('auto-build with nothing on the desk seats nothing and opens no boxes', () => {
+  const plan = autoBuildDroneBench({}, []);
+  assert.deepEqual(plan.steps,[]);
+  assert.equal(plan.missing,'Airframe');
+  assert.deepEqual(plan.state.opened,[]);
 });
