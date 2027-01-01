@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Local intelligence, research privacy, and who gets to decide what a machine knows.">
+<meta property="og:title" content="A Mind of One’s Own · Cymatic Journal">
+<meta property="og:description" content="Local intelligence, research privacy, and who gets to decide what a machine knows.">
+<title>A Mind of One’s Own · Cymatic Journal</title>
+<link rel="canonical" href="https://koalawallaland.github.io/cymatic/blog/a-mind-of-ones-own/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--ink:#f3eaf6;--muted:#c1b4ca;--accent:#ffc3e5;--lav:#cbbeff;--line:#5a4864;--paper:#211828;--lime:#ddedbd}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:1.075rem/1.66 system-ui,sans-serif;background:radial-gradient(ellipse at 80% 0,#36233c 0,transparent 48rem),#14101a}header,main,footer{max-width:48rem;margin:auto;padding:0 1.25rem}nav{display:flex;gap:1rem;flex-wrap:wrap;padding:1.15rem 0;border-bottom:1px solid var(--line)}a{color:var(--accent);text-underline-offset:.19em}a:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:4px}article{padding:2rem 0 3rem}.meta,.tag,figcaption{color:var(--muted);font: .8rem/1.55 ui-monospace,monospace;letter-spacing:.045em}.meta{color:var(--lav);text-transform:uppercase}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance}h1{font-size:clamp(2.9rem,9vw,5.4rem);margin:.25em 0 .17em}.dedication{color:var(--lav);margin:0 0 2.5rem}article img{display:block;width:min(100%,28rem);height:auto;margin:2rem auto 0}footer{border-top:1px solid var(--line);padding-top:1rem;padding-bottom:1.5rem;font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><nav aria-label="Site"><a href="../../home.html">koalawallaland</a><a href="../">Journal</a><a href="../../works/">Experiments</a></nav></header>
+<main><article>
+<h1>A Mind of One’s Own</h1>
+<p class="dedication"><time datetime="2026-12-31">December 31, 2026</time> · Studio notes</p>
+<p>What happens to the conversation when the machine in the room no longer needs to call somebody else’s machine?</p>
+<p>A local model experiment for Cymatic Studio begins with that question. The starting point is Dolphin 2.9, an eight-billion-parameter Llama 3 model, running through Ollama. The spark for this was <a href="https://youtu.be/SkEUXfv9sEo">Cyb3rMaddy’s demonstration</a>.</p>
+<p>There is a material difference between sending a question to a hosted service and running the model on equipment you control. A local-only setup can keep inference off the network. It does not, by itself, make the surrounding application private: logs, backups and connected tools still matter.</p>
+<p>In <a href="../../crynet/">CRYNET</a>, the observer is part of the experiment. In <a href="../../observatory/map.html#w4tchers">W4TCHERS</a>, the question is who can observe whom. A local model brings those two questions into the same room.</p>
+<p>Can a system be useful without being given the whole archive? Can it say it doesn’t know something rather than invent an answer? Can the person asking the question decide which material it sees, and take that permission away again?</p>
+<p>Autonomy is not consciousness. Generating an unexpected answer does not establish that a machine has an inner life. Nor does the ability to propose an action give it permission to carry that action out.</p>
+<p>The experiment is deliberately small: ask questions against a curated, non-sensitive corpus; compare answers with the source; record errors; and give the model no direct file, network or action permissions. No public chatbot or unrestricted agent is part of this experiment. A first local installation test returned the expected sentence from a short, synthetic prompt. No tools, personal data or public endpoint were involved. That verifies a basic response, not accuracy or reliability.</p>
+<p>Perhaps a mind of one’s own starts, for the person sitting at the keyboard, with being allowed to keep something to oneself.</p>
+<h2>Reference</h2>
+<p class="meta"><a href="https://youtu.be/SkEUXfv9sEo">Cyb3rMaddy · video demonstration</a><br><a href="https://ollama.com/library/dolphin-llama3">Ollama · Dolphin 2.9 Llama 3 model listing</a></p>
+</article></main>
+<footer><p>Cymatic Studio · Sculpting with sound and data.</p></footer>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
+</body>
+</html>
