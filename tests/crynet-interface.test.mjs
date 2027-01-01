@@ -41,4 +41,4 @@ test('the softest motions beat a random direction, and nothing is overclaimed',(
  assert.ok(en.overlapCumulative.at(-1)<=1.0000001);
  assert.ok(Math.abs(en.overlapCumulative[3]-en.stats.modes4)<.005);
  assert.ok(en.stats.modes4>5*en.stats.modes4Random&&en.stats.modes4P<.001);
- assert.ok(page.includes('one protein'),'the single-protein limit must stay on the page');});
+ assert.ok(page.includes('one protein')&&page.includes('0 to 1'),'the single-protein limit must stay on the page');});

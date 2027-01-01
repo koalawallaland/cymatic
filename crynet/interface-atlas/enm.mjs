@@ -25,18 +25,18 @@ function chart(svg,d,src,say){
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();
  const us=src==='model'?d.residues:d.crystalResidues,mine=src==='model'?d.model:d.fromCrystal;
  const obs=new Map(d.residues.map((u,i)=>[u,d.crystal[i]])),conf=new Map(d.residues.map((u,i)=>[u,d.plddt[i]]));
- const x=u=>L+(u-1)/134*(W-L-R),y=v=>252-v/100*212;
- svg.append(el('rect',{x:x(50.5),y:30,width:x(55.5)-x(50.5),height:222,fill:'#d08a12','fill-opacity':.16}));
+ const x=u=>L+(u-1)/134*(W-L-R),y=v=>252-v/100*192;
+ svg.append(el('rect',{x:x(50.5),y:56,width:x(55.5)-x(50.5),height:196,fill:'#d08a12','fill-opacity':.16}));
  svg.append(el('text',{x:x(56.5),y:46,fill:INK,'font-size':14},'the loop, 51–55'));
  for(const t of [0,50,100]){svg.append(el('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:GRID}));svg.append(el('text',{x:L-8,y:y(t)+4,fill:SOFT,'font-size':13,'text-anchor':'end'},t));}
  for(const u of [1,30,60,90,120])svg.append(el('text',{x:x(u),y:272,fill:SOFT,'font-size':13,'text-anchor':u===1?'start':'middle'},u));
  svg.append(el('text',{x:W-R,y:292,fill:SOFT,'font-size':13,'text-anchor':'end'},'residue number'));
  svg.append(el('text',{x:L,y:18,fill:INK,'font-size':14},'Percentile, 100 = moves most'));
  const path=(pairs,stroke,dash)=>{let s='',last=-9;for(const [u,v] of pairs){s+=(u===last+1?'L':'M')+x(u).toFixed(1)+' '+y(v).toFixed(1);last=u;}
-  svg.append(el('path',Object.assign({d:s,fill:'none',stroke,'stroke-width':2.4,'stroke-linejoin':'round'},dash?{'stroke-dasharray':dash}:{})));};
+  svg.append(el('path',Object.assign({d:s,fill:'none',stroke,'stroke-width':wide?2.4:1.6,'stroke-linejoin':'round'},dash?{'stroke-dasharray':dash}:{})));};
  path(d.residues.map((u,i)=>[u,d.crystal[i]]),C.crystal);
  path(us.map((u,i)=>[u,mine[i]]),C.model,'5 3');
- const cur=el('line',{y1:30,y2:252,stroke:INK,'stroke-width':1,visibility:'hidden'});svg.append(cur);
+ const cur=el('line',{y1:56,y2:252,stroke:INK,'stroke-width':1,visibility:'hidden'});svg.append(cur);
  const read=u=>{const m=us.indexOf(u);say('Residue '+u+': '+(m<0?'not scored':'predicted '+ord(mine[m])+' percentile')+', crystals '+(obs.has(u)?ord(obs.get(u)):'—')+', AlphaFold confidence '+(conf.get(u)??'—')+'.');};
  const move=e=>{const b=svg.getBoundingClientRect(),u=Math.max(1,Math.min(135,Math.round(((e.clientX-b.left)/b.width*W-L)/(W-L-R)*134)+1));
   cur.setAttribute('x1',x(u));cur.setAttribute('x2',x(u));cur.setAttribute('visibility','visible');read(u);};
@@ -48,16 +48,24 @@ function start(d){
  const src=()=>document.querySelector('input[name="enm-src"]:checked').value;
  let wide=null;const draw=()=>{const w=$('enm-chart').parentElement.clientWidth;if(w===wide&&!draw.force)return;wide=w;draw.force=false;chart($('enm-chart'),d,src(),say);};
  document.querySelectorAll('input[name="enm-src"]').forEach(r=>r.addEventListener('change',()=>{draw.force=true;draw();
-  const m=src()==='model';$('enm-rho').textContent=(m?d.stats.rho:d.stats.rhoFromCrystal).toFixed(2);
+  const m=src()==='model',us2=m?d.residues:d.crystalResidues,mv=(m?d.model:d.fromCrystal)[us2.indexOf(53)];
+  $('enm-rho').textContent=(m?d.stats.rho:d.stats.rhoFromCrystal).toFixed(2);$('enm-his').textContent=ord(mv);$('enm-which').textContent=m?'AlphaFold’s prediction':'the crystal';
   $('enm-source-note').textContent=m?'Computed from AlphaFold’s coordinates, which never saw these crystals.':'The same calculation on the 6B94 crystal itself, as a control.';}));
  draw();addEventListener('resize',draw);
- // the overlap bars: how much of the real opening the softest motions account for
- const s=$('enm-modes'),n=10,w2=320,h=108;s.setAttribute('viewBox','0 0 '+w2+' '+h);
- d.overlapCumulative.slice(0,n).forEach((v,i)=>{const bw=(w2-40)/n;
-  const r=el('rect',{x:20+i*bw+2,y:h-16-v*(h-48),width:bw-4,height:v*(h-48),fill:i<4?C.model:'#2f6f60',rx:3});
-  r.append(el('title',{},(i+1)+' softest motion'+(i?'s':'')+': '+(v*100).toFixed(0)+'% of the real opening'));s.append(r);});
- s.append(el('text',{x:20,y:h-3,fill:SOFT,'font-size':11},'1'));s.append(el('text',{x:w2-20,y:h-3,fill:SOFT,'font-size':11,'text-anchor':'end'},'10 motions'));
- const rnd=d.stats.modes4Random*(h-48);s.append(el('line',{x1:20,x2:w2-20,y1:h-16-rnd,y2:h-16-rnd,stroke:C.flat,'stroke-width':2,'stroke-dasharray':'4 3'}));
- s.append(el('text',{x:20,y:12,fill:C.flat,'font-size':11},'dashed line: a random direction'));
+ // How much of the real swing the softest motions point along: overlap on a 0 to 1 scale.
+ const sv=$('enm-modes'),n=10,w2=340,h=120,b0=38,bw=(w2-b0-10)/n,top=26,base=h-26,sc=base-top;
+ sv.setAttribute('viewBox','0 0 '+w2+' '+h);sv.replaceChildren();
+ for(const t of [0,0.5,1]){const yy=base-t*sc;sv.append(el('line',{x1:b0-4,x2:w2-10,y1:yy,y2:yy,stroke:GRID}));sv.append(el('text',{x:b0-8,y:yy+4,fill:SOFT,'font-size':12,'text-anchor':'end'},t));}
+ d.overlapCumulative.slice(0,n).forEach((v,i)=>{
+  const rr=el('rect',{x:b0+i*bw+2,y:base-v*sc,width:bw-4,height:v*sc,fill:i===3?C.model:'#2b6457',rx:3});
+  rr.append(el('title',{},(i+1)+' softest motion'+(i?'s':'')+': overlap '+v.toFixed(2)));sv.append(rr);});
+ const v4=d.stats.modes4,x4=b0+3*bw+bw/2;
+ sv.append(el('text',{x:x4,y:base-v4*sc-7,fill:INK,'font-size':13,'font-weight':600,'text-anchor':'middle'},v4.toFixed(2)));
+ const yr=base-d.stats.modes4Random*sc;
+ sv.append(el('line',{x1:b0+3*bw,x2:b0+4*bw,y1:yr,y2:yr,stroke:C.flat,'stroke-width':2.5}));
+ sv.append(el('line',{x1:w2-96,x2:w2-80,y1:10,y2:10,stroke:C.flat,'stroke-width':2.5}));sv.append(el('text',{x:w2-76,y:14,fill:C.flat,'font-size':13},'chance'));
+ sv.append(el('text',{x:b0+2,y:h-6,fill:SOFT,'font-size':13},'1'));
+ sv.append(el('text',{x:w2-10,y:h-6,fill:SOFT,'font-size':13,'text-anchor':'end'},'softest motions, added up'));
+ sv.append(el('text',{x:0,y:14,fill:INK,'font-size':13},'Overlap with the real swing'));
 }
 if(typeof document!=='undefined')fetch('enm.json?v=1').then(r=>{if(!r.ok)throw Error('The flexibility data didn’t load. Reload the page to try again.');return r.json();}).then(start).catch(e=>{document.getElementById('enm-read').textContent=e.message;});
