@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="description" content="A concept sculpture of a hand grown through with mycelium, and the real fungal computing research behind it.">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:title" content="Fungal Computing Hand"><meta property="og:description" content="A concept sculpture of a hand grown through with mycelium, and the real fungal computing research behind it.">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/works/fungal-hand/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/fungal-hand.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#121016"><title>Fungal Computing Hand</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Mono&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="top"><a href="../../home.html">Back to the desk</a><a href="../cell-3d/">Cymatic Microlab</a></header>
+<main>
+<section class="hero" id="hero" aria-labelledby="title">
+  <img class="still" id="still" src="hand-still.webp" width="1600" height="1000" alt="A translucent smoke-grey hand standing upright. Pale threads of mycelium branch beneath its surface, thin gold lines run to each fingertip, and moss grows around the wrist.">
+  <canvas id="stage" tabindex="0" role="img" aria-label="3D hand sculpture. Drag, or use the arrow keys, to turn it."></canvas>
+  <div class="label">
+    <h1 id="title">Fungal Computing Hand</h1>
+    <p class="medium">Smoked-opal resin, mycelium, gold, moss<br>Concept sculpture, drawn in 3D</p>
+    <p class="about">A hand that threads of fungus have grown through. The pulses of light are illustration. Nothing here is a live recording.</p>
+    <p class="detail" id="detail" aria-live="polite"></p>
+  </div>
+  <div class="panel" id="panel" hidden>
+    <div class="views" role="group" aria-label="Look closer">
+      <button type="button" data-view="whole" aria-pressed="true">Whole hand</button><button type="button" data-view="tip" aria-pressed="false">Fingertip</button><button type="button" data-view="threads" aria-pressed="false">Mycelium</button><button type="button" data-view="moss" aria-pressed="false">Moss</button>
+    </div>
+    <label class="curl">Fingers <input id="curl" type="range" min="0" max="100" value="22" aria-valuetext="Mostly open"></label>
+    <div class="toggles"><button type="button" id="uv" aria-pressed="false">UV lamp</button><button type="button" id="clear" aria-pressed="false">Clear resin</button><button type="button" id="motion" aria-pressed="true">Motion</button></div>
+  </div>
+</section>
+
+<section class="split" aria-labelledby="real">
+  <h2 id="real">What is sculpture, and what is hardware</h2>
+  <div class="pair">
+    <div><h3>In the sculpture</h3>
+      <dl><dt>Threads through the whole hand</dt><dd>Drawn by a growth program. Living mycelium sealed in cured resin would not keep growing.</dd>
+      <dt>Moving light</dt><dd>An illustration of signals travelling, sped up so you can see it.</dd>
+      <dt>Gold lines and fingertip pads</dt><dd>They show where contacts could sit. They aren’t wired to anything.</dd>
+      <dt>Violet glow</dt><dd>It comes from a lamp outside the hand. The fungus isn’t glowing by itself. Under the lamp the moss turns red because its chlorophyll glows red.</dd></dl></div>
+    <div><h3>On a real bench</h3>
+      <dl><dt>A flat culture</dt><dd>Mycelium in a dish or a block of wood shavings, kept damp, or dried once it has grown.</dd>
+      <dt>Small, slow voltages</dt><dd>Pairs of electrodes read the difference between two points, usually a few thousandths of a volt or less.</dd>
+      <dt>A converter before the computer</dt><dd>A Raspberry Pi has no analog inputs. It needs an amplifier and an analog-to-digital converter in between.</dd>
+      <dt>Controls</dt><dd>The same electrodes in a dish with no fungus. Damp material and metal make voltages of their own.</dd></dl></div>
+  </div>
+</section>
+
+<section class="science" aria-labelledby="sci">
+  <h2 id="sci">What has been measured</h2>
+  <div class="finds">
+    <article><p class="fig">5.85 kHz</p><h3>Shiitake that remembers</h3><p>A team at Ohio State grew shiitake mycelium, dried it and used it as a memristor, a part whose resistance depends on what has passed through it. It worked as memory up to this speed, at about 90% accuracy.</p><p class="src"><a href="https://doi.org/10.1371/journal.pone.0328965">LaRocco et al., PLOS ONE, 2025</a></p></article>
+    <article><p class="fig">2.6 and 14 min</p><h3>Two slow rhythms</h3><p>Electrodes in oyster mushrooms picked up voltage spikes at two typical spacings. Whether the spikes carry messages is a hypothesis, and it is still argued over.</p><p class="src"><a href="https://doi.org/10.1098/rsos.211926">Adamatzky, Royal Society Open Science, 2022</a></p></article>
+    <article><p class="fig">8 channels</p><h3>Activity that travels</h3><p>A star of electrodes in oyster mycelium found activity reaching other regions after seconds, minutes or hours. This one is a preprint, so it hasn’t been through peer review.</p><p class="src"><a href="https://arxiv.org/abs/2601.08099">Adamatzky, arXiv, 2026</a></p></article>
+  </div>
+</section>
+</main>
+<footer><p>The hand starts from the <a href="https://github.com/immersive-web/webxr-input-profiles">WebXR generic hand</a> (MIT licence, Amazon), reshaped for this piece. The mycelium, gold, moss and resin were made here.</p></footer>
+<script type="module" src="page.js?v=1"></script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
+</body>
+</html>
