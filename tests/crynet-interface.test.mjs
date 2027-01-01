@@ -40,4 +40,6 @@ test('the page does not claim more than the nulls support',()=>{
  const nb=en.baselines.find(b=>/neighbour/i.test(b[0]));assert.ok(nb&&nb[1]>=en.stats.rho-0.001,'a simpler rule matches it');
  assert.ok(/barely varies/i.test(page));
  assert.ok(!/never saw these crystals/i.test(page),'false: these crystals predate the training cutoff');
- assert.ok(!page.includes('COUNTERCHECKTHE'));});
+ assert.equal(page.split('THE COUNTERCHECK').length-1,1,'the heading must appear once');
+ assert.ok(/only suggestive/.test(page)&&page.includes(String(en.stats.rhoNoLoop.toFixed(2))),'the single-residue claim must carry its caveat in the body');
+ assert.ok(/counted down/.test(page),'rules counted downwards must be labelled');});

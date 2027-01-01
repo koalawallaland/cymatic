@@ -20,10 +20,10 @@ export function windowRank(v,from){
  const loop=w[from-1];return {atLeast:w.filter(x=>x>=loop-1e-9).length,total:w.length};
 }
 
-function chart(svg,d,src,say){
+function chart(svg,d,src2,say){
  const wide=svg.parentElement.clientWidth>=560,W=wide?Math.round(svg.parentElement.clientWidth):380,L=30,R=10,H=300;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();
- const us=src==='model'?d.residues:d.crystalResidues,mine=src==='model'?d.model:d.fromCrystal;
+ const us=src2==='model'?d.residues:d.crystalResidues,mine=src2==='model'?d.model:d.fromCrystal;
  const obs=new Map(d.residues.map((u,i)=>[u,d.crystal[i]])),conf=new Map(d.residues.map((u,i)=>[u,d.plddt[i]]));
  const x=u=>L+(u-1)/134*(W-L-R),y=v=>252-v/100*192;
  svg.append(el('rect',{x:x(50.5),y:56,width:x(55.5)-x(50.5),height:196,fill:'#d08a12','fill-opacity':.16}));
@@ -37,12 +37,12 @@ function chart(svg,d,src,say){
  path(d.residues.map((u,i)=>[u,d.crystal[i]]),C.crystal);
  path(us.map((u,i)=>[u,mine[i]]),C.model,'5 3');
  const cur=el('line',{y1:56,y2:252,stroke:INK,'stroke-width':1,visibility:'hidden'});svg.append(cur);
- const read=u=>{at=u;const m=us.indexOf(u);say('Residue '+u+': '+(m<0?'not scored':'predicted '+ord(mine[m])+' percentile')+', crystals '+(obs.has(u)?ord(obs.get(u)):'—')+', AlphaFold confidence '+(conf.get(u)??'—')+'.');};
+ const read=u=>{at=u;const m=us.indexOf(u);say('Residue '+u+': '+(m<0?'not scored':(src2==='model'?'predicted ':'springs put it ')+ord(mine[m])+' percentile')+', crystals '+(obs.has(u)?ord(obs.get(u)):'—')+', AlphaFold confidence '+(conf.get(u)??'—')+'.');};
  svg.setAttribute('tabindex','0');let at=53;
  const move=e=>{const b=svg.getBoundingClientRect(),u=Math.max(1,Math.min(135,Math.round(((e.clientX-b.left)/b.width*W-L)/(W-L-R)*134)+1));
   cur.setAttribute('x1',x(u));cur.setAttribute('x2',x(u));cur.setAttribute('visibility','visible');read(u);};
  svg.onpointermove=move;svg.onpointerdown=move;
- svg.onkeydown=ev=>{const k={ArrowLeft:-1,ArrowRight:1,Home:-999,End:999}[ev.key];if(k===undefined)return;ev.preventDefault();at=k===-999?1:k===999?135:Math.max(1,Math.min(135,at+k));cur.setAttribute('x1',x(at));cur.setAttribute('x2',x(at));cur.setAttribute('visibility','visible');read(at);};
+ svg.onkeydown=ev=>{const k={ArrowLeft:-1,ArrowRight:1,Home:-999,End:999}[ev.key];if(k===undefined)return;ev.preventDefault();const first=cur.getAttribute('visibility')==='hidden';at=k===-999?1:k===999?135:first?at:Math.max(1,Math.min(135,at+k));cur.setAttribute('x1',x(at));cur.setAttribute('x2',x(at));cur.setAttribute('visibility','visible');read(at);};
 }
 
 function start(d){
