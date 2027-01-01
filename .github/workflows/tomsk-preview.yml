@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - name: Test phone and desktop controls
         run: |
-          python -m pip install playwright==1.51.0
+          python -m pip install playwright==1.51.0 Pillow
           python -m http.server 8765 -b 127.0.0.1 >/dev/null 2>&1 &
           python -u - <<'PY'
           from playwright.sync_api import sync_playwright
@@ -57,7 +57,7 @@ jobs:
             dl.value.save_as('export.png')
             print(dl.value.suggested_filename,os.path.getsize('export.png'))
             assert not errors,errors
-  t.locator('.back').click()
+            t.locator('.back').click()
             assert t.url.endswith('/experiments/')
             if width==1440:
              t.goto('http://127.0.0.1:8765/studio/matter/')
@@ -68,11 +68,15 @@ jobs:
       - name: Render review sheet
         if: always()
         run: |
-          command -v magick || magick(){ convert "$@"; }
-          for img in page1440 page390 neighbor diff390 export; do
-            if [ -f "$img.png" ]; then
-              echo "BEGIN-$img"
-              magick "$img.png" -resize '1040x1120>' -quality 72 jpeg:- | base64
-              echo "END-$img"
-            fi
-          done
+          python - <<'PY'
+          from PIL import Image
+          import base64,io,os
+          for img in ('page1440','page390','neighbor','diff390','export'):
+           if not os.path.exists(img+'.png'):continue
+           frame=Image.open(img+'.png').convert('RGB')
+           frame.thumbnail((1120,1250))
+           buf=io.BytesIO()
+           frame.save(buf,format='JPEG',quality=75)
+           data=base64.b64encode(buf.getvalue()).decode()
+           for start in range(0,len(data),4000):print('QA-'+img+'::'+data[start:start+4000])
+          PY
