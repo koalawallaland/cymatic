@@ -18,3 +18,27 @@ test('headline numbers on the page match the data',()=>{for(const v of [pr.stats
  assert.equal(pr.family.length,17);assert.ok(pr.family.every(m=>m.pocket[5][0]==='W'&&m.tm>=.79));assert.ok(pr.family.filter(m=>!m.name.startsWith('Galectin-1,')&&m.name!=='Galectin-1').every(m=>m.pocket[3]==='-'));
  assert.ok(pr.stats.controls.slice(0,2).every(c=>c[2]<.5));});
 test('curve keeps chain breaks and passes through every atom',()=>{const c=spline([[1,0,0,0],[2,1,0,0],[4,5,0,0],[5,6,0,0]],2);assert.equal(c.length,2);assert.deepEqual(c[0].at(-1),[2,1,0,0]);assert.ok(Math.abs(Math.hypot(...rotate([1,2,3],.4,.7))-Math.sqrt(14))<1e-9);});
+
+const {spearman,windowRank}=await import('../crynet/interface-atlas/enm.mjs');
+const en=JSON.parse(readFileSync(new URL('../crynet/interface-atlas/enm.json',import.meta.url)));
+test('spearman reproduces the reported correlations from the stored profiles',()=>{
+ assert.ok(Math.abs(spearman(en.model,en.crystal)-en.stats.rho)<.01);
+ assert.ok(Math.abs(spearman(en.plddt.map(v=>100-v),en.crystal)-en.stats.rhoPlddt)<.01);
+ const keep=en.crystalResidues.map(u=>en.residues.indexOf(u));
+ assert.ok(Math.abs(spearman(en.fromCrystal,keep.map(i=>en.crystal[i]))-en.stats.rhoFromCrystal)<.01);
+ assert.ok(en.stats.rho>3*en.stats.rhoPlddt,'springs must beat the confidence score');
+ assert.equal(spearman([1,2,3],[3,2,1]),-1);});
+test('the loop is where the prediction and the crystals agree, and the page quotes it',()=>{
+ const at=u=>en.model[en.residues.indexOf(u)];
+ assert.ok(Math.abs(at(53)-en.stats.his53)<.5);assert.ok(at(53)>=95);
+ assert.equal(en.plddt[en.residues.indexOf(53)],en.stats.his53Plddt);assert.ok(en.stats.his53Plddt>=95,'confident and wrong is the point');
+ const w=windowRank(en.model,en.residues.indexOf(51)+1);
+ assert.equal(w.total,en.stats.windowsTotal);assert.equal(w.atLeast,en.stats.windows);
+ assert.ok(page.includes('>'+en.stats.his53+'th<')&&page.includes('>'+en.stats.rhoPlddt.toFixed(2)+'<'));});
+test('the softest motions beat a random direction, and nothing is overclaimed',()=>{
+ assert.equal(en.overlapCumulative.length,20);
+ for(let i=1;i<20;i++)assert.ok(en.overlapCumulative[i]>=en.overlapCumulative[i-1]-1e-9,'cumulative overlap must not fall');
+ assert.ok(en.overlapCumulative.at(-1)<=1.0000001);
+ assert.ok(Math.abs(en.overlapCumulative[3]-en.stats.modes4)<.005);
+ assert.ok(en.stats.modes4>5*en.stats.modes4Random&&en.stats.modes4P<.001);
+ assert.ok(page.includes('one protein'),'the single-protein limit must stay on the page');});
