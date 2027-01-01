@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2027-01-01 · Mall World: three Terence McKenna quotes, as a third note in Limbo after the Jung and Kopp one is kept. Notes now keep their own key presses, so the E that closes one can't open the next. Lab TV has a reel KT saved, under Philosophy & mind.
 - 2027-01-01 · Phase Memory Lab: classical two-mode parametric resonance, detuned/no-pump controls, energy decay and phase-sum estimates, with a public source-grounded research note. Private handoffs remain private. (Codex)
 
 - 2027-01-01 · Spectral Weave in Cymatic Studio, linked from Perception Rooms. Tune folded harmonics against the June 2023 Tomsk chart and compare the two images.
