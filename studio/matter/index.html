@@ -45,12 +45,41 @@ label{flex-basis:100%}.bar{gap:4px;padding:6px 14px}label span{min-width:75px}
 canvas{height:clamp(300px,46svh,550px)}
 header,small{font-size:10px}header{gap:4px;padding-bottom:10px}header button{padding:0 10px}
 main{padding-top:8px}footer{margin:12px 4px;font-size:14px;gap:10px}}
+.deck{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#171420;padding:12px 16px;border-radius:18px 18px 0 0}
+.deck button{font-size:14px;min-width:132px}
+.deck [aria-pressed=true]{background:var(--mint);color:#12121a}
+#pitch{color:#ffd0e8;font:15px monospace;min-width:68px}
+.deck label{max-width:210px;margin-right:auto}
+#status{font-size:13px;color:var(--ink)}
+video{position:absolute;right:12px;top:12px;width:clamp(76px,13%,144px);max-height:30%;border-radius:12px;transform:scaleX(-1);pointer-events:none;border:1px solid var(--mint)}
+.stage{position:relative}
+.guide{margin:0;padding:0 16px 12px;color:#dad4e6;background:#171420;font-size:14px;line-height:1.5}
+.guide span{color:var(--mint)}
+canvas{height:clamp(330px,49svh,700px)}
+@media(max-width:820px){
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:9px 12px 0}
+.deck label{grid-column:2;grid-row:2;width:100%;gap:4px;max-width:none}
+.deck label span{min-width:0;font-size:10px}
+.deck button{min-width:0;padding:0 6px}
+#status{grid-column:1/-1;padding-bottom:6px}
+.guide{font-size:13px;padding:0 12px 10px}
+canvas{height:clamp(258px,38svh,510px)}
+}
 </style></head><body>
 <main>
 <header><a href="../../experiments/">← ROOMS</a><small><a href="../../home.html"><b>✳</b> CYMATIC STUDIO</a></small><button id="play">Ⅱ Pause</button></header>
 <div class="row"><h1>Type Matter</h1><nav aria-label="Choose an effect"></nav></div>
 <figure>
-<canvas aria-label="Interactive typography" aria-describedby="hint" role="img"></canvas>
+<div class="deck">
+<button id="sound" aria-pressed="false">Enable sound</button>
+<span id="pitch"></span>
+<label><span>VOL</span><input type="range" id="level" aria-label="Volume" min="0" max="100" value="30"></label>
+<button id="camera" aria-pressed="false" aria-describedby="instructions">Track hands</button>
+<span id="status" role="status">Camera off · local video only</span>
+</div>
+<p class="guide" id="instructions">Move right to raise pitch. <span>Point to push</span> · <b>pinch to pull</b>. With two hands, the midpoint sets pitch.</p>
+<div class="stage"><video hidden muted autoplay playsinline aria-hidden="true"></video>
+<canvas aria-label="Interactive typography" aria-describedby="hint" role="img"></canvas></div>
 <div class="bar">
 <label><span>YOUR TEXT</span><input id="words" maxlength="36" value="CYMATIC STUDIO" autocomplete="off" spellcheck="false"></label>
 <label><span id="control"></span><input type="range" min="0" max="100" id="dial"><output for="dial"></output></label>
@@ -65,7 +94,7 @@ const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'
   paths=['../phase-maze/','../../works/lux/','../../works/research/','../../fieldnotes/geometry-lab/','../../works/cymatic-field/'],
   names=['Gravity','Phase','Orbit','Stairs','Signal'],
   labels=['MASS','OSCILLATOR','TILT','TRAVEL','TUNING'],
-  hints=['Drag the gravity well. Tap to collapse the rings.','Tune the nodal pattern. Tap to release the letters.','Select an orbit to bring its notebook forward.','Scroll or drag to climb through the words.','Slide right to bring the message out of the noise.'],
+  hints=['Drag the gravity well. Tap to collapse the rings.','Raise your hands for letters. Lower them for a standing wave. Tap to tune.','Select an orbit to bring its notebook forward.','Scroll or drag to climb through the words.','Slide right to bring the message out of the noise.'],
   values=[57,40,53,28,82],motion=matchMedia('(prefers-reduced-motion: reduce)');
 let W,H,t=0,phrase=words.value,power=.57,selection=0,mode=0,still=motion.matches,
   boxes=[],x0=.5,y0=.5,burst=-10,phaseStart=0,dirty=true,last=0,fade=-2;
@@ -73,6 +102,252 @@ const tau=2*Math.PI,prior=document.createElement('canvas'),buf=document.createEl
 let seed=7531;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const dust=Array.from({length:6200},()=>[rand(),rand(),rand(),rand()]);
+// Adapted from Phase Maze. Only the model and runtime come from the network.
+// A session owns its camera and detector even if a later start supersedes it.
+function createSculptor(video, status, pose) {
+  const cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const model = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  let session = null;
+
+  function release(run, message) {
+    if (session !== run) return;
+    session = null;
+    cancelAnimationFrame(run.frame);
+    clearTimeout(run.timeout);
+    run.stream?.getTracks().forEach(track => {
+      track.onended = null;
+      track.stop();
+    });
+    video.srcObject = null;
+    try { run.detector?.close(); } catch { /* The WebGL context may already be lost. */ }
+    pose([]);
+    status(message, false);
+  }
+
+  function stop() {
+    if (session) release(session, 'Camera off');
+  }
+
+  async function start() {
+    stop();
+    const run = session = {};
+    const fail = message => release(run, message);
+    let lastMessage;
+    function say(message) {
+      if (session === run && lastMessage !== message) status(lastMessage = message, true);
+    }
+
+    let previous = -1, sampled = -Infinity;
+    function tick(now) {
+      if (session !== run) return;
+      if (video.readyState >= 2 && video.currentTime !== previous && now - sampled >= 50) {
+        sampled = now;
+        previous = video.currentTime;
+        clearTimeout(run.timeout);
+        run.timeout = setTimeout(() => fail('Camera stalled · restart tracking'), 5000);
+        try {
+          const {landmarks} = run.detector.detectForVideo(video, now);
+          pose(landmarks);
+
+        } catch {
+          fail('Tracking interrupted · restart or use touch');
+          return;
+        }
+      }
+      if (session === run) run.frame = requestAnimationFrame(tick);
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      fail('Camera needs HTTPS and a supported browser');
+      return false;
+    }
+    let loadingModel = false;
+    try {
+      say('Allow camera access');
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false, video: {facingMode:'user', width:{ideal:640}, height:{ideal:480}}
+      });
+      if (session !== run) {
+        stream.getTracks().forEach(track => track.stop());
+        return false;
+      }
+      run.stream = stream;
+      const track = stream.getVideoTracks()[0];
+      if (!track || track.readyState === 'ended') {
+        fail('Camera unavailable · use touch');
+        return false;
+      }
+      track.onended = () => fail('Camera disconnected · use touch');
+      run.timeout = setTimeout(() => fail('Camera timed out · restart tracking'), 10000);
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+      if (session !== run) return false;
+      loadingModel = true;
+      clearTimeout(run.timeout);
+      run.timeout = setTimeout(() => fail('Model timed out · check connection'), 45000);
+      say('Loading hand model…');
+      const {FilesetResolver, HandLandmarker} = await import(cdn + '/vision_bundle.mjs');
+      if (session !== run) return false;
+      const files = await FilesetResolver.forVisionTasks(cdn + '/wasm');
+      if (session !== run) return false;
+      const detector = await HandLandmarker.createFromOptions(files, {
+        baseOptions: {modelAssetPath:model}, runningMode:'VIDEO', numHands:2,
+        minHandDetectionConfidence:.55, minHandPresenceConfidence:.55
+      });
+      if (session !== run) {
+        detector.close();
+        return false;
+      }
+      run.detector = detector;
+      clearTimeout(run.timeout);
+      run.timeout = setTimeout(() => fail('Camera stalled · restart tracking'), 5000);
+      say('Show a hand');
+      run.frame = requestAnimationFrame(tick);
+      return true;
+    } catch (error) {
+      fail(error.name === 'NotAllowedError' ? 'Camera permission denied · use touch' :
+        loadingModel ? 'Hand model unavailable · check connection' : 'Camera unavailable · use touch');
+      return false;
+    }
+  }
+  return {start, stop};
+}
+
+// A single sine voice. No audio or video device is opened at page load.
+const sound=$('#sound'), level=$('#level'), camera=$('#camera'), lens=$('video');
+let voice=null, tracking=false, tips=[], lostTimer;
+const clamp01=n=>Math.max(0,Math.min(1,n));
+function pitch(){
+ return mode===1?frequency:Math.round(135*2**(power*2));
+}
+function retune(){
+ const hz=pitch();
+ $('#pitch').textContent=hz+' Hz';
+ if(!voice)return;
+ const {ctx,osc,gain}=voice;
+ osc.frequency.setTargetAtTime(hz,ctx.currentTime,.034);
+ // Leaving the camera frame gates the sound without changing the volume setting.
+ const amp=tracking&&!tips.length?0:.08*(+level.value/100)**1.5;
+ gain.gain.setTargetAtTime(amp,ctx.currentTime,.023)
+}
+function mute(){
+ const old=voice;voice=null;
+ sound.textContent='Enable sound';sound.setAttribute('aria-pressed','false');
+ if(!old)return;
+ const {ctx,gain,osc}=old;
+ gain.gain.setTargetAtTime(0,ctx.currentTime,.012);
+ osc.stop(ctx.currentTime+.08);
+ setTimeout(()=>ctx.close().catch(()=>{}),130)
+}
+sound.onclick=async()=>{
+ if(voice){mute();return}
+ let ctx;
+ try{
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.value=pitch();gain.gain.value=0;
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();
+  const ticket=voice={ctx,osc,gain};
+  sound.textContent='Mute sound';sound.setAttribute('aria-pressed','true');
+  await ctx.resume();
+  if(voice===ticket)retune()
+ }catch{
+  if(ctx&&voice?.ctx!==ctx){ctx.close().catch(()=>{});return}
+  mute();sound.textContent='Retry sound'
+ }
+};
+level.oninput=retune;
+
+function release(){
+ clearTimeout(lostTimer);
+ if(tips.length){tips=[];dirty=true;retune()}
+}
+function report(message,active){
+ const wasTracking=tracking;
+ tracking=active;
+ if(!active){
+  // No surprise sustained note when the camera is turned off or interrupted.
+  if(wasTracking)mute();
+  release()
+ }
+ camera.setAttribute('aria-pressed',String(active));
+ camera.textContent=active?'Stop camera':'Track hands';
+ $('#status').textContent=message;
+ lens.hidden=!active;retune()
+}
+function sculpt(landmarks){
+ if(!tracking)return;
+ if(!landmarks.length){
+  release();
+  if($('#status').textContent!=='Show hands to play')$('#status').textContent='Show hands to play';
+  return
+ }
+ clearTimeout(lostTimer);
+ lostTimer=setTimeout(()=>{release();if(tracking)$('#status').textContent='Waiting for hands…'},450);
+ const previous=tips.slice();
+ tips=landmarks.slice(0,2).map(points=>{
+  const d=(i,j)=>Math.hypot((points[i].x-points[j].x)*lens.videoWidth,(points[i].y-points[j].y)*lens.videoHeight);
+  const spread=d(4,8)/Math.max(1,d(5,17));
+  const pull=clamp01((.83-spread)/.56);
+  const x=clamp01(1-points[8].x),y=clamp01(points[8].y);
+  // Associate by proximity even when the detector swaps the hands.
+  const distance=h=>Math.hypot(h.x-x,h.y-y);
+  previous.sort((a,b)=>distance(a)-distance(b));
+  const prev=previous[0]&&distance(previous[0])<.23?previous.shift():null;
+  const mix=(a,key)=>prev?.[key]===undefined?a:a*.45+prev[key]*.55;
+  return {x:mix(x,'x'),y:mix(y,'y'),pull:mix(pull,'pull')}
+ });
+ const target=100*clamp01((tips.reduce((sum,h)=>sum+h.x,0)/tips.length-.1)/.8);
+ const old=+dial.value;
+ if(!drag&&Math.abs(target-old)>(mode===1?6:1.25)){
+  dial.value=target;
+  if(+dial.value!==old)tune()
+ }
+ const label=tips.map(h=>h.pull>.5?'Pull':'Push').join(' · ');
+ if($('#status').textContent!==label)$('#status').textContent=label;
+ dirty=true;retune()
+}
+const tracker=createSculptor(lens,report,sculpt);
+camera.onclick=()=>tracking?tracker.stop():tracker.start();
+function quiet(){mute();tracker.stop();release()}
+addEventListener('pagehide',quiet);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')quiet()});
+
+// Convert fingertips to the current drawing space once per layer.
+function field(){
+ if(!tips.length)return null;
+ const inv=c.getTransform().inverse();
+ const radius=Math.min(W,H)*.38;
+ const nodes=tips.map(h=>{
+  const p=inv.transformPoint({x:h.x*canvas.width,y:h.y*canvas.height});
+  return {x:p.x,y:p.y,strength:1.78*h.pull-.83}
+ });
+ const r2=radius*radius;
+ return (x,y)=>{
+  let u=x,v=y;
+  for(const h of nodes){
+   const dx=h.x-x,dy=h.y-y,f=1-(dx*dx+dy*dy)/r2;
+   if(f>0){u+=dx*f*f*h.strength;v+=dy*f*f*h.strength}
+  }
+  return [u,v]
+ }
+}
+function drawTips(){
+ c.save();
+ for(const h of tips){
+  const x=h.x*W,y=h.y*H,r=24-14*h.pull;
+  const color=h.pull>.5?'#ffaad7':'#91ffed';
+  glow(x,y,65,color+'4d');
+  c.strokeStyle=c.fillStyle=color;c.lineWidth=1.6;
+  c.beginPath();c.arc(x,y,r,0,tau);c.stroke();
+  c.beginPath();c.arc(x,y,3,0,tau);c.fill()
+ }
+ c.restore()
+}
+
 function resize(){
  W=canvas.clientWidth;H=canvas.clientHeight;
  const ratio=Math.min(devicePixelRatio,2,1750/W);
@@ -96,6 +371,7 @@ function gravity(){
    c.globalAlpha=.18+.78*j;c.fillStyle=i%3?'#ffc09e':'#92cfff';c.fillRect(x,y,1.5*d+.45,1.1)
  }
  c.globalAlpha=1;
+ const warp=field();
  const chars=Array.from(phrase.toUpperCase()+'  ✦  ');
  for(let k=0;k<12;k++){
    let r=R*(1.09+.13*k+.019*k*k)*(1-.93*pull);
@@ -107,7 +383,7 @@ function gravity(){
      let a=tau*j/n+t*(.16+.33*power)/(1+k*.21)+k*.79+pull*1.7;
      let x=r*Math.sin(a),y=-r*Math.cos(a)*.88;
      if(Math.abs(x)>W+size||Math.abs(y)>H+size)continue;
-     c.save();c.translate(x,y);c.rotate(a);c.fillText(chars[j%chars.length],0,0,size*.97);c.restore()
+     c.save();if(warp)c.translate(...warp(x,y));else c.translate(x,y);c.rotate(a);c.fillText(chars[j%chars.length],0,0,size*.97);c.restore()
    }
  }
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
@@ -120,32 +396,44 @@ function gravity(){
 }
 let entered=0;
 let plate=[],ink=[],frequency=0;
+const patterns=new Map();let savedPhrase;
 function buildPlate(){
  if(!W||mode!==1)return;
+ if(savedPhrase!==phrase){
+ savedPhrase=phrase;
  const m=buf.getContext('2d');buf.width=740;buf.height=120;
  m.font='900 100px Arial';m.textAlign='center';m.textBaseline='middle';m.fillText(phrase,370,60,720);
- const pixels=m.getImageData(0,0,740,120).data;ink=[];plate=[];
+ const pixels=m.getImageData(0,0,740,120).data;ink=[];
  for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>95)ink.push([(i/4%740-370)/740,(Math.floor(i/2960)-60)/740]);
  if(!ink.length)ink=[[0,0]];
+ }
  const n=2+Math.floor(power*5),k=n+1+Math.round(power*10)%2;
  frequency=9*(k*k+n*n)+90;
+ if(patterns.has(frequency)){plate=patterns.get(frequency);return}
+ plate=[];
  const cos=Math.cos;
  for(let i=0;i<230;i++)for(let j=0;j<230;j++){
   let a=i/230,b=j/230;
   if(Math.abs(cos(n*a*Math.PI)*cos(k*b*Math.PI)-cos(k*a*Math.PI)*cos(n*b*Math.PI))<.08)plate.push([a-.5,b-.5])
  }
- phaseStart=t;
+ patterns.set(frequency,plate);
 }
 function phase(){
- c.translate(W/2,H/2);let side=Math.min(W*.91,H*.92),scale=Math.min(W*.89,H*1.7);
+ c.translate(W/2,H/2);const warp=field();let side=Math.min(W*.91,H*.92),scale=Math.min(W*.89,H*1.7);
  glow(0,0,side*.8,'#5638ac66');
  let a=still?1:(1-Math.cos(Math.min(1,(t-phaseStart)/1.6)*Math.PI))*.5;
  if(!still&&t-phaseStart>3)a=.5+.5*Math.cos((t-phaseStart-3)*1.12);
+ if(warp){
+  const height=tips.reduce((v,h)=>v+h.y,0)/tips.length;
+  a=clamp01((height-.30)/.40);
+  a=a*a*(3-2*a)
+ }
  c.globalCompositeOperation='lighter';
  for(let i=0;i<dust.length;i++){
   let [u,v,d,j]=dust[i],p=plate[Math.floor(u*plate.length)],s=ink[Math.floor(v*ink.length)];
-  let r=side*a*(1-a)*j,angle=d*tau+t;
+  let r=side*a*(1-a)*j*(warp ? .24 : 1),angle=d*tau+t;
   let x=p[0]*side*a+s[0]*scale*(1-a)+r*Math.cos(angle),y=p[1]*side*a+s[1]*scale*(1-a)+r*Math.sin(angle);
+  if(warp)[x,y]=warp(x,y);
   c.fillStyle=i%3?'#8fe8ffac':'#ff99bdae';c.fillRect(x,y,1+d,1+d)
  }
 }
@@ -158,6 +446,7 @@ function stairs(){
   c.translate(W/2,H*.075);
   c.transform(1,-.085,.21,1,-H*.1,0);
   c.textBaseline='middle';c.textAlign='center';
+  const warp=field();
   const vertex=i=>{
     const z=Math.pow(1.27,i-shift-11);
     return [W*.47*z,H*z];
@@ -171,11 +460,21 @@ function stairs(){
     c.beginPath();c.moveTo(-w,y);c.lineTo(w,y);c.lineTo(v,y+h);c.lineTo(-v,y+h);c.closePath();
     c.fillStyle=g;c.fill();c.strokeStyle=ink;c.lineWidth=.7;c.stroke();
     c.fillStyle='#100f20';c.fillRect(-v,y+h,v*2,b-y-h+.6);
-    c.save();c.translate(0,(b+y+h)/2);
+    c.save();const mid=(b+y+h)/2;c.translate(0,mid);
     c.font='900 72px sans-serif';
     const word=lines[k].toUpperCase();
-    c.scale(v*1.92/Math.max(1,c.measureText(word).width),(b-y-h)*.016);
-    c.fillStyle=ink;c.fillText(word,0,0);c.restore();
+    const sx=v*1.92/Math.max(1,c.measureText(word).width),sy=(b-y-h)*.016;
+    c.scale(sx,sy);c.fillStyle=ink;
+    if(!warp)c.fillText(word,0,0);
+    else{
+      let left=-v*.96;
+      for(const ch of word){
+        const advance=c.measureText(ch).width*sx;
+        const [px,py]=warp(left+advance/2,mid);
+        c.fillText(ch,px/sx,(py-mid)/sy);left+=advance
+      }
+    }
+    c.restore();
     c.fillStyle=ink;c.fillRect(-v,b-1,v*2,1);
   }
   c.restore();
@@ -219,12 +518,15 @@ function orbit(){
     c.bezierCurveTo(-r*.42,r*(p*3-1.4),r*.4,r*(Math.sin(t*.26+p*4)-.5),r,r*(.9-p));c.stroke();
   }
   c.restore();rings(true);
+  const warp=field();
   const inscription=Array.from(phrase.toUpperCase()+'  ✦  ');
   const ring=r*1.34, count=inscription.length*Math.max(1,Math.floor(tau*ring/((compact?10:14)*inscription.length)));
   c.save();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff2fa';
   c.font='bold '+(compact?11:15)+'px monospace';
   for(let i=0;i<count;i++){
-    c.save();c.rotate(i*tau/count+t*.15);c.fillText(inscription[i%inscription.length],0,-ring,tau*ring/count);c.restore()
+    const angle=i*tau/count+t*.15,px=ring*Math.sin(angle),py=-ring*Math.cos(angle);
+    c.save();if(warp)c.translate(...warp(px,py));else c.translate(px,py);
+    c.rotate(angle);c.fillText(inscription[i%inscription.length],0,0,tau*ring/count);c.restore()
   }
   c.restore();
   c.textAlign='center';c.textBaseline='middle';
@@ -262,6 +564,7 @@ function signal(){
   const g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.68);
   g.addColorStop(0,'#2525cf');g.addColorStop(1,'#090a38');
   c.fillStyle=g;c.fillRect(0,0,W,H);
+  const warp=field();
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const idx=j*nx+i;
     const noise=((idx*17213^idx*idx*733)>>>0)%1021/1021;
@@ -272,7 +575,9 @@ function signal(){
     const s=d*(.32+v*.51);
     c.globalAlpha=Math.min(1,.2+.18*wave+v);
     c.fillStyle=v>.55?'#f9f6ff':'#77c7ff';
-    c.fillRect((W-nx*d)/2+i*d+(d-s)/2,(H-ny*d)/2+j*d+(d-s)/2,s,s);
+    let px=(W-nx*d)/2+i*d+(d-s)/2,py=(H-ny*d)/2+j*d+(d-s)/2;
+    if(warp)[px,py]=warp(px,py);
+    c.fillRect(px,py,s,s);
   }
   c.restore();
 }
@@ -284,6 +589,7 @@ function frame(now){
   c.fillStyle='#dfd6ff88';
   for(let i=0;i<440;i++){let [a,b,d]=dust[i];c.fillRect(a*W,b*H,d*1.5,d*1.5)}
   c.save();boxes=[gravity,phase,orbit,stairs,signal][mode]()||[];c.restore();
+  drawTips();
   const f=(t-fade)/.62;
   if(!still&&f<1){c.save();c.globalAlpha=1-f;c.translate(W/2,H/2);c.scale(1-f*.42,1-f*.42);c.rotate(.18*f);c.drawImage(prior,-W/2,-H/2,W,H);c.restore()}
  }
@@ -295,12 +601,13 @@ function select(i){
 function tune(){
  values[mode]=+dial.value;power=+dial.value/100;
  if(mode===1)buildPlate();
+ retune();
  $('output').textContent=mode===1?frequency+' Hz':dial.value+'%';
  dirty=true
 }
 function choose(i){
  if(!still&&W){prior.width=canvas.width;prior.height=canvas.height;prior.getContext('2d').drawImage(canvas,0,0);fade=t}
- mode=i;entered=t;boxes=[];dial.step=i===1?10:1;dial.value=values[i];$('#control').textContent=labels[i];
+ mode=i;phaseStart=entered=t;boxes=[];dial.step=i===1?10:1;dial.value=values[i];$('#control').textContent=labels[i];
  describe();canvas.setAttribute('aria-label',names[i]+' · '+phrase);
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
  menu.hidden=i!==2;select([2,0,selection,3,4][i]);tune()
@@ -316,7 +623,7 @@ dial.oninput=tune;
 function describe(){$('#hint').textContent=still&&mode<2?['Drag to position the gravity well.','Tune the pattern with the slider or tap the field.'][mode]:hints[mode]}
 function pause(v){still=v;describe();play.textContent=v?'▷ Play':'Ⅱ Pause';fade=-2;dirty=true}
 motion.onchange=()=>pause(motion.matches);
-play.onclick=()=>pause(!still);
+play.onclick=()=>{if(!still)quiet();pause(!still)};
 let drag=null;
 function interact(e){
  const {left,top}=canvas.getBoundingClientRect(),x=e.clientX-left,y=e.clientY-top;
@@ -348,7 +655,7 @@ go.onclick=e=>{
  if(still||motion.matches||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
  e.preventDefault();
  if(leaving)return;
- leaving=true;
+ leaving=true;quiet();
  const url=go.href;
  if(mode===0)burst=t;
  const exit=['scale(.15) rotate(30deg)','scale(1.4)','scale(3)','translateY(30%) scale(2)','scaleY(.02)'][mode];
@@ -357,7 +664,7 @@ go.onclick=e=>{
 };
 addEventListener('pageshow',()=>{leaving=false;canvas.getAnimations().forEach(a=>a.cancel())});
 addEventListener('resize',resize);
-pause(still);choose(0);resize();requestAnimationFrame(frame)
+pause(still);resize();choose(1);fade=-2;requestAnimationFrame(frame)
 </script>
 <script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
 </body></html>
