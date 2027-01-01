@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Trace · Hand synth</title>
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff6ff;background:radial-gradient(ellipse at 75% 15%,#462f57,transparent 60%),#100c1c;font:16px/1.5 system-ui;min-height:100vh;color-scheme:dark}
+main{max-width:680px;margin:auto;padding:24px 18px 52px}
+a,small{color:#dec8ff}small{letter-spacing:.14em;font-size:11px}
+header,section,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:normal clamp(38px,9vw,66px)/1.1 Georgia;margin:24px 0 8px;letter-spacing:-.04em}
+p{color:#e1d5ed;margin:8px 0 16px}
+figure{position:relative;overflow:hidden;border-radius:26px;margin:0 0 14px;background:radial-gradient(ellipse at 24% 80%,#504071,transparent 64%),linear-gradient(120deg,#141327,#34213f);border:1px solid #decaff66}
+video,canvas{width:100%;display:block;height:clamp(220px,36vh,380px)}
+video{position:absolute;transform:scaleX(-1);opacity:.48}
+canvas{position:relative;touch-action:none;cursor:crosshair}
+button,select,details{font:inherit;background:#271f36;border:1px solid #ffffff40;color:inherit;border-radius:16px;padding:11px 14px;cursor:pointer}
+button{flex:1}#camera{background:linear-gradient(115deg,#c2f1ec,#eac5ff);color:#1a1225;font-weight:650;flex:2}
+button:disabled{opacity:.55}
+label{margin:12px 0}input{max-width:55%;accent-color:#eac5ff}details{background:#ffffff09}
+summary{font-weight:600}#status{font-size:14px;color:#aef0e1}
+</style><a href="../../home.html">Desk</a> · 
+<main>
+<header><a href="./">← Listening room</a><small>CYMATIC STUDIO</small></header>
+<h1>Sound Trace</h1>
+<p>Hold and glide on the glass, or show one hand to the camera. Move your index tip and vary the gap between thumb and finger.</p>
+<figure>
+<video muted playsinline></video>
+<canvas aria-label="Touch instrument. With keyboard focus, hold Space to play and use arrows to move." tabindex="0"></canvas>
+</figure>
+<section><button id="camera">Use camera</button><button id="stop">Stop</button></section>
+<p role="status" id="status">Touch ready · Start with your volume low.</p>
+<label>Output <input type="range" id="level" min="0" max="100" value="24"></label>
+<details open><summary>Gesture mapping</summary>
+<div id="maps"></div>
+</details>
+<p>Camera mode downloads MediaPipe from jsDelivr and Google. Frames are processed here, without recording or uploading. Move out of view to mute. Stop releases the camera.</p>
+<p>Keyboard · Focus the glass and hold Space. Use arrows to move and + / − to change the gap. Escape stops everything.</p>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s)
+const pad=$('canvas'), pen=pad.getContext('2d'), video=$('video'), camera=$('#camera'), level=$('#level')
+const status=t=>$('#status').textContent=t
+const clamp=x=>Math.min(1,Math.max(0,x))
+let coords=[.5,.5,.55], ctx, osc, filter, pan, gain, stream, model, session=0, pointer=null, key=false, sounding=false, watchdog
+const routes=['Across','Height','Finger gap'].map((name,i)=>{
+  const label=document.createElement('label'), select=document.createElement('select')
+  label.append(name,select)
+  for(const option of ['Pitch','Brightness','Amplitude','Stereo','Off'])select.add(new Option(option,option))
+  select.selectedIndex=i
+  select.onchange=()=>{
+    const other=routes.find(r=>r!==select&&r.value===select.value)
+    if(other)other.value='Off'
+    if(sounding)voice()
+  }
+  $('#maps').append(label)
+  return select
+})
+function init(){
+  if(!ctx){
+    ctx=new AudioContext()
+    osc=ctx.createOscillator()
+    osc.type='triangle'
+    filter=ctx.createBiquadFilter()
+    pan=ctx.createStereoPanner()
+    gain=ctx.createGain()
+    gain.gain.value=0
+    osc.connect(filter).connect(pan).connect(gain).connect(ctx.destination)
+    osc.start()
+  }
+  ctx.resume().catch(()=>status('Tap the glass to resume audio.'))
+}
+function voice(){
+  if(!ctx)return
+  const v={Pitch:.45,Brightness:.65,Amplitude:.6,Stereo:.5}
+  routes.forEach((r,i)=>v[r.value]=coords[i])
+  const set=(p,x)=>p.setTargetAtTime(x,ctx.currentTime,.028)
+  set(osc.frequency,98*2**(3*v.Pitch))
+  set(filter.frequency,180*36**v.Brightness)
+  set(pan.pan,2*v.Stereo-1)
+  set(gain.gain,.002*level.value*v.Amplitude)
+  sounding=true
+  draw()
+}
+function mute(){
+  if(gain)gain.gain.setTargetAtTime(0,ctx.currentTime,.014)
+  sounding=false
+  draw()
+}
+level.oninput=()=>{if(sounding)voice()}
+function draw(){
+  const w=pad.width,h=pad.height
+  pen.clearRect(0,0,w,h)
+  const x=w*coords[0],y=h*(1-coords[1])
+  for(let n=0;n<30;n++){
+    pen.beginPath()
+    for(let j=0;j<=180;j++){
+      const u=j/180
+      const z=h*(.5+(n-15)*.016)+Math.sin(8*u+n*.13)*h*.14+
+        (y-h/2)*Math.exp(-22*(u-x/w)**2)*.68
+      pen.lineTo(u*w,z)
+    }
+    pen.strokeStyle='hsla('+(171+n*5)+',95%,84%,.42)'
+    pen.stroke()
+  }
+  const r=28+coords[2]*60
+  pen.beginPath();pen.arc(x,y,r,0,7);pen.strokeStyle='#fff9';pen.stroke()
+  pen.beginPath();pen.arc(x,y,9,0,7);pen.fillStyle=sounding?'#fff':'#fff7';pen.fill()
+}
+new ResizeObserver(()=>{pad.width=pad.clientWidth*2;pad.height=pad.clientHeight*2;draw()}).observe(pad)
+function stop(){
+  session++
+  clearTimeout(watchdog)
+  stream?.getTracks().forEach(t=>t.stop())
+  stream=null
+  video.srcObject=null
+  pointer=null;key=false
+  mute()
+  if(ctx){ctx.close();ctx=osc=gain=null}
+  camera.disabled=false
+  status('Stopped · Touch to play again.')
+}
+$('#stop').onclick=stop
+window.addEventListener('pagehide',stop)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+window.addEventListener('keydown',e=>{if(e.key==='Escape')stop()})
+function move(e){
+  if(pointer!==e.pointerId)return
+  const box=pad.getBoundingClientRect()
+  coords=[clamp((e.clientX-box.left)/box.width),clamp(1-(e.clientY-box.top)/box.height),.58]
+  voice()
+}
+pad.onpointerdown=e=>{
+  if(pointer!==null)return
+  stop();init()
+  status('Touch · Lift to mute.')
+  pointer=e.pointerId
+  pad.setPointerCapture(pointer)
+  move(e)
+}
+pad.onpointermove=move
+pad.onlostpointercapture=pad.onpointercancel=pad.onpointerup=e=>{
+  if(pointer===e.pointerId){pointer=null;mute()}
+}
+pad.onkeydown=e=>{
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat){stop();init();key=true;status('Keyboard · Release Space to mute.');voice()}}
+  const action={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowDown:[1,-1],ArrowUp:[1,1],'+':[2,1],'-':[2,-1]}[e.key]
+  if(action&&key){e.preventDefault();coords[action[0]]=clamp(coords[action[0]]+action[1]*.04);voice()}
+}
+pad.onkeyup=e=>{if(e.code==='Space'&&key){key=false;mute()}}
+pad.onblur=()=>{if(key){key=false;mute()}}
+function fail(id){
+  if(id===session){stop();status('Camera unavailable. Check HTTPS, camera access and network, or use touch.')}
+}
+camera.onclick=async()=>{
+  stop()
+  const id=session
+  camera.disabled=true
+  status('Preparing hand tracking…')
+  try{
+    init()
+    if(!model){
+      const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+      const {FilesetResolver,HandLandmarker}=await import(base+'/vision_bundle.mjs')
+      const loaded=await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(base+'/wasm'),{
+        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},
+        runningMode:'VIDEO',numHands:1
+      })
+      if(id!==session){loaded.close();return}
+      model=loaded
+    }
+    if(id!==session)return
+    const feed=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640}},audio:false})
+    if(id!==session){feed.getTracks().forEach(t=>t.stop());return}
+    stream=feed
+    feed.getVideoTracks()[0].onended=()=>fail(id)
+    video.srcObject=feed
+    await video.play()
+    if(id!==session)return
+    status('Camera on · Bring one hand into view.')
+    let previous=-1,last=-100
+    function tick(now){
+      if(id!==session)return
+      try{
+        if(video.readyState>=2&&previous!==video.currentTime&&now-last>40){
+          previous=video.currentTime;last=now
+          const hand=model.detectForVideo(video,now).landmarks[0]
+          if(hand){
+            const distance=(a,b)=>Math.hypot((hand[a].x-hand[b].x)*video.videoWidth,(hand[a].y-hand[b].y)*video.videoHeight)
+            coords=[clamp(1-hand[8].x),clamp(1-hand[8].y),clamp((distance(4,8)/Math.max(1,distance(5,17))-.12)/1.18)]
+            voice()
+            clearTimeout(watchdog)
+            watchdog=setTimeout(mute,300)
+          }else if(sounding)mute()
+        }
+        requestAnimationFrame(tick)
+      }catch{fail(id)}
+    }
+    requestAnimationFrame(tick)
+  }catch{fail(id)}
+}
+</script>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Trace · Cymatic Studio</title>
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><style>
+*{box-sizing:border-box}body{margin:auto;max-width:640px;padding:5vh 22px;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#462f57,transparent 65%),#110f1e;color:#faf2ff;font:16px/1.55 system-ui}a,small{color:#d9bdf9}small{letter-spacing:.16em}h1{font:italic clamp(48px,10vw,76px) Georgia;margin:20px 0}section,article{background:#201b31bb;border:1px solid #ffffff27;border-radius:24px;padding:22px;margin:18px 0}button,textarea,select{font:inherit;border:1px solid #bda8db66;border-radius:14px;color:inherit;background:#151127;padding:12px;margin:6px 0}button{cursor:pointer;background:linear-gradient(120deg,#a6f3eb,#edbcff);color:#21132e;font-weight:650;padding-inline:19px}button:disabled{opacity:.45}textarea{width:100%}select{max-width:100%}progress{width:100%;accent-color:#b5efe7;height:7px}article{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}label{display:block;margin-top:12px}
+</style><a href="../../home.html">Desk</a> · 
+<a href="../">‹ Cymatic Studio</a>
+<h1>Sound Trace</h1>
+<small>01 &nbsp; / &nbsp; BLIND LISTENING</small>
+<p>Use stereo headphones at low volume. Listen with your eyes closed. Let your hands respond before you name anything. No camera needed.</p>
+<section id="room">
+<div id="count"></div><progress max="12" value="0"></progress>
+<p><button id="listen">▶ Play · 5 seconds</button></p>
+<label for="note">What did your hands do? What did you hear?</label>
+<textarea id="note" rows="4" maxlength="1400"></textarea>
+<label for="tag">Give the movement your own short name</label>
+<input id="tag" style="font:inherit;background:#151127;color:white;border:1px solid #84739a;border-radius:12px;width:100%;padding:12px;margin:8px 0" maxlength="60">
+<small style="letter-spacing:0">Reuse the same name if a gesture returns. “Still” is fine.</small>
+<p><button disabled id="next">Lock response →</button></p>
+<div role="status" id="msg"></div></section>
+<div id="results"></div>
+<p id="privacy">Responses stay in this browser. The answer key appears after all 12 trials.</p>
+<details><summary>Instrument · open after listening</summary><p>Seeing the controls may influence your responses.</p><a href="play.html">Play the hand synth →</a></details>
+<script>
+function tone(k){
+ const rate=24000,n=rate*5,a=new Float32Array(n),b=new Float32Array(n)
+ let phase=0
+ for(let i=0;i<n;i++){
+  const t=i/rate,u=Math.sin(Math.PI*t/5)**2,d=k%2?1-u:u,m=k>>1
+  phase+=2*Math.PI*180*(m===0?2**(d*.8):1)/rate
+  let s=0,power=0
+  for(let j=1;j<=16;j++){
+   const w=1/Math.pow(j,m===1?3-2.35*d:1.55)
+   s+=Math.sin(j*phase)*w;power+=w*w
+  }
+  const gain=.12*Math.min(1,t*12,(5-t)*12)*(m===2?.18+.82*d:1)
+  const angle=m===3?(.05+.9*d)*Math.PI/2:Math.PI/4
+  a[i]=gain*s*Math.cos(angle)/Math.sqrt(power)
+  b[i]=gain*s*Math.sin(angle)/Math.sqrt(power)
+ }
+ return [a,b]
+}
+const $=id=>document.getElementById(id),key='trace-round-v1'
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]
+ }
+ return a
+}
+let state,ctx,played=false,stale=false
+window.addEventListener("storage",e=>{if(e.key===key){stale=true;ready();$("msg").textContent="Round changed in another tab. Reload before continuing."}})
+try{state=JSON.parse(localStorage.getItem(key))}catch{}
+if(!state){
+ let order
+ do{order=[2,...shuffle([0,1,3,4,5,6,7,2,0,5,7])]}
+ while(order.some((x,i)=>order.slice(i+1,i+4).includes(x)))
+ state={order,answers:[]}
+}
+const {order,answers}=state
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state))}
+ catch{$('privacy').textContent='Storage unavailable. Keep this page open to preserve your round.'}
+}
+function ready(){
+ $('next').disabled=stale||!(played&&$('note').value.trim()&&$('tag').value.trim())
+}
+$('note').oninput=$('tag').oninput=ready
+$('listen').onclick=async()=>{
+ $('listen').disabled=true;$('next').disabled=true;played=false
+ try{
+  ctx??=new AudioContext()
+  await ctx.resume()
+  const buf=ctx.createBuffer(2,120000,24000)
+  tone(order[answers.length]).forEach((v,i)=>buf.copyToChannel(v,i))
+  const src=ctx.createBufferSource()
+  src.buffer=buf;src.connect(ctx.destination)
+  src.onended=()=>{played=true;$('listen').disabled=false;$('listen').textContent='▶ Replay';ready()}
+  src.start();$('msg').textContent=''
+ }catch{$('listen').disabled=false;$('msg').textContent='Open in a browser with audio enabled and try again.'}
+}
+$('next').onclick=()=>{
+ if($('next').disabled)return
+ answers.push({note:$('note').value.trim(),tag:$('tag').value.trim()})
+ save();played=false;$('note').value=$('tag').value='';ready();show()
+}
+function show(){
+ if(answers.length<12){
+ $('count').textContent='Trial '+(answers.length+1)+' of 12'
+ document.querySelector('progress').value=answers.length
+ $('listen').textContent='▶ Play · 5 seconds'
+ $('listen').focus({preventScroll:true})
+ return
+ }
+ $('room').hidden=true
+ const names=['Pitch rose and returned','Pitch fell and returned','Upper harmonics strengthened and returned','Upper harmonics softened and returned','Volume swelled and returned','Volume dipped and returned','Stereo moved left → right → left','Stereo moved right → left → right']
+ const norm=s=>s.tag.toLowerCase().replace(/\s+/g,' ')
+ let hits=0
+ const pairs=[]
+ order.forEach((k,i)=>{
+  const j=order.indexOf(k)
+  if(j!==i){hits+=Number(norm(answers[i])===norm(answers[j]));pairs.push((j+1)+' & '+(i+1))}
+ })
+ $('privacy').hidden=true
+ $('results').innerHTML='<h2>'+hits+' / 4 matching gesture names</h2><p>Identical sounds appeared in trials '+pairs.join(', ')+'. This counts repeated labels only. Compare your descriptions with the changes below. One label for everything would also score 4/4.</p><p>Five-second synthesized tones, each changing to the midpoint and back. Trial 1 is fixed. The rest are shuffled. This explores consistency and does not establish technical expertise.</p><a href="play.html">Open hand synth →</a>'
+ answers.forEach((a,i)=>{
+ const el=document.createElement('article')
+ el.textContent=(i+1)+' · '+names[order[i]]+'\n'+a.tag+'\n'+a.note
+ $('results').append(el)
+ })
+ const reset=document.createElement('button');reset.textContent='Clear and start over'
+ reset.onclick=()=>{if(confirm('Erase all responses?')){try{localStorage.removeItem(key)}catch{} location.reload()}}
+ $('results').append(reset)
+}
+save();show()
+</script></html>
