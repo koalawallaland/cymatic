@@ -36,7 +36,7 @@ async def main():
         await pg.wait_for_timeout(700); o = await obj(pg); check('day: then the desk and the drone', 'build the scout' in o, o)
         check('day: no breakfast yet', 'breakfast' not in (await at(pg, 866, -3.9)).lower())
         await at(pg, 872.75, 2.35); check('day: the desk offers its chair', await step(pg, 'Sit at your desk'))
-        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=night1');
+        await pg.evaluate("""async()=>{const m=await import('./review-engine/drone-bench.js?v=autobuild1');
           localStorage.setItem(m.DRONE_BENCH_KEY,JSON.stringify({opened:[],manual:false,seated:m.DRONE_BENCH_PARTS,checked:true}))}""")
         kept = await pg.evaluate("JSON.stringify(Object.fromEntries(Object.entries(localStorage)))"); await pg.context.close()
 
