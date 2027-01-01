@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2027-01-01 · Phase Memory Lab added blind three-field trials, cutoff maps, 20 seconds of ringdown, local exports and a 48-seed comparison. The two-mode bench is unchanged.
 - 2027-01-01 · Mall World: three Terence McKenna quotes, as a third note in Limbo after the Jung and Kopp one is kept. Notes now keep their own key presses, so the E that closes one can't open the next. Lab TV has a reel KT saved, under Philosophy & mind.
 - 2027-01-01 · Phase Memory Lab: classical two-mode parametric resonance, detuned/no-pump controls, energy decay and phase-sum estimates, with a public source-grounded research note. Private handoffs remain private. (Codex)
 
