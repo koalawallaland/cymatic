@@ -7,18 +7,29 @@
 <link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css"><link rel="stylesheet" href="studio.css?v=3">
 <meta property="og:title" content="Sonny’s Avatar Studio"><meta property="og:description" content="Create and perform with your own original avatar."><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/sonny.jpg">
 <script type="importmap">{"imports":{"three":"../../studio-room/vendor/three.module.min.js","three/addons/":"../../studio-room/vendor/addons/","@mall/dream-glb":"../../mall-world/review-engine/dream-glb.js"}}</script>
-</head>
+<style>
+.orbitRow{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.orbitRow button{flex:1 0 auto;padding:6px 9px;min-width:36px;min-height:44px;font-size:14px}
+#orbitTools p,#handHint{margin:8px 0;line-height:1.35}
+.show-mode #orbitTools,.show-mode #handHint{display:none}
+.stage-wrap{background:linear-gradient(#695ab0,#efc5e3 70%,#fce3de)}
+</style></head>
 <body>
 <header><a class="back" href="../">‹ Sonny’s room</a><div class="brand"><span aria-hidden="true">✦</span> SONNY STUDIO</div><a class="back beans" href="../../coco-beans/">Coco Beans ♡</a></header>
 <main>
- <div class="intro"><div><p class="eyebrow">MAKE • MOVE • PERFORM</p><h1>Make your own avatar<span> ♡</span></h1><p>Dress up, make faces and star in your own little show.</p></div><span class="privacy"><span aria-hidden="true">●</span> LOCAL BETA · NO BROADCAST</span></div>
+ <div class="intro"><div><p class="eyebrow">MAKE • MOVE • PERFORM</p><h1>Make your own avatar<span> ♡</span></h1><p>Walk among the stars. Move Sonny with your face and hands.</p></div><span class="privacy"><span aria-hidden="true">●</span> LOCAL BETA · NO BROADCAST</span></div>
  <p class="status">Beta: face tracking and recording may vary by device. Try a short take with a grown-up before sharing.</p>
  <div class="studio">
   <section class="stage-card" aria-label="Avatar preview">
    <div class="stage-top"><div><b>YOUR STAGE</b><span id="stageState">Loading Sonny…</span></div><button id="show" type="button" class="small" disabled>⛶ Show mode</button></div>
    <div id="stageWrap" class="stage-wrap" data-ratio="portrait"><canvas id="stage" width="540" height="960" aria-label="Your customized 3D avatar, not your camera image"></canvas><div id="loading"><img src="../../mall-world/art/sonny-portrait.webp" alt=""><p>Warming up the stage…</p></div><div id="badge" hidden>● REC <span id="elapsed">0:00</span></div></div>
+   <div id="orbitTools">
+    <div class="orbitRow"><button id="orbitLeft" aria-label="Orbit left">↶</button><button id="orbitRight" aria-label="Orbit right">↷</button><button id="near" aria-label="Zoom in">＋</button><button id="far" aria-label="Zoom out">−</button><button id="homeView">Reset view</button><button id="wave">👋 Wave</button></div>
+    <p class="tiny">Drag to look around. Tap the floor to walk or tap Sonny to wave.</p>
+   </div>
    <div class="view-controls" role="group" aria-label="Avatar framing"><button type="button" data-frame="body" aria-pressed="true">Full body</button><button type="button" data-frame="face" aria-pressed="false">Close-up</button><button type="button" data-ratio="portrait" aria-pressed="true">9:16</button><button type="button" data-ratio="wide" aria-pressed="false">16:9</button></div>
-   <div class="capture"><button id="camera" class="primary" type="button" aria-pressed="false" disabled>Start face tracking</button><button id="record" type="button" class="record" disabled>● Record a show</button></div>
+   <p class="tiny" id="handHint" aria-live="polite">Use your camera for face and hand tracking. No headset needed.</p>
+   <div class="capture"><button id="camera" class="primary" type="button" aria-pressed="false" disabled>Face + hands</button><button id="record" type="button" class="record" disabled>● Record a show</button></div>
    <div id="sensorBar" class="sensor-bar" aria-label="Camera, microphone and recording controls"><span id="sensorState" role="status">Camera off · Mic off · Not recording</span><div><button id="exitShow" type="button" hidden>‹ Back to studio</button><button id="stopTake" type="button" hidden>■ Stop take</button><button id="stopSensors" type="button" disabled>Stop all</button></div></div><p class="status" id="status" role="status">Camera and microphone are off.</p>
    <div id="take" class="take" hidden><video id="playback" controls playsinline preload="metadata"></video><div><b>Your take is ready!</b><p>Nothing has been posted.</p><a id="download" download>Save video</a><button id="discard" class="small" type="button">Discard</button></div></div>
   </section>
@@ -45,14 +56,14 @@
     <div class="expressions" role="group" aria-label="Try expressions"><button data-expression="smile">☺ Smile</button><button data-expression="wink">😉 Wink</button><button data-expression="wow">✧ Surprise</button><button data-expression="tongue">😛 Tongue</button></div>
     <p class="tiny">Tongue is a manual expression on Sonny Live. The camera tracker does not reliably detect it.</p>
     <button type="button" id="recenter" disabled>Recenter face</button>
-    <h2>Choose your world</h2><div class="sets" role="group" aria-label="Stage backdrop"><button data-set="candy" aria-pressed="true">🍬 Candy</button><button data-set="sky" aria-pressed="false">☁ Cloud</button><button data-set="moon" aria-pressed="false">☾ Moon</button><button data-set="green" aria-pressed="false">▣ Green screen</button></div>
+    <h2>Choose your world</h2><div class="sets" role="group" aria-label="Stage backdrop"><button data-set="roof" aria-pressed="true">✦ Rooftop</button><button data-set="candy" aria-pressed="false">🍬 Candy</button><button data-set="sky" aria-pressed="false">☁ Cloud</button><button data-set="moon" aria-pressed="false">☾ Moon</button><button data-set="green" aria-pressed="false">▣ Green screen</button></div>
     <div class="micbox"><label for="micMeter">Microphone <span id="micState">off</span></label><meter id="micMeter" min="0" max="1" value="0">0</meter><button type="button" id="mic" aria-pressed="false">Turn mic on</button></div>
     <p class="tiny">The mic is optional. A saved video contains the avatar and any enabled microphone audio, not your camera picture.</p>
    </section>
   </aside>
  </div>
- <footer><strong>Just your little stage.</strong> Camera tracking and recording happen on this device. Face tracking needs an internet connection to load its model. No accounts, public chat, strangers, real gifts or public broadcast. Save videos only to this device. Ask a grown-up before sharing a video elsewhere. <a href="../../home.html">Back to the desk</a></footer>
+ <footer><strong>Just your little stage.</strong> Camera tracking and recording happen on this device. Face and hand tracking need an internet connection to load its model. No accounts, public chat, strangers, real gifts or public broadcast. Save videos only to this device. Ask a grown-up before sharing a video elsewhere. <a href="../../home.html">Back to the desk</a></footer>
 </main>
-<script type="module" src="studio.mjs?v=6"></script>
+<script type="module" src="studio.mjs?v=orbit1"></script>
 <script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
 </body></html>

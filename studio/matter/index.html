@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:site_name" content="koalawallaland"><meta property="og:description" content="Put your words in orbit, pull them into a gravity well or tune them into a standing wave."><meta property="og:title" content="Type Matter · Cymatic Studio"><meta property="og:url" content="https://koalawallaland.github.io/cymatic/studio/matter/"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Sculpt moving type with your hands and hear its frequency in Cymatic Studio.">
+<title>Type Matter · Cymatic Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0a13;color:#faf5ff;font:15px Arial,sans-serif;--ink:#c5bed6;--line:#ffffff22;--mint:#a6f8e6}
+main{width:min(1280px,94%);margin:auto;padding:20px 0 34px}
+header,nav,.bar,footer,.row{display:flex;align-items:center;gap:15px}
+header,footer{justify-content:space-between}
+header,small,label,.idx,output,footer a{font:12px monospace;letter-spacing:.08em}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+a{color:var(--mint);text-decoration:none}
+h1{font:italic clamp(38px,5vw,70px)/1 Georgia;margin:0;letter-spacing:-.06em}
+.row{justify-content:space-between;margin:22px 0}
+b{color:#ffc5e7}button,input,select{font:inherit;color:inherit;background:none;border:none;min-height:44px}
+button,a,select,input[type=range]{cursor:pointer}
+button,select,#go{border:1px solid var(--line);border-radius:24px;padding:0 16px}
+button:hover,a:hover,select:hover{color:white;border-color:var(--mint)}
+:focus-visible{outline:2px solid #ffc4d9;outline-offset:2px}
+nav{gap:5px}
+nav button{display:flex;align-items:center;gap:9px;color:var(--ink);border-color:transparent}
+nav [aria-pressed=true]{background:#e1ceff;color:#191028}
+.idx{opacity:.8}
+figure{position:relative;margin:0;border-radius:18px;overflow:hidden;background:#080711;box-shadow:inset 0 0 0 1px var(--line)}
+canvas{display:block;width:100%;height:clamp(370px,58svh,740px);touch-action:none;cursor:crosshair}
+.bar{padding:14px 18px;background:#191624;border-top:1px solid var(--line);flex-wrap:wrap}
+label{display:flex;align-items:center;gap:14px;color:var(--ink);flex:1}
+input{width:0;flex:1;accent-color:var(--mint);min-width:65px}
+#words{font:500 17px Arial;color:white;border-bottom:1px solid #ffffff55}
+output{color:var(--mint);min-width:55px}
+footer{color:var(--ink);margin-top:16px;line-height:1.4;flex-wrap:wrap}
+#go{min-height:44px;display:inline-flex;align-items:center;background:#bdf5e8;color:#100d19;font:600 14px Arial;letter-spacing:0}
+select{background:#191624;max-width:100%}
+#map{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:980px){
+.row{align-items:stretch;flex-direction:column;margin:15px 0 10px;gap:12px}
+nav{display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{justify-content:center;flex-direction:column;gap:3px;padding:5px 0;font-size:13px;border-radius:12px}
+label{flex-basis:100%}.bar{gap:4px;padding:6px 14px}label span{min-width:75px}
+canvas{height:clamp(300px,46svh,550px)}
+header,small{font-size:10px}header{gap:4px;padding-bottom:10px}header button{padding:0 10px}
+main{padding-top:8px}footer{margin:12px 4px;font-size:14px;gap:10px}}
+.deck{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#171420;padding:12px 16px;border-radius:18px 18px 0 0}
+.deck button{font-size:14px;min-width:132px}
+.deck [aria-pressed=true]{background:var(--mint);color:#12121a}
+#pitch{color:#ffd0e8;font:15px monospace;min-width:68px}
+.deck label{max-width:210px;margin-right:auto}
+#status{font-size:13px;color:var(--ink)}
+video{position:absolute;right:12px;top:12px;width:clamp(76px,13%,144px);max-height:30%;border-radius:12px;transform:scaleX(-1);pointer-events:none;border:1px solid var(--mint)}
+.stage{position:relative}
+.guide{margin:0;padding:0 16px 12px;color:#dad4e6;background:#171420;font-size:14px;line-height:1.5}
+.guide span{color:var(--mint)}
+canvas{height:clamp(330px,49svh,700px)}
+@media(max-width:820px){
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:9px 12px 0}
+.deck label{grid-column:2;grid-row:2;width:100%;gap:4px;max-width:none}
+.deck label span{min-width:0;font-size:10px}
+.deck button{min-width:0;padding:0 6px}
+#status{grid-column:1/-1;padding-bottom:6px}
+.guide{font-size:13px;padding:0 12px 10px}
+canvas{height:clamp(258px,38svh,510px)}
+}
+</style></head><body>
+<main>
+<header><a href="../../experiments/">← ROOMS</a><small><a href="../../home.html"><b>✳</b> CYMATIC STUDIO</a></small><button id="play">Ⅱ Pause</button></header>
+<div class="row"><h1>Type Matter</h1><nav aria-label="Choose an effect"></nav></div>
+<figure>
+<div class="deck">
+<button id="sound" aria-pressed="false">Enable sound</button>
+<span id="pitch"></span>
+<label><span>VOL</span><input type="range" id="level" aria-label="Volume" min="0" max="100" value="30"></label>
+<button id="camera" aria-pressed="false" aria-describedby="instructions">Track hands</button>
+<span id="status" role="status">Camera off · local video only</span>
+</div>
+<p class="guide" id="instructions">Move right to raise pitch. <span>Point to push</span> · <b>pinch to pull</b>. With two hands, the midpoint sets pitch.</p>
+<div class="stage"><video hidden muted autoplay playsinline aria-hidden="true"></video>
+<canvas aria-label="Interactive typography" aria-describedby="hint" role="img"></canvas></div>
+<div class="bar">
+<label><span>YOUR TEXT</span><input id="words" maxlength="36" value="CYMATIC STUDIO" autocomplete="off" spellcheck="false"></label>
+<label><span id="control"></span><input type="range" min="0" max="100" id="dial"><output for="dial"></output></label>
+</div></figure>
+<footer><div role="status" id="hint"></div><div id="map"><select aria-label="Destination"></select><a id="go"></a></div></footer>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),
+  dial=$('#dial'),words=$('#words'),play=$('#play'),go=$('#go'),menu=$('select'),
+  destinations=['Phase Maze','Project LUX','Research','Geometry','Field'],
+  paths=['../phase-maze/','../../works/lux/','../../works/research/','../../fieldnotes/geometry-lab/','../../works/cymatic-field/'],
+  names=['Gravity','Phase','Orbit','Stairs','Signal'],
+  labels=['MASS','OSCILLATOR','TILT','TRAVEL','TUNING'],
+  hints=['Drag the gravity well. Tap to collapse the rings.','Raise your hands for letters. Lower them for a standing wave. Tap to tune.','Select an orbit to bring its notebook forward.','Scroll or drag to climb through the words.','Slide right to bring the message out of the noise.'],
+  values=[57,40,53,28,82],motion=matchMedia('(prefers-reduced-motion: reduce)');
+let W,H,t=0,phrase=words.value,power=.57,selection=0,mode=0,still=motion.matches,
+  boxes=[],x0=.5,y0=.5,burst=-10,phaseStart=0,dirty=true,last=0,fade=-2;
+const tau=2*Math.PI,prior=document.createElement('canvas'),buf=document.createElement('canvas');
+let seed=7531;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const dust=Array.from({length:6200},()=>[rand(),rand(),rand(),rand()]);
+// Adapted from Phase Maze. Only the model and runtime come from the network.
+// A session owns its camera and detector even if a later start supersedes it.
+function createSculptor(video, status, pose) {
+  const cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const model = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  let session = null;
+
+  function release(run, message) {
+    if (session !== run) return;
+    session = null;
+    cancelAnimationFrame(run.frame);
+    clearTimeout(run.timeout);
+    run.stream?.getTracks().forEach(track => {
+      track.onended = null;
+      track.stop();
+    });
+    video.srcObject = null;
+    try { run.detector?.close(); } catch { /* The WebGL context may already be lost. */ }
+    pose([]);
+    status(message, false);
+  }
+
+  function stop() {
+    if (session) release(session, 'Camera off');
+  }
+
+  async function start() {
+    stop();
+    const run = session = {};
+    const fail = message => release(run, message);
+    let lastMessage;
+    function say(message) {
+      if (session === run && lastMessage !== message) status(lastMessage = message, true);
+    }
+
+    let previous = -1, sampled = -Infinity;
+    function tick(now) {
+      if (session !== run) return;
+      if (video.readyState >= 2 && video.currentTime !== previous && now - sampled >= 50) {
+        sampled = now;
+        previous = video.currentTime;
+        clearTimeout(run.timeout);
+        run.timeout = setTimeout(() => fail('Camera stalled · restart tracking'), 5000);
+        try {
+          const {landmarks} = run.detector.detectForVideo(video, now);
+          pose(landmarks);
+
+        } catch {
+          fail('Tracking interrupted · restart or use touch');
+          return;
+        }
+      }
+      if (session === run) run.frame = requestAnimationFrame(tick);
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      fail('Camera needs HTTPS and a supported browser');
+      return false;
+    }
+    let loadingModel = false;
+    try {
+      say('Allow camera access');
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false, video: {facingMode:'user', width:{ideal:640}, height:{ideal:480}}
+      });
+      if (session !== run) {
+        stream.getTracks().forEach(track => track.stop());
+        return false;
+      }
+      run.stream = stream;
+      const track = stream.getVideoTracks()[0];
+      if (!track || track.readyState === 'ended') {
+        fail('Camera unavailable · use touch');
+        return false;
+      }
+      track.onended = () => fail('Camera disconnected · use touch');
+      run.timeout = setTimeout(() => fail('Camera timed out · restart tracking'), 10000);
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+      if (session !== run) return false;
+      loadingModel = true;
+      clearTimeout(run.timeout);
+      run.timeout = setTimeout(() => fail('Model timed out · check connection'), 45000);
+      say('Loading hand model…');
+      const {FilesetResolver, HandLandmarker} = await import(cdn + '/vision_bundle.mjs');
+      if (session !== run) return false;
+      const files = await FilesetResolver.forVisionTasks(cdn + '/wasm');
+      if (session !== run) return false;
+      const detector = await HandLandmarker.createFromOptions(files, {
+        baseOptions: {modelAssetPath:model}, runningMode:'VIDEO', numHands:2,
+        minHandDetectionConfidence:.55, minHandPresenceConfidence:.55
+      });
+      if (session !== run) {
+        detector.close();
+        return false;
+      }
+      run.detector = detector;
+      clearTimeout(run.timeout);
+      run.timeout = setTimeout(() => fail('Camera stalled · restart tracking'), 5000);
+      say('Show a hand');
+      run.frame = requestAnimationFrame(tick);
+      return true;
+    } catch (error) {
+      fail(error.name === 'NotAllowedError' ? 'Camera permission denied · use touch' :
+        loadingModel ? 'Hand model unavailable · check connection' : 'Camera unavailable · use touch');
+      return false;
+    }
+  }
+  return {start, stop};
+}
+
+// A single sine voice. No audio or video device is opened at page load.
+const sound=$('#sound'), level=$('#level'), camera=$('#camera'), lens=$('video');
+let voice=null, tracking=false, tips=[], lostTimer;
+const clamp01=n=>Math.max(0,Math.min(1,n));
+function pitch(){
+ return mode===1?frequency:Math.round(135*2**(power*2));
+}
+function retune(){
+ const hz=pitch();
+ $('#pitch').textContent=hz+' Hz';
+ if(!voice)return;
+ const {ctx,osc,gain}=voice;
+ osc.frequency.setTargetAtTime(hz,ctx.currentTime,.034);
+ // Leaving the camera frame gates the sound without changing the volume setting.
+ const amp=tracking&&!tips.length?0:.08*(+level.value/100)**1.5;
+ gain.gain.setTargetAtTime(amp,ctx.currentTime,.023)
+}
+function mute(){
+ const old=voice;voice=null;
+ sound.textContent='Enable sound';sound.setAttribute('aria-pressed','false');
+ if(!old)return;
+ const {ctx,gain,osc}=old;
+ gain.gain.setTargetAtTime(0,ctx.currentTime,.012);
+ osc.stop(ctx.currentTime+.08);
+ setTimeout(()=>ctx.close().catch(()=>{}),130)
+}
+sound.onclick=async()=>{
+ if(voice){mute();return}
+ let ctx;
+ try{
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.value=pitch();gain.gain.value=0;
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();
+  const ticket=voice={ctx,osc,gain};
+  sound.textContent='Mute sound';sound.setAttribute('aria-pressed','true');
+  await ctx.resume();
+  if(voice===ticket)retune()
+ }catch{
+  if(ctx&&voice?.ctx!==ctx){ctx.close().catch(()=>{});return}
+  mute();sound.textContent='Retry sound'
+ }
+};
+level.oninput=retune;
+
+function release(){
+ clearTimeout(lostTimer);
+ if(tips.length){tips=[];dirty=true;retune()}
+}
+function report(message,active){
+ const wasTracking=tracking;
+ tracking=active;
+ if(!active){
+  // No surprise sustained note when the camera is turned off or interrupted.
+  if(wasTracking)mute();
+  release()
+ }
+ camera.setAttribute('aria-pressed',String(active));
+ camera.textContent=active?'Stop camera':'Track hands';
+ $('#status').textContent=message;
+ lens.hidden=!active;retune()
+}
+function sculpt(landmarks){
+ if(!tracking)return;
+ if(!landmarks.length){
+  release();
+  if($('#status').textContent!=='Show hands to play')$('#status').textContent='Show hands to play';
+  return
+ }
+ clearTimeout(lostTimer);
+ lostTimer=setTimeout(()=>{release();if(tracking)$('#status').textContent='Waiting for hands…'},450);
+ const previous=tips.slice();
+ tips=landmarks.slice(0,2).map(points=>{
+  const d=(i,j)=>Math.hypot((points[i].x-points[j].x)*lens.videoWidth,(points[i].y-points[j].y)*lens.videoHeight);
+  const spread=d(4,8)/Math.max(1,d(5,17));
+  const pull=clamp01((.83-spread)/.56);
+  const x=clamp01(1-points[8].x),y=clamp01(points[8].y);
+  // Associate by proximity even when the detector swaps the hands.
+  const distance=h=>Math.hypot(h.x-x,h.y-y);
+  previous.sort((a,b)=>distance(a)-distance(b));
+  const prev=previous[0]&&distance(previous[0])<.23?previous.shift():null;
+  const mix=(a,key)=>prev?.[key]===undefined?a:a*.45+prev[key]*.55;
+  return {x:mix(x,'x'),y:mix(y,'y'),pull:mix(pull,'pull')}
+ });
+ const target=100*clamp01((tips.reduce((sum,h)=>sum+h.x,0)/tips.length-.1)/.8);
+ const old=+dial.value;
+ if(!drag&&Math.abs(target-old)>(mode===1?6:1.25)){
+  dial.value=target;
+  if(+dial.value!==old)tune()
+ }
+ const label=tips.map(h=>h.pull>.5?'Pull':'Push').join(' · ');
+ if($('#status').textContent!==label)$('#status').textContent=label;
+ dirty=true;retune()
+}
+const tracker=createSculptor(lens,report,sculpt);
+camera.onclick=()=>tracking?tracker.stop():tracker.start();
+function quiet(){mute();tracker.stop();release()}
+addEventListener('pagehide',quiet);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')quiet()});
+
+// Convert fingertips to the current drawing space once per layer.
+function field(){
+ if(!tips.length)return null;
+ const inv=c.getTransform().inverse();
+ const radius=Math.min(W,H)*.38;
+ const nodes=tips.map(h=>{
+  const p=inv.transformPoint({x:h.x*canvas.width,y:h.y*canvas.height});
+  return {x:p.x,y:p.y,strength:1.78*h.pull-.83}
+ });
+ const r2=radius*radius;
+ return (x,y)=>{
+  let u=x,v=y;
+  for(const h of nodes){
+   const dx=h.x-x,dy=h.y-y,f=1-(dx*dx+dy*dy)/r2;
+   if(f>0){u+=dx*f*f*h.strength;v+=dy*f*f*h.strength}
+  }
+  return [u,v]
+ }
+}
+function drawTips(){
+ c.save();
+ for(const h of tips){
+  const x=h.x*W,y=h.y*H,r=24-14*h.pull;
+  const color=h.pull>.5?'#ffaad7':'#91ffed';
+  glow(x,y,65,color+'4d');
+  c.strokeStyle=c.fillStyle=color;c.lineWidth=1.6;
+  c.beginPath();c.arc(x,y,r,0,tau);c.stroke();
+  c.beginPath();c.arc(x,y,3,0,tau);c.fill()
+ }
+ c.restore()
+}
+
+function resize(){
+ W=canvas.clientWidth;H=canvas.clientHeight;
+ const ratio=Math.min(devicePixelRatio,2,1750/W);
+ canvas.width=W*ratio;canvas.height=H*ratio;c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+ dirty=true;fade=-2;buildPlate()
+}
+function glow(x,y,r,col){
+ let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');
+ c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
+}
+function gravity(){
+ let R=Math.min(W*.208,H*.32),q=Math.min(1,(t-burst)/1.65),pull=still?0:Math.sin(q*Math.PI)**2;
+ c.translate(W*x0,H*y0);c.rotate(-.21);
+ R*=.78+.38*power;
+ glow(0,0,R*3.4,'#885eff66');
+ c.globalCompositeOperation='lighter';
+ for(let i=0;i<dust.length;i++){
+   let [a,b,d,j]=dust[i],r=R*(.79+4*b*b)*(1-.88*pull),angle=tau*a+t*(.15+power*.42)/(1+6*b);
+   let x=r*Math.cos(angle),y=r*Math.sin(angle)*(.14+j*.035)+(d-.5)*r*.12;
+   if(i%4===0)y*=4.2;
+   c.globalAlpha=.18+.78*j;c.fillStyle=i%3?'#ffc09e':'#92cfff';c.fillRect(x,y,1.5*d+.45,1.1)
+ }
+ c.globalAlpha=1;
+ const warp=field();
+ const chars=Array.from(phrase.toUpperCase()+'  ✦  ');
+ for(let k=0;k<12;k++){
+   let r=R*(1.09+.13*k+.019*k*k)*(1-.93*pull);
+   let size=R*(.073+.017*k),n=Math.max(1,Math.round(tau*r/(size*.76*chars.length)))*chars.length;
+   c.font='bold '+size+'px Arial';c.textAlign='center';c.textBaseline='middle';
+   c.fillStyle=['#ffc2a0','#fbeaff','#cbb9ff','#a6eafa'][k%4];
+   c.globalAlpha=(.97-k*.054)*(1-pull);
+   for(let j=0;j<n;j++){
+     let a=tau*j/n+t*(.16+.33*power)/(1+k*.21)+k*.79+pull*1.7;
+     let x=r*Math.sin(a),y=-r*Math.cos(a)*.88;
+     if(Math.abs(x)>W+size||Math.abs(y)>H+size)continue;
+     c.save();if(warp)c.translate(...warp(x,y));else c.translate(x,y);c.rotate(a);c.fillText(chars[j%chars.length],0,0,size*.97);c.restore()
+   }
+ }
+ c.globalAlpha=1;c.globalCompositeOperation='source-over';
+ let core=R*(.86-.6*pull);
+ c.shadowColor='#ff976c';c.shadowBlur=R*.19;c.fillStyle='#06050e';c.strokeStyle='#fff3dd';c.lineWidth=2;
+ c.beginPath();c.arc(0,0,core,0,tau);c.fill();c.stroke();c.shadowBlur=0;
+ c.scale(1,.075);c.globalCompositeOperation='lighter';
+ glow(0,0,4*R,'#ff74438a');glow(0,0,R*2.7,'#ffd4ab');
+ c.scale(1,.16);glow(0,0,3.8*R,'#fff4db')
+}
+let entered=0;
+let plate=[],ink=[],frequency=0;
+const patterns=new Map();let savedPhrase;
+function buildPlate(){
+ if(!W||mode!==1)return;
+ if(savedPhrase!==phrase){
+ savedPhrase=phrase;
+ const m=buf.getContext('2d');buf.width=740;buf.height=120;
+ m.font='900 100px Arial';m.textAlign='center';m.textBaseline='middle';m.fillText(phrase,370,60,720);
+ const pixels=m.getImageData(0,0,740,120).data;ink=[];
+ for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>95)ink.push([(i/4%740-370)/740,(Math.floor(i/2960)-60)/740]);
+ if(!ink.length)ink=[[0,0]];
+ }
+ const n=2+Math.floor(power*5),k=n+1+Math.round(power*10)%2;
+ frequency=9*(k*k+n*n)+90;
+ if(patterns.has(frequency)){plate=patterns.get(frequency);return}
+ plate=[];
+ const cos=Math.cos;
+ for(let i=0;i<230;i++)for(let j=0;j<230;j++){
+  let a=i/230,b=j/230;
+  if(Math.abs(cos(n*a*Math.PI)*cos(k*b*Math.PI)-cos(k*a*Math.PI)*cos(n*b*Math.PI))<.08)plate.push([a-.5,b-.5])
+ }
+ patterns.set(frequency,plate);
+}
+function phase(){
+ c.translate(W/2,H/2);const warp=field();let side=Math.min(W*.91,H*.92),scale=Math.min(W*.89,H*1.7);
+ glow(0,0,side*.8,'#5638ac66');
+ let a=still?1:(1-Math.cos(Math.min(1,(t-phaseStart)/1.6)*Math.PI))*.5;
+ if(!still&&t-phaseStart>3)a=.5+.5*Math.cos((t-phaseStart-3)*1.12);
+ if(warp){
+  const height=tips.reduce((v,h)=>v+h.y,0)/tips.length;
+  a=clamp01((height-.30)/.40);
+  a=a*a*(3-2*a)
+ }
+ c.globalCompositeOperation='lighter';
+ for(let i=0;i<dust.length;i++){
+  let [u,v,d,j]=dust[i],p=plate[Math.floor(u*plate.length)],s=ink[Math.floor(v*ink.length)];
+  let r=side*a*(1-a)*j*(warp ? .24 : 1),angle=d*tau+t;
+  let x=p[0]*side*a+s[0]*scale*(1-a)+r*Math.cos(angle),y=p[1]*side*a+s[1]*scale*(1-a)+r*Math.sin(angle);
+  if(warp)[x,y]=warp(x,y);
+  c.fillStyle=i%3?'#8fe8ffac':'#ff99bdae';c.fillRect(x,y,1+d,1+d)
+ }
+}
+// The folds share edges in perspective. Each riser carries the next inscription.
+function stairs(){
+  const lines=[phrase,'THE OBSERVER OBSERVED','BE NOT AFRAID',"IT'S NOT A CULT",'PUT ME INSIDE CRYNET'];
+  const colors=['#fad0ea','#b4a1fa','#9fe5ed','#ffd1b3','#eb9bd1'];
+  const travel=power*10+t*.37, step=Math.floor(travel), shift=travel-step;
+  c.save();
+  c.translate(W/2,H*.075);
+  c.transform(1,-.085,.21,1,-H*.1,0);
+  c.textBaseline='middle';c.textAlign='center';
+  const warp=field();
+  const vertex=i=>{
+    const z=Math.pow(1.27,i-shift-11);
+    return [W*.47*z,H*z];
+  };
+  for(let i=-3;i<15;i++){
+    const [w,y]=vertex(i),[v,b]=vertex(i+1);
+    const k=(i+15-step%5)%5, h=(b-y)*.56, ink=colors[k];
+    c.globalAlpha=Math.min(1,(i+3)/6);
+    let g=c.createLinearGradient(0,y,0,y+h);
+    g.addColorStop(0,'#171025');g.addColorStop(1,ink);
+    c.beginPath();c.moveTo(-w,y);c.lineTo(w,y);c.lineTo(v,y+h);c.lineTo(-v,y+h);c.closePath();
+    c.fillStyle=g;c.fill();c.strokeStyle=ink;c.lineWidth=.7;c.stroke();
+    c.fillStyle='#100f20';c.fillRect(-v,y+h,v*2,b-y-h+.6);
+    c.save();const mid=(b+y+h)/2;c.translate(0,mid);
+    c.font='900 72px sans-serif';
+    const word=lines[k].toUpperCase();
+    const sx=v*1.92/Math.max(1,c.measureText(word).width),sy=(b-y-h)*.016;
+    c.scale(sx,sy);c.fillStyle=ink;
+    if(!warp)c.fillText(word,0,0);
+    else{
+      let left=-v*.96;
+      for(const ch of word){
+        const advance=c.measureText(ch).width*sx;
+        const [px,py]=warp(left+advance/2,mid);
+        c.fillText(ch,px/sx,(py-mid)/sy);left+=advance
+      }
+    }
+    c.restore();
+    c.fillStyle=ink;c.fillRect(-v,b-1,v*2,1);
+  }
+  c.restore();
+}
+
+// Project orbit labels on fixed arcs so they stay tappable even as the rings turn.
+function orbit(){
+  const x=W*.5,y=H*.5,r=Math.min(W*.158,H*.215),tau=Math.PI*2;
+  const boxes=[], hue=['#e8afff','#8ceaea','#ffc6a0','#c1bcff','#ffadd3'];
+  const compact=W<600;
+  c.save();c.translate(x,y);
+  const disc=(rad,paint)=>{
+    c.beginPath();c.arc(0,0,rad,0,tau);c.fillStyle=paint;c.fill();
+  };
+  let glow=c.createRadialGradient(0,0,0,0,0,r*2.1);
+  glow.addColorStop(0,hue[selection]+'88');glow.addColorStop(1,'#9873fd00');disc(2.1*r,glow);
+  const rings=front=>{
+    for(let j=0;j<5;j++){
+      const i=(selection+1+j)%5,active=i===selection;
+      const rx=Math.min(W*.442,r*3.35)*(1-i*.052),ry=r*(.51+i*.16+power*.21);
+      const tilt=(i-2)*.19+.09*Math.sin(t*.23);
+      c.save();c.rotate(tilt);
+      c.strokeStyle=hue[i]+(active?'ef':'61');c.lineWidth=active?1.45:.8;
+      c.beginPath();c.ellipse(0,0,rx,ry,0,front?0:Math.PI,front?Math.PI:tau);c.stroke();
+      for(let k=0;k<56;k++){
+        const a=(k*tau/56+t*(.07+power*.26)+i)%tau;
+        if((a<Math.PI)!==front)continue;
+        c.fillStyle=hue[i];c.beginPath();c.arc(rx*Math.cos(a),ry*Math.sin(a),k===0?(active?5:2.5):.7,0,tau);c.fill();
+      }
+      c.restore();
+    }
+  };
+  rings(false);
+  let g=c.createRadialGradient(-r*.4,-r*.45,0,0,0,r);
+  ['#fdf6ff','#a9d2eb','#896bb8','#403658','#141327','#603d74','#eec9fa'].forEach((v,i)=>g.addColorStop([0,.16,.33,.46,.75,.93,1][i],v));disc(r,g);
+  c.save();c.clip();c.globalCompositeOperation='screen';
+  for(let i=0;i<90;i++){
+    const p=i/90;
+    c.strokeStyle=(i<45?'#f9a5cf':'#53fedf')+'29';
+    c.beginPath();c.moveTo(-r,r*(p-1));
+    c.bezierCurveTo(-r*.42,r*(p*3-1.4),r*.4,r*(Math.sin(t*.26+p*4)-.5),r,r*(.9-p));c.stroke();
+  }
+  c.restore();rings(true);
+  const warp=field();
+  const inscription=Array.from(phrase.toUpperCase()+'  ✦  ');
+  const ring=r*1.34, count=inscription.length*Math.max(1,Math.floor(tau*ring/((compact?10:14)*inscription.length)));
+  c.save();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff2fa';
+  c.font='bold '+(compact?11:15)+'px monospace';
+  for(let i=0;i<count;i++){
+    const angle=i*tau/count+t*.15,px=ring*Math.sin(angle),py=-ring*Math.cos(angle);
+    c.save();if(warp)c.translate(...warp(px,py));else c.translate(px,py);
+    c.rotate(angle);c.fillText(inscription[i%inscription.length],0,0,tau*ring/count);c.restore()
+  }
+  c.restore();
+  c.textAlign='center';c.textBaseline='middle';
+  c.font='bold '+(compact?11:13)+'px monospace';
+  const anchors=[[0,-.41],[.328,-.20],[.285,.31],[-.285,.31],[-.328,-.20]];
+  destinations.forEach((name,i)=>{
+    const [ax,ay]=anchors[i],active=selection===i;
+    const w=Math.min(W*.44,c.measureText(name).width+28),h=34;
+    const X=Math.sign(ax)*Math.min(x-w/2-4,Math.abs(ax)*W),Y=ay*H;
+    c.beginPath();c.roundRect(X-w/2,Y-h/2,w,h,17);
+    c.fillStyle=active?hue[i]:'#100d20';c.fill();
+    c.strokeStyle=hue[i];c.lineWidth=1;c.stroke();
+    c.fillStyle=active?'#100d20':'#fff';c.fillText(name,X,Y+1,w-14);
+    boxes.push({x:X+x,y:Y+y,w,h:44});
+  });
+  c.restore();return boxes;
+}
+
+// Rasterize only on input changes, then vary each lamp's coherence independently.
+function signal(){
+  const d=Math.max(2.6,W/198,H/100),nx=Math.floor(W/d),ny=Math.floor(H/d);
+  const key=nx+'|'+ny+'|'+phrase;
+  if(signal.key!==key){
+    const mask=document.createElement('canvas');mask.width=nx;mask.height=ny;
+    const m=mask.getContext('2d');m.textAlign='center';m.textBaseline='middle';
+    m.fillStyle='white';m.font='900 40px sans-serif';
+    const words=phrase.toUpperCase().split(/\s+/);
+    const lines=words.length>1&&phrase.length>6?[words.slice(0,Math.ceil(words.length/2)).join(' '),words.slice(Math.ceil(words.length/2)).join(' ')]:[phrase.toUpperCase()];
+    const size=Math.min(ny*.78/lines.length,...lines.map(s=>nx*36/Math.max(1,m.measureText(s).width)));
+    m.font='900 '+size+'px sans-serif';
+    lines.forEach((s,i)=>m.fillText(s,nx/2,ny*.49+(i-(lines.length-1)/2)*size*.93));
+    signal.mask=m.getImageData(0,0,nx,ny).data;signal.key=key;
+  }
+  c.save();
+  const g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.68);
+  g.addColorStop(0,'#2525cf');g.addColorStop(1,'#090a38');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  const warp=field();
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const idx=j*nx+i;
+    const noise=((idx*17213^idx*idx*733)>>>0)%1021/1021;
+    const wave=.5+.5*Math.sin(t*2.3+i*.06+j*.125+noise*3);
+    const lock=Math.max(0,Math.min(1,(power*(still?1:Math.min(1,(t-entered)/1.7))-noise*.48)*4));
+    const ink=signal.mask[idx*4+3]/255;
+    const v=ink*lock+(1-lock)*noise*wave*.7;
+    const s=d*(.32+v*.51);
+    c.globalAlpha=Math.min(1,.2+.18*wave+v);
+    c.fillStyle=v>.55?'#f9f6ff':'#77c7ff';
+    let px=(W-nx*d)/2+i*d+(d-s)/2,py=(H-ny*d)/2+j*d+(d-s)/2;
+    if(warp)[px,py]=warp(px,py);
+    c.fillRect(px,py,s,s);
+  }
+  c.restore();
+}
+function frame(now){
+ if(!still||dirty){
+  if(!still)t+=Math.min(.06,(now-last)/1000);
+  dirty=false;
+  c.fillStyle='#090812';c.fillRect(0,0,W,H);
+  c.fillStyle='#dfd6ff88';
+  for(let i=0;i<440;i++){let [a,b,d]=dust[i];c.fillRect(a*W,b*H,d*1.5,d*1.5)}
+  c.save();boxes=[gravity,phase,orbit,stairs,signal][mode]()||[];c.restore();
+  drawTips();
+  const f=(t-fade)/.62;
+  if(!still&&f<1){c.save();c.globalAlpha=1-f;c.translate(W/2,H/2);c.scale(1-f*.42,1-f*.42);c.rotate(.18*f);c.drawImage(prior,-W/2,-H/2,W,H);c.restore()}
+ }
+ last=now;requestAnimationFrame(frame)
+}
+function select(i){
+ selection=i;menu.selectedIndex=i;go.href=paths[i];go.textContent='Open '+destinations[i]+' ↗';dirty=true
+}
+function tune(){
+ values[mode]=+dial.value;power=+dial.value/100;
+ if(mode===1)buildPlate();
+ retune();
+ $('output').textContent=mode===1?frequency+' Hz':dial.value+'%';
+ dirty=true
+}
+function choose(i){
+ if(!still&&W){prior.width=canvas.width;prior.height=canvas.height;prior.getContext('2d').drawImage(canvas,0,0);fade=t}
+ mode=i;phaseStart=entered=t;boxes=[];dial.step=i===1?10:1;dial.value=values[i];$('#control').textContent=labels[i];
+ describe();canvas.setAttribute('aria-label',names[i]+' · '+phrase);
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ menu.hidden=i!==2;select([2,0,selection,3,4][i]);tune()
+}
+const buttons=names.map((name,i)=>{
+ menu.add(new Option(destinations[i]));
+ let b=document.createElement('button');b.innerHTML='<span class="idx">0'+(i+1)+'</span>'+name;
+ b.onclick=()=>choose(i);$('nav').append(b);return b
+});
+menu.onchange=()=>select(menu.selectedIndex);
+words.oninput=()=>{phrase=words.value.trim()||'CYMATIC STUDIO';canvas.setAttribute('aria-label',names[mode]+' · '+phrase);buildPlate();dirty=true};
+dial.oninput=tune;
+function describe(){$('#hint').textContent=still&&mode<2?['Drag to position the gravity well.','Tune the pattern with the slider or tap the field.'][mode]:hints[mode]}
+function pause(v){still=v;describe();play.textContent=v?'▷ Play':'Ⅱ Pause';fade=-2;dirty=true}
+motion.onchange=()=>pause(motion.matches);
+play.onclick=()=>{if(!still)quiet();pause(!still)};
+let drag=null;
+function interact(e){
+ const {left,top}=canvas.getBoundingClientRect(),x=e.clientX-left,y=e.clientY-top;
+ const clamp=v=>Math.max(0,Math.min(1,v));
+ if(mode===0){x0=.12+.76*clamp(x/W);y0=.12+.76*clamp(y/H)}
+ else if(mode===2){
+  const i=boxes.findIndex(b=>Math.abs(x-b.x)<b.w/2&&Math.abs(y-b.y)<b.h/2);
+  if(i>=0)select(i)
+ }else if(mode===3){dial.value=drag.value+(drag.y-y)*100/H;tune()}
+ else {dial.value=100*clamp(x/W);tune()}
+ dirty=true
+}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);
+ drag={value:+dial.value,y:e.clientY-canvas.getBoundingClientRect().top};
+ if(mode===0)burst=t;
+ interact(e)
+};
+canvas.onpointermove=e=>{if(drag)interact(e)};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.addEventListener('wheel',e=>{
+ if(mode!==3)return;
+ const old=dial.value;dial.value=+old+Math.sign(e.deltaY)*3;
+ if(old!==dial.value){e.preventDefault();tune()}
+},{passive:false});
+// Keep modified clicks and reduced motion on the native link path.
+let leaving=false;
+go.onclick=e=>{
+ if(still||motion.matches||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+ e.preventDefault();
+ if(leaving)return;
+ leaving=true;quiet();
+ const url=go.href;
+ if(mode===0)burst=t;
+ const exit=['scale(.15) rotate(30deg)','scale(1.4)','scale(3)','translateY(30%) scale(2)','scaleY(.02)'][mode];
+ const anim=canvas.animate([{opacity:1,transform:'none'},{opacity:0,transform:exit}],{duration:780,easing:'cubic-bezier(.6,0,.8,.5)',fill:'forwards'});
+ anim.onfinish=()=>location.assign(url);
+};
+addEventListener('pageshow',()=>{leaving=false;canvas.getAnimations().forEach(a=>a.cancel())});
+addEventListener('resize',resize);
+pause(still);resize();choose(1);fade=-2;requestAnimationFrame(frame)
+</script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
+</body></html>

@@ -11,7 +11,7 @@ function accent(root,head){
  const band=add(new T.TorusGeometry(.139,.009,10,40,Math.PI),cream,0,.035,0);band.scale.y=.9;
  const shape=new T.Shape();shape.moveTo(-.029,0);shape.quadraticCurveTo(-.02,.035,0,.061);shape.quadraticCurveTo(.02,.035,.029,0);shape.closePath();
  for(const s of [-1,1]){const cup=add(new T.CylinderGeometry(.036,.036,.026,24),gold,s*.14,0,0);cup.rotation.z=Math.PI/2;const pad=add(new T.CylinderGeometry(.027,.027,.03,24),cream,s*.15,0,0);pad.rotation.z=Math.PI/2;
- const ear=add(new T.ExtrudeGeometry(shape,{depth:.011,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2}),gold,s*.079,.143,0);ear.rotation.z=-s*.18;const inner=add(new T.ShapeGeometry(shape),pink,s*.079,.147,.014);inner.scale.setScalar(.68);inner.rotation.z=-s*.18;}
+ const ear=add(new T.ExtrudeGeometry(shape,{depth:.011,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2}),gold,s*.079,.143,0);ear.userData.ear=true;ear.rotation.z=-s*.18;const inner=add(new T.ShapeGeometry(shape),pink,s*.079,.147,.014);inner.scale.setScalar(.68);inner.userData.ear=true;inner.rotation.z=-s*.18;}
  const arm=new T.CatmullRomCurve3([new T.Vector3(-.14,-.012,0),new T.Vector3(-.15,-.055,.068),new T.Vector3(-.079,-.072,.106)]);
  add(new T.TubeGeometry(arm,12,.004,8,false),cream,0,0,0);add(new T.SphereGeometry(.009,12,8),pink,-.079,-.072,.106);return group;
 }
@@ -38,7 +38,7 @@ export async function createDaycareAvatar(){
  for(const m of materials.get('Sonny_dress')||[])tintMaterial(m,look.outfit,ORIGINAL.outfit);
  headset.visible=look.headset;
  },update(t,dt,speed,pose){
- base.update(t,dt,0);if(!pose)return;
+ base.update(t,dt,speed);if(!pose)return;
  if(head){head.rotation.x+=-clamp(pose.pitch,-.55,.55)*.6;head.rotation.y+=clamp(pose.yaw,-.65,.65)*.62;head.rotation.z+=-clamp(pose.roll,-.6,.6)*.55;}
  if(neck){neck.rotation.x+=-clamp(pose.pitch,-.55,.55)*.25;neck.rotation.y+=clamp(pose.yaw,-.65,.65)*.32;neck.rotation.z+=-clamp(pose.roll,-.6,.6)*.25;}
  for(const mesh of meshes)for(const [name,i] of Object.entries(mesh.morphTargetDictionary)){if(name==='blink')continue;mesh.morphTargetInfluences[i]=clamp(target(name,pose));}

@@ -1,7 +1,8 @@
 import * as T from 'three';
-import {createDaycareAvatar} from './avatar.mjs?v=2';
+import {createDaycareAvatar} from './avatar.mjs?v=orbit1';
 import {createTracking} from '../../studio/tracking.js?v=1';
-import {createSonnyTracker} from './tracker.mjs?v=1';
+import {createOrbit,performer} from './orbit.mjs?v=1';
+let orbit;
 import {neutralPose} from '../../studio/rig-lab/face-solver.js?v=live4';
 import {ORIGINAL,PRESETS,validateLook,loadLook,saveLook,expressionPose,mimeChoice} from './model.mjs?v=2';
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], stage=$('stage'), ctx=stage.getContext('2d',{alpha:false});
@@ -9,7 +10,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let look=loadLook(localStorage),rig,renderer,scene,camera,ready=false;
 let desiredBase='classic';try{if(localStorage.getItem('sonny-studio-base-v1')==='live')desiredBase='live';}catch{}
 let base='classic', rigs=new Map(), switching=false;
-let framing='body',ratio='portrait',set='candy',expression='',expressionAt=0,recorder=null,recTracks=[],chunks=[],startAt=0,takeUrl=null,recordFrame=null,framesRecorded=0,recordStoppedAt=0, mic=null,micEpoch=0,micPending=false,trackerState='off',analyser=null,audioCtx=null,audioData=null,failed=false;
+let framing='body',ratio='portrait',set='roof',expression='',expressionAt=0,recorder=null,recTracks=[],chunks=[],startAt=0,takeUrl=null,recordFrame=null,framesRecorded=0,recordStoppedAt=0, mic=null,micEpoch=0,micPending=false,trackerState='off',analyser=null,audioCtx=null,audioData=null,failed=false;
 let last=0,raf=0,lookTimer=0,loading=false,renderScale=.78,slowFrames=0,fastFrames=0;
 const status=msg=>{$('status').textContent=msg;};
 const select=(selector,key,attr)=>all(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===key)));
@@ -31,16 +32,16 @@ for(const id of ['look','perform'])$('tab-'+id).onclick=()=>{for(const name of [
 const tracking=createTracking((state,message)=>{
  trackerState=state;const on=!['off','error'].includes(state);
  $('camera').setAttribute('aria-pressed',String(on));
- $('camera').textContent=on?'Stop face tracking':'Start face tracking';
+ $('camera').textContent=on?'Stop tracking':'Face + hands';
  $('recenter').disabled=!on||state==='starting';$('stageState').textContent=state==='live'?'Face tracking live':ready?'Avatar ready':'Loading avatar…';
- status(message);refreshSensors();
-},createSonnyTracker);
+ if(!on)$('handHint').textContent='Use your camera for face and hand tracking. No headset needed.';status(message);refreshSensors();
+},performer);
 $('camera').onclick=()=>tracking.active?tracking.stop():tracking.start();
 $('recenter').onclick=()=>tracking.recenter();
 all('[data-expression]').forEach(b=>b.onclick=()=>{if(!ready)return;if(b.dataset.expression==='tongue'&&base!=='live'){status('Choose Sonny Live to try the tongue expression.');return;}expression=b.dataset.expression;expressionAt=performance.now();status('Trying '+expression+'!');});
 all('[data-frame]').forEach(b=>b.onclick=()=>{framing=b.dataset.frame;select('[data-frame]',framing,'frame');});
 all('[data-ratio]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{if(recorder?.state==='recording')return;ratio=b.dataset.ratio;stage.width=ratio==='portrait'?540:960;stage.height=ratio==='portrait'?960:540;$('stageWrap').dataset.ratio=ratio;select('button[data-ratio]',ratio,'ratio');});
-all('[data-set]').forEach(b=>b.onclick=()=>{set=b.dataset.set;select('[data-set]',set,'set');});
+all('[data-set]').forEach(b=>b.onclick=()=>{set=b.dataset.set;$('orbitTools').hidden=set!=='roof';select('[data-set]',set,'set');});
 function show(active){document.body.classList.toggle('show-mode',active);$('exitShow').hidden=!active;$('show').setAttribute('aria-pressed',String(active));refreshSensors();(active?$('exitShow'):$('show')).focus();}
 $('show').onclick=()=>show(true);$('exitShow').onclick=()=>show(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('show-mode'))show(false)});
 async function init(){
@@ -48,7 +49,7 @@ async function init(){
  try{
   renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:false});
   renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;
-  scene=new T.Scene();camera=new T.OrthographicCamera(-1,1,1,-1,.01,10);
+  scene=new T.Scene();orbit=createOrbit(scene,stage);camera=new T.OrthographicCamera(-1,1,1,-1,.01,10);
   scene.add(new T.HemisphereLight(0xfff4e9,0x8f799e,1.6));
   for(const [color,intensity,pos] of [[0xfff1e4,1.65,[2,3,4]],[0xdad9ff,.85,[-3,1.8,2]],[0xffc9dc,.80,[-2,2,-3]]]){const l=new T.DirectionalLight(color,intensity);l.position.set(...pos);scene.add(l);}
   rig=await createDaycareAvatar();rigs.set('classic',rig);if(!rig.studioFace?.names?.includes('eyeBlinkLeft'))throw Error('Face rig unavailable');
@@ -84,6 +85,7 @@ function updateEnabled(){
 }
 function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill();}
 function backdrop(w,h){
+ if(set==='roof'){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6655ab');g.addColorStop(.43,'#b994ec');g.addColorStop(.68,'#ffd1d7');g.addColorStop(1,'#ffe7bf');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);return;}
  if(set==='green'){ctx.fillStyle='#00c946';ctx.fillRect(0,0,w,h);return;}
  const p={candy:['#ffe9f4','#d2c6fd','#f6bada'],sky:['#bfe9fa','#e5f7ff','#b3d8f3'],moon:['#241b43','#564a98','#cda8e5']}[set];
  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,p[0]);g.addColorStop(.65,p[1]);g.addColorStop(1,p[2]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
@@ -103,13 +105,13 @@ function render(now){
   let volume=0;if(analyser){analyser.getByteTimeDomainData(audioData);let energy=0;for(const b of audioData)energy+=((b-128)/128)**2;volume=Math.min(1,Math.sqrt(energy/audioData.length)*4);$('micMeter').value=volume;if(!tracking.active)pose.jaw=Math.max(pose.jaw||0,volume);}
   const t=(now-expressionAt)/1000;
   if(expression&&t<1.5){const strength=Math.min(1,t*8,(1.5-t)*5);pose=expressionPose(pose,expression,Math.max(0,strength));}
-  rig.update(now/1000,dt,0,pose);
+  const view=orbit(rig,now,dt,pose,set==='roof',framing==='face',w/h,reduced.matches);
   // Sonny's existing rig is normalized to 1.49 m. Keep the cat ears inside the close frame.
   const aspect=w/h,vertical=framing==='face'?Math.max(.70,.50/aspect):Math.max(1.83,.75/aspect),focus=framing==='face'?1.27:.79;
   Object.assign(camera,{left:-vertical*aspect/2,right:vertical*aspect/2,top:vertical/2,bottom:-vertical/2});camera.position.set(0,focus,3.2);camera.lookAt(0,focus,0);camera.updateProjectionMatrix();
   const rw=Math.max(1,Math.round(w*renderScale)),rh=Math.max(1,Math.round(h*renderScale));
   if(renderer.domElement.width!==rw||renderer.domElement.height!==rh)renderer.setSize(rw,rh,false);
-  renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,w,h);
+  renderer.render(scene,view||camera);ctx.drawImage(renderer.domElement,0,0,w,h);
   const cost=performance.now()-renderStart;if(cost>52){slowFrames++;fastFrames=0;}else if(cost<17){fastFrames++;slowFrames=0;}else{slowFrames=0;fastFrames=0;}
   if(slowFrames>8&&renderScale>.51){renderScale=Math.max(.5,renderScale-.08);slowFrames=0;}else if(fastFrames>150&&renderScale<.9){renderScale=Math.min(.9,renderScale+.04);fastFrames=0;}
  }

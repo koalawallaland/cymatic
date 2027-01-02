@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectral Weave · Cymatic Studio</title>
+<meta name="description" content="Tune a drifting harmonic series against the June 2023 Tomsk spectrogram and see what sampling can do to a signal.">
+<meta property="og:title" content="Spectral Weave · Cymatic Studio">
+<meta property="og:description" content="Can one drifting signal draw all those diamonds?">
+<meta property="og:url" content="https://koalawallaland.github.io/cymatic/studio/tomsk/">
+<meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<link rel="stylesheet" href="weave.css">
+</head>
+<body>
+<main>
+<header>
+<a class="back" href="../../experiments/"><span aria-hidden="true">←</span> Perception Rooms</a>
+<div class="brand"><svg width="42" height="26" viewBox="0 0 42 26" fill="none" stroke="currentColor" aria-hidden="true">
+<path d="M1 13Q11 -10 21 13T41 13M1 13Q11 36 21 13T41 13M1 13Q11 1 21 13T41 13M1 13Q11 25 21 13T41 13"/></svg> CYMATIC STUDIO</div>
+<a id="save" href="reference.webp" download="Spectral-Weave.png"><svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg> Save pair</a>
+</header>
+<div class="intro">
+<div><h1>Spectral <em>Weave</em></h1><p>Can one drifting signal draw all those diamonds?</p></div>
+<div class="modes" role="group" aria-label="Comparison view">
+<button data-mode="pair"><i>◫</i> Pair</button>
+<button data-mode="wipe"><i>◐</i> Wipe</button>
+<button data-mode="blend"><i>◍</i> Blend</button>
+<button data-mode="diff"><i>∆</i> Difference</button>
+</div>
+</div>
+<p id="loading" role="status">Loading the Tomsk chart…</p>
+<noscript>Enable JavaScript to tune the synthetic spectrogram.</noscript>
+<section class="bench" aria-label="Spectrogram comparison" hidden>
+<div class="visual">
+<div id="pair">
+<figure><figcaption><span><b>A</b> Original</span><small>Tomsk · 19 Jun 2023</small></figcaption>
+<div class="plot"><canvas id="source" width="544" height="510" aria-label="Cropped Tomsk spectrogram from the screenshot"></canvas></div><div class="ruler"><span>0</span><span></span><span>Relative time →</span><span></span><span>100%</span></div></figure>
+<figure><figcaption><span><b>B</b> Synthetic</span><small>Harmonic model</small></figcaption>
+<div class="plot"><canvas id="synthetic" width="544" height="510" aria-label="Model of a drifting harmonic series"></canvas></div><div class="ruler"><span>0</span><span></span><span>Relative time →</span><span></span><span>100%</span></div></figure>
+</div>
+<figure id="single" hidden>
+<figcaption id="labels"></figcaption>
+<div class="plot"><canvas id="composite" width="544" height="510" aria-label="Combined view of original and model"></canvas><span id="handle" aria-hidden="true">↔</span></div>
+<div id="mix"><label for="position" id="mixName">Divider</label><input type="range" id="position" min="0" max="100" value="50"><output id="amount" for="position">50%</output></div>
+<div class="ruler"><span>0</span><span></span><span>Relative time →</span><span></span><span>100%</span></div></figure>
+
+<div id="scores">
+<div><small>Image r</small><strong id="raw"></strong></div>
+<div><small>Detail r</small><strong id="detail"></strong></div>
+<div><small>Band spacing · px</small><strong><span id="periodA"></span> <i>/</i> <span id="periodB"></span></strong></div>
+</div>
+<p class="caption" id="hint"></p>
+</div>
+<aside>
+<div class="top"><h2>Tune the signal</h2><button id="reset">↺ Reset</button></div>
+<svg id="profile" viewBox="0 0 300 64" role="img" aria-label="Band spacing from left to right">
+<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#b6a1ff" stop-opacity=".39"/><stop offset="1" stop-color="#b6a1ff" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 16H300M0 32H300M0 48H300M50 0V64M100 0V64M150 0V64M200 0V64M250 0V64" stroke="#ffffff16"/>
+<path id="fill" fill="url(#wash)"/><path id="curve" stroke="#d6c3ff" stroke-width="1.6" fill="none"/>
+</svg>
+<div id="tuners">
+<div><label for="drift">Band drift</label><output for="drift"></output><input id="drift" type="range" min="0" max="160" step="1"></div>
+<div><label for="harmonics">Folded harmonics</label><output for="harmonics"></output><input id="harmonics" type="range" min="0" max="180" step="1"></div>
+<div><label for="fold">Fold interval</label><output for="fold"></output><input id="fold" type="range" min="1300" max="1420" step=".05"></div>
+<div><label for="shift">Time shift</label><output for="shift"></output><input id="shift" type="range" min="-100" max="100" step="1"></div>
+</div>
+<button id="bypass" aria-pressed="false">Hide folded harmonics</button>
+<p class="caption">Switch them off to isolate the broad bands. Watch what happens to the fine crossings.</p>
+</aside>
+</section>
+<details id="notes"><summary>How the weave works <span>Model &amp; sources</span></summary>
+<div class="notes">
+<section><h3>Read the chart</h3>
+<p>The reference is a 544 × 510 crop of a screenshot dated 19 June 2023. Read left to right for time and downward for the frequency axis. The axes were cropped, so distances are in image pixels. Brightness represents displayed strength, with no calibration here to physical units.</p>
+<p>The Tomsk team attributed the unusual recording to a fault at its electrical substation. The experiment asks what can make a similar picture. The image alone cannot identify the electronics responsible or show effects on people.</p>
+<a href="https://sos70.ru/?page_id=43">Tomsk measurement method ↗</a><br>
+<a href="https://arabic.leadstories.com/hoax-alert/2023/06/fact-check-earth-is-not-undergoing-an-electromagnetic-transformation.html">Station response, June 2023 ↗</a></section>
+<section><h3>Fold the harmonics</h3>
+<p>Each column starts with a spacing <var>p</var>. Harmonics land at multiples of it. Sampling can make a high frequency appear lower. Here that puts harmonic <var>n</var> at the distance to the nearest multiple of the fold interval <var>F</var>.</p>
+<code>y = |n p − F round(n p / F)|</code>
+<p>The first bands drift gently. When the spacing changes by one pixel, the 28th harmonic travels 28 pixels along its folded path. The reflected lines cross the broad bands. Try changing the fold interval by just a few pixels.</p>
+<p>The fit starts with regularly spaced bright ridges. It refines their spacing against folded lines, then samples the smoothed curve every eight columns and at the right edge. The resulting 69 values run from about 46.5 to 53.1 px. The fitted fold interval is 1361.35 px.</p></section>
+<section><h3>Compare the images</h3>
+<p>This analytic spectrogram sums Gaussian power profiles for 99 harmonics with a broad skirt, an estimated background, a log color scale and repeatable grain. There’s no recovered waveform or measured sampling rate.</p>
+<p><b>Image r</b> is Pearson correlation of pixel brightness. <b>Detail r</b> first removes row and column averages to reduce the influence of bright horizontal bands and vertical streaks. Both range from −1 to 1. Band spacing estimates the strongest vertical repeat from 40 to 59 px in the lower 65% of each image.</p>
+<p>These are in-sample comparisons. The same crop guided the fit and scoring. Look at the broken stripes near the top in Difference to see where the model falls short.</p></section>
+</div>
+</details>
+<footer><a href="../../home.html">← Desk</a><span>ROOM 11</span><a href="../matter/">Type Matter ↗</a></footer>
+</main>
+<script type="module" src="weave.mjs"></script>
+<script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
+</body></html>

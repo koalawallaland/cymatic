@@ -1,6 +1,6 @@
 import { keyLabel } from './key-label.js?v=1';
 import * as T from 'three';
-import {mountDroneBench} from './drone-bench.js?v=night1';
+import {mountDroneBench} from './drone-bench.js?v=autobuild1';
 import {mountFirstFlight} from './dream-first-flight.js?v=block1';
 import {prop,mountStreetProps,mountHydrants} from './dream-props.js?v=bh1';
 import {normalizeStowed,moveOwned} from '../../zeptoverse/sanctuary.js?v=refuge1';

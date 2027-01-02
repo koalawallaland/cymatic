@@ -110,6 +110,7 @@ export function createStage(onFailure) {
     $('armState').textContent = message;
     if (state === 'error') $('trackArms').checked = false;
   }});
+  $('trackArms').checked = false;
   $('trackArms').onchange = () => tracking.setArms($('trackArms').checked);
   $('trackFace').onclick = () => tracking.active ? tracking.stop() : tracking.start();
   $('recenter').onclick = () => tracking.recenter();
@@ -181,6 +182,7 @@ export function createStage(onFailure) {
       scene.add(next.root);
       $('rigChoice').value = key;
       $('ktExtras').hidden = key !== 'kt';
+      if (!next.solver && $('trackArms').checked) { $('trackArms').checked = false; tracking.setArms(false); }
       $('trackArms').disabled = !next.solver;
       $('trackArms').parentNode.title = next.solver ? '' : 'This avatar has no arms to move yet.';
       $('rigNote').textContent = key === 'vrm' ? 'Expressions depend on your VRM rig.' : '';
@@ -247,7 +249,7 @@ export function createStage(onFailure) {
   return {
     async init(){ await select('kt'); },
     show(){ visible = true; label(); if (renderer.getContext().isContextLost()) onFailure(); },
-    hide(){ visible = false; if (tracking.active) tracking.stop(); },
+    hide(){ visible = false; $('trackArms').checked = false; tracking.setArms(false); if (tracking.active) tracking.stop(); },
     draw,
     // For review: play a rehearsal pose, or hold one moment of it (at, in ms). Null goes back to the camera.
     rehearse(name,at){ rehearsal = name ? {name,at} : null; if (at !== undefined) filter.reset(); },

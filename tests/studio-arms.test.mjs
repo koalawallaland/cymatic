@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -93,4 +94,11 @@ test('camera arms: scaled to her own arm, sides from the body, hidden arms left 
 test('arms never start by themselves, and turning them on before the camera waits for it', () => {
   let loads = 0; const said = [], t = createTracking(() => {}, undefined, { onArms: m => said.push(m), armTracker: async () => { loads++; } });
   assert.equal(t.arms(0), null); t.setArms(true); assert.equal(loads, 0); assert.match(said[0], /Starts with face tracking/); t.setArms(false); assert.equal(said[1], '');
+});
+
+test('experimental release labels the physical-device limitation and keeps arms opt-in', () => {
+  const html=readFileSync(new URL('../studio/index.html',import.meta.url),'utf8');
+  const stage=readFileSync(new URL('../studio/avatar-stage.js',import.meta.url),'utf8');
+  assert.match(html,/Arms and hands \(beta\)/);assert.match(html,/real-person camera and device performance are not yet verified/);
+  assert.match(stage,/\$\('trackArms'\)\.checked = false/);assert.match(stage,/tracking\.setArms\(false\)/);
 });
