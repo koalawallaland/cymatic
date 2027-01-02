@@ -32,7 +32,7 @@ function setup(t) {
   };
   const env = {
     getCamera: () => stream, load: () => engine,
-    stream, video, engine, requests, states, frames
+    stream, video, engine, requests, states, frames, arms: []
   };
   const mediaDevices = {getUserMedia(options) { requests.push(options); return env.getCamera(); }};
   for (const [key, value] of Object.entries({
@@ -42,7 +42,7 @@ function setup(t) {
     Object.defineProperty(globalThis, key, {value, configurable: true});
     t.after(() => previous ? Object.defineProperty(globalThis, key, previous) : delete globalThis[key]);
   }
-  const tracker = createTracking((name, message) => states.push([name, message]), () => env.load());
+  const tracker = createTracking((name, message) => states.push([name, message]), () => env.load(), {onArms: (m, s) => env.arms.push([m, s]), armTracker: () => env.loadArms()});
   t.after(() => tracker.stop());
   let time = 0;
   function tick(count = 1) {
@@ -187,3 +187,18 @@ for (const phase of ['playback', 'model load', 'detection']) {
     assert.equal(env.video.srcObject, null);
   });
 }
+
+test('arms ride on the face camera, take turns, close with it, and can fail without touching the face', async t => {
+  const env = setup(t), {tracker, tick, state, requests} = env, calls = [];
+  const arm = () => ({body: () => { calls.push('body'); }, hands: () => { calls.push('hands'); }, close() { this.closed = true; }});
+  let made; env.loadArms = async () => made = arm();
+  tracker.setArms(true); await tracker.start(); await new Promise(setImmediate);
+  tick(12); assert.equal(state(), 'live'); assert.equal(requests.length, 1, 'one camera, asked for once');
+  assert.deepEqual(calls.slice(0, 4), ['body', 'hands', 'body', 'hands']);
+  tracker.setArms(false); assert.ok(made.closed); assert.equal(state(), 'live'); assert.equal(tracker.arms(0), null);
+  tracker.setArms(true); await new Promise(setImmediate); const second = made; second.body = () => { throw Error('lost'); };
+  tick(2); assert.ok(second.closed); assert.equal(state(), 'live'); assert.equal(env.arms.at(-1)[1], 'error');
+  env.loadArms = async () => { throw Error('offline'); }; tracker.setArms(true); await new Promise(setImmediate);
+  tick(2); assert.equal(state(), 'live'); assert.match(env.arms.at(-1)[0], /face is still live/);
+  env.loadArms = async () => made = arm(); tracker.setArms(true); await new Promise(setImmediate); tracker.stop(); assert.ok(made.closed);
+});

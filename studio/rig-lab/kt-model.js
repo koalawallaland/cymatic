@@ -555,7 +555,9 @@ export async function loadKTModel(url = MODEL_URL, opts = {}) {
       hands.hold(pad, sit * (1 - waveUp), sit);
     }
     // Last, on the finished pose. Her shoulders stay where the controller needs them while she sits.
-    if (rig) { rig.arms(1 - sit); rig.hands.set('R', 'open', waveUp); rig.update(dt); }
+    if (rig) rig.hands.set('R', 'open', waveUp);
+    pose?.arms?.();   // a live performer's own arms and hands (Studio), over everything above
+    if (rig) { rig.arms(1 - sit); rig.update(dt); }
     const led = mic.userData.led; led.color.set('#5d8f85').lerp(LED_ON, c01((p.jaw || 0) * 2.5));
   }
 

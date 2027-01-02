@@ -1,5 +1,6 @@
 # Progress (newest first)
 
+- 2027-01-01 · Avatar Studio: KT authorized the opt-in arms and hands beta; shared local camera with face tracking, KT and compatible VRM rigs, rehearsal poses, safe stop and waist-up framing. Real-person camera, physical phone and headset not yet checked. (Claude/Codex)
 - 2027-01-01 · Fungal Computing Hand (Claude/Codex): interactive resin and mycelium concept sculpture linked from Cell 3D; MYCO-LUX shadow-memory simulation and a proposed controlled bench experiment distinguish optical persistence, electrical traces and sonification. No living material or sensor measurements are implied.
 - 2027-01-01 · Interface Atlas section 07: the geometry of AlphaFold’s own prediction ranks His53 the most mobile of the 131 scored residues, which its confidence score misses (0.62 against 0.17). The section also publishes what undercuts it: a plain neighbour count does as well (0.63), so the spring model is not the clever part, and against a null where the same loop swings in another direction the direction claim is not significant (p=0.16). Visitors can re-run it on the crystal as a control. Numbers in `crynet/interface-atlas/enm.json`. (Claude)
 - 2027-01-01 · Phase Memory Lab added blind three-field trials, cutoff maps, 20 seconds of ringdown, local exports and a 48-seed comparison. The two-mode bench is unchanged.

@@ -1,6 +1,7 @@
 // Studio keeps imported avatars in memory. Only the editor owns the render loop.
 import { Box3, Group, LoadingManager, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { vrmArms } from './arm-solver.js?v=1';
 import { VRMLoaderPlugin, VRMUtils } from '../studio-room/vendor/three-vrm.module.min.js';
 
 const limit = 64 * 1024 * 1024;
@@ -71,6 +72,7 @@ function rig(vrm) {
     } else {
       for (const eye of eyes) eye.rotation.set(-direction * gazeY * .18, gazeX * .24, 0);
     }
+    pose.arms?.();
     vrm.update(Math.max(0, Math.min(.1, dt)));
   }
 
@@ -92,7 +94,9 @@ function rig(vrm) {
     VRMUtils.deepDispose(root);
     root.clear();
   }
-  return { root, height, faceY, update, dispose };
+  // Measured with her arms at her sides, which is also where they come back to.
+  const solver = vrmArms(root, bone, { height, faceY });
+  return { root, height, faceY, solver, update, dispose };
 }
 
 export async function loadVRM(file) {

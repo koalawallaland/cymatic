@@ -1,6 +1,8 @@
 import {createTracker} from './rig-lab/face-engine.js?v=live4';
 import {neutralPose, readFace, makeBaseline, retarget, filterPose} from './rig-lab/face-solver.js?v=live4';
 
+import {createArmReader} from './arm-camera.js?v=1';
+
 const release = stream => stream?.getTracks().forEach(track => track.stop());
 const messages = {
   off: 'Face tracking off.',
@@ -12,8 +14,40 @@ const messages = {
 
 // Each start owns its own video, camera and detector. A late permission grant
 // or model download must never replace a newer session or revive a stopped one.
-export function createTracking(onState, load = createTracker) {
-  let current = null;
+const loadArms = () => import('./arm-camera.js?v=1').then(m => m.createArmTracker());
+export function createTracking(onState, load = createTracker, {onArms = () => {}, armTracker = loadArms} = {}) {
+  let current = null, wantArms = false;
+
+  // Arms and hands ride on the face session's camera. They load after it, run on
+  // their own beat, and can fail or stop without touching the face.
+  async function startArms(s) {
+    if (!wantArms || s !== current || !s.detector || s.arms || s.loadingArms) return;
+    s.loadingArms = true;
+    onArms('Loading arm and hand tracking…');
+    let tracker;
+    try { tracker = await armTracker(); }
+    catch { s.loadingArms = false; if (s === current && wantArms) { wantArms = false; onArms('Could not load arm tracking. Your face is still live.', 'error'); } return; }
+    s.loadingArms = false;
+    if (s !== current || !wantArms) return tracker.close();
+    s.arms = {tracker, reader: createArmReader(), turn: 0, last: -Infinity};
+    onArms('Raise a hand to begin.', 'live');
+  }
+  function stopArms(s) {
+    const a = s?.arms;
+    if (a) { s.arms = null; try { a.tracker.close(); } catch {} }
+  }
+  function sampleArms(s, now) {
+    const a = s.arms;
+    if (!a || now - a.last < 1000 / 24) return;
+    a.last = now;
+    try {
+      // One detector a frame: the body, then the hands.
+      if (a.turn++ % 2 === 0) a.reader.body(a.tracker.body(s.canvas, now), now);
+      else a.reader.hands(a.tracker.hands(s.canvas, now), now);
+    } catch {
+      wantArms = false; stopArms(s); onArms('Arm tracking stopped. Your face is still live.', 'error');
+    }
+  }
 
   function state(s, name, message = messages[name]) {
     if (s.state === name) return;
@@ -31,6 +65,7 @@ export function createTracking(onState, load = createTracker) {
       s.video.pause();
       s.video.srcObject = null;
     }
+    stopArms(s);
     try { s.detector?.close(); } catch {}
     state(s, error ? 'error' : 'off', error);
   }
@@ -74,6 +109,7 @@ export function createTracking(onState, load = createTracker) {
       s.detector = detector;
       s.lastFrame = -Infinity;
       recenter();
+      startArms(s);
     } catch (error) {
       finish(s, !s.stream && error?.name === 'NotAllowedError'
         ? 'Camera permission denied. Allow camera access in browser settings to try again.'
@@ -110,6 +146,7 @@ export function createTracking(onState, load = createTracker) {
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     s.context.drawImage(video, 0, 0, width, height);
+    sampleArms(s, now);
     const face = readFace(s.detector.detectForVideo(canvas, now), width / height);
     if (!face) return;
     s.lastSeen = now;
@@ -147,5 +184,7 @@ export function createTracking(onState, load = createTracker) {
     return s.state === 'live' ? filterPose(s.filtered, s.target, dt) : neutralPose();
   }
 
-  return {start, stop: () => finish(current), recenter, pose, get active() { return !!current; }};
+  return {start, stop: () => finish(current), recenter, pose,
+    arms: now => current?.arms ? current.arms.reader.sample(now) : null,
+    setArms(on) { wantArms = !!on; if (!wantArms) { stopArms(current); onArms(''); } else if (current) startArms(current); else onArms('Starts with face tracking.'); }, get active() { return !!current; }};
 }
