@@ -1,7 +1,7 @@
 // The Receiving Level: the screen. First-person walking, a car you can drive down the truck ramp, the looping dock drive
 // under Hillsdale, and the mall after closing. Rules live in hillsdale-game.js; the world in hillsdale-world.js.
 import * as G from './hillsdale-game.js?v=2';
-import { mountHud } from './mw-hud.js?v=web14';
+import { mountHud } from './mw-hud.js?v=web14-mk1';
 import { mountKT } from './kt-body.js?v=walk1';
 import { mend } from './mend.js?v=1';
 import { makeLook } from './look.js?v=look10';

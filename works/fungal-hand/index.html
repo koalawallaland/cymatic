@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#121016"><title>Fungal Computing Hand</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -48,6 +48,31 @@
   </div>
 </section>
 
+<section class="myco" aria-labelledby="myco-title">
+  <p class="kicker">MYCO-LUX / 01 · BEFORE THE BUILD</p>
+  <h2 id="myco-title">How long does a shadow last?</h2>
+  <p class="myco-intro">What if a removable photochromic resin pane could reveal the shadow of a hand after it had been taken away? The optical trace is the starting point, not evidence that a fungus remembers.</p>
+  <div class="myco-grid">
+    <div class="shadow-study">
+      <div class="shadow-window" id="shadowWindow" role="img" aria-label="Illustrated moss behind a violet pane. A translucent hand-shaped shadow fades when the simulated exposure is removed.">
+        <svg viewBox="0 0 320 250" aria-hidden="true"><defs><pattern id="moss-pattern" width="23" height="29" patternUnits="userSpaceOnUse"><circle cx="5" cy="7" r="5" fill="#5c8463"/><circle cx="17" cy="18" r="8" fill="#304d43"/><path d="M2 23Q10 6 20 3M8 29Q16 14 23 8" fill="none" stroke="#8eb27d" stroke-width="1.2"/></pattern><mask id="shadow-mask"><rect width="320" height="250" fill="white"/><path id="shadowShape" fill="black" opacity="0" d="M112 218C110 204 105 181 92 157L67 120Q60 105 69 102Q80 98 91 110L115 133L108 65Q107 51 119 49Q131 49 133 63L142 111L142 35Q142 19 155 20Q168 20 168 35L171 106L183 46Q186 31 198 34Q210 37 207 52L198 117L216 84Q223 72 233 78Q242 84 235 97L219 137Q207 165 204 194L205 218Z"/></mask></defs><rect width="320" height="250" fill="#304b3b"/><rect width="320" height="250" fill="url(#moss-pattern)"/><rect width="320" height="250" fill="#654385" opacity=".92" mask="url(#shadow-mask)"/></svg>
+      </div>
+      <div class="shadow-controls"><button type="button" id="leaveShadow">Leave a shadow</button><button type="button" id="clearShadow">Reset</button></div>
+      <p class="shadow-status" id="shadowStatus" role="status">Simulated photochromic window · illustrative 8-second fade</p>
+    </div>
+    <div class="bench-study">
+      <h3>The experiment that could tell them apart</h3>
+      <ol class="bench-steps">
+        <li>Start with a small living oyster mycelium culture, paired electrodes, an amplifier and ADC, a camera and a Raspberry Pi. Keep moss and removable pigment pane separate.</li>
+        <li>Present two equal-total-dose light sequences: short then long, or long then short. Randomize the order. Record voltage only after a fixed delay; remove the optical pane so its visible trace cannot disclose the answer.</li>
+        <li>Compare held-out sequence classification against randomized labels and identically damp, nonfungal controls. Track light, temperature, humidity and electrode drift. Separate slow electrical activity from optical persistence.</li>
+        <li>Optional sonification: map voltage differences onto two close sine oscillator frequencies, so slow acoustic beating represents their separation. Fix mapping in advance and compare blinded recordings. An evocative sound is not proof of biological cognition.</li>
+      </ol>
+      <p class="bench-note">Proposed protocol, not a completed experiment. The pane above is a simulated material response, not a measured decay curve; no real UV lamp or biological material is required.</p>
+    </div>
+  </div>
+</section>
+
 <section class="science" aria-labelledby="sci">
   <h2 id="sci">What has been measured</h2>
   <div class="finds">
@@ -58,7 +83,7 @@
 </section>
 </main>
 <footer><p>The hand starts from the <a href="https://github.com/immersive-web/webxr-input-profiles">WebXR generic hand</a> (MIT licence, Amazon), reshaped for this piece. The mycelium, gold, moss and resin were made here.</p></footer>
-<script type="module" src="page.js?v=1"></script>
+<script type="module" src="page.js?v=2"></script>
 <script type="module" src="../../kwl-assets/site-count.js?v=2"></script>
 </body>
 </html>

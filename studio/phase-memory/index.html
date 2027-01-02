@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase Memory Lab · Cymatic Studio</title>
+<meta name="description" content="A controlled synthetic study of coupled oscillators, phase locking and temporal order.">
+<meta property="og:title" content="Phase Memory Lab · Cymatic Studio"><meta property="og:description" content="What remains when the drive stops?"><meta property="og:image" content="https://koalawallaland.github.io/cymatic/og/site.png">
+<link rel="canonical" href="https://koalawallaland.github.io/cymatic/studio/phase-memory/"><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../kwl-assets/kwl-shared.css">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#342242 0,transparent 48rem),#0d0b15;color:#f7f2ff;font:16px/1.58 system-ui,sans-serif;--line:#ffffff28;--mint:#a3f7e5;--pink:#ffc4e1;--dim:#c8bed6;--lav:#d6c3ff}main{width:min(1170px,92%);margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:13px 0;font:12px/1.4 ui-monospace,monospace}a{color:var(--mint);text-underline-offset:3px}header a,footer a{display:inline-flex;min-height:44px;align-items:center}header span{letter-spacing:.14em;color:var(--pink)}h1,h2,h3{font-family:Georgia,serif;font-weight:500;line-height:1.12;margin:0 0 .6rem}h1{font-size:clamp(46px,7vw,86px);letter-spacing:-.055em}h1 em{color:var(--pink)}h2{font-size:32px}h3{font-size:23px;color:var(--pink)}p{margin:.5em 0 1em}.kicker,.eyebrow,figcaption,.metric small,output,.label{font:12px/1.4 ui-monospace,monospace;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}.intro{padding:30px 0 24px}.intro p{max-width:65ch;color:var(--dim);font-size:18px}.badge{display:inline-block;border:1px solid #b7a4df65;border-radius:99px;padding:6px 11px;color:#e2d8ff;font-size:11px;font-weight:700;letter-spacing:.10em;text-transform:uppercase}.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,330px);gap:23px;align-items:start}.panels{min-width:0}figure,aside,.metric,.source{border:1px solid var(--line);border-radius:14px;background:#151120;margin:0;min-width:0}figure{padding:14px 14px 10px;margin-bottom:12px}figcaption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:5px}svg.chart{display:block;width:100%;height:auto;overflow:visible}.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--dim);margin:4px 0}.legend b{font-weight:500;color:var(--pink)}.legend b+b{color:var(--mint)}.metricbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.metric{padding:12px}.metric strong{display:block;font:clamp(19px,3.4vw,30px)/1.25 ui-monospace,monospace;color:var(--mint);letter-spacing:-.06em;overflow-wrap:anywhere}.metric small{font-size:10px}aside{padding:18px;background:linear-gradient(145deg,#2b2039,#14101e)}aside h2{font-size:26px}label{display:block;font-size:14px;margin-top:12px}label output{float:right;color:var(--mint)}input[type=range]{display:block;width:100%;height:44px;accent-color:var(--lav);cursor:pointer}input[type=number]{background:#110d1a;color:inherit;border:1px solid var(--line);padding:10px;width:100%;border-radius:8px;font:inherit;min-height:44px}button{background:#20192d;color:inherit;border:1px solid var(--line);font:inherit;border-radius:8px;min-height:44px;cursor:pointer;padding:8px 12px}button:hover{border-color:var(--mint)}button.primary{background:var(--mint);color:#121125;font-weight:700;border:0;width:100%;margin-top:16px}.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}.presets button[aria-pressed=true]{background:var(--lav);color:#151020}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.status{font-size:14px;color:var(--dim);min-height:3em}.tiny{font-size:13px;color:var(--dim);line-height:1.5}.exports{width:100%;margin-top:4px}.notes{margin-top:34px;border-top:1px solid var(--line);padding:30px 0}.read{max-width:74ch}.sourcegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.source{padding:18px}.source p{margin-bottom:.3em;color:#ded5e8}.source a{display:inline-block;margin-top:.5em;min-height:44px}.formula{font:13px/1.65 ui-monospace,monospace;background:#171223;padding:13px;border-left:3px solid var(--lav);white-space:normal;overflow-wrap:anywhere}.callout{border-left:3px solid var(--mint);padding-left:14px;color:var(--dim)}details{border-top:1px solid var(--line);padding:15px 0}summary{cursor:pointer;color:var(--mint);font-weight:600;min-height:44px}footer{border-bottom:0;border-top:1px solid var(--line);padding:14px 0 24px;margin-bottom:8px}svg text{font:11px ui-monospace,monospace;fill:#c8bed6} @media(max-width:820px){svg.chart text{font-size:18px} .bench{grid-template-columns:1fr}aside{grid-row:1}.sourcegrid{grid-template-columns:1fr}.intro{padding-top:22px}.metric{padding:8px}.metricbar{gap:6px}.metric small{font-size:9px}figure{padding:8px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#blind [hidden]{display:none!important}
+#blind{border-top:1px solid var(--line);padding:24px 0 34px;scroll-margin-top:10px}
+#blind h2{font-size:clamp(28px,4vw,44px);letter-spacing:-.035em;margin:6px 0}
+#blind em{color:var(--pink)}
+#blind p{max-width:80ch;color:var(--dim)}
+.field-top,.field-actions,.strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field-top{justify-content:space-between}
+#plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+#plates button{padding:0;background:#100d1c;border-radius:14px;overflow:hidden;text-align:left;position:relative}
+#plates button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:2px}
+#plates button[aria-pressed=true] b:after{content:" ✓";color:var(--mint)}
+#plates button:disabled{cursor:default;opacity:1}
+#plates canvas{display:block;width:100%;aspect-ratio:1}
+#plates b{display:block;font:600 15px/1.4 ui-monospace,monospace;padding:10px 14px}
+#plates span{color:var(--mint);display:block;font-size:13px;padding:0 14px 10px}
+#blind label{margin:0}
+.strip label{width:150px}
+.strip input{flex:1;min-width:90px}
+#view-mask[aria-pressed=true],#reveal{background:var(--mint);color:#14101e;font-weight:600}
+#reveal:disabled{opacity:.55}
+#blind #field-seed{width:104px}
+#field-state{font-size:14px;min-height:1.6em}
+#blind #findings{border-top:1px solid var(--line);padding:18px 0 0}
+#blind table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#blind th,#blind td{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line)}
+#blind th:first-child,#blind caption{text-align:left;font-weight:400;color:var(--dim)}
+#blind tr:first-child td{color:var(--mint)}
+#save-field{margin-bottom:16px}
+#bench{scroll-margin-top:14px}
+@media(max-width:650px){
+#plates{gap:7px}
+#plates b,#plates span{font-size:12px;padding:6px}
+#plates span:not([hidden]){font-size:12px;padding:0 3px 6px}
+#plates button{border-radius:9px}
+#blind .strip label{width:100%}
+#blind button,#blind table{font-size:14px}
+#blind .field-actions{gap:8px}
+#blind .field-actions button:nth-child(-n+2){width:calc(50% - 4px)}
+#blind #field-seed{font-size:16px;flex:1;min-width:80px}
+#blind .field-top a{font-size:14px}
+}
+</style></head>
+<body><main>
+<header><a href="../../experiments/">← Perception Rooms</a><span>◈ CYMATIC STUDIO</span><a href="../../blog/">Diary →</a></header>
+<section class="intro"><span class="badge">Room 12 · synthetic research</span><h1>Phase <em>Memory</em> Lab</h1><p>What remains when the drive stops? Two resonances, one pump, and a relationship that survives changing initial conditions. Tune the experiment, then watch the stored motion decay.</p><a href="#blind">Try the blind field test ↓</a></section>
+<noscript><p>JavaScript is required for the simulation. The research notes and sources below remain readable.</p></noscript>
+<div class="bench" id="bench">
+<section class="panels" aria-label="Simulation results">
+<div class="metricbar">
+<div class="metric"><small>Mode A / B · Hz</small><strong id="peaks">—</strong></div><div class="metric"><small>Energy at +10s</small><strong id="memory">—</strong></div><div class="metric"><small>Phase sum</small><strong id="phase">—</strong></div>
+</div>
+<figure><figcaption><span>01 / Energy envelope</span><span>Modal energy · normalized units</span></figcaption><svg id="energy" class="chart" viewBox="0 0 640 206" role="img" aria-label="Energy versus simulated time, pump cut at 140 seconds"></svg><p class="tiny">The amber line marks the pump cut. The shaded region is the unpowered ringdown.</p></figure>
+<figure><figcaption><span>02 / Oscillator traces</span><span>136–144 seconds · around shutoff</span></figcaption><svg id="traces" class="chart" viewBox="0 0 640 206" role="img" aria-label="Two simulated oscillator displacements around pump cutoff"></svg><div class="legend"><b>● Mode A 1 Hz</b><b>● Mode B √2 Hz</b><span>│ Pump off</span></div></figure>
+<figure><figcaption><span>03 / Driven spectrum</span><span>100–140 seconds · Hann window</span></figcaption><svg id="spectrum" class="chart" viewBox="0 0 640 206" role="img" aria-label="Fourier amplitudes of both simulated oscillators while driven"></svg><p class="tiny">The natural frequencies are model inputs. Peaks do not establish a universal ratio, and the spectrum is not measured material data.</p></figure>
+</section>
+<aside aria-label="Experiment controls"><div class="eyebrow">Run the control</div><h2>Change the conditions</h2>
+<div class="presets" role="group" aria-label="Experiment presets"><button type="button" data-pump="6" data-detune="0" aria-pressed="true">Resonant</button><button type="button" data-pump="0" data-detune="0" aria-pressed="false">No pump</button><button type="button" data-pump="2" data-detune="0" aria-pressed="false">Weak pump</button><button type="button" data-pump="6" data-detune=".25" aria-pressed="false">Detuned</button></div>
+<label for="pump">Pump strength <output id="pump-out" for="pump">6.0</output></label><input id="pump" type="range" min="0" max="8" step=".1" value="6">
+<label for="detune">Pump detuning (Hz) <output id="detune-out" for="detune">0.000</output></label><input id="detune" type="range" min="-.3" max=".3" step=".01" value="0">
+<label for="seed">Initial-condition seed</label><input id="seed" type="number" min="1" max="100000" step="1" value="1">
+<button id="run" class="primary" type="button">Run model</button><p id="status" class="status" role="status" aria-live="polite">Preparing a deterministic run…</p>
+<button id="export" class="exports" type="button" disabled>Export run CSV ↘</button>
+<p class="tiny">All calculations stay in this tab. No camera, microphone, audio, or physical device required. Pump cutoff: 140 s; final sample: 160 s. Each run recomputes the equations.</p>
+</aside></div>
+<section id="blind" aria-labelledby="field-title">
+<div class="field-top"><div><div class="eyebrow">Trial 02 · Blind comparison</div><h2 id="field-title">Same spectrum, <em>different shapes.</em></h2></div>
+<a href="#bench">Two-mode bench ↑</a></div>
+<p>Which field has the largest connected patch when the pump stops? Tap a field to make a prediction, or reveal the scores directly. Each trial shuffles the labels.</p>
+<div id="plates" role="group" aria-label="Choose a field"></div>
+<div class="strip"><label for="elapsed">After cutoff <output id="stamp" for="elapsed">0 s</output></label>
+<input type="range" id="elapsed" min="0" max="20" step="1" value="0">
+<button id="view-mask" type="button" aria-pressed="false">Top 10% only</button></div>
+<p class="tiny" id="field-note">Preparing the three fields…</p>
+<div class="field-actions">
+<button id="reveal" type="button" disabled>Reveal scores</button>
+<button id="next-field" type="button">Shuffle &amp; run</button>
+<label for="field-seed">Seed</label><input id="field-seed" type="number" min="1" max="100000" step="1" value="1">
+<button type="button" id="apply-field">Run seed</button>
+</div>
+<p role="status" id="field-state"></p>
+<div id="findings" hidden>
+<h3>What held together?</h3>
+<table><caption id="score-caption"></caption><thead><tr><th>Measure</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody id="scores"></tbody></table>
+<p id="score-note"></p>
+<button type="button" id="save-field">Export trial JSON ↘</button>
+<details><summary>What happened across 48 trials?</summary>
+<p>In our coded run, the coherent field put 70.9% of its active sites into one patch at cutoff. The randomized field averaged 41.8% and the recursive field 46.5%. Coherent beat randomized in 45 of 48 paired seeds. Ten seconds later, the same locations overlapped by only 2.7%, 10.2% and 8.0%, respectively.</p>
+<p>The concentrated shape moved or dispersed. A bigger initial patch did not guarantee more persistence in place. Equal-sized independent uniform masks would overlap by about 10% on average.</p>
+<p class="tiny">Protocol 1 · seeds 1–48 · The scorer saw only coded arrays until all scores were saved. These are synthetic runs with the same propagation rule, not independent physical observations. Your labels are shuffled anew.</p>
+</details></div>
+<details><summary>How the blind trial works</summary>
+<p>The three fields start with the same 64 spatial waves. Only the starting phases change. Coherent aligns the waves at a common focus. Randomized gives each one a seeded angle. Recursive starts with those random angles, then each finer octave turns toward twice its parent’s phase for 64 steps. The coupling stops at release.</p>
+<p>The original model runs at pump 6 and zero detuning, independently of the sliders above. Its last reliable pair of phase estimates locates the coherent focus. Its energy sets the shared squared amplitude during ringdown. All fields use the same seeded wave speeds and amplitudes, matching spatial Fourier magnitudes at each instant. This does not guarantee identical time spectra at a single point.</p>
+<p>We rank the highest 410 signed values on a 64 × 64 grid with wrapping edges. The primary result compares the largest edge-connected share at cutoff, coherent minus randomized. Branches count junction clusters on a thinned mask. Box slope estimates how occupied box counts change over five sizes from 1 to 16 pixels. A finite slope cannot establish fractality.</p>
+<p>Overlap is the fraction of the original 410 sites still selected. Persistence samples +10 s. Recurrence takes the best overlap from +2 to +20 s in one-second steps. Peaks between samples can be missed. These fixed-location scores ignore overall fading and penalize motion. They cannot establish physical memory. Brightness is scaled to show shape as energy falls.</p>
+<p class="tiny">Each run is scored before reveal. The optional prediction stays in this tab and the exported file. A new run clears it. The code is open, so this is a visual blind, with no secure concealment from someone inspecting the source.</p></details>
+</section>
+<section class="notes" aria-labelledby="research"><p class="kicker">Research note · 01 January 2027</p><h2 id="research">A material can remember a relationship.</h2>
+<div class="read"><p>When an oscillator rings after an excitation, it stores energy for a while. When two oscillators respond together, what persists may instead be a relation between their phases. The distinction matters: retained structure, coherent motion, feedback and actual quantum order are not interchangeable.</p><p>In six independently seeded synthetic trials at exact sum resonance, the phase sum clustered between 1.5766 and 1.5770 radians (about 90.3°); the individual phases differed. Our independent energy ledger accounted for pump work and dissipated energy. About 6.5% of the modal energy remained ten seconds after the drive ceased. No-pump, weak-pump and detuned trials failed to sustain detectable motion. This is classical nondegenerate parametric resonance with ordinary damping, not a quantum time crystal.</p><p class="callout">The research question is not how to make energy from nothing. It is how a coupled system maintains a reference, how it transmits that reference to another subsystem, and how we can measure the difference between order and ordinary decay.</p></div>
+<div class="sourcegrid">
+<article class="source"><p class="kicker">01 · spin / time</p><h3>Coherent precession in helium</h3><p>Autti, Eltsov and Volovik observed incommensurate spin precession under a periodic drive in a helium-3 B-phase magnon condensate in 2018. The motion persists after the drive ends but the magnon population decays. Helium-3 requires millikelvin temperatures; the 2.17 K superfluid transition belongs to helium-4.</p><a href="https://doi.org/10.1103/PhysRevLett.120.215301">Physical Review Letters · 2018 ↗</a></article>
+<article class="source"><p class="kicker">02 · mechanical / spin</p><h3>Actually coupling the modes</h3><p>A 2025 Aalto experiment used a surface oscillation around 12.5 Hz to modulate a magnon time crystal. It operated down to 130 μK. The estimated reverse force was about 10⁻¹⁸ N versus 10⁻⁸ N mechanical damping, not directly observable. This is sensing and frequency modulation, not gravity control.</p><a href="https://doi.org/10.1038/s41467-025-64673-8">Nature Communications · 2025 ↗</a> · <a href="https://doi.org/10.5281/zenodo.16947851">Experimental dataset ↗</a></article>
+<article class="source"><p class="kicker">03 · feedback</p><h3>A cybernetic spin system</h3><p>A xenon/rubidium spin-gas study in 2025 reported stable oscillations, quasiperiodicity and chaos as feedback changed. The optical pumping and active feedback continue supplying energy; hour-scale coherence under feedback is not drive-free memory.</p><a href="https://doi.org/10.1038/s41467-025-64413-y">Nature Communications · 2025 ↗</a></article>
+<article class="source"><p class="kicker">04 · soft matter</p><h3>Liquid crystal temporal order</h3><p>In 2026, driven chiral nematic liquid crystals exhibited patterns repeating after two drive periods at room temperature. Separately, bistable cholesteric liquid crystals can retain optical textures at zero voltage. One is a driven temporal pattern; the other is static material memory.</p><a href="https://doi.org/10.1038/s41467-026-70880-8">Nature Communications · 2026 ↗</a> · <a href="https://doi.org/10.1103/PhysRevApplied.22.044020">Optical bistability ↗</a></article>
+<article class="source"><p class="kicker">05 · material geometry</p><h3>Quasiperiodic bismuth</h3><p>Substrate-templated bismuth monolayers with quasiperiodic order have been demonstrated. Separately, room-temperature coherent magnons can be tuned in bismuth-substituted yttrium iron garnet. These are different materials and observables; neither establishes enhanced nuclear-spin coherence in metallic bismuth.</p><a href="https://doi.org/10.1103/PhysRevLett.89.156104">Bismuth monolayers ↗</a> · <a href="https://doi.org/10.1038/s41467-025-66707-7">BiYIG magnon tuning ↗</a></article>
+<article class="source"><p class="kicker">06 · classical analogue</p><h3>From crystals to oscillators</h3><p>Coupled mechanical resonator studies and theoretical work on alternating-length pendula show routes to subharmonic and anharmonic order. Our model is a deliberately minimal two-mode example, not a many-body reproduction.</p><a href="https://doi.org/10.1103/PhysRevLett.123.124301">Mechanical resonators · 2019 ↗</a> · <a href="https://doi.org/10.1103/PhysRevResearch.3.023106">Coresonance · 2021 ↗</a></article>
+</div>
+<div class="read"><details><summary>Model equations, threshold and limits</summary><p class="formula">x″ + 2(γ + βx²)x′ + ω₁²x + p cos(Ωt)y = 0<br>y″ + 2(γ + βy²)y′ + ω₂²y + p cos(Ωt)x = 0</p><p>ω₁ = 2π, ω₂ = 2π√2, γ = 0.12, β = 0.8; pump Ω = 2π(1+√2+detuning), normalized units. RK4 step 0.004 s; samples every 0.02 s. The rotating-wave approximation predicts the exact-sum instability threshold p ≈ 3.59. An independent numerical linearization located it between 3.58 and 3.60. Phase is estimated at the natural frequencies in the final 10 s of drive; below the amplitude threshold it is not reported and away from exact resonance it is not treated as a locking metric.</p><p>The energy plot is the sum of the two uncoupled quadratic modal energies, not total pumped Hamiltonian energy. In the six-seed energy ledger the time-dependent coupling term p cos(Ωt)xy is included; the external pump supplies about 364–365 normalized energy units over the final 40 s of driving, and damping consumes almost all of it. The balance residual is below 0.0004 units after accounting for changing stored energy. Retention compares one-second averages before cutoff and ten seconds later. After cutoff the model has only positive damping, so energy can only decrease. The frequency windows use a finite Hann-window estimate with 0.006 Hz grid spacing. Peaks must exceed a display threshold, not an empirical significance level.</p><p>To go further, independently measure ringdown, shake an oscillator's phase without changing the drive, compare controls under matched noise, and require many-body rigidity before claiming a time-crystalline phase. No anomalous force or gravity measurement has been made. Room-temperature quantum temporal order has also been demonstrated in <a href="https://doi.org/10.1038/nature21426">driven diamond spins</a>, with <a href="https://doi.org/10.1103/PhysRevX.15.011055">quasiperiodic driving</a> extending that work. These remain specialized, energized quantum experiments.</p></details><details><summary>What about the gravity claim?</summary><p>The <a href="https://ntrs.nasa.gov/citations/20205010911">POAMS technical memorandum</a> discusses preliminary spin-coupled-force observations, not an established force. An <a href="https://doi.org/10.1016/j.measurement.2024.115075">independent investigation of the Alzofon hypothesis</a> attributed apparent weight shifts to thermal measurement errors. Spatial order, optical memory, magnon coherence and mechanical frequency modulation do not supply a validated gravitational coupling. A separate measured gravitational observable, quantitative mechanism, controls and independent replication would be required.</p></details></div>
+</section>
+<footer><a href="../../home.html">← Desk</a><span>SCULPTING WITH SOUND AND DATA</span><a href="../tomsk/">Spectral Weave ↗</a></footer>
+</main><script type="module" src="blind.mjs?v=fields1"></script><script type="module" src="lab.mjs?v=phase1"></script><script type="module" src="../../kwl-assets/site-count.js?v=2"></script></body></html>

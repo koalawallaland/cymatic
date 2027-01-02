@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 import quest_log
 from quest_log import start, use, ARGS
 
-SEED = """(async()=>{const m=await import('./review-engine/drone-bench.js?v=first-flight1');
+SEED = """(async()=>{const m=await import('./review-engine/drone-bench.js?v=autobuild1');
   localStorage.setItem(m.DRONE_BENCH_KEY,JSON.stringify({opened:[],manual:true,seated:[...m.DRONE_BENCH_PARTS],checked:true}));})()"""
 
 async def main():

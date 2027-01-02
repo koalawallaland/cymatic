@@ -19,3 +19,11 @@ test('the page says it is a concept, has a button for each view and keeps a stil
   for (const v of Object.keys(VIEWS)) assert.ok(h.includes(`data-view="${v}"`), v);
   assert.match(h, /Concept sculpture/); assert.match(h, /Nothing here is a live recording/); assert.ok(readFileSync(at('hand-still.webp')).length > 9000);
 });
+
+test('MYCO-LUX separates a simulated trace, biological controls and observed measurements', () => {
+  const h=readFileSync(at('index.html'),'utf8'), js=readFileSync(at('page.js'),'utf8');
+  assert.match(h,/id="leaveShadow"/); assert.match(h,/id="clearShadow"/);
+  assert.match(h,/held-out sequence classification/i); assert.match(h,/nonfungal controls/i);
+  assert.match(h,/Proposed protocol, not a completed experiment/);
+  assert.match(js,/duration:8000/); assert.match(js,/shadowAnimation\?\.cancel/);
+});

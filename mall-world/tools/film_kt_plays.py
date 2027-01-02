@@ -144,7 +144,20 @@ async def flight222(b):
     await ev("f.until('terrace');f.until('run',40);f.run(1.2)"); f.scene('run', 'TOGETHER', 'he is waiting on the terrace'); await roll(2.8, '__f222.holds.go=true'); await ev("f.holds.go=true;f.until('close',30);f.holds.go=false;f.run(1.2)"); f.scene('close', None); await roll(3.6)
     s = f.scenes; await ctx.close(); return s, errors
 
-OWN = {'call': (call, None), 'other': (other, None), 'flight222': (flight222, None), 'breakfast': (breakfast, None), 'glitch': (glitch, None), 'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
+async def forklift(b):
+    """Night Shift: a pallet onto its shelf, the truck nobody ordered, and the W4TCHER back out the way it came."""
+    ctx, pg, errors, f = await hl.page(b, 'night-shift.html?test&look=keep', "document.documentElement.dataset.ready==='1'"); ev = lambda js: pg.evaluate('()=>{const n=__ns,K=n.keys,P=window.P;%s}' % js); roll = lambda t, js='': hl.roll(f, t, '{const n=__ns,K=n.keys,P=window.P;%s}__ns.step(h);__ns.paint()' % js)
+    await pg.click('#start', force=True); await pg.evaluate(hl.KEEP); await pg.evaluate("()=>{const e=document.getElementById('shout');for(let p=e;p&&p!==document.body;p=p.parentElement)p.classList.add('film-keep');e.querySelectorAll('*').forEach(x=>x.classList.add('film-keep'))}"); await pg.add_style_tag(content='#shout{right:300px!important}#shout b{font-size:58px!important}')
+    # steer toward a point, and only go once she faces it
+    await pg.evaluate("()=>{const n=__ns,w=a=>Math.atan2(Math.sin(a),Math.cos(a));window.P={at(x,z,go=.35){const s=n.game.s,a=w(Math.atan2(x-s.x,z-s.z)-s.yaw);n.keys.clear();if(Math.abs(a)>.05)n.keys.add(a>0?'KeyA':'KeyD');if(Math.abs(a)<go)n.keys.add('KeyW')}}}")
+    await ev("Object.assign(n.game.s,{load:'caps',x:-1.6,z:-3.5,yaw:Math.PI,lift:1.25});n.run(2.5)"); f.scene('shelf', 'NIGHT SHIFT', 'forklift work, after hours'); await roll(3.2, "const s=n.game.s;K.clear();if(s.load){if(s.lift<1.68&&!window.__up)K.add('KeyR');else{window.__up=1;K.add(s.z>-6.2?'KeyW':'KeyF')}}")
+    await ev("K.clear();n.again(true);n.run(3)"); f.scene('truck', None); await roll(2.3); await ev('n.run(.45)'); f.scene('window', None); await roll(1.7); await ev('n.run(.4)'); f.scene('line', None); await roll(2.9)
+    await ev("n.run(.5);for(let i=0;i<900&&n.game.s.phase==='hunt'&&!(n.game.s.glitch.dazed>0);i++){const g=n.game.s.glitch;P.at(g.x,g.z);n.step(1/30)}"); f.scene('catch', None); await roll(3, "const s=n.game.s,g=s.glitch;if(s.phase==='hunt')P.at(g.x,g.z);else{K.clear();if(s.lift<1.5)K.add('KeyR')}")
+    await ev("if(n.game.s.phase!=='held')throw Error('not caught: '+n.game.s.phase);for(let i=0;i<1200&&(Math.hypot(n.game.s.x-5.6,n.game.s.z-1)>.3);i++){P.at(5.6,1);if(n.game.s.lift<1.35)K.add('KeyR');n.step(1/30)}for(let i=0;i<300&&Math.abs(n.game.s.yaw-Math.PI/2)>.06;i++){K.clear();K.add(n.game.s.yaw<Math.PI/2?'KeyA':'KeyD');n.step(1/30)}K.clear();n.run(.2)"); f.scene('out', None); await roll(2, "K.clear();K.add('KeyW')")
+    await ev("for(let i=0;i<400&&n.game.s.x<12;i++){K.clear();K.add('KeyW');n.step(1/30)}for(let i=0;i<90;i++){K.clear();K.add('KeyF');n.step(1/30)}for(let i=0;i<400&&!n.ended;i++){K.clear();K.add('KeyS');n.step(1/30)}K.clear();n.run(.1)"); f.scene('shut', None); await roll(1.3); await ev('n.run(1.3)'); f.scene('home', None); await hl.roll(f, 2.2, '__ns.step(h);__ns.at(-2.6,1.6,4.3,-1.7,1.2,0,46)')   # the two of them on the left, clear of the facecam
+    s = f.scenes; await ctx.close(); return s, errors
+
+OWN = {'forklift': (forklift, None), 'call': (call, None), 'other': (other, None), 'flight222': (flight222, None), 'breakfast': (breakfast, None), 'glitch': (glitch, None), 'flight': (flight, None), 'event': (event, None), 'guards': (guards, None), 'gate0': (gate0, None), 'angel': (angel, None), 'shrine': (pt.shrine, {'shrine'}), 'chase': (night, None), 'boba': (boba, None), 'kingyo': (pt.limbo, {'kingyo'}), 'skynode': (pt.limbo, {'skynode'})}
 # name on the page, group, its clips, trim [start, seconds or None] per clip, KT's line, her face
 # KT's own story order (25 and 29 Dec 2026): the guards and pools early, Kudos's half of the mushrooms after hers, and the mountain drone before
 # the Angel Machine. The side places come once both ends are joined, because that is when the mushrooms can carry you to them.
@@ -172,6 +185,7 @@ SHOTS = [
     ('Ciao Garden', 'H', 'garden', {}, 'Everybody’s out today.', 'love'),
     ('The Old Mill', 'H', 'mill', {}, 'I can hear the creek.', 'soft'),
     ('Gate 0', 'K', 'gate0', {}, 'Quiet shoes on.', 'smug'),
+    ('Night Shift', 'K', 'forklift', {}, 'I’m certified, you know.', 'smug'),
     ('The Winding Road', 'H', 'road', {}, 'Who built this road?', 'laugh'),
     ('The Drone Flight', 'K', 'flight', {}, 'Go, go, go! Look at that moon.', 'victory'),
     ('The Angel Machine', 'K', 'angel', {}, 'Hang on. I’ll get you out.', 'soft'),
@@ -256,7 +270,7 @@ def build():
         im = Image.new('RGBA', (W, H), (24, 14, 40, 255)); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); d.ellipse((60, 40, 860, 640), fill=(255, 80, 180, 70)); d.ellipse((600, 200, 1300, 800), fill=(90, 220, 240, 50)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
         d = ImageDraw.Draw(im); font = lambda z: ImageFont.truetype(os.path.join(film.HERE_FONTS, 'fraunces-latin-500-italic.woff'), z); d.text((90, 290), top, font=font(84), fill=(255, 214, 240), anchor='lm'); d.text((94, 372), under, font=font(34), fill=(190, 236, 245), anchor='lm'); im.convert('RGB').save(WORK + '/cut/%s.png' % name)
         o = WORK + '/cut/%s.mp4' % name; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', str(film.FPS), '-t', str(dur), '-i', WORK + '/cut/%s.png' % name, '-vf', 'fade=t=in:d=0.3'] + enc + [o], check=True); parts.append(o); t += seconds(o)
-    says = [(.4, 2.3, 'curious', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'twenty-nine scenes after closing', 2.5)
+    says = [(.4, 2.3, 'curious', 'Let me show you my mall!')]; card('title', 'KT plays Mall World', 'thirty scenes after closing', 2.5)
     for k, (title, src, group, trims, line, mood) in enumerate(SHOTS):
         start = t
         for j, (path, a, dur) in enumerate(clips(src, group, trims)):
